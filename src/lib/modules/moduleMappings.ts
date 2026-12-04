@@ -21,7 +21,8 @@ export const MODULE_GROUP_SLUGS: Record<string, string[]> = {
   classes: ['class-setup', 'class-information', 'class-section', 'classrooms'],
   classroom: ['classrooms', 'class-setup'],
   classrooms: ['classrooms'],
-  lms: ['classrooms', 'lms-courses'],
+  lms: ['classrooms', 'lms-courses', 'courses', 'course-chat'],
+  courses: ['courses', 'lms-courses', 'course-chat'],
   sis: [
     'student-data',
     'student-registration',

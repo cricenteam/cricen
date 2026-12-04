@@ -62,6 +62,16 @@ export const staffNavData = [
                 "title": "Classrooms",
                 "module": "lms",
                 "path": "/classrooms"
+            },
+            {
+                "title": "Courses & LMS",
+                "module": "lms",
+                "path": "/courses"
+            },
+            {
+                "title": "Course Chat",
+                "module": "lms",
+                "path": "/course-chat"
             }
         ]
     },

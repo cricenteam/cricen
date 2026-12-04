@@ -282,7 +282,7 @@ export function resolveTenantDomainIdentifier(requestOrDomain?: any, explicitDom
 }
 
 export function getTenantTokenKey(
-  role: 'teacher' | 'staff' | 'officer' | 'student',
+  role: 'teacher' | 'staff' | 'officer' | 'student' | 'learner',
   requestOrDomain?: any,
   explicitDomain?: string | null
 ): string {
@@ -300,6 +300,8 @@ export const getOfficerToken = (requestOrDomain?: any, explicitDomain?: string |
   getTenantTokenKey('officer', requestOrDomain, explicitDomain);
 export const getStudentToken = (requestOrDomain?: any, explicitDomain?: string | null): string =>
   getTenantTokenKey('student', requestOrDomain, explicitDomain);
+export const getLearnerToken = (requestOrDomain?: any, explicitDomain?: string | null): string =>
+  getTenantTokenKey('learner', requestOrDomain, explicitDomain);
 export const LIVE_CHAT_TOKEN: string = cleanEnv(process.env.LIVE_CHAT_TOKEN);
 
 export const META_APP_ID = process.env.META_APP_ID || '';

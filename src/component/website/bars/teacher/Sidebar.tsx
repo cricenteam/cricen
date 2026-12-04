@@ -37,6 +37,8 @@ const Sidebar = () => {
         { label: 'Rollcall', href: '/teacher/attendance/record' },
         { label: 'Subjects', href: '/teacher/subjects' },
         { label: 'Marks', href: '/teacher/marks' },
+        { label: 'Courses', href: '/teacher/courses' },
+        { label: 'Course Chat', href: '/teacher/course-chat' },
         { label: 'Leaves', href: '/teacher/leaves' },
         { label: 'Library', href: '/teacher/library' },
         { label: 'Salary', href: '/teacher/salary' },

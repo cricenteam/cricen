@@ -198,6 +198,9 @@ const Navbar = () => {
             <Link href={tenantUrl('/teachers')} className={navLinkClass('/teachers')}>
               Faculty
             </Link>
+            <Link href={tenantUrl('/courses')} className={navLinkClass('/courses')}>
+              Courses
+            </Link>
             <Link href={tenantUrl('/notices')} className={navLinkClass('/notices')}>
               Notices
             </Link>

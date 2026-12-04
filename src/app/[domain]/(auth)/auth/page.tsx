@@ -11,6 +11,9 @@ export default function AuthPortalSelectionPage() {
         if (selectedRole === 'student') {
             router.push(tenantUrl('/auth/student/login'));
         }
+        else if (selectedRole === 'learner') {
+            router.push(tenantUrl('/auth/learner/login'));
+        }
         else if (selectedRole === 'administration') {
             router.push(tenantUrl('/auth/access'));
         }
@@ -43,6 +46,20 @@ export default function AuthPortalSelectionPage() {
             </div>
           </label>
 
+          <label className={`flex items-start gap-3 p-4 rounded-md border transition-colors cursor-pointer ${selectedRole === 'learner'
+            ? 'border-primary bg-primary/5 dark:bg-primary/10'
+            : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50 dark:bg-slate-950'}`}>
+            <input type="radio" name="portalRole" value="learner" checked={selectedRole === 'learner'} onChange={() => setSelectedRole('learner')} className="mt-1"/>
+            <div className="flex-1">
+              <span className="text-sm font-semibold text-slate-900 dark:text-white block">
+                Course Learner Portal
+              </span>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                Sign in with your Enrollment ID or email to watch enrolled course videos, files, and course chat.
+              </p>
+            </div>
+          </label>
+
           <label className={`flex items-start gap-3 p-4 rounded-md border transition-colors cursor-pointer ${selectedRole === 'administration'
             ? 'border-primary bg-primary/5 dark:bg-primary/10'
             : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50 dark:bg-slate-950'}`}>
@@ -59,7 +76,7 @@ export default function AuthPortalSelectionPage() {
         </div>
 
         {selectedRole && (<button onClick={handleNext} className="w-full py-2.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors cursor-pointer text-center">
-            Continue to {selectedRole === 'student' ? 'Student Portal' : 'Faculty & Staff Desk'} →
+            Continue to {selectedRole === 'student' ? 'Student Portal' : selectedRole === 'learner' ? 'Course Learner Portal' : 'Faculty & Staff Desk'} →
           </button>)}
 
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-center">

@@ -20,6 +20,7 @@ const FEE_PURPOSES = [
     { code: "exam_fees", label: "Examination & Admit Card Fees", description: "Term exams, semester finals, practical assessments, board registration" },
     { code: "admission_fees", label: "Admission Circular & Application Fees", description: "Online admission form purchase, applicant registration, entrance tests" },
     { code: "residential_fees", label: "Residential Hall & Hostel Fees", description: "Dormitory rent, dining charges, utility fees, seat allocations" },
+    { code: "course_fees", label: "Course & LMS Enrollment Fees", description: "Public and student course purchases, discounts and enrollments" },
     { code: "other_fees", label: "Other & Miscellaneous Dues", description: "Library dues, ID card reissuance, certificates, extracurricular activities" }
 ];
 async function getWebsiteByDomain(client: any, domain: any) {

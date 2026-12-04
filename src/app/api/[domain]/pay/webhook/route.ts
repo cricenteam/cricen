@@ -3,6 +3,10 @@ import pool from '@/lib/database/db';
 import { verifyPaymentResponse } from '@/lib/tenant-gateways/dispatcher';
 import { decryptCredentials } from '@/lib/tenant-gateways/crypto';
 import { notifyStaffAllowed } from 'src/lib/notifications/service';
+import {
+    finalizeCourseEnrollmentSettlement,
+    dispatchCourseSettlementNotifications,
+} from '@/lib/courses/settlement';
 export async function POST(request: any, { params }: any) {
     const { domain } = await params;
     const client = await pool.connect();
@@ -77,7 +81,25 @@ export async function POST(request: any, { params }: any) {
            SET payment_status = 'paid', updated_at = NOW()
            WHERE application_number = $1 OR tracking_number = $1`, [txRow.invoice_ref]).catch(() => { });
             }
+            let courseSettlement: any = null;
+            if ((txRow.purpose === 'course_fees' || (txRow.invoice_ref || '').startsWith('INV-CRS-')) && txRow.invoice_ref) {
+                courseSettlement = await finalizeCourseEnrollmentSettlement(client, {
+                    websiteId: txRow.website_id,
+                    invoiceNo: txRow.invoice_ref,
+                    gatewayCode: txRow.gateway_code,
+                    transactionId: verification.transactionId || `TX-${Date.now()}`,
+                    gatewayAccountId: txRow.gateway_account_id,
+                    paidAmount: Number(txRow.gross_amount || txRow.amount || 0),
+                    currency: txRow.currency || 'BDT',
+                    rawPayload: merged,
+                    notes: `Webhook settled via ${txRow.gateway_code}`,
+                    regenerateFirstTimePassword: true,
+                });
+            }
             await client.query('COMMIT');
+            if (courseSettlement) {
+                await dispatchCourseSettlementNotifications(txRow.website_id, courseSettlement, request);
+            }
             await notifyStaffAllowed({
                 websiteId: txRow.website_id,
                 moduleSlugs: ['transactions', 'payment-education-paid', 'payment-exam-paid', 'payment-residence-paid', 'fees', 'fee-accounting'],

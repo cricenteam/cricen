@@ -1,0 +1,135 @@
+'use client';
+
+import React, { useContext, useEffect, useState } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { toast } from 'react-hot-toast';
+import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+
+export default function LearnerShell({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { website, tenantUrl, getApiEndpoint, isDark, toggleTheme } = useContext<any>(TenantWebsiteContext);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [learner, setLearner] = useState<any>(null);
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const res = await fetch(getApiEndpoint('learner/me'));
+        if (res.ok) {
+          const data = await res.json();
+          setLearner(data.learner || null);
+        }
+      } catch {}
+    };
+    loadProfile();
+  }, [getApiEndpoint]);
+
+  const handleLogout = async () => {
+    try {
+      const res = await fetch(getApiEndpoint('learner/logout'), { method: 'POST' });
+      if (res.ok) {
+        toast.success('Signed out.');
+        router.push(tenantUrl('/auth/learner/login'));
+      }
+    } catch {
+      toast.error('Logout error occurred.');
+    }
+  };
+
+  const links = [
+    { label: 'My Courses', href: '/learner' },
+    { label: 'Course Chat', href: '/learner/course-chat' },
+    { label: 'Browse Catalog', href: '/courses' },
+    { label: 'Account & Security', href: '/learner/profile' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+      <nav className="fixed top-0 left-0 right-0 h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-6 z-30">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="px-2 py-1 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 md:hidden cursor-pointer"
+          >
+            Menu
+          </button>
+          <Link href={tenantUrl('/learner')} className="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">
+            {website?.name ? `${website.name} — Learner Portal` : 'Course Learner Portal'}
+          </Link>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium cursor-pointer"
+          >
+            {isDark ? 'Light' : 'Dark'}
+          </button>
+          <Link
+            href={tenantUrl('/learner/profile')}
+            className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium"
+          >
+            {learner?.name || 'Profile'}
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="px-2.5 py-1 rounded border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-medium cursor-pointer"
+          >
+            Sign Out
+          </button>
+        </div>
+      </nav>
+
+      <div className="flex flex-1 pt-14 min-h-[calc(100vh-3.5rem)]">
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 top-14 bg-slate-950/60 z-30 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+        <aside
+          className={`fixed md:sticky top-14 z-30 h-[calc(100vh-3.5rem)] w-60 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-transform duration-200 md:translate-x-0 overflow-y-auto ${
+            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          <div className="p-3 space-y-1">
+            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2.5 pt-2 pb-1">
+              Course Learner
+            </p>
+            <nav className="flex flex-col space-y-0.5">
+              {links.map((l) => {
+                const target = tenantUrl(l.href);
+                const active = pathname === target || pathname === l.href;
+                return (
+                  <Link
+                    key={l.href}
+                    href={target}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`px-2.5 py-2 rounded text-xs transition-colors ${
+                      active
+                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                );
+              })}
+            </nav>
+            {learner?.enrollment_uid && (
+              <div className="mt-4 mx-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] space-y-0.5">
+                <p className="text-slate-400 uppercase font-semibold text-[10px]">Learner ID</p>
+                <p className="font-mono font-bold text-slate-800 dark:text-slate-200">{learner.enrollment_uid}</p>
+              </div>
+            )}
+          </div>
+        </aside>
+        <main className="flex-1 w-full min-w-0 p-4 sm:p-6 lg:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}

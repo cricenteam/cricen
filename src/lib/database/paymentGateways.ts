@@ -19,6 +19,7 @@ export const FEE_PURPOSES = [
   { code: 'education_fees', label: 'Education / Academic Tuition Fees', description: 'Monthly school/college tuition, lab fees, session charges' },
   { code: 'exam_fees', label: 'Examination & Admit Card Fees', description: 'Midterm, semester final, practical and board registration' },
   { code: 'residential_fees', label: 'Residential / Hall & Hostel Fees', description: 'Seat rent, dormitory maintenance, utility and hall fees' },
+  { code: 'course_fees', label: 'Course & LMS Enrollment Fees', description: 'Online course enrollment purchases and discount checkout' },
   { code: 'other_fees', label: 'Other & Miscellaneous Institution Fees', description: 'Library fines, ID card re-issue, certificates and extra charges' }
 ];
 

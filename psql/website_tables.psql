@@ -2990,7 +2990,7 @@ CREATE INDEX IF NOT EXISTS idx_ws_pay_acc_env ON website_payment_gateway_account
 CREATE TABLE IF NOT EXISTS website_payment_purpose_assignments (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    purpose VARCHAR(100) NOT NULL CHECK (purpose IN ('residential_fees', 'education_fees', 'exam_fees', 'admission_fees', 'other_fees')),
+    purpose VARCHAR(100) NOT NULL CHECK (purpose IN ('all_fees', 'residential_fees', 'education_fees', 'exam_fees', 'admission_fees', 'course_fees', 'other_fees')),
     hostel_id BIGINT REFERENCES website_halls(id) ON DELETE CASCADE DEFAULT NULL,
     title VARCHAR(150) NOT NULL,
     description TEXT,
@@ -5842,8 +5842,17 @@ CREATE TABLE IF NOT EXISTS website_courses (
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     instructor_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     description TEXT,
+    syllabus TEXT,
+    currency_id BIGINT REFERENCES website_currencies(id) ON DELETE SET NULL,
+    currency_code VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    price NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (price >= 0),
+    is_free BOOLEAN NOT NULL DEFAULT FALSE,
+    audience VARCHAR(30) NOT NULL DEFAULT 'both' CHECK (audience IN ('public', 'students', 'both')),
+    level VARCHAR(50) DEFAULT 'all_levels',
+    duration_label VARCHAR(100),
     thumbnail_url VARCHAR(500),
     is_published BOOLEAN DEFAULT FALSE,
+    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_website_courses_slug UNIQUE (website_id, slug)
@@ -5974,6 +5983,276 @@ CREATE TABLE IF NOT EXISTS website_lesson_progress (
 
 CREATE INDEX IF NOT EXISTS idx_website_lesson_progress_student_id ON website_lesson_progress(student_id);
 CREATE INDEX IF NOT EXISTS idx_website_lesson_progress_lesson_id ON website_lesson_progress(lesson_id);
+
+-- ----------------------------------------------------------------------------
+-- 36B. WEBSITE COURSE INSTRUCTORS TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_course_instructors (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    teacher_id BIGINT NOT NULL REFERENCES website_teachers(id) ON DELETE CASCADE,
+    role VARCHAR(50) DEFAULT 'instructor',
+    is_primary BOOLEAN DEFAULT FALSE,
+    assigned_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(course_id, teacher_id)
+);
+CREATE INDEX IF NOT EXISTS idx_ws_course_inst_web ON website_course_instructors(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_course_inst_tea ON website_course_instructors(website_id, teacher_id);
+
+-- ----------------------------------------------------------------------------
+-- 36C. WEBSITE COURSE DISCOUNTS TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_course_discounts (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT REFERENCES website_courses(id) ON DELETE CASCADE,
+    code VARCHAR(60) NOT NULL,
+    title VARCHAR(150),
+    discount_type VARCHAR(20) NOT NULL DEFAULT 'percentage' CHECK (discount_type IN ('percentage', 'fixed')),
+    discount_value NUMERIC(12, 2) NOT NULL CHECK (discount_value >= 0),
+    max_discount_amount NUMERIC(12, 2),
+    audience VARCHAR(20) NOT NULL DEFAULT 'all' CHECK (audience IN ('all', 'public', 'students')),
+    valid_from TIMESTAMPTZ,
+    valid_until TIMESTAMPTZ,
+    max_uses INT,
+    used_count INT NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, code)
+);
+DROP TRIGGER IF EXISTS update_website_course_discounts_updated_at ON website_course_discounts;
+CREATE TRIGGER update_website_course_discounts_updated_at
+    BEFORE UPDATE ON website_course_discounts
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE INDEX IF NOT EXISTS idx_ws_course_disc_web ON website_course_discounts(website_id);
+
+-- ----------------------------------------------------------------------------
+-- 36D. WEBSITE COURSE LEARNERS & SESSIONS TABLES
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_course_learners (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT REFERENCES website_students(id) ON DELETE SET NULL,
+    enrollment_uid VARCHAR(100) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    phone VARCHAR(50),
+    password TEXT NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    is_verified BOOLEAN NOT NULL DEFAULT TRUE,
+    recovery_token VARCHAR(100),
+    recovery_token_expires TIMESTAMPTZ,
+    last_login_at TIMESTAMPTZ,
+    failed_login_attempts INT DEFAULT 0,
+    locked_until TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, email),
+    UNIQUE(website_id, enrollment_uid)
+);
+DROP TRIGGER IF EXISTS update_website_course_learners_updated_at ON website_course_learners;
+CREATE TRIGGER update_website_course_learners_updated_at
+    BEFORE UPDATE ON website_course_learners
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE INDEX IF NOT EXISTS idx_ws_course_learners_web ON website_course_learners(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_course_learners_stu ON website_course_learners(website_id, student_id);
+
+CREATE TABLE IF NOT EXISTS website_course_learner_sessions (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    learner_id BIGINT NOT NULL REFERENCES website_course_learners(id) ON DELETE CASCADE,
+    token TEXT UNIQUE NOT NULL,
+    ip_address VARCHAR(100),
+    user_agent TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    last_active_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_course_learner_sess_tok ON website_course_learner_sessions(token);
+
+-- ----------------------------------------------------------------------------
+-- 36E. WEBSITE COURSE ENROLLMENTS, PAYMENTS & TRANSACTIONS TABLES
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_course_enrollments (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    learner_id BIGINT NOT NULL REFERENCES website_course_learners(id) ON DELETE CASCADE,
+    student_id BIGINT REFERENCES website_students(id) ON DELETE SET NULL,
+    enrollment_code VARCHAR(100) NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'pending_payment' CHECK (status IN ('pending_payment', 'active', 'completed', 'cancelled', 'suspended')),
+    payment_status VARCHAR(30) NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'paid', 'free', 'waived', 'refunded')),
+    progress_percent NUMERIC(5, 2) DEFAULT 0.00,
+    enrolled_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    activated_at TIMESTAMPTZ,
+    completed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, course_id, learner_id),
+    UNIQUE(website_id, enrollment_code)
+);
+DROP TRIGGER IF EXISTS update_website_course_enrollments_updated_at ON website_course_enrollments;
+CREATE TRIGGER update_website_course_enrollments_updated_at
+    BEFORE UPDATE ON website_course_enrollments
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE INDEX IF NOT EXISTS idx_ws_course_enr_web ON website_course_enrollments(website_id, status);
+CREATE INDEX IF NOT EXISTS idx_ws_course_enr_stu ON website_course_enrollments(website_id, student_id);
+
+CREATE TABLE IF NOT EXISTS website_course_payments (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    enrollment_id BIGINT NOT NULL REFERENCES website_course_enrollments(id) ON DELETE CASCADE,
+    learner_id BIGINT NOT NULL REFERENCES website_course_learners(id) ON DELETE CASCADE,
+    student_id BIGINT REFERENCES website_students(id) ON DELETE SET NULL,
+    discount_id BIGINT REFERENCES website_course_discounts(id) ON DELETE SET NULL,
+    discount_code VARCHAR(60),
+    invoice_no VARCHAR(100) NOT NULL,
+    currency_code VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    gross_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (gross_amount >= 0),
+    discount_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (discount_amount >= 0),
+    net_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (net_amount >= 0),
+    paid_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (paid_amount >= 0),
+    payment_status VARCHAR(30) NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'paid', 'partially_paid', 'waived', 'refunded')),
+    payment_method VARCHAR(50),
+    paid_date TIMESTAMPTZ,
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+DROP TRIGGER IF EXISTS update_website_course_payments_updated_at ON website_course_payments;
+CREATE TRIGGER update_website_course_payments_updated_at
+    BEFORE UPDATE ON website_course_payments
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE INDEX IF NOT EXISTS idx_ws_course_pay_web ON website_course_payments(website_id, payment_status);
+CREATE INDEX IF NOT EXISTS idx_ws_course_pay_enr ON website_course_payments(enrollment_id);
+
+CREATE TABLE IF NOT EXISTS website_course_payment_transactions (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_payment_id BIGINT NOT NULL REFERENCES website_course_payments(id) ON DELETE CASCADE,
+    enrollment_id BIGINT NOT NULL REFERENCES website_course_enrollments(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    learner_id BIGINT REFERENCES website_course_learners(id) ON DELETE SET NULL,
+    student_id BIGINT REFERENCES website_students(id) ON DELETE SET NULL,
+    gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    gateway_code VARCHAR(50) NOT NULL,
+    transaction_id VARCHAR(120) NOT NULL,
+    gateway_reference VARCHAR(120),
+    amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    status VARCHAR(30) NOT NULL DEFAULT 'completed' CHECK (status IN ('initiated', 'completed', 'failed', 'refunded')),
+    raw_payload JSONB DEFAULT '{}'::jsonb,
+    paid_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_course_txn_web ON website_course_payment_transactions(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_course_txn_pay ON website_course_payment_transactions(course_payment_id);
+
+-- ----------------------------------------------------------------------------
+-- 36F. WEBSITE COURSE CONTENTS, VIDEOS, FILES & PROGRESS TABLES
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_course_contents (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    syllabus_topic VARCHAR(255),
+    content_type VARCHAR(30) DEFAULT 'mixed' CHECK (content_type IN ('lesson', 'video', 'file', 'mixed')),
+    body TEXT,
+    order_no INT DEFAULT 0,
+    is_preview BOOLEAN DEFAULT FALSE,
+    is_published BOOLEAN DEFAULT TRUE,
+    created_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+DROP TRIGGER IF EXISTS update_website_course_contents_updated_at ON website_course_contents;
+CREATE TRIGGER update_website_course_contents_updated_at
+    BEFORE UPDATE ON website_course_contents
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE INDEX IF NOT EXISTS idx_ws_course_contents_crs ON website_course_contents(website_id, course_id);
+
+CREATE TABLE IF NOT EXISTS website_course_videos (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    content_id BIGINT REFERENCES website_course_contents(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    video_provider VARCHAR(40) DEFAULT 'url' CHECK (video_provider IN ('cloudinary', 'youtube', 'vimeo', 'url', 'hls')),
+    video_url TEXT NOT NULL,
+    duration_seconds INT DEFAULT 0,
+    order_no INT DEFAULT 0,
+    uploaded_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+DROP TRIGGER IF EXISTS update_website_course_videos_updated_at ON website_course_videos;
+CREATE TRIGGER update_website_course_videos_updated_at
+    BEFORE UPDATE ON website_course_videos
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE INDEX IF NOT EXISTS idx_ws_course_videos_crs ON website_course_videos(website_id, course_id);
+
+CREATE TABLE IF NOT EXISTS website_course_files (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    content_id BIGINT REFERENCES website_course_contents(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    file_url TEXT NOT NULL,
+    file_name VARCHAR(255),
+    file_type VARCHAR(100),
+    file_size_bytes BIGINT DEFAULT 0,
+    order_no INT DEFAULT 0,
+    uploaded_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+DROP TRIGGER IF EXISTS update_website_course_files_updated_at ON website_course_files;
+CREATE TRIGGER update_website_course_files_updated_at
+    BEFORE UPDATE ON website_course_files
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE INDEX IF NOT EXISTS idx_ws_course_files_crs ON website_course_files(website_id, course_id);
+
+CREATE TABLE IF NOT EXISTS website_course_content_progress (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    content_id BIGINT NOT NULL REFERENCES website_course_contents(id) ON DELETE CASCADE,
+    learner_id BIGINT NOT NULL REFERENCES website_course_learners(id) ON DELETE CASCADE,
+    is_completed BOOLEAN DEFAULT FALSE,
+    completed_at TIMESTAMPTZ,
+    UNIQUE(content_id, learner_id)
+);
+CREATE INDEX IF NOT EXISTS idx_ws_course_prog_lrn ON website_course_content_progress(website_id, learner_id);
+
+-- ----------------------------------------------------------------------------
+-- 36G. WEBSITE COURSE DISCUSSIONS / CHAT TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_course_discussions (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    parent_id BIGINT REFERENCES website_course_discussions(id) ON DELETE CASCADE,
+    sender_type VARCHAR(20) NOT NULL CHECK (sender_type IN ('teacher', 'student', 'learner', 'staff')),
+    sender_id BIGINT NOT NULL,
+    sender_name VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    is_pinned BOOLEAN DEFAULT FALSE,
+    is_resolved BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+DROP TRIGGER IF EXISTS update_website_course_discussions_updated_at ON website_course_discussions;
+CREATE TRIGGER update_website_course_discussions_updated_at
+    BEFORE UPDATE ON website_course_discussions
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE INDEX IF NOT EXISTS idx_ws_course_disc_crs ON website_course_discussions(website_id, course_id, created_at);
 
 
 -- ============================================================================
