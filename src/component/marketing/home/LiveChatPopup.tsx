@@ -5,6 +5,27 @@ import { SITE_NAME, LIVE_CHAT_TOKEN } from 'src/lib/database/secret';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
 const COOKIE_NAME = LIVE_CHAT_TOKEN || 'cricen-live';
 const COOKIE_EXPIRY_MS = 24 * 60 * 60 * 1000;
+
+/** Deduplicate chat messages by stringified ID while preserving chronological order. */
+function dedupeMessages(list: any[]): any[] {
+    if (!Array.isArray(list)) return [];
+    const seen = new Map<string, number>();
+    const result: any[] = [];
+    for (const msg of list) {
+        if (!msg) continue;
+        const id = msg.id != null && msg.id !== '' ? String(msg.id) : null;
+        if (id) {
+            const existingIdx = seen.get(id);
+            if (existingIdx !== undefined) {
+                result[existingIdx] = msg;
+                continue;
+            }
+            seen.set(id, result.length);
+        }
+        result.push(msg);
+    }
+    return result;
+}
 function getLiveCookie() {
     if (typeof document === 'undefined')
         return null;
@@ -249,9 +270,10 @@ export default function LiveChatPopup() {
             if (!isMounted)
                 return;
             if (data.success && data.chat && data.chat.status !== 'CLOSED') {
+                const deduped = dedupeMessages(data.messages || []);
                 setChatSession(data.chat);
-                setMessages(data.messages || []);
-                lastMessageCountRef.current = (data.messages || []).length;
+                setMessages(deduped);
+                lastMessageCountRef.current = deduped.length;
                 const createdTime = new Date(data.chat.created_at).getTime() || Date.now();
                 const elapsed = Date.now() - createdTime;
                 const remainingHrs = Math.max(1, Math.round((COOKIE_EXPIRY_MS - elapsed) / (1000 * 60 * 60)));
@@ -291,7 +313,15 @@ export default function LiveChatPopup() {
                         if (prev.some((m: any) => String(m.id) === String(sanitizedMsg.id))) {
                             return prev;
                         }
-                        const updated = [...prev, sanitizedMsg];
+                        const tempIdx = String(sanitizedMsg.sender_type || '').toUpperCase() === 'VISITOR'
+                            ? prev.findIndex((m: any) => String(m.id || '').startsWith('temp_') && String(m.message || '').trim() === String(sanitizedMsg.message || '').trim())
+                            : -1;
+                        if (tempIdx !== -1) {
+                            const updated = dedupeMessages(prev.map((m: any, i: number) => (i === tempIdx ? sanitizedMsg : m)));
+                            lastMessageCountRef.current = updated.length;
+                            return updated;
+                        }
+                        const updated = dedupeMessages([...prev, sanitizedMsg]);
                         lastMessageCountRef.current = updated.length;
                         if (!isOpen) {
                             setUnreadCount((c: any) => c + 1);
@@ -332,14 +362,15 @@ export default function LiveChatPopup() {
                         return;
                     }
                     if (Array.isArray(data.messages)) {
-                        const newCount = data.messages.length;
+                        const deduped = dedupeMessages(data.messages);
+                        const newCount = deduped.length;
                         const prevCount = lastMessageCountRef.current;
                         if (newCount > prevCount && !isOpen) {
                             const diff = newCount - prevCount;
                             setUnreadCount((prev: any) => prev + diff);
                         }
                         lastMessageCountRef.current = newCount;
-                        setMessages(data.messages);
+                        setMessages(deduped);
                         setChatSession(data.chat);
                     }
                 }
@@ -390,9 +421,10 @@ export default function LiveChatPopup() {
             });
             const data = res.ok ? await res.json() : { success: false, error: 'Request failed' };
             if (data.success && data.chat) {
+                const deduped = dedupeMessages(data.messages || []);
                 setChatSession(data.chat);
-                setMessages(data.messages || []);
-                lastMessageCountRef.current = (data.messages || []).length;
+                setMessages(deduped);
+                lastMessageCountRef.current = deduped.length;
                 setSessionRemainingHours(24);
                 if (data.cookieData) {
                     setLiveCookie(data.cookieData);
@@ -449,7 +481,15 @@ export default function LiveChatPopup() {
             });
             const data = res.ok ? await res.json() : { success: false };
             if (data.success && data.message) {
-                setMessages((prev: any) => prev.map((m: any) => (m.id === tempMsg.id ? data.message : m)));
+                setMessages((prev: any[]) => {
+                    const alreadyHasReal = prev.some((m: any) => String(m.id) === String(data.message.id));
+                    const next = alreadyHasReal
+                        ? prev.filter((m: any) => m.id !== tempMsg.id)
+                        : prev.map((m: any) => (m.id === tempMsg.id ? data.message : m));
+                    const deduped = dedupeMessages(next);
+                    lastMessageCountRef.current = deduped.length;
+                    return deduped;
+                });
             }
         }
         catch (err: any) {
@@ -601,7 +641,7 @@ export default function LiveChatPopup() {
               <div className="flex-1 p-4 overflow-y-auto space-y-3.5">
                 {messages.map((msg: any, idx: any) => {
                     const isVisitor = String(msg.sender_type || '').toUpperCase() === 'VISITOR';
-                    return (<div key={msg.id || idx} className={`flex flex-col ${isVisitor ? 'items-end' : 'items-start'}`}>
+                    return (<div key={msg.id != null && msg.id !== '' ? String(msg.id) : `idx-${idx}`} className={`flex flex-col ${isVisitor ? 'items-end' : 'items-start'}`}>
                       <div className="flex items-center gap-1 mb-1 px-1">
                         <span className="text-[10px] font-semibold text-slate-500">
                           {isVisitor ? 'You' : 'Support Specialist'}
