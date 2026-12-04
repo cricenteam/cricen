@@ -6,6 +6,7 @@ import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const StudentHomePage = () => {
     const { getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [profile, setProfile] = useState<any>(null);
+    const [academicConfig, setAcademicConfig] = useState<any>(null);
     const [stats, setStats] = useState<any>(null);
     const [todayRoutine, setTodayRoutine] = useState<any>([]);
     const [upcomingExams, setUpcomingExams] = useState<any>([]);
@@ -24,6 +25,9 @@ const StudentHomePage = () => {
                         const profileData = await profileResult.value.json();
                         const profilePayload = profileData.payload || profileData.paylod || profileData;
                         resolvedStudent = profilePayload?.student || profileData?.student || null;
+                        if (isMounted && (profileData.academicConfig || profilePayload?.academicConfig)) {
+                            setAcademicConfig(profileData.academicConfig || profilePayload?.academicConfig);
+                        }
                     }
                     catch (e: any) {
                         console.warn('Failed to parse student profile JSON:', e);
@@ -46,6 +50,9 @@ const StudentHomePage = () => {
                             setStats(statsPayload?.stats || statsData?.stats || null);
                             setTodayRoutine(statsPayload?.todayRoutine || statsData?.todayRoutine || []);
                             setUpcomingExams(statsPayload?.upcomingExams || statsData?.upcomingExams || []);
+                            if (statsData?.academicConfig || statsPayload?.academicConfig) {
+                                setAcademicConfig(statsData?.academicConfig || statsPayload?.academicConfig);
+                            }
                         }
                     }
                     catch (e: any) {
@@ -129,9 +136,21 @@ const StudentHomePage = () => {
           <span className="px-2.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
             Reg: <strong className="text-slate-900 dark:text-white">{profile?.registration_number || profile?.registration_no || profile?.student_unique_id || 'N/A'}</strong>
           </span>
-          <span className="px-2.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            Class: <strong className="text-slate-900 dark:text-white">{profile?.class_name || 'General Enrollment'} {profile?.section_name ? `(${profile.section_name})` : ''}</strong>
-          </span>
+          {(academicConfig?.use_department && profile?.department_name) && (
+            <span className="px-2.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              {academicConfig?.labels?.department || 'Department'}: <strong className="text-slate-900 dark:text-white">{profile.department_name}</strong>
+            </span>
+          )}
+          {(academicConfig?.use_class !== false || profile?.class_name) && (
+            <span className="px-2.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              {academicConfig?.labels?.class || 'Class'}: <strong className="text-slate-900 dark:text-white">{profile?.class_name || 'General Enrollment'} {profile?.section_name ? `(${profile.section_name})` : ''}</strong>
+            </span>
+          )}
+          {(academicConfig?.use_session && profile?.session_name) && (
+            <span className="px-2.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              {academicConfig?.labels?.session || 'Session'}: <strong className="text-slate-900 dark:text-white">{profile.session_name}</strong>
+            </span>
+          )}
           {(profile?.roll || profile?.roll_no) && (<span className="px-2.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               Roll: #{profile.roll || profile.roll_no}
             </span>)}

@@ -16,12 +16,16 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Forbidden: Access denied to foreign institution resources.' }, { status: 403 });
         }
         const studentId = session.id;
-        const studentRes = await queryDb(`SELECT class_id, session_id FROM website_students WHERE id = $1 AND website_id = $2 LIMIT 1`, [studentId, website.id]);
-        if (studentRes.rows.length === 0 || !studentRes.rows[0].class_id) {
+        const studentRes = await queryDb(`SELECT class_id, session_id, department_id, section_id FROM website_students WHERE id = $1 AND website_id = $2 LIMIT 1`, [studentId, website.id]);
+        if (studentRes.rows.length === 0) {
             return NextResponse.json({ success: true, assignments: [] });
         }
-        const classId = studentRes.rows[0].class_id;
+        const st = studentRes.rows[0];
+        if (!st.class_id && !st.session_id && !st.department_id) {
+            return NextResponse.json({ success: true, assignments: [] });
+        }
         const assignmentsRes = await queryDb(`SELECT a.*,
+              COALESCE(a.topic_name, 'Assignment') AS title,
               s.name AS subject_name, s.code AS subject_code,
               t.name AS teacher_name,
               c.name AS class_name,
@@ -38,8 +42,10 @@ export async function GET(request: any, context: any) {
        LEFT JOIN website_teachers t ON t.id = a.created_by_teacher_id
        LEFT JOIN website_classroom_assignment_submissions subm 
          ON subm.assignment_id = a.id AND subm.student_id = $1 AND subm.website_id = a.website_id
-       WHERE a.website_id = $2 AND a.class_id = $3
-       ORDER BY a.submission_date ASC, a.id DESC`, [studentId, website.id, classId]);
+       WHERE a.website_id = $2
+         AND ($3::bigint IS NULL OR a.class_id = $3)
+         AND ($4::bigint IS NULL OR a.session_id = $4)
+       ORDER BY a.submission_date ASC, a.id DESC`, [studentId, website.id, st.class_id || null, st.session_id || null]);
         const assignments = assignmentsRes.rows.map((item: any) => ({
             ...item,
             is_submitted: Boolean(item.submission_id),

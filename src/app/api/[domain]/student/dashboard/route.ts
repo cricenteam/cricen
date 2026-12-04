@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStudentSession } from 'src/lib/middleware/students';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -15,6 +16,7 @@ export async function GET(request: any, context: any) {
         if (session.website_id && String(session.website_id) !== String(website.id)) {
             return NextResponse.json({ success: false, error: 'Forbidden: Access denied to foreign institution resources.' }, { status: 403 });
         }
+        const academicConfig = await getWebsiteAcademicConfig(website);
         const studentId = session.id;
         const studentRes = await queryDb(`SELECT s.id, s.website_id,
               COALESCE(s.registration_no, i.student_unique_id, i.data->>'registration_no', i.data->>'registration_number') AS registration_no,
@@ -22,12 +24,14 @@ export async function GET(request: any, context: any) {
               COALESCE(i.name, i.data->>'name', 'Student') AS name,
               COALESCE(i.email, i.data->>'email') AS email,
               COALESCE(i.number, i.phone, i.data->>'number') AS number,
+              d.name AS department_name,
               COALESCE(c.name, i.data->>'class_name', 'General Enrollment') AS class_name,
               sec.name AS section_name,
               ses.name AS session_name,
               p.image_url AS photo_url
        FROM website_students s
        LEFT JOIN website_student_info i ON i.student_id = s.id
+       LEFT JOIN website_departments d ON d.id = s.department_id AND d.website_id = s.website_id
        LEFT JOIN website_classes c ON c.id = s.class_id AND c.website_id = s.website_id
        LEFT JOIN website_sections sec ON sec.id = s.section_id AND sec.website_id = s.website_id
        LEFT JOIN website_sessions ses ON ses.id = s.session_id AND ses.website_id = s.website_id
@@ -83,13 +87,24 @@ export async function GET(request: any, context: any) {
         let unpaidFeesCount = 0;
         let unpaidFinesCount = 0;
         try {
-            const feesRes = await queryDb(`SELECT 
-           COUNT(CASE WHEN payment_status != 'paid' THEN 1 END)::int AS unpaid_fees,
-           COALESCE(SUM(CASE WHEN payment_status != 'paid' AND fine_amount > 0 THEN 1 ELSE 0 END), 0)::int AS unpaid_fines
-         FROM website_education_fee_payments
-         WHERE website_id = $1 AND student_id = $2`, [website.id, studentId]);
-            unpaidFeesCount = feesRes.rows[0]?.unpaid_fees || 0;
-            unpaidFinesCount = feesRes.rows[0]?.unpaid_fines || 0;
+            const [eduRes, examFeeRes, hallFeeRes] = await Promise.all([
+                queryDb(`SELECT 
+               COUNT(CASE WHEN LOWER(payment_status) NOT IN ('paid', 'waived') THEN 1 END)::int AS unpaid_fees,
+               COALESCE(SUM(CASE WHEN LOWER(payment_status) NOT IN ('paid', 'waived') AND fine_amount > 0 THEN 1 ELSE 0 END), 0)::int AS unpaid_fines
+             FROM website_education_fee_payments
+             WHERE website_id = $1 AND student_id = $2`, [website.id, studentId]),
+                queryDb(`SELECT COUNT(CASE WHEN LOWER(payment_status) NOT IN ('paid', 'waived') THEN 1 END)::int AS unpaid_fees
+             FROM website_exam_fee_payments
+             WHERE website_id = $1 AND student_id = $2`, [website.id, studentId]).catch(() => ({ rows: [{ unpaid_fees: 0 }] })),
+                queryDb(`SELECT COUNT(CASE WHEN LOWER(payment_status) NOT IN ('paid', 'waived') THEN 1 END)::int AS unpaid_fees
+             FROM website_hall_fee_payments
+             WHERE website_id = $1 AND student_id = $2`, [website.id, studentId]).catch(() => ({ rows: [{ unpaid_fees: 0 }] })),
+            ]);
+            unpaidFeesCount =
+                (eduRes.rows[0]?.unpaid_fees || 0) +
+                (examFeeRes.rows[0]?.unpaid_fees || 0) +
+                (hallFeeRes.rows[0]?.unpaid_fees || 0);
+            unpaidFinesCount = eduRes.rows[0]?.unpaid_fines || 0;
         }
         catch (e: any) {
             console.warn('Error fetching fees stats:', e.message);
@@ -192,11 +207,13 @@ export async function GET(request: any, context: any) {
             success: true,
             stats,
             student,
+            academicConfig,
             todayRoutine,
             upcomingExams,
             payload: {
                 stats,
                 student,
+                academicConfig,
                 todayRoutine,
                 upcomingExams
             }

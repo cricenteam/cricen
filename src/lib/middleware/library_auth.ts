@@ -56,19 +56,27 @@ export async function verifyLibraryAccess(request: any, context?: any, action = 
 
   const officerSession = await getOfficerSession(request);
   if (officerSession) {
-    if (officerSession.website_id && String(officerSession.website_id) !== String(website.id)) {
+    const officerUser = officerSession.officer || officerSession.user || officerSession;
+    const officerWebsiteId = officerSession.website_id || officerSession.websiteId || officerUser.website_id || officerUser.websiteId;
+    if (officerWebsiteId && String(officerWebsiteId) !== String(website.id)) {
       return { error: 'Forbidden: Cross-tenant officer access denied.', status: 403 };
     }
 
-    const isLibraryDept = String(officerSession.department || '').toLowerCase() === 'library';
-    const officerPerms = officerSession.permissions || {};
-    const libraryPerm = officerPerms['library'] || officerPerms['management-library'];
+    const isLibraryDept = String(officerUser.department || '').toLowerCase() === 'library';
+    const officerPerms = officerSession.permissions || officerUser.permissions || {};
+    const libraryPerm =
+      officerPerms['library'] ||
+      officerPerms['management-library'] ||
+      officerPerms['library-books'] ||
+      officerPerms['library-shelves'] ||
+      officerPerms['library-student-issue'] ||
+      officerPerms['library-teacher-issue'];
 
     let hasActionPerm = isLibraryDept;
     if (!hasActionPerm && libraryPerm) {
       if (action === 'view') hasActionPerm = Boolean(libraryPerm.can_view);
       else if (action === 'create') hasActionPerm = Boolean(libraryPerm.can_create);
-      else if (action === 'edit') hasActionPerm = Boolean(libraryPerm.can_edit);
+      else if (action === 'edit' || action === 'update') hasActionPerm = Boolean(libraryPerm.can_edit);
       else if (action === 'delete') hasActionPerm = Boolean(libraryPerm.can_delete);
     }
 
@@ -77,9 +85,9 @@ export async function verifyLibraryAccess(request: any, context?: any, action = 
         website,
         actor: {
           type: 'officer',
-          id: officerSession.id,
-          name: officerSession.name || 'Library Officer',
-          email: officerSession.email || null
+          id: officerUser.id || officerSession.officer_id,
+          name: officerUser.name || 'Library Officer',
+          email: officerUser.email || null
         },
         allowed: true
       };

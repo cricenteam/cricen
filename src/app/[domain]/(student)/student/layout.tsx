@@ -45,7 +45,8 @@ const StudentLayout = async ({ children, params }: any) => {
 
   const authenticated = await isStudent();
   if (!authenticated) {
-    redirect('/auth/student/login');
+    const domain = resolvedParams?.domain;
+    redirect(domain ? `/${domain}/auth/student/login` : '/auth/student/login');
   }
 
   return (

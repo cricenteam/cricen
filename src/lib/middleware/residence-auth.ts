@@ -61,18 +61,21 @@ export async function verifyResidenceStaffAccess(request: any, context?: any, ac
 
   const officerSession = await getOfficerSession(request);
   if (officerSession) {
-    if (officerSession.website_id && String(officerSession.website_id) !== String(website.id)) {
+    const officerUser = officerSession.officer || officerSession.user || officerSession;
+    const officerWebsiteId = officerSession.website_id || officerSession.websiteId || officerUser.website_id || officerUser.websiteId;
+    if (officerWebsiteId && String(officerWebsiteId) !== String(website.id)) {
       return { error: 'Forbidden: Cross-tenant officer access denied.', status: 403 };
     }
 
-    const dept = String(officerSession.department || '').toLowerCase();
+    const dept = String(officerUser.department || '').toLowerCase();
     const isHallDept = dept === 'hall' || dept === 'residence' || dept === 'hostel';
-    const officerPerms = officerSession.permissions || {};
+    const officerPerms = officerSession.permissions || officerUser.permissions || {};
     const resPerm =
       officerPerms['hostel'] ||
       officerPerms['residence'] ||
       officerPerms['hall'] ||
-      officerPerms['management-hall'];
+      officerPerms['management-hall'] ||
+      officerPerms['fees-residence'];
 
     let hasActionPerm = isHallDept;
     if (!hasActionPerm && resPerm) {
@@ -92,8 +95,8 @@ export async function verifyResidenceStaffAccess(request: any, context?: any, ac
       staffSession: null,
       actor: {
         type: 'officer',
-        id: officerSession.id,
-        name: officerSession.name || 'Hall Officer',
+        id: officerUser.id || officerSession.officer_id,
+        name: officerUser.name || 'Hall Officer',
       },
       allowed: true,
     };

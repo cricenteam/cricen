@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 export default function OfficerLibraryBooksPage() {
-    const { tenantUrl } = useTenantWebsite();
+    const { tenantUrl, getApiEndpoint } = useTenantWebsite();
     const [books, setBooks] = useState<any>([]);
     const [metrics, setMetrics] = useState<any>({});
     const [categories, setCategories] = useState<any>([]);
@@ -30,10 +30,10 @@ export default function OfficerLibraryBooksPage() {
     const loadLookups = useCallback(async () => {
         try {
             const [catRes, wriRes, pubRes, shelfRes] = await Promise.all([
-                fetch('/api/library/categories?status=active').then((r: any) => r.json()),
-                fetch('/api/library/writers?status=active').then((r: any) => r.json()),
-                fetch('/api/library/publishers?status=active').then((r: any) => r.json()),
-                fetch('/api/library/shelves?status=active').then((r: any) => r.json()),
+                fetch(getApiEndpoint('library/categories?status=active')).then((r: any) => r.json()),
+                fetch(getApiEndpoint('library/writers?status=active')).then((r: any) => r.json()),
+                fetch(getApiEndpoint('library/publishers?status=active')).then((r: any) => r.json()),
+                fetch(getApiEndpoint('library/shelves?status=active')).then((r: any) => r.json()),
             ]);
             if (catRes.success)
                 setCategories(catRes.categories || []);
@@ -47,11 +47,11 @@ export default function OfficerLibraryBooksPage() {
         catch (err: any) {
             console.error('Error fetching lookups:', err);
         }
-    }, []);
+    }, [getApiEndpoint]);
     const loadBooks = useCallback(async () => {
         setLoading(true);
         try {
-            const url = `/api/library/books?search=${encodeURIComponent(searchTerm)}&category_id=${selectedCategory}&shelf_id=${selectedShelf}&availability=${selectedAvailability}&limit=500`;
+            const url = getApiEndpoint(`library/books?search=${encodeURIComponent(searchTerm)}&category_id=${selectedCategory}&shelf_id=${selectedShelf}&availability=${selectedAvailability}&limit=500`);
             const res = await fetch(url);
             const data = await res.json();
             if (data.success) {
@@ -69,7 +69,7 @@ export default function OfficerLibraryBooksPage() {
         finally {
             setLoading(false);
         }
-    }, [searchTerm, selectedCategory, selectedShelf, selectedAvailability]);
+    }, [searchTerm, selectedCategory, selectedShelf, selectedAvailability, getApiEndpoint]);
     useEffect(() => {
         loadLookups();
     }, [loadLookups]);
@@ -158,7 +158,7 @@ export default function OfficerLibraryBooksPage() {
         setFeedback(null);
         try {
             const method = bookModalMode === 'add' ? 'POST' : 'PUT';
-            const res = await fetch('/api/library/books', {
+            const res = await fetch(getApiEndpoint('library/books'), {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(bookForm),
@@ -189,7 +189,7 @@ export default function OfficerLibraryBooksPage() {
             return;
         setSubmitting(true);
         try {
-            const res = await fetch('/api/library/books', {
+            const res = await fetch(getApiEndpoint('library/books'), {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -221,7 +221,7 @@ export default function OfficerLibraryBooksPage() {
             return;
         setSubmitting(true);
         try {
-            const res = await fetch(`/api/library/books?id=${deleteTarget.id}`, { method: 'DELETE' });
+            const res = await fetch(getApiEndpoint(`library/books?id=${deleteTarget.id}`), { method: 'DELETE' });
             const data = await res.json();
             if (data.success) {
                 setFeedback({ type: 'success', message: 'Book deleted from catalog.' });

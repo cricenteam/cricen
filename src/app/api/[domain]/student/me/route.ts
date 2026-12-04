@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStudentSession } from 'src/lib/middleware/students';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -31,10 +32,12 @@ export async function GET(request: any, context: any) {
               i.data AS info_data,
               COALESCE(c.name, i.data->>'class_name', 'General Enrollment') AS class_name,
               c.code AS class_code,
+              d.name AS department_name,
               sec.name AS section_name,
               ses.name AS session_name
        FROM website_students s
        LEFT JOIN website_student_info i ON s.id = i.student_id
+       LEFT JOIN website_departments d ON s.department_id = d.id
        LEFT JOIN website_classes c ON s.class_id = c.id
        LEFT JOIN website_sections sec ON s.section_id = sec.id
        LEFT JOIN website_sessions ses ON s.session_id = ses.id
@@ -43,6 +46,7 @@ export async function GET(request: any, context: any) {
         if (studentRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Student not found.' }, { status: 404 });
         }
+        const academicConfig = await getWebsiteAcademicConfig(website);
         const student = studentRes.rows[0];
         const [addrRes, guardRes, picRes, sigRes] = await Promise.all([
             queryDb(`SELECT * FROM website_student_addresses WHERE student_id = $1 LIMIT 1`, [student.id]).catch(() => ({ rows: [] })),
@@ -73,6 +77,7 @@ export async function GET(request: any, context: any) {
         };
         const responsePayload = {
             student: enrichedStudent,
+            academicConfig,
             address,
             guardian,
             picture,
@@ -81,6 +86,7 @@ export async function GET(request: any, context: any) {
         return NextResponse.json({
             success: true,
             student: enrichedStudent,
+            academicConfig,
             payload: responsePayload,
             paylod: responsePayload,
         });

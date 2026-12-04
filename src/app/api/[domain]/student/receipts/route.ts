@@ -12,13 +12,15 @@ export async function GET(request: any, context: any) {
         if (!session || !session.isActive || !session.isVerified) {
             return NextResponse.json({ success: false, error: 'Unauthorized: Active verified student session required.' }, { status: 401 });
         }
-        const studentRes = await queryDb(`SELECT s.id, s.website_id, s.registration_no, s.roll_no, s.class_id, s.section_id,
+        const studentRes = await queryDb(`SELECT s.id, s.website_id, s.registration_no, s.roll_no, s.department_id, s.class_id, s.section_id,
               COALESCE(i.name, i.data->>'name') AS name,
               COALESCE(i.email, i.data->>'email') AS email,
               COALESCE(i.number, i.phone, i.data->>'number') AS number,
+              d.name AS department_name,
               c.name AS class_name, sec.name AS section_name
        FROM website_students s
        LEFT JOIN website_student_info i ON i.student_id = s.id
+       LEFT JOIN website_departments d ON d.id = s.department_id AND d.website_id = s.website_id
        LEFT JOIN website_classes c ON c.id = s.class_id AND c.website_id = s.website_id
        LEFT JOIN website_sections sec ON sec.id = s.section_id AND sec.website_id = s.website_id
        WHERE s.id = $1 AND s.website_id = $2
@@ -29,26 +31,63 @@ export async function GET(request: any, context: any) {
         const student = studentRes.rows[0];
         let receipts: any[] = [];
         try {
-            const res = await queryDb(`SELECT p.id,
-                p.invoice_no AS receipt_no,
-                COALESCE(p.title, p.fee_type, 'Tuition Fee') AS title,
-                p.fee_type,
-                p.month_name AS fee_month,
-                p.amount AS total_amount,
-                p.paid_amount,
-                COALESCE(p.amount - p.paid_amount, 0) AS due_balance,
-                p.payment_status AS status,
-                p.payment_method,
-                p.transaction_id,
-                COALESCE(p.paid_date, p.created_at) AS payment_date,
-                p.created_at
-         FROM website_education_fee_payments p
-         WHERE p.student_id = $1 AND p.website_id = $2 AND (p.payment_status = 'Paid' OR p.paid_amount > 0)
-         ORDER BY p.id DESC`, [student.id, website.id]);
-            receipts = res.rows;
+            const [eduRes, examRes, hallRes] = await Promise.all([
+                queryDb(`SELECT p.id,
+                    p.invoice_no AS receipt_no,
+                    COALESCE(p.title, p.fee_type, 'Tuition Fee') AS title,
+                    COALESCE(p.fee_type, 'education_fees') AS fee_type,
+                    p.month_name AS fee_month,
+                    p.amount AS total_amount,
+                    p.paid_amount,
+                    GREATEST(COALESCE(p.amount, 0) + COALESCE(p.fine_amount, 0) - COALESCE(p.paid_amount, 0), 0) AS due_balance,
+                    p.payment_status AS status,
+                    p.payment_method,
+                    p.transaction_id,
+                    COALESCE(p.paid_date, p.created_at) AS payment_date,
+                    p.created_at
+                 FROM website_education_fee_payments p
+                 WHERE p.student_id = $1 AND p.website_id = $2 AND (LOWER(p.payment_status) = 'paid' OR p.paid_amount > 0)
+                 ORDER BY p.id DESC`, [student.id, website.id]).catch(() => ({ rows: [] })),
+                queryDb(`SELECT p.id,
+                    p.invoice_no AS receipt_no,
+                    COALESCE(e.name, 'Examination Fee') AS title,
+                    'exam_fees' AS fee_type,
+                    e.term AS fee_month,
+                    p.amount AS total_amount,
+                    p.paid_amount,
+                    GREATEST(COALESCE(p.amount, 0) + COALESCE(p.fine_amount, 0) - COALESCE(p.paid_amount, 0), 0) AS due_balance,
+                    p.payment_status AS status,
+                    p.payment_method,
+                    p.transaction_id,
+                    COALESCE(p.paid_date, p.created_at) AS payment_date,
+                    p.created_at
+                 FROM website_exam_fee_payments p
+                 LEFT JOIN website_exams e ON e.id = p.exam_id
+                 WHERE p.student_id = $1 AND p.website_id = $2 AND (LOWER(p.payment_status) = 'paid' OR p.paid_amount > 0)
+                 ORDER BY p.id DESC`, [student.id, website.id]).catch(() => ({ rows: [] })),
+                queryDb(`SELECT p.id,
+                    p.invoice_no AS receipt_no,
+                    COALESCE(p.title, 'Residential Hall Fee') AS title,
+                    'residential_fees' AS fee_type,
+                    p.month_name AS fee_month,
+                    p.amount AS total_amount,
+                    p.paid_amount,
+                    GREATEST(COALESCE(p.amount, 0) + COALESCE(p.fine_amount, 0) - COALESCE(p.paid_amount, 0), 0) AS due_balance,
+                    p.payment_status AS status,
+                    p.payment_method,
+                    p.transaction_id,
+                    COALESCE(p.paid_date, p.created_at) AS payment_date,
+                    p.created_at
+                 FROM website_hall_fee_payments p
+                 WHERE p.student_id = $1 AND p.website_id = $2 AND (LOWER(p.payment_status) = 'paid' OR p.paid_amount > 0)
+                 ORDER BY p.id DESC`, [student.id, website.id]).catch(() => ({ rows: [] })),
+            ]);
+            receipts = [...eduRes.rows, ...examRes.rows, ...hallRes.rows].sort(
+                (a: any, b: any) => new Date(b.payment_date || b.created_at).getTime() - new Date(a.payment_date || a.created_at).getTime()
+            );
         }
         catch (e: any) {
-            console.warn('Error fetching education fee receipts:', e);
+            console.warn('Error fetching student fee receipts:', e);
         }
         let template = null;
         try {

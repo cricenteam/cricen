@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 export default function OfficerStudentCirculationPage() {
-    const { tenantUrl } = useTenantWebsite();
+    const { tenantUrl, getApiEndpoint } = useTenantWebsite();
     const [issues, setIssues] = useState<any>([]);
     const [metrics, setMetrics] = useState<any>({});
     const [loading, setLoading] = useState<any>(true);
@@ -35,7 +35,7 @@ export default function OfficerStudentCirculationPage() {
     const loadIssues = useCallback(async () => {
         setLoading(true);
         try {
-            const url = `/api/library/student-circulation?search=${encodeURIComponent(searchTerm)}&status=${statusFilter}`;
+            const url = getApiEndpoint(`library/student-circulation?search=${encodeURIComponent(searchTerm)}&status=${statusFilter}`);
             const res = await fetch(url);
             const data = await res.json();
             if (data.success) {
@@ -53,7 +53,7 @@ export default function OfficerStudentCirculationPage() {
         finally {
             setLoading(false);
         }
-    }, [searchTerm, statusFilter]);
+    }, [searchTerm, statusFilter, getApiEndpoint]);
     useEffect(() => {
         loadIssues();
     }, [loadIssues]);
@@ -65,7 +65,7 @@ export default function OfficerStudentCirculationPage() {
             return;
         const fetchStudents = async () => {
             try {
-                const res = await fetch(`/api/library/search-targets?type=students&q=${encodeURIComponent(targetSearch)}`);
+                const res = await fetch(getApiEndpoint(`library/search-targets?type=students&q=${encodeURIComponent(targetSearch)}`));
                 const data = await res.json();
                 if (data.success)
                     setTargetList(data.targets || []);
@@ -76,13 +76,13 @@ export default function OfficerStudentCirculationPage() {
         };
         const timer = setTimeout(fetchStudents, 250);
         return () => clearTimeout(timer);
-    }, [targetSearch, issueModalOpen]);
+    }, [targetSearch, issueModalOpen, getApiEndpoint]);
     useEffect(() => {
         if (!issueModalOpen)
             return;
         const fetchBooks = async () => {
             try {
-                const res = await fetch(`/api/library/search-targets?type=books&in_stock_only=true&q=${encodeURIComponent(bookSearch)}`);
+                const res = await fetch(getApiEndpoint(`library/search-targets?type=books&in_stock_only=true&q=${encodeURIComponent(bookSearch)}`));
                 const data = await res.json();
                 if (data.success)
                     setBookList(data.targets || []);
@@ -93,7 +93,7 @@ export default function OfficerStudentCirculationPage() {
         };
         const timer = setTimeout(fetchBooks, 250);
         return () => clearTimeout(timer);
-    }, [bookSearch, issueModalOpen]);
+    }, [bookSearch, issueModalOpen, getApiEndpoint]);
     const filteredIssues = useMemo(() => {
         return issues.filter((iss: any) => {
             const matchSearch = !searchTerm ||
@@ -133,7 +133,7 @@ export default function OfficerStudentCirculationPage() {
         setSubmitting(true);
         setFeedback(null);
         try {
-            const res = await fetch('/api/library/student-circulation', {
+            const res = await fetch(getApiEndpoint('library/student-circulation'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -182,7 +182,7 @@ export default function OfficerStudentCirculationPage() {
             return;
         setSubmitting(true);
         try {
-            const res = await fetch('/api/library/student-circulation', {
+            const res = await fetch(getApiEndpoint('library/student-circulation'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -215,7 +215,7 @@ export default function OfficerStudentCirculationPage() {
             return;
         setSubmitting(true);
         try {
-            const res = await fetch(`/api/library/student-circulation?id=${deleteTarget.id}`, { method: 'DELETE' });
+            const res = await fetch(getApiEndpoint(`library/student-circulation?id=${deleteTarget.id}`), { method: 'DELETE' });
             const data = await res.json();
             if (data.success) {
                 setFeedback({ type: 'success', message: 'Record deleted successfully.' });

@@ -29,16 +29,17 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
         { label: 'IDCard', href: '/officer/id-card' },
     ];
     const moduleLinks: any[] = [];
-    const hasHall = permissions['hostel']?.can_view || permissions['residence']?.can_view || officer?.department === 'Hall';
-    if (hasHall || officer?.department === 'Hall') {
+    const deptLower = String(officer?.department || '').toLowerCase();
+    const hasHall = permissions['hostel']?.can_view || permissions['residence']?.can_view || permissions['hall']?.can_view || permissions['management-hall']?.can_view || ['hall', 'hostel', 'residence'].includes(deptLower);
+    if (hasHall) {
         moduleLinks.push({ label: 'Residence', href: '/officer/residential' });
     }
-    const hasLibrary = permissions['library']?.can_view || officer?.department === 'Library';
-    if (hasLibrary || officer?.department === 'Library') {
+    const hasLibrary = permissions['library']?.can_view || permissions['management-library']?.can_view || deptLower === 'library';
+    if (hasLibrary) {
         moduleLinks.push({ label: 'Library', href: '/officer/library' });
     }
-    const hasClub = permissions['club']?.can_view || officer?.department === 'Club';
-    if (hasClub || officer?.department === 'Club') {
+    const hasClub = permissions['club']?.can_view || permissions['clubs']?.can_view || permissions['management-club']?.can_view || deptLower === 'club';
+    if (hasClub) {
         moduleLinks.push({ label: 'Clubs', href: '/officer/club' });
     }
     const hasEvents = permissions['events'] ? permissions['events']?.can_view : true;

@@ -8,11 +8,13 @@ export async function GET(request: any, context: any) {
         if (!website) {
             return NextResponse.json({ success: false, error: 'Institution portal not found.' }, { status: 404 });
         }
-        const officer = await getOfficerSession(request);
+        const session = await getOfficerSession(request);
+        const officer = session?.officer || session?.user || session;
         if (!officer || !officer.id) {
             return NextResponse.json({ success: false, error: 'Unauthorized: Active officer session required.' }, { status: 401 });
         }
-        if (officer.website_id && String(officer.website_id) !== String(website.id)) {
+        const officerWebsiteId = session?.website_id || officer.website_id || officer.websiteId;
+        if (officerWebsiteId && String(officerWebsiteId) !== String(website.id)) {
             return NextResponse.json({ success: false, error: 'Forbidden: Access denied to foreign institution resources.' }, { status: 403 });
         }
         let card = null;

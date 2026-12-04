@@ -43,12 +43,11 @@ export default function OfficerProfilePage() {
         e.preventDefault();
         setSavingProfile(true);
         try {
-            const endpoint = getApiEndpoint('staff/panel/officers');
+            const endpoint = getApiEndpoint('officer/me');
             const res = await fetch(endpoint, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    id: officer?.id,
                     phone: phone.trim(),
                     address: address.trim(),
                     bio: bio.trim(),
@@ -66,6 +65,37 @@ export default function OfficerProfilePage() {
         }
         finally {
             setSavingProfile(false);
+        }
+    };
+    const handlePasswordSubmit = async (e: any) => {
+        e.preventDefault();
+        if (!oldPassword || !newPassword) {
+            toast.error('Please enter both current and new password.');
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            toast.error('New passwords do not match.');
+            return;
+        }
+        setSavingPassword(true);
+        try {
+            const res = await fetch(getApiEndpoint('officer/me'), {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ oldPassword, newPassword }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Password update failed.');
+            toast.success('Password changed successfully.');
+            setOldPassword('');
+            setNewPassword('');
+            setConfirmPassword('');
+        }
+        catch (err: any) {
+            toast.error(err.message);
+        }
+        finally {
+            setSavingPassword(false);
         }
     };
     return (<div className="w-full space-y-6">
@@ -179,6 +209,34 @@ export default function OfficerProfilePage() {
                 <div className="flex justify-end pt-2">
                   <button type="submit" disabled={savingProfile} className="px-4 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition disabled:opacity-50 min-w-[130px] flex items-center justify-center">
                     {savingProfile ? (<div className="loader loader-sm loader-white"/>) : ('Save Profile Details')}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Change Account Password</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Update your officer workstation login password.
+                </p>
+              </div>
+              <form onSubmit={handlePasswordSubmit} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Current Password</label>
+                  <input type="password" value={oldPassword} onChange={(e: any) => setOldPassword(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">New Password</label>
+                  <input type="password" value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Confirm Password</label>
+                  <input type="password" value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                </div>
+                <div className="sm:col-span-3 flex justify-end pt-1">
+                  <button type="submit" disabled={savingPassword} className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition disabled:opacity-50">
+                    {savingPassword ? 'Updating...' : 'Update Password'}
                   </button>
                 </div>
               </form>

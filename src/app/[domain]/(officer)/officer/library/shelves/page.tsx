@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 export default function OfficerLibraryShelvesPage() {
-    const { tenantUrl } = useTenantWebsite();
+    const { tenantUrl, getApiEndpoint } = useTenantWebsite();
     const [shelves, setShelves] = useState<any>([]);
     const [metrics, setMetrics] = useState<any>({});
     const [loading, setLoading] = useState<any>(true);
@@ -33,7 +33,7 @@ export default function OfficerLibraryShelvesPage() {
     const loadShelves = useCallback(async () => {
         setLoading(true);
         try {
-            const url = `/api/library/shelves?search=${encodeURIComponent(searchTerm)}&status=${statusFilter}`;
+            const url = getApiEndpoint(`library/shelves?search=${encodeURIComponent(searchTerm)}&status=${statusFilter}`);
             const res = await fetch(url);
             const data = await res.json();
             if (data.success) {
@@ -51,7 +51,7 @@ export default function OfficerLibraryShelvesPage() {
         finally {
             setLoading(false);
         }
-    }, [searchTerm, statusFilter]);
+    }, [searchTerm, statusFilter, getApiEndpoint]);
     useEffect(() => {
         loadShelves();
     }, [loadShelves]);
@@ -115,7 +115,7 @@ export default function OfficerLibraryShelvesPage() {
         setFeedback(null);
         try {
             const method = modalMode === 'add' ? 'POST' : 'PUT';
-            const res = await fetch('/api/library/shelves', {
+            const res = await fetch(getApiEndpoint('library/shelves'), {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
@@ -144,7 +144,7 @@ export default function OfficerLibraryShelvesPage() {
         setRosterShelf(shelf);
         setRosterLoading(true);
         try {
-            const res = await fetch(`/api/library/shelves?id=${shelf.id}`);
+            const res = await fetch(getApiEndpoint(`library/shelves?id=${shelf.id}`));
             const data = await res.json();
             if (data.success) {
                 setRosterBooks(data.books || []);
@@ -162,7 +162,7 @@ export default function OfficerLibraryShelvesPage() {
             return;
         setSubmitting(true);
         try {
-            const res = await fetch(`/api/library/shelves?id=${deleteTarget.id}`, { method: 'DELETE' });
+            const res = await fetch(getApiEndpoint(`library/shelves?id=${deleteTarget.id}`), { method: 'DELETE' });
             const data = await res.json();
             if (data.success) {
                 setFeedback({ type: 'success', message: 'Shelf rack deleted successfully.' });
