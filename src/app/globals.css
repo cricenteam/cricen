@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --primary: #A6192E;
+  --primary-light: #ea566c;
+  --primary-dark: #8e081c;
+  --secondary: #279989;
+  --secondary-light: #5fc9bb;
+  --secondary-dark: #118777;
+  --light: #ffffff;
+  --dark:#000000;
+  --tertiary: rgba(255, 255, 255, 0.6);
+}
+
+@theme{
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-secondary: var(--secondary);
+  --color-secondary-light: var(--secondary-light);
+  --color-secondary-dark: var(--secondary-dark);
+  --color-light: var(--light);
+  --color-dark: var(--dark);
+  --color-tertiary: var(--tertiary);
+}
+
+.input-style {
+  width: 100%;
+  padding: 0.75rem 1.125rem;
+  border-radius: 0.75rem;
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  border: 1px solid #e2e8f0;
+  outline: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+}
+
+.dark .input-style {
+  background-color: rgba(30, 41, 59, 0.75);
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+.input-style:focus,
+.input-style:focus-within {
+  border-color: var(--primary-light, #a1b34c);
+  box-shadow: 0 0 0 2px rgba(162, 171, 115, 0.25);
+}
+
+.input-style::placeholder {
+  color: #94a3b8;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.dark .glass {
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@keyframes fade-up {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 15px 0 rgba(162, 171, 115, 0.2); }
+  50% { box-shadow: 0 0 30px 4px rgba(162, 171, 115, 0.35); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-up { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-fade-in { animation: fade-in 0.6s ease both; }
+.animate-float { animation: float 4s ease-in-out infinite; }
+.animate-pulse-glow { animation: pulse-glow 2.5s ease-in-out infinite; }
+.animate-shimmer { animation: shimmer 3s linear infinite; }
+
+.loader {
+  height: 30px;
+  aspect-ratio: 3;
+  --c: no-repeat linear-gradient(#000000 0 0);
+  background:
+    var(--c) calc(0*100%/5) 50%,
+    var(--c) calc(1*100%/5) 50%,
+    var(--c) calc(2*100%/5) 50%,
+    var(--c) calc(3*100%/5) 50%,
+    var(--c) calc(4*100%/5) 50%,
+    var(--c) calc(5*100%/5) 50%;
+  background-size: calc(100%/6 + 1px) 50%;
+  animation: l19 1s infinite cubic-bezier(0.5, 170, 0.5, -170);
+}
+
+.loader.loader-sm {
+  height: 20px;
+  transform: scale(0.7);
+}
+
+.loader.loader-md {
+  height: 30px;
+}
+
+.loader.loader-lg {
+  height: 40px;
+}
+
+@keyframes l19 {
+    14.28% {background-position: calc(0*100%/5) 51%, calc(1*100%/5) 50%, calc(2*100%/5) 50%, calc(3*100%/5) 50%, calc(4*100%/5) 50%, calc(5*100%/5) 50%}
+    28.57% {background-position: calc(0*100%/5) 50%, calc(1*100%/5) 51%, calc(2*100%/5) 50%, calc(3*100%/5) 50%, calc(4*100%/5) 50%, calc(5*100%/5) 50%}
+    42.85% {background-position: calc(0*100%/5) 50%, calc(1*100%/5) 50%, calc(2*100%/5) 51%, calc(3*100%/5) 50%, calc(4*100%/5) 50%, calc(5*100%/5) 50%}
+    57.14% {background-position: calc(0*100%/5) 50%, calc(1*100%/5) 50%, calc(2*100%/5) 50%, calc(3*100%/5) 51%, calc(4*100%/5) 50%, calc(5*100%/5) 50%}
+    71.42% {background-position: calc(0*100%/5) 50%, calc(1*100%/5) 50%, calc(2*100%/5) 50%, calc(3*100%/5) 50%, calc(4*100%/5) 51%, calc(5*100%/5) 50%}
+    85.71% {background-position: calc(0*100%/5) 50%, calc(1*100%/5) 50%, calc(2*100%/5) 50%, calc(3*100%/5) 50%, calc(4*100%/5) 50%, calc(5*100%/5) 51%}
+}
+

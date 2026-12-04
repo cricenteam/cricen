@@ -1,0 +1,293 @@
+import { NextResponse } from 'next/server';
+import crypto from 'crypto';
+import { queryDb } from 'src/lib/database/db';
+import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import { hashPassword } from 'src/lib/middleware/students';
+import { checkInstitutionEmailAvailability } from 'src/lib/database/emailUniqueness';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
+import { buildStudentSetupUrl } from 'src/lib/student/urls';
+export async function GET(request: any, context: any) {
+    try {
+        const auth = await verifyStaffPaymentAccess(request, context);
+        if (auth.error) {
+            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+        }
+        const websiteId = auth.website.id;
+        const { searchParams } = new URL(request.url);
+        const circularId = searchParams.get('circular_id') || searchParams.get('admission_id');
+        const academicConfig = await getWebsiteAcademicConfig(auth.website);
+
+        const candidateParams: any[] = [websiteId];
+        let circularFilterSql = '';
+        if (circularId) {
+            circularFilterSql = ` AND a.admission_id = $2`;
+            candidateParams.push(parseInt(circularId, 10));
+        }
+
+        const candidatesRes = await queryDb(`
+      SELECT a.*,
+             adm.title AS circular_title,
+             adm.department_id AS circular_department_id,
+             adm.class_id AS circular_class_id,
+             adm.session_id AS circular_session_id,
+             d.name AS department_name,
+             c.name AS class_name,
+             ses.name AS session_name,
+             inf.data AS info_data,
+             grd.data AS guardian_data,
+             addr.data AS address_data,
+             grd.data->>'father_name' AS father_name,
+             grd.data->>'father_phone' AS father_phone,
+             grd.data->>'mother_name' AS mother_name,
+             grd.data->>'guardian_name' AS guardian_name,
+             grd.data->>'guardian_phone' AS guardian_phone,
+             addr.data->>'present_address' AS present_address,
+             addr.data->>'permanent_address' AS permanent_address,
+             img.photo_url, img.signature_url
+      FROM website_admission_applicants a
+      JOIN website_admissions adm ON adm.id = a.admission_id
+      LEFT JOIN website_departments d ON d.id = adm.department_id
+      LEFT JOIN website_classes c ON c.id = adm.class_id
+      LEFT JOIN website_sessions ses ON ses.id = adm.session_id
+      LEFT JOIN website_admission_applicant_info inf ON inf.applicant_id = a.id
+      LEFT JOIN website_admission_applicant_guardians grd ON grd.applicant_id = a.id
+      LEFT JOIN website_admission_applicant_addresses addr ON addr.applicant_id = a.id
+      LEFT JOIN website_admission_applicant_images img ON img.applicant_id = a.id
+      WHERE a.website_id = $1 AND a.status IN ('selected', 'accepted')${circularFilterSql}
+      ORDER BY a.merit_position ASC NULLS LAST, a.created_at ASC
+    `, candidateParams);
+        const enrichedCandidates = candidatesRes.rows.map((row: any) => ({
+            ...row,
+            ...(row.info_data || {}),
+            ...(row.guardian_data || {}),
+            ...(row.address_data || {}),
+            roll_no: row.exam_roll || row.info_data?.roll_no || null,
+            merit_rank: row.merit_position ?? null,
+            merit_score: row.score ?? 0
+        }));
+        const enrolledRes = await queryDb(`
+      SELECT a.id, a.application_no, a.applicant_name, a.email, a.phone,
+             a.enrolled_at, a.enrolled_student_id,
+             s.registration_no, s.roll_no AS student_roll_no,
+             d.name AS department_name,
+             c.name AS class_name,
+             ses.name AS session_name
+      FROM website_admission_applicants a
+      JOIN website_students s ON s.id = a.enrolled_student_id
+      LEFT JOIN website_departments d ON d.id = s.department_id
+      LEFT JOIN website_classes c ON c.id = s.class_id
+      LEFT JOIN website_sessions ses ON ses.id = s.session_id
+      WHERE a.website_id = $1 AND a.status = 'enrolled'
+      ORDER BY a.enrolled_at DESC LIMIT 20
+    `, [websiteId]);
+        const [departmentsRes, classesRes, sessionsRes, sectionsRes] = await Promise.all([
+            queryDb(`SELECT id, name, code FROM website_departments WHERE website_id = $1 ORDER BY order_no ASC, name ASC`, [websiteId]),
+            queryDb(`SELECT id, name FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
+            queryDb(`SELECT id, name, (status = 'active') AS is_current FROM website_sessions WHERE website_id = $1 ORDER BY id DESC`, [websiteId]),
+            queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
+        ]);
+        return NextResponse.json({
+            success: true,
+            academic_config: academicConfig,
+            candidates: enrichedCandidates,
+            ready_candidates: enrichedCandidates,
+            recently_enrolled: enrolledRes.rows,
+            departments: departmentsRes.rows,
+            classes: classesRes.rows,
+            sections: sectionsRes.rows,
+            sessions: sessionsRes.rows
+        });
+    }
+    catch (error: any) {
+        console.error('Error in GET /staff/panel/admissions/enrollment:', error);
+        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    }
+}
+export async function POST(request: any, context: any) {
+    try {
+        const auth = await verifyStaffPaymentAccess(request, context);
+        if (auth.error) {
+            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+        }
+        const body = await request.json().catch(() => ({}));
+        const { applicant_id, department_id, class_id, section_id, session_id, roll_no, registration_no } = body;
+        if (!applicant_id) {
+            return NextResponse.json({ success: false, error: 'applicant_id is required.' }, { status: 400 });
+        }
+        const academicConfig = await getWebsiteAcademicConfig(auth.website);
+        const deptLabel = academicConfig.labels?.department || 'Department';
+        const sessionLabel = academicConfig.labels?.session || 'Academic Year';
+        const classLabel = academicConfig.labels?.class || 'Class';
+        const sectionLabel = academicConfig.labels?.section || 'Section';
+
+        const appId = parseInt(applicant_id, 10);
+        const appRes = await queryDb(`
+      SELECT a.*,
+             inf.data AS info_data,
+             g.data AS guardian_data,
+             addr.data AS address_data,
+             img.photo_url,
+             img.photo_public_id,
+             img.signature_url,
+             img.signature_public_id,
+             adm.class_id AS circular_class_id, adm.session_id AS circular_session_id, adm.department_id AS circular_department_id
+      FROM website_admission_applicants a
+      JOIN website_admissions adm ON adm.id = a.admission_id
+      LEFT JOIN website_admission_applicant_info inf ON inf.applicant_id = a.id
+      LEFT JOIN website_admission_applicant_guardians g ON g.applicant_id = a.id
+      LEFT JOIN website_admission_applicant_addresses addr ON addr.applicant_id = a.id
+      LEFT JOIN website_admission_applicant_images img ON img.applicant_id = a.id
+      WHERE a.id = $1 AND a.website_id = $2
+    `, [appId, auth.website.id]);
+        if (appRes.rows.length === 0) {
+            return NextResponse.json({ success: false, error: 'Applicant record not found.' }, { status: 404 });
+        }
+        const candidate = appRes.rows[0];
+        if (candidate.status === 'enrolled') {
+            return NextResponse.json({
+                success: false,
+                error: `This candidate has already been enrolled (Student ID #${candidate.enrolled_student_id}).`
+            }, { status: 400 });
+        }
+        if (candidate.status !== 'selected' && candidate.status !== 'accepted') {
+            return NextResponse.json({
+                success: false,
+                error: `Only candidates with status "selected" can be enrolled. Current status: "${candidate.status}".`
+            }, { status: 400 });
+        }
+        const year = new Date().getFullYear();
+        const cleanReg = registration_no?.trim() ? registration_no.trim().replace(/^REG-?/i, '') : '';
+        const finalRegNo = cleanReg || `${year}-${String(appId).padStart(4, '0')}`;
+        const studentUniqueId = `STU-${Date.now().toString().slice(-6)}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+        const finalRoll = roll_no?.trim() || candidate.exam_roll || String(appId).slice(-3);
+        const finalDeptId = academicConfig.use_department
+            ? (department_id ? parseInt(department_id, 10) : (candidate.circular_department_id || null))
+            : null;
+        const finalClassId = academicConfig.use_class
+            ? (class_id ? parseInt(class_id, 10) : (candidate.circular_class_id || null))
+            : null;
+        const finalSessionId = academicConfig.use_session
+            ? (session_id ? parseInt(session_id, 10) : (candidate.circular_session_id || null))
+            : null;
+        const finalSectionId = academicConfig.use_section && section_id ? parseInt(section_id, 10) : null;
+
+        if (academicConfig.use_department && academicConfig.require_department && !finalDeptId) {
+            return NextResponse.json({ success: false, error: `${deptLabel} is required for enrollment.` }, { status: 400 });
+        }
+        if (academicConfig.use_session && academicConfig.require_session && !finalSessionId) {
+            return NextResponse.json({ success: false, error: `${sessionLabel} is required for enrollment.` }, { status: 400 });
+        }
+        if (academicConfig.use_class && academicConfig.require_class && !finalClassId) {
+            return NextResponse.json({ success: false, error: `${classLabel} is required for enrollment.` }, { status: 400 });
+        }
+        if (academicConfig.use_section && academicConfig.require_section && !finalSectionId) {
+            return NextResponse.json({ success: false, error: `${sectionLabel} is required for enrollment.` }, { status: 400 });
+        }
+
+        const regCheck = await queryDb(`
+      SELECT id FROM website_students
+      WHERE website_id = $1
+        AND LOWER(TRIM(REGEXP_REPLACE(registration_no, '^reg-?', '', 'i'))) = LOWER(TRIM($2))
+    `, [auth.website.id, finalRegNo]);
+        if (regCheck.rows.length > 0) {
+            return NextResponse.json({
+                success: false,
+                error: `Registration number '${finalRegNo}' is already taken in this institution. Please specify a unique registration number.`
+            }, { status: 409 });
+        }
+        const candidateEmail = candidate.email ? candidate.email.toLowerCase().trim() : null;
+        if (candidateEmail) {
+            const emailAvail = await checkInstitutionEmailAvailability(auth.website.id, candidateEmail, {
+                excludeRole: 'applicant',
+                excludeId: appId
+            });
+            if (!emailAvail.available) {
+                return NextResponse.json({
+                    success: false,
+                    error: `Cannot enroll student: ${emailAvail.message}`
+                }, { status: 409 });
+            }
+        }
+        const setupToken = crypto.randomBytes(32).toString('hex');
+        const setupTokenExpires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        const staffId = auth.user?.id || null;
+        const enrollResult = await queryDb(`SELECT fn_enroll_admission_applicant($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) AS new_student_id`, [
+            auth.website.id,
+            appId,
+            finalSessionId,
+            finalClassId,
+            finalSectionId,
+            finalDeptId,
+            finalRoll,
+            finalRegNo,
+            studentUniqueId,
+            setupToken,
+            setupTokenExpires,
+            staffId
+        ]);
+        const newStudentId = enrollResult.rows[0]?.new_student_id;
+        if (!newStudentId) {
+            throw new Error('Enrollment RPC failed to return a student ID.');
+        }
+        const student = {
+            id: newStudentId,
+            registration_no: finalRegNo,
+            roll_no: finalRoll,
+            email: candidateEmail,
+            student_unique_id: studentUniqueId
+        };
+        let setupUrl = `/auth/student/setup?email=${encodeURIComponent(candidateEmail || '')}`;
+        if (candidateEmail) {
+            try {
+                setupUrl = buildStudentSetupUrl(auth.website, null, request, candidateEmail);
+                const instName = auth.website.name || 'Campus Student Portal';
+                const emailHtml = buildStyledEmail({
+                    title: `Welcome to ${instName}`,
+                    subtitle: 'Admission Enrollment & Portal Account Setup',
+                    recipientName: candidate.applicant_name || 'Student',
+                    bodyParagraphs: [
+                        `Congratulations! Your admission application (<strong>#${candidate.application_no}</strong>) has been finalized, and you have been officially enrolled into the student body at <strong>${instName}</strong>.`,
+                        `Please keep your institutional credentials safe:`,
+                        `<div style="margin: 12px 0; padding: 14px 18px; background-color: #f1f5f9; border-left: 4px solid #4f46e5; border-radius: 4px; font-size: 13px; color: #1e293b;">
+              <div style="margin-bottom: 6px;"><strong>Registration No:</strong> <code style="font-family: monospace; font-size: 14px; font-weight: 700; color: #4338ca;">${student.registration_no}</code></div>
+              <div style="margin-bottom: 6px;"><strong>Student Unique ID:</strong> <code style="font-family: monospace; font-size: 13px; color: #0f172a;">${student.student_unique_id}</code></div>
+              ${student.roll_no ? `<div style="margin-bottom: 6px;"><strong>Roll No:</strong> ${student.roll_no}</div>` : ''}
+              <div><strong>Registered Email:</strong> <code style="font-family: monospace; font-size: 13px; color: #0f172a;">${candidateEmail}</code></div>
+            </div>`,
+                        `To access the student portal (gradesheets, notice boards, class schedule, and ID card), please visit the student setup page with your registration details to configure your personal account password.`,
+                    ],
+                    footerNote: `If you have questions regarding your enrollment, please contact the ${instName} admissions and administration office.`
+                });
+                await sendEmail({
+                    to: candidateEmail,
+                    toName: candidate.applicant_name || 'Student',
+                    subject: `Enrollment Confirmation & Portal Setup - ${instName}`,
+                    html: emailHtml,
+                    text: `Welcome to ${instName}. Your Registration No is ${student.registration_no}, Student ID: ${student.student_unique_id}. Please visit the student setup page to configure your personal account password.`,
+                    websiteId: auth.website.id
+                });
+            }
+            catch (mailErr: any) {
+                console.warn('Mail dispatch warning on admission enrollment:', mailErr.message);
+            }
+        }
+        return NextResponse.json({
+            success: true,
+            message: `Candidate '${candidate.applicant_name}' enrolled successfully into student portal!`,
+            setup_url: setupUrl,
+            student: {
+                id: student.id,
+                registration_no: student.registration_no,
+                roll_no: student.roll_no,
+                email: student.email,
+                student_unique_id: student.student_unique_id,
+                setup_token: null
+            }
+        });
+    }
+    catch (error: any) {
+        console.error('Error in POST /staff/panel/admissions/enrollment:', error);
+        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    }
+}

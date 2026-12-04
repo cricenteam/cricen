@@ -1,0 +1,299 @@
+import { NextResponse } from 'next/server';
+import { queryDb } from 'src/lib/database/db';
+import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+
+export async function GET(request: any, context: any) {
+    try {
+        const auth = await verifyExamAccess(request, context, 'view');
+        if (!auth.allowed) {
+            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+        }
+        const academicConfig = await getWebsiteAcademicConfig(auth.website);
+        const { searchParams } = new URL(request.url);
+        const search = searchParams.get('search') || '';
+        const departmentId = searchParams.get('department_id');
+        const classId = searchParams.get('class_id');
+        const sessionId = searchParams.get('session_id');
+        const sectionId = searchParams.get('section_id');
+        const examCategory = searchParams.get('exam_category');
+        const status = searchParams.get('status');
+        const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
+        const limit = Math.max(1, Math.min(100, parseInt(searchParams.get('limit') || '10', 10)));
+        const offset = (page - 1) * limit;
+        let whereClause = 'WHERE e.website_id = $1';
+        const params: any[] = [auth.website.id];
+        if (search) {
+            params.push(`%${search}%`);
+            whereClause += ` AND (e.name ILIKE $${params.length} OR e.term ILIKE $${params.length})`;
+        }
+        if (departmentId && departmentId !== 'all') {
+            params.push(departmentId);
+            whereClause += ` AND e.department_id = $${params.length}`;
+        }
+        if (classId && classId !== 'all') {
+            params.push(classId);
+            whereClause += ` AND e.class_id = $${params.length}`;
+        }
+        if (sessionId && sessionId !== 'all') {
+            params.push(sessionId);
+            whereClause += ` AND e.session_id = $${params.length}`;
+        }
+        if (sectionId && sectionId !== 'all') {
+            params.push(sectionId);
+            whereClause += ` AND e.section_id = $${params.length}`;
+        }
+        if (examCategory && examCategory !== 'all') {
+            params.push(examCategory);
+            whereClause += ` AND e.exam_category = $${params.length}`;
+        }
+        if (status && status !== 'all') {
+            params.push(status);
+            whereClause += ` AND e.status = $${params.length}`;
+        }
+        const countRes = await queryDb(`SELECT COUNT(*)::int AS total FROM website_exams e ${whereClause}`, params);
+        const total = countRes.rows[0]?.total || 0;
+        const dataQuery = `
+      SELECT e.*,
+             d.name AS department_name,
+             c.name AS class_name,
+             c.code AS class_code,
+             s.name AS session_name,
+             sec.name AS section_name,
+             COALESCE(cand.candidate_count, 0)::int AS candidate_count,
+             COALESCE(fees.fee_count, 0)::int AS fee_count,
+             COALESCE(fees.total_fees_amount, 0)::numeric AS total_fees_amount,
+             COALESCE(rt.routine_count, 0)::int AS routine_count,
+             COALESCE(ep.paper_count, 0)::int AS paper_count
+      FROM website_exams e
+      LEFT JOIN website_departments d ON d.id = e.department_id AND d.website_id = e.website_id
+      LEFT JOIN website_classes c ON c.id = e.class_id AND c.website_id = e.website_id
+      LEFT JOIN website_sessions s ON s.id = e.session_id AND s.website_id = e.website_id
+      LEFT JOIN website_sections sec ON sec.id = e.section_id AND sec.website_id = e.website_id
+      LEFT JOIN (
+        SELECT exam_id, COUNT(*)::int AS candidate_count
+        FROM website_exam_candidates
+        WHERE website_id = $1
+        GROUP BY exam_id
+      ) cand ON cand.exam_id = e.id
+      LEFT JOIN (
+        SELECT exam_id, COUNT(*)::int AS fee_count, SUM(amount)::numeric AS total_fees_amount
+        FROM website_exam_fees
+        WHERE website_id = $1
+        GROUP BY exam_id
+      ) fees ON fees.exam_id = e.id
+      LEFT JOIN (
+        SELECT exam_id, COUNT(*)::int AS routine_count
+        FROM website_exam_routines
+        WHERE website_id = $1
+        GROUP BY exam_id
+      ) rt ON rt.exam_id = e.id
+      LEFT JOIN (
+        SELECT exam_id, COUNT(*)::int AS paper_count
+        FROM website_exam_papers
+        WHERE website_id = $1 AND exam_id IS NOT NULL
+        GROUP BY exam_id
+      ) ep ON ep.exam_id = e.id
+      ${whereClause}
+      ORDER BY e.start_date DESC, e.id DESC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}
+    `;
+        const dataParams = [...params, limit, offset];
+        const dataRes = await queryDb(dataQuery, dataParams);
+        return NextResponse.json({
+            success: true,
+            academic_config: academicConfig,
+            exams: dataRes.rows,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit)
+            }
+        });
+    }
+    catch (error: any) {
+        console.error('Error fetching exams:', error);
+        return NextResponse.json({ success: false, error: 'Failed to fetch examinations list.' }, { status: 500 });
+    }
+}
+export async function POST(request: any, context: any) {
+    try {
+        const auth = await verifyExamAccess(request, context, 'create');
+        if (!auth.allowed) {
+            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+        }
+        const academicConfig = await getWebsiteAcademicConfig(auth.website);
+        const body = await request.json();
+        const {
+            department_id,
+            class_id,
+            session_id,
+            section_id,
+            name,
+            term,
+            exam_category = 'offline',
+            start_date,
+            end_date,
+            application_start_date,
+            application_end_date,
+            status = 'upcoming',
+            is_published = true,
+            description = ''
+        } = body;
+        if (!name?.trim() || !term?.trim() || !start_date || !end_date) {
+            return NextResponse.json({ success: false, error: 'Exam name, term, start date, and end date are required.' }, { status: 400 });
+        }
+        const resolvedDeptId = academicConfig.use_department && department_id ? Number(department_id) : null;
+        const resolvedSessionId = academicConfig.use_session && session_id ? Number(session_id) : null;
+        const resolvedClassId = academicConfig.use_class && class_id ? Number(class_id) : null;
+        const resolvedSectionId = academicConfig.use_section && section_id ? Number(section_id) : null;
+        const normalizedCategory = exam_category === 'online' ? 'online' : 'offline';
+        const insertRes = await queryDb(`INSERT INTO website_exams (
+        website_id, department_id, session_id, class_id, section_id,
+        name, term, exam_category,
+        start_date, end_date, application_start_date, application_end_date,
+        status, is_published, description
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+      RETURNING *`, [
+            auth.website.id,
+            resolvedDeptId,
+            resolvedSessionId,
+            resolvedClassId,
+            resolvedSectionId,
+            name.trim(),
+            term.trim(),
+            normalizedCategory,
+            start_date,
+            end_date,
+            application_start_date || null,
+            application_end_date || null,
+            status,
+            Boolean(is_published),
+            description?.trim() || null
+        ]);
+        return NextResponse.json({
+            success: true,
+            message: 'Examination created successfully.',
+            exam: insertRes.rows[0]
+        });
+    }
+    catch (error: any) {
+        console.error('Error creating exam:', error);
+        return NextResponse.json({ success: false, error: 'Failed to create examination.' }, { status: 500 });
+    }
+}
+export async function PUT(request: any, context: any) {
+    try {
+        const auth = await verifyExamAccess(request, context, 'edit');
+        if (!auth.allowed) {
+            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+        }
+        const academicConfig = await getWebsiteAcademicConfig(auth.website);
+        const body = await request.json();
+        const {
+            id,
+            department_id,
+            class_id,
+            session_id,
+            section_id,
+            name,
+            term,
+            exam_category,
+            start_date,
+            end_date,
+            application_start_date,
+            application_end_date,
+            status,
+            is_published,
+            description
+        } = body;
+        if (!id) {
+            return NextResponse.json({ success: false, error: 'Exam ID is required.' }, { status: 400 });
+        }
+        const resolvedDeptId = academicConfig.use_department ? (department_id ? Number(department_id) : null) : null;
+        const resolvedSessionId = academicConfig.use_session ? (session_id ? Number(session_id) : null) : null;
+        const resolvedClassId = academicConfig.use_class ? (class_id ? Number(class_id) : null) : null;
+        const resolvedSectionId = academicConfig.use_section ? (section_id ? Number(section_id) : null) : null;
+        const normalizedCategory = exam_category === 'online' ? 'online' : (exam_category === 'offline' ? 'offline' : null);
+        const updateRes = await queryDb(`UPDATE website_exams
+       SET department_id = $3,
+           session_id = $4,
+           class_id = $5,
+           section_id = $6,
+           name = COALESCE($7, name),
+           term = COALESCE($8, term),
+           exam_category = COALESCE($9, exam_category),
+           start_date = COALESCE($10, start_date),
+           end_date = COALESCE($11, end_date),
+           application_start_date = $12,
+           application_end_date = $13,
+           status = COALESCE($14, status),
+           is_published = COALESCE($15, is_published),
+           description = $16,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $1 AND website_id = $2
+       RETURNING *`, [
+            id,
+            auth.website.id,
+            resolvedDeptId,
+            resolvedSessionId,
+            resolvedClassId,
+            resolvedSectionId,
+            name?.trim() || null,
+            term?.trim() || null,
+            normalizedCategory,
+            start_date || null,
+            end_date || null,
+            application_start_date || null,
+            application_end_date || null,
+            status || null,
+            is_published !== undefined ? Boolean(is_published) : null,
+            description !== undefined ? description?.trim() || null : null
+        ]);
+        if (updateRes.rows.length === 0) {
+            return NextResponse.json({ success: false, error: 'Exam not found or forbidden.' }, { status: 404 });
+        }
+        return NextResponse.json({
+            success: true,
+            message: 'Examination updated successfully.',
+            exam: updateRes.rows[0]
+        });
+    }
+    catch (error: any) {
+        console.error('Error updating exam:', error);
+        return NextResponse.json({ success: false, error: 'Failed to update examination.' }, { status: 500 });
+    }
+}
+export async function DELETE(request: any, context: any) {
+    try {
+        const auth = await verifyExamAccess(request, context, 'delete');
+        if (!auth.allowed) {
+            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+        }
+        const { searchParams } = new URL(request.url);
+        let id = searchParams.get('id');
+        if (!id) {
+            try {
+                const body = await request.json();
+                id = body?.id;
+            }
+            catch { }
+        }
+        if (!id) {
+            return NextResponse.json({ success: false, error: 'Exam ID is required.' }, { status: 400 });
+        }
+        const deleteRes = await queryDb(`DELETE FROM website_exams WHERE id = $1 AND website_id = $2 RETURNING id`, [id, auth.website.id]);
+        if (deleteRes.rows.length === 0) {
+            return NextResponse.json({ success: false, error: 'Exam not found or already deleted.' }, { status: 404 });
+        }
+        return NextResponse.json({
+            success: true,
+            message: 'Examination deleted successfully.'
+        });
+    }
+    catch (error: any) {
+        console.error('Error deleting exam:', error);
+        return NextResponse.json({ success: false, error: 'Failed to delete examination.' }, { status: 500 });
+    }
+}

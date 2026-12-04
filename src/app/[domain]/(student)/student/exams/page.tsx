@@ -1,0 +1,529 @@
+'use client';
+import React, { useEffect, useState, useCallback } from 'react';
+import TenantLoader from 'src/component/tenant/TenantLoader';
+import Link from 'next/link';
+import { toast } from 'react-hot-toast';
+import { FiCalendar, FiClock, FiCheckCircle, FiPlay, FiAward, FiBook, FiX } from 'react-icons/fi';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+
+export default function StudentExamsPage() {
+  const { getApiEndpoint, tenantUrl } = useTenantWebsite();
+  const [exams, setExams] = useState<any[]>([]);
+  const [routines, setRoutines] = useState<any[]>([]);
+  const [onlinePapers, setOnlinePapers] = useState<any[]>([]);
+  const [student, setStudent] = useState<any>(null);
+  const [loading, setLoading] = useState<any>(true);
+  const [applyingExamId, setApplyingExamId] = useState<any>(null);
+  const [feedback, setFeedback] = useState<any>(null);
+
+  // Online Exam Runner state
+  const [activeRunner, setActiveRunner] = useState<any>(null);
+  const [runnerAnswers, setRunnerAnswers] = useState<Record<string, any>>({});
+  const [submittingExam, setSubmittingExam] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+
+  const fetchStudentExams = useCallback(async () => {
+    try {
+      const res = await fetch(getApiEndpoint('student/exams'));
+      if (res.ok) {
+        const data = await res.json();
+        setExams(data.exams || []);
+        setRoutines(data.routines || []);
+        setOnlinePapers(data.online_papers || []);
+        setStudent(data.student || null);
+      }
+    } catch (error) {
+      console.error('Error fetching student exams:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [getApiEndpoint]);
+
+  useEffect(() => {
+    fetchStudentExams();
+  }, [fetchStudentExams]);
+
+  useEffect(() => {
+    if (!activeRunner || activeRunner.is_finished || secondsLeft === null) return;
+    if (secondsLeft <= 0) return;
+    const t = setInterval(() => {
+      setSecondsLeft((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [activeRunner, secondsLeft]);
+
+  const handleApply = async (examId: any) => {
+    setApplyingExamId(examId);
+    setFeedback(null);
+    try {
+      const res = await fetch(getApiEndpoint('student/exams/apply'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ exam_id: examId }),
+      });
+      const resData = await res.json();
+      if (!res.ok || !resData.success) {
+        setFeedback({ type: 'error', examId, text: resData.error || 'Failed to register for examination.' });
+      } else {
+        setFeedback({
+          type: 'success',
+          examId,
+          text: resData.message || 'Registration submitted successfully!',
+        });
+        await fetchStudentExams();
+      }
+    } catch {
+      setFeedback({ type: 'error', examId, text: 'Network connection error while submitting registration.' });
+    } finally {
+      setApplyingExamId(null);
+    }
+  };
+
+  const openOnlinePaper = async (paperId: number) => {
+    try {
+      const res = await fetch(`${getApiEndpoint('student/exams/attempt')}?paper_id=${paperId}`);
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || 'Unable to open online exam.');
+        return;
+      }
+      setActiveRunner(data);
+      setRunnerAnswers(data.attempt?.answers || {});
+      if (!data.is_finished && data.paper?.duration_minutes) {
+        const startedAt = data.attempt?.started_at ? new Date(data.attempt.started_at).getTime() : Date.now();
+        const totalSec = Number(data.paper.duration_minutes) * 60;
+        const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+        setSecondsLeft(Math.max(0, totalSec - elapsed));
+      } else {
+        setSecondsLeft(null);
+      }
+    } catch {
+      toast.error('Failed to start online exam.');
+    }
+  };
+
+  const handleSubmitOnlineExam = async () => {
+    if (!activeRunner?.paper?.id) return;
+    setSubmittingExam(true);
+    try {
+      const res = await fetch(getApiEndpoint('student/exams/attempt'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'submit',
+          paper_id: activeRunner.paper.id,
+          answers: runnerAnswers,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || 'Submission failed.');
+        return;
+      }
+      toast.success(data.message || 'Online exam submitted!');
+      await openOnlinePaper(activeRunner.paper.id);
+      await fetchStudentExams();
+    } finally {
+      setSubmittingExam(false);
+    }
+  };
+
+  if (loading) {
+    return <TenantLoader fullScreen={false} />;
+  }
+
+  const formatTimer = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  return (
+    <div className="w-full space-y-5 pb-8">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
+        <div>
+          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+            Examinations, Routines &amp; Online Papers
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {[student?.department_name, student?.class_name, student?.section_name, student?.session_name].filter(Boolean).join(' • ') || 'Student Portal'} — Register for exams, view routines, and take public online exams.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link
+            href={tenantUrl('/student/cards')}
+            className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
+          >
+            Admit Cards Desk
+          </Link>
+          <Link
+            href={tenantUrl('/student/fees')}
+            className="px-3 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition cursor-pointer shadow-xs"
+          >
+            Pay Exam Fees
+          </Link>
+        </div>
+      </div>
+
+      {feedback && (
+        <div
+          className={`w-full px-3 py-2 rounded-md text-xs font-medium border ${
+            feedback.type === 'success'
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+              : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
+
+      {/* Online Public Exam Papers */}
+      {onlinePapers.length > 0 && (
+        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <FiAward className="text-primary" /> Public Online Exam Papers
+              </h2>
+              <p className="text-xs text-slate-500">Take published online assessments directly in your portal with instant score tracking.</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {onlinePapers.map((p: any) => {
+              const isSubmitted = p.attempt_status === 'submitted' || p.attempt_status === 'evaluated';
+              return (
+                <div key={p.id} className="border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-xs font-bold text-slate-900 dark:text-white">{p.title}</h3>
+                      <p className="text-[11px] text-slate-500">
+                        {p.subject_name || 'Subject'} {p.exam_name ? `• ${p.exam_name}` : ''}
+                      </p>
+                    </div>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">
+                      {p.duration_minutes} mins
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
+                    <span>Questions: <strong className="font-mono">{p.question_count}</strong></span>
+                    <span>Marks: <strong className="font-mono">{p.total_marks}</strong> (Pass {p.pass_marks})</span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                    {isSubmitted ? (
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
+                          <FiCheckCircle /> Score: <strong className="font-mono">{p.score_obtained} / {p.total_marks}</strong>
+                        </span>
+                        {!p.is_evaluated && <span className="text-[10px] text-amber-600">(Pending teacher review)</span>}
+                      </div>
+                    ) : (
+                      <span className="text-[11px] text-slate-400">
+                        {p.attempt_status === 'in_progress' ? 'Attempt in progress' : 'Ready to attempt'}
+                      </span>
+                    )}
+
+                    <button
+                      onClick={() => openOnlinePaper(p.id)}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-md text-xs font-semibold bg-primary text-white hover:opacity-90 cursor-pointer"
+                    >
+                      <FiPlay className="text-[10px]" />
+                      {isSubmitted ? 'View Result' : p.attempt_status === 'in_progress' ? 'Resume Exam' : 'Start Exam'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Examinations List */}
+      {exams.length === 0 ? (
+        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-8 text-center space-y-1">
+          <p className="text-xs font-medium text-slate-700 dark:text-slate-300">No Examinations Scheduled</p>
+          <p className="text-xs text-slate-400">There are currently no active or published examinations for your academic scope.</p>
+        </div>
+      ) : (
+        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
+          <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Scheduled Assessments Roster</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Review examination dates, category (online/offline), candidate status, and fee clearance.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
+                  <th className="py-2.5 px-3 font-medium">Exam Name</th>
+                  <th className="py-2.5 px-3 font-medium">Category</th>
+                  <th className="py-2.5 px-3 font-medium">Term</th>
+                  <th className="py-2.5 px-3 font-medium">Start – End Date</th>
+                  <th className="py-2.5 px-3 font-medium">Exam Fee</th>
+                  <th className="py-2.5 px-3 font-medium text-center">Registration</th>
+                  <th className="py-2.5 px-3 text-right font-medium">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {exams.map((exam: any) => {
+                  const isRegistered = Boolean(exam.candidate_id);
+                  const isFeePaid = (exam.payment_status || '').toLowerCase() === 'paid';
+                  const feeAmount = parseFloat(exam.exam_fee_amount || 0);
+                  return (
+                    <tr key={exam.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">{exam.name}</td>
+                      <td className="py-2.5 px-3">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${exam.exam_category === 'online' ? 'bg-violet-50 text-violet-700' : 'bg-slate-100 text-slate-600'}`}>
+                          {exam.exam_category || 'offline'}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/20">
+                          {exam.term || 'Term Final'}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                        {exam.start_date ? new Date(exam.start_date).toLocaleDateString('en-GB') : 'TBA'} –{' '}
+                        {exam.end_date ? new Date(exam.end_date).toLocaleDateString('en-GB') : 'TBA'}
+                      </td>
+                      <td className="py-2.5 px-3 font-mono text-slate-900 dark:text-white">
+                        {feeAmount > 0 ? `৳${feeAmount.toFixed(2)}` : 'Free / Included'}
+                      </td>
+                      <td className="py-2.5 px-3 text-center">
+                        {isRegistered ? (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Registered
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                            Not Registered
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          {!isRegistered ? (
+                            <button
+                              type="button"
+                              disabled={applyingExamId === exam.id}
+                              onClick={() => handleApply(exam.id)}
+                              className="px-3 py-1 rounded-md bg-secondary hover:bg-secondary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50"
+                            >
+                              {applyingExamId === exam.id ? 'Registering...' : 'Register'}
+                            </button>
+                          ) : !isFeePaid && feeAmount > 0 ? (
+                            <Link
+                              href={tenantUrl('/student/fees')}
+                              className="px-2.5 py-1 rounded border border-amber-300 text-amber-700 bg-amber-50 hover:bg-amber-100 text-xs font-medium transition"
+                            >
+                              Pay Fee
+                            </Link>
+                          ) : (
+                            <Link
+                              href={tenantUrl('/student/cards')}
+                              className="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-medium transition"
+                            >
+                              Admit Card
+                            </Link>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Real Exam Routines Table */}
+      {routines.length > 0 && (
+        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
+          <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <FiCalendar className="text-primary" /> Subject Exam Routine
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                  <th className="py-2 px-3">Date</th>
+                  <th className="py-2 px-3">Exam</th>
+                  <th className="py-2 px-3">Subject</th>
+                  <th className="py-2 px-3">Time</th>
+                  <th className="py-2 px-3">Room / Hall</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {routines.map((rt: any) => (
+                  <tr key={rt.id}>
+                    <td className="py-2 px-3 font-mono font-semibold">
+                      {rt.exam_date ? new Date(rt.exam_date).toLocaleDateString('en-GB') : 'TBA'}
+                    </td>
+                    <td className="py-2 px-3">{rt.exam_name}</td>
+                    <td className="py-2 px-3 font-semibold">
+                      <span className="inline-flex items-center gap-1"><FiBook className="text-[10px] text-slate-400" /> {rt.subject_name}</span>
+                      {rt.subject_code && <span className="ml-1 font-mono text-[10px] text-slate-400">({rt.subject_code})</span>}
+                    </td>
+                    <td className="py-2 px-3 font-mono">
+                      <span className="inline-flex items-center gap-1"><FiClock className="text-[10px] text-slate-400" /> {rt.start_time} – {rt.end_time}</span>
+                    </td>
+                    <td className="py-2 px-3">{rt.room_number || 'Exam Hall'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Online Exam Runner Modal */}
+      {activeRunner && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{activeRunner.paper?.title}</h3>
+                <p className="text-[11px] text-slate-500">
+                  {activeRunner.paper?.subject_name || 'Online Exam'} • Total Marks: {activeRunner.paper?.total_marks}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                {secondsLeft !== null && !activeRunner.is_finished && (
+                  <span className="px-2.5 py-1 rounded-md font-mono text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                    <FiClock className="inline mr-1" /> {formatTimer(secondsLeft)}
+                  </span>
+                )}
+                <button onClick={() => setActiveRunner(null)} className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">
+                  <FiX className="text-lg" />
+                </button>
+              </div>
+            </div>
+
+            {activeRunner.is_finished && (
+              <div className="px-5 py-3 bg-emerald-50 dark:bg-emerald-950/30 border-b border-emerald-200 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="font-semibold text-emerald-800 dark:text-emerald-300">
+                  Score Obtained: <strong className="font-mono text-sm">{activeRunner.attempt?.score_obtained}</strong> / {activeRunner.paper?.total_marks}
+                  {' '}• Correct: {activeRunner.attempt?.total_correct} • Wrong: {activeRunner.attempt?.total_wrong}
+                </div>
+                <span className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 font-semibold uppercase text-[10px]">
+                  {activeRunner.attempt?.is_evaluated ? 'Evaluated & Synced' : 'Pending Written Grading'}
+                </span>
+              </div>
+            )}
+
+            <div className="p-5 space-y-4 overflow-y-auto flex-1">
+              {activeRunner.paper?.instructions && (
+                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-xs">
+                  <strong>Instructions:</strong> {activeRunner.paper.instructions}
+                </div>
+              )}
+
+              {(activeRunner.questions || []).map((q: any, idx: number) => {
+                const qKey = String(q.id);
+                const val = runnerAnswers[qKey];
+                const isWritten = q.question_type === 'short_answer' || q.question_type === 'essay';
+                const isMulti = q.question_type === 'multiple_select';
+
+                return (
+                  <div key={q.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                        {idx + 1}. {q.question_text}
+                      </p>
+                      <span className="text-[10px] font-mono text-slate-500 shrink-0">{q.marks}m</span>
+                    </div>
+
+                    {isWritten ? (
+                      <textarea
+                        rows={q.question_type === 'essay' ? 4 : 2}
+                        disabled={activeRunner.is_finished}
+                        placeholder="Write your answer here..."
+                        value={typeof val === 'string' ? val : val?.text_answer || ''}
+                        onChange={(e) => setRunnerAnswers({ ...runnerAnswers, [qKey]: e.target.value })}
+                        className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                      />
+                    ) : (
+                      <div className="space-y-1.5">
+                        {(q.options || []).map((opt: any) => {
+                          const selectedIds: number[] = isMulti
+                            ? Array.isArray(val)
+                              ? val.map(Number)
+                              : Array.isArray(val?.option_ids)
+                                ? val.option_ids.map(Number)
+                                : []
+                            : [];
+                          const isChecked = isMulti
+                            ? selectedIds.includes(Number(opt.id))
+                            : Number(val?.option_id ?? val) === Number(opt.id);
+
+                          return (
+                            <label
+                              key={opt.id}
+                              className={`flex items-center gap-2.5 p-2 rounded-lg border text-xs cursor-pointer transition ${
+                                activeRunner.is_finished && opt.is_correct
+                                  ? 'border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30'
+                                  : isChecked
+                                    ? 'border-primary bg-primary/5'
+                                    : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                              }`}
+                            >
+                              <input
+                                type={isMulti ? 'checkbox' : 'radio'}
+                                name={`q-${q.id}`}
+                                disabled={activeRunner.is_finished}
+                                checked={isChecked}
+                                onChange={() => {
+                                  if (isMulti) {
+                                    const nextIds = isChecked
+                                      ? selectedIds.filter((id) => id !== Number(opt.id))
+                                      : [...selectedIds, Number(opt.id)];
+                                    setRunnerAnswers({ ...runnerAnswers, [qKey]: nextIds });
+                                  } else {
+                                    setRunnerAnswers({ ...runnerAnswers, [qKey]: Number(opt.id) });
+                                  }
+                                }}
+                              />
+                              <span className="flex-1">{opt.option_text}</span>
+                              {activeRunner.is_finished && opt.is_correct && (
+                                <span className="text-[10px] font-bold text-emerald-600">Correct Answer</span>
+                              )}
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {!activeRunner.is_finished && (
+              <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-slate-200 dark:border-slate-800">
+                <button
+                  onClick={() => setActiveRunner(null)}
+                  className="px-4 py-1.5 rounded-lg text-xs border border-slate-300 cursor-pointer"
+                >
+                  Save &amp; Close
+                </button>
+                <button
+                  onClick={handleSubmitOnlineExam}
+                  disabled={submittingExam}
+                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50"
+                >
+                  {submittingExam ? 'Submitting...' : 'Submit Final Answers'}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

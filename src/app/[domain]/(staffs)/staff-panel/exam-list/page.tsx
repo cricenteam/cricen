@@ -1,0 +1,704 @@
+'use client';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
+import { FiPlus, FiSearch, FiFilter, FiEdit2, FiTrash2, FiCalendar, FiUsers, FiDollarSign, FiCheckCircle, FiClock, FiAlertCircle, FiX } from 'react-icons/fi';
+export default function ExamListPage() {
+    const params: any = useParams();
+    const domain = params?.domain || '';
+    const [exams, setExams] = useState<any>([]);
+    const [academicConfig, setAcademicConfig] = useState<any>({
+        use_department: false,
+        use_session: true,
+        use_class: true,
+        use_section: false,
+    });
+    const [meta, setMeta] = useState<any>({ departments: [], sessions: [], classes: [], sections: [], subjects: [] });
+    const [loading, setLoading] = useState<any>(true);
+    const [searchTerm, setSearchTerm] = useState<any>('');
+    const [selectedDepartment, setSelectedDepartment] = useState<any>('all');
+    const [selectedClass, setSelectedClass] = useState<any>('all');
+    const [selectedSession, setSelectedSession] = useState<any>('all');
+    const [selectedSection, setSelectedSection] = useState<any>('all');
+    const [selectedCategory, setSelectedCategory] = useState<any>('all');
+    const [selectedStatus, setSelectedStatus] = useState<any>('all');
+    const [pagination, setPagination] = useState<any>({ page: 1, limit: 10, total: 0, totalPages: 1 });
+    const [isModalOpen, setIsModalOpen] = useState<any>(false);
+    const [editingExam, setEditingExam] = useState<any>(null);
+    const [submitting, setSubmitting] = useState<any>(false);
+    const [feedback, setFeedback] = useState<any>(null);
+    const [routineExam, setRoutineExam] = useState<any>(null);
+    const [routines, setRoutines] = useState<any>([]);
+    const [loadingRoutines, setLoadingRoutines] = useState<any>(false);
+    const [routineForm, setRoutineForm] = useState<any>({
+        subject_id: '',
+        exam_date: '',
+        start_time: '10:00 AM',
+        end_time: '01:00 PM',
+        room_number: 'Hall 101',
+        full_marks: '100',
+        pass_marks: '33',
+        instructions: ''
+    });
+    const [formData, setFormData] = useState<any>({
+        name: '',
+        term: 'Final Term',
+        exam_category: 'offline',
+        department_id: '',
+        session_id: '',
+        class_id: '',
+        section_id: '',
+        start_date: '',
+        end_date: '',
+        application_start_date: '',
+        application_end_date: '',
+        status: 'upcoming',
+        is_published: true,
+        description: ''
+    });
+    useEffect(() => {
+        async function loadMeta() {
+            try {
+                const res = await fetch(`/api/${domain}/exams/meta`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.academic_config) {
+                        setAcademicConfig(data.academic_config);
+                    }
+                    setMeta({
+                        departments: data.departments || [],
+                        sessions: data.sessions || [],
+                        classes: data.classes || [],
+                        sections: data.sections || [],
+                        subjects: data.subjects || [],
+                    });
+                    setFormData((prev: any) => ({
+                        ...prev,
+                        department_id: prev.department_id || data.departments?.[0]?.id || '',
+                        session_id: prev.session_id || data.sessions?.[0]?.id || '',
+                        class_id: prev.class_id || data.classes?.[0]?.id || '',
+                        section_id: prev.section_id || data.sections?.[0]?.id || '',
+                    }));
+                }
+            }
+            catch (err: any) {
+                console.error('Failed to load metadata:', err);
+            }
+        }
+        loadMeta();
+    }, [domain]);
+    const fetchExams = useCallback(async (page: any = 1) => {
+        setLoading(true);
+        try {
+            const qParams = new URLSearchParams({
+                page: page.toString(),
+                limit: '10'
+            });
+            if (searchTerm)
+                qParams.append('search', searchTerm as any);
+            if (selectedDepartment !== 'all')
+                qParams.append('department_id', selectedDepartment as any);
+            if (selectedClass !== 'all')
+                qParams.append('class_id', selectedClass as any);
+            if (selectedSession !== 'all')
+                qParams.append('session_id', selectedSession as any);
+            if (selectedSection !== 'all')
+                qParams.append('section_id', selectedSection as any);
+            if (selectedCategory !== 'all')
+                qParams.append('exam_category', selectedCategory as any);
+            if (selectedStatus !== 'all')
+                qParams.append('status', selectedStatus as any);
+            const res = await fetch(`/api/${domain}/exams?${qParams.toString()}`);
+            if (res.ok) {
+                const data = await res.json();
+                if (data.academic_config) {
+                    setAcademicConfig(data.academic_config);
+                }
+                setExams(data.exams || []);
+                if (data.pagination) {
+                    setPagination(data.pagination);
+                }
+            }
+        }
+        catch (err: any) {
+            console.error('Error fetching exams:', err);
+        }
+        finally {
+            setLoading(false);
+        }
+    }, [domain, searchTerm, selectedDepartment, selectedClass, selectedSession, selectedSection, selectedCategory, selectedStatus]);
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            fetchExams(1);
+        }, 250);
+        return () => clearTimeout(timer);
+    }, [fetchExams]);
+    const handleOpenCreate = () => {
+        setEditingExam(null);
+        setFormData({
+            name: '',
+            term: 'Final Term',
+            exam_category: 'offline',
+            department_id: meta.departments[0]?.id || '',
+            session_id: meta.sessions[0]?.id || '',
+            class_id: meta.classes[0]?.id || '',
+            section_id: '',
+            start_date: new Date().toISOString().split('T')[0],
+            end_date: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
+            application_start_date: new Date().toISOString().split('T')[0],
+            application_end_date: new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
+            status: 'upcoming',
+            is_published: true,
+            description: ''
+        });
+        setIsModalOpen(true);
+    };
+    const handleOpenEdit = (exam: any) => {
+        setEditingExam(exam);
+        setFormData({
+            name: exam.name || '',
+            term: exam.term || '',
+            exam_category: exam.exam_category || 'offline',
+            department_id: exam.department_id || '',
+            session_id: exam.session_id || '',
+            class_id: exam.class_id || '',
+            section_id: exam.section_id || '',
+            start_date: exam.start_date ? exam.start_date.split('T')[0] : '',
+            end_date: exam.end_date ? exam.end_date.split('T')[0] : '',
+            application_start_date: exam.application_start_date ? exam.application_start_date.split('T')[0] : '',
+            application_end_date: exam.application_end_date ? exam.application_end_date.split('T')[0] : '',
+            status: exam.status || 'upcoming',
+            is_published: exam.is_published ?? true,
+            description: exam.description || ''
+        });
+        setIsModalOpen(true);
+    };
+    const openRoutineModal = async (exam: any) => {
+        setRoutineExam(exam);
+        setRoutineForm({
+            subject_id: meta.subjects[0]?.id || '',
+            exam_date: exam.start_date ? exam.start_date.split('T')[0] : new Date().toISOString().split('T')[0],
+            start_time: '10:00 AM',
+            end_time: '01:00 PM',
+            room_number: 'Hall 101',
+            full_marks: '100',
+            pass_marks: '33',
+            instructions: ''
+        });
+        setLoadingRoutines(true);
+        try {
+            const res = await fetch(`/api/${domain}/exams/routines?exam_id=${exam.id}`);
+            if (res.ok) {
+                const data = await res.json();
+                setRoutines(data.routines || []);
+            }
+        } finally {
+            setLoadingRoutines(false);
+        }
+    };
+    const handleSaveRoutine = async (e: any) => {
+        e.preventDefault();
+        if (!routineExam) return;
+        const res = await fetch(`/api/${domain}/exams/routines`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...routineForm, exam_id: routineExam.id })
+        });
+        if (res.ok) {
+            const rtRes = await fetch(`/api/${domain}/exams/routines?exam_id=${routineExam.id}`);
+            if (rtRes.ok) {
+                const rtData = await rtRes.json();
+                setRoutines(rtData.routines || []);
+            }
+            fetchExams(pagination.page);
+        }
+    };
+    const handleDeleteRoutine = async (routineId: any) => {
+        const res = await fetch(`/api/${domain}/exams/routines?id=${routineId}`, { method: 'DELETE' });
+        if (res.ok && routineExam) {
+            setRoutines((prev: any) => prev.filter((r: any) => r.id !== routineId));
+            fetchExams(pagination.page);
+        }
+    };
+    const handleSaveExam = async (e: any) => {
+        e.preventDefault();
+        setSubmitting(true);
+        setFeedback(null);
+        try {
+            const url = `/api/${domain}/exams`;
+            const method = editingExam ? 'PUT' : 'POST';
+            const payload = editingExam ? { ...formData, id: editingExam.id } : formData;
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const resData = await res.json();
+            if (!res.ok || !resData.success) {
+                setFeedback({ type: 'error', text: resData.error || 'Failed to save examination.' });
+            }
+            else {
+                setFeedback({ type: 'success', text: resData.message || 'Exam saved successfully.' });
+                setTimeout(() => {
+                    setIsModalOpen(false);
+                    setFeedback(null);
+                    fetchExams(pagination.page);
+                }, 800);
+            }
+        }
+        catch (err: any) {
+            setFeedback({ type: 'error', text: 'Network connection error.' });
+        }
+        finally {
+            setSubmitting(false);
+        }
+    };
+    const handleDelete = async (id: any, name: any) => {
+        if (!true) {
+            return;
+        }
+        try {
+            const res = await fetch(`/api/${domain}/exams?id=${id}`, { method: 'DELETE' });
+            const resData = await res.json();
+            if (res.ok && resData.success) {
+                fetchExams(pagination.page);
+            }
+            else {
+                console.warn(resData.error || 'Failed to delete exam.');
+            }
+        }
+        catch (err: any) {
+            console.warn('Error deleting exam.');
+        }
+    };
+    const activeCount = exams.filter((e: any) => e.status === 'current').length;
+    const upcomingCount = exams.filter((e: any) => e.status === 'upcoming').length;
+    const totalCandidates = exams.reduce((sum: any, e: any) => sum + (parseInt(e.candidate_count) || 0), 0);
+    return (<div className="w-full space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Total Examinations</p>
+          <div className="flex items-baseline justify-between mt-1">
+            <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{pagination.total}</span>
+            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">All Sessions</span>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Current Active</p>
+          <div className="flex items-baseline justify-between mt-1">
+            <span className="text-xl font-bold text-blue-600 dark:text-blue-400 font-mono">{activeCount}</span>
+            <span className="text-[11px] font-medium text-slate-500">In Progress</span>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Upcoming Scheduled</p>
+          <div className="flex items-baseline justify-between mt-1">
+            <span className="text-xl font-bold text-amber-600 dark:text-amber-400 font-mono">{upcomingCount}</span>
+            <span className="text-[11px] font-medium text-amber-600/80">Pending start</span>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Registered Candidates</p>
+          <div className="flex items-baseline justify-between mt-1">
+            <span className="text-xl font-bold text-indigo-600 dark:text-indigo-400 font-mono">{totalCandidates}</span>
+            <span className="text-[11px] font-medium text-indigo-600/80">Total enrolled</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex flex-wrap items-center gap-2 flex-1">
+            <div className="relative min-w-[200px] flex-1 max-w-xs">
+              <FiSearch className="absolute left-3 top-2.5 text-slate-400 text-xs"/>
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+            </div>
+
+            {academicConfig.use_department && (
+              <select value={selectedDepartment} onChange={(e: any) => setSelectedDepartment(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
+                <option value="all">All Departments</option>
+                {meta.departments.map((d: any) => (<option key={d.id} value={d.id}>{d.name}</option>))}
+              </select>
+            )}
+
+            {academicConfig.use_class && (
+              <select value={selectedClass} onChange={(e: any) => setSelectedClass(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
+                <option value="all">All Classes</option>
+                {meta.classes.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
+              </select>
+            )}
+
+            {academicConfig.use_session && (
+              <select value={selectedSession} onChange={(e: any) => setSelectedSession(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
+                <option value="all">All Sessions</option>
+                {meta.sessions.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
+              </select>
+            )}
+
+            {academicConfig.use_section && (
+              <select value={selectedSection} onChange={(e: any) => setSelectedSection(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
+                <option value="all">All Sections</option>
+                {meta.sections.map((sec: any) => (<option key={sec.id} value={sec.id}>{sec.name}</option>))}
+              </select>
+            )}
+
+            <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
+              <option value="all">All Categories</option>
+              <option value="offline">Offline</option>
+              <option value="online">Online</option>
+            </select>
+
+            <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
+              <option value="all">All Status</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="current">Current</option>
+              <option value="completed">Completed</option>
+              <option value="published">Published</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button onClick={handleOpenCreate} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer shadow-xs">
+              <FiPlus className="text-sm"/> Create Examination
+            </button>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+          <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
+              <tr>
+                <th className="px-3 py-2.5">Examination / Category</th>
+                <th className="px-3 py-2.5">Academic Scope</th>
+                <th className="px-3 py-2.5">Timeline (Start - End)</th>
+                <th className="px-3 py-2.5 text-center">Routine</th>
+                <th className="px-3 py-2.5 text-center">Candidates</th>
+                <th className="px-3 py-2.5 text-center">Fees Setup</th>
+                <th className="px-3 py-2.5">Status</th>
+                <th className="px-3 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {loading ? (<tr>
+                  <td colSpan={8} className="px-3 py-10 text-center">
+                    <div className="flex items-center justify-center">
+                      <div className="loader loader-sm"/>
+                    </div>
+                  </td>
+                </tr>) : exams.length === 0 ? (<tr>
+                  <td colSpan={8} className="px-3 py-8 text-center text-slate-400">
+                    No examination schedules found matching your query.
+                  </td>
+                </tr>) : (exams.map((row: any) => (<tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-semibold text-slate-900 dark:text-white">{row.name}</span>
+                        <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${row.exam_category === 'online' ? 'bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+                          {row.exam_category || 'offline'}
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Term: {row.term}</div>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <div className="font-medium text-slate-800 dark:text-slate-200">
+                        {[row.department_name, row.class_name, row.section_name].filter(Boolean).join(' • ') || 'All Scope'}
+                      </div>
+                      <div className="text-[10px] text-slate-400">{row.session_name || 'All Sessions'}</div>
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap text-[11px] font-mono">
+                      <div>{row.start_date ? new Date(row.start_date).toLocaleDateString() : 'TBA'}</div>
+                      <div className="text-slate-400">to {row.end_date ? new Date(row.end_date).toLocaleDateString() : 'TBA'}</div>
+                    </td>
+                    <td className="px-3 py-2.5 text-center">
+                      <button onClick={() => openRoutineModal(row)} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition cursor-pointer">
+                        <FiCalendar className="text-[9px]"/> {row.routine_count || 0} Subjects
+                      </button>
+                    </td>
+                    <td className="px-3 py-2.5 text-center">
+                      <Link href={`/staff-panel/exam-admit-cards?exam_id=${row.id}`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition">
+                        <FiUsers className="text-[9px]"/> {row.candidate_count} Candidates
+                      </Link>
+                    </td>
+                    <td className="px-3 py-2.5 text-center">
+                      <Link href={`/staff-panel/fees-exam?exam_id=${row.id}`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">
+                        <FiDollarSign className="text-[9px]"/> {row.fee_count} Fee Types
+                      </Link>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${row.status === 'current'
+                ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800'
+                : row.status === 'upcoming'
+                    ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
+                    : row.status === 'completed'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                        : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
+                        {row.status}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
+                      <button onClick={() => handleOpenEdit(row)} title="Edit Examination" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 transition cursor-pointer">
+                        <FiEdit2 className="text-xs"/>
+                      </button>
+                      <button onClick={() => handleDelete(row.id, row.name)} title="Delete Examination" className="p-1 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer">
+                        <FiTrash2 className="text-xs"/>
+                      </button>
+                    </td>
+                  </tr>)))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <span>
+            Showing {exams.length > 0 ? (pagination.page - 1) * pagination.limit + 1 : 0} to{' '}
+            {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} entries
+          </span>
+          <div className="flex items-center gap-1 font-mono">
+            <button onClick={() => fetchExams(pagination.page - 1)} disabled={pagination.page <= 1} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
+              Previous
+            </button>
+            <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded font-bold text-slate-900 dark:text-white">
+              {pagination.page} / {pagination.totalPages || 1}
+            </span>
+            <button onClick={() => fetchExams(pagination.page + 1)} disabled={pagination.page >= pagination.totalPages} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {isModalOpen && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+              <h3 className="font-bold text-slate-900 dark:text-white text-base">
+                {editingExam ? 'Edit Examination' : 'Create Examination Schedule'}
+              </h3>
+              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+                <FiX className="text-lg"/>
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveExam} className="p-6 space-y-4">
+              {feedback && (<div className={`p-3 rounded-lg text-xs font-medium flex items-center gap-2 ${feedback.type === 'error'
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300'
+                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'}`}>
+                  {feedback.type === 'error' ? <FiAlertCircle /> : <FiCheckCircle />}
+                  <span>{feedback.text}</span>
+                </div>)}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Exam Title *
+                  </label>
+                  <input type="text" required value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Term / Session Period *
+                  </label>
+                  <input type="text" required value={formData.term} onChange={(e: any) => setFormData({ ...formData, term: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Exam Category *
+                  </label>
+                  <select value={formData.exam_category} onChange={(e: any) => setFormData({ ...formData, exam_category: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="offline">Offline Exam</option>
+                    <option value="online">Online Exam</option>
+                  </select>
+                </div>
+
+                {academicConfig.use_department && (
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Department
+                    </label>
+                    <select value={formData.department_id} onChange={(e: any) => setFormData({ ...formData, department_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                      <option value="">All Departments</option>
+                      {meta.departments.map((d: any) => (<option key={d.id} value={d.id}>{d.name}</option>))}
+                    </select>
+                  </div>
+                )}
+
+                {academicConfig.use_session && (
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Academic Session
+                    </label>
+                    <select value={formData.session_id} onChange={(e: any) => setFormData({ ...formData, session_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                      <option value="">All Sessions</option>
+                      {meta.sessions.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
+                    </select>
+                  </div>
+                )}
+
+                {academicConfig.use_class && (
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Target Class
+                    </label>
+                    <select value={formData.class_id} onChange={(e: any) => setFormData({ ...formData, class_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                      <option value="">All Classes</option>
+                      {meta.classes.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
+                    </select>
+                  </div>
+                )}
+
+                {academicConfig.use_section && (
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Target Section
+                    </label>
+                    <select value={formData.section_id} onChange={(e: any) => setFormData({ ...formData, section_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                      <option value="">All Sections</option>
+                      {meta.sections.map((sec: any) => (<option key={sec.id} value={sec.id}>{sec.name}</option>))}
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Exam Status
+                  </label>
+                  <select value={formData.status} onChange={(e: any) => setFormData({ ...formData, status: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="upcoming">Upcoming</option>
+                    <option value="current">Current (Active)</option>
+                    <option value="completed">Completed</option>
+                    <option value="published">Published</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Start Date *
+                  </label>
+                  <input type="date" required value={formData.start_date} onChange={(e: any) => setFormData({ ...formData, start_date: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    End Date *
+                  </label>
+                  <input type="date" required value={formData.end_date} onChange={(e: any) => setFormData({ ...formData, end_date: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Application Start Date
+                  </label>
+                  <input type="date" value={formData.application_start_date} onChange={(e: any) => setFormData({ ...formData, application_start_date: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Application End Date
+                  </label>
+                  <input type="date" value={formData.application_end_date} onChange={(e: any) => setFormData({ ...formData, application_end_date: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Description & Instructions
+                  </label>
+                  <textarea rows={2} value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+                </div>
+
+                <div className="sm:col-span-2 flex items-center gap-2 pt-1">
+                  <input type="checkbox" id="is_published" checked={formData.is_published} onChange={(e: any) => setFormData({ ...formData, is_published: e.target.checked })} className="rounded text-emerald-600 focus:ring-emerald-500"/>
+                  <label htmlFor="is_published" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                    Publish to Student Portal and Examination timetable
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                  Cancel
+                </button>
+                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer disabled:opacity-50 min-w-[130px] flex items-center justify-center">
+                  {submitting ? (<div className="loader loader-sm loader-white"/>) : editingExam ? ('Update Examination') : ('Create Examination')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>)}
+
+      {routineExam && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <h3 className="font-bold text-slate-900 dark:text-white text-base">
+                  Exam Routine: {routineExam.name}
+                </h3>
+                <p className="text-[11px] text-slate-500">Schedule exam dates, start/end times, rooms, and subjects.</p>
+              </div>
+              <button onClick={() => setRoutineExam(null)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+                <FiX className="text-lg"/>
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4 overflow-y-auto">
+              <form onSubmit={handleSaveRoutine} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700">
+                <select required value={routineForm.subject_id} onChange={(e: any) => setRoutineForm({ ...routineForm, subject_id: e.target.value })} className="col-span-2 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                  <option value="">Select Subject *</option>
+                  {meta.subjects.map((s: any) => (<option key={s.id} value={s.id}>{s.name} ({s.code})</option>))}
+                </select>
+                <input type="date" required value={routineForm.exam_date} onChange={(e: any) => setRoutineForm({ ...routineForm, exam_date: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                <input type="text" placeholder="Room (e.g. Hall 101)" value={routineForm.room_number} onChange={(e: any) => setRoutineForm({ ...routineForm, room_number: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                <input type="text" required placeholder="Start (10:00 AM)" value={routineForm.start_time} onChange={(e: any) => setRoutineForm({ ...routineForm, start_time: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                <input type="text" required placeholder="End (01:00 PM)" value={routineForm.end_time} onChange={(e: any) => setRoutineForm({ ...routineForm, end_time: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                <input type="number" step="0.5" placeholder="Full Marks" value={routineForm.full_marks} onChange={(e: any) => setRoutineForm({ ...routineForm, full_marks: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                <button type="submit" className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+                  + Add / Update Row
+                </button>
+              </form>
+
+              <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+                <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
+                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500">
+                    <tr>
+                      <th className="px-3 py-2">Subject</th>
+                      <th className="px-3 py-2">Date</th>
+                      <th className="px-3 py-2">Time</th>
+                      <th className="px-3 py-2">Room</th>
+                      <th className="px-3 py-2">Marks</th>
+                      <th className="px-3 py-2 text-right">Remove</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {loadingRoutines ? (
+                      <tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">Loading routine...</td></tr>
+                    ) : routines.length === 0 ? (
+                      <tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">No subject routines added yet.</td></tr>
+                    ) : (
+                      routines.map((rt: any) => (
+                        <tr key={rt.id}>
+                          <td className="px-3 py-2 font-semibold">{rt.subject_name} <span className="text-[10px] font-mono text-slate-400">{rt.subject_code}</span></td>
+                          <td className="px-3 py-2 font-mono">{rt.exam_date ? new Date(rt.exam_date).toLocaleDateString() : ''}</td>
+                          <td className="px-3 py-2 font-mono">{rt.start_time} – {rt.end_time}</td>
+                          <td className="px-3 py-2">{rt.room_number || 'N/A'}</td>
+                          <td className="px-3 py-2 font-mono">{rt.full_marks} (Pass {rt.pass_marks})</td>
+                          <td className="px-3 py-2 text-right">
+                            <button onClick={() => handleDeleteRoutine(rt.id)} className="text-rose-500 hover:text-rose-700 p-1 cursor-pointer">
+                              <FiTrash2 className="text-xs"/>
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>)}
+    </div>);
+}

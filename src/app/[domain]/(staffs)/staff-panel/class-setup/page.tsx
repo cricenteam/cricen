@@ -1,0 +1,353 @@
+'use client';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useParams } from 'next/navigation';
+
+export default function ClassSetupPage() {
+  const params: any = useParams();
+  const domain = params?.domain || '';
+  const [classes, setClasses] = useState<any>([]);
+  const [loading, setLoading] = useState<any>(true);
+  const [searchTerm, setSearchTerm] = useState<any>('');
+  const [isFormOpen, setIsFormOpen] = useState<any>(false);
+  const [editingClass, setEditingClass] = useState<any>(null);
+  const [formData, setFormData] = useState<any>({
+    name: '',
+    code: '',
+    max_seats: 40,
+    description: ''
+  });
+  const [submitting, setSubmitting] = useState<any>(false);
+  const [errorMsg, setErrorMsg] = useState<any>('');
+  const [successMsg, setSuccessMsg] = useState<any>('');
+  const [deleteConfirmId, setDeleteConfirmId] = useState<any>(null);
+  const [deletingId, setDeletingId] = useState<any>(null);
+  const formSectionRef = useRef<any>(null);
+
+  const fetchClasses = useCallback(async (silent: any = false) => {
+    try {
+      if (!silent)
+        setLoading(true);
+      const res = await fetch(`/api/${domain}/staff/panel/classes`);
+      const data = await res.json();
+      if (data.success) {
+        setClasses(data.classes || []);
+      }
+      else {
+        setErrorMsg(data.error || 'Failed to fetch classes.');
+      }
+    }
+    catch {
+      setErrorMsg('Network error fetching classes.');
+    }
+    finally {
+      setLoading(false);
+    }
+  }, [domain]);
+
+  useEffect(() => {
+    fetchClasses(false);
+  }, [fetchClasses]);
+
+  const filteredClasses = useMemo(() => {
+    const q = searchTerm.toLowerCase();
+    return classes.filter((c: any) =>
+      c.name.toLowerCase().includes(q) ||
+      (c.code && c.code.toLowerCase().includes(q)) ||
+      (c.description && c.description.toLowerCase().includes(q))
+    );
+  }, [classes, searchTerm]);
+
+  const totalSeats = useMemo(() => {
+    return classes.reduce((sum: any, c: any) => sum + (parseInt(c.max_seats, 10) || 0), 0);
+  }, [classes]);
+
+  const totalSubjects = useMemo(() => {
+    return classes.reduce((sum: any, c: any) => sum + (parseInt(c.subject_count, 10) || 0), 0);
+  }, [classes]);
+
+  const openCreateForm = () => {
+    setEditingClass(null);
+    setFormData({
+      name: '',
+      code: `CLS-${classes.length + 1}`,
+      max_seats: 40,
+      description: ''
+    });
+    setErrorMsg('');
+    setIsFormOpen(true);
+    setDeleteConfirmId(null);
+    setTimeout(() => {
+      formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
+
+  const openEditForm = (classItem: any) => {
+    setEditingClass(classItem);
+    setFormData({
+      name: classItem.name,
+      code: classItem.code,
+      max_seats: classItem.max_seats || 40,
+      description: classItem.description || ''
+    });
+    setErrorMsg('');
+    setIsFormOpen(true);
+    setDeleteConfirmId(null);
+    setTimeout(() => {
+      formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
+
+  const closeForm = () => {
+    setIsFormOpen(false);
+    setEditingClass(null);
+    setErrorMsg('');
+  };
+
+  const handleFormSubmit = async (e: any) => {
+    e.preventDefault();
+    if (!formData.name.trim()) {
+      setErrorMsg('Class Name is required.');
+      return;
+    }
+    try {
+      setSubmitting(true);
+      setErrorMsg('');
+      const url = `/api/${domain}/staff/panel/classes`;
+      const method = editingClass ? 'PUT' : 'POST';
+      const body = editingClass ? { ...formData, id: editingClass.id } : formData;
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSuccessMsg(data.message || 'Class saved successfully.');
+        setTimeout(() => setSuccessMsg(''), 4000);
+        setIsFormOpen(false);
+        setEditingClass(null);
+        fetchClasses(true);
+      }
+      else {
+        setErrorMsg(data.error || 'Failed to save class.');
+      }
+    }
+    catch {
+      setErrorMsg('Network error saving class.');
+    }
+    finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async (id: any) => {
+    try {
+      setDeletingId(id);
+      const res = await fetch(`/api/${domain}/staff/panel/classes?id=${id}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSuccessMsg('Class deleted successfully.');
+        setTimeout(() => setSuccessMsg(''), 4000);
+        setDeleteConfirmId(null);
+        fetchClasses(true);
+      }
+      else {
+        setErrorMsg(data.error || 'Failed to delete class.');
+      }
+    }
+    catch {
+      setErrorMsg('Network error deleting class.');
+    }
+    finally {
+      setDeletingId(null);
+    }
+  };
+
+  return (<div className="w-full space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Classes</p>
+          <div className="flex items-baseline justify-between mt-1">
+            <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">{classes.length}</span>
+            <span className="text-[10px] font-medium text-slate-500">Independent Levels</span>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Capacity</p>
+          <div className="flex items-baseline justify-between mt-1">
+            <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">{totalSeats}</span>
+            <span className="text-[10px] font-medium text-slate-500">Seats Available</span>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Mapped Subjects</p>
+          <div className="flex items-baseline justify-between mt-1">
+            <span className="text-xl font-semibold text-emerald-600 dark:text-emerald-400 font-mono">{totalSubjects}</span>
+            <span className="text-[10px] font-medium text-emerald-600">Curriculum Links</span>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Profiles Configured</p>
+          <div className="flex items-baseline justify-between mt-1">
+            <span className="text-xl font-semibold text-blue-600 dark:text-blue-400 font-mono">
+              {classes.filter((c: any) => c.has_information).length}
+            </span>
+            <span className="text-[10px] font-medium text-blue-600">With Class Info</span>
+          </div>
+        </div>
+      </div>
+
+      {successMsg && (<div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 rounded text-xs text-emerald-800 dark:text-emerald-200 font-medium">
+          {successMsg}
+        </div>)}
+
+      {errorMsg && (<div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded text-xs text-rose-800 dark:text-rose-200 font-medium">
+          {errorMsg}
+        </div>)}
+
+      {isFormOpen && (<div ref={formSectionRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                {editingClass ? `Edit Class: ${editingClass.name}` : 'Create New Class'}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Define independent class level, unique code, and default seat capacity.
+              </p>
+            </div>
+            <button type="button" onClick={closeForm} className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
+              Close
+            </button>
+          </div>
+
+          <form onSubmit={handleFormSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Class Name <span className="text-rose-500">*</span>
+                </label>
+                <input type="text" aria-label="Class Name" value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900"/>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Class Code / Identifier <span className="text-rose-500">*</span>
+                </label>
+                <input type="text" aria-label="Class Code" value={formData.code} onChange={(e: any) => setFormData({ ...formData, code: e.target.value })} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono uppercase"/>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Maximum Seat Capacity
+                </label>
+                <input type="number" aria-label="Maximum Seat Capacity" min="1" max="2000" value={formData.max_seats} onChange={(e: any) => setFormData({ ...formData, max_seats: e.target.value })} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono"/>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Description / Remarks
+              </label>
+              <input type="text" aria-label="Description" value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <button type="button" onClick={closeForm} className="px-3.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+                Cancel
+              </button>
+              <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer disabled:opacity-50 min-w-[110px] flex items-center justify-center gap-1.5">
+                {submitting ? (<span>Saving...</span>) : editingClass ? (<span>Update Class</span>) : (<span>Create Class</span>)}
+              </button>
+            </div>
+          </form>
+        </div>)}
+
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-1 max-w-md">
+            <input type="text" aria-label="Search classes" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900"/>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => fetchClasses(false)} className="px-2.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">
+              Refresh
+            </button>
+            <button type="button" onClick={openCreateForm} className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer">
+              <span>+ Add Class</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          {loading ? (<div className="py-12 flex justify-center items-center">
+              <span className="text-xs text-slate-400">Loading classes...</span>
+            </div>) : filteredClasses.length === 0 ? (<div className="py-12 text-center space-y-2">
+              <p className="text-xs font-medium text-slate-600 dark:text-slate-400">No classes configured yet.</p>
+              <button type="button" onClick={openCreateForm} className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+                Set up your first school class
+              </button>
+            </div>) : (<table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider">
+                  <th className="py-2.5 px-3">Class / Grade</th>
+                  <th className="py-2.5 px-3">Class Code</th>
+                  <th className="py-2.5 px-3">Max Seats</th>
+                  <th className="py-2.5 px-3">Subjects</th>
+                  <th className="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
+                {filteredClasses.map((item: any) => (<tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
+                    <td className="py-3 px-3 font-semibold text-slate-900 dark:text-white">
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-semibold text-[11px] text-slate-700 dark:text-slate-300 shrink-0">
+                          {item.name?.slice(0, 2).toUpperCase() || 'CL'}
+                        </div>
+                        <div>
+                          <div>{item.name}</div>
+                          {item.description && (<div className="text-[10px] text-slate-400 font-normal truncate max-w-xs">{item.description}</div>)}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 px-3">
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                        {item.code}
+                      </span>
+                    </td>
+                    <td className="py-3 px-3 font-mono text-slate-700 dark:text-slate-300">
+                      {item.max_seats} seats
+                    </td>
+                    <td className="py-3 px-3">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                        <span>{item.subject_count || 0} subjects</span>
+                      </span>
+                    </td>
+                    <td className="py-3 px-3 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button type="button" onClick={() => openEditForm(item)} className="px-2 py-1 rounded text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                          Edit
+                        </button>
+                        {deleteConfirmId === item.id ? (<div className="inline-flex items-center gap-1">
+                            <button type="button" onClick={() => handleDelete(item.id)} disabled={deletingId === item.id} className="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-semibold hover:bg-rose-700 cursor-pointer disabled:opacity-50">
+                              {deletingId === item.id ? 'Deleting...' : 'Confirm'}
+                            </button>
+                            <button type="button" onClick={() => setDeleteConfirmId(null)} className="px-1.5 py-1 rounded text-slate-400 hover:text-slate-600 text-[10px] cursor-pointer">
+                              Cancel
+                            </button>
+                          </div>) : (<button type="button" onClick={() => setDeleteConfirmId(item.id)} className="px-2 py-1 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer">
+                            Delete
+                          </button>)}
+                      </div>
+                    </td>
+                  </tr>))}
+              </tbody>
+            </table>)}
+        </div>
+      </div>
+    </div>);
+}

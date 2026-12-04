@@ -1,0 +1,235 @@
+import { NextResponse } from 'next/server';
+import * as XLSX from 'xlsx';
+import { queryDb } from 'src/lib/database/db';
+import { verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+export async function POST(request: any, context: any) {
+    try {
+        const auth = await verifyStudentStaffAccess(request, context, 'create');
+        if (auth.error) {
+            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+        }
+        const { website } = auth;
+        const contentType = request.headers.get('content-type') || '';
+        let rawRows: any[] = [];
+        if (contentType.includes('multipart/form-data')) {
+            const formData = await request.formData();
+            const file = formData.get('file');
+            if (!file || typeof file === 'string') {
+                return NextResponse.json({ success: false, error: 'Excel or CSV file is required.' }, { status: 400 });
+            }
+            const buffer = Buffer.from(await file.arrayBuffer());
+            const workbook = XLSX.read(buffer, { type: 'buffer' });
+            const firstSheetName = workbook.SheetNames[0];
+            if (!firstSheetName) {
+                return NextResponse.json({ success: false, error: 'Spreadsheet has no sheets.' }, { status: 400 });
+            }
+            const worksheet = workbook.Sheets[firstSheetName];
+            rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+        }
+        else {
+            const body = await request.json();
+            rawRows = Array.isArray(body.students) ? body.students : (Array.isArray(body) ? body : []);
+        }
+        if (!rawRows || rawRows.length === 0) {
+            return NextResponse.json({ success: false, error: 'No student records found to import.' }, { status: 400 });
+        }
+        const config = await getWebsiteAcademicConfig(website.id);
+        const deptLabel = config.labels?.department || 'Department';
+        const classLabel = config.labels?.class || 'Class';
+        const sectionLabel = config.labels?.section || 'Section';
+        const sessionLabel = config.labels?.session || 'Session';
+        const [deptsRes, classesRes, sectionsRes, sessionsRes] = await Promise.all([
+            queryDb(`SELECT id, name, code FROM website_departments WHERE website_id = $1`, [website.id]),
+            queryDb(`SELECT id, name, code, department_id, session_id FROM website_classes WHERE website_id = $1`, [website.id]),
+            queryDb(`SELECT id, name, class_id FROM website_sections WHERE website_id = $1`, [website.id]),
+            queryDb(`SELECT id, name FROM website_sessions WHERE website_id = $1`, [website.id]),
+        ]);
+        const deptsList = deptsRes.rows;
+        const classesList = classesRes.rows;
+        const sectionsList = sectionsRes.rows;
+        const sessionsList = sessionsRes.rows;
+        const pickCell = (row: any, keys: string[]) => {
+            for (const key of keys) {
+                if (row[key] !== undefined && row[key] !== null && String(row[key]).trim() !== '') {
+                    return row[key];
+                }
+            }
+            const lowerEntries = Object.entries(row).map(([k, v]) => [k.trim().toLowerCase(), v]);
+            for (const key of keys) {
+                const match = lowerEntries.find(([lk]) => lk === key.trim().toLowerCase());
+                if (match && match[1] !== undefined && match[1] !== null && String(match[1]).trim() !== '') {
+                    return match[1];
+                }
+            }
+            return '';
+        };
+        const findDepartmentId = (val: any) => {
+            if (!val)
+                return null;
+            const str = String(val).trim().toLowerCase();
+            const found = deptsList.find((d: any) => (d.code && d.code.toLowerCase() === str) || d.name.toLowerCase() === str || String(d.id) === str);
+            return found ? found.id : null;
+        };
+        const findClassId = (val: any) => {
+            if (!val)
+                return null;
+            const str = String(val).trim().toLowerCase();
+            const found = classesList.find((c: any) => (c.code && c.code.toLowerCase() === str) || c.name.toLowerCase() === str || String(c.id) === str);
+            return found ? found.id : null;
+        };
+        const findSectionId = (val: any, classId?: any) => {
+            if (!val)
+                return null;
+            const str = String(val).trim().toLowerCase();
+            const byClass = classId ? sectionsList.find((s: any) => String(s.class_id) === String(classId) && (s.name.toLowerCase() === str || String(s.id) === str)) : null;
+            const found = byClass || sectionsList.find((s: any) => s.name.toLowerCase() === str || String(s.id) === str);
+            return found ? found.id : null;
+        };
+        const findSessionId = (val: any) => {
+            if (!val)
+                return null;
+            const str = String(val).trim().toLowerCase();
+            const found = sessionsList.find((s: any) => s.name.toLowerCase() === str || String(s.id) === str);
+            return found ? found.id : null;
+        };
+        const results: { total: number; successful: number; failed: number; created: any[]; errors: any[] } = {
+            total: rawRows.length,
+            successful: 0,
+            failed: 0,
+            created: [],
+            errors: [],
+        };
+        const seenRegistrations = new Set<string>();
+        for (let i = 0; i < rawRows.length; i++) {
+            const row = rawRows[i];
+            const rowIdx = i + 1;
+            const rawReg = String(pickCell(row, ['Registration No', 'Registration Number', 'Registration', 'registration_no', 'reginumber', 'Reg No']) || '').trim().replace(/^REG-?/i, '');
+            const deptInput = pickCell(row, [deptLabel, 'Department', 'Department Name', 'department_id', 'department']);
+            const classInput = pickCell(row, [classLabel, 'Class', 'Class Code', 'Class Name', 'class_id', 'class']);
+            const sectionInput = pickCell(row, [sectionLabel, 'Section', 'Section Name', 'section_id', 'section']);
+            const sessionInput = pickCell(row, [sessionLabel, 'Academic Year', 'Session', 'Session Name', 'session_id', 'session']);
+            const rollNo = String(pickCell(row, ['Roll No', 'Roll Number', 'Roll', 'roll_no']) || '').trim() || null;
+            if (!rawReg) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, error: 'Registration number is missing.' });
+                continue;
+            }
+            const resolvedClassId = config.use_class ? findClassId(classInput) : null;
+            if (config.use_class && config.require_class && !resolvedClassId) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${classLabel} "${classInput || 'Blank'}" could not be matched.` });
+                continue;
+            }
+            if (config.use_class && classInput && !resolvedClassId) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${classLabel} "${classInput}" could not be matched.` });
+                continue;
+            }
+            const matchedClass = resolvedClassId ? classesList.find((c: any) => String(c.id) === String(resolvedClassId)) : null;
+            const explicitDeptId = config.use_department ? findDepartmentId(deptInput) : null;
+            if (config.use_department && deptInput && !explicitDeptId) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${deptLabel} "${deptInput}" could not be matched.` });
+                continue;
+            }
+            const resolvedDeptId = config.use_department ? (explicitDeptId || matchedClass?.department_id || null) : null;
+            if (config.use_department && config.require_department && !resolvedDeptId) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${deptLabel} is required.` });
+                continue;
+            }
+            const explicitSessionId = config.use_session ? findSessionId(sessionInput) : null;
+            if (config.use_session && sessionInput && !explicitSessionId) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${sessionLabel} "${sessionInput}" could not be matched.` });
+                continue;
+            }
+            const resolvedSessionId = config.use_session ? (explicitSessionId || matchedClass?.session_id || null) : null;
+            if (config.use_session && config.require_session && !resolvedSessionId) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${sessionLabel} is required.` });
+                continue;
+            }
+            const resolvedSectionId = config.use_section ? findSectionId(sectionInput, resolvedClassId) : null;
+            if (config.use_section && sectionInput && !resolvedSectionId) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${sectionLabel} "${sectionInput}" could not be matched.` });
+                continue;
+            }
+            if (config.use_section && config.require_section && !resolvedSectionId) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${sectionLabel} is required.` });
+                continue;
+            }
+            const regNo = rawReg;
+            const normReg = regNo.toLowerCase();
+            if (seenRegistrations.has(normReg)) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: regNo, error: 'Duplicate registration number in batch. Student registration must be unique.' });
+                continue;
+            }
+            const regCheck = await queryDb(
+                `SELECT id FROM website_students
+                 WHERE website_id = $1
+                   AND LOWER(TRIM(REGEXP_REPLACE(registration_no, '^reg-?', '', 'i'))) = LOWER(TRIM($2))
+                 LIMIT 1`,
+                [website.id, regNo]
+            );
+            if (regCheck.rows.length > 0) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: regNo, error: 'Registration number already exists. Student registration must be unique.' });
+                continue;
+            }
+            seenRegistrations.add(normReg);
+            try {
+                const insertRes = await queryDb(`INSERT INTO website_students (
+              website_id, department_id, session_id, class_id, section_id,
+              registration_no, roll_no, is_completed
+           )
+           VALUES (
+              $1, $2, $3, $4, $5,
+              $6, $7, FALSE
+           )
+           RETURNING id, registration_no, roll_no, department_id, class_id, section_id, session_id, is_completed`, [
+                    website.id,
+                    resolvedDeptId,
+                    resolvedSessionId,
+                    resolvedClassId,
+                    resolvedSectionId,
+                    regNo,
+                    rollNo || null,
+                ]);
+                const newStudent = insertRes.rows[0];
+                results.successful++;
+                results.created.push({
+                    row: rowIdx,
+                    id: newStudent.id,
+                    registration_no: newStudent.registration_no,
+                    roll_no: newStudent.roll_no,
+                    is_completed: newStudent.is_completed,
+                });
+            }
+            catch (insertErr: any) {
+                results.failed++;
+                const isUniqueErr = insertErr?.code === '23505';
+                results.errors.push({
+                    row: rowIdx,
+                    registration_no: regNo,
+                    error: isUniqueErr
+                        ? 'Registration number already exists. Student registration must be unique.'
+                        : (insertErr.message || 'Database insert failed.'),
+                });
+            }
+        }
+        return NextResponse.json({
+            success: true,
+            message: `Batch import complete. Successfully imported ${results.successful} of ${results.total} students into website_students.`,
+            payload: results,
+        });
+    }
+    catch (error: any) {
+        console.error('Error in bulk student import:', error);
+        return NextResponse.json({ success: false, error: 'Bulk import failed: ' + error.message }, { status: 500 });
+    }
+}

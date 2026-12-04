@@ -1,0 +1,1208 @@
+export const staffNavData = [
+    {
+        "title": "Class",
+        "module": "routine",
+        "children": [
+            {
+                "title": "Departments",
+                "module": "routine",
+                "path": "/departments"
+            },
+            {
+                "title": "Info",
+                "module": "routine",
+                "path": "/department-information"
+            },
+            {
+                "title": "Academic Heads",
+                "module": "routine",
+                "path": "/department-head"
+            },
+            {
+                "title": "Classes",
+                "module": "routine",
+                "path": "/class-information"
+            },
+            {
+                "title": "Year",
+                "module": "routine",
+                "path": "/academic-year"
+            },
+            {
+                "title": "Setup",
+                "module": "routine",
+                "path": "/class-setup"
+            },
+            {
+                "title": "Sections",
+                "module": "routine",
+                "path": "/class-section"
+            },
+            {
+                "title": "Subjects",
+                "module": "routine",
+                "path": "/subjects"
+            },
+            {
+                "title": "Syllabus",
+                "module": "routine",
+                "path": "/class-subject"
+            },
+            {
+                "title": "Routine",
+                "module": "routine",
+                "path": "/class-routine"
+            },
+            {
+                "title": "Teachers",
+                "module": "routine",
+                "path": "/class-teacher"
+            },
+            {
+                "title": "Classrooms",
+                "module": "lms",
+                "path": "/classrooms"
+            }
+        ]
+    },
+    {
+        "title": "Students",
+        "module": "sis",
+        "children": [
+            {
+                "title": "Directory",
+                "module": "sis",
+                "path": "/student-data"
+            },
+            {
+                "title": "Registration",
+                "module": "sis",
+                "path": "/student-registration"
+            },
+            {
+                "title": "Verify",
+                "module": "sis",
+                "path": "/student-verify"
+            },
+            {
+                "title": "Update",
+                "module": "sis",
+                "children": [
+                    {
+                        "title": "Basic",
+                        "module": "sis",
+                        "path": "/student-basic-info"
+                    },
+                    {
+                        "title": "Academic",
+                        "module": "sis",
+                        "path": "/student-academic-info"
+                    },
+                    {
+                        "title": "Address",
+                        "module": "sis",
+                        "path": "/student-address-info"
+                    },
+                    {
+                        "title": "Guardians",
+                        "module": "sis",
+                        "path": "/student-guardian-data"
+                    },
+                    {
+                        "title": "Image",
+                        "module": "sis",
+                        "path": "/student-images"
+                    }
+                ]
+            },
+            {
+                "title": "Migration",
+                "module": "sis",
+                "children": [
+                    {
+                        "title": "General",
+                        "module": "sis",
+                        "path": "/student-general-migration"
+                    },
+                    {
+                        "title": "Merit",
+                        "module": "sis",
+                        "path": "/student-merit-migration"
+                    }
+                ]
+            },
+            {
+                "title": "Delete",
+                "module": "sis",
+                "path": "/student-delete"
+            },
+            {
+                "title": "Dropout",
+                "module": "sis",
+                "path": "/student-drop-out"
+            },
+            {
+                "title": "Exits",
+                "module": "sis",
+                "path": "/student-exits"
+            },
+            {
+                "title": "IDCard",
+                "module": "sis",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "sis",
+                        "path": "/student-id-card-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "sis",
+                        "path": "/student-id-card-download"
+                    }
+                ]
+            },
+            {
+                "title": "Search",
+                "module": "sis",
+                "children": [
+                    {
+                        "title": "Single",
+                        "module": "sis",
+                        "path": "/search-single-student"
+                    },
+                    {
+                        "title": "Filtered",
+                        "module": "sis",
+                        "path": "/search-filtered-students"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "title": "Admissions",
+        "module": "admissions",
+        "children": [
+            {
+                "title": "Circulars",
+                "module": "admissions",
+                "path": "/admission-circulars"
+            },
+            {
+                "title": "Admitcards",
+                "module": "admissions",
+                "path": "/admission-admit-card-templates"
+            },
+            {
+                "title": "Update",
+                "module": "admissions",
+                "path": "/admission-circular-update"
+            },
+            {
+                "title": "Applicants",
+                "module": "admissions",
+                "path": "/admission-applicants"
+            },
+            {
+                "title": "Incomplete",
+                "module": "admissions",
+                "path": "/admission-incomplete"
+            },
+            {
+                "title": "Marks",
+                "module": "admissions",
+                "path": "/admission-exam-marks-upload"
+            },
+            {
+                "title": "Selection",
+                "module": "admissions",
+                "path": "/admission-exam-marks-process"
+            },
+            {
+                "title": "Results",
+                "module": "admissions",
+                "path": "/admission-result"
+            },
+            {
+                "title": "Enrollment",
+                "module": "admissions",
+                "path": "/admission-enrollment"
+            },
+            {
+                "title": "Spams",
+                "module": "admissions",
+                "path": "/admission-spams"
+            }
+        ]
+    },
+    {
+        "title": "Attendance",
+        "module": "attendance",
+        "children": [
+            {
+                "title": "Days",
+                "module": "attendance",
+                "path": "/class-days"
+            },
+            {
+                "title": "Periods",
+                "module": "attendance",
+                "path": "/class-periods"
+            },
+            {
+                "title": "Record",
+                "module": "attendance",
+                "children": [
+                    {
+                        "title": "Take",
+                        "module": "attendance",
+                        "path": "/student-attendance-take"
+                    },
+                    {
+                        "title": "Update",
+                        "module": "attendance",
+                        "path": "/student-attendance-update"
+                    },
+                    {
+                        "title": "Leaves",
+                        "module": "attendance",
+                        "path": "/student-attendance-leave"
+                    }
+                ]
+            },
+            {
+                "title": "Reports",
+                "module": "attendance",
+                "children": [
+                    {
+                        "title": "Daily",
+                        "module": "attendance",
+                        "path": "/student-daily-attendance-report"
+                    },
+                    {
+                        "title": "Monthly",
+                        "module": "attendance",
+                        "path": "/student-monthly-attendance-report"
+                    },
+                    {
+                        "title": "Yearly",
+                        "module": "attendance",
+                        "path": "/student-yearly-attendance-report"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "title": "Teachers",
+        "module": "staff-payroll",
+        "children": [
+            {
+                "title": "Designations",
+                "module": "staff-payroll",
+                "path": "/teacher-designations"
+            },
+            {
+                "title": "Registration",
+                "module": "staff-payroll",
+                "path": "/teacher-registration"
+            },
+            {
+                "title": "Assign",
+                "module": "staff-payroll",
+                "path": "/teacher-assign"
+            },
+            {
+                "title": "Update",
+                "module": "staff-payroll",
+                "path": "/teacher-update"
+            },
+            {
+                "title": "Payroll",
+                "module": "staff-payroll",
+                "path": "/teacher-payroll"
+            },
+            {
+                "title": "Qualifications",
+                "module": "staff-payroll",
+                "path": "/teacher-qualifications"
+            },
+            {
+                "title": "IDCard",
+                "module": "staff-payroll",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "staff-payroll",
+                        "path": "/teacher-id-card-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "staff-payroll",
+                        "path": "/teacher-id-card-download"
+                    }
+                ]
+            },
+            {
+                "title": "List",
+                "module": "staff-payroll",
+                "path": "/teacher-list"
+            },
+            {
+                "title": "Settings",
+                "module": "staff-payroll",
+                "path": "/teacher-settings"
+            }
+        ]
+    },
+    {
+        "title": "Timesheet",
+        "module": "attendance",
+        "children": [
+            {
+                "title": "Record",
+                "module": "attendance",
+                "children": [
+                    {
+                        "title": "Take",
+                        "module": "attendance",
+                        "path": "/teacher-attendance-take"
+                    },
+                    {
+                        "title": "Update",
+                        "module": "attendance",
+                        "path": "/teacher-attendance-update"
+                    },
+                    {
+                        "title": "Leaves",
+                        "module": "attendance",
+                        "path": "/teacher-attendance-leave"
+                    }
+                ]
+            },
+            {
+                "title": "Reports",
+                "module": "attendance",
+                "children": [
+                    {
+                        "title": "Daily",
+                        "module": "attendance",
+                        "path": "/teacher-daily-attendance-report"
+                    },
+                    {
+                        "title": "Monthly",
+                        "module": "attendance",
+                        "path": "/teacher-monthly-attendance-report"
+                    },
+                    {
+                        "title": "Yearly",
+                        "module": "attendance",
+                        "path": "/teacher-yearly-attendance-report"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "title": "Exams",
+        "module": "exams",
+        "children": [
+            {
+                "title": "List",
+                "module": "exams",
+                "path": "/exam-list"
+            },
+            {
+                "title": "Grades",
+                "module": "exams",
+                "path": "/exam-grade"
+            },
+            {
+                "title": "Routines & Papers",
+                "module": "exams",
+                "path": "/exam-configuration"
+            },
+            {
+                "title": "Admitcards",
+                "module": "exams",
+                "path": "/exam-admit-cards"
+            },
+            {
+                "title": "Download",
+                "module": "exams",
+                "path": "/exam-admit-card-download"
+            },
+            {
+                "title": "Marks",
+                "module": "exams",
+                "children": [
+                    {
+                        "title": "Input",
+                        "module": "exams",
+                        "path": "/exam-mark-input"
+                    },
+                    {
+                        "title": "Update",
+                        "module": "exams",
+                        "path": "/exam-mark-update"
+                    }
+                ]
+            },
+            {
+                "title": "Results",
+                "module": "exams",
+                "children": [
+                    {
+                        "title": "List",
+                        "module": "exams",
+                        "path": "/exam-result-list"
+                    },
+                    {
+                        "title": "Process",
+                        "module": "exams",
+                        "path": "/exam-result-process"
+                    },
+                    {
+                        "title": "Publish",
+                        "module": "exams",
+                        "path": "/exam-result-publish"
+                    }
+                ]
+            },
+            {
+                "title": "Marksheet",
+                "module": "exams",
+                "path": "/exam-mark-sheet"
+            },
+            {
+                "title": "Transcripts",
+                "module": "exams",
+                "path": "/exam-mark-sheet-download"
+            },
+            {
+                "title": "Attendance",
+                "module": "exams",
+                "children": [
+                    {
+                        "title": "Submit",
+                        "module": "exams",
+                        "path": "/exam-attendance-submit"
+                    },
+                    {
+                        "title": "List",
+                        "module": "exams",
+                        "path": "/exam-attendance-list"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "title": "Documents",
+        "module": "documents",
+        "children": [
+            {
+                "title": "TC",
+                "module": "documents",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "documents",
+                        "path": "/tc-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "documents",
+                        "path": "/tc"
+                    }
+                ]
+            },
+            {
+                "title": "Testimonials",
+                "module": "documents",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "documents",
+                        "path": "/testimonial-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "documents",
+                        "path": "/testimonials"
+                    }
+                ]
+            },
+            {
+                "title": "Certificates",
+                "module": "documents",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "documents",
+                        "path": "/certificate-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "documents",
+                        "path": "/certificates"
+                    }
+                ]
+            },
+            {
+                "title": "Receipts",
+                "module": "documents",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "documents",
+                        "path": "/payment-receipt-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "documents",
+                        "path": "/payment-receipt"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "title": "Library",
+        "module": "library",
+        "children": [
+            {
+                "title": "Setup",
+                "module": "library",
+                "children": [
+                    {
+                        "title": "Categories",
+                        "module": "library",
+                        "path": "/library-book-category"
+                    },
+                    {
+                        "title": "Writers",
+                        "module": "library",
+                        "path": "/library-book-writer"
+                    },
+                    {
+                        "title": "Books",
+                        "module": "library",
+                        "path": "/library-books"
+                    },
+                    {
+                        "title": "Publishers",
+                        "module": "library",
+                        "path": "/library-books-publishers"
+                    },
+                    {
+                        "title": "Shelves",
+                        "module": "library",
+                        "path": "/library-bookshelf"
+                    }
+                ]
+            },
+            {
+                "title": "Student",
+                "module": "library",
+                "children": [
+                    {
+                        "title": "Issue",
+                        "module": "library",
+                        "path": "/library-student-issue"
+                    },
+                    {
+                        "title": "Return",
+                        "module": "library",
+                        "path": "/library-student-return"
+                    }
+                ]
+            },
+            {
+                "title": "Teacher",
+                "module": "library",
+                "children": [
+                    {
+                        "title": "Issue",
+                        "module": "library",
+                        "path": "/library-teacher-issue"
+                    },
+                    {
+                        "title": "Return",
+                        "module": "library",
+                        "path": "/library-teacher-return"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "title": "Residence",
+        "module": "hostel",
+        "children": [
+            {
+                "title": "List",
+                "module": "hostel",
+                "path": "/residence-list"
+            },
+            {
+                "title": "Rooms",
+                "module": "hostel",
+                "path": "/residence-room"
+            },
+            {
+                "title": "Allocations",
+                "module": "hostel",
+                "path": "/residence-allocations"
+            },
+            {
+                "title": "Applicants",
+                "module": "hostel",
+                "path": "/residence-applicants"
+            },
+            {
+                "title": "Reports",
+                "module": "hostel",
+                "children": [
+                    {
+                        "title": "Vacancy",
+                        "module": "hostel",
+                        "path": "/residence-report-vacancy"
+                    },
+                    {
+                        "title": "Fees",
+                        "module": "hostel",
+                        "path": "/residence-report-fees"
+                    },
+                    {
+                        "title": "Summary",
+                        "module": "hostel",
+                        "path": "/residence-report"
+                    }
+                ]
+            },
+            {
+                "title": "Disallocate",
+                "module": "hostel",
+                "path": "/residence-disallocations"
+            }
+        ]
+    },
+    {
+        "title": "Notices",
+        "module": "notices",
+        "path": "/notices"
+    },
+    {
+        "title": "Clubs",
+        "module": "clubs",
+        "children": [
+            {
+                "title": "Categories",
+                "module": "clubs",
+                "path": "/club-category"
+            },
+            {
+                "title": "Create",
+                "module": "clubs",
+                "path": "/club-create"
+            },
+            {
+                "title": "List",
+                "module": "clubs",
+                "path": "/club-list"
+            },
+            {
+                "title": "Moderators",
+                "module": "clubs",
+                "path": "/club-moderator"
+            },
+            {
+                "title": "Members",
+                "module": "clubs",
+                "path": "/club-members"
+            },
+            {
+                "title": "News",
+                "module": "clubs",
+                "path": "/club-news"
+            },
+            {
+                "title": "Notices",
+                "module": "clubs",
+                "path": "/club-notices"
+            }
+        ]
+    },
+    {
+        "title": "Posters",
+        "module": "posters,poster-templates",
+        "children": [
+            {
+                "title": "Hub",
+                "module": "posters",
+                "path": "/posters"
+            },
+            {
+                "title": "Studio",
+                "module": "posters",
+                "path": "/posters/studio/new"
+            },
+            {
+                "title": "Templates",
+                "module": "poster-templates",
+                "path": "/poster-templates"
+            }
+        ]
+    },
+    {
+        "title": "News",
+        "module": "website-builder",
+        "children": [
+            {
+                "title": "List",
+                "module": "website-builder",
+                "path": "/news-list"
+            },
+            {
+                "title": "Create",
+                "module": "website-builder",
+                "path": "/news-create"
+            }
+        ]
+    },
+    {
+        "title": "Awards",
+        "module": "website-builder",
+        "children": [
+            {
+                "title": "List",
+                "module": "website-builder",
+                "path": "/awards-list"
+            },
+            {
+                "title": "Create",
+                "module": "website-builder",
+                "path": "/awards-create"
+            }
+        ]
+    },
+    {
+        "title": "Events",
+        "module": "website-builder",
+        "path": "/events"
+    },
+    {
+        "title": "Alumni",
+        "module": "sis",
+        "children": [
+            {
+                "title": "List",
+                "module": "sis",
+                "path": "/alumni-list"
+            },
+            {
+                "title": "Create",
+                "module": "sis",
+                "path": "/alumni-create"
+            }
+        ]
+    },
+    {
+        "title": "Institution",
+        "module": "website-builder",
+        "children": [
+            {
+                "title": "About",
+                "module": "website-builder",
+                "path": "/institutional-about"
+            },
+            {
+                "title": "Missions",
+                "module": "website-builder",
+                "path": "/institutional-missions"
+            },
+            {
+                "title": "Visions",
+                "module": "website-builder",
+                "path": "/institutional-visions"
+            },
+            {
+                "title": "Milestones",
+                "module": "website-builder",
+                "path": "/institutional-milestones"
+            },
+            {
+                "title": "History",
+                "module": "website-builder",
+                "path": "/histories"
+            },
+            {
+                "title": "Infrastructure",
+                "module": "website-builder",
+                "path": "/institutional-infrastructure"
+            },
+            {
+                "title": "Campus",
+                "module": "website-builder",
+                "path": "/campus-data"
+            },
+            {
+                "title": "Facilities",
+                "module": "website-builder",
+                "path": "/facilities"
+            },
+            {
+                "title": "Board",
+                "module": "website-builder",
+                "path": "/board-members"
+            },
+            {
+                "title": "Hub",
+                "module": "website-builder",
+                "path": "/institutional"
+            }
+        ]
+    },
+    {
+        "title": "Officers",
+        "module": "officers",
+        "children": [
+            {
+                "title": "Registration",
+                "module": "officers",
+                "path": "/officer-registration"
+            },
+            {
+                "title": "List",
+                "module": "officers",
+                "path": "/officer-list"
+            },
+            {
+                "title": "Update",
+                "module": "officers",
+                "path": "/officer-update"
+            },
+            {
+                "title": "Payroll",
+                "module": "officers",
+                "path": "/officer-payroll"
+            },
+            {
+                "title": "IDCard",
+                "module": "officers",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "officers",
+                        "path": "/officer-id-card-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "officers",
+                        "path": "/officer-id-card-download"
+                    }
+                ]
+            },
+            {
+                "title": "Hall",
+                "module": "officers",
+                "path": "/management-hall"
+            },
+            {
+                "title": "Library",
+                "module": "officers",
+                "path": "/management-library"
+            },
+            {
+                "title": "Club",
+                "module": "officers",
+                "path": "/management-club"
+            },
+            {
+                "title": "Others",
+                "module": "officers",
+                "path": "/management-others"
+            }
+        ]
+    },
+    {
+        "title": "Messages",
+        "module": "communications",
+        "children": [
+            {
+                "title": "SMS",
+                "module": "communications",
+                "path": "/sms-balance"
+            },
+            {
+                "title": "Email",
+                "module": "communications",
+                "path": "/mail-balance"
+            },
+            {
+                "title": "Contacts",
+                "module": "communications",
+                "path": "/contacts"
+            },
+            {
+                "title": "Facebook",
+                "module": "communications",
+                "path": "/message-facebook"
+            },
+            {
+                "title": "Whatsapp",
+                "module": "communications",
+                "path": "/message-whatsapp"
+            },
+            {
+                "title": "Instagram",
+                "module": "communications",
+                "path": "/message-instagram"
+            }
+        ]
+    },
+    {
+        "title": "Salaries",
+        "module": "staff-payroll",
+        "children": [
+            {
+                "title": "Payrolls",
+                "module": "staff-payroll",
+                "path": "/salary-payrolls"
+            },
+            {
+                "title": "Teachers",
+                "module": "staff-payroll",
+                "path": "/salary-teacher"
+            },
+            {
+                "title": "TeacherPay",
+                "module": "staff-payroll",
+                "path": "/salary-teacher-payments"
+            },
+            {
+                "title": "Officers",
+                "module": "staff-payroll",
+                "path": "/salary-officers"
+            },
+            {
+                "title": "OfficerPay",
+                "module": "staff-payroll",
+                "path": "/salary-officer-payments"
+            }
+        ]
+    },
+    {
+        "title": "Fees",
+        "module": "fees",
+        "children": [
+            {
+                "title": "Education",
+                "module": "fees",
+                "children": [
+                    {
+                        "title": "Configure",
+                        "module": "fees",
+                        "path": "/fees-education-configure"
+                    },
+                    {
+                        "title": "Make",
+                        "module": "fees",
+                        "path": "/fees-education-make"
+                    }
+                ]
+            },
+            {
+                "title": "Exam",
+                "module": "fees",
+                "path": "/fees-exam"
+            },
+            {
+                "title": "Admission",
+                "module": "fees",
+                "path": "/fees-admissions"
+            },
+            {
+                "title": "Residence",
+                "module": "fees",
+                "path": "/fees-residence"
+            },
+            {
+                "title": "Others",
+                "module": "fees",
+                "path": "/fees-others"
+            }
+        ]
+    },
+    {
+        "title": "Payments",
+        "module": "fees",
+        "children": [
+            {
+                "title": "Education",
+                "module": "fees",
+                "children": [
+                    {
+                        "title": "List",
+                        "module": "fees",
+                        "path": "/payment-education-list"
+                    },
+                    {
+                        "title": "Paid",
+                        "module": "fees",
+                        "path": "/payment-education-paid"
+                    },
+                    {
+                        "title": "Unpaid",
+                        "module": "fees",
+                        "path": "/payment-education-unpaid"
+                    }
+                ]
+            },
+            {
+                "title": "Exam",
+                "module": "fees",
+                "children": [
+                    {
+                        "title": "List",
+                        "module": "fees",
+                        "path": "/payment-exam-list"
+                    },
+                    {
+                        "title": "Paid",
+                        "module": "fees",
+                        "path": "/payment-exam-paid"
+                    },
+                    {
+                        "title": "Unpaid",
+                        "module": "fees",
+                        "path": "/payment-exam-unpaid"
+                    }
+                ]
+            },
+            {
+                "title": "Residence",
+                "module": "fees",
+                "children": [
+                    {
+                        "title": "List",
+                        "module": "fees",
+                        "path": "/payment-residence-list"
+                    },
+                    {
+                        "title": "Paid",
+                        "module": "fees",
+                        "path": "/payment-residence-paid"
+                    },
+                    {
+                        "title": "Unpaid",
+                        "module": "fees",
+                        "path": "/payment-residence-unpaid"
+                    }
+                ]
+            },
+            {
+                "title": "Transactions",
+                "module": "fees",
+                "path": "/transactions"
+            }
+        ]
+    },
+    {
+        "title": "Purchase",
+        "module": "accounting",
+        "children": [
+            {
+                "title": "Inventory",
+                "module": "accounting",
+                "children": [
+                    {
+                        "title": "List",
+                        "module": "accounting",
+                        "path": "/inventory-list"
+                    },
+                    {
+                        "title": "New",
+                        "module": "accounting",
+                        "path": "/inventory-new"
+                    },
+                    {
+                        "title": "Supplier",
+                        "module": "accounting",
+                        "path": "/inventory-supplier"
+                    }
+                ]
+            },
+            {
+                "title": "Expenses",
+                "module": "accounting",
+                "children": [
+                    {
+                        "title": "List",
+                        "module": "accounting",
+                        "path": "/inventory-expenses"
+                    },
+                    {
+                        "title": "Transactions",
+                        "module": "accounting",
+                        "path": "/inventory-transactions"
+                    },
+                    {
+                        "title": "Unpaid",
+                        "module": "accounting",
+                        "path": "/inventory-unpaid"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "title": "Config",
+        "module": "settings",
+        "children": [
+            {
+                "title": "Architecture",
+                "module": "system",
+                "path": "/system"
+            },
+            {
+                "title": "Payments",
+                "module": "configure-payments",
+                "path": "/configure-payments"
+            },
+            {
+                "title": "Meta",
+                "module": "configure-meta",
+                "path": "/configure-meta"
+            }
+        ]
+    },
+    {
+        "title": "Directory",
+        "module": "modules",
+        "path": "/modules"
+    },
+    {
+        "title": "Settings",
+        "module": "settings",
+        "path": "/settings"
+    },
+    {
+        "title": "Notifications",
+        "module": "staff-profile",
+        "path": "/notifications"
+    },
+    {
+        "title": "Profile",
+        "module": "staff-profile",
+        "path": "/staff-profile"
+    },
+    {
+        "title": "Preferences",
+        "module": "staff-settings",
+        "path": "/staff-settings"
+    }
+];
+export default staffNavData;

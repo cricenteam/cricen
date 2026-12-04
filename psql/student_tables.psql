@@ -1,0 +1,1617 @@
+-- ============================================================================
+-- EXTRACTED STUDENT TABLES FROM psql/website_tables.psql
+-- Includes all tables named *student* or referencing website_students (54 definitions)
+-- ============================================================================
+
+-- Source: psql/website_tables.psql L1637-L1714
+-- ----------------------------------------------------------------------------
+-- 38. WEBSITE STUDENTS TABLE (Core Academic Identity)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_students (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    registration_no VARCHAR(100) NOT NULL,
+    roll_no VARCHAR(50),
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    is_completed BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, registration_no)
+);
+
+-- Source: psql/website_tables.psql L1715-L1745
+-- ----------------------------------------------------------------------------
+-- 38a1. WEBSITE STUDENT LOGIN ACTIVITIES TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_login_activities (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    ip_address VARCHAR(100),
+    user_agent TEXT,
+    status VARCHAR(50) NOT NULL,
+    failure_reason TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_student_login_activities_student ON website_student_login_activities(student_id);
+CREATE INDEX IF NOT EXISTS idx_student_login_activities_web ON website_student_login_activities(website_id);
+CREATE INDEX IF NOT EXISTS idx_student_login_activities_created ON website_student_login_activities(created_at);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_website_students_unique_lower_reg_no ON website_students(website_id, LOWER(TRIM(registration_no)));
+
+DROP TRIGGER IF EXISTS update_website_students_updated_at ON website_students;
+CREATE TRIGGER update_website_students_updated_at
+    BEFORE UPDATE ON website_students
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- View for singular reference
+CREATE OR REPLACE VIEW website_student AS SELECT * FROM website_students;
+
+-- Source: psql/website_tables.psql L1746-L1768
+-- ----------------------------------------------------------------------------
+-- 38b. WEBSITE STUDENT INFO TABLE (Personal, Contact, Account, Auth & Modular Data)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_info (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    student_unique_id VARCHAR(100),
+    name VARCHAR(255),
+    email VARCHAR(255),
+    phone VARCHAR(50),
+    number VARCHAR(50),
+    gender VARCHAR(50),
+    blood_group VARCHAR(20),
+    date_of_birth DATE,
+    religion VARCHAR(50),
+    admission_date DATE DEFAULT CURRENT_DATE,
+    admission_applicant_id BIGINT REFERENCES website_admission_applicants(id) ON DELETE SET NULL,
+    password TEXT,
+    recovery_token VARCHAR(255),
+    recovery_token_expires TIMESTAMPTZ,
+    two_factor_code VARCHAR(50),
+    two_factor_expires TIMESTAMPTZ,
+    verification_token VARCHAR(255),
+    verification_token_expires TIMESTAMPTZ,
+    is_active BOOLEAN DEFAULT FALSE,
+    is_registered BOOLEAN DEFAULT FALSE,
+    is_verified BOOLEAN DEFAULT FALSE,
+    verified_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    verified_at TIMESTAMPTZ,
+    verification_status VARCHAR(50) DEFAULT 'pending_setup' CHECK (verification_status IN ('pending_setup', 'submitted', 'verified', 'rejected')),
+    verification_notes TEXT,
+    rejection_reason TEXT,
+    last_login TIMESTAMPTZ,
+    last_login_at TIMESTAMPTZ,
+    failed_login_attempts INT DEFAULT 0,
+    locked_until TIMESTAMPTZ,
+    data JSONB NOT NULL DEFAULT '{}'::jsonb,
+    admission_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(student_id)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_website_student_info_unique_lower_email ON website_student_info(website_id, LOWER(TRIM(email))) WHERE email IS NOT NULL AND TRIM(email) != '';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_website_student_info_unique_id ON website_student_info(website_id, student_unique_id) WHERE student_unique_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_ws_student_info_email ON website_student_info(website_id, email);
+CREATE INDEX IF NOT EXISTS idx_website_student_info_admission_app ON website_student_info(website_id, admission_applicant_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_info_active ON website_student_info(website_id, is_active);
+
+DROP TRIGGER IF EXISTS update_website_student_info_updated_at ON website_student_info;
+CREATE TRIGGER update_website_student_info_updated_at
+    BEFORE UPDATE ON website_student_info
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L1825-L1842
+-- ----------------------------------------------------------------------------
+-- 39. WEBSITE STUDENT ADDRESSES TABLE (Modular Address Store)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_addresses (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    data JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(student_id)
+);
+
+DROP TRIGGER IF EXISTS update_website_student_addresses_updated_at ON website_student_addresses;
+CREATE TRIGGER update_website_student_addresses_updated_at
+    BEFORE UPDATE ON website_student_addresses
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L1843-L1860
+-- ----------------------------------------------------------------------------
+-- 40. WEBSITE STUDENT GUARDIANS TABLE (Modular Guardian Store)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_guardians (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    data JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(student_id)
+);
+
+DROP TRIGGER IF EXISTS update_website_student_guardians_updated_at ON website_student_guardians;
+CREATE TRIGGER update_website_student_guardians_updated_at
+    BEFORE UPDATE ON website_student_guardians
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L1861-L1880
+-- ----------------------------------------------------------------------------
+-- 41. WEBSITE STUDENT PICTURES TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_pictures (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    image_url TEXT NOT NULL,
+    image_id VARCHAR(255),
+    caption VARCHAR(255),
+    is_primary BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_student_pictures_updated_at ON website_student_pictures;
+CREATE TRIGGER update_website_student_pictures_updated_at
+    BEFORE UPDATE ON website_student_pictures
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L1881-L1899
+-- ----------------------------------------------------------------------------
+-- 42. WEBSITE STUDENT SIGNATURES TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_signatures (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    signature_url TEXT NOT NULL,
+    signature_id VARCHAR(255),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(student_id)
+);
+
+DROP TRIGGER IF EXISTS update_website_student_signatures_updated_at ON website_student_signatures;
+CREATE TRIGGER update_website_student_signatures_updated_at
+    BEFORE UPDATE ON website_student_signatures
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L1900-L1924
+-- ----------------------------------------------------------------------------
+-- 43. WEBSITE STUDENT ATTENDANCES TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_attendances (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    date DATE NOT NULL,
+    status VARCHAR(50) NOT NULL DEFAULT 'present' CHECK (status IN ('present', 'absent', 'late', 'leave', 'holiday')),
+    in_time TIME,
+    out_time TIME,
+    remark TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(student_id, date)
+);
+
+DROP TRIGGER IF EXISTS update_website_student_attendances_updated_at ON website_student_attendances;
+CREATE TRIGGER update_website_student_attendances_updated_at
+    BEFORE UPDATE ON website_student_attendances
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L1925-L1957
+-- ----------------------------------------------------------------------------
+-- 44. WEBSITE STUDENT LOGIN SESSIONS TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_login_sessions (
+    id BIGSERIAL PRIMARY KEY,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    token TEXT NOT NULL,
+    ip_address VARCHAR(100),
+    user_agent TEXT,
+    expires_at TIMESTAMPTZ NOT NULL,
+    is_revoked BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Student Indexes
+CREATE INDEX IF NOT EXISTS idx_ws_students_website ON website_students(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_students_reg ON website_students(website_id, registration_no);
+CREATE INDEX IF NOT EXISTS idx_ws_students_dept ON website_students(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_ws_students_class ON website_students(website_id, class_id);
+CREATE INDEX IF NOT EXISTS idx_ws_students_section ON website_students(website_id, section_id);
+CREATE INDEX IF NOT EXISTS idx_ws_students_session ON website_students(website_id, session_id);
+CREATE INDEX IF NOT EXISTS idx_ws_students_completed ON website_students(website_id, is_completed);
+CREATE INDEX IF NOT EXISTS idx_ws_student_info_student ON website_student_info(student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_info_website ON website_student_info(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_info_status ON website_student_info(website_id, verification_status);
+CREATE INDEX IF NOT EXISTS idx_ws_student_addr_student ON website_student_addresses(student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_guard_student ON website_student_guardians(student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_pics_student ON website_student_pictures(student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_sig_student ON website_student_signatures(student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_att_lookup ON website_student_attendances(website_id, student_id, date);
+CREATE INDEX IF NOT EXISTS idx_ws_student_att_class ON website_student_attendances(website_id, class_id, date);
+CREATE INDEX IF NOT EXISTS idx_ws_student_sessions_token ON website_student_login_sessions(token);
+
+-- Source: psql/website_tables.psql L2035-L2074
+-- ----------------------------------------------------------------------------
+-- 48. WEBSITE HALL SEAT ALLOCATIONS TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_hall_seat_allocations (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    hall_id BIGINT NOT NULL REFERENCES website_halls(id) ON DELETE CASCADE,
+    room_id BIGINT NOT NULL REFERENCES website_hall_rooms(id) ON DELETE CASCADE,
+    seat_id BIGINT NOT NULL REFERENCES website_hall_room_seats(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    allocated_date DATE DEFAULT CURRENT_DATE,
+    end_date DATE,
+    status VARCHAR(50) DEFAULT 'active' CHECK (status IN ('active', 'vacated', 'cancelled', 'suspended')),
+    fee_monthly NUMERIC(10, 2) DEFAULT 0.00,
+    remarks TEXT,
+    allocated_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    vacated_date DATE,
+    vacated_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    vacate_reason TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_hall_seat_allocations_updated_at ON website_hall_seat_allocations;
+CREATE TRIGGER update_website_hall_seat_allocations_updated_at
+    BEFORE UPDATE ON website_hall_seat_allocations
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Residence / Hall Indexes
+CREATE INDEX IF NOT EXISTS idx_ws_halls_website ON website_halls(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_halls_active ON website_halls(website_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_ws_hall_rooms_hall ON website_hall_rooms(hall_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hall_rooms_website ON website_hall_rooms(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hall_seats_room ON website_hall_room_seats(room_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hall_seats_hall ON website_hall_room_seats(hall_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hall_seats_status ON website_hall_room_seats(website_id, status);
+CREATE INDEX IF NOT EXISTS idx_ws_hall_alloc_student ON website_hall_seat_allocations(student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hall_alloc_seat ON website_hall_seat_allocations(seat_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hall_alloc_status ON website_hall_seat_allocations(website_id, status);
+
+-- Source: psql/website_tables.psql L2075-L2119
+-- ----------------------------------------------------------------------------
+-- 49. WEBSITE HALL FEE PAYMENTS TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_hall_fee_payments (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    allocation_id BIGINT REFERENCES website_hall_seat_allocations(id) ON DELETE SET NULL,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    hall_id BIGINT REFERENCES website_halls(id) ON DELETE SET NULL,
+    room_id BIGINT REFERENCES website_hall_rooms(id) ON DELETE SET NULL,
+    seat_id BIGINT REFERENCES website_hall_room_seats(id) ON DELETE SET NULL,
+    invoice_no VARCHAR(100) NOT NULL,
+    title VARCHAR(255) NOT NULL DEFAULT 'Monthly Hall / Residential Fee',
+    month_name VARCHAR(50),
+    amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
+    fine_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (fine_amount >= 0),
+    paid_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (paid_amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    due_date DATE,
+    payment_status VARCHAR(50) NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'paid', 'partially_paid', 'waived', 'failed')),
+    payment_method VARCHAR(50) DEFAULT 'online',
+    gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    gateway_code VARCHAR(50) DEFAULT 'online',
+    transaction_id VARCHAR(100),
+    paid_date TIMESTAMPTZ,
+    received_by VARCHAR(255),
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_hall_fee_payments_updated_at ON website_hall_fee_payments;
+CREATE TRIGGER update_website_hall_fee_payments_updated_at
+    BEFORE UPDATE ON website_hall_fee_payments
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_hall_fee_web ON website_hall_fee_payments(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hall_fee_stu ON website_hall_fee_payments(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hall_fee_status ON website_hall_fee_payments(website_id, payment_status);
+CREATE INDEX IF NOT EXISTS idx_ws_hall_fee_inv ON website_hall_fee_payments(website_id, invoice_no);
+
+-- Compatibility views
+CREATE OR REPLACE VIEW websites_hall_fee_payments AS SELECT * FROM website_hall_fee_payments;
+CREATE OR REPLACE VIEW website_residential_fee_payments AS SELECT * FROM website_hall_fee_payments;
+
+-- Source: psql/website_tables.psql L2414-L2436
+-- 5. Student Book Issues
+CREATE TABLE IF NOT EXISTS website_book_student_issues (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    book_id BIGINT NOT NULL REFERENCES website_books(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    issued_by_type VARCHAR(20) NOT NULL CHECK (issued_by_type IN ('staff', 'officer', 'developer')),
+    issued_by_id BIGINT,
+    issued_by_name VARCHAR(255),
+    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    due_date DATE NOT NULL,
+    return_date DATE,
+    status VARCHAR(20) NOT NULL DEFAULT 'issued' CHECK (status IN ('issued', 'returned', 'overdue', 'lost')),
+    remarks TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_book_student_issues_updated_at ON website_book_student_issues;
+CREATE TRIGGER update_website_book_student_issues_updated_at
+    BEFORE UPDATE ON website_book_student_issues
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L2437-L2453
+-- 6. Student Book Returns
+CREATE TABLE IF NOT EXISTS website_book_student_returns (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    issue_id BIGINT NOT NULL REFERENCES website_book_student_issues(id) ON DELETE CASCADE,
+    book_id BIGINT NOT NULL REFERENCES website_books(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    received_by_type VARCHAR(20) NOT NULL CHECK (received_by_type IN ('staff', 'officer', 'developer')),
+    received_by_id BIGINT,
+    received_by_name VARCHAR(255),
+    return_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    fine_amount NUMERIC(10, 2) DEFAULT 0.00 CHECK (fine_amount >= 0),
+    fine_status VARCHAR(20) DEFAULT 'none' CHECK (fine_status IN ('none', 'pending', 'paid', 'waived')),
+    condition_note TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Source: psql/website_tables.psql L2627-L2657
+-- 4. Exam Candidates Table (Student registrations scoped by exam_id and student_id)
+CREATE TABLE IF NOT EXISTS website_exam_candidates (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    exam_id BIGINT NOT NULL REFERENCES website_exams(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    roll_no VARCHAR(50),
+    registration_no VARCHAR(100),
+    candidate_status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (candidate_status IN ('pending', 'approved', 'rejected', 'admit_issued')),
+    admit_card_number VARCHAR(100),
+    applied_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    approved_by BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    approved_at TIMESTAMPTZ,
+    remarks TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, exam_id, student_id)
+);
+
+DROP TRIGGER IF EXISTS update_website_exam_candidates_updated_at ON website_exam_candidates;
+CREATE TRIGGER update_website_exam_candidates_updated_at
+    BEFORE UPDATE ON website_exam_candidates
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_candidates_web ON website_exam_candidates(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_candidates_exam ON website_exam_candidates(website_id, exam_id);
+CREATE INDEX IF NOT EXISTS idx_ws_candidates_stu ON website_exam_candidates(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_candidates_stat ON website_exam_candidates(website_id, candidate_status);
+
+-- Source: psql/website_tables.psql L2658-L2692
+-- 5. Exam Fee Payments Table (Tracking candidate fee payments: exam, fee, student id)
+CREATE TABLE IF NOT EXISTS website_exam_fee_payments (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    exam_id BIGINT NOT NULL REFERENCES website_exams(id) ON DELETE CASCADE,
+    fee_id BIGINT REFERENCES website_exam_fees(id) ON DELETE SET NULL,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    candidate_id BIGINT REFERENCES website_exam_candidates(id) ON DELETE SET NULL,
+    amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
+    paid_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (paid_amount >= 0),
+    fine_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (fine_amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    payment_status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (payment_status IN ('pending', 'paid', 'partially_paid', 'waived', 'failed')),
+    payment_method VARCHAR(50) DEFAULT 'cash',
+    transaction_id VARCHAR(100),
+    paid_date TIMESTAMPTZ,
+    received_by VARCHAR(255),
+    invoice_no VARCHAR(100),
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_exam_fee_payments_updated_at ON website_exam_fee_payments;
+CREATE TRIGGER update_website_exam_fee_payments_updated_at
+    BEFORE UPDATE ON website_exam_fee_payments
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_payments_web ON website_exam_fee_payments(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_payments_exam ON website_exam_fee_payments(website_id, exam_id);
+CREATE INDEX IF NOT EXISTS idx_ws_payments_fee ON website_exam_fee_payments(website_id, fee_id);
+CREATE INDEX IF NOT EXISTS idx_ws_payments_stu ON website_exam_fee_payments(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_payments_cand ON website_exam_fee_payments(website_id, candidate_id);
+CREATE INDEX IF NOT EXISTS idx_ws_payments_status ON website_exam_fee_payments(website_id, payment_status);
+
+-- Source: psql/website_tables.psql L2724-L2766
+-- ----------------------------------------------------------------------------
+-- 53. WEBSITE EDUCATION FEE PAYMENTS (Student Dues & Payment Records)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_education_fee_payments (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    education_fee_id BIGINT REFERENCES website_education_fees(id) ON DELETE SET NULL,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    invoice_no VARCHAR(100) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    fee_type VARCHAR(100) NOT NULL DEFAULT 'tuition',
+    month_name VARCHAR(50),
+    amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
+    fine_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (fine_amount >= 0),
+    paid_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (paid_amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    due_date DATE,
+    payment_status VARCHAR(50) NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'paid', 'partially_paid', 'waived', 'failed')),
+    payment_method VARCHAR(50) DEFAULT 'online',
+    transaction_id VARCHAR(100),
+    paid_date TIMESTAMPTZ,
+    received_by VARCHAR(255),
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_education_fee_payments_updated_at ON website_education_fee_payments;
+CREATE TRIGGER update_website_education_fee_payments_updated_at
+    BEFORE UPDATE ON website_education_fee_payments
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_edu_pay_web ON website_education_fee_payments(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_pay_fee ON website_education_fee_payments(website_id, education_fee_id);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_pay_stu ON website_education_fee_payments(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_pay_class ON website_education_fee_payments(website_id, class_id);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_pay_status ON website_education_fee_payments(website_id, payment_status);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_pay_inv ON website_education_fee_payments(website_id, invoice_no);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_edu_pay_uniq_due ON website_education_fee_payments(website_id, student_id, education_fee_id, month_name) WHERE education_fee_id IS NOT NULL;
+
+-- Source: psql/website_tables.psql L3043-L3082
+-- ----------------------------------------------------------------------------
+-- 62. WEBSITE PAYMENT TRANSACTIONS (Multi-Gateway Transaction Ledger & Audit)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_payment_transactions (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    gateway_code VARCHAR(50) NOT NULL,
+    purpose VARCHAR(100) NOT NULL,
+    invoice_ref VARCHAR(150),
+    student_id BIGINT REFERENCES website_students(id) ON DELETE SET NULL,
+    payer_name VARCHAR(150),
+    payer_email VARCHAR(150),
+    payer_phone VARCHAR(50),
+    amount NUMERIC(12, 2) NOT NULL CHECK (amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    environment VARCHAR(20) NOT NULL DEFAULT 'sandbox' CHECK (environment IN ('sandbox', 'live')),
+    transaction_id VARCHAR(150),
+    gateway_reference VARCHAR(255),
+    status VARCHAR(50) NOT NULL DEFAULT 'initiated' CHECK (status IN ('initiated', 'pending', 'completed', 'failed', 'refunded', 'cancelled')),
+    checkout_url TEXT,
+    raw_request JSONB,
+    raw_response JSONB,
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_payment_transactions_updated_at ON website_payment_transactions;
+CREATE TRIGGER update_website_payment_transactions_updated_at
+    BEFORE UPDATE ON website_payment_transactions
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_pay_tx_web ON website_payment_transactions(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_pay_tx_gw ON website_payment_transactions(website_id, gateway_code);
+CREATE INDEX IF NOT EXISTS idx_ws_pay_tx_status ON website_payment_transactions(website_id, status);
+CREATE INDEX IF NOT EXISTS idx_ws_pay_tx_inv ON website_payment_transactions(website_id, invoice_ref);
+CREATE INDEX IF NOT EXISTS idx_ws_pay_tx_student ON website_payment_transactions(website_id, student_id);
+
+-- Source: psql/website_tables.psql L3223-L3265
+-- ----------------------------------------------------------------------------
+-- 65. WEBSITE ADMISSION APPLICANTS TABLE (Core Candidate Submissions)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_admission_applicants (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    admission_id BIGINT NOT NULL REFERENCES website_admissions(id) ON DELETE CASCADE,
+    application_no VARCHAR(100) NOT NULL,
+    exam_roll VARCHAR(50),
+    applicant_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    phone VARCHAR(50) NOT NULL,
+    gender VARCHAR(20) DEFAULT 'Male' CHECK (gender IN ('Male', 'Female', 'Other')),
+    date_of_birth DATE,
+    status VARCHAR(50) NOT NULL DEFAULT 'incomplete' CHECK (status IN ('pending', 'incomplete', 'unpaid', 'paid', 'completed', 'selected', 'rejected', 'enrolled', 'accepted')),
+    selection_notes TEXT,
+    score NUMERIC(6, 2) DEFAULT 0.00,
+    merit_position INT,
+    is_admit_card_issued BOOLEAN DEFAULT FALSE,
+    admit_card_issued_at TIMESTAMPTZ,
+    selected_at TIMESTAMPTZ,
+    selected_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    enrolled_at TIMESTAMPTZ,
+    enrolled_student_id BIGINT REFERENCES website_students(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, application_no),
+    UNIQUE(website_id, email)
+);
+
+
+DROP TRIGGER IF EXISTS update_website_admission_applicants_updated_at ON website_admission_applicants;
+CREATE TRIGGER update_website_admission_applicants_updated_at
+    BEFORE UPDATE ON website_admission_applicants
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_adm_app_web ON website_admission_applicants(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_adm_app_adm ON website_admission_applicants(admission_id);
+CREATE INDEX IF NOT EXISTS idx_ws_adm_app_stat ON website_admission_applicants(website_id, status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_website_admission_applicants_unique_lower_email ON website_admission_applicants (website_id, LOWER(TRIM(email))) WHERE email IS NOT NULL AND TRIM(email) != '';
+CREATE INDEX IF NOT EXISTS idx_ws_adm_app_email ON website_admission_applicants(website_id, email);
+CREATE INDEX IF NOT EXISTS idx_ws_adm_app_exam_roll ON website_admission_applicants(admission_id, exam_roll);
+
+-- Source: psql/website_tables.psql L3435-L3472
+-- ============================================================================
+-- SECTION 12: STUDENT ACADEMIC MARKS, RESULTS & PANEL TABLES
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 69. WEBSITE STUDENT EXAM MARKS TABLE (Detailed Subject Breakdown)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_exam_marks (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    exam_id BIGINT NOT NULL REFERENCES website_exams(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    marks_obtained NUMERIC(6, 2) NOT NULL DEFAULT 0.00 CHECK (marks_obtained >= 0.00),
+    full_marks NUMERIC(6, 2) NOT NULL DEFAULT 100.00 CHECK (full_marks >= 0.00),
+    pass_marks NUMERIC(6, 2) NOT NULL DEFAULT 33.00 CHECK (pass_marks >= 0.00),
+    grade_name VARCHAR(50),
+    grade_point NUMERIC(4, 2) DEFAULT 0.00,
+    is_absent BOOLEAN NOT NULL DEFAULT FALSE,
+    exam_category VARCHAR(20) NOT NULL DEFAULT 'offline' CHECK (exam_category IN ('offline', 'online')),
+    attempt_id BIGINT,
+    remarks TEXT,
+    created_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, exam_id, student_id, subject_id)
+);
+
+DROP TRIGGER IF EXISTS update_website_student_exam_marks_updated_at ON website_student_exam_marks;
+CREATE TRIGGER update_website_student_exam_marks_updated_at
+    BEFORE UPDATE ON website_student_exam_marks
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_sem_web ON website_student_exam_marks(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_sem_exam ON website_student_exam_marks(website_id, exam_id);
+CREATE INDEX IF NOT EXISTS idx_ws_sem_stu ON website_student_exam_marks(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_sem_subj ON website_student_exam_marks(website_id, subject_id);
+
+-- Source: psql/website_tables.psql L3473-L3507
+-- ----------------------------------------------------------------------------
+-- 70. WEBSITE STUDENT EXAM RESULTS TABLE (Term Summary & GPA Marksheet)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_exam_results (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    exam_id BIGINT NOT NULL REFERENCES website_exams(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    total_marks NUMERIC(8, 2) NOT NULL DEFAULT 0.00,
+    obtained_marks NUMERIC(8, 2) NOT NULL DEFAULT 0.00,
+    gpa NUMERIC(4, 2) NOT NULL DEFAULT 0.00,
+    grade_name VARCHAR(50),
+    merit_rank INT,
+    result_status VARCHAR(50) NOT NULL DEFAULT 'passed' CHECK (result_status IN ('passed', 'failed', 'withheld', 'promoted', 'conditional')),
+    is_published BOOLEAN NOT NULL DEFAULT TRUE,
+    published_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    remarks TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, exam_id, student_id)
+);
+
+DROP TRIGGER IF EXISTS update_website_student_exam_results_updated_at ON website_student_exam_results;
+CREATE TRIGGER update_website_student_exam_results_updated_at
+    BEFORE UPDATE ON website_student_exam_results
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_ser_web ON website_student_exam_results(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_ser_exam ON website_student_exam_results(website_id, exam_id);
+CREATE INDEX IF NOT EXISTS idx_ws_ser_stu ON website_student_exam_results(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_ser_status ON website_student_exam_results(website_id, result_status);
+
+-- ----------------------------------------------------------------------------
+-- 70B. WEBSITE EXAM MARK SHEET TABLE (Precomputed Consolidated Student Summary)
+-- Stores each student's subject marks JSONB, total marks, total grade, GPA & position
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_exam_mark_sheet (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    exam_id BIGINT NOT NULL REFERENCES website_exams(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    subjects_marks JSONB NOT NULL DEFAULT '[]'::jsonb,
+    total_subjects INT NOT NULL DEFAULT 0,
+    total_full_marks NUMERIC(8, 2) NOT NULL DEFAULT 0.00,
+    total_obtained_marks NUMERIC(8, 2) NOT NULL DEFAULT 0.00,
+    percentage NUMERIC(5, 2) NOT NULL DEFAULT 0.00,
+    total_gpa NUMERIC(4, 2) NOT NULL DEFAULT 0.00,
+    total_grade VARCHAR(50),
+    position INT,
+    result_status VARCHAR(50) NOT NULL DEFAULT 'passed' CHECK (result_status IN ('passed', 'failed', 'withheld', 'promoted', 'conditional')),
+    is_published BOOLEAN NOT NULL DEFAULT FALSE,
+    processed_by BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    processed_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    published_by BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    published_at TIMESTAMPTZ,
+    remarks TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, exam_id, student_id)
+);
+
+DROP TRIGGER IF EXISTS update_website_exam_mark_sheet_updated_at ON website_exam_mark_sheet;
+CREATE TRIGGER update_website_exam_mark_sheet_updated_at
+    BEFORE UPDATE ON website_exam_mark_sheet
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_mark_sheet_web ON website_exam_mark_sheet(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_mark_sheet_exam ON website_exam_mark_sheet(website_id, exam_id);
+CREATE INDEX IF NOT EXISTS idx_ws_mark_sheet_stu ON website_exam_mark_sheet(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_mark_sheet_pos ON website_exam_mark_sheet(website_id, exam_id, position);
+CREATE INDEX IF NOT EXISTS idx_ws_mark_sheet_pub ON website_exam_mark_sheet(website_id, exam_id, is_published);
+
+-- Source: psql/website_tables.psql L3508-L3537
+-- ----------------------------------------------------------------------------
+-- 71. WEBSITE CLASSROOM ASSIGNMENT SUBMISSIONS TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_classroom_assignment_submissions (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    assignment_id BIGINT NOT NULL REFERENCES website_classroom_assignments(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    submission_text TEXT,
+    file_url TEXT,
+    marks_obtained NUMERIC(6, 2),
+    feedback TEXT,
+    status VARCHAR(50) NOT NULL DEFAULT 'submitted' CHECK (status IN ('submitted', 'graded', 'late', 'resubmit', 'rejected')),
+    submitted_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    graded_at TIMESTAMPTZ,
+    graded_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, assignment_id, student_id)
+);
+
+DROP TRIGGER IF EXISTS update_website_classroom_assignment_submissions_updated_at ON website_classroom_assignment_submissions;
+CREATE TRIGGER update_website_classroom_assignment_submissions_updated_at
+    BEFORE UPDATE ON website_classroom_assignment_submissions
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_subm_web ON website_classroom_assignment_submissions(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_subm_assign ON website_classroom_assignment_submissions(website_id, assignment_id);
+CREATE INDEX IF NOT EXISTS idx_ws_subm_stu ON website_classroom_assignment_submissions(website_id, student_id);
+
+-- Source: psql/website_tables.psql L3538-L3574
+-- ----------------------------------------------------------------------------
+-- 72. WEBSITE STUDENT TESTIMONIALS & CERTIFICATES TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_testimonials (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    testimonial_no VARCHAR(100),
+    template_id BIGINT REFERENCES website_document_templates(id) ON DELETE SET NULL,
+    certificate_type VARCHAR(100) NOT NULL DEFAULT 'Character Certificate',
+    purpose TEXT,
+    examination_name VARCHAR(255),
+    session_name VARCHAR(100),
+    passing_year VARCHAR(20),
+    gpa NUMERIC(4, 2),
+    conduct VARCHAR(100) DEFAULT 'Good',
+    father_name VARCHAR(255),
+    mother_name VARCHAR(255),
+    status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('pending', 'approved', 'issued', 'rejected')),
+    certificate_number VARCHAR(100),
+    issue_date DATE DEFAULT CURRENT_DATE,
+    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    remarks TEXT,
+    custom_data JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_student_testimonials_updated_at ON website_student_testimonials;
+CREATE TRIGGER update_website_student_testimonials_updated_at
+    BEFORE UPDATE ON website_student_testimonials
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_testim_web ON website_student_testimonials(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_testim_stu ON website_student_testimonials(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_testim_status ON website_student_testimonials(website_id, status);
+
+-- Source: psql/website_tables.psql L3621-L3639
+CREATE TABLE IF NOT EXISTS website_student_club_members (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    club_id BIGINT NOT NULL REFERENCES website_clubs(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    role VARCHAR(50) NOT NULL DEFAULT 'member' CHECK (role IN ('member', 'executive', 'president', 'general_secretary', 'treasurer')),
+    status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'pending', 'inactive', 'rejected')),
+    can_access_chat BOOLEAN NOT NULL DEFAULT TRUE,
+    joined_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, club_id, student_id)
+);
+
+DROP TRIGGER IF EXISTS update_website_student_club_members_updated_at ON website_student_club_members;
+CREATE TRIGGER update_website_student_club_members_updated_at
+    BEFORE UPDATE ON website_student_club_members
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L3774-L3790
+CREATE TABLE IF NOT EXISTS website_hostel_allocations (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    hostel_id BIGINT NOT NULL REFERENCES website_hostels(id) ON DELETE CASCADE,
+    room_id BIGINT NOT NULL REFERENCES website_hostel_rooms(id) ON DELETE CASCADE,
+    seat_id BIGINT NOT NULL REFERENCES website_hostel_seats(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    allocation_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    departure_date DATE,
+    status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'vacated', 'cancelled')),
+    monthly_fee NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
+    remarks TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, student_id, status)
+);
+
+-- Source: psql/website_tables.psql L3791-L3807
+CREATE TABLE IF NOT EXISTS website_hostel_applications (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    preferred_hostel_id BIGINT REFERENCES website_hostels(id) ON DELETE SET NULL,
+    reason TEXT,
+    status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'allocated')),
+    admin_remarks TEXT,
+    applied_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_web ON website_hostels(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_alloc_stu ON website_hostel_allocations(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_app_stu ON website_hostel_applications(website_id, student_id);
+
+-- Source: psql/website_tables.psql L3808-L3835
+-- ============================================================================
+-- SECTION: DOCUMENT & VISUAL TEMPLATES (FABRIC.JS ENGINE - SEPARATE TABLES PER TASK)
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 1. STUDENT ID CARD TEMPLATES
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS system_student_id_templates (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) UNIQUE NOT NULL,
+    description TEXT,
+    dimension_width NUMERIC(8, 2) NOT NULL DEFAULT 86.00,
+    dimension_height NUMERIC(8, 2) NOT NULL DEFAULT 54.00,
+    dimension_unit VARCHAR(10) NOT NULL DEFAULT 'mm' CHECK (dimension_unit IN ('mm', 'px', 'in')),
+    fabric_data JSONB NOT NULL DEFAULT '{}',
+    fabric_back_data JSONB DEFAULT '{}',
+    html_content TEXT NOT NULL DEFAULT '',
+    html_back_content TEXT,
+    css_content TEXT NOT NULL DEFAULT '',
+    available_merge_tags JSONB NOT NULL DEFAULT '[]',
+    is_active BOOLEAN DEFAULT TRUE,
+    is_system_default BOOLEAN DEFAULT FALSE,
+    created_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Source: psql/website_tables.psql L3836-L3857
+CREATE TABLE IF NOT EXISTS website_student_id_templates (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    system_template_id BIGINT REFERENCES system_student_id_templates(id) ON DELETE SET NULL,
+    name VARCHAR(255) NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    is_default BOOLEAN DEFAULT FALSE,
+    dimension_width NUMERIC(8, 2) DEFAULT 86.00,
+    dimension_height NUMERIC(8, 2) DEFAULT 54.00,
+    dimension_unit VARCHAR(10) DEFAULT 'mm',
+    custom_fabric_data JSONB,
+    custom_fabric_back_data JSONB,
+    custom_html TEXT,
+    custom_html_back TEXT,
+    custom_css TEXT,
+    custom_variables JSONB DEFAULT '{}',
+    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, name)
+);
+
+-- Source: psql/website_tables.psql L3950-L3972
+-- ----------------------------------------------------------------------------
+-- 4. STUDENT TRANSFER CERTIFICATE (TC) TEMPLATES
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS system_student_tc_templates (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) UNIQUE NOT NULL,
+    description TEXT,
+    dimension_width NUMERIC(8, 2) NOT NULL DEFAULT 210.00,
+    dimension_height NUMERIC(8, 2) NOT NULL DEFAULT 297.00,
+    dimension_unit VARCHAR(10) NOT NULL DEFAULT 'mm' CHECK (dimension_unit IN ('mm', 'px', 'in')),
+    fabric_data JSONB NOT NULL DEFAULT '{}',
+    fabric_back_data JSONB DEFAULT '{}',
+    html_content TEXT NOT NULL DEFAULT '',
+    css_content TEXT NOT NULL DEFAULT '',
+    available_merge_tags JSONB NOT NULL DEFAULT '[]',
+    is_active BOOLEAN DEFAULT TRUE,
+    is_system_default BOOLEAN DEFAULT FALSE,
+    created_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Source: psql/website_tables.psql L3973-L3990
+CREATE TABLE IF NOT EXISTS website_student_tc_templates (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    system_template_id BIGINT REFERENCES system_student_tc_templates(id) ON DELETE SET NULL,
+    name VARCHAR(255) NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    is_default BOOLEAN DEFAULT FALSE,
+    custom_fabric_data JSONB,
+    custom_fabric_back_data JSONB,
+    custom_html TEXT,
+    custom_css TEXT,
+    custom_variables JSONB DEFAULT '{}',
+    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, name)
+);
+
+-- Source: psql/website_tables.psql L3991-L4013
+-- ----------------------------------------------------------------------------
+-- 5. STUDENT TESTIMONIAL TEMPLATES
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS system_student_testimonial_templates (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) UNIQUE NOT NULL,
+    description TEXT,
+    dimension_width NUMERIC(8, 2) NOT NULL DEFAULT 210.00,
+    dimension_height NUMERIC(8, 2) NOT NULL DEFAULT 297.00,
+    dimension_unit VARCHAR(10) NOT NULL DEFAULT 'mm' CHECK (dimension_unit IN ('mm', 'px', 'in')),
+    fabric_data JSONB NOT NULL DEFAULT '{}',
+    fabric_back_data JSONB DEFAULT '{}',
+    html_content TEXT NOT NULL DEFAULT '',
+    css_content TEXT NOT NULL DEFAULT '',
+    available_merge_tags JSONB NOT NULL DEFAULT '[]',
+    is_active BOOLEAN DEFAULT TRUE,
+    is_system_default BOOLEAN DEFAULT FALSE,
+    created_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Source: psql/website_tables.psql L4014-L4031
+CREATE TABLE IF NOT EXISTS website_student_testimonial_templates (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    system_template_id BIGINT REFERENCES system_student_testimonial_templates(id) ON DELETE SET NULL,
+    name VARCHAR(255) NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    is_default BOOLEAN DEFAULT FALSE,
+    custom_fabric_data JSONB,
+    custom_fabric_back_data JSONB,
+    custom_html TEXT,
+    custom_css TEXT,
+    custom_variables JSONB DEFAULT '{}',
+    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, name)
+);
+
+-- Source: psql/website_tables.psql L4032-L4054
+-- ----------------------------------------------------------------------------
+-- 6. STUDENT CERTIFICATE TEMPLATES
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS system_student_certificate_templates (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) UNIQUE NOT NULL,
+    description TEXT,
+    dimension_width NUMERIC(8, 2) NOT NULL DEFAULT 297.00,
+    dimension_height NUMERIC(8, 2) NOT NULL DEFAULT 210.00,
+    dimension_unit VARCHAR(10) NOT NULL DEFAULT 'mm' CHECK (dimension_unit IN ('mm', 'px', 'in')),
+    fabric_data JSONB NOT NULL DEFAULT '{}',
+    fabric_back_data JSONB DEFAULT '{}',
+    html_content TEXT NOT NULL DEFAULT '',
+    css_content TEXT NOT NULL DEFAULT '',
+    available_merge_tags JSONB NOT NULL DEFAULT '[]',
+    is_active BOOLEAN DEFAULT TRUE,
+    is_system_default BOOLEAN DEFAULT FALSE,
+    created_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Source: psql/website_tables.psql L4055-L4072
+CREATE TABLE IF NOT EXISTS website_student_certificate_templates (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    system_template_id BIGINT REFERENCES system_student_certificate_templates(id) ON DELETE SET NULL,
+    name VARCHAR(255) NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    is_default BOOLEAN DEFAULT FALSE,
+    custom_fabric_data JSONB,
+    custom_fabric_back_data JSONB,
+    custom_html TEXT,
+    custom_css TEXT,
+    custom_variables JSONB DEFAULT '{}',
+    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, name)
+);
+
+-- Source: psql/website_tables.psql L4218-L4243
+-- ----------------------------------------------------------------------------
+-- 2. WEBSITE EVENTS APPLICANTS TABLE
+-- Only enrolled students can apply for applicable campus events.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_events_applicants (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    event_id BIGINT NOT NULL REFERENCES website_events(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    applied_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(50) DEFAULT 'registered',
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(event_id, student_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_website_events_applicants_website ON website_events_applicants(website_id);
+CREATE INDEX IF NOT EXISTS idx_website_events_applicants_event ON website_events_applicants(event_id);
+CREATE INDEX IF NOT EXISTS idx_website_events_applicants_student ON website_events_applicants(student_id);
+
+DROP TRIGGER IF EXISTS update_website_events_applicants_updated_at ON website_events_applicants;
+CREATE TRIGGER update_website_events_applicants_updated_at
+    BEFORE UPDATE ON website_events_applicants
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L4244-L4288
+-- ----------------------------------------------------------------------------
+-- 3. WEBSITE EVENTS INTERESTED (STUDENT INTEREST LOG)
+-- Records which students clicked 'Interested' on campus events and syncs count.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_events_interested (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    event_id BIGINT NOT NULL REFERENCES website_events(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(event_id, student_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_website_events_interested_website ON website_events_interested(website_id);
+CREATE INDEX IF NOT EXISTS idx_website_events_interested_event ON website_events_interested(event_id);
+CREATE INDEX IF NOT EXISTS idx_website_events_interested_student ON website_events_interested(student_id);
+
+-- Trigger to keep website_events.interested_count automatically in sync
+CREATE OR REPLACE FUNCTION update_website_events_interested_count()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        UPDATE website_events 
+        SET interested_count = (SELECT COUNT(*)::int FROM website_events_interested WHERE event_id = NEW.event_id)
+        WHERE id = NEW.event_id;
+    ELSIF TG_OP = 'DELETE' THEN
+        UPDATE website_events 
+        SET interested_count = (SELECT COUNT(*)::int FROM website_events_interested WHERE event_id = OLD.event_id)
+        WHERE id = OLD.event_id;
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_website_events_interested_count ON website_events_interested;
+CREATE TRIGGER trg_website_events_interested_count
+    AFTER INSERT OR DELETE ON website_events_interested
+    FOR EACH ROW EXECUTE FUNCTION update_website_events_interested_count();
+
+-- Views for backward compatibility
+CREATE OR REPLACE VIEW events AS SELECT * FROM website_events;
+CREATE OR REPLACE VIEW events_applicants AS SELECT * FROM website_events_applicants;
+CREATE OR REPLACE VIEW website_event_interests AS SELECT * FROM website_events_interested;
+CREATE OR REPLACE VIEW website_events_interests AS SELECT * FROM website_events_interested;
+
+-- Source: psql/website_tables.psql L4529-L4566
+-- ============================================================================
+-- SECTION 27: ISSUED IDENTITY CARDS, CERTIFICATES & STUDENT EXITS
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 1. WEBSITE STUDENT IDS TABLE (Issued Student ID Cards)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_ids (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    card_number VARCHAR(100) NOT NULL,
+    template_id BIGINT REFERENCES website_student_id_templates(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    expiry_date DATE,
+    valid_upto VARCHAR(50),
+    barcode_data VARCHAR(255),
+    card_status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (card_status IN ('active', 'expired', 'lost', 'revoked', 'reissued')),
+    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    custom_data JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, card_number)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ws_student_ids_web ON website_student_ids(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_ids_student ON website_student_ids(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_ids_card_no ON website_student_ids(website_id, card_number);
+CREATE INDEX IF NOT EXISTS idx_ws_student_ids_status ON website_student_ids(website_id, card_status);
+
+DROP TRIGGER IF EXISTS update_website_student_ids_updated_at ON website_student_ids;
+CREATE TRIGGER update_website_student_ids_updated_at
+    BEFORE UPDATE ON website_student_ids
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L4600-L4640
+-- ----------------------------------------------------------------------------
+-- 3. WEBSITE STUDENT TCS TABLE & VIEW (Issued Transfer Certificates)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_tcs (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    tc_number VARCHAR(100) NOT NULL,
+    template_id BIGINT REFERENCES website_student_tc_templates(id) ON DELETE SET NULL,
+    admission_date DATE,
+    leaving_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    last_class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    last_class_passed VARCHAR(100),
+    promoted_class VARCHAR(100),
+    reason_for_leaving TEXT NOT NULL,
+    destination_school VARCHAR(255),
+    dues_status VARCHAR(100) DEFAULT 'Cleared',
+    conduct VARCHAR(100) DEFAULT 'Good',
+    remarks TEXT,
+    status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('draft', 'issued', 'cancelled', 'verified')),
+    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    custom_data JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, tc_number)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ws_student_tcs_web ON website_student_tcs(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_tcs_student ON website_student_tcs(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_tcs_no ON website_student_tcs(website_id, tc_number);
+CREATE INDEX IF NOT EXISTS idx_ws_student_tcs_status ON website_student_tcs(website_id, status);
+
+DROP TRIGGER IF EXISTS update_website_student_tcs_updated_at ON website_student_tcs;
+CREATE TRIGGER update_website_student_tcs_updated_at
+    BEFORE UPDATE ON website_student_tcs
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Plural synonym view for website_student_tcs
+CREATE OR REPLACE VIEW website_students_tcs AS SELECT * FROM website_student_tcs;
+
+-- Source: psql/website_tables.psql L4641-L4673
+-- ----------------------------------------------------------------------------
+-- 4. WEBSITE STUDENT CERTIFICATES TABLE (Issued Academic/Achievement Certificates)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_certificates (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    certificate_no VARCHAR(100) NOT NULL,
+    template_id BIGINT REFERENCES website_student_certificate_templates(id) ON DELETE SET NULL,
+    certificate_type VARCHAR(100) NOT NULL DEFAULT 'Academic Excellence',
+    award_title VARCHAR(255) NOT NULL,
+    achievement_description TEXT,
+    recipient_name VARCHAR(255),
+    event_date DATE DEFAULT CURRENT_DATE,
+    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('draft', 'issued', 'revoked')),
+    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    custom_data JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, certificate_no)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ws_student_certs_web ON website_student_certificates(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_certs_student ON website_student_certificates(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_certs_no ON website_student_certificates(website_id, certificate_no);
+CREATE INDEX IF NOT EXISTS idx_ws_student_certs_type ON website_student_certificates(website_id, certificate_type);
+
+DROP TRIGGER IF EXISTS update_website_student_certificates_updated_at ON website_student_certificates;
+CREATE TRIGGER update_website_student_certificates_updated_at
+    BEFORE UPDATE ON website_student_certificates
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L4674-L4709
+-- ----------------------------------------------------------------------------
+-- 5. WEBSITE STUDENT EXIT & TRANSFER RECORDS TABLE
+-- Stores why and where students left: graduated, transferred, dropped_out, rusticated
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_exits (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    exit_type VARCHAR(50) NOT NULL CHECK (exit_type IN ('graduated', 'transferred', 'dropped_out', 'rusticated')),
+    exit_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    reason TEXT,
+    destination_institution VARCHAR(255),
+    destination_address TEXT,
+    last_class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    last_section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    last_session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    tc_id BIGINT REFERENCES website_student_tcs(id) ON DELETE SET NULL,
+    financial_clearance BOOLEAN DEFAULT TRUE,
+    library_clearance BOOLEAN DEFAULT TRUE,
+    hall_clearance BOOLEAN DEFAULT TRUE,
+    clearance_notes TEXT,
+    recorded_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_ws_student_exits_web ON website_student_exits(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_exits_student ON website_student_exits(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_exits_type ON website_student_exits(website_id, exit_type);
+CREATE INDEX IF NOT EXISTS idx_ws_student_exits_date ON website_student_exits(website_id, exit_date);
+
+DROP TRIGGER IF EXISTS update_website_student_exits_updated_at ON website_student_exits;
+CREATE TRIGGER update_website_student_exits_updated_at
+    BEFORE UPDATE ON website_student_exits
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L4743-L4780
+-- ----------------------------------------------------------------------------
+-- 7. WEBSITE STUDENT TESTIMONIALS TABLE (Issued Character & Academic Testimonials)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_testimonials (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    testimonial_no VARCHAR(100) NOT NULL,
+    certificate_number VARCHAR(100),
+    template_id BIGINT REFERENCES website_student_testimonial_templates(id) ON DELETE SET NULL,
+    certificate_type VARCHAR(100) DEFAULT 'Academic & Character Testimonial',
+    purpose VARCHAR(255),
+    examination_name VARCHAR(255),
+    session_name VARCHAR(100),
+    passing_year VARCHAR(20),
+    gpa VARCHAR(20),
+    conduct VARCHAR(100) DEFAULT 'Exemplary',
+    academic_character VARCHAR(100) DEFAULT 'Very Good',
+    status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('draft', 'issued', 'revoked')),
+    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    remarks TEXT,
+    custom_data JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, testimonial_no)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ws_student_testim_web ON website_student_testimonials(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_testim_student ON website_student_testimonials(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_testim_no ON website_student_testimonials(website_id, testimonial_no);
+CREATE INDEX IF NOT EXISTS idx_ws_student_testim_status ON website_student_testimonials(website_id, status);
+
+DROP TRIGGER IF EXISTS update_website_student_testimonials_updated_at ON website_student_testimonials;
+CREATE TRIGGER update_website_student_testimonials_updated_at
+    BEFORE UPDATE ON website_student_testimonials
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L4781-L4802
+-- ----------------------------------------------------------------------------
+-- 8. WEBSITE CLASS STUDENT ID TEMPLATES TABLE (Class-Specific ID Card Design Mapping)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_class_student_id_templates (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    class_id BIGINT NOT NULL REFERENCES website_classes(id) ON DELETE CASCADE,
+    system_template_id BIGINT REFERENCES developer_student_id_templates(id) ON DELETE SET NULL,
+    template_id BIGINT REFERENCES website_student_id_templates(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, class_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ws_class_student_id_tpls_web ON website_class_student_id_templates(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_class_student_id_tpls_class ON website_class_student_id_templates(website_id, class_id);
+
+DROP TRIGGER IF EXISTS update_website_class_student_id_templates_updated_at ON website_class_student_id_templates;
+CREATE TRIGGER update_website_class_student_id_templates_updated_at
+    BEFORE UPDATE ON website_class_student_id_templates
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Source: psql/website_tables.psql L5582-L5611
+-- ----------------------------------------------------------------------------
+-- 16. WEBSITE EXAM ATTEMPTS TABLE
+-- Student online exam submission records & computed marks
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_exam_attempts (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    exam_id BIGINT REFERENCES website_exams(id) ON DELETE SET NULL,
+    paper_id BIGINT NOT NULL REFERENCES website_exam_papers(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    started_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    submitted_at TIMESTAMPTZ,
+    score_obtained NUMERIC(6,2) DEFAULT 0.00,
+    total_correct INT DEFAULT 0,
+    total_wrong INT DEFAULT 0,
+    total_unanswered INT DEFAULT 0,
+    is_evaluated BOOLEAN DEFAULT TRUE,
+    status VARCHAR(50) DEFAULT 'in_progress' CHECK (status IN ('in_progress', 'submitted', 'evaluated', 'terminated')),
+    answers JSONB DEFAULT '{}'::jsonb,
+    evaluation_details JSONB DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_exam_attempts_updated_at ON website_exam_attempts;
+CREATE TRIGGER update_website_exam_attempts_updated_at
+    BEFORE UPDATE ON website_exam_attempts
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_website_exam_attempts_paper_id ON website_exam_attempts(paper_id);
+CREATE INDEX IF NOT EXISTS idx_website_exam_attempts_student_id ON website_exam_attempts(student_id);
+
+-- Source: psql/website_tables.psql L5687-L5713
+-- ----------------------------------------------------------------------------
+-- 20. WEBSITE FEE WAIVERS TABLE
+-- Sibling discounts, merit scholarships & financial aid concessions
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_fee_waivers (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    head_id BIGINT REFERENCES website_fee_heads(id) ON DELETE CASCADE,
+    waiver_type VARCHAR(50) DEFAULT 'percentage' CHECK (waiver_type IN ('percentage', 'fixed_amount')),
+    waiver_value NUMERIC(10,2) NOT NULL DEFAULT 0.00,
+    reason VARCHAR(255),
+    is_active BOOLEAN DEFAULT TRUE,
+    approved_by BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_fee_waivers_updated_at ON website_fee_waivers;
+CREATE TRIGGER update_website_fee_waivers_updated_at
+    BEFORE UPDATE ON website_fee_waivers
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_website_fee_waivers_student_id ON website_fee_waivers(student_id);
+CREATE INDEX IF NOT EXISTS idx_website_fee_waivers_website_id ON website_fee_waivers(website_id);
+
+-- Source: psql/website_tables.psql L5714-L5746
+-- ----------------------------------------------------------------------------
+-- 21. WEBSITE STUDENT INVOICES TABLE
+-- Monthly/term generated billing statements with subtotal, fines & balance
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_invoices (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    invoice_no VARCHAR(100) NOT NULL UNIQUE,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    month VARCHAR(20),
+    subtotal NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    waiver_total NUMERIC(12,2) DEFAULT 0.00,
+    fine_total NUMERIC(12,2) DEFAULT 0.00,
+    total_amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    paid_amount NUMERIC(12,2) DEFAULT 0.00,
+    due_amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    due_date DATE NOT NULL,
+    status VARCHAR(50) DEFAULT 'unpaid' CHECK (status IN ('unpaid', 'partially_paid', 'paid', 'overdue', 'cancelled')),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_student_invoices_updated_at ON website_student_invoices;
+CREATE TRIGGER update_website_student_invoices_updated_at
+    BEFORE UPDATE ON website_student_invoices
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_website_student_invoices_website_id ON website_student_invoices(website_id);
+CREATE INDEX IF NOT EXISTS idx_website_student_invoices_student_id ON website_student_invoices(student_id);
+CREATE INDEX IF NOT EXISTS idx_website_student_invoices_status ON website_student_invoices(status);
+
+-- Source: psql/website_tables.psql L5747-L5766
+-- ----------------------------------------------------------------------------
+-- 22. WEBSITE STUDENT INVOICE ITEMS TABLE
+-- Individual itemized fee breakdown for each invoice
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_invoice_items (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    invoice_id BIGINT NOT NULL REFERENCES website_student_invoices(id) ON DELETE CASCADE,
+    head_id BIGINT REFERENCES website_fee_heads(id) ON DELETE SET NULL,
+    title VARCHAR(255) NOT NULL,
+    amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    waiver_amount NUMERIC(12,2) DEFAULT 0.00,
+    fine_amount NUMERIC(12,2) DEFAULT 0.00,
+    net_amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_website_student_invoice_items_invoice_id ON website_student_invoice_items(invoice_id);
+
+-- Source: psql/website_tables.psql L5767-L5787
+-- ----------------------------------------------------------------------------
+-- 23. WEBSITE STUDENT LEDGERS TABLE
+-- Immutable financial audit trail with double-entry debit / credit journal
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_ledgers (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    entry_type VARCHAR(50) NOT NULL CHECK (entry_type IN ('debit', 'credit')),
+    account_category VARCHAR(50) NOT NULL DEFAULT 'fee',
+    amount NUMERIC(12,2) NOT NULL,
+    balance_after NUMERIC(12,2) NOT NULL,
+    reference_id VARCHAR(100),
+    description TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_website_student_ledgers_student_id ON website_student_ledgers(student_id);
+CREATE INDEX IF NOT EXISTS idx_website_student_ledgers_website_id ON website_student_ledgers(website_id);
+
+-- Source: psql/website_tables.psql L5788-L5809
+-- ----------------------------------------------------------------------------
+-- 24. WEBSITE STUDENT WALLETS TABLE
+-- Advance fee deposits, student wallet credits & prepaid balances
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_wallets (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL UNIQUE REFERENCES website_students(id) ON DELETE CASCADE,
+    balance NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    last_deposited_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_student_wallets_updated_at ON website_student_wallets;
+CREATE TRIGGER update_website_student_wallets_updated_at
+    BEFORE UPDATE ON website_student_wallets
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_website_student_wallets_website_id ON website_student_wallets(website_id);
+
+-- Source: psql/website_tables.psql L5810-L5835
+-- ----------------------------------------------------------------------------
+-- 25. WEBSITE REFUND REQUESTS TABLE
+-- Student excess payment refund workflow & approvals
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_refund_requests (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    amount NUMERIC(12,2) NOT NULL,
+    reason TEXT NOT NULL,
+    status VARCHAR(50) DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'disbursed')),
+    approved_by BIGINT,
+    transaction_reference VARCHAR(100),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_refund_requests_updated_at ON website_refund_requests;
+CREATE TRIGGER update_website_refund_requests_updated_at
+    BEFORE UPDATE ON website_refund_requests
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_website_refund_requests_website_id ON website_refund_requests(website_id);
+CREATE INDEX IF NOT EXISTS idx_website_refund_requests_student_id ON website_refund_requests(student_id);
+
+-- Source: psql/website_tables.psql L5836-L5865
+-- ============================================================================
+-- SUBSECTION 13.5: ACADEMIC PROGRESSION & ALUMNI
+-- Year-over-year class roll promotions, elective choices, RFID/fingerprint sync
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 26. WEBSITE STUDENT PROMOTIONS TABLE
+-- Annual academic progression tracking without overwriting historical rolls
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_student_promotions (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    from_session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    to_session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    from_class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    to_class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    from_section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    to_section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    previous_roll VARCHAR(50),
+    new_roll VARCHAR(50),
+    promotion_status VARCHAR(50) DEFAULT 'promoted' CHECK (promotion_status IN ('promoted', 'retained', 'graduated', 'transferred')),
+    remarks TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_website_student_promotions_student_id ON website_student_promotions(student_id);
+CREATE INDEX IF NOT EXISTS idx_website_student_promotions_website_id ON website_student_promotions(website_id);
+
+-- Source: psql/website_tables.psql L5866-L5886
+-- ----------------------------------------------------------------------------
+-- 27. WEBSITE SUBJECT REGISTRATIONS TABLE
+-- Student elective, core & 4th-subject selection per academic year
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_subject_registrations (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
+    is_optional BOOLEAN DEFAULT FALSE,
+    is_4th_subject BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_student_subject_session UNIQUE (student_id, session_id, subject_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_website_subject_registrations_student_id ON website_subject_registrations(student_id);
+CREATE INDEX IF NOT EXISTS idx_website_subject_registrations_subject_id ON website_subject_registrations(subject_id);
+
+-- Source: psql/website_tables.psql L5938-L5968
+-- ----------------------------------------------------------------------------
+-- 30. WEBSITE ALUMNI RECORDS TABLE
+-- Graduated student profiles, career achievements & networking database
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_alumni_records (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT REFERENCES website_students(id) ON DELETE SET NULL,
+    name VARCHAR(255) NOT NULL,
+    graduation_year INT NOT NULL,
+    passing_class VARCHAR(100),
+    email VARCHAR(255),
+    phone VARCHAR(50),
+    current_profession VARCHAR(255),
+    company_name VARCHAR(255),
+    higher_study_institute VARCHAR(255),
+    achievements TEXT,
+    photo_url VARCHAR(500),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_alumni_records_updated_at ON website_alumni_records;
+CREATE TRIGGER update_website_alumni_records_updated_at
+    BEFORE UPDATE ON website_alumni_records
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_website_alumni_records_website_id ON website_alumni_records(website_id);
+CREATE INDEX IF NOT EXISTS idx_website_alumni_records_year ON website_alumni_records(graduation_year);
+
+-- Source: psql/website_tables.psql L6102-L6120
+-- ----------------------------------------------------------------------------
+-- 36. WEBSITE LESSON PROGRESS TABLE
+-- Student course completion & playback progress tracking
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_lesson_progress (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    lesson_id BIGINT NOT NULL REFERENCES website_course_lessons(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    is_completed BOOLEAN DEFAULT FALSE,
+    watch_duration_seconds INT DEFAULT 0,
+    last_watched_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_student_lesson_progress UNIQUE (lesson_id, student_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_website_lesson_progress_student_id ON website_lesson_progress(student_id);
+CREATE INDEX IF NOT EXISTS idx_website_lesson_progress_lesson_id ON website_lesson_progress(lesson_id);
+
+-- Source: psql/website_tables.psql L6154-L6172
+-- ----------------------------------------------------------------------------
+-- 38. WEBSITE PARENT STUDENT LINKS TABLE
+-- Connects a single parent to multiple siblings across different classes
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_parent_student_links (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    parent_id BIGINT NOT NULL REFERENCES website_parents(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    relation VARCHAR(50) DEFAULT 'father' CHECK (relation IN ('father', 'mother', 'legal_guardian', 'other')),
+    is_primary_contact BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_parent_student_link UNIQUE (parent_id, student_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_website_parent_student_links_parent_id ON website_parent_student_links(parent_id);
+CREATE INDEX IF NOT EXISTS idx_website_parent_student_links_student_id ON website_parent_student_links(student_id);
+
+-- Source: psql/website_tables.psql L6224-L6249
+-- ----------------------------------------------------------------------------
+-- 41. WEBSITE TRANSPORT ALLOCATIONS TABLE
+-- Student seat assignments & monthly transit fees
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_transport_allocations (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    route_id BIGINT NOT NULL REFERENCES website_transport_routes(id) ON DELETE CASCADE,
+    vehicle_id BIGINT REFERENCES website_transport_vehicles(id) ON DELETE SET NULL,
+    pickup_point VARCHAR(255),
+    monthly_fare NUMERIC(10,2) DEFAULT 0.00,
+    status VARCHAR(50) DEFAULT 'active' CHECK (status IN ('active', 'paused', 'cancelled')),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_transport_allocations_updated_at ON website_transport_allocations;
+CREATE TRIGGER update_website_transport_allocations_updated_at
+    BEFORE UPDATE ON website_transport_allocations
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_website_transport_allocations_student_id ON website_transport_allocations(student_id);
+CREATE INDEX IF NOT EXISTS idx_website_transport_allocations_route_id ON website_transport_allocations(route_id);
