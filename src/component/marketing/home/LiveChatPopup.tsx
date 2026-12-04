@@ -130,6 +130,7 @@ export default function LiveChatPopup() {
         }
         catch (_: any) { }
     }, []);
+    
     useEffect(() => {
         const handleResize = () => {
             setPosition((prev: any) => {
