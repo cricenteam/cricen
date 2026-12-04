@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 export default function UniversalGatewayCheckout({ isOpen, onClose, invoice, availableGateways = [], domain = '', apiEndpoint = null, onPaymentSuccess = null }: any) {
     const router = useRouter();
     const [selectedGateway, setSelectedGateway] = useState<any>('bkash');
+    const [selectedAccountId, setSelectedAccountId] = useState<any>(null);
     const [step, setStep] = useState<any>(1);
     const [accountNumber, setAccountNumber] = useState<any>('');
     const [otp, setOtp] = useState<any>('');
@@ -25,9 +26,14 @@ export default function UniversalGatewayCheckout({ isOpen, onClose, invoice, ava
     if (availableGateways !== prevAvailableGateways) {
         setPrevAvailableGateways(availableGateways);
         if (availableGateways && availableGateways.length > 0) {
-            const match = availableGateways.find((g: any) => g.code === selectedGateway);
+            const match = availableGateways.find((g: any) =>
+                selectedAccountId
+                    ? String(g.gateway_account_id || g.id) === String(selectedAccountId)
+                    : g.code === selectedGateway
+            );
             if (!match) {
                 setSelectedGateway(availableGateways[0].code);
+                setSelectedAccountId(availableGateways[0].gateway_account_id || availableGateways[0].id || null);
                 setPrevSelectedGateway(availableGateways[0].code);
                 setStep(1);
                 setOtp('');
@@ -43,8 +49,9 @@ export default function UniversalGatewayCheckout({ isOpen, onClose, invoice, ava
         setPin('');
         setErrorMessage('');
     }
-    const handleSelectGateway = (code: any) => {
+    const handleSelectGateway = (code: any, accountId: any = null) => {
         setSelectedGateway(code);
+        setSelectedAccountId(accountId);
         setStep(1);
         setOtp('');
         setPin('');
@@ -105,12 +112,16 @@ export default function UniversalGatewayCheckout({ isOpen, onClose, invoice, ava
         setSubmitting(true);
         setErrorMessage('');
         try {
-            const activeAccount = availableGateways.find((g: any) => g.code === selectedGateway);
+            const activeAccount = availableGateways.find((g: any) =>
+                selectedAccountId
+                    ? String(g.gateway_account_id || g.id) === String(selectedAccountId)
+                    : g.code === selectedGateway
+            );
             const payload = {
                 category: invoice.category || 'education_fees',
                 invoice_id: invoice.id,
                 gateway_code: selectedGateway,
-                gateway_account_id: activeAccount?.id || null,
+                gateway_account_id: selectedAccountId || activeAccount?.gateway_account_id || activeAccount?.id || null,
                 payment_details: {
                     account_number: accountNumber || cardHolder || 'online_payer',
                     otp,
@@ -152,19 +163,22 @@ export default function UniversalGatewayCheckout({ isOpen, onClose, invoice, ava
         }
     };
     const renderGatewaySelector = () => {
-        const list = availableGateways.length > 0 ? availableGateways : [
-            { code: 'surjopay', label: 'shurjoPay (bKash/Nagad/Cards)' },
-            { code: 'paypal', label: 'PayPal' },
-            { code: 'paddle', label: 'Paddle Billing' }
-        ];
+        if (!availableGateways || availableGateways.length === 0) {
+            return (<div className="p-2.5 rounded border border-amber-200 bg-amber-50 text-amber-800 text-xs">
+          No active payment gateway is assigned to this fee category.
+        </div>);
+        }
         return (<div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
-        {list.map((gw: any, idx: any) => {
-                const isSelected = selectedGateway === gw.code;
-                const uniqueKey = gw.id ? `gw-${gw.id}` : `${gw.code}-${idx}`;
-                return (<button key={uniqueKey} type="button" onClick={() => handleSelectGateway(gw.code)} className={`flex-shrink-0 px-2.5 py-1 rounded text-xs font-medium transition-colors border cursor-pointer ${isSelected
+        {availableGateways.map((gw: any, idx: any) => {
+                const gwAccountId = gw.gateway_account_id || gw.id || null;
+                const isSelected = gwAccountId && selectedAccountId
+                    ? String(selectedAccountId) === String(gwAccountId)
+                    : selectedGateway === gw.code;
+                const uniqueKey = gwAccountId ? `gw-${gwAccountId}` : `${gw.code}-${idx}`;
+                return (<button key={uniqueKey} type="button" onClick={() => handleSelectGateway(gw.code, gwAccountId)} className={`flex-shrink-0 px-2.5 py-1 rounded text-xs font-medium transition-colors border cursor-pointer ${isSelected
                         ? 'border-primary bg-primary/10 text-primary-dark font-semibold'
                         : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
-              {gw.label || gw.code.toUpperCase()}
+              {gw.label || gw.account_name || gw.code.toUpperCase()}
               {gw.is_fallback ? (<span className="ml-1 text-[9px] opacity-75 font-normal">(Backup)</span>) : null}
             </button>);
             })}

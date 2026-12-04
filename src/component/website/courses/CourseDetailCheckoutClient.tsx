@@ -24,6 +24,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
   const [discountResult, setDiscountResult] = useState<any>(null);
   const [checkingPromo, setCheckingPromo] = useState(false);
   const [selectedGateway, setSelectedGateway] = useState<string>('');
+  const [selectedGatewayAccountId, setSelectedGatewayAccountId] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [enrollConfirmation, setEnrollConfirmation] = useState<any>(null);
 
@@ -54,6 +55,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
       }
       if (data.gateways?.length > 0 && !selectedGateway) {
         setSelectedGateway(data.gateways[0].gateway_code);
+        setSelectedGatewayAccountId(String(data.gateways[0].gateway_account_id || data.gateways[0].account_id || data.gateways[0].id || ''));
       }
     } catch (err: any) {
       toast.error(err.message);
@@ -101,6 +103,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
           promo_code: discountResult?.valid ? discountResult.code : promoCode.trim(),
           payment_mode: paymentMode,
           preferred_gateway: selectedGateway || null,
+          gateway_account_id: selectedGatewayAccountId ? Number(selectedGatewayAccountId) : null,
         }),
       });
       const data = await res.json();
@@ -416,15 +419,31 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                           Payment Gateway
                         </label>
                         <select
-                          value={selectedGateway}
-                          onChange={(e) => setSelectedGateway(e.target.value)}
+                          value={selectedGatewayAccountId || selectedGateway}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const chosen = gateways.find(
+                              (gw: any) => String(gw.gateway_account_id || gw.account_id || gw.id || gw.gateway_code) === val
+                            );
+                            if (chosen) {
+                              setSelectedGateway(chosen.gateway_code);
+                              setSelectedGatewayAccountId(String(chosen.gateway_account_id || chosen.account_id || chosen.id || ''));
+                            } else {
+                              setSelectedGateway(val);
+                              setSelectedGatewayAccountId('');
+                            }
+                          }}
                           className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs"
                         >
-                          {gateways.map((gw: any) => (
-                            <option key={gw.account_id || gw.gateway_code} value={gw.gateway_code}>
-                              {gw.account_name || gw.gateway_code.toUpperCase()} ({gw.gateway_code})
-                            </option>
-                          ))}
+                          {gateways.map((gw: any, idx: number) => {
+                            const val = String(gw.gateway_account_id || gw.account_id || gw.id || gw.gateway_code);
+                            return (
+                              <option key={`${val}-${idx}`} value={val}>
+                                {gw.account_name || gw.gateway_code.toUpperCase()} ({gw.gateway_code})
+                                {gw.is_primary ? ' • Primary' : ''}
+                              </option>
+                            );
+                          })}
                         </select>
                       </div>
                     )}

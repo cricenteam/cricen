@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
+import { fetchAssignedGatewaysForPurpose } from 'src/lib/database/paymentGateways';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -11,24 +12,26 @@ export async function GET(request: any, context: any) {
         const identifier = (searchParams.get('identifier') || '').trim();
         const type = (searchParams.get('type') || 'all').toLowerCase();
         const directId = searchParams.get('id');
-        const gatewayRes = await queryDb(`
-      SELECT ga.id, ga.gateway_code, ga.account_name, ga.account_number,
-             ga.environment, ga.currency, ga.is_default,
-             gw.name AS gateway_name, gw.category AS gateway_category, gw.logo_icon
-      FROM website_payment_gateway_accounts ga
-      JOIN website_payment_gateways gw ON gw.code = ga.gateway_code
-      WHERE ga.website_id = $1 AND ga.is_active = TRUE
-      ORDER BY ga.is_default DESC, ga.id ASC
-    `, [website.id]);
-        const activeGateways = gatewayRes.rows.map((gw: any) => ({
-            id: gw.id,
-            code: gw.gateway_code,
-            name: gw.gateway_name,
-            label: gw.gateway_name || gw.gateway_code.toUpperCase(),
-            category: gw.gateway_category,
-            logo_icon: gw.logo_icon,
-            is_default: gw.is_default
-        }));
+        const [eduGateways, examGateways, admGateways, resGateways] = await Promise.all([
+            fetchAssignedGatewaysForPurpose(website.id, 'education_fees'),
+            fetchAssignedGatewaysForPurpose(website.id, 'exam_fees'),
+            fetchAssignedGatewaysForPurpose(website.id, 'admission_fees'),
+            fetchAssignedGatewaysForPurpose(website.id, 'residential_fees'),
+        ]);
+        const gatewaysByPurpose = {
+            education_fees: eduGateways,
+            exam_fees: examGateways,
+            admission_fees: admGateways,
+            residential_fees: resGateways,
+        };
+        const mergedGwMap = new Map<any, any>();
+        for (const gw of [...eduGateways, ...examGateways, ...admGateways, ...resGateways]) {
+            const key = gw.gateway_account_id || gw.id || gw.code;
+            if (!mergedGwMap.has(key)) {
+                mergedGwMap.set(key, gw);
+            }
+        }
+        const activeGateways = Array.from(mergedGwMap.values());
         const maskEmail = (email: any) => {
             if (!email || typeof email !== 'string')
                 return null;
@@ -55,6 +58,7 @@ export async function GET(request: any, context: any) {
                 message: 'Provide student registration number, roll number, or application number to check dues.',
                 available_gateways: activeGateways,
                 gateways: activeGateways,
+                gateways_by_purpose: gatewaysByPurpose,
                 categories: [
                     { key: 'education', label: 'Education & Tuition Fees', path: '/pay/education-fees' },
                     { key: 'exam', label: 'Examination & Admit Card Fees', path: '/pay/exam-fees' },
@@ -357,7 +361,9 @@ export async function GET(request: any, context: any) {
                 currency: allDuesList[0]?.currency || 'BDT'
             },
             dues,
-            gateways: activeGateways
+            available_gateways: activeGateways,
+            gateways: activeGateways,
+            gateways_by_purpose: gatewaysByPurpose,
         });
     }
     catch (error: any) {

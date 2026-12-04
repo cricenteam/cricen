@@ -302,15 +302,18 @@ export default function PayHomePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-2">
-            {[
-            'bKash Tokenized Checkout',
-            'Nagad Direct Gateway',
-            'Rocket (DBBL)',
-            'Sonali Bank e-Payment Gateway',
-            'SSLCommerz Multi-Gateway',
-            'Stripe Card Payments',
-            'SurjoPay Gateway'
-        ].map((gw: any) => (<span key={gw} className="text-xs font-medium text-slate-700 dark:text-slate-300 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/80 dark:bg-slate-800/60 shadow-xs">
+            {(availableGateways.length > 0
+            ? availableGateways.map((gw: any) => gw.label || gw.name || gw.account_name || gw.code)
+            : [
+                'bKash Tokenized Checkout',
+                'EPS (Easy Payment System)',
+                'SSLCommerz Multi-Gateway',
+                'shurjoPay Gateway',
+                'Sonali Bank e-Payment Gateway',
+                'Stripe International',
+                'PayPal Commerce',
+                'Paddle Billing'
+            ]).map((gw: any, idx: number) => (<span key={`${gw}-${idx}`} className="text-xs font-medium text-slate-700 dark:text-slate-300 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/80 dark:bg-slate-800/60 shadow-xs">
                 {gw}
               </span>))}
           </div>

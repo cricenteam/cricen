@@ -174,8 +174,31 @@ export async function GET(request: any, context: any) {
             paidCount: allFees.filter((f: any) => f.status === 'paid').length,
         };
         let assignedGateways: any[] = [];
+        let gatewaysByPurpose: Record<string, any[]> = {
+            education_fees: [],
+            exam_fees: [],
+            residential_fees: [],
+            course_fees: [],
+        };
         try {
-            assignedGateways = await fetchAssignedGatewaysForPurpose(website.id, 'education_fees', { isStudentPortal: true });
+            const [eduGw, examGw, resGw, crsGw] = await Promise.all([
+                fetchAssignedGatewaysForPurpose(website.id, 'education_fees', { isStudentPortal: true }),
+                fetchAssignedGatewaysForPurpose(website.id, 'exam_fees', { isStudentPortal: true }),
+                fetchAssignedGatewaysForPurpose(website.id, 'residential_fees', { isStudentPortal: true }),
+                fetchAssignedGatewaysForPurpose(website.id, 'course_fees', { isStudentPortal: true }),
+            ]);
+            gatewaysByPurpose = {
+                education_fees: eduGw,
+                exam_fees: examGw,
+                residential_fees: resGw,
+                course_fees: crsGw,
+            };
+            const merged = new Map<any, any>();
+            for (const g of [...eduGw, ...examGw, ...resGw, ...crsGw]) {
+                const key = g.gateway_account_id || g.id;
+                if (key && !merged.has(key)) merged.set(key, g);
+            }
+            assignedGateways = Array.from(merged.values());
         }
         catch (gwErr: any) {
             console.warn('Error resolving assigned gateways for student fees:', gwErr?.message);
@@ -184,11 +207,13 @@ export async function GET(request: any, context: any) {
             success: true,
             currency: website.currency || 'BDT',
             assigned_gateways: assignedGateways,
+            gateways_by_purpose: gatewaysByPurpose,
             paylod: {
                 fees: allFees,
                 fines: [],
                 currency: website.currency || 'BDT',
                 assigned_gateways: assignedGateways,
+                gateways_by_purpose: gatewaysByPurpose,
                 student: {
                     id: student.id,
                     name: student.name,

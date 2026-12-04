@@ -743,80 +743,117 @@ export async function fetchAssignedGatewaysForPurpose(websiteId: string | number
     ? 'AND pa.allow_student_portal = TRUE'
     : (isPublicCheckout ? 'AND pa.allow_public_checkout = TRUE' : '');
 
-  let assignRes: any;
-  if (hostelId) {
-    assignRes = await queryDb(`
-      SELECT pa.gateway_account_id, pa.fallback_gateway_account_id
-      FROM website_payment_purpose_assignments pa
-      WHERE pa.website_id = $1 AND pa.purpose IN ($2, 'all_fees') AND pa.hostel_id = $3
-        AND pa.is_active = TRUE ${visibilityClause}
-      ORDER BY CASE WHEN pa.purpose = $2 THEN 1 ELSE 2 END
-      LIMIT 1
-    `, [websiteId, purpose, hostelId]);
-  }
+  const assignRes = await queryDb(`
+    SELECT pa.gateway_account_id, pa.fallback_gateway_account_id,
+           pa.purpose AS matched_purpose,
+           COALESCE(pa.is_primary, FALSE) AS is_primary,
+           COALESCE(pa.priority, 0) AS priority
+    FROM website_payment_purpose_assignments pa
+    JOIN website_payment_gateway_accounts ga ON ga.id = pa.gateway_account_id
+    WHERE pa.website_id = $1
+      AND pa.purpose IN ($2, 'all_fees')
+      AND pa.is_active = TRUE
+      AND ga.is_active = TRUE
+      AND ($3::bigint IS NULL OR pa.hostel_id = $3 OR pa.hostel_id IS NULL)
+      ${visibilityClause}
+    ORDER BY
+      CASE WHEN pa.purpose = $2 THEN 1 ELSE 2 END,
+      CASE WHEN pa.hostel_id = $3 THEN 1 ELSE 2 END,
+      COALESCE(pa.is_primary, FALSE) DESC,
+      COALESCE(pa.priority, 0) ASC,
+      pa.id ASC
+  `, [websiteId, purpose, hostelId ? Number(hostelId) : null]);
 
-  if (!assignRes || assignRes.rows.length === 0) {
-    assignRes = await queryDb(`
-      SELECT pa.gateway_account_id, pa.fallback_gateway_account_id
-      FROM website_payment_purpose_assignments pa
-      WHERE pa.website_id = $1 AND pa.purpose IN ($2, 'all_fees') AND pa.hostel_id IS NULL
-        AND pa.is_active = TRUE ${visibilityClause}
-      ORDER BY CASE WHEN pa.purpose = $2 THEN 1 ELSE 2 END
-      LIMIT 1
-    `, [websiteId, purpose]);
-  }
+  const orderedAccountIds: number[] = [];
+  const metaByAccountId = new Map<number, { is_primary: boolean; is_fallback: boolean }>();
 
-  if (assignRes.rows.length > 0) {
-    const { gateway_account_id, fallback_gateway_account_id } = assignRes.rows[0];
-    const accountIds = [gateway_account_id, fallback_gateway_account_id].filter(Boolean);
+  // If purpose-specific assignments exist, prefer them; otherwise include 'all_fees'
+  const specificRows = assignRes.rows.filter((r: any) => r.matched_purpose === purpose);
+  const effectiveRows = specificRows.length > 0 ? specificRows : assignRes.rows;
 
-    if (accountIds.length > 0) {
-      const gwRes = await queryDb(`
-        SELECT ga.id, ga.gateway_code AS code, ga.account_name, ga.account_number,
-               ga.environment, ga.currency, ga.is_default,
-               gw.name AS label, gw.category, gw.logo_icon,
-               CASE WHEN ga.id = $2 THEN 1 ELSE 2 END AS sort_priority
-        FROM website_payment_gateway_accounts ga
-        JOIN website_payment_gateways gw ON gw.code = ga.gateway_code
-        WHERE ga.website_id = $1 AND ga.id = ANY($3::bigint[]) AND ga.is_active = TRUE
-        ORDER BY sort_priority ASC, ga.id ASC
-      `, [websiteId, gateway_account_id, accountIds]);
-
-      if (gwRes.rows.length > 0) {
-        return gwRes.rows.map((gw: any) => ({
-          id: gw.id,
-          code: gw.code,
-          label: gw.label || gw.code.toUpperCase(),
-          account_name: gw.account_name,
-          category: gw.category,
-          logo_icon: gw.logo_icon,
-          is_default: gw.is_default,
-          is_fallback: gw.sort_priority === 2
-        }));
+  for (const r of effectiveRows) {
+    if (r.gateway_account_id) {
+      const idNum = Number(r.gateway_account_id);
+      if (!metaByAccountId.has(idNum)) {
+        orderedAccountIds.push(idNum);
+        metaByAccountId.set(idNum, { is_primary: Boolean(r.is_primary), is_fallback: false });
+      }
+    }
+    if (r.fallback_gateway_account_id) {
+      const fbNum = Number(r.fallback_gateway_account_id);
+      if (!metaByAccountId.has(fbNum)) {
+        orderedAccountIds.push(fbNum);
+        metaByAccountId.set(fbNum, { is_primary: false, is_fallback: true });
       }
     }
   }
 
+  if (orderedAccountIds.length > 0) {
+    const gwRes = await queryDb(`
+      SELECT ga.id, ga.gateway_code AS code, ga.account_name, ga.account_number,
+             ga.environment, ga.currency, ga.is_default,
+             gw.name AS label, gw.category, gw.logo_icon
+      FROM website_payment_gateway_accounts ga
+      JOIN website_payment_gateways gw ON gw.code = ga.gateway_code
+      WHERE ga.website_id = $1 AND ga.id = ANY($2::bigint[]) AND ga.is_active = TRUE
+    `, [websiteId, orderedAccountIds]);
+
+    const rowMap = new Map<number, any>();
+    for (const row of gwRes.rows) {
+      rowMap.set(Number(row.id), row);
+    }
+
+    const orderedResults: any[] = [];
+    for (const idNum of orderedAccountIds) {
+      const gw = rowMap.get(idNum);
+      if (!gw) continue;
+      const flags = metaByAccountId.get(idNum) || { is_primary: false, is_fallback: false };
+      orderedResults.push({
+        id: gw.id,
+        gateway_account_id: gw.id,
+        code: gw.code,
+        gateway_code: gw.code,
+        label: gw.label || gw.code.toUpperCase(),
+        account_name: gw.account_name,
+        environment: gw.environment,
+        currency: gw.currency,
+        category: gw.category,
+        logo_icon: gw.logo_icon,
+        is_default: gw.is_default,
+        is_primary: flags.is_primary,
+        is_fallback: flags.is_fallback,
+      });
+    }
+
+    if (orderedResults.length > 0) {
+      return orderedResults;
+    }
+  }
+
   const fallbackGwRes = await queryDb(`
-    SELECT DISTINCT ON (ga.gateway_code)
-           ga.id, ga.gateway_code AS code, ga.account_name, ga.account_number,
+    SELECT ga.id, ga.gateway_code AS code, ga.account_name, ga.account_number,
            ga.environment, ga.currency, ga.is_default,
            gw.name AS label, gw.category, gw.logo_icon
     FROM website_payment_gateway_accounts ga
     JOIN website_payment_gateways gw ON gw.code = ga.gateway_code
     WHERE ga.website_id = $1 AND ga.is_active = TRUE
-    ORDER BY ga.gateway_code, ga.is_default DESC, ga.id ASC
+    ORDER BY ga.is_default DESC, ga.id ASC
   `, [websiteId]);
 
-  return fallbackGwRes.rows.map((gw: any) => ({
+  return fallbackGwRes.rows.map((gw: any, idx: number) => ({
     id: gw.id,
+    gateway_account_id: gw.id,
     code: gw.code,
+    gateway_code: gw.code,
     label: gw.label || gw.code.toUpperCase(),
     account_name: gw.account_name,
+    environment: gw.environment,
+    currency: gw.currency,
     category: gw.category,
     logo_icon: gw.logo_icon,
     is_default: gw.is_default,
-    is_fallback: false
+    is_primary: idx === 0,
+    is_fallback: false,
   }));
 }
 

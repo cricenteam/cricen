@@ -3042,6 +3042,8 @@ CREATE TABLE IF NOT EXISTS website_payment_purpose_assignments (
     description TEXT,
     gateway_account_id BIGINT NOT NULL REFERENCES website_payment_gateway_accounts(id) ON DELETE CASCADE,
     fallback_gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    is_primary BOOLEAN DEFAULT FALSE,
+    priority INT DEFAULT 0,
     is_active BOOLEAN DEFAULT TRUE,
     allow_student_portal BOOLEAN DEFAULT TRUE,
     allow_public_checkout BOOLEAN DEFAULT TRUE,
@@ -3056,7 +3058,7 @@ CREATE TRIGGER update_website_payment_purpose_assignments_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 CREATE INDEX IF NOT EXISTS idx_ws_pay_assign_web ON website_payment_purpose_assignments(website_id);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_pay_assign_purpose_hostel ON website_payment_purpose_assignments (website_id, purpose, COALESCE(hostel_id, 0));
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_pay_assign_purpose_hostel_acc ON website_payment_purpose_assignments (website_id, purpose, COALESCE(hostel_id, 0), gateway_account_id);
 CREATE INDEX IF NOT EXISTS idx_ws_pay_assign_acc ON website_payment_purpose_assignments(gateway_account_id);
 CREATE INDEX IF NOT EXISTS idx_ws_pay_assign_purp ON website_payment_purpose_assignments(website_id, purpose);
 
@@ -3083,6 +3085,11 @@ CREATE TABLE IF NOT EXISTS website_payment_transactions (
     checkout_url TEXT,
     raw_request JSONB,
     raw_response JSONB,
+    validation_status VARCHAR(50) DEFAULT 'unverified' CHECK (validation_status IN ('unverified', 'valid', 'flagged_amount_mismatch', 'flagged_currency_mismatch', 'flagged_risk', 'failed')),
+    paid_at TIMESTAMPTZ,
+    verified_at TIMESTAMPTZ,
+    validated_at TIMESTAMPTZ,
+    receipt_url TEXT,
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP

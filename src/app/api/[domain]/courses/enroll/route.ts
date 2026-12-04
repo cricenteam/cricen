@@ -36,6 +36,7 @@ export async function POST(request: any, context: any) {
       promo_code = '',
       payment_mode = 'gateway', // 'gateway' | 'free' | 'offline_invoice'
       preferred_gateway = null,
+      gateway_account_id = null,
     } = body;
 
     if (!course_id) {
@@ -336,6 +337,7 @@ export async function POST(request: any, context: any) {
       payerEmail: learner.email,
       payerPhone: learner.phone,
       preferredGateway: preferred_gateway,
+      gatewayAccountId: gateway_account_id ? Number(gateway_account_id) : null,
       callbackUrl: `${appOrigin}/api/${domain}/pay/callback`,
       cancelUrl: `${appOrigin}/${domain}/courses/${course.slug}?payment=cancelled`,
     });

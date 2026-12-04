@@ -1,5 +1,6 @@
 import pool from '@/lib/database/db';
 import { decryptCredentials } from './crypto';
+import { appendQueryParams } from './urlHelper';
 import * as bkashGateway from './bkash';
 import * as epsGateway from './eps';
 import * as sslcommerzGateway from './sslcommerz';
@@ -8,6 +9,11 @@ import * as sonaliGateway from './sonali';
 import * as stripeGateway from './stripe';
 import * as paypalGateway from './paypal';
 import * as paddleGateway from './paddle';
+import { notifyStaffAllowed } from '@/lib/notifications/service';
+import {
+  finalizeCourseEnrollmentSettlement,
+  dispatchCourseSettlementNotifications,
+} from '@/lib/courses/settlement';
 
 export const GATEWAY_DRIVERS: Record<string, any> = {
   bkash: bkashGateway,
@@ -19,16 +25,41 @@ export const GATEWAY_DRIVERS: Record<string, any> = {
   stripe: stripeGateway,
   stripe_connect: stripeGateway,
   paypal: paypalGateway,
-  paddle: paddleGateway
+  paddle: paddleGateway,
 };
 
-export async function resolveTenantGatewayForTask(client: any, { websiteId, purpose = 'education_fees', hostelId = null, preferredGateway = null }: {
-  websiteId: any;
-  purpose?: string;
-  hostelId?: any;
-  preferredGateway?: any;
-}): Promise<any> {
+export async function resolveTenantGatewayForTask(
+  client: any,
+  {
+    websiteId,
+    purpose = 'education_fees',
+    hostelId = null,
+    preferredGateway = null,
+    gatewayAccountId = null,
+  }: {
+    websiteId: any;
+    purpose?: string;
+    hostelId?: any;
+    preferredGateway?: any;
+    gatewayAccountId?: any;
+  }
+): Promise<any> {
   const db = client || pool;
+
+  if (gatewayAccountId) {
+    const explicitRes = await db.query(
+      `SELECT id AS gateway_account_id, id AS account_id, gateway_code, account_name, account_number,
+              environment, currency AS account_currency, credentials, payout_details, is_active
+       FROM website_payment_gateway_accounts
+       WHERE website_id = $1 AND id = $2 AND is_active = TRUE
+       LIMIT 1`,
+      [websiteId, Number(gatewayAccountId)]
+    );
+    if (explicitRes.rows.length > 0) {
+      const row = explicitRes.rows[0];
+      return { ...row, credentials: decryptCredentials(row.credentials) };
+    }
+  }
 
   const routeRes = await db.query(
     `SELECT
@@ -52,18 +83,22 @@ export async function resolveTenantGatewayForTask(client: any, { websiteId, purp
        AND ga.is_active = TRUE
        AND pa.purpose IN ($2, 'all_fees')
        AND ($3::bigint IS NULL OR pa.hostel_id = $3 OR pa.hostel_id IS NULL)
+       AND ($4::varchar IS NULL OR ga.gateway_code = $4)
      ORDER BY
        CASE WHEN pa.purpose = $2 THEN 1 ELSE 2 END,
-       CASE WHEN pa.hostel_id = $3 THEN 1 ELSE 2 END
+       CASE WHEN pa.hostel_id = $3 THEN 1 ELSE 2 END,
+       COALESCE(pa.is_primary, FALSE) DESC,
+       COALESCE(pa.priority, 0) ASC,
+       pa.id ASC
      LIMIT 1`,
-    [websiteId, purpose, hostelId]
+    [websiteId, purpose, hostelId, preferredGateway || null]
   );
 
-  if (routeRes.rows.length > 0 && (!preferredGateway || routeRes.rows[0].gateway_code === preferredGateway)) {
+  if (routeRes.rows.length > 0) {
     const row = routeRes.rows[0];
     return {
       ...row,
-      credentials: decryptCredentials(row.credentials)
+      credentials: decryptCredentials(row.credentials),
     };
   }
 
@@ -85,7 +120,7 @@ export async function resolveTenantGatewayForTask(client: any, { websiteId, purp
        AND ($2::varchar IS NULL OR gateway_code = $2)
      ORDER BY is_default DESC, id ASC
      LIMIT 1`,
-    [websiteId, preferredGateway]
+    [websiteId, preferredGateway || null]
   );
 
   if (fallbackRes.rows.length === 0) {
@@ -95,17 +130,14 @@ export async function resolveTenantGatewayForTask(client: any, { websiteId, purp
   const row = fallbackRes.rows[0];
   return {
     ...row,
-    credentials: decryptCredentials(row.credentials)
+    credentials: decryptCredentials(row.credentials),
   };
 }
 
 export async function testGatewayAccount(gatewayCode: string, credentials: any, environment = 'sandbox'): Promise<any> {
   const driver = GATEWAY_DRIVERS[gatewayCode];
   if (!driver || typeof driver.testConnection !== 'function') {
-    return {
-      success: false,
-      message: `No driver available for gateway code: ${gatewayCode}`
-    };
+    return { success: false, message: `No driver available for gateway code: ${gatewayCode}` };
   }
   const plainCredentials = decryptCredentials(credentials);
   return await driver.testConnection(plainCredentials, environment);
@@ -125,15 +157,17 @@ export async function initiatePayment({
   payerPhone,
   hostelId = null,
   preferredGateway = null,
+  gatewayAccountId = null,
   callbackUrl,
-  cancelUrl
+  cancelUrl,
 }: any): Promise<any> {
   const db = client || pool;
   const account = await resolveTenantGatewayForTask(db, {
     websiteId,
     purpose,
     hostelId,
-    preferredGateway
+    preferredGateway,
+    gatewayAccountId,
   });
 
   const driver = GATEWAY_DRIVERS[account.gateway_code];
@@ -141,43 +175,18 @@ export async function initiatePayment({
     throw new Error(`Payment driver for [${account.gateway_code}] is not configured.`);
   }
 
-  const defaultCallback = callbackUrl || `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/${domain}/pay/callback`;
-  const defaultCancel = cancelUrl || `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/${domain}/pay/callback?status=cancelled`;
-
+  const appOrigin = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
   const orderRef = invoiceRef || `INV-${websiteId}-${Date.now().toString(36).toUpperCase()}`;
-
-  const paymentInit = await driver.createPayment({
-    credentials: account.credentials,
-    environment: account.environment,
-    amount: Number(amount),
-    currency: account.account_currency || currency,
-    invoiceRef: orderRef,
-    callbackUrl: defaultCallback,
-    cancelUrl: defaultCancel,
-    payerName,
-    payerEmail,
-    payerPhone
-  });
-
   const grossAmount = Number(Number(amount).toFixed(2));
+  const effectiveCurrency = account.account_currency || currency || 'BDT';
+
+  // Insert transaction row first so callback URL carries internal tx ID reliably
   const txInsert = await db.query(
     `INSERT INTO website_payment_transactions (
-       website_id,
-       gateway_account_id,
-       gateway_code,
-       purpose,
-       invoice_ref,
-       student_id,
-       payer_name,
-       payer_email,
-       payer_phone,
-       gross_amount,
-       amount,
-       currency,
-       environment,
-       status,
-       checkout_url
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, 'pending', $13)
+       website_id, gateway_account_id, gateway_code, purpose, invoice_ref,
+       student_id, payer_name, payer_email, payer_phone,
+       gross_amount, amount, currency, environment, status, raw_request
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10,$11,$12,'initiated',$13::jsonb)
      RETURNING id`,
     [
       websiteId,
@@ -186,28 +195,78 @@ export async function initiatePayment({
       purpose,
       orderRef,
       studentId,
-      payerName,
+      payerName || 'Student / Guardian',
       payerEmail || null,
       payerPhone || null,
       grossAmount,
-      account.account_currency || currency,
+      effectiveCurrency,
       account.environment,
-      paymentInit.checkoutUrl
+      JSON.stringify({ purpose, orderRef, amount: grossAmount, currency: effectiveCurrency, gatewayAccountId: account.account_id }),
     ]
   );
 
   const txId = txInsert.rows[0].id;
+  const defaultCallback = appendQueryParams(callbackUrl || `${appOrigin}/api/${domain}/pay/callback`, { tx: txId });
+  const defaultCancel = appendQueryParams(cancelUrl || `${appOrigin}/api/${domain}/pay/callback`, { tx: txId, status: 'cancelled' });
+
+  const paymentInit = await driver.createPayment({
+    credentials: account.credentials,
+    environment: account.environment,
+    amount: grossAmount,
+    currency: effectiveCurrency,
+    invoiceRef: orderRef,
+    callbackUrl: defaultCallback,
+    cancelUrl: defaultCancel,
+    payerName,
+    payerEmail,
+    payerPhone,
+  });
+
+  if (!paymentInit?.success) {
+    await db.query(
+      `UPDATE website_payment_transactions
+       SET status = 'failed', raw_response = $1::jsonb, notes = $2, updated_at = NOW()
+       WHERE id = $3`,
+      [JSON.stringify(paymentInit || {}), paymentInit?.error || 'Gateway session creation failed.', txId]
+    );
+    throw new Error(paymentInit?.error || 'Payment gateway failed to create checkout session.');
+  }
+
+  const gatewayRef =
+    paymentInit.gatewayReference ||
+    paymentInit.paymentId ||
+    paymentInit.sessionId ||
+    paymentInit.tranId ||
+    paymentInit.orderId ||
+    paymentInit.transactionId ||
+    paymentInit.spgTxnId ||
+    null;
+
+  await db.query(
+    `UPDATE website_payment_transactions
+     SET status = 'pending',
+         gateway_reference = COALESCE($1, gateway_reference),
+         checkout_url = $2,
+         raw_response = $3::jsonb,
+         updated_at = NOW()
+     WHERE id = $4`,
+    [gatewayRef, paymentInit.checkoutUrl || null, JSON.stringify(paymentInit), txId]
+  );
 
   return {
     success: true,
     transactionRecordId: txId,
     invoiceRef: orderRef,
     gateway: account.gateway_code,
+    gatewayAccountId: account.account_id,
+    accountName: account.account_name,
     environment: account.environment,
-    currency: account.account_currency || currency,
+    currency: effectiveCurrency,
     amount: grossAmount,
+    gatewayReference: gatewayRef,
     checkoutUrl: paymentInit.checkoutUrl,
-    paymentData: paymentInit
+    isSimulated: Boolean(paymentInit.isSimulated),
+    paymentData: paymentInit,
   };
 }
 
@@ -221,69 +280,457 @@ export async function verifyPaymentResponse({
   tranId = null,
   paymentId = null,
   sessionId = null,
-  valId = null
+  valId = null,
+  transactionId = null,
 }: any): Promise<any> {
   const driver = GATEWAY_DRIVERS[gatewayCode];
   if (!driver) {
     throw new Error(`Unsupported gateway for verification: ${gatewayCode}`);
   }
-
   const plainCredentials = decryptCredentials(credentials);
 
   if (gatewayCode === 'bkash' && typeof driver.executePayment === 'function') {
     return await driver.executePayment({
       credentials: plainCredentials,
       environment,
-      paymentId: paymentId || query.paymentID
+      paymentId: paymentId || query.paymentID,
+      query,
     });
   }
-
   if (gatewayCode === 'sslcommerz' && typeof driver.verifyPayment === 'function') {
     return await driver.verifyPayment({
       credentials: plainCredentials,
       environment,
       valId: valId || query.val_id,
-      tranId: tranId || query.tran_id
+      tranId: tranId || query.tran_id,
+      query,
     });
   }
-
   if (gatewayCode === 'surjopay' && typeof driver.verifyPayment === 'function') {
     return await driver.verifyPayment({
       credentials: plainCredentials,
       environment,
-      orderId: orderId || query.order_id || query.sp_order_id
+      orderId: orderId || query.order_id || query.sp_order_id,
+      query,
     });
   }
-
   if ((gatewayCode === 'stripe' || gatewayCode === 'stripe_connect') && typeof driver.verifyPayment === 'function') {
     return await driver.verifyPayment({
       credentials: plainCredentials,
-      sessionId: sessionId || query.session_id
+      environment,
+      sessionId: sessionId || query.session_id,
+      query,
     });
   }
-
   if (gatewayCode === 'paypal' && typeof driver.capturePayment === 'function') {
     return await driver.capturePayment({
       credentials: plainCredentials,
       environment,
-      orderId: orderId || query.token
+      orderId: orderId || query.token,
+      query,
     });
   }
-
+  if (gatewayCode === 'paddle' && typeof driver.verifyPayment === 'function') {
+    return await driver.verifyPayment({
+      credentials: plainCredentials,
+      environment,
+      transactionId: transactionId || orderId || query.txn_id,
+      query,
+    });
+  }
   if (typeof driver.verifyPayment === 'function') {
     return await driver.verifyPayment({
       credentials: plainCredentials,
       environment,
       orderId,
+      spgTxnId: orderId || query.txn_id,
       tranId,
+      transactionId,
       query,
-      body
+      body,
     });
   }
 
-  return {
-    success: true,
-    gateway: gatewayCode,
-    transactionId: `TX-${Date.now()}`
-  };
+  return { success: false, gateway: gatewayCode, error: 'Driver verification method not implemented.' };
+}
+
+export async function checkGatewayTransactionStatus({
+  websiteId,
+  txId = null,
+  invoiceRef = null,
+  live = false,
+}: {
+  websiteId: any;
+  txId?: any;
+  invoiceRef?: string | null;
+  live?: boolean;
+}) {
+  const res = await pool.query(
+    `SELECT t.*, ga.credentials, ga.account_name
+     FROM website_payment_transactions t
+     LEFT JOIN website_payment_gateway_accounts ga ON ga.id = t.gateway_account_id
+     WHERE t.website_id = $1
+       AND (($2::bigint IS NOT NULL AND t.id = $2) OR ($3::varchar IS NOT NULL AND t.invoice_ref = $3))
+     ORDER BY t.id DESC LIMIT 1`,
+    [websiteId, txId ? Number(txId) : null, invoiceRef || null]
+  );
+  if (res.rows.length === 0) return null;
+  const tx = res.rows[0];
+  let liveCheck: any = null;
+
+  if (live && tx.gateway_code) {
+    const driver = GATEWAY_DRIVERS[tx.gateway_code];
+    const plainCreds = decryptCredentials(tx.credentials || {});
+    if (driver && typeof driver.checkStatus === 'function') {
+      try {
+        liveCheck = await driver.checkStatus({
+          credentials: plainCreds,
+          environment: tx.environment || 'sandbox',
+          paymentId: tx.gateway_reference,
+          orderId: tx.gateway_reference,
+          sessionId: tx.gateway_reference,
+          tranId: tx.gateway_reference,
+          spgTxnId: tx.gateway_reference,
+          transactionId: tx.gateway_reference || tx.transaction_id,
+        });
+      } catch (err: any) {
+        liveCheck = { success: false, status: 'ERROR', error: err.message };
+      }
+    }
+  }
+
+  const { credentials: _ignored, ...safeTx } = tx;
+  return { transaction: safeTx, liveCheck };
+}
+
+export function validateTransactionIntegrity({
+  txRow,
+  verification,
+  rawBody = null,
+  headers = null,
+  credentials = {},
+}: {
+  txRow: any;
+  verification: any;
+  rawBody?: string | null;
+  headers?: any;
+  credentials?: any;
+}) {
+  // Check webhook cryptographic signatures if webhook headers are present
+  if (headers && rawBody && (txRow.gateway_code === 'stripe' || txRow.gateway_code === 'stripe_connect')) {
+    const sig = typeof headers.get === 'function' ? headers.get('stripe-signature') : headers['stripe-signature'];
+    if (sig && credentials.webhook_secret) {
+      const ok = stripeGateway.verifyWebhookSignature({
+        rawBody,
+        signatureHeader: sig,
+        webhookSecret: credentials.webhook_secret,
+      });
+      if (!ok) {
+        return { valid: false, validationStatus: 'failed', reason: 'Invalid Stripe-Signature webhook header.' };
+      }
+    }
+  }
+
+  if (headers && rawBody && txRow.gateway_code === 'paddle') {
+    const sig = typeof headers.get === 'function' ? headers.get('paddle-signature') : headers['paddle-signature'];
+    if (sig && credentials.webhook_secret) {
+      const ok = paddleGateway.verifyWebhookSignature({
+        rawBody,
+        signatureHeader: sig,
+        webhookSecret: credentials.webhook_secret,
+      });
+      if (!ok) {
+        return { valid: false, validationStatus: 'failed', reason: 'Invalid Paddle-Signature webhook header.' };
+      }
+    }
+  }
+
+  if (!verification?.success) {
+    return { valid: false, validationStatus: 'failed', reason: verification?.error || 'Gateway verification failed.' };
+  }
+
+  // Risk check (SSLCommerz risk_level === '1')
+  if (String(verification.riskLevel || '') === '1') {
+    return { valid: false, validationStatus: 'flagged_risk', reason: 'Gateway flagged transaction as risky.' };
+  }
+
+  // Amount validation when gateway returns numeric amount
+  const expectedAmount = Number(txRow.gross_amount || txRow.amount || 0);
+  if (verification.amount !== null && verification.amount !== undefined && expectedAmount > 0) {
+    const paidAmt = Number(verification.amount);
+    if (!Number.isNaN(paidAmt) && paidAmt + 0.01 < expectedAmount) {
+      return {
+        valid: false,
+        validationStatus: 'flagged_amount_mismatch',
+        reason: `Paid amount (${paidAmt}) is less than expected (${expectedAmount}).`,
+      };
+    }
+  }
+
+  // Currency validation
+  if (verification.currency && txRow.currency) {
+    if (String(verification.currency).toUpperCase() !== String(txRow.currency).toUpperCase()) {
+      return {
+        valid: false,
+        validationStatus: 'flagged_currency_mismatch',
+        reason: `Currency mismatch: gateway returned ${verification.currency}, expected ${txRow.currency}.`,
+      };
+    }
+  }
+
+  return { valid: true, validationStatus: 'valid', reason: 'Validated' };
+}
+
+async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: string) {
+  const refs = String(txRow.invoice_ref || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  let courseSettlement: any = null;
+
+  if (txRow.purpose === 'admission_fees' && refs.length > 0) {
+    await client.query(
+      `UPDATE website_admission_fee_payments
+       SET payment_status = 'paid',
+           gateway_account_id = COALESCE(gateway_account_id, $1),
+           gateway_code = COALESCE(gateway_code, $2),
+           transaction_id = $3,
+           paid_date = NOW(),
+           updated_at = NOW()
+       WHERE website_id = $4 AND (invoice_no = ANY($5::text[]) OR applicant_id::text = ANY($5::text[]))`,
+      [txRow.gateway_account_id, txRow.gateway_code, settledTxnId, txRow.website_id, refs]
+    ).catch(() => {});
+
+    await client.query(
+      `UPDATE website_admission_applicants
+       SET status = CASE WHEN status = 'pending_payment' THEN 'submitted' ELSE status END,
+           updated_at = NOW()
+       WHERE website_id = $1 AND application_no = ANY($2::text[])`,
+      [txRow.website_id, refs]
+    ).catch(() => {});
+  }
+
+  if (txRow.purpose === 'education_fees' && refs.length > 0) {
+    await client.query(
+      `UPDATE website_education_fee_payments
+       SET payment_status = 'paid',
+           paid_amount = COALESCE(amount, 0) + COALESCE(fine_amount, 0),
+           payment_method = $1,
+           gateway_account_id = COALESCE(gateway_account_id, $2),
+           transaction_id = $3,
+           paid_date = NOW(),
+           updated_at = NOW()
+       WHERE website_id = $4 AND (invoice_no = ANY($5::text[]) OR id::text = ANY($5::text[]))`,
+      [txRow.gateway_code, txRow.gateway_account_id, settledTxnId, txRow.website_id, refs]
+    ).catch(() => {});
+  }
+
+  if (txRow.purpose === 'exam_fees' && refs.length > 0) {
+    await client.query(
+      `UPDATE website_exam_fee_payments
+       SET payment_status = 'paid',
+           gateway_account_id = COALESCE(gateway_account_id, $1),
+           gateway_code = COALESCE(gateway_code, $2),
+           transaction_id = $3,
+           paid_date = NOW(),
+           updated_at = NOW()
+       WHERE website_id = $4 AND (invoice_no = ANY($5::text[]) OR id::text = ANY($5::text[]))`,
+      [txRow.gateway_account_id, txRow.gateway_code, settledTxnId, txRow.website_id, refs]
+    ).catch(() => {});
+  }
+
+  if (txRow.purpose === 'residential_fees' && refs.length > 0) {
+    await client.query(
+      `UPDATE website_hall_fee_payments
+       SET payment_status = 'paid',
+           paid_amount = COALESCE(amount, 0) + COALESCE(fine_amount, 0),
+           payment_method = $1,
+           transaction_id = $2,
+           paid_date = NOW(),
+           updated_at = NOW()
+       WHERE website_id = $3 AND (invoice_no = ANY($4::text[]) OR id::text = ANY($4::text[]))`,
+      [txRow.gateway_code, settledTxnId, txRow.website_id, refs]
+    ).catch(() => {});
+  }
+
+  if ((txRow.purpose === 'course_fees' || (txRow.invoice_ref || '').startsWith('INV-CRS-')) && txRow.invoice_ref) {
+    courseSettlement = await finalizeCourseEnrollmentSettlement(client, {
+      websiteId: txRow.website_id,
+      invoiceNo: txRow.invoice_ref,
+      gatewayCode: txRow.gateway_code,
+      transactionId: settledTxnId,
+      gatewayAccountId: txRow.gateway_account_id,
+      paidAmount: Number(txRow.gross_amount || txRow.amount || 0),
+      currency: txRow.currency || 'BDT',
+      rawPayload: txRow.raw_response || {},
+      notes: `Settled online via ${txRow.gateway_code}`,
+      regenerateFirstTimePassword: true,
+    });
+  }
+
+  return courseSettlement;
+}
+
+export async function verifyAndSettleTransaction({
+  websiteId = null,
+  txId = null,
+  invoiceRef = null,
+  gatewayQuery = {},
+  bodyParams = {},
+  rawBody = null,
+  headers = null,
+  request = null,
+}: {
+  websiteId?: any;
+  txId?: any;
+  invoiceRef?: string | null;
+  gatewayQuery?: Record<string, any>;
+  bodyParams?: Record<string, any>;
+  rawBody?: string | null;
+  headers?: any;
+  request?: any;
+}) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const tranIdLookup = gatewayQuery.tran_id || bodyParams.tran_id || null;
+    const findRes = await client.query(
+      `SELECT * FROM website_payment_transactions
+       WHERE ($1::bigint IS NULL OR website_id = $1)
+         AND (
+           ($2::bigint IS NOT NULL AND id = $2)
+           OR ($3::varchar IS NOT NULL AND invoice_ref = $3)
+           OR ($4::varchar IS NOT NULL AND (gateway_reference = $4 OR invoice_ref LIKE '%' || $4 || '%'))
+         )
+       ORDER BY id DESC LIMIT 1
+       FOR UPDATE`,
+      [websiteId ? Number(websiteId) : null, txId ? Number(txId) : null, invoiceRef || null, tranIdLookup]
+    );
+
+    if (findRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return { found: false, success: false, error: 'Transaction record not found.' };
+    }
+
+    const txRow = findRes.rows[0];
+    if (txRow.status === 'completed') {
+      await client.query('COMMIT');
+      return { found: true, success: true, alreadySettled: true, transaction: txRow };
+    }
+
+    let plainCredentials: any = {};
+    let environment = txRow.environment || 'sandbox';
+    if (txRow.gateway_account_id) {
+      const accRes = await client.query(
+        `SELECT credentials, environment FROM website_payment_gateway_accounts WHERE id = $1`,
+        [txRow.gateway_account_id]
+      );
+      if (accRes.rows.length > 0) {
+        plainCredentials = decryptCredentials(accRes.rows[0].credentials);
+        environment = accRes.rows[0].environment || environment;
+      }
+    }
+
+    const verification = await verifyPaymentResponse({
+      gatewayCode: txRow.gateway_code,
+      credentials: plainCredentials,
+      environment,
+      query: gatewayQuery,
+      body: bodyParams,
+      orderId: gatewayQuery.sp_order_id || gatewayQuery.order_id || gatewayQuery.token || txRow.gateway_reference || txRow.invoice_ref,
+      tranId: gatewayQuery.tran_id || txRow.gateway_reference,
+      paymentId: gatewayQuery.paymentID || gatewayQuery.paymentId || txRow.gateway_reference,
+      sessionId: gatewayQuery.session_id || txRow.gateway_reference,
+      valId: gatewayQuery.val_id,
+      transactionId: gatewayQuery.txn_id || txRow.gateway_reference,
+    });
+
+    const validation = validateTransactionIntegrity({
+      txRow,
+      verification,
+      rawBody,
+      headers,
+      credentials: plainCredentials,
+    });
+
+    if (!validation.valid) {
+      await client.query(
+        `UPDATE website_payment_transactions
+         SET status = 'failed',
+             validation_status = $1,
+             validated_at = NOW(),
+             raw_response = $2::jsonb,
+             notes = $3,
+             updated_at = NOW()
+         WHERE id = $4`,
+        [
+          validation.validationStatus,
+          JSON.stringify({ query: gatewayQuery, body: bodyParams, verification }),
+          validation.reason,
+          txRow.id,
+        ]
+      );
+      await client.query('COMMIT');
+      return {
+        found: true,
+        success: false,
+        validationStatus: validation.validationStatus,
+        error: validation.reason,
+        transaction: txRow,
+      };
+    }
+
+    const settledTxnId = verification.transactionId || `TX-${Date.now()}`;
+    const updRes = await client.query(
+      `UPDATE website_payment_transactions
+       SET status = 'completed',
+           validation_status = 'valid',
+           transaction_id = $1,
+           paid_at = COALESCE(paid_at, NOW()),
+           verified_at = NOW(),
+           validated_at = NOW(),
+           raw_response = $2::jsonb,
+           notes = COALESCE($3, notes),
+           updated_at = NOW()
+       WHERE id = $4
+       RETURNING *`,
+      [settledTxnId, JSON.stringify({ query: gatewayQuery, body: bodyParams, verification }), validation.reason, txRow.id]
+    );
+
+    const updatedTx = updRes.rows[0];
+    const courseSettlement = await settleDomainFeeLedgers(client, updatedTx, settledTxnId);
+
+    await client.query('COMMIT');
+
+    if (courseSettlement) {
+      await dispatchCourseSettlementNotifications(updatedTx.website_id, courseSettlement, request);
+    }
+
+    await notifyStaffAllowed({
+      websiteId: updatedTx.website_id,
+      moduleSlugs: ['transactions', 'course-payments', 'payment-education-paid', 'payment-exam-paid', 'payment-residence-paid', 'fees', 'fee-accounting'],
+      type: 'student_payment',
+      title: `Payment Settled (${updatedTx.invoice_ref || updatedTx.purpose || 'Fee'})`,
+      message: `${updatedTx.payer_name || 'Payer'} completed payment of ${updatedTx.currency || 'BDT'} ${updatedTx.gross_amount || updatedTx.amount || 0} via ${updatedTx.gateway_code}.`,
+      link: '/staff-panel/transactions',
+      referenceType: 'website_payment_transaction',
+      referenceId: updatedTx.id,
+    }).catch(() => {});
+
+    return {
+      found: true,
+      success: true,
+      alreadySettled: false,
+      transaction: updatedTx,
+      verification,
+      courseSettlement,
+    };
+  } catch (err: any) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
 }

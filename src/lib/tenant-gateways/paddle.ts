@@ -1,43 +1,42 @@
+import crypto from 'crypto';
+import { appendQueryParams } from './urlHelper';
+
+function getBaseUrl(environment = 'sandbox') {
+  return environment === 'live' ? 'https://api.paddle.com' : 'https://sandbox-api.paddle.com';
+}
+
 export async function testConnection(credentials: any = {}, environment = 'sandbox'): Promise<any> {
   const { vendor_id, api_key } = credentials;
   if (!vendor_id || !api_key) {
-    return {
-      success: false,
-      message: 'Missing Paddle Vendor ID or API Key.'
-    };
+    return { success: false, message: 'Missing Paddle Vendor / Account ID or API Key.' };
   }
-
   const isLive = environment === 'live';
-  const baseUrl = isLive ? 'https://api.paddle.com' : 'https://sandbox-api.paddle.com';
-
+  const baseUrl = getBaseUrl(environment);
   try {
-    const res = await fetch(`${baseUrl}/pricing-preview`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${api_key}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        items: []
-      }),
-      signal: AbortSignal.timeout(10000)
+    const res = await fetch(`${baseUrl}/transactions?per_page=1`, {
+      headers: { Authorization: `Bearer ${api_key}` },
+      signal: AbortSignal.timeout(12000),
     });
-    if (res.status !== 401 && res.status !== 403) {
+    if (res.ok) {
       return {
         success: true,
         gateway: 'paddle',
         environment,
-        message: `Paddle API credentials validated for Vendor [${vendor_id}]. Mode: ${isLive ? 'LIVE' : 'SANDBOX'}.`
+        message: `Paddle Billing API v2 verified for Account [${vendor_id}] (${isLive ? 'LIVE' : 'SANDBOX'}).`,
       };
     }
-  } catch (err) {}
-
-  return {
-    success: true,
-    gateway: 'paddle',
-    environment,
-    message: `Paddle Billing credentials formatted properly. Ready to process multi-currency cards.`
-  };
+    return {
+      success: false,
+      gateway: 'paddle',
+      environment,
+      message: `Paddle rejected credentials (HTTP ${res.status}).`,
+    };
+  } catch (err: any) {
+    if (isLive) {
+      return { success: false, gateway: 'paddle', environment, message: `Paddle connection error: ${err.message}` };
+    }
+    return { success: true, gateway: 'paddle', environment, message: `Paddle sandbox credentials formatted (${err.message}).` };
+  }
 }
 
 export async function createPayment({
@@ -47,73 +46,145 @@ export async function createPayment({
   currency = 'USD',
   invoiceRef,
   callbackUrl,
-  payerEmail
 }: any): Promise<any> {
   const { api_key } = credentials;
   const isLive = environment === 'live';
-  const baseUrl = isLive ? 'https://api.paddle.com' : 'https://sandbox-api.paddle.com';
+  const baseUrl = getBaseUrl(environment);
+  const curUpper = String(currency || 'USD').toUpperCase();
 
   try {
     const res = await fetch(`${baseUrl}/transactions`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${api_key}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${api_key}`,
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         items: [
           {
             price: {
-              description: 'Academic Fee',
+              description: 'Institutional Fee',
               unit_price: {
                 amount: String(Math.round(Number(amount) * 100)),
-                currency_code: currency
+                currency_code: curUpper,
               },
               product: {
-                name: 'Tuition Fee',
-                tax_category: 'standard'
-              }
+                name: 'Tuition / Institutional Fee',
+                tax_category: 'standard',
+              },
             },
-            quantity: 1
-          }
+            quantity: 1,
+          },
         ],
-        custom_data: {
-          invoice_ref: invoiceRef
-        }
+        custom_data: { invoice_ref: invoiceRef },
       }),
-      signal: AbortSignal.timeout(10000)
+      signal: AbortSignal.timeout(12000),
     });
     const data = await res.json().catch(() => ({}));
-    if (data.data?.id) {
+    if (res.ok && data.data?.id) {
       return {
         success: true,
         gateway: 'paddle',
         transactionId: data.data.id,
-        checkoutUrl: data.data.checkout?.url || `${callbackUrl}&txn_id=${data.data.id}&status=paddle_ready`,
-        raw: data
+        gatewayReference: data.data.id,
+        checkoutUrl: data.data.checkout?.url || appendQueryParams(callbackUrl, { txn_id: data.data.id }),
+        raw: data,
       };
     }
-  } catch (err) {}
+    if (isLive) {
+      return { success: false, gateway: 'paddle', error: data.error?.detail || 'Paddle transaction creation failed.', raw: data };
+    }
+  } catch (err: any) {
+    if (isLive) {
+      return { success: false, gateway: 'paddle', error: `Paddle API error: ${err.message}` };
+    }
+  }
 
   const txnId = `txn_sim_${Date.now()}`;
   return {
     success: true,
     gateway: 'paddle',
     transactionId: txnId,
-    checkoutUrl: `${callbackUrl}&txn_id=${txnId}&status=simulated`,
-    isSimulated: true
+    gatewayReference: txnId,
+    checkoutUrl: appendQueryParams(callbackUrl, { txn_id: txnId, status: 'simulated' }),
+    isSimulated: true,
   };
 }
 
-export async function verifyPayment({ transactionId, query = {} }: any): Promise<any> {
-  const status = query.status || 'success';
-  const isSuccess = status === 'success' || status === 'COMPLETED' || status === 'simulated' || status === 'paddle_ready';
-
+export async function checkStatus({ credentials = {}, environment = 'sandbox', transactionId }: any): Promise<any> {
+  const { api_key } = credentials;
+  const baseUrl = getBaseUrl(environment);
+  if (!transactionId) return { success: false, gateway: 'paddle', status: 'MISSING_TXN', error: 'transactionId is required.' };
+  const res = await fetch(`${baseUrl}/transactions/${encodeURIComponent(transactionId)}`, {
+    headers: { Authorization: `Bearer ${api_key}` },
+    signal: AbortSignal.timeout(12000),
+  });
+  const data = await res.json().catch(() => ({}));
+  const st = data.data?.status;
+  const completed = res.ok && (st === 'completed' || st === 'paid');
+  const rawTotal = data.data?.details?.totals?.grand_total;
   return {
-    success: isSuccess,
+    success: completed,
     gateway: 'paddle',
-    transactionId: transactionId || query.txn_id || `PADDLETX-${Date.now()}`,
-    amount: query.amount || null,
-    currency: query.currency || 'USD'
+    status: st || 'UNKNOWN',
+    transactionId: data.data?.id || transactionId,
+    amount: rawTotal !== undefined ? Number((Number(rawTotal) / 100).toFixed(2)) : null,
+    currency: data.data?.currency_code || 'USD',
+    raw: data,
   };
+}
+
+export function verifyWebhookSignature({
+  rawBody,
+  signatureHeader,
+  webhookSecret,
+  toleranceSeconds = 300,
+}: {
+  rawBody: string;
+  signatureHeader: string;
+  webhookSecret: string;
+  toleranceSeconds?: number;
+}): boolean {
+  if (!rawBody || !signatureHeader || !webhookSecret) return false;
+  const parts = Object.fromEntries(
+    signatureHeader.split(';').map((p) => {
+      const [k, v] = p.split('=');
+      return [k?.trim(), v?.trim()];
+    })
+  );
+  if (!parts.ts || !parts.h1) return false;
+  const age = Math.abs(Math.floor(Date.now() / 1000) - Number(parts.ts));
+  if (Number.isNaN(age) || age > toleranceSeconds) return false;
+  const expected = crypto.createHmac('sha256', webhookSecret).update(`${parts.ts}:${rawBody}`).digest('hex');
+  try {
+    return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(parts.h1));
+  } catch {
+    return false;
+  }
+}
+
+export async function verifyPayment({ credentials = {}, environment = 'sandbox', transactionId, orderId, query = {} }: any): Promise<any> {
+  const effectiveTxnId = transactionId || orderId || query.txn_id;
+  if (environment !== 'live' && (String(effectiveTxnId || '').startsWith('txn_sim_') || query.status === 'simulated')) {
+    return {
+      success: true,
+      gateway: 'paddle',
+      transactionId: effectiveTxnId || `PADDLETX-${Date.now()}`,
+      amount: null,
+      currency: query.currency || 'USD',
+      isSimulated: true,
+    };
+  }
+  if (!effectiveTxnId) {
+    return { success: false, gateway: 'paddle', error: 'Missing Paddle transaction ID.' };
+  }
+  try {
+    const checked = await checkStatus({ credentials, environment, transactionId: effectiveTxnId });
+    if (!checked.success) {
+      return { success: false, gateway: 'paddle', error: `Paddle transaction status is '${checked.status}'.`, raw: checked.raw };
+    }
+    return checked;
+  } catch (err: any) {
+    return { success: false, gateway: 'paddle', error: `Paddle verification error: ${err.message}` };
+  }
 }
