@@ -39,10 +39,11 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
   };
 
   const links = [
-    { label: 'My Courses', href: '/learner' },
-    { label: 'Course Chat', href: '/learner/course-chat' },
-    { label: 'Browse Catalog', href: '/courses' },
-    { label: 'Account & Security', href: '/learner/profile' },
+    { label: 'Courses', href: '/learner' },
+    { label: 'Payments', href: '/learner/payments' },
+    { label: 'Discussions', href: '/learner/course-chat' },
+    { label: 'Catalog', href: '/courses' },
+    { label: 'Profile', href: '/learner/profile' },
   ];
 
   return (

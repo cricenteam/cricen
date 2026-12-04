@@ -40,7 +40,7 @@ export default function TeacherCoursesPage() {
           href={tenantUrl('/teacher/course-chat')}
           className="self-start px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
         >
-          Manage Course Discussions →
+          Discussions →
         </Link>
       </div>
 

@@ -14,7 +14,7 @@ export const staffNavData = [
                 "path": "/department-information"
             },
             {
-                "title": "Academic Heads",
+                "title": "Heads",
                 "module": "routine",
                 "path": "/department-head"
             },
@@ -62,14 +62,35 @@ export const staffNavData = [
                 "title": "Classrooms",
                 "module": "lms",
                 "path": "/classrooms"
-            },
+            }
+        ]
+    },
+    {
+        "title": "Courses",
+        "module": "lms",
+        "children": [
             {
-                "title": "Courses & LMS",
+                "title": "Courses",
                 "module": "lms",
                 "path": "/courses"
             },
             {
-                "title": "Course Chat",
+                "title": "Contents",
+                "module": "lms",
+                "path": "/course-contents"
+            },
+            {
+                "title": "Payments",
+                "module": "lms",
+                "path": "/course-payments"
+            },
+            {
+                "title": "Transactions",
+                "module": "lms",
+                "path": "/course-transactions"
+            },
+            {
+                "title": "Discussions",
                 "module": "lms",
                 "path": "/course-chat"
             }
@@ -429,7 +450,7 @@ export const staffNavData = [
                 "path": "/exam-grade"
             },
             {
-                "title": "Routines & Papers",
+                "title": "Routines",
                 "module": "exams",
                 "path": "/exam-configuration"
             },

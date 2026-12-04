@@ -1,6 +1,6 @@
 export const metadata: any = {
-  title: 'Course Chat Moderation | Staff Panel',
-  description: 'Moderate discussions, pin announcements, and support learners across all institutional courses.',
+  title: 'Course Chat | Staff Panel',
+  description: 'Moderate course discussion threads, pin announcements, and support learners.',
 };
 
 export default function StaffCourseChatLayout({ children }: { children: React.ReactNode }) {

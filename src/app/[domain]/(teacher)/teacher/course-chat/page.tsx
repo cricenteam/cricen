@@ -6,3 +6,4 @@ import CourseChatWorkstation from 'src/component/website/courses/CourseChatWorks
 export default function TeacherCourseChatPage() {
   return <CourseChatWorkstation portalLabel="Teacher Faculty Portal" />;
 }
+

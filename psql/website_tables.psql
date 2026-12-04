@@ -165,6 +165,52 @@ JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug 
 JOIN website_control_modules cm ON cm.slug = 'transactions'
 ON CONFLICT (package_id, control_module_id) DO NOTHING;
 
+INSERT INTO website_home_modules (name, slug, path, category, description, icon, is_active, display_order)
+VALUES
+    ('Online Courses', 'courses', '/courses', 'Academic', 'Public and institutional course catalog, enrollment checkout, and learner portal access', 'BiBookReader', TRUE, 27)
+ON CONFLICT (slug) DO UPDATE SET
+    name = EXCLUDED.name,
+    path = EXCLUDED.path,
+    category = EXCLUDED.category,
+    description = EXCLUDED.description,
+    icon = EXCLUDED.icon,
+    is_active = TRUE;
+
+INSERT INTO package_home_modules (package_id, home_module_id)
+SELECT DISTINCT pcm.package_id, hm.id
+FROM package_control_modules pcm
+JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug IN ('lms-courses', 'classrooms')
+JOIN website_home_modules hm ON hm.slug = 'courses'
+ON CONFLICT (package_id, home_module_id) DO NOTHING;
+
+INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
+VALUES
+    ('Courses Management', 'courses', '/staff-panel/courses', 'True LMS & Live Classes', 'Create courses, set multi-currency pricing, assign instructors, manage discounts, enrollments, and payments', 'BiBookContent', TRUE, 247),
+    ('Course Contents Studio', 'course-contents', '/staff-panel/course-contents', 'True LMS & Live Classes', 'Manage syllabus, lessons, video lectures, and study files across institutional courses', 'BiFolderOpen', TRUE, 248),
+    ('Course Enrollments & Payments', 'course-payments', '/staff-panel/course-payments', 'Fees & Accounting', 'Collect course fees, verify invoices, and manage student and external learner enrollments', 'BiCreditCard', TRUE, 249),
+    ('Course Transactions', 'course-transactions', '/staff-panel/course-transactions', 'Fees & Accounting', 'Audit payment gateway settlements and cash collections for course enrollments', 'BiTransferAlt', TRUE, 250),
+    ('Course Chat Moderation', 'course-chat', '/staff-panel/course-chat', 'True LMS & Live Classes', 'Moderate course discussion threads, pin announcements, and reply to enrolled students and learners', 'BiChat', TRUE, 251),
+    ('Student Courses', 'student-courses', '/student/courses', 'Student Panel', 'Browse and enroll in public and student-only courses, watch lessons, and track progress', 'BiBookOpen', TRUE, 252),
+    ('Student Course Payments', 'student-course-payments', '/student/course-payments', 'Student Panel', 'View course invoices, applied promo discounts, and gateway transactions', 'BiReceipt', TRUE, 253),
+    ('Student Course Chat', 'student-course-chat', '/student/course-chat', 'Student Panel', 'Participate in enrolled course discussion threads with instructors and peers', 'BiMessageRoundedDots', TRUE, 254),
+    ('Teacher Courses', 'teacher-courses', '/teacher/courses', 'Teacher Panel', 'Manage assigned courses, syllabus, lesson modules, video streams, and study files', 'BiVideoPlus', TRUE, 255),
+    ('Teacher Course Contents', 'teacher-course-contents', '/teacher/course-contents', 'Teacher Panel', 'Upload videos, study files, and lessons for assigned courses', 'BiUpload', TRUE, 256),
+    ('Teacher Course Chat', 'teacher-course-chat', '/teacher/course-chat', 'Teacher Panel', 'Answer learner questions, pin notices, and moderate course discussion channels', 'BiConversation', TRUE, 257)
+ON CONFLICT (slug) DO UPDATE SET
+    name = EXCLUDED.name,
+    path = EXCLUDED.path,
+    category = EXCLUDED.category,
+    description = EXCLUDED.description,
+    icon = EXCLUDED.icon,
+    is_active = TRUE;
+
+INSERT INTO package_control_modules (package_id, control_module_id)
+SELECT DISTINCT pcm.package_id, cm.id
+FROM package_control_modules pcm
+JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug IN ('lms-courses', 'classrooms')
+JOIN website_control_modules cm ON cm.slug IN ('courses', 'course-contents', 'course-payments', 'course-transactions', 'course-chat', 'student-courses', 'student-course-payments', 'student-course-chat', 'teacher-courses', 'teacher-course-contents', 'teacher-course-chat')
+ON CONFLICT (package_id, control_module_id) DO NOTHING;
+
 
 -- ============================================================================
 -- SECTION 2: STAFF TABLES

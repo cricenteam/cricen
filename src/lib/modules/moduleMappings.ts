@@ -21,8 +21,8 @@ export const MODULE_GROUP_SLUGS: Record<string, string[]> = {
   classes: ['class-setup', 'class-information', 'class-section', 'classrooms'],
   classroom: ['classrooms', 'class-setup'],
   classrooms: ['classrooms'],
-  lms: ['classrooms', 'lms-courses', 'courses', 'course-chat'],
-  courses: ['courses', 'lms-courses', 'course-chat'],
+  lms: ['classrooms', 'lms-courses', 'courses', 'course-contents', 'course-payments', 'course-transactions', 'course-chat'],
+  courses: ['courses', 'lms-courses', 'course-contents', 'course-payments', 'course-transactions', 'course-chat'],
   sis: [
     'student-data',
     'student-registration',
@@ -258,6 +258,12 @@ export const PATH_ALIAS_SLUGS: Record<string, string[]> = {
   '/staff-panel/about': ['institutional-about', 'about'],
   '/staff-panel/club-images': ['club-list', 'club-images'],
   '/staff-panel/management-payrolls': ['salary-payrolls', 'management-payrolls'],
+  '/staff-panel/courses': ['courses', 'lms-courses', 'lms', 'classrooms'],
+  '/staff-panel/lms-courses': ['lms-courses', 'courses', 'lms', 'classrooms'],
+  '/staff-panel/course-contents': ['course-contents', 'courses', 'lms-courses', 'lms', 'classrooms'],
+  '/staff-panel/course-payments': ['course-payments', 'courses', 'lms-courses', 'lms', 'fees', 'transactions'],
+  '/staff-panel/course-transactions': ['course-transactions', 'courses', 'lms-courses', 'lms', 'transactions'],
+  '/staff-panel/course-chat': ['course-chat', 'courses', 'lms-courses', 'lms'],
 };
 
 export const ALWAYS_ALLOWED_STAFF_PATHS = new Set<string>([

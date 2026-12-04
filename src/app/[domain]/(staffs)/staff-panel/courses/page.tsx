@@ -50,7 +50,9 @@ export default function StaffCoursesPage() {
   const [enrollments, setEnrollments] = useState<any[]>([]);
   const [transactions, setTransactions] = useState<any[]>([]);
 
-  const [showCourseModal, setShowCourseModal] = useState(false);
+  const [showCourseEditor, setShowCourseEditor] = useState(false);
+  const [confirmDeleteCourseId, setConfirmDeleteCourseId] = useState<number | null>(null);
+  const [confirmCollectId, setConfirmCollectId] = useState<number | null>(null);
   const [courseForm, setCourseForm] = useState(emptyCourseForm);
   const [discountForm, setDiscountForm] = useState(emptyDiscountForm);
 
@@ -76,16 +78,17 @@ export default function StaffCoursesPage() {
     loadAll();
   }, [getApiEndpoint]);
 
-  const openCreateModal = () => {
+  const openCreateEditor = () => {
     const baseCur = options.currencies?.find((c: any) => c.is_base_currency) || options.currencies?.[0];
     setCourseForm({
       ...emptyCourseForm,
       currency_id: baseCur ? String(baseCur.id) : '',
     });
-    setShowCourseModal(true);
+    setActiveTab('courses');
+    setShowCourseEditor(true);
   };
 
-  const openEditModal = (c: any) => {
+  const openEditEditor = (c: any) => {
     const instIds = Array.isArray(c.instructors) ? c.instructors.map((i: any) => Number(i.teacher_id)) : [];
     setCourseForm({
       id: c.id,
@@ -106,7 +109,8 @@ export default function StaffCoursesPage() {
       instructor_ids: instIds,
       primary_teacher_id: c.instructor_id ? String(c.instructor_id) : '',
     });
-    setShowCourseModal(true);
+    setActiveTab('courses');
+    setShowCourseEditor(true);
   };
 
   const toggleTeacherSelection = (tid: number) => {
@@ -144,7 +148,7 @@ export default function StaffCoursesPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to save course');
       toast.success(isEdit ? 'Course updated.' : 'Course created.');
-      setShowCourseModal(false);
+      setShowCourseEditor(false);
       await loadAll();
     } catch (err: any) {
       toast.error(err.message);
@@ -154,12 +158,12 @@ export default function StaffCoursesPage() {
   };
 
   const handleDeleteCourse = async (id: number) => {
-    if (!confirm('Delete this course and all its lessons/enrollments?')) return;
     try {
       const res = await fetch(getApiEndpoint(`staff/panel/courses?type=course&id=${id}`), { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Delete failed');
       toast.success('Course deleted.');
+      setConfirmDeleteCourseId(null);
       await loadAll();
     } catch (err: any) {
       toast.error(err.message);
@@ -217,7 +221,6 @@ export default function StaffCoursesPage() {
   };
 
   const handleCollectPayment = async (coursePaymentId: number) => {
-    if (!confirm('Mark this course invoice as paid and send access credentials to the learner?')) return;
     try {
       const res = await fetch(getApiEndpoint('staff/panel/courses'), {
         method: 'POST',
@@ -232,6 +235,7 @@ export default function StaffCoursesPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to collect payment');
       toast.success('Payment settled and enrollment activated!');
+      setConfirmCollectId(null);
       await loadAll();
     } catch (err: any) {
       toast.error(err.message);
@@ -264,17 +268,35 @@ export default function StaffCoursesPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            href={tenantUrl('/staff-panel/course-chat')}
-            className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
+            href={tenantUrl('/staff-panel/course-contents')}
+            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
           >
-            Course Chat Moderation
+            Contents
+          </Link>
+          <Link
+            href={tenantUrl('/staff-panel/course-payments')}
+            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
+          >
+            Payments
+          </Link>
+          <Link
+            href={tenantUrl('/staff-panel/course-transactions')}
+            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
+          >
+            Transactions
+          </Link>
+          <Link
+            href={tenantUrl('/staff-panel/course-chat')}
+            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
+          >
+            Discussions
           </Link>
           <button
             type="button"
-            onClick={openCreateModal}
+            onClick={() => (showCourseEditor ? setShowCourseEditor(false) : openCreateEditor())}
             className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
           >
-            + Create Course
+            {showCourseEditor ? 'Hide Editor' : '+ Create Course'}
           </button>
         </div>
       </div>
@@ -305,7 +327,233 @@ export default function StaffCoursesPage() {
       {loading ? (
         <div className="py-12 text-center text-xs text-slate-500">Loading course management data...</div>
       ) : activeTab === 'courses' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="space-y-5">
+          {showCourseEditor && (
+            <div className="bg-white dark:bg-slate-900 border border-primary/30 dark:border-primary/40 rounded-xl p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  {courseForm.id ? 'Edit Course' : 'Create New Course'}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowCourseEditor(false)}
+                  className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  Close ✕
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveCourse} className="space-y-4 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-semibold block mb-1">Course Title *</label>
+                    <input
+                      type="text"
+                      value={courseForm.title}
+                      onChange={(e) => setCourseForm({ ...courseForm, title: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="font-semibold block mb-1">URL Slug (optional)</label>
+                    <input
+                      type="text"
+                      value={courseForm.slug}
+                      onChange={(e) => setCourseForm({ ...courseForm, slug: e.target.value })}
+                      placeholder="auto-generated-from-title"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="font-semibold block mb-1">Audience Visibility</label>
+                    <select
+                      value={courseForm.audience}
+                      onChange={(e) => setCourseForm({ ...courseForm, audience: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    >
+                      <option value="both">Both Public &amp; Students</option>
+                      <option value="public">Public Only</option>
+                      <option value="students">Institutional Students Only</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="font-semibold block mb-1">Subject</label>
+                    <select
+                      value={courseForm.subject_id}
+                      onChange={(e) => setCourseForm({ ...courseForm, subject_id: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    >
+                      <option value="">None / General</option>
+                      {options.subjects?.map((s: any) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="font-semibold block mb-1">Class / Cohort (Optional)</label>
+                    <select
+                      value={courseForm.class_id}
+                      onChange={(e) => setCourseForm({ ...courseForm, class_id: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    >
+                      <option value="">All Classes / Open</option>
+                      {options.classes?.map((c: any) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                  <div>
+                    <label className="font-semibold block mb-1">Currency (website_currencies)</label>
+                    <select
+                      value={courseForm.currency_id}
+                      onChange={(e) => setCourseForm({ ...courseForm, currency_id: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    >
+                      {options.currencies?.map((cur: any) => (
+                        <option key={cur.id} value={cur.id}>
+                          {cur.code} ({cur.symbol})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="font-semibold block mb-1">Price</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      disabled={courseForm.is_free}
+                      value={courseForm.is_free ? '0' : courseForm.price}
+                      onChange={(e) => setCourseForm({ ...courseForm, price: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-semibold block mb-1">Duration</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. 8 Weeks"
+                      value={courseForm.duration_label}
+                      onChange={(e) => setCourseForm({ ...courseForm, duration_label: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    />
+                  </div>
+                  <label className="flex items-center gap-2 py-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={courseForm.is_free}
+                      onChange={(e) => setCourseForm({ ...courseForm, is_free: e.target.checked })}
+                    />
+                    <span className="font-semibold">Free Course</span>
+                  </label>
+                </div>
+
+                <div>
+                  <label className="font-semibold block mb-1">Thumbnail Image URL (optional)</label>
+                  <input
+                    type="url"
+                    value={courseForm.thumbnail_url}
+                    onChange={(e) => setCourseForm({ ...courseForm, thumbnail_url: e.target.value })}
+                    placeholder="https://..."
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-semibold block mb-1">Description</label>
+                  <textarea
+                    rows={2}
+                    value={courseForm.description}
+                    onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-semibold block mb-1">Syllabus Overview</label>
+                  <textarea
+                    rows={3}
+                    value={courseForm.syllabus}
+                    onChange={(e) => setCourseForm({ ...courseForm, syllabus: e.target.value })}
+                    placeholder="Module 1: ...&#10;Module 2: ..."
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-semibold block mb-1.5">Assign Course Instructors (Teachers)</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+                    {options.teachers?.map((t: any) => {
+                      const checked = courseForm.instructor_ids.includes(Number(t.id));
+                      return (
+                        <div key={t.id} className="flex items-center justify-between gap-2 p-1.5 rounded bg-white dark:bg-slate-900">
+                          <label className="flex items-center gap-2 cursor-pointer truncate">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleTeacherSelection(Number(t.id))}
+                            />
+                            <span className="truncate font-medium">{t.name}</span>
+                          </label>
+                          {checked && (
+                            <button
+                              type="button"
+                              onClick={() => setCourseForm({ ...courseForm, primary_teacher_id: String(t.id) })}
+                              className={`text-[10px] px-1.5 py-0.5 rounded cursor-pointer ${
+                                courseForm.primary_teacher_id === String(t.id)
+                                  ? 'bg-primary text-white font-bold'
+                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                              }`}
+                            >
+                              {courseForm.primary_teacher_id === String(t.id) ? 'Lead' : 'Set Lead'}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={courseForm.is_published}
+                    onChange={(e) => setCourseForm({ ...courseForm, is_published: e.target.checked })}
+                  />
+                  <span className="font-semibold">Publish Course Immediately</span>
+                </label>
+
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setShowCourseEditor(false)}
+                    className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="px-5 py-2 rounded-lg bg-primary text-white font-semibold cursor-pointer"
+                  >
+                    {saving ? 'Saving...' : courseForm.id ? 'Update Course' : 'Create Course'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {courses.map((c) => (
             <div
               key={c.id}
@@ -348,7 +596,7 @@ export default function StaffCoursesPage() {
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
-                  onClick={() => openEditModal(c)}
+                  onClick={() => openEditEditor(c)}
                   className="flex-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   Edit &amp; Assign
@@ -360,13 +608,32 @@ export default function StaffCoursesPage() {
                 >
                   Preview ↗
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteCourse(c.id)}
-                  className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 text-xs font-semibold text-rose-600 cursor-pointer"
-                >
-                  Delete
-                </button>
+                {confirmDeleteCourseId === c.id ? (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCourse(c.id)}
+                      className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteCourseId(null)}
+                      className="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteCourseId(c.id)}
+                    className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 text-xs font-semibold text-rose-600 cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                )}
               </div>
             </div>
           ))}
@@ -375,6 +642,7 @@ export default function StaffCoursesPage() {
               No courses created yet. Click &ldquo;+ Create Course&rdquo; to publish your first course.
             </div>
           )}
+          </div>
         </div>
       ) : activeTab === 'discounts' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -539,13 +807,32 @@ export default function StaffCoursesPage() {
                   <td className="py-2.5 pr-3 capitalize">{e.status}</td>
                   <td className="py-2.5 flex flex-wrap gap-2">
                     {e.course_payment_id && e.invoice_status !== 'paid' && (
-                      <button
-                        type="button"
-                        onClick={() => handleCollectPayment(e.course_payment_id)}
-                        className="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer"
-                      >
-                        Collect Fee
-                      </button>
+                      confirmCollectId === e.course_payment_id ? (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleCollectPayment(e.course_payment_id)}
+                            className="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer"
+                          >
+                            Confirm Cash
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmCollectId(null)}
+                            className="px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmCollectId(e.course_payment_id)}
+                          className="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer"
+                        >
+                          Collect Fee
+                        </button>
+                      )
                     )}
                     {e.status !== 'suspended' ? (
                       <button
@@ -600,234 +887,6 @@ export default function StaffCoursesPage() {
               ))}
             </tbody>
           </table>
-        </div>
-      )}
-
-      {/* Create / Edit Course Modal */}
-      {showCourseModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                {courseForm.id ? 'Edit Course' : 'Create New Course'}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowCourseModal(false)}
-                className="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
-              >
-                Close ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveCourse} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="font-semibold block mb-1">Course Title *</label>
-                  <input
-                    type="text"
-                    value={courseForm.title}
-                    onChange={(e) => setCourseForm({ ...courseForm, title: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="font-semibold block mb-1">URL Slug (optional)</label>
-                  <input
-                    type="text"
-                    value={courseForm.slug}
-                    onChange={(e) => setCourseForm({ ...courseForm, slug: e.target.value })}
-                    placeholder="auto-generated-from-title"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="font-semibold block mb-1">Audience Visibility</label>
-                  <select
-                    value={courseForm.audience}
-                    onChange={(e) => setCourseForm({ ...courseForm, audience: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                  >
-                    <option value="both">Both Public &amp; Students</option>
-                    <option value="public">Public Only</option>
-                    <option value="students">Institutional Students Only</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="font-semibold block mb-1">Subject</label>
-                  <select
-                    value={courseForm.subject_id}
-                    onChange={(e) => setCourseForm({ ...courseForm, subject_id: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                  >
-                    <option value="">None / General</option>
-                    {options.subjects?.map((s: any) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="font-semibold block mb-1">Class / Cohort (Optional)</label>
-                  <select
-                    value={courseForm.class_id}
-                    onChange={(e) => setCourseForm({ ...courseForm, class_id: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                  >
-                    <option value="">All Classes / Open</option>
-                    {options.classes?.map((c: any) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-                <div>
-                  <label className="font-semibold block mb-1">Currency (website_currencies)</label>
-                  <select
-                    value={courseForm.currency_id}
-                    onChange={(e) => setCourseForm({ ...courseForm, currency_id: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                  >
-                    {options.currencies?.map((cur: any) => (
-                      <option key={cur.id} value={cur.id}>
-                        {cur.code} ({cur.symbol})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="font-semibold block mb-1">Price</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    disabled={courseForm.is_free}
-                    value={courseForm.is_free ? '0' : courseForm.price}
-                    onChange={(e) => setCourseForm({ ...courseForm, price: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                  />
-                </div>
-                <div>
-                  <label className="font-semibold block mb-1">Duration</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 8 Weeks"
-                    value={courseForm.duration_label}
-                    onChange={(e) => setCourseForm({ ...courseForm, duration_label: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                  />
-                </div>
-                <label className="flex items-center gap-2 py-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={courseForm.is_free}
-                    onChange={(e) => setCourseForm({ ...courseForm, is_free: e.target.checked })}
-                  />
-                  <span className="font-semibold">Free Course</span>
-                </label>
-              </div>
-
-              <div>
-                <label className="font-semibold block mb-1">Thumbnail Image URL (optional)</label>
-                <input
-                  type="url"
-                  value={courseForm.thumbnail_url}
-                  onChange={(e) => setCourseForm({ ...courseForm, thumbnail_url: e.target.value })}
-                  placeholder="https://..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                />
-              </div>
-
-              <div>
-                <label className="font-semibold block mb-1">Description</label>
-                <textarea
-                  rows={2}
-                  value={courseForm.description}
-                  onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                />
-              </div>
-
-              <div>
-                <label className="font-semibold block mb-1">Syllabus Overview</label>
-                <textarea
-                  rows={3}
-                  value={courseForm.syllabus}
-                  onChange={(e) => setCourseForm({ ...courseForm, syllabus: e.target.value })}
-                  placeholder="Module 1: ...&#10;Module 2: ..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                />
-              </div>
-
-              <div>
-                <label className="font-semibold block mb-1.5">Assign Course Instructors (Teachers)</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
-                  {options.teachers?.map((t: any) => {
-                    const checked = courseForm.instructor_ids.includes(Number(t.id));
-                    return (
-                      <div key={t.id} className="flex items-center justify-between gap-2 p-1.5 rounded bg-white dark:bg-slate-900">
-                        <label className="flex items-center gap-2 cursor-pointer truncate">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleTeacherSelection(Number(t.id))}
-                          />
-                          <span className="truncate font-medium">{t.name}</span>
-                        </label>
-                        {checked && (
-                          <button
-                            type="button"
-                            onClick={() => setCourseForm({ ...courseForm, primary_teacher_id: String(t.id) })}
-                            className={`text-[10px] px-1.5 py-0.5 rounded cursor-pointer ${
-                              courseForm.primary_teacher_id === String(t.id)
-                                ? 'bg-primary text-white font-bold'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
-                            }`}
-                          >
-                            {courseForm.primary_teacher_id === String(t.id) ? 'Lead' : 'Set Lead'}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={courseForm.is_published}
-                  onChange={(e) => setCourseForm({ ...courseForm, is_published: e.target.checked })}
-                />
-                <span className="font-semibold">Publish Course Immediately</span>
-              </label>
-
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setShowCourseModal(false)}
-                  className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-5 py-2 rounded-lg bg-primary text-white font-semibold cursor-pointer"
-                >
-                  {saving ? 'Saving...' : courseForm.id ? 'Update Course' : 'Create Course'}
-                </button>
-              </div>
-            </form>
-          </div>
         </div>
       )}
     </div>

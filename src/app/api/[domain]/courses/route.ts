@@ -47,13 +47,14 @@ export async function GET(request: any, context: any) {
                 s.name AS subject_name, s.code AS subject_code,
                 cl.name AS class_name,
                 cur.symbol AS currency_symbol, cur.name AS currency_name,
-                t.name AS primary_teacher_name, t.designation AS primary_teacher_designation,
+                t.name AS primary_teacher_name, td.title AS primary_teacher_designation,
                 (SELECT COUNT(*)::int FROM website_course_enrollments e WHERE e.course_id = c.id AND e.status IN ('active', 'completed')) AS enrolled_count,
                 (SELECT COUNT(*)::int FROM website_course_contents cc WHERE cc.course_id = c.id AND cc.is_published = TRUE) AS lessons_count,
                 COALESCE(
-                  (SELECT json_agg(json_build_object('teacher_id', ci.teacher_id, 'name', wt.name, 'designation', wt.designation, 'department', wt.department, 'role', ci.role, 'is_primary', ci.is_primary) ORDER BY ci.is_primary DESC, wt.name ASC)
+                  (SELECT json_agg(json_build_object('teacher_id', ci.teacher_id, 'name', wt.name, 'designation', wd.title, 'role', ci.role, 'is_primary', ci.is_primary) ORDER BY ci.is_primary DESC, wt.name ASC)
                    FROM website_course_instructors ci
                    JOIN website_teachers wt ON wt.id = ci.teacher_id
+                   LEFT JOIN website_designations wd ON wd.id = wt.designation_id
                    WHERE ci.course_id = c.id AND ci.website_id = c.website_id),
                   '[]'::json
                 ) AS instructors
@@ -62,6 +63,7 @@ export async function GET(request: any, context: any) {
          LEFT JOIN website_classes cl ON c.class_id = cl.id
          LEFT JOIN website_currencies cur ON c.currency_id = cur.id
          LEFT JOIN website_teachers t ON c.instructor_id = t.id
+         LEFT JOIN website_designations td ON td.id = t.designation_id
          WHERE c.website_id = $1
            AND c.is_published = TRUE
            AND c.audience = ANY($2::text[])

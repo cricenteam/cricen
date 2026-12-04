@@ -65,11 +65,12 @@ export async function GET(request: any, context: any) {
         `SELECT e.*,
                 c.title, c.slug, c.description, c.syllabus, c.thumbnail_url, c.level, c.duration_label,
                 s.name AS subject_name, cl.name AS class_name,
-                t.name AS primary_teacher_name, t.designation AS primary_teacher_designation,
+                t.name AS primary_teacher_name, td.title AS primary_teacher_designation,
                 COALESCE(
-                  (SELECT json_agg(json_build_object('teacher_id', ci.teacher_id, 'name', wt.name, 'designation', wt.designation, 'is_primary', ci.is_primary) ORDER BY ci.is_primary DESC)
+                  (SELECT json_agg(json_build_object('teacher_id', ci.teacher_id, 'name', wt.name, 'designation', wd.title, 'is_primary', ci.is_primary) ORDER BY ci.is_primary DESC)
                    FROM website_course_instructors ci
                    JOIN website_teachers wt ON wt.id = ci.teacher_id
+                   LEFT JOIN website_designations wd ON wd.id = wt.designation_id
                    WHERE ci.course_id = c.id AND ci.website_id = c.website_id),
                   '[]'::json
                 ) AS instructors
@@ -78,6 +79,7 @@ export async function GET(request: any, context: any) {
          LEFT JOIN website_subjects s ON s.id = c.subject_id
          LEFT JOIN website_classes cl ON cl.id = c.class_id
          LEFT JOIN website_teachers t ON t.id = c.instructor_id
+         LEFT JOIN website_designations td ON td.id = t.designation_id
          LEFT JOIN website_course_learners l ON l.id = e.learner_id
          WHERE e.website_id = $1 AND e.course_id = $2
            AND (
@@ -141,8 +143,8 @@ export async function GET(request: any, context: any) {
       });
     }
 
-    // List all enrolled courses & payment invoices for this learner/student
-    const [enrollmentsRes, paymentsRes] = await Promise.all([
+    // List all enrolled courses, payment invoices & transactions for this learner/student
+    const [enrollmentsRes, paymentsRes, transactionsRes] = await Promise.all([
       queryDb(
         `SELECT e.*,
                 c.title, c.slug, c.description, c.thumbnail_url, c.level, c.duration_label, c.currency_code, c.price, c.is_free,
@@ -164,7 +166,7 @@ export async function GET(request: any, context: any) {
         [website.id, learnerId || null, student?.id || null]
       ),
       queryDb(
-        `SELECT cp.*, c.title AS course_title
+        `SELECT cp.*, c.title AS course_title, c.slug AS course_slug
          FROM website_course_payments cp
          JOIN website_courses c ON c.id = cp.course_id
          LEFT JOIN website_course_learners l ON l.id = cp.learner_id
@@ -176,12 +178,27 @@ export async function GET(request: any, context: any) {
          ORDER BY cp.created_at DESC`,
         [website.id, learnerId || null, student?.id || null]
       ),
+      queryDb(
+        `SELECT pt.*, c.title AS course_title, cp.invoice_no
+         FROM website_course_payment_transactions pt
+         JOIN website_courses c ON c.id = pt.course_id
+         LEFT JOIN website_course_payments cp ON cp.id = pt.course_payment_id
+         LEFT JOIN website_course_learners l ON l.id = pt.learner_id
+         WHERE pt.website_id = $1
+           AND (
+             ($2::bigint IS NOT NULL AND pt.learner_id = $2)
+             OR ($3::bigint IS NOT NULL AND (pt.student_id = $3 OR l.student_id = $3))
+           )
+         ORDER BY pt.created_at DESC`,
+        [website.id, learnerId || null, student?.id || null]
+      ),
     ]);
 
     return NextResponse.json({
       success: true,
       enrollments: enrollmentsRes.rows,
       payments: paymentsRes.rows,
+      transactions: transactionsRes.rows,
     });
   } catch (err: any) {
     console.error('Learner courses GET error:', err);

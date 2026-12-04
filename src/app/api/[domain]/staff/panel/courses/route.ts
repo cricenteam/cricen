@@ -5,6 +5,13 @@ import {
   finalizeCourseEnrollmentSettlement,
   dispatchCourseSettlementNotifications,
 } from '@/lib/courses/settlement';
+import {
+  fetchCourseStudioBundle,
+  handleCourseContentMultipart,
+  handleCourseContentJson,
+  updateCourseContentItem,
+  deleteCourseContentItem,
+} from '@/lib/courses/contentManager';
 
 function slugifyCourse(title: string) {
   const base = String(title || 'course')
@@ -38,6 +45,12 @@ export async function GET(request: any, context: any) {
     const { searchParams } = new URL(request.url);
     const tab = searchParams.get('tab') || 'all';
     const courseId = searchParams.get('courseId');
+    const include = searchParams.get('include');
+
+    if (courseId && include === 'contents') {
+      const bundle = await fetchCourseStudioBundle(websiteId, Number(courseId));
+      return NextResponse.json({ success: true, ...bundle });
+    }
 
     // Always provide dropdown options: currencies, subjects, classes, teachers
     const [currenciesRes, subjectsRes, classesRes, teachersRes] = await Promise.all([
@@ -57,7 +70,11 @@ export async function GET(request: any, context: any) {
         [websiteId]
       ),
       queryDb(
-        `SELECT id, name, email, designation, department FROM website_teachers WHERE website_id = $1 ORDER BY name ASC`,
+        `SELECT wt.id, wt.name, wt.email, wd.title AS designation
+         FROM website_teachers wt
+         LEFT JOIN website_designations wd ON wd.id = wt.designation_id
+         WHERE wt.website_id = $1
+         ORDER BY wt.name ASC`,
         [websiteId]
       ),
     ]);
@@ -73,9 +90,10 @@ export async function GET(request: any, context: any) {
               (SELECT COUNT(*)::int FROM website_course_enrollments e WHERE e.course_id = c.id AND e.status IN ('active', 'completed')) AS active_enrollments,
               (SELECT COUNT(*)::int FROM website_course_contents cc WHERE cc.course_id = c.id) AS contents_count,
               COALESCE(
-                (SELECT json_agg(json_build_object('teacher_id', ci.teacher_id, 'name', wt.name, 'email', wt.email, 'designation', wt.designation, 'role', ci.role, 'is_primary', ci.is_primary) ORDER BY ci.is_primary DESC, wt.name ASC)
+                (SELECT json_agg(json_build_object('teacher_id', ci.teacher_id, 'name', wt.name, 'email', wt.email, 'designation', wd.title, 'role', ci.role, 'is_primary', ci.is_primary) ORDER BY ci.is_primary DESC, wt.name ASC)
                  FROM website_course_instructors ci
                  JOIN website_teachers wt ON wt.id = ci.teacher_id
+                 LEFT JOIN website_designations wd ON wd.id = wt.designation_id
                  WHERE ci.course_id = c.id AND ci.website_id = c.website_id),
                 '[]'::json
               ) AS instructors
@@ -102,7 +120,7 @@ export async function GET(request: any, context: any) {
       `SELECT e.*,
               c.title AS course_title, c.currency_code, c.price AS course_price,
               l.name AS learner_name, l.email AS learner_email, l.phone AS learner_phone, l.enrollment_uid,
-              ws.student_id_number AS student_code,
+              ws.registration_no AS student_code,
               cp.id AS course_payment_id, cp.invoice_no, cp.gross_amount, cp.discount_amount, cp.net_amount,
               cp.paid_amount, cp.payment_status AS invoice_status, cp.payment_method, cp.paid_date, cp.discount_code
        FROM website_course_enrollments e
@@ -166,8 +184,37 @@ export async function POST(request: any, context: any) {
       return NextResponse.json({ error: auth.error }, { status: auth.status || 401 });
     }
     const websiteId = auth.website.id;
+    const contentType = request.headers.get('content-type') || '';
+
+    if (contentType.includes('multipart/form-data')) {
+      const formData = await request.formData();
+      const result = await handleCourseContentMultipart({
+        formData,
+        websiteId,
+        teacherId: null,
+      });
+      if ('error' in result) {
+        return NextResponse.json({ error: result.error }, { status: result.status });
+      }
+      return NextResponse.json(result.payload, { status: result.status });
+    }
+
     const body = await request.json();
     const { action = 'create_course' } = body;
+
+    if (['create_content', 'add_video', 'add_file', 'update_syllabus'].includes(action)) {
+      const result = await handleCourseContentJson({
+        body,
+        websiteId,
+        teacherId: null,
+      });
+      if (result && 'error' in result) {
+        return NextResponse.json({ error: result.error }, { status: result.status });
+      }
+      if (result) {
+        return NextResponse.json(result.payload, { status: result.status });
+      }
+    }
 
     if (action === 'create_course') {
       const {
@@ -340,6 +387,11 @@ export async function POST(request: any, context: any) {
       return NextResponse.json({ success: true, settlement });
     }
 
+    if (action === 'update_content') {
+      const updated = await updateCourseContentItem(websiteId, body);
+      return NextResponse.json({ success: true, content: updated });
+    }
+
     return NextResponse.json({ error: 'Unsupported action.' }, { status: 400 });
   } catch (err: any) {
     await client.query('ROLLBACK').catch(() => {});
@@ -497,6 +549,11 @@ export async function PUT(request: any, context: any) {
       return NextResponse.json({ success: true, enrollment: res.rows[0] });
     }
 
+    if (action === 'update_content') {
+      const updated = await updateCourseContentItem(websiteId, body);
+      return NextResponse.json({ success: true, content: updated });
+    }
+
     return NextResponse.json({ error: 'Unsupported action.' }, { status: 400 });
   } catch (err: any) {
     await client.query('ROLLBACK').catch(() => {});
@@ -517,10 +574,14 @@ export async function DELETE(request: any, context: any) {
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type') || 'course';
     const id = searchParams.get('id');
+    const courseId = searchParams.get('courseId');
     if (!id) return NextResponse.json({ error: 'Record ID is required.' }, { status: 400 });
 
     if (type === 'discount') {
       await queryDb(`DELETE FROM website_course_discounts WHERE id = $1 AND website_id = $2`, [Number(id), websiteId]);
+    } else if (['content', 'video', 'file'].includes(type)) {
+      if (!courseId) return NextResponse.json({ error: 'Course ID is required.' }, { status: 400 });
+      await deleteCourseContentItem(websiteId, Number(courseId), type, Number(id));
     } else {
       await queryDb(`DELETE FROM website_courses WHERE id = $1 AND website_id = $2`, [Number(id), websiteId]);
     }

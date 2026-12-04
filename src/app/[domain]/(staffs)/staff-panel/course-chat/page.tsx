@@ -6,3 +6,4 @@ import CourseChatWorkstation from 'src/component/website/courses/CourseChatWorks
 export default function StaffCourseChatPage() {
   return <CourseChatWorkstation portalLabel="Staff Administration" />;
 }
+

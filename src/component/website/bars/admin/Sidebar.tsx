@@ -429,7 +429,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
             const accessLevel = getStaffModuleAccessLevel(item.path, staffPermissions, hasAllBypass, item.module);
             return {
                 ...item,
-                displayTitle: meta?.name || item.title,
+                displayTitle: item.title || meta?.name,
                 accessLevel,
             };
         };
