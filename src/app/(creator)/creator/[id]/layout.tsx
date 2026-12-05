@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import CreatorNavbar from 'src/component/marketing/creator/Navbar';
 import CreatorSidebar from 'src/component/marketing/creator/Sidebar';
 import LoadingScreen from 'src/component/common/LoadingScreen';
@@ -15,6 +15,7 @@ export function useCreator() {
 }
 export default function CreatorLayout({ children, params }: any) {
     const router = useRouter();
+    const pathname = usePathname();
     const routeParams: any = useParams();
     const creatorId = routeParams?.id || (params && typeof params.then !== 'function' ? params.id : null);
     const [sidebarOpen, setSidebarOpen] = useState<any>(false);
@@ -127,6 +128,12 @@ export default function CreatorLayout({ children, params }: any) {
             router.push(`/creator/${effectiveCreatorId}/workspace?setup=true`);
         },
     };
+    const isThemeEditor = Boolean(pathname && pathname.includes('/themes/editor'));
+    if (isThemeEditor) {
+        return (<CreatorContext.Provider value={contextValue}>
+          <div className="h-screen w-screen overflow-hidden">{children}</div>
+        </CreatorContext.Provider>);
+    }
     return (<CreatorContext.Provider value={contextValue}>
       <div className="min-h-screen w-full bg-slate-50 text-slate-800 flex">
         <CreatorSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} creator={data.creator} activeSubscription={data.activeSubscription} subscriptions={data.subscriptions} purchases={data.purchases} websites={data.websites} stats={data.stats} unreadUpdatesCount={data.stats?.unreadUpdatesCount || 0}/>

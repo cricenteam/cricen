@@ -7,13 +7,19 @@ import { toast } from 'react-hot-toast';
 import { FiCalendar, FiMapPin, FiClock, FiStar, FiUsers, FiArrowRight } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
+import { useStoredThemeCard } from 'src/component/themes/cardBridge';
 const EventCard = ({ event, href, className = '', onInterestChange }: any) => {
     const { tenantUrl, getApiEndpoint } = useTenantWebsite();
+    const themeCard = useThemeCardStyle();
+    const storedCard = useStoredThemeCard('event', event, href || (event ? `/events/${event.slug || event.id}` : undefined), className);
     const [isInterested, setIsInterested] = useState<any>(Boolean(event?.is_interested));
     const [interestedCount, setInterestedCount] = useState<any>(parseInt(event?.interested_count, 10) || 0);
     const [interestLoading, setInterestLoading] = useState<any>(false);
     if (!event)
         return null;
+    if (storedCard)
+        return <>{storedCard}</>;
     const { id, slug, title, description, event_date, location, image, is_applicable } = event;
     const parseDate = (d: any) => {
         if (!d)
@@ -69,7 +75,7 @@ const EventCard = ({ event, href, className = '', onInterestChange }: any) => {
             setInterestLoading(false);
         }
     };
-    return (<motion.div whileHover={{ y: -5, transition: { duration: 0.25 } }} className={`group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-xl hover:shadow-primary/5 hover:border-primary/40 transition-colors duration-200 flex flex-col overflow-hidden h-full ${className}`}>
+    return (<motion.div whileHover={{ y: -5, transition: { duration: 0.25 } }} style={themeCard.cardStyle} className={`group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-xl hover:shadow-primary/5 hover:border-primary/40 transition-colors duration-200 flex flex-col overflow-hidden h-full ${themeCard.cardClassName} ${className}`}>
       <Link href={targetHref} className="relative w-full aspect-[16/9] bg-gradient-to-br from-slate-100 via-slate-50 to-primary/5 dark:from-slate-800 dark:via-slate-850 dark:to-slate-900 overflow-hidden block">
         {image ? (<Image src={image} alt={title} width={600} height={340} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" unoptimized={image.startsWith('http')}/>) : (<div className="w-full h-full flex flex-col items-center justify-center text-slate-400 bg-slate-100 dark:bg-slate-800/80">
             <FiCalendar className="text-4xl text-primary/40 mb-1"/>

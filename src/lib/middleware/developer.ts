@@ -438,6 +438,10 @@ export function expandModuleAliases(slugs: string[]): string[] {
     } else if (clean === 'roles' || clean === 'developers') {
       result.add('roles');
       result.add('developers');
+    } else if (clean === 'themes' || clean === 'theme' || clean === 'custom-themes') {
+      result.add('themes');
+      result.add('theme');
+      result.add('custom-themes');
     }
   }
   return Array.from(result);

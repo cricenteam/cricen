@@ -321,6 +321,33 @@ function SubscriptionContent() {
                     </div>
                   </div>
 
+                  <div className="pt-3 border-b border-slate-100 pb-3">
+                    <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1.5">
+                          Connected Home Modules ({Array.isArray(sub.home_modules) ? sub.home_modules.length : 0})
+                        </span>
+                        {Array.isArray(sub.home_modules) && sub.home_modules.length > 0 ? (<div className="flex flex-wrap gap-1.5">
+                            {sub.home_modules.map((hm: any) => (<span key={hm.id || hm.slug} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-medium">
+                                <span>{hm.name}</span>
+                                <span className="text-[10px] text-emerald-500 font-mono">{hm.path}</span>
+                              </span>))}
+                          </div>) : (<p className="text-[11px] text-slate-400 italic">No home modules connected to this package.</p>)}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1.5">
+                          Control Modules ({Array.isArray(sub.control_modules) ? sub.control_modules.length : 0})
+                        </span>
+                        {Array.isArray(sub.control_modules) && sub.control_modules.length > 0 ? (<div className="flex flex-wrap gap-1.5">
+                            {sub.control_modules.map((cm: any) => (<span key={cm.id || cm.slug} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-medium">
+                                <span>{cm.name}</span>
+                              </span>))}
+                          </div>) : (<p className="text-[11px] text-slate-400 italic">No control modules attached.</p>)}
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="pt-3">
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-[11px] font-semibold text-slate-700">

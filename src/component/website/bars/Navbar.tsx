@@ -3,9 +3,35 @@ import React, { useContext, useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
+import { ThemedNavbarRenderer } from 'src/component/themes/ThemeRenderer';
+import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
+import { isHomePathAllowed } from 'src/lib/modules/homeModuleAccess';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 const Navbar = () => {
-    const { website, departments, clubs, sidebar, setSidebar, websiteSettings, tenantUrl, isDark, toggleTheme, primaryColor, } = useContext<any>(TenantWebsiteContext);
+    const { website, slug, departments, classes, sessions, sections, academicConfig, clubs, sidebar, setSidebar, websiteSettings, tenantUrl, isDark, toggleTheme, primaryColor, } = useContext<any>(TenantWebsiteContext);
+    const checkAllowed = (path: string) => isHomePathAllowed(
+        path,
+        website?.allowed_home_module_paths,
+        slug || website?.slug || website?.subdomain,
+        Boolean(website?.package_id || website?.package?.id)
+    );
+    const aboutDropdownLinks = [
+        { label: 'Overview & Profile', href: '/about', hasArrow: true },
+        { label: 'Mission & Vision', href: '/about/mission' },
+        { label: 'History & Heritage', href: '/about/history' },
+        { label: 'Campus Facilities', href: '/facilities' },
+        { label: 'Alumni Network', href: '/alumni' },
+        { label: 'Awards & Honors', href: '/awards' },
+    ].filter((item) => checkAllowed(item.href));
+    const primaryNav = resolvePrimaryNavbarPoint({
+        academicConfig: academicConfig || website?.academic_config || website?.academicConfig,
+        departments,
+        classes,
+        sessions,
+        sections,
+    });
+    const { hasCustomTheme, activeTheme } = useTenantTheme();
     const pathname = usePathname();
     const [prevPathname, setPrevPathname] = useState<any>(pathname);
     const [deptOpen, setDeptOpen] = useState<any>(false);
@@ -56,6 +82,9 @@ const Navbar = () => {
     const dropdownTriggerClass = (isOpen: any) => `text-xs font-semibold px-2.5 py-1.5 rounded-md transition-all duration-150 whitespace-nowrap flex items-center gap-1 cursor-pointer ${isOpen
         ? 'bg-white/25 text-white shadow-xs'
         : 'text-white/90 hover:text-white hover:bg-white/15'}`;
+    if (hasCustomTheme && activeTheme) {
+        return <ThemedNavbarRenderer data={activeTheme.navbar_data} />;
+    }
     return (<header className="w-full text-white sticky top-0 z-40 transition-colors shadow-md select-none" style={{ backgroundColor: navBg }}>
       <div className="w-full px-4 sm:px-6 lg:px-8 border-b border-white/15">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-3">
@@ -100,134 +129,143 @@ const Navbar = () => {
               Home
             </Link>
 
-            <div className="relative h-full flex items-center group" ref={aboutRef} onMouseEnter={() => setAboutOpen(true)} onMouseLeave={() => setAboutOpen(false)}>
-              <button type="button" onClick={() => setAboutOpen(!aboutOpen)} className={dropdownTriggerClass(aboutOpen)} aria-haspopup="true" aria-expanded={aboutOpen}>
-                <span>About</span>
-                <span className="text-[9px] opacity-80">▾</span>
-              </button>
+            {aboutDropdownLinks.length > 0 && (
+              <div className="relative h-full flex items-center group" ref={aboutRef} onMouseEnter={() => setAboutOpen(true)} onMouseLeave={() => setAboutOpen(false)}>
+                <button type="button" onClick={() => setAboutOpen(!aboutOpen)} className={dropdownTriggerClass(aboutOpen)} aria-haspopup="true" aria-expanded={aboutOpen}>
+                  <span>About</span>
+                  <span className="text-[9px] opacity-80">▾</span>
+                </button>
 
-              {aboutOpen && (<div className="absolute top-full left-0 z-50 pt-1">
-                  <div className="flex flex-col min-w-48 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 overflow-hidden">
-                    <Link href={tenantUrl('/about')} className="px-3.5 py-2 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-between">
-                      <span>Overview &amp; Profile</span>
-                      <span className="text-[10px] text-slate-400">&rarr;</span>
-                    </Link>
-                    <Link href={tenantUrl('/about/mission')} className="px-3.5 py-2 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                      Mission &amp; Vision
-                    </Link>
-                    <Link href={tenantUrl('/about/history')} className="px-3.5 py-2 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                      History &amp; Heritage
-                    </Link>
-                    <Link href={tenantUrl('/facilities')} className="px-3.5 py-2 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                      Campus Facilities
-                    </Link>
-                    <Link href={tenantUrl('/alumni')} className="px-3.5 py-2 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                      Alumni Network
-                    </Link>
-                    <Link href={tenantUrl('/awards')} className="px-3.5 py-2 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                      Awards &amp; Honors
-                    </Link>
-                  </div>
-                </div>)}
-            </div>
+                {aboutOpen && (<div className="absolute top-full left-0 z-50 pt-1">
+                    <div className="flex flex-col min-w-48 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 overflow-hidden">
+                      {aboutDropdownLinks.map((item) => (<Link key={item.href} href={tenantUrl(item.href)} className="px-3.5 py-2 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-between">
+                          <span>{item.label}</span>
+                          {item.hasArrow && <span className="text-[10px] text-slate-400">&rarr;</span>}
+                        </Link>))}
+                    </div>
+                  </div>)}
+              </div>
+            )}
 
-            <div className="relative h-full flex items-center group" ref={deptRef} onMouseEnter={() => setDeptOpen(true)} onMouseLeave={() => setDeptOpen(false)}>
+            {checkAllowed(primaryNav.directoryHref) && (
+              <div className="relative h-full flex items-center group" ref={deptRef} onMouseEnter={() => setDeptOpen(true)} onMouseLeave={() => setDeptOpen(false)}>
               <button type="button" onClick={() => setDeptOpen(!deptOpen)} className={dropdownTriggerClass(deptOpen)} aria-haspopup="true" aria-expanded={deptOpen}>
-                <span>Department</span>
+                <span>{primaryNav.triggerLabel}</span>
                 <span className="text-[9px] opacity-80">▾</span>
               </button>
 
               {deptOpen && (<div className="absolute top-full left-0 z-50 pt-1">
-                  <div id="department-box" className="w-96 sm:w-[450px] bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+                  <div id="primary-academic-box" className="w-96 sm:w-[460px] bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+                    <div className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                        {primaryNav.triggerLabel} List ({primaryNav.items.length})
+                      </span>
+                      <Link href={tenantUrl(primaryNav.directoryHref)} className="text-[11px] font-semibold text-primary hover:underline">
+                        {primaryNav.directoryLabel} &rarr;
+                      </Link>
+                    </div>
 
-                    <div className="p-2 max-h-72 overflow-y-auto space-y-1">
-                      {departments && departments.length > 0 ? (departments.map((d: any) => (<Link key={d.id} href={tenantUrl(`/departments/${d.slug || d.id}`)} className="group block p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/80 border border-transparent hover:border-slate-200 dark:hover:border-slate-700/60 transition-all">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
-                                  {d.name}
-                                </span>
-                                {d.code && (<span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
-                                    {d.code}
-                                  </span>)}
-                              </div>
-                              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium shrink-0">
-                                {d.class_count || (d.classes?.length || 0)} classes &rarr;
-                              </span>
-                            </div>
-
-                            {d.motto && (<p className="text-[11px] italic text-blue-700/90 dark:text-blue-400/90 truncate mt-0.5">
-                                &ldquo;{d.motto}&rdquo;
-                              </p>)}
-
-                            {d.summary && !d.motto && (<p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                                {d.summary}
-                              </p>)}
-                          </Link>))) : (<div className="p-4 text-center text-xs text-slate-500 dark:text-slate-400">
-                          <p>No academic departments currently listed.</p>
-                          <Link href={tenantUrl('/departments')} className="mt-1.5 inline-block text-blue-600 dark:text-blue-400 font-semibold underline">
-                            View Departments Directory
+                    <div className="max-h-72 overflow-y-auto">
+                      {primaryNav.items && primaryNav.items.length > 0 ? (<table className="w-full text-left border-collapse text-xs">
+                          <thead className="bg-slate-50/70 dark:bg-slate-900/80 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800 sticky top-0">
+                            <tr>
+                              <th className="py-2 px-3 font-semibold">{primaryNav.triggerLabel}</th>
+                              <th className="py-2 px-2 font-semibold">Code</th>
+                              <th className="py-2 px-3 text-right font-semibold">Details</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            {primaryNav.items.map((item: any) => (<tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors">
+                                <td className="py-2 px-3">
+                                  <Link href={tenantUrl(item.href)} className="block group">
+                                    <span className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block truncate max-w-[200px]">
+                                      {item.title}
+                                    </span>
+                                    {item.summary && (<span className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate block max-w-[200px]">
+                                        {item.summary}
+                                      </span>)}
+                                  </Link>
+                                </td>
+                                <td className="py-2 px-2 whitespace-nowrap">
+                                  {item.code ? (<span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                      {item.code}
+                                    </span>) : (<span className="text-[10px] text-slate-400">—</span>)}
+                                </td>
+                                <td className="py-2 px-3 text-right whitespace-nowrap">
+                                  <Link href={tenantUrl(item.href)} className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                                    {item.meta || 'View'} &rarr;
+                                  </Link>
+                                </td>
+                              </tr>))}
+                          </tbody>
+                        </table>) : (<div className="p-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                          <p>{primaryNav.emptyText}</p>
+                          <Link href={tenantUrl(primaryNav.directoryHref)} className="mt-1.5 inline-block text-blue-600 dark:text-blue-400 font-semibold underline">
+                            {primaryNav.directoryLabel}
                           </Link>
                         </div>)}
                     </div>
 
                   </div>
                 </div>)}
-            </div>
+              </div>
+            )}
 
-            <div className="relative h-full flex items-center group" ref={clubsRef} onMouseEnter={() => setClubsOpen(true)} onMouseLeave={() => setClubsOpen(false)}>
-              <button type="button" onClick={() => setClubsOpen(!clubsOpen)} className={dropdownTriggerClass(clubsOpen)} aria-haspopup="true" aria-expanded={clubsOpen}>
-                <span>Clubs</span>
-                <span className="text-[9px] opacity-80">▾</span>
-              </button>
+            {checkAllowed('/clubs') && (
+              <div className="relative h-full flex items-center group" ref={clubsRef} onMouseEnter={() => setClubsOpen(true)} onMouseLeave={() => setClubsOpen(false)}>
+                <button type="button" onClick={() => setClubsOpen(!clubsOpen)} className={dropdownTriggerClass(clubsOpen)} aria-haspopup="true" aria-expanded={clubsOpen}>
+                  <span>Clubs</span>
+                  <span className="text-[9px] opacity-80">▾</span>
+                </button>
 
-              {clubsOpen && (<div className="absolute top-full left-0 z-50 pt-1">
-                  <div className="flex flex-col min-w-48 max-h-60 overflow-y-auto bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-1.5">
-                    <Link href={tenantUrl('/clubs')} className="px-3.5 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-b border-slate-100 dark:border-slate-800">
-                      All Clubs &amp; Societies &rarr;
-                    </Link>
-                    {clubs && clubs.length > 0 ? (clubs.map((cl: any) => (<Link key={cl.id || cl} href={tenantUrl(`/clubs/${cl.slug || cl.id || cl}`)} className="px-3.5 py-1.5 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                          {cl.name || cl}
-                        </Link>))) : (<span className="px-3.5 py-1.5 text-slate-400 text-xs italic">
-                        No clubs found
-                      </span>)}
-                  </div>
-                </div>)}
-            </div>
+                {clubsOpen && (<div className="absolute top-full left-0 z-50 pt-1">
+                    <div className="flex flex-col min-w-48 max-h-60 overflow-y-auto bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-1.5">
+                      <Link href={tenantUrl('/clubs')} className="px-3.5 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-b border-slate-100 dark:border-slate-800">
+                        All Clubs &amp; Societies &rarr;
+                      </Link>
+                      {clubs && clubs.length > 0 ? (clubs.map((cl: any) => (<Link key={cl.id || cl} href={tenantUrl(`/clubs/${cl.slug || cl.id || cl}`)} className="px-3.5 py-1.5 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            {cl.name || cl}
+                          </Link>))) : (<span className="px-3.5 py-1.5 text-slate-400 text-xs italic">
+                          No clubs found
+                        </span>)}
+                    </div>
+                  </div>)}
+              </div>
+            )}
 
-            <Link href={tenantUrl('/teachers')} className={navLinkClass('/teachers')}>
-              Faculty
-            </Link>
-            <Link href={tenantUrl('/courses')} className={navLinkClass('/courses')}>
-              Courses
-            </Link>
-            <Link href={tenantUrl('/notices')} className={navLinkClass('/notices')}>
-              Notices
-            </Link>
-            <Link href={tenantUrl('/events')} className={navLinkClass('/events')}>
-              Events
-            </Link>
-            <Link href={tenantUrl('/news')} className={navLinkClass('/news')}>
-              News
-            </Link>
-            <Link href={tenantUrl('/results')} className={navLinkClass('/results')}>
-              Results
-            </Link>
-            <Link href={tenantUrl('/admission')} className={navLinkClass('/admission')}>
-              Admission
-            </Link>
-            <Link href={tenantUrl('/contact')} className={navLinkClass('/contact')}>
-              Contact
-            </Link>
+            {checkAllowed('/teachers') && (<Link href={tenantUrl('/teachers')} className={navLinkClass('/teachers')}>
+                Faculty
+              </Link>)}
+            {checkAllowed('/courses') && (<Link href={tenantUrl('/courses')} className={navLinkClass('/courses')}>
+                Courses
+              </Link>)}
+            {checkAllowed('/notices') && (<Link href={tenantUrl('/notices')} className={navLinkClass('/notices')}>
+                Notices
+              </Link>)}
+            {checkAllowed('/events') && (<Link href={tenantUrl('/events')} className={navLinkClass('/events')}>
+                Events
+              </Link>)}
+            {checkAllowed('/news') && (<Link href={tenantUrl('/news')} className={navLinkClass('/news')}>
+                News
+              </Link>)}
+            {checkAllowed('/results') && (<Link href={tenantUrl('/results')} className={navLinkClass('/results')}>
+                Results
+              </Link>)}
+            {checkAllowed('/admission') && (<Link href={tenantUrl('/admission')} className={navLinkClass('/admission')}>
+                Admission
+              </Link>)}
+            {checkAllowed('/contact') && (<Link href={tenantUrl('/contact')} className={navLinkClass('/contact')}>
+                Contact
+              </Link>)}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <Link href={tenantUrl('/pay')} className="px-3 py-1 rounded-md border border-amber-300/60 bg-amber-400/20 hover:bg-amber-400 text-white hover:text-slate-900 font-bold text-xs transition-all shadow-xs">
-              Pay Online
-            </Link>
-            <Link href={tenantUrl('/admission/apply')} className="px-3 py-1 rounded-md border border-white/40 bg-white/15 hover:bg-white text-white hover:text-slate-900 font-bold text-xs transition-all shadow-xs">
-              Apply Online
-            </Link>
+            {checkAllowed('/pay') && (<Link href={tenantUrl('/pay')} className="px-3 py-1 rounded-md border border-amber-300/60 bg-amber-400/20 hover:bg-amber-400 text-white hover:text-slate-900 font-bold text-xs transition-all shadow-xs">
+                Pay Online
+              </Link>)}
+            {checkAllowed('/admission/apply') && (<Link href={tenantUrl('/admission/apply')} className="px-3 py-1 rounded-md border border-white/40 bg-white/15 hover:bg-white text-white hover:text-slate-900 font-bold text-xs transition-all shadow-xs">
+                Apply Online
+              </Link>)}
           </div>
         </nav>
       </div>

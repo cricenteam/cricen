@@ -4,15 +4,21 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
+import { useStoredThemeCard } from 'src/component/themes/cardBridge';
 const HostelCard = ({ hostel, className = '', showApply = true }: any) => {
     const { tenantUrl } = useTenantWebsite();
+    const themeCard = useThemeCardStyle();
+    const storedCard = useStoredThemeCard('hostel', hostel, hostel ? `/facilities/hostels/${hostel.slug || hostel.id}` : undefined, className);
     if (!hostel)
         return null;
+    if (storedCard)
+        return <>{storedCard}</>;
     const { id, name, slug, description, total_room, location, gender, image, total_seats, allocated_seats, } = hostel;
     const seatsLeft = Math.max(0, (total_seats || 0) - (allocated_seats || 0));
     const targetUrl = tenantUrl(`/facilities/hostels/${slug || id}`);
     const applyUrl = tenantUrl(`/facilities/hostels/apply?hostel_id=${id}`);
-    return (<motion.div whileHover={{ y: -5, transition: { duration: 0.2 } }} className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs hover:shadow-lg hover:shadow-primary/5 hover:border-primary/40 transition-colors duration-200 group ${className}`}>
+    return (<motion.div whileHover={{ y: -5, transition: { duration: 0.2 } }} style={themeCard.cardStyle} className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs hover:shadow-lg hover:shadow-primary/5 hover:border-primary/40 transition-colors duration-200 group ${themeCard.cardClassName} ${themeCard.paddingClassName} ${className}`}>
       <div className="space-y-3.5">
         {image && (<div className="w-full aspect-[16/9] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 relative">
             <Image src={image} alt={name || 'Hostel'} width={500} height={300} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" unoptimized={image.startsWith('http')}/>

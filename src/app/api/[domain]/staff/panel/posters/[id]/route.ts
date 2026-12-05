@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStaffSession } from 'src/lib/middleware/staff';
 import { generateStarterFabricJSON } from 'src/lib/templates/fabricTemplates';
+import { generateStarterDocumentPuckData, hasValidPuckContent } from 'src/lib/templates/documentPuckService';
 async function verifyStaffAccess(request: any, context: any) {
     const website = await resolveWebsiteFromRequest(request, context);
     if (!website) {
@@ -31,6 +32,7 @@ export async function GET(request: any, context: any) {
         const { id } = await context.params;
         if (id === 'new') {
             const starterJSON = generateStarterFabricJSON('poster');
+            const starterPuck = generateStarterDocumentPuckData('poster', 'front');
             return NextResponse.json({
                 success: true,
                 poster: {
@@ -40,6 +42,8 @@ export async function GET(request: any, context: any) {
                     dimension_width: 1080.00,
                     dimension_height: 1080.00,
                     dimension_unit: 'px',
+                    custom_puck_data: starterPuck,
+                    puck_data: starterPuck,
                     custom_fabric_data: starterJSON,
                     fabric_data: starterJSON,
                     website_id: website.id,
@@ -49,7 +53,7 @@ export async function GET(request: any, context: any) {
         }
         const res = await queryDb(`SELECT id, website_id, system_template_id, name, description,
               dimension_width, dimension_height, dimension_unit,
-              custom_fabric_data, custom_fabric_data AS fabric_data,
+              custom_puck_data, custom_fabric_data, custom_fabric_data AS fabric_data,
               custom_html, custom_html AS html_content,
               is_default, is_active, created_at, updated_at
        FROM website_poster_templates
@@ -58,9 +62,14 @@ export async function GET(request: any, context: any) {
         if (res.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Poster not found for this institution.' }, { status: 404 });
         }
+        const posterRow = res.rows[0];
+        if (!hasValidPuckContent(posterRow.custom_puck_data)) {
+            posterRow.custom_puck_data = generateStarterDocumentPuckData('poster', 'front');
+        }
+        posterRow.puck_data = posterRow.custom_puck_data;
         return NextResponse.json({
             success: true,
-            poster: res.rows[0],
+            poster: posterRow,
             website: { id: website.id, name: website.name },
         });
     }
@@ -87,6 +96,7 @@ export async function PUT(request: any, context: any) {
         const dimHeight = parseFloat(body.dimension_height) || 1080;
         const dimUnit = body.dimension_unit || 'px';
         const fabricData = body.fabric_data || body.custom_fabric_data;
+        const puckData = body.puck_data || body.custom_puck_data;
         const htmlContent = body.html_content || body.custom_html || '';
         const isDefault = Boolean(body.is_default);
         if (isDefault) {
@@ -98,19 +108,21 @@ export async function PUT(request: any, context: any) {
            dimension_width = $3,
            dimension_height = $4,
            dimension_unit = $5,
-           custom_fabric_data = COALESCE($6, custom_fabric_data),
-           custom_html = COALESCE($7, custom_html),
-           is_default = $8,
+           custom_puck_data = COALESCE($6, custom_puck_data),
+           custom_fabric_data = COALESCE($7, custom_fabric_data),
+           custom_html = COALESCE($8, custom_html),
+           is_default = $9,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $9 AND website_id = $10
+       WHERE id = $10 AND website_id = $11
        RETURNING id, website_id, name, description, dimension_width, dimension_height,
-                 dimension_unit, custom_fabric_data, custom_html,
+                 dimension_unit, custom_puck_data, custom_fabric_data, custom_html,
                  is_default, is_active, created_at, updated_at`, [
             name,
             description,
             dimWidth,
             dimHeight,
             dimUnit,
+            puckData ? JSON.stringify(puckData) : null,
             fabricData ? JSON.stringify(fabricData) : null,
             htmlContent,
             isDefault,

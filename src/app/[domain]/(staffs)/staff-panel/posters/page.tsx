@@ -1,10 +1,12 @@
 'use client';
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { jsPDF } from 'jspdf';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import DocumentTemplateRenderer, { hasDocumentPuckLayout } from 'src/component/templates/DocumentTemplateRenderer';
+import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
 function computeExportCanvasPixels(w: any, h: any, unit: any) {
     let widthVal = parseFloat(w) || 1080;
     let heightVal = parseFloat(h) || 1080;
@@ -26,6 +28,16 @@ export default function StaffPostersHubPage() {
     const [orientationFilter, setOrientationFilter] = useState<any>('all');
     const [exportingId, setExportingId] = useState<any>(null);
     const [deletingId, setDeletingId] = useState<any>(null);
+    const [exportTarget, setExportTarget] = useState<{ poster: any } | null>(null);
+    const exportStageRef = useRef<HTMLDivElement | null>(null);
+    const posterReplacements = useMemo(() => ({
+        '{{school_name}}': website?.name || 'Educational Institution',
+        '{{institution_name}}': website?.name || 'Educational Institution',
+        '{{school_address}}': website?.address || '',
+        '{{institution_address}}': website?.address || '',
+        '{{institution_logo}}': website?.logo_url || website?.logo || '',
+        '{{website_url}}': website?.domain ? `https://${website.domain}` : '',
+    }), [website]);
     const loadPosters = useCallback(async () => {
         setLoading(true);
         try {
@@ -94,10 +106,34 @@ export default function StaffPostersHubPage() {
             });
         });
     };
+    const exportPuckPoster = async (poster: any, format: 'jpeg' | 'pdf') => {
+        setExportTarget({ poster });
+        await new Promise((r) => setTimeout(r, 120));
+        if (!exportStageRef.current) {
+            throw new Error('Failed to initialize Puck export stage.');
+        }
+        const safeName = `${(poster.name || 'Website_Poster').replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}`;
+        if (format === 'jpeg') {
+            await exportElementAsJpeg(exportStageRef.current, `${safeName}.jpeg`, 2);
+        }
+        else {
+            const isPortrait = parseFloat(poster.dimension_width) < parseFloat(poster.dimension_height);
+            await exportElementAsPdf(exportStageRef.current, `${safeName}.pdf`, {
+                orientation: isPortrait ? 'portrait' : 'landscape',
+                scale: 2,
+            });
+        }
+        setExportTarget(null);
+    };
     const handleDownloadJpeg = async (poster: any) => {
         setExportingId(poster.id);
         const toastId = toast.loading(`Generating high-resolution JPEG for "${poster.name}"...`);
         try {
+            if (hasDocumentPuckLayout(poster) || (!poster.custom_fabric_data && !poster.fabric_data)) {
+                await exportPuckPoster(poster, 'jpeg');
+                toast.success('JPEG poster downloaded successfully!', { id: toastId });
+                return;
+            }
             const dataUrl: any = await renderPosterDataUrl(poster);
             const filename = `${(poster.name || 'Website_Poster').replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}.jpeg`;
             const link = document.createElement('a');
@@ -111,6 +147,7 @@ export default function StaffPostersHubPage() {
         catch (err: any) {
             console.error('JPEG download error:', err);
             toast.error('Failed to export JPEG: ' + err.message, { id: toastId });
+            setExportTarget(null);
         }
         finally {
             setExportingId(null);
@@ -120,6 +157,11 @@ export default function StaffPostersHubPage() {
         setExportingId(poster.id);
         const toastId = toast.loading(`Generating print-ready PDF for "${poster.name}"...`);
         try {
+            if (hasDocumentPuckLayout(poster) || (!poster.custom_fabric_data && !poster.fabric_data)) {
+                await exportPuckPoster(poster, 'pdf');
+                toast.success('PDF poster downloaded successfully!', { id: toastId });
+                return;
+            }
             const dataUrl: any = await renderPosterDataUrl(poster);
             let targetWidthMm = 210;
             let targetHeightMm = 297;
@@ -256,7 +298,9 @@ export default function StaffPostersHubPage() {
                 const isCurrentlyDeleting = deletingId === poster.id;
                 return (<div key={poster.id} className="flex flex-col bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 transition-all overflow-hidden">
                 <div className="relative w-full h-52 bg-slate-950 flex items-center justify-center overflow-hidden border-b border-slate-100 dark:border-slate-800/80 group">
-                  {poster.custom_html || poster.html_content ? (<div className="w-full h-full p-2 flex items-center justify-center [&>svg]:max-h-full [&>svg]:max-w-full [&>svg]:w-auto [&>svg]:h-auto [&>svg]:object-contain transition-transform duration-200 group-hover:scale-105 pointer-events-none select-none" dangerouslySetInnerHTML={{ __html: poster.custom_html || poster.html_content }}/>) : (<div className="flex flex-col items-center justify-center p-4 text-center space-y-2">
+                  {hasDocumentPuckLayout(poster) || poster.custom_html || poster.html_content ? (<div className="w-full h-full p-2 overflow-hidden bg-white transition-transform duration-200 group-hover:scale-105 pointer-events-none select-none">
+                      <DocumentTemplateRenderer template={poster} replacements={posterReplacements} className="w-full h-full"/>
+                    </div>) : (<div className="flex flex-col items-center justify-center p-4 text-center space-y-2">
                       <span className="text-[10px] font-mono uppercase tracking-widest text-sky-400 bg-sky-950/60 px-2.5 py-0.5 rounded border border-sky-800">
                         {isPortrait ? 'Portrait Poster' : 'Landscape Poster'}
                       </span>
@@ -285,7 +329,7 @@ export default function StaffPostersHubPage() {
 
                   <div className="absolute inset-0 bg-slate-950/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-4">
                     <Link href={`/staff-panel/posters/studio/${poster.id}`} className="px-3.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow transition-colors">
-                      Open in Studio
+                      Edit in Puck Studio
                     </Link>
                   </div>
                 </div>
@@ -335,6 +379,14 @@ export default function StaffPostersHubPage() {
                 </div>
               </div>);
             })}
+        </div>)}
+      {exportTarget?.poster && (<div className="fixed -left-[99999px] top-0 pointer-events-none opacity-0" aria-hidden="true">
+          <div ref={exportStageRef} className="bg-white text-slate-900 overflow-hidden" style={{
+                width: `${computeExportCanvasPixels(exportTarget.poster.dimension_width, exportTarget.poster.dimension_height, exportTarget.poster.dimension_unit).pxW}px`,
+                minHeight: `${computeExportCanvasPixels(exportTarget.poster.dimension_width, exportTarget.poster.dimension_height, exportTarget.poster.dimension_unit).pxH}px`,
+            }}>
+            <DocumentTemplateRenderer template={exportTarget.poster} replacements={posterReplacements} className="w-full h-full"/>
+          </div>
         </div>)}
     </div>);
 }

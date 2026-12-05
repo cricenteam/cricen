@@ -11,6 +11,7 @@ async function findTemplateRecord(id: any, optionalCategoryOrTask: any) {
         if (specificTask) {
             const res = await queryDb(`SELECT id, name, slug, '${specificTask.category}' AS category, '${specificTask.key}' AS task_key,
                 description, dimension_width, dimension_height, dimension_unit,
+                puck_data, puck_back_data,
                 fabric_data, fabric_back_data, html_content, html_back_content, css_content,
                 available_merge_tags, is_active, is_system_default, created_at, updated_at
          FROM ${specificTask.systemTable}
@@ -23,6 +24,7 @@ async function findTemplateRecord(id: any, optionalCategoryOrTask: any) {
     for (const t of ALL_TASKS) {
         const res = await queryDb(`SELECT id, name, slug, '${t.category}' AS category, '${t.key}' AS task_key,
               description, dimension_width, dimension_height, dimension_unit,
+              puck_data, puck_back_data,
               fabric_data, fabric_back_data, html_content, html_back_content, css_content,
               available_merge_tags, is_active, is_system_default, created_at, updated_at
        FROM ${t.systemTable}
@@ -79,6 +81,8 @@ export async function PUT(request: any, context: any) {
         const dimensionUnit = body.dimension_unit !== undefined ? body.dimension_unit : current.dimension_unit;
         const fabricData = body.fabric_data !== undefined ? body.fabric_data : current.fabric_data;
         const fabricBackData = body.fabric_back_data !== undefined ? body.fabric_back_data : current.fabric_back_data;
+        const puckData = body.puck_data !== undefined ? body.puck_data : current.puck_data;
+        const puckBackData = body.puck_back_data !== undefined ? body.puck_back_data : current.puck_back_data;
         const htmlContent = body.html_content !== undefined ? body.html_content : current.html_content;
         const htmlBackContent = body.html_back_content !== undefined ? body.html_back_content : current.html_back_content;
         const cssContent = body.css_content !== undefined ? body.css_content : current.css_content;
@@ -87,16 +91,19 @@ export async function PUT(request: any, context: any) {
         const res = await queryDb(`UPDATE ${task.systemTable}
        SET name = $1, description = $2,
            dimension_width = $3, dimension_height = $4, dimension_unit = $5,
-           fabric_data = $6, fabric_back_data = $7, html_content = $8, html_back_content = $9,
-           css_content = $10, available_merge_tags = $11, is_active = $12, updated_at = CURRENT_TIMESTAMP
-       WHERE id = $13
+           puck_data = $6, puck_back_data = $7,
+           fabric_data = $8, fabric_back_data = $9, html_content = $10, html_back_content = $11,
+           css_content = $12, available_merge_tags = $13, is_active = $14, updated_at = CURRENT_TIMESTAMP
+       WHERE id = $15
        RETURNING id, name, slug, '${task.category}' AS category, '${task.key}' AS task_key,
-                 dimension_width, dimension_height, dimension_unit, is_active, updated_at`, [
+                 dimension_width, dimension_height, dimension_unit, puck_data, puck_back_data, is_active, updated_at`, [
             name,
             description,
             dimensionWidth,
             dimensionHeight,
             dimensionUnit,
+            JSON.stringify(puckData || {}),
+            JSON.stringify(puckBackData || {}),
             JSON.stringify(fabricData),
             JSON.stringify(fabricBackData),
             htmlContent,
@@ -166,8 +173,8 @@ export async function POST(request: any, context: any) {
         const cloneName = `${src.name} (Copy)`;
         const res = await queryDb(`INSERT INTO ${task.systemTable}
        (name, slug, description, dimension_width, dimension_height, dimension_unit,
-        fabric_data, fabric_back_data, html_content, css_content, available_merge_tags, is_active, is_system_default, created_by_developer_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, TRUE, FALSE, $12)
+        puck_data, puck_back_data, fabric_data, fabric_back_data, html_content, css_content, available_merge_tags, is_active, is_system_default, created_by_developer_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, TRUE, FALSE, $14)
        RETURNING id, name, slug, '${task.category}' AS category, '${task.key}' AS task_key,
                  dimension_width, dimension_height, dimension_unit, is_active`, [
             cloneName,
@@ -176,6 +183,8 @@ export async function POST(request: any, context: any) {
             src.dimension_width,
             src.dimension_height,
             src.dimension_unit,
+            JSON.stringify(src.puck_data || {}),
+            JSON.stringify(src.puck_back_data || {}),
             JSON.stringify(src.fabric_data || {}),
             JSON.stringify(src.fabric_back_data || {}),
             src.html_content || '',

@@ -264,6 +264,19 @@ export const PATH_ALIAS_SLUGS: Record<string, string[]> = {
   '/staff-panel/course-payments': ['course-payments', 'courses', 'lms-courses', 'lms', 'fees', 'transactions'],
   '/staff-panel/course-transactions': ['course-transactions', 'courses', 'lms-courses', 'lms', 'transactions'],
   '/staff-panel/course-chat': ['course-chat', 'courses', 'lms-courses', 'lms'],
+  '/staff-panel/templates': [
+    'tc-templates',
+    'testimonial-templates',
+    'certificate-templates',
+    'payment-receipt-templates',
+    'student-id-card-templates',
+    'teacher-id-card-templates',
+    'officer-id-card-templates',
+    'admission-admit-card-templates',
+    'poster-templates',
+    'posters',
+    'documents',
+  ],
 };
 
 export const ALWAYS_ALLOWED_STAFF_PATHS = new Set<string>([

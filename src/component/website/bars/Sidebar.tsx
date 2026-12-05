@@ -4,6 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
+import { ThemedSidebarRenderer } from 'src/component/themes/ThemeRenderer';
+import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
+import { isHomePathAllowed } from 'src/lib/modules/homeModuleAccess';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 const linkGroups = [
     {
@@ -62,7 +66,31 @@ const linkGroups = [
     },
 ];
 const Sidebar = () => {
-    const { sidebar, setSidebar, website, websiteSettings, tenantUrl, primaryColor, } = useContext<any>(TenantWebsiteContext);
+    const { sidebar, setSidebar, website, slug, websiteSettings, departments, classes, sessions, sections, academicConfig, tenantUrl, primaryColor, } = useContext<any>(TenantWebsiteContext);
+    const checkAllowed = (path: string) => isHomePathAllowed(
+        path,
+        website?.allowed_home_module_paths,
+        slug || website?.slug || website?.subdomain,
+        Boolean(website?.package_id || website?.package?.id)
+    );
+    const primaryNav = resolvePrimaryNavbarPoint({
+        academicConfig: academicConfig || website?.academic_config || website?.academicConfig,
+        departments,
+        classes,
+        sessions,
+        sections,
+    });
+    const resolvedLinkGroups = linkGroups.map((group) => ({
+        ...group,
+        links: group.links
+            .map((item) => item.path === '/departments'
+            ? { label: primaryNav.triggerLabel, path: primaryNav.directoryHref }
+            : item)
+            .filter((item) => checkAllowed(item.path)),
+    })).filter((group) => group.links.length > 0);
+    const canPay = checkAllowed('/pay');
+    const canApply = checkAllowed('/admission/apply');
+    const { hasCustomTheme, activeTheme } = useTenantTheme();
     const pathname = usePathname();
     const schoolName = website?.name || websiteSettings?.school_name || SCHOOL_NAME;
     const navBg = primaryColor || website?.primary_color || '#A2AB73';
@@ -84,6 +112,9 @@ const Sidebar = () => {
             document.body.style.overflow = '';
         };
     }, [sidebar]);
+    if (hasCustomTheme && activeTheme) {
+        return (<ThemedSidebarRenderer data={activeTheme.sidebar_data} isOpen={Boolean(sidebar)} onClose={closeSidebar}/>);
+    }
     return (<AnimatePresence>
       {sidebar && (<div className="fixed inset-0 z-50 md:hidden flex justify-end">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onClick={closeSidebar} aria-hidden="true"/>
@@ -103,17 +134,17 @@ const Sidebar = () => {
               </button>
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2">
-              <Link href={tenantUrl('/pay')} onClick={closeSidebar} className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-primary hover:text-primary transition-all text-center shadow-2xs">
-                Pay
-              </Link>
-              <Link href={tenantUrl('/admission/apply')} onClick={closeSidebar} className="px-3 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-all text-center shadow-2xs">
-                Apply
-              </Link>
-            </div>
+            {(canPay || canApply) && (<div className="p-3 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2">
+              {canPay && (<Link href={tenantUrl('/pay')} onClick={closeSidebar} className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-primary hover:text-primary transition-all text-center shadow-2xs">
+                  Pay
+                </Link>)}
+              {canApply && (<Link href={tenantUrl('/admission/apply')} onClick={closeSidebar} className="px-3 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-all text-center shadow-2xs">
+                  Apply
+                </Link>)}
+            </div>)}
 
             <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
-              {linkGroups.map((group: any) => (<div key={group.title} className="space-y-1">
+              {resolvedLinkGroups.map((group: any) => (<div key={group.title} className="space-y-1">
                   <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider px-3 block">
                     {group.title}
                   </span>

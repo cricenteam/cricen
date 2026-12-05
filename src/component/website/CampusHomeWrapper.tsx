@@ -3,33 +3,29 @@ import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import { isHomePathAllowed, stripTenantPrefixFromPath } from 'src/lib/modules/homeModuleAccess';
 import CampusMaintenanceScreen from './CampusMaintenanceScreen';
 export default function CampusHomeWrapper({ children }: any) {
-    const { website, tenantUrl } = useTenantWebsite();
+    const { website, tenantUrl, slug } = useTenantWebsite();
     const pathname = usePathname();
+    const tenantSlug = slug || website?.slug || website?.subdomain || '';
+    const hasSubscriptionPackage = Boolean(website?.package_id || website?.package?.id);
     const isModuleAllowed = useMemo(() => {
-        if (!pathname || pathname === '/' || pathname === '') {
-            return true;
-        }
-        const allowedPaths = website?.allowed_home_module_paths;
-        if (!allowedPaths || !Array.isArray(allowedPaths) || allowedPaths.length === 0) {
-            return true;
-        }
-        const cleanPath = pathname.toLowerCase().replace(/\/+$/, '') || '/';
-        const cleanSegment = '/' + (cleanPath.split('/')[1] || '');
-        return allowedPaths.some((p: any) => {
-            const allowedClean = String(p).toLowerCase().replace(/\/+$/, '') || '/';
-            return cleanPath === allowedClean || cleanSegment === allowedClean;
-        });
-    }, [pathname, website?.allowed_home_module_paths]);
+        return isHomePathAllowed(
+            pathname || '/',
+            website?.allowed_home_module_paths,
+            tenantSlug,
+            hasSubscriptionPackage
+        );
+    }, [pathname, website?.allowed_home_module_paths, tenantSlug, hasSubscriptionPackage]);
     if (website?.is_maintenance_mode) {
         return <CampusMaintenanceScreen />;
     }
     if (!isModuleAllowed) {
+        const cleanPath = stripTenantPrefixFromPath(pathname || '/', tenantSlug);
+        const cleanSegment = '/' + (cleanPath.split('/').filter(Boolean)[0] || '');
         const matchedModule = website?.allowed_home_modules?.find((m: any) => {
             const p = String(m.path || '').toLowerCase().replace(/\/+$/, '') || '/';
-            const cleanPath = (pathname || '').toLowerCase().replace(/\/+$/, '') || '/';
-            const cleanSegment = '/' + (cleanPath.split('/')[1] || '');
             return p === cleanPath || p === cleanSegment;
         });
         const moduleName = matchedModule?.name || 'This Section';

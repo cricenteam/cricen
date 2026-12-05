@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { FiEye, FiDownload, FiCalendar, FiFileText, FiPaperclip } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
+import { useStoredThemeCard } from 'src/component/themes/cardBridge';
 import { getDriveDetails, triggerDriveDownload } from 'src/lib/utils/drive';
 const formatBytes = (bytes: any) => {
     if (!bytes || bytes === 0)
@@ -15,8 +17,12 @@ const formatBytes = (bytes: any) => {
 };
 const NoticeCard = ({ notice, className = '' }: any) => {
     const { tenantUrl } = useContext<any>(TenantWebsiteContext) || {};
+    const themeCard = useThemeCardStyle();
+    const storedCard = useStoredThemeCard('notice', notice, notice ? `/notices/${notice.slug || notice.id}` : undefined, className);
     if (!notice)
         return null;
+    if (storedCard)
+        return <>{storedCard}</>;
     const { id, title, slug, pdf_url, file_name, file_size, drive_url, link, description, is_pinned, created_at, published_date, category, target_audience, } = notice;
     const effectivePdfUrl = pdf_url || '';
     const effectiveDriveUrl = drive_url || link || '';
@@ -45,9 +51,9 @@ const NoticeCard = ({ notice, className = '' }: any) => {
             triggerDriveDownload(effectiveDriveUrl, `${effectiveSlug}.pdf`);
         }
     };
-    return (<motion.div whileHover={{ y: -2, transition: { duration: 0.2 } }} className={`group relative bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs rounded-2xl border transition-all duration-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-xs hover:shadow-md hover:border-primary/40 ${is_pinned
+    return (<motion.div whileHover={{ y: -2, transition: { duration: 0.2 } }} style={themeCard.cardStyle} className={`group relative bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs rounded-2xl border transition-all duration-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-xs hover:shadow-md hover:border-primary/40 ${is_pinned
             ? 'border-primary/40 bg-primary/5 dark:bg-primary/10'
-            : 'border-slate-200/80 dark:border-slate-800/80'} ${className}`}>
+            : 'border-slate-200/80 dark:border-slate-800/80'} ${themeCard.cardClassName} ${themeCard.paddingClassName} ${className}`}>
       <div className="flex items-start gap-3.5 min-w-0 flex-1">
         <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
           {isCloudinaryPdf ? <FiPaperclip className="w-5 h-5"/> : <FiFileText className="w-5 h-5"/>}

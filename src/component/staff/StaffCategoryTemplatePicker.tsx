@@ -1,49 +1,76 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { FiCheckCircle, FiEye, FiLayers, FiCreditCard } from 'react-icons/fi';
-export default function StaffCategoryTemplatePicker({ category, categoryLabel, description, downloadRoute, sampleReplacements = {}, }: any) {
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
+import { FiCheck, FiCopy, FiEdit3, FiPlus, FiTrash2 } from 'react-icons/fi';
+
+export default function StaffCategoryTemplatePicker({
+    category,
+    categoryLabel,
+    description,
+    downloadRoute,
+    sampleReplacements = {},
+}: any) {
     const { website, getApiEndpoint } = useTenantWebsite();
-    const [systemTemplates, setSystemTemplates] = useState<any>([]);
+    const router = useRouter();
+    const [systemTemplates, setSystemTemplates] = useState<any[]>([]);
+    const [websiteTemplates, setWebsiteTemplates] = useState<any[]>([]);
     const [activeTemplate, setActiveTemplate] = useState<any>(null);
+    const [selectedSource, setSelectedSource] = useState<'website' | 'system'>('website');
     const [selectedTemplateId, setSelectedTemplateId] = useState<any>(null);
-    const [loading, setLoading] = useState<any>(true);
-    const [activating, setActivating] = useState<any>(false);
-    const [previewSide, setPreviewSide] = useState<any>('front');
-    const hasBackSide = category.includes('id_card');
+    const [loading, setLoading] = useState(true);
+    const [activating, setActivating] = useState(false);
+    const [extractingId, setExtractingId] = useState<any>(null);
+    const [previewSide, setPreviewSide] = useState<'front' | 'back'>('front');
+
+    // Inline create custom template form (no popup modal)
+    const [showCreateForm, setShowCreateForm] = useState(false);
+    const [customName, setCustomName] = useState('');
+    const [customDesc, setCustomDesc] = useState('');
+    const [creating, setCreating] = useState(false);
+
+    const hasBackSide = String(category || '').includes('id_card');
+
     const loadTemplates = async () => {
         setLoading(true);
         try {
-            const res = await fetch(getApiEndpoint(`staff/panel/templates?category=${category}`));
+            const res = await fetch(getApiEndpoint(`staff/panel/templates?category=${encodeURIComponent(category)}`), {
+                cache: 'no-store',
+            });
             const data = await res.json();
             if (res.ok && data.success) {
                 const sysList = data.system_templates || [];
+                const webList = data.website_templates || [];
                 setSystemTemplates(sysList);
+                setWebsiteTemplates(webList);
                 setActiveTemplate(data.active_template || null);
-                if (data.active_template?.system_template_id) {
-                    setSelectedTemplateId(data.active_template.system_template_id);
-                }
-                else if (sysList[0]) {
+
+                if (webList.length > 0) {
+                    const def = webList.find((w: any) => w.is_default) || webList[0];
+                    setSelectedSource('website');
+                    setSelectedTemplateId(def.id);
+                } else if (sysList.length > 0) {
+                    setSelectedSource('system');
                     setSelectedTemplateId(sysList[0].id);
                 }
-            }
-            else {
+            } else {
                 toast.error(data.error || 'Failed to load templates');
             }
-        }
-        catch {
+        } catch {
             toast.error('Network error loading templates');
-        }
-        finally {
+        } finally {
             setLoading(false);
         }
     };
+
     useEffect(() => {
         loadTemplates();
     }, [category]);
-    const handleActivate = async (templateId: any) => {
+
+    const handleActivateSystem = async (templateId: any) => {
         setActivating(true);
         try {
             const res = await fetch(getApiEndpoint('staff/panel/templates'), {
@@ -58,237 +85,444 @@ export default function StaffCategoryTemplatePicker({ category, categoryLabel, d
             if (res.ok && data.success) {
                 toast.success(data.message || 'Template activated as school default.');
                 loadTemplates();
-            }
-            else {
+            } else {
                 toast.error(data.error || 'Failed to activate template');
             }
-        }
-        catch {
+        } catch {
             toast.error('Error activating template');
-        }
-        finally {
+        } finally {
             setActivating(false);
         }
     };
-    const currentTpl = systemTemplates.find((t: any) => t.id === selectedTemplateId) ||
-        activeTemplate ||
-        systemTemplates[0];
-    const renderPreviewHtml = (tpl: any, side: any = 'front') => {
-        if (!tpl)
-            return '';
-        let html = '';
-        if (side === 'back' && (tpl.html_back_content || tpl.custom_html_back)) {
-            html = tpl.html_back_content || tpl.custom_html_back || '';
+
+    const handleSetWebsiteDefault = async (websiteTemplateId: number) => {
+        setActivating(true);
+        try {
+            const res = await fetch(getApiEndpoint('staff/panel/templates'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'set_default',
+                    website_template_id: websiteTemplateId,
+                    category,
+                }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                toast.success(data.message || 'Institution template set as default!');
+                loadTemplates();
+            } else {
+                toast.error(data.error || 'Failed to update default');
+            }
+        } catch {
+            toast.error('Error setting default template');
+        } finally {
+            setActivating(false);
         }
-        else {
-            html = tpl.html_content || tpl.custom_html || '';
-        }
-        const css = tpl.css_content || tpl.custom_css || '';
-        const defaultVars = {
-            '{{school_name}}': website?.name || 'Academic Institution',
-            '{{institution_name}}': website?.name || 'Academic Institution',
-            '{{school_address}}': website?.address || 'Campus Secretariat, Main Road',
-            '{{institution_address}}': website?.address || 'Campus Secretariat, Main Road',
-            '{{school_logo}}': website?.logo_url || 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=120',
-            '{{institution_logo}}': website?.logo_url || 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=120',
-            '{{issue_date}}': new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
-            '{{emergency_contact}}': website?.phone || '+1 (555) 019-2834',
-            '{{valid_upto}}': 'December 2028',
-            '{{expiry_date}}': '31 Dec 2028',
-            '{{card_number}}': 'ID-2026-0091',
-            '{{website_url}}': website?.domain ? 'https://' + website.domain : 'https://campus.edu',
-        };
-        const merged = { ...defaultVars, ...sampleReplacements };
-        Object.entries(merged).forEach(([k, v]: any) => {
-            const reg = new RegExp(k.replace(/([{}])/g, '\\$1'), 'g');
-            html = html.replace(reg, v || '');
-        });
-        return `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    svg {
-      width: 100% !important;
-      height: 100% !important;
-      max-width: 100% !important;
-      max-height: 100% !important;
-      display: block;
-    }
-    ${css}
-  </style>
-</head>
-<body>
-  <div style="width: 100%; height: 100%; display: flex; align-items: stretch; justify-content: stretch;">
-    ${html}
-  </div>
-</body>
-</html>`;
     };
-    return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            {categoryLabel} Templates
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {description}
-          </p>
-        </div>
 
-        {downloadRoute && (<div className="flex items-center gap-2">
-            <Link href={downloadRoute} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 font-medium text-xs transition-colors cursor-pointer">
-              Go to Document Generator
-            </Link>
-          </div>)}
-      </div>
+    const handleExtractAndEdit = async (sysTpl: any, openStudio = true) => {
+        setExtractingId(sysTpl.id);
+        try {
+            const res = await fetch(getApiEndpoint('staff/panel/templates'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'extract_template',
+                    system_template_id: sysTpl.id,
+                    category,
+                    name: `${sysTpl.name} (School Copy)`,
+                    set_default: websiteTemplates.length === 0,
+                }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success && data.record?.id) {
+                toast.success(data.message || 'Extracted separate editable template!');
+                if (openStudio) {
+                    router.push(`/staff-panel/templates/editor/${encodeURIComponent(category)}/${data.record.id}`);
+                } else {
+                    loadTemplates();
+                }
+            } else {
+                toast.error(data.error || 'Failed to extract template');
+            }
+        } catch {
+            toast.error('Network error extracting template');
+        } finally {
+            setExtractingId(null);
+        }
+    };
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-500">Available Templates:</span>
-            <span className="font-mono font-medium text-slate-900 dark:text-white px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
-              {systemTemplates.length}
-            </span>
-            <span className="text-slate-300 dark:text-slate-700">|</span>
-            <span className="text-slate-500">Active Default:</span>
-            <span className="font-medium text-slate-800 dark:text-slate-200">
-              {activeTemplate ? activeTemplate.name : 'System Standard'}
-            </span>
-          </div>
+    const handleCreateCustom = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!customName.trim()) return;
+        setCreating(true);
+        try {
+            const res = await fetch(getApiEndpoint('staff/panel/templates'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'create_custom',
+                    category,
+                    name: customName.trim(),
+                    description: customDesc.trim(),
+                    set_default: websiteTemplates.length === 0,
+                }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success && data.record?.id) {
+                toast.success('Created custom template! Opening Puck Editor...');
+                setShowCreateForm(false);
+                setCustomName('');
+                setCustomDesc('');
+                router.push(`/staff-panel/templates/editor/${encodeURIComponent(category)}/${data.record.id}`);
+            } else {
+                toast.error(data.error || 'Failed to create template');
+            }
+        } catch {
+            toast.error('Error creating custom template');
+        } finally {
+            setCreating(false);
+        }
+    };
 
-          {currentTpl && (<div className="flex items-center gap-2">
-              <button type="button" onClick={() => handleActivate(currentTpl.id)} disabled={activating || activeTemplate?.system_template_id === currentTpl.id} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 font-medium text-xs transition-colors cursor-pointer disabled:opacity-50">
-                {activating ? (<div className="loader loader-sm loader-white"/>) : activeTemplate?.system_template_id === currentTpl.id ? ('Active Default Template') : ('Activate Selected Template')}
-              </button>
-            </div>)}
-        </div>
-      </div>
+    const handleDeleteWebsiteTemplate = async (wt: any) => {
+        try {
+            const res = await fetch(getApiEndpoint(`staff/panel/templates?category=${encodeURIComponent(category)}&id=${wt.id}`), {
+                method: 'DELETE',
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                toast.success(`Deleted "${wt.name}".`);
+                loadTemplates();
+            } else {
+                toast.error(data.error || 'Failed to delete template');
+            }
+        } catch {
+            toast.error('Error deleting template');
+        }
+    };
 
-      {loading ? (<div className="p-12 flex items-center justify-center">
-          <div className="loader loader-md"/>
-        </div>) : systemTemplates.length === 0 ? (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-10 text-center space-y-2">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-            No templates available for {categoryLabel}
-          </h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Developer has not yet published templates for this document category.
-          </p>
-        </div>) : (<div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-5 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Available Master Designs ({systemTemplates.length})
-            </h2>
+    const defaultVars = {
+        '{{school_name}}': website?.name || 'Academic Institution',
+        '{{institution_name}}': website?.name || 'Academic Institution',
+        '{{school_address}}': website?.address || 'Campus Secretariat, Main Road',
+        '{{institution_address}}': website?.address || 'Campus Secretariat, Main Road',
+        '{{school_logo}}': website?.logo || website?.logo_url || '',
+        '{{institution_logo}}': website?.logo || website?.logo_url || '',
+        '{{issue_date}}': new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+        '{{emergency_contact}}': website?.contact_phone || website?.phone || '+1 (555) 019-2834',
+        '{{valid_upto}}': 'December 2028',
+        '{{expiry_date}}': '31 Dec 2028',
+        '{{card_number}}': 'ID-2026-0091',
+        '{{website_url}}': website?.domain ? 'https://' + website.domain : 'https://campus.edu',
+        '{{signatory_title}}': 'Principal / Registrar',
+    };
+    const mergedReplacements = { ...defaultVars, ...sampleReplacements };
 
-            <div className="space-y-3">
-              {systemTemplates.map((tpl: any) => {
-                const isSelected = (selectedTemplateId || activeTemplate?.system_template_id) === tpl.id;
-                const isActiveDefault = activeTemplate?.system_template_id === tpl.id;
-                const isLand = parseFloat(tpl.dimension_width || 54) >= parseFloat(tpl.dimension_height || 86);
-                return (<div key={tpl.id} onClick={() => setSelectedTemplateId(tpl.id)} className={`bg-white dark:bg-slate-900 border rounded-xl p-3 cursor-pointer transition-all flex flex-col gap-2.5 overflow-hidden ${isSelected
-                        ? 'border-sky-600 dark:border-sky-400 ring-2 ring-sky-500/20 shadow-xs'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'}`}>
-                    <div className="flex gap-3 items-center">
-                      <div className={`rounded border border-slate-200 dark:border-slate-700 bg-white overflow-hidden shadow-2xs shrink-0 ${isLand ? 'w-24 h-15' : 'w-15 h-22'}`}>
-                        <iframe title={tpl.name} srcDoc={renderPreviewHtml(tpl, 'front')} className="w-full h-full border-0 pointer-events-none select-none bg-white" loading="lazy"/>
-                      </div>
+    const currentTpl =
+        selectedSource === 'website'
+            ? websiteTemplates.find((t) => t.id === selectedTemplateId) || websiteTemplates[0] || systemTemplates[0]
+            : systemTemplates.find((t) => t.id === selectedTemplateId) || systemTemplates[0] || activeTemplate;
 
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                            {tpl.name}
-                          </h3>
-                          {isActiveDefault && (<span className="text-[9px] font-semibold px-1.5 py-0.2 rounded border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">
-                              Default
-                            </span>)}
+    return (
+        <div className="w-full space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+                        {categoryLabel} Templates (Puck Editor)
+                    </h1>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        {description}
+                    </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setShowCreateForm((v) => !v)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer"
+                    >
+                        <FiPlus className="w-3.5 h-3.5" />
+                        <span>{showCreateForm ? 'Close Form' : 'Create Custom with Puck'}</span>
+                    </button>
+
+                    {downloadRoute && (
+                        <Link
+                            href={downloadRoute}
+                            className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 font-medium text-xs transition-colors"
+                        >
+                            Go to Document Generator
+                        </Link>
+                    )}
+                </div>
+            </div>
+
+            {showCreateForm && (
+                <form onSubmit={handleCreateCustom} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3 text-xs">
+                    <h2 className="font-semibold text-sm text-slate-900 dark:text-white">Create Custom {categoryLabel} Template</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input
+                            type="text"
+                            required
+                            value={customName}
+                            onChange={(e) => setCustomName(e.target.value)}
+                            placeholder={`e.g. Campus Custom ${categoryLabel}`}
+                            className="border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 bg-white dark:bg-slate-950"
+                        />
+                        <input
+                            type="text"
+                            value={customDesc}
+                            onChange={(e) => setCustomDesc(e.target.value)}
+                            placeholder="Optional description"
+                            className="border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 bg-white dark:bg-slate-950"
+                        />
+                    </div>
+                    <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => setShowCreateForm(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">
+                            Cancel
+                        </button>
+                        <button type="submit" disabled={creating} className="px-4 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer disabled:opacity-50">
+                            {creating ? 'Creating...' : 'Create & Open Puck Studio'}
+                        </button>
+                    </div>
+                </form>
+            )}
+
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-slate-500">Saved School Copies:</span>
+                    <span className="font-mono font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+                        {websiteTemplates.length}
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-700">|</span>
+                    <span className="text-slate-500">Developer Templates:</span>
+                    <span className="font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
+                        {systemTemplates.length}
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-700">|</span>
+                    <span className="text-slate-500">Active Default:</span>
+                    <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                        {activeTemplate ? activeTemplate.name : 'System Standard'}
+                    </span>
+                </div>
+            </div>
+
+            {loading ? (
+                <div className="p-12 flex items-center justify-center">
+                    <div className="loader loader-md" />
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div className="lg:col-span-5 space-y-4">
+                        {/* My School's Extracted & Custom Templates */}
+                        <div className="space-y-2.5">
+                            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                School&apos;s Saved Templates ({websiteTemplates.length})
+                            </h2>
+                            {websiteTemplates.length === 0 ? (
+                                <div className="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-4 text-xs text-slate-500">
+                                    No custom saved templates yet. Extract any developer template below or click &ldquo;Create Custom with Puck&rdquo;.
+                                </div>
+                            ) : (
+                                <div className="space-y-2.5">
+                                    {websiteTemplates.map((wt) => {
+                                        const isSelected = selectedSource === 'website' && selectedTemplateId === wt.id;
+                                        return (
+                                            <div
+                                                key={wt.id}
+                                                onClick={() => {
+                                                    setSelectedSource('website');
+                                                    setSelectedTemplateId(wt.id);
+                                                }}
+                                                className={`bg-white dark:bg-slate-900 border rounded-xl p-3 cursor-pointer transition-all space-y-2.5 ${
+                                                    isSelected
+                                                        ? 'border-sky-600 ring-2 ring-sky-500/20'
+                                                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                                                }`}
+                                            >
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div className="min-w-0">
+                                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                                            <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">{wt.name}</h3>
+                                                            {wt.is_default && (
+                                                                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                                    Active Default
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <span className="text-[10px] font-mono text-slate-400">
+                                                            {wt.dimension_width} × {wt.dimension_height} {wt.dimension_unit}
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]" onClick={(e) => e.stopPropagation()}>
+                                                    <Link
+                                                        href={`/staff-panel/templates/editor/${encodeURIComponent(category)}/${wt.id}`}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold"
+                                                    >
+                                                        <FiEdit3 className="w-3 h-3" />
+                                                        <span>Edit in Puck</span>
+                                                    </Link>
+                                                    <div className="flex items-center gap-1.5">
+                                                        {!wt.is_default && (
+                                                            <button
+                                                                type="button"
+                                                                disabled={activating}
+                                                                onClick={() => handleSetWebsiteDefault(wt.id)}
+                                                                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium cursor-pointer"
+                                                            >
+                                                                <FiCheck className="w-3 h-3" />
+                                                                <span>Set Default</span>
+                                                            </button>
+                                                        )}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDeleteWebsiteTemplate(wt)}
+                                                            className="p-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                                            title="Delete Copy"
+                                                        >
+                                                            <FiTrash2 className="w-3 h-3" />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </div>
-                        {tpl.description && (<p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
-                            {tpl.description}
-                          </p>)}
-                        <span className="text-[10px] font-mono text-slate-400 block mt-1">
-                          {tpl.dimension_width} × {tpl.dimension_height} {tpl.dimension_unit} ({isLand ? 'Landscape' : 'Portrait'})
-                        </span>
-                      </div>
+
+                        {/* Developer Published System Templates */}
+                        <div className="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+                            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                Developer Library ({systemTemplates.length})
+                            </h2>
+                            {systemTemplates.length === 0 ? (
+                                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center text-xs text-slate-500">
+                                    No developer system templates available yet for {categoryLabel}.
+                                </div>
+                            ) : (
+                                <div className="space-y-2.5">
+                                    {systemTemplates.map((tpl) => {
+                                        const isSelected = selectedSource === 'system' && selectedTemplateId === tpl.id;
+                                        return (
+                                            <div
+                                                key={tpl.id}
+                                                onClick={() => {
+                                                    setSelectedSource('system');
+                                                    setSelectedTemplateId(tpl.id);
+                                                }}
+                                                className={`bg-white dark:bg-slate-900 border rounded-xl p-3 cursor-pointer transition-all space-y-2 ${
+                                                    isSelected
+                                                        ? 'border-sky-600 ring-2 ring-sky-500/20'
+                                                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                                                }`}
+                                            >
+                                                <div>
+                                                    <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">{tpl.name}</h3>
+                                                    {tpl.description && (
+                                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">{tpl.description}</p>
+                                                    )}
+                                                    <span className="text-[10px] font-mono text-slate-400">
+                                                        {tpl.dimension_width} × {tpl.dimension_height} {tpl.dimension_unit}
+                                                    </span>
+                                                </div>
+
+                                                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]" onClick={(e) => e.stopPropagation()}>
+                                                    <button
+                                                        type="button"
+                                                        disabled={extractingId === tpl.id}
+                                                        onClick={() => handleExtractAndEdit(tpl, true)}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold cursor-pointer disabled:opacity-50"
+                                                    >
+                                                        <FiCopy className="w-3 h-3" />
+                                                        <span>{extractingId === tpl.id ? 'Extracting...' : 'Extract & Edit in Puck'}</span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        disabled={activating}
+                                                        onClick={() => handleActivateSystem(tpl.id)}
+                                                        className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium cursor-pointer"
+                                                    >
+                                                        Use Default
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
-                      <span className="text-slate-400 font-medium">
-                        {isSelected ? 'Currently Previewing' : 'Click to inspect'}
-                      </span>
+                    {/* Right Live Preview Canvas */}
+                    <div className="lg:col-span-7 space-y-3">
+                        <div className="flex items-center justify-between flex-wrap gap-2">
+                            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                Live Document Preview ({currentTpl?.name || 'None'})
+                            </h2>
 
-                      {!isActiveDefault && (<button type="button" onClick={(e: any) => {
-                            e.stopPropagation();
-                            handleActivate(tpl.id);
-                        }} disabled={activating} className="text-slate-800 dark:text-slate-200 hover:underline font-semibold text-xs cursor-pointer">
-                          Set Default
-                        </button>)}
+                            <div className="flex items-center gap-2">
+                                {hasBackSide && (
+                                    <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded border border-slate-200 dark:border-slate-700 text-xs">
+                                        <button
+                                            type="button"
+                                            onClick={() => setPreviewSide('front')}
+                                            className={`px-2 py-0.5 rounded font-medium cursor-pointer ${
+                                                previewSide === 'front' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold shadow-2xs' : 'text-slate-600 dark:text-slate-400'
+                                            }`}
+                                        >
+                                            Front
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setPreviewSide('back')}
+                                            className={`px-2 py-0.5 rounded font-medium cursor-pointer ${
+                                                previewSide === 'back' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold shadow-2xs' : 'text-slate-600 dark:text-slate-400'
+                                            }`}
+                                        >
+                                            Back
+                                        </button>
+                                    </div>
+                                )}
+
+                                {currentTpl && (
+                                    <span className="text-[10px] font-mono text-slate-500">
+                                        {currentTpl.dimension_width} × {currentTpl.dimension_height} {currentTpl.dimension_unit}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex items-center justify-center min-h-[480px] overflow-auto">
+                            {currentTpl ? (
+                                <div
+                                    className="bg-white shadow-lg border border-slate-300 rounded-lg overflow-hidden"
+                                    style={{
+                                        width: currentTpl.dimension_unit === 'px'
+                                            ? `${Math.min(Number(currentTpl.dimension_width) || 600, 620)}px`
+                                            : `${(parseFloat(currentTpl.dimension_width) || 86) * 3.78}px`,
+                                        minHeight: currentTpl.dimension_unit === 'px'
+                                            ? `${Math.min(Number(currentTpl.dimension_height) || 400, 620)}px`
+                                            : `${(parseFloat(currentTpl.dimension_height) || 54) * 3.78}px`,
+                                        maxWidth: '100%',
+                                    }}
+                                >
+                                    <DocumentTemplateRenderer
+                                        template={currentTpl}
+                                        side={previewSide}
+                                        replacements={mergedReplacements}
+                                    />
+                                </div>
+                            ) : (
+                                <p className="text-xs text-slate-400">Select or create a template to preview.</p>
+                            )}
+                        </div>
                     </div>
-                  </div>);
-            })}
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 space-y-3">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Sample Live Preview ({currentTpl?.name || 'Selected'})
-              </h2>
-
-              <div className="flex items-center gap-2">
-                {hasBackSide && currentTpl?.html_back_content && (<div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded border border-slate-200 dark:border-slate-700 text-xs">
-                    <button type="button" onClick={() => setPreviewSide('front')} className={`px-2 py-0.5 rounded font-medium transition cursor-pointer ${previewSide === 'front'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-bold'
-                    : 'text-slate-600 dark:text-slate-400'}`}>
-                      Front
-                    </button>
-                    <button type="button" onClick={() => setPreviewSide('back')} className={`px-2 py-0.5 rounded font-medium transition cursor-pointer ${previewSide === 'back'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-bold'
-                    : 'text-slate-600 dark:text-slate-400'}`}>
-                      Back
-                    </button>
-                  </div>)}
-
-                {currentTpl && (<span className="text-[10px] font-mono text-slate-500">
-                    {currentTpl.dimension_width} × {currentTpl.dimension_height} {currentTpl.dimension_unit}
-                  </span>)}
-              </div>
-            </div>
-
-            <div className="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex items-center justify-center min-h-[480px] overflow-auto">
-              {currentTpl ? (<div className="bg-white shadow-lg border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden transition-all" style={{
-                    width: currentTpl.dimension_unit === 'px'
-                        ? `${Math.min(currentTpl.dimension_width, 600)}px`
-                        : `${parseFloat(currentTpl.dimension_width) * 3.78}px`,
-                    height: currentTpl.dimension_unit === 'px'
-                        ? `${Math.min(currentTpl.dimension_height, 700)}px`
-                        : `${parseFloat(currentTpl.dimension_height) * 3.78}px`,
-                    maxWidth: '100%',
-                    maxHeight: '520px',
-                }}>
-                  <iframe title="Live Preview" srcDoc={renderPreviewHtml(currentTpl, previewSide)} className="w-full h-full border-0 select-none bg-white"/>
-                </div>) : (<p className="text-xs text-slate-400">Select a template to view preview.</p>)}
-            </div>
-
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <span className="text-slate-500">
-                Ready to customize recipient records with this template?
-              </span>
-
-              {downloadRoute && (<Link href={downloadRoute} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 font-medium text-xs transition-colors cursor-pointer text-center">
-                  Proceed to Document Generator
-                </Link>)}
-            </div>
-          </div>
-        </div>)}
-    </div>);
+                </div>
+            )}
+        </div>
+    );
 }

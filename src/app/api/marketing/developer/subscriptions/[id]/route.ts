@@ -4,6 +4,8 @@ import { hasModulePermission } from 'src/lib/middleware/developer';
 import { generateToken } from 'src/lib/utils/random';
 import { ALL_SUBSCRIPTION_STATUSES, ensureLifecycleSynced, enforceSubscriptionMaintenanceForWebsite } from 'src/lib/database/websiteLifecycle';
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
+import { invalidateSubscriptionModulesCache, invalidateWebsiteModulesCache } from 'src/lib/redis/redisClient';
+import { getPackageModulesBundle } from 'src/lib/modules/packageModulesService';
 async function fetchFullSubscription(idNum: any) {
     let subRes = await queryDb(`SELECT s.*,
             pu.id AS purchase_id,
@@ -237,12 +239,18 @@ export async function GET(request: any, { params }: any) {
             const diff = new Date(periodEnd).getTime() - Date.now();
             daysRemaining = Math.ceil(diff / (1000 * 60 * 60 * 24));
         }
+        const moduleBundle = subscription.package_id
+            ? await getPackageModulesBundle(Number(subscription.package_id)).catch(() => null)
+            : null;
         return NextResponse.json({
             success: true,
             subscription: {
                 ...subscription,
                 days_remaining: daysRemaining,
                 is_expired: daysRemaining < 0,
+                home_modules: moduleBundle?.home_modules || [],
+                control_modules: moduleBundle?.control_modules || [],
+                home_module_paths: moduleBundle?.home_module_paths || [],
             },
             creator: {
                 id: subscription.creator_id,
@@ -281,6 +289,8 @@ export async function GET(request: any, { params }: any) {
                 features: subscription.package_features,
                 grace_period: subscription.package_grace_period,
                 is_public: subscription.package_is_public,
+                home_modules: moduleBundle?.home_modules || [],
+                control_modules: moduleBundle?.control_modules || [],
             },
             website: subscription.website_id ? {
                 id: subscription.website_id,
@@ -490,12 +500,19 @@ export async function POST(request: any, { params }: any) {
                     await queryDb(`UPDATE websites
              SET subscription_expires_at = $1, subscription_id = $2, updated_at = CURRENT_TIMESTAMP
              WHERE id = $3`, [periodEnd, updatedSub?.id || null, currentSub.website_id]).catch(() => { });
+                    await invalidateWebsiteModulesCache(Number(currentSub.website_id)).catch(() => { });
+                    await invalidateWebsiteCache(currentSub.website_id).catch(() => { });
                 }
                 else {
                     await queryDb(`UPDATE websites
              SET subscription_expires_at = $1, subscription_id = $2, updated_at = CURRENT_TIMESTAMP
              WHERE creator_id = $3`, [periodEnd, updatedSub?.id || null, creatorId]).catch(() => { });
+                    await invalidateWebsiteModulesCache().catch(() => { });
+                    await invalidateWebsiteCache().catch(() => { });
                 }
+            }
+            if (updatedSub?.id) {
+                await invalidateSubscriptionModulesCache(Number(updatedSub.id)).catch(() => { });
             }
             const refreshed = await fetchFullSubscription(subId);
             return NextResponse.json({
@@ -536,8 +553,10 @@ export async function POST(request: any, { params }: any) {
                     await queryDb(`UPDATE websites SET status = CASE WHEN status IN ('expired', 'suspended') THEN 'active' ELSE status END, updated_at = CURRENT_TIMESTAMP WHERE id = $1`, [lw.id]).catch(() => { });
                     await enforceSubscriptionMaintenanceForWebsite(Number(lw.id));
                 }
+                await invalidateWebsiteModulesCache(Number(lw.id)).catch(() => { });
                 await invalidateWebsiteCache(lw.id).catch(() => { });
             }
+            await invalidateSubscriptionModulesCache(Number(actualSubId)).catch(() => { });
             const refreshed = await fetchFullSubscription(subId);
             return NextResponse.json({
                 success: true,
@@ -593,8 +612,12 @@ export async function POST(request: any, { params }: any) {
                     await queryDb(`UPDATE websites
              SET subscription_expires_at = $1, status = 'active', updated_at = CURRENT_TIMESTAMP
              WHERE id = $2`, [updatedPu.period_end, currentSub.website_id]).catch(() => { });
+                    await invalidateWebsiteModulesCache(Number(currentSub.website_id)).catch(() => { });
                     await invalidateWebsiteCache(currentSub.website_id).catch(() => { });
                 }
+            }
+            if (actualSubId) {
+                await invalidateSubscriptionModulesCache(Number(actualSubId)).catch(() => { });
             }
             const refreshed = await fetchFullSubscription(subId);
             return NextResponse.json({
@@ -650,11 +673,16 @@ export async function PUT(request: any, { params }: any) {
                 await queryDb(`UPDATE websites SET subscription_id = NULL WHERE subscription_id = $1 AND id != $2`, [actualSubId, targetWebsiteId]).catch(() => { });
                 await queryDb(`UPDATE websites SET subscription_id = $1, subscription_expires_at = COALESCE($2, subscription_expires_at), updated_at = CURRENT_TIMESTAMP WHERE id = $3`, [actualSubId, data.current_period_end || currentSub.current_period_end, targetWebsiteId]).catch(() => { });
                 await enforceSubscriptionMaintenanceForWebsite(targetWebsiteId);
+                await invalidateWebsiteModulesCache(targetWebsiteId).catch(() => { });
                 await invalidateWebsiteCache(targetWebsiteId).catch(() => { });
             }
             else {
                 await queryDb(`UPDATE websites SET subscription_id = NULL, is_maintenance_mode = TRUE, updated_at = CURRENT_TIMESTAMP WHERE subscription_id = $1`, [actualSubId]).catch(() => { });
+                await invalidateWebsiteModulesCache().catch(() => { });
                 await invalidateWebsiteCache().catch(() => { });
+            }
+            if (actualSubId) {
+                await invalidateSubscriptionModulesCache(Number(actualSubId)).catch(() => { });
             }
         }
         else if (data.current_period_end || data.status || data.package_id) {
@@ -667,7 +695,11 @@ export async function PUT(request: any, { params }: any) {
                     await queryDb(`UPDATE websites SET subscription_expires_at = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`, [data.current_period_end, lw.id]).catch(() => { });
                 }
                 await enforceSubscriptionMaintenanceForWebsite(Number(lw.id));
+                await invalidateWebsiteModulesCache(Number(lw.id)).catch(() => { });
                 await invalidateWebsiteCache(lw.id).catch(() => { });
+            }
+            if (actualSubId) {
+                await invalidateSubscriptionModulesCache(Number(actualSubId)).catch(() => { });
             }
         }
         const refreshed = await fetchFullSubscription(subId);
@@ -702,6 +734,11 @@ export async function DELETE(request: any, { params }: any) {
         const actualSubId = currentSub.subscription_table_id || currentSub.id;
         if (actualSubId) {
             await queryDb('DELETE FROM subscriptions WHERE id = $1', [actualSubId]).catch(() => { });
+            await invalidateSubscriptionModulesCache(Number(actualSubId)).catch(() => { });
+        }
+        if (currentSub.website_id) {
+            await invalidateWebsiteModulesCache(Number(currentSub.website_id)).catch(() => { });
+            await invalidateWebsiteCache(Number(currentSub.website_id)).catch(() => { });
         }
         if (purchaseId) {
             await queryDb('DELETE FROM payments WHERE purchase_id = $1', [purchaseId]).catch(() => { });

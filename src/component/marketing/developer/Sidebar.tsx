@@ -43,6 +43,7 @@ import {
     FiAlertOctagon,
     FiSettings,
     FiUser,
+    FiLayout,
     FiHome,
     FiLogOut,
     FiX,
@@ -95,6 +96,7 @@ export const DEVELOPER_ICON_MAP: Record<string, any> = {
     'alert-octagon': FiAlertOctagon,
     'settings': FiSettings,
     'user': FiUser,
+    'palette': FiLayout,
 };
 
 export function getDeveloperModuleIcon(iconKey?: string) {

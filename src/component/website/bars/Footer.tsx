@@ -3,9 +3,12 @@ import React, { useContext } from 'react';
 import Link from 'next/link';
 import { FaFacebookF, FaTwitter, FaInstagram, FaYoutube, FaLinkedinIn } from 'react-icons/fa';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
+import { ThemedFooterRenderer } from 'src/component/themes/ThemeRenderer';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 const Footer = () => {
     const { website, departments, websiteSettings, tenantUrl, isDark, toggleTheme, secondaryColor, } = useContext<any>(TenantWebsiteContext);
+    const { hasCustomTheme, activeTheme } = useTenantTheme();
     const schoolName = website?.name || websiteSettings?.school_name || SCHOOL_NAME;
     const phone = website?.contact_phone || websiteSettings?.contact_phone || '';
     const email = website?.contact_email || websiteSettings?.contact_email || '';
@@ -39,6 +42,9 @@ const Footer = () => {
     };
     const linkColClass = 'flex flex-col space-y-2 text-xs';
     const navLinkClass = 'text-white/80 hover:text-white transition-colors duration-150 py-0.5 inline-flex items-center gap-1.5';
+    if (hasCustomTheme && activeTheme) {
+        return <ThemedFooterRenderer data={activeTheme.footer_data} />;
+    }
     return (<footer className="w-full text-white/90 border-t border-white/10 transition-colors" style={{ backgroundColor: footerBg }}>
       <div className="w-full border-b border-white/10 bg-secondary-dark">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">

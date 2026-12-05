@@ -4,6 +4,9 @@ import { hasModulePermission } from 'src/lib/middleware/developer';
 import { generateToken } from 'src/lib/utils/random';
 import { ensureLifecycleSynced } from 'src/lib/database/websiteLifecycle';
 import { notifyCreator, notifyDeveloperAllowed } from 'src/lib/notifications/service';
+import { getPackageModulesBundle } from 'src/lib/modules/packageModulesService';
+import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
+import { invalidateSubscriptionModulesCache, invalidateWebsiteModulesCache } from 'src/lib/redis/redisClient';
 export async function GET(request: any) {
     try {
         const auth = await hasModulePermission(request, ['subscriptions', 'creators']);
@@ -59,7 +62,16 @@ export async function GET(request: any) {
         return NextResponse.json({
             success: true,
             table: 'subscriptions',
-            records: res.rows,
+            records: await Promise.all(
+                (res.rows || []).map(async (row: any) => {
+                    const pkgBundle = row.package_id ? await getPackageModulesBundle(row.package_id).catch(() => null) : null;
+                    return {
+                        ...row,
+                        home_modules_count: pkgBundle?.home_modules?.length || 0,
+                        control_modules_count: pkgBundle?.control_modules?.length || 0,
+                    };
+                })
+            ),
             subscriptions: res.rows,
         });
     }
@@ -212,11 +224,23 @@ export async function POST(request: any) {
                 await queryDb(`UPDATE websites
            SET subscription_id = $1, subscription_expires_at = $2, updated_at = CURRENT_TIMESTAMP
            WHERE id = $3`, [subscription.id, periodEnd, websiteIdInput]).catch(() => { });
+                await Promise.all([
+                    invalidateSubscriptionModulesCache(subscription.id),
+                    invalidateWebsiteModulesCache(websiteIdInput),
+                    invalidateWebsiteCache(websiteIdInput),
+                ]).catch(() => { });
             }
             else if (isPaid) {
                 await queryDb(`UPDATE websites
            SET subscription_expires_at = $1, subscription_id = COALESCE(subscription_id, $2), updated_at = CURRENT_TIMESTAMP
            WHERE creator_id = $3`, [periodEnd, subscription.id, creatorId]).catch(() => { });
+                const creatorSites = await queryDb(`SELECT id FROM websites WHERE creator_id = $1`, [creatorId]).catch(() => ({ rows: [] }));
+                await Promise.all(
+                    (creatorSites.rows || []).flatMap((w: any) => [
+                        invalidateWebsiteModulesCache(w.id),
+                        invalidateWebsiteCache(w.id),
+                    ])
+                ).catch(() => { });
             }
         }
         const actorDevId = auth.developer?.id || auth.user?.id || auth.staff?.id || null;

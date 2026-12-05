@@ -162,8 +162,11 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
     const [staffSidebar, setStaffSidebar] = useState<any>(false);
     const [departments, setDepartments] = useState<any>([]);
     const [classes, setClasses] = useState<any>([]);
+    const [sessions, setSessions] = useState<any>([]);
+    const [sections, setSections] = useState<any>([]);
     const [clubs, setClubs] = useState<any>([]);
     const [designations, setDesignations] = useState<any>([]);
+    const [academicConfig, setAcademicConfig] = useState<any>(initialWebsite?.academic_config || initialWebsite?.academicConfig || null);
     const [websiteSettings, setWebsiteSettings] = useState<any>(initialWebsite?.settings || initialWebsite?.website_settings || null);
     const goBack = () => {
         router.back();
@@ -187,6 +190,9 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
                 setWebsite(data.website);
                 if (data.website.settings || data.website.website_settings) {
                     setWebsiteSettings(data.website.settings || data.website.website_settings);
+                }
+                if (data.website.academic_config || data.website.academicConfig) {
+                    setAcademicConfig(data.website.academic_config || data.website.academicConfig);
                 }
             }
             else {
@@ -265,6 +271,31 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
             console.error('Error fetching clubs in WebsiteContext:', err);
         }
     }, [getApiEndpoint]);
+    const fetchAcademicConfig = useCallback(async () => {
+        if (!activeSlug)
+            return;
+        try {
+            const res = await fetch(getApiEndpoint('academic-config'));
+            if (res.ok) {
+                const data = await res.json();
+                if (data.success) {
+                    if (data.academic_config)
+                        setAcademicConfig(data.academic_config);
+                    if (Array.isArray(data.sessions))
+                        setSessions(data.sessions);
+                    if (Array.isArray(data.sections))
+                        setSections(data.sections);
+                    if (Array.isArray(data.departments) && data.departments.length > 0)
+                        setDepartments(data.departments);
+                    if (Array.isArray(data.classes) && data.classes.length > 0)
+                        setClasses(data.classes);
+                }
+            }
+        }
+        catch (err: any) {
+            console.error('Error fetching academic config in WebsiteContext:', err);
+        }
+    }, [activeSlug, getApiEndpoint]);
     useEffect(() => {
         if (!initialWebsite && activeSlug) {
             const timer = setTimeout(() => {
@@ -280,9 +311,10 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
             fetchDepartments();
             fetchClasses();
             fetchClubs();
+            fetchAcademicConfig();
         }, 0);
         return () => clearTimeout(timer);
-    }, [fetchWebsiteSettings, fetchDesignations, fetchDepartments, fetchClasses, fetchClubs]);
+    }, [fetchWebsiteSettings, fetchDesignations, fetchDepartments, fetchClasses, fetchClubs, fetchAcademicConfig]);
     const tenantUrl = useCallback((path: any = '') => {
         const cleanPath = path.startsWith('/') ? path : `/${path}`;
         if (typeof window !== 'undefined') {
@@ -336,6 +368,13 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         fetchDepartments,
         classes,
         setClasses,
+        sessions,
+        setSessions,
+        sections,
+        setSections,
+        academicConfig,
+        setAcademicConfig,
+        fetchAcademicConfig,
         clubs,
         setClubs,
         designations,
@@ -380,6 +419,10 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         departments,
         fetchDepartments,
         classes,
+        sessions,
+        sections,
+        academicConfig,
+        fetchAcademicConfig,
         clubs,
         designations,
         websiteSettings,

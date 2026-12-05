@@ -14,6 +14,7 @@ import {
     FiUser,
     FiShield,
     FiBell,
+    FiLayout,
     FiHome,
     FiLogOut,
     FiX,
@@ -32,6 +33,7 @@ export const CREATOR_ICON_MAP: Record<string, any> = {
     'bell': FiBell,
     'user': FiUser,
     'shield': FiShield,
+    'layout': FiLayout,
 };
 
 export function getCreatorModuleIcon(iconKey?: string) {
@@ -45,6 +47,7 @@ export const CREATOR_NAV_SECTIONS = [
             { href: '', label: 'Overview', exact: true, iconKey: 'bar-chart', icon: FiBarChart2 },
             { href: '/notifications', label: 'Notifications', iconKey: 'bell', icon: FiBell },
             { href: '/workspace', label: 'Websites', iconKey: 'globe', icon: FiGlobe },
+            { href: '/themes', label: 'Themes', iconKey: 'layout', icon: FiLayout },
             { href: '/subscription', label: 'Subscription', iconKey: 'repeat', icon: FiRepeat },
             { href: '/purchases', label: 'Packages', iconKey: 'package', icon: FiPackage },
             { href: '/payments', label: 'Payments', iconKey: 'credit-card', icon: FiCreditCard },

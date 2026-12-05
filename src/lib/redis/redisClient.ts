@@ -1033,9 +1033,56 @@ export async function fetchPlatformHomeModules<T = any[]>(fetcher: () => Promise
 export async function invalidateModulesCache(): Promise<void> {
   await Promise.all([
     invalidateCache('marketing:modules:*'),
+    invalidateCache('package:modules:*'),
+    invalidateCache('subscription:modules:*'),
     invalidateCache('website:modules:*'),
     invalidateCache('staff:modules:*'),
   ]);
+}
+
+export async function fetchPackageModulesCache<T = any>(
+  packageId: number | string,
+  fetcher: () => Promise<T>
+): Promise<T> {
+  const cleanId = String(packageId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`package:modules:${cleanId}`, fetcher, 300);
+}
+
+export async function invalidatePackageModulesCache(packageId?: number | string): Promise<void> {
+  if (packageId) {
+    const cleanId = String(packageId).trim();
+    await Promise.all([
+      invalidateCache(`package:modules:${cleanId}`),
+      invalidateCache('subscription:modules:*'),
+      invalidateCache('website:modules:*'),
+      invalidateCache('staff:modules:*'),
+    ]);
+  } else {
+    await Promise.all([
+      invalidateCache('package:modules:*'),
+      invalidateCache('subscription:modules:*'),
+      invalidateCache('website:modules:*'),
+      invalidateCache('staff:modules:*'),
+    ]);
+  }
+}
+
+export async function fetchSubscriptionModulesCache<T = any>(
+  subscriptionId: number | string,
+  fetcher: () => Promise<T>
+): Promise<T> {
+  const cleanId = String(subscriptionId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`subscription:modules:${cleanId}`, fetcher, 300);
+}
+
+export async function invalidateSubscriptionModulesCache(subscriptionId?: number | string): Promise<void> {
+  if (subscriptionId) {
+    await invalidateCache(`subscription:modules:${String(subscriptionId).trim()}`);
+  } else {
+    await invalidateCache('subscription:modules:*');
+  }
 }
 
 export async function fetchWebsiteModulesCache<T = any>(
@@ -1101,6 +1148,8 @@ export async function fetchPackageByIdOrSlug(idOrSlug: string | number, fetcher:
 export async function invalidatePackagesCache(): Promise<void> {
   await Promise.all([
     invalidateCache('marketing:packages:*'),
+    invalidateCache('package:modules:*'),
+    invalidateCache('subscription:modules:*'),
     invalidateCache('website:modules:*'),
     invalidateCache('staff:modules:*'),
   ]);

@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getCreatorSession } from 'src/lib/middleware/creator';
+import { getCreatorSession, invalidateWebsiteCache } from 'src/lib/middleware/creator';
 import { generateToken } from 'src/lib/utils/random';
 import { ensureLifecycleSynced } from 'src/lib/database/websiteLifecycle';
+import { getPackageModulesBundle } from 'src/lib/modules/packageModulesService';
+import {
+    invalidateSubscriptionModulesCache,
+    invalidateWebsiteModulesCache,
+} from 'src/lib/redis/redisClient';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -66,6 +71,15 @@ export async function GET(request: any) {
        WHERE s.creator_id = $1
        ORDER BY s.id DESC`, [creatorId]).catch(() => ({ rows: [] }));
         const now = new Date();
+        const pkgBundles = new Map<number, any>();
+        const uniquePkgIds = Array.from(new Set(subsRes.rows.map((s: any) => Number(s.package_id)).filter(Boolean)));
+        await Promise.all(
+            uniquePkgIds.map(async (pkgId) => {
+                const bundle = await getPackageModulesBundle(pkgId).catch(() => null);
+                if (bundle) pkgBundles.set(pkgId, bundle);
+            })
+        );
+
         const allSubscriptions = subsRes.rows.map((sub: any) => {
             let daysRemaining = 0;
             if (sub.current_period_end) {
@@ -79,6 +93,7 @@ export async function GET(request: any) {
             const websitesAllowed = Number(sub.max_websites || 1);
             const websitesUsed = Number(sub.websites_count || 0);
             const websitesRemaining = Math.max(0, websitesAllowed - websitesUsed);
+            const pkgBundle = pkgBundles.get(Number(sub.package_id));
             return {
                 ...sub,
                 daysRemaining,
@@ -87,6 +102,9 @@ export async function GET(request: any) {
                 websitesUsed,
                 websitesRemaining,
                 canCreateWebsite: is_active && websitesRemaining > 0,
+                home_modules: pkgBundle?.home_modules || [],
+                control_modules: pkgBundle?.control_modules || [],
+                home_module_paths: pkgBundle?.home_module_paths || [],
             };
         });
         const activeSubscriptions = allSubscriptions.filter((s: any) => s.is_active);
@@ -145,7 +163,23 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
        ) VALUES (
          $1, $2, $3, 'active', $4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + ${durationInterval}
        ) RETURNING *`, [creatorId, packageId, purchase.id, billingCycle]);
+        const targetWebsiteId = body.websiteId ? Number(body.websiteId) : null;
+        if (targetWebsiteId && subRes.rows[0]?.id) {
+            await queryDb(
+                `UPDATE subscriptions SET website_id = $1 WHERE id = $2 AND creator_id = $3`,
+                [targetWebsiteId, subRes.rows[0].id, creatorId]
+            ).catch(() => {});
+            await queryDb(
+                `UPDATE websites SET subscription_id = $1, subscription_expires_at = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3 AND creator_id = $4`,
+                [subRes.rows[0].id, subRes.rows[0].current_period_end, targetWebsiteId, creatorId]
+            ).catch(() => {});
+            await Promise.all([
+                invalidateWebsiteModulesCache(targetWebsiteId),
+                invalidateWebsiteCache(targetWebsiteId),
+            ]).catch(() => {});
+        }
         await queryDb('DELETE FROM wishlists WHERE creator_id = $1', [creatorId]).catch(() => { });
+        const pkgBundle = await getPackageModulesBundle(packageId).catch(() => null);
         return NextResponse.json({
             success: true,
             subscription: {
@@ -153,6 +187,8 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
                 package_name: pkg.name,
                 package_slug: pkg.slug,
                 max_websites: pkg.max_websites || 1,
+                home_modules: pkgBundle?.home_modules || [],
+                control_modules: pkgBundle?.control_modules || [],
             },
             purchase,
             payment: payRes.rows[0],
@@ -236,6 +272,17 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
          payment_method, status, payment_date
        ) VALUES ($1, $2, $3, $4, $5, $6, 'successful', CURRENT_TIMESTAMP)
        RETURNING *`, [puRes.rows[0].id, creatorId, transactionId, baseAmount, currency, body.paymentMethod || 'renewal']);
+        if (updatedSub?.website_id) {
+            await queryDb(
+                `UPDATE websites SET subscription_expires_at = $1, status = 'active', is_maintenance_mode = FALSE, updated_at = CURRENT_TIMESTAMP WHERE id = $2`,
+                [updatedSub.current_period_end, updatedSub.website_id]
+            ).catch(() => {});
+            await Promise.all([
+                invalidateSubscriptionModulesCache(updatedSub.id),
+                invalidateWebsiteModulesCache(updatedSub.website_id),
+                invalidateWebsiteCache(updatedSub.website_id),
+            ]).catch(() => {});
+        }
         return NextResponse.json({
             success: true,
             message: isExpired
@@ -256,6 +303,13 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
         const res = await queryDb(`UPDATE subscriptions SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND creator_id = $2 RETURNING *`, [subId, creatorId]);
         if (res.rows[0]?.purchase_id) {
             await queryDb(`UPDATE purchases SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND creator_id = $2`, [res.rows[0].purchase_id, creatorId]).catch(() => { });
+        }
+        if (res.rows[0]?.website_id) {
+            await Promise.all([
+                invalidateSubscriptionModulesCache(res.rows[0].id),
+                invalidateWebsiteModulesCache(res.rows[0].website_id),
+                invalidateWebsiteCache(res.rows[0].website_id),
+            ]).catch(() => {});
         }
         return NextResponse.json({ success: true, subscription: res.rows[0] });
     }

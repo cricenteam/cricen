@@ -34,6 +34,11 @@ const Footer = () => {
               </Link>
             </li>
             <li>
+              <Link href="/themes" className="hover:text-white transition-colors">
+                Campus Themes
+              </Link>
+            </li>
+            <li>
               <Link href="/updates" className="hover:text-white transition-colors">
                 Platform Updates
               </Link>
@@ -128,7 +133,7 @@ const Footer = () => {
         </div>
       </div>
       <div className="space-y-1 flex flex-col items-center justify-center">
-        <Link href="/" className="text-9xl sm:text-[150px] lg:text-[300px] uppercase font-semibold tracking-tight text-white hover:text-slate-200 transition-colors inline-block">
+        <Link href="/" className="text-7xl sm:text-[150px] lg:text-[300px] uppercase font-semibold tracking-tight text-white hover:text-slate-200 transition-colors inline-block">
           {SITE_NAME}
         </Link>
         <p className="text-center text-lg lg:text-4xl">

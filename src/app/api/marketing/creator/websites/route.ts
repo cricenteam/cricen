@@ -4,6 +4,7 @@ import dns from "node:dns/promises";
 import slugify from "slugify";
 import pool, { queryDb } from "../../../../../lib/database/db";
 import { getCreatorSession, invalidateWebsiteCache } from "../../../../../lib/middleware/creator";
+import { getPackageModulesBundle } from "src/lib/modules/packageModulesService";
 import {
   BASE_DOMAIN,
   getBaseUrl,
@@ -345,51 +346,9 @@ export async function GET(request: any) {
       }
 
       const site = singleRes.rows[0];
-      let allowedHomeModules: any[] = [];
-      let allowedControlModules: any[] = [];
-
-      if (site.package_id) {
-        const [hmRes, cmRes] = await Promise.all([
-          queryDb(
-            `SELECT hm.id, hm.name, hm.path, hm.category, hm.description, hm.icon, hm.is_active, hm.display_order
-             FROM package_home_modules phm
-             JOIN website_home_modules hm ON hm.id = phm.home_module_id
-             WHERE phm.package_id = $1 AND hm.is_active = TRUE
-             ORDER BY hm.display_order ASC, hm.id ASC`,
-            [site.package_id]
-          ).catch(() => ({ rows: [] })),
-          queryDb(
-            `SELECT cm.id, cm.name, cm.path, cm.category, cm.description, cm.icon, cm.is_active, cm.display_order
-             FROM package_control_modules pcm
-             JOIN website_control_modules cm ON cm.id = pcm.control_module_id
-             WHERE pcm.package_id = $1 AND cm.is_active = TRUE
-             ORDER BY cm.display_order ASC, cm.id ASC`,
-            [site.package_id]
-          ).catch(() => ({ rows: [] })),
-        ]);
-        allowedHomeModules = hmRes.rows || [];
-        allowedControlModules = cmRes.rows || [];
-      }
-
-      if (allowedHomeModules.length === 0) {
-        const allHmRes = await queryDb(
-          `SELECT hm.id, hm.name, hm.path, hm.category, hm.description, hm.icon, hm.is_active, hm.display_order
-           FROM website_home_modules hm
-           WHERE hm.is_active = TRUE
-           ORDER BY hm.display_order ASC, hm.id ASC`
-        ).catch(() => ({ rows: [] }));
-        allowedHomeModules = allHmRes.rows || [];
-      }
-
-      if (allowedControlModules.length === 0) {
-        const allCmRes = await queryDb(
-          `SELECT cm.id, cm.name, cm.path, cm.category, cm.description, cm.icon, cm.is_active, cm.display_order
-           FROM website_control_modules cm
-           WHERE cm.is_active = TRUE
-           ORDER BY cm.display_order ASC, cm.id ASC`
-        ).catch(() => ({ rows: [] }));
-        allowedControlModules = allCmRes.rows || [];
-      }
+      const pkgModulesBundle = await getPackageModulesBundle(site.package_id || null).catch(() => null);
+      const allowedHomeModules = pkgModulesBundle?.home_modules || [];
+      const allowedControlModules = pkgModulesBundle?.control_modules || [];
 
       site.package = {
         id: site.package_id,
@@ -416,6 +375,8 @@ export async function GET(request: any) {
         subscription_period_end: site.subscription_period_end,
       };
       site.allowed_home_modules = allowedHomeModules;
+      site.allowed_home_module_paths = pkgModulesBundle?.home_module_paths || [];
+      site.allowed_home_module_slugs = pkgModulesBundle?.home_module_slugs || [];
       site.allowed_control_modules = allowedControlModules;
       site.is_available_student_panel = site.package.is_available_student_panel;
       site.is_available_teacher_panel = site.package.is_available_teacher_panel;

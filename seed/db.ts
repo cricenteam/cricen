@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import { Pool, QueryResult } from 'pg';
+import pg from 'pg';
+import type { QueryResult } from 'pg';
+const { Pool } = pg;
 
 export function loadEnv(): void {
   const envPath = path.resolve(process.cwd(), '.env');

@@ -5,11 +5,17 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { FiAward, FiCalendar, FiArrowRight } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
+import { useStoredThemeCard } from 'src/component/themes/cardBridge';
 const AwardCard = ({ award, recognition, item, href, className = '' }: any) => {
     const { tenantUrl } = useTenantWebsite();
+    const themeCard = useThemeCardStyle();
     const data = award || recognition || item;
+    const storedCard = useStoredThemeCard('award', data, href || (data ? `/awards/${data.slug || data.id}` : undefined), className);
     if (!data)
         return null;
+    if (storedCard)
+        return <>{storedCard}</>;
     const { name, title, awarded_by, given_by, issuer, year, date, image, image_url, slug, id } = data;
     const cardTitle = title || name || 'Award';
     const coverImage = image_url || image;
@@ -24,7 +30,7 @@ const AwardCard = ({ award, recognition, item, href, className = '' }: any) => {
         })
         : null;
     return (<motion.div whileHover={{ y: -6, transition: { duration: 0.22, ease: 'easeOut' } }} className="h-full">
-      <Link href={targetHref} className={`group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-xl hover:shadow-primary/10 hover:border-primary/50 transition-all duration-300 flex flex-col justify-between overflow-hidden h-full ${className}`}>
+      <Link href={targetHref} style={themeCard.cardStyle} className={`group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-xl hover:shadow-primary/10 hover:border-primary/50 transition-all duration-300 flex flex-col justify-between overflow-hidden h-full ${themeCard.cardClassName} ${className}`}>
         <div className="flex-1 flex flex-col">
           <div className="w-full aspect-[4/3] bg-gradient-to-br from-slate-100 to-slate-200/80 dark:from-slate-800/80 dark:to-slate-900 relative overflow-hidden flex items-center justify-center p-3 border-b border-slate-100 dark:border-slate-800/80">
             {coverImage ? (<Image src={coverImage} alt={cardTitle} width={480} height={360} className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out" unoptimized={coverImage.startsWith('http')}/>) : (<div className="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 gap-2">

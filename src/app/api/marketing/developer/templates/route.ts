@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 import { ALL_TASKS, resolveTaskConfig } from 'src/lib/templates/templateTables';
 import { generateStarterFabricJSON, TASK_CONFIGS } from 'src/lib/templates/fabricTemplates';
+import { generateStarterDocumentPuckData } from 'src/lib/templates/documentPuckService';
 function generateSlug(text: any) {
     return (text || '')
         .toString()
@@ -25,7 +26,8 @@ export async function GET(request: any) {
         if (id && targetTask) {
             const res = await queryDb(`SELECT id, name, slug, '${targetTask.category}' AS category, description,
                 dimension_width, dimension_height, dimension_unit,
-                fabric_data, fabric_back_data, html_content, css_content,
+                puck_data, puck_back_data,
+                fabric_data, fabric_back_data, html_content, html_back_content, css_content,
                 available_merge_tags, is_active, is_system_default,
                 created_at, updated_at
          FROM ${targetTask.systemTable}
@@ -40,7 +42,8 @@ export async function GET(request: any) {
             for (const t of ALL_TASKS) {
                 const r = await queryDb(`SELECT id, name, slug, '${t.category}' AS category, '${t.key}' AS task_key, description,
                   dimension_width, dimension_height, dimension_unit,
-                  fabric_data, fabric_back_data, html_content, css_content,
+                  puck_data, puck_back_data,
+                  fabric_data, fabric_back_data, html_content, html_back_content, css_content,
                   available_merge_tags, is_active, is_system_default,
                   created_at, updated_at
            FROM ${t.systemTable}
@@ -62,6 +65,7 @@ export async function GET(request: any) {
             const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
             const res = await queryDb(`SELECT id, name, slug, '${targetTask.category}' AS category, '${targetTask.key}' AS task_key, description,
                 dimension_width, dimension_height, dimension_unit,
+                puck_data, puck_back_data, html_content, css_content,
                 available_merge_tags, is_active, is_system_default,
                 created_at, updated_at
          FROM ${targetTask.systemTable}
@@ -136,6 +140,8 @@ export async function POST(request: any) {
         const starterJSON = generateStarterFabricJSON(targetTask.key);
         const fabricData = body.fabric_data || starterJSON;
         const fabricBackData = body.fabric_back_data || (targetTask.category.includes('id_card') ? { version: '5.3.0', background: '#ffffff', objects: [] } : {});
+        const puckData = body.puck_data || generateStarterDocumentPuckData(targetTask.key, 'front');
+        const puckBackData = body.puck_back_data || (targetTask.supportsBackSide ? generateStarterDocumentPuckData(targetTask.key, 'back') : { root: { props: {} }, content: [], zones: {} });
         const htmlContent = body.html_content || '';
         const cssContent = body.css_content || '';
         const taskMeta = TASK_CONFIGS[targetTask.key];
@@ -143,16 +149,18 @@ export async function POST(request: any) {
         const devId = auth.developer?.id || null;
         const res = await queryDb(`INSERT INTO ${targetTask.systemTable}
        (name, slug, description, dimension_width, dimension_height, dimension_unit,
-        fabric_data, fabric_back_data, html_content, css_content, available_merge_tags, is_active, created_by_developer_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, TRUE, $12)
+        puck_data, puck_back_data, fabric_data, fabric_back_data, html_content, css_content, available_merge_tags, is_active, created_by_developer_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, TRUE, $14)
        RETURNING id, name, slug, '${targetTask.category}' AS category, '${targetTask.key}' AS task_key,
-                 dimension_width, dimension_height, dimension_unit, is_active`, [
+                 dimension_width, dimension_height, dimension_unit, puck_data, puck_back_data, is_active`, [
             name,
             slug,
             description,
             dimensionWidth,
             dimensionHeight,
             dimensionUnit,
+            JSON.stringify(puckData),
+            JSON.stringify(puckBackData),
             JSON.stringify(fabricData),
             JSON.stringify(fabricBackData),
             htmlContent,

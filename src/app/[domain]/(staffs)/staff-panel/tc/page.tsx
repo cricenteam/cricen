@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw, FiExternalLink, FiPrinter } from 'react-icons/fi';
 export default function TransferCertificatePage() {
     const { website, getApiEndpoint } = useTenantWebsite();
@@ -89,9 +90,7 @@ export default function TransferCertificatePage() {
     const compileTcDocument = () => {
         if (!activeTemplate || !selectedStudent)
             return null;
-        let html = activeTemplate.html_content || '';
-        const css = activeTemplate.css_content || '';
-        const replacements: any = {
+        const replacements: Record<string, any> = {
             '{{tc_serial}}': tcSerial,
             '{{student_name}}': selectedStudent.name || 'Student Name',
             '{{father_name}}': fatherName,
@@ -107,13 +106,12 @@ export default function TransferCertificatePage() {
             '{{destination_school}}': destinationSchool || 'General Secondary School',
             '{{issue_date}}': new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
             '{{school_name}}': website?.name || 'Educational Institution',
+            '{{institution_name}}': website?.name || 'Educational Institution',
             '{{school_address}}': website?.address || 'Main Campus Secretariat',
+            '{{institution_address}}': website?.address || 'Main Campus Secretariat',
+            '{{institution_logo}}': website?.logo_url || website?.logo || '',
         };
-        Object.entries(replacements).forEach(([k, v]: any) => {
-            const reg = new RegExp(k.replace(/([{}])/g, '\\$1'), 'g');
-            html = html.replace(reg, v);
-        });
-        return { html, css };
+        return { replacements };
     };
     const handleIssueAndSaveTc = async () => {
         if (!selectedStudent) {
@@ -412,8 +410,7 @@ export default function TransferCertificatePage() {
                     minHeight: '842px',
                     boxSizing: 'border-box',
                 }}>
-                  <style dangerouslySetInnerHTML={{ __html: compiled.css }}/>
-                  <div dangerouslySetInnerHTML={{ __html: compiled.html }}/>
+                  <DocumentTemplateRenderer template={activeTemplate} replacements={compiled.replacements} />
                 </div>) : (<div className="p-12 text-center text-xs text-slate-400">Select a student to generate TC preview</div>)}
             </div>
           </div>

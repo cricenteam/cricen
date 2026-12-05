@@ -51,6 +51,7 @@ export const DEVELOPER_NAV_SECTIONS_DATA: DeveloperNavSection[] = [
     {
         title: 'Templates',
         links: [
+            { href: '/developer/themes', label: 'Themes', iconKey: 'palette', keywords: 'themes puck builder responsive navbar footer sidebar cards pages' },
             { href: '/developer/templates/student-id-card', label: 'StudentID', iconKey: 'user-check', keywords: 'templates id card student' },
             { href: '/developer/templates/teacher-id-card', label: 'TeacherID', iconKey: 'award', keywords: 'templates id card teacher' },
             { href: '/developer/templates/officer-id-card', label: 'OfficerID', iconKey: 'shield', keywords: 'templates id card officer' },
@@ -185,6 +186,8 @@ export const DEVELOPER_MODULE_ALIAS_MAP: Record<string, string[]> = {
     'email-developers': ['email-developers', 'emails', 'developers', 'marketing'],
     'email-leads': ['email-leads', 'emails', 'leads', 'marketing'],
     'custom-email': ['custom-email', 'custom_email', 'custom-emails', 'emails'],
+    'themes': ['themes', 'theme', 'custom-themes'],
+    'theme': ['themes', 'theme', 'custom-themes'],
 };
 
 export function isDeveloperLinkAllowed(link: { href: string }, currentUser: any = null): boolean {

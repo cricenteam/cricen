@@ -1,9 +1,13 @@
 'use client';
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useStoredThemeCard } from 'src/component/themes/cardBridge';
 const SubjectCard = ({ subject, onEdit, onDelete, className = '' }: any) => {
+    const storedCard = useStoredThemeCard('subject', subject, undefined, className);
     if (!subject)
         return null;
+    if (!onEdit && !onDelete && storedCard)
+        return <>{storedCard}</>;
     return (<motion.div whileHover={{ y: -3, transition: { duration: 0.2 } }} className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xs hover:shadow-md hover:border-primary/40 transition-colors duration-200 ${className}`}>
       <div className="flex flex-col min-w-0">
         <h4 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">

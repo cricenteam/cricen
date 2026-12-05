@@ -620,6 +620,31 @@ export default function SubscriptionDetailsPage({ params }: any) {
                       </div>))}
                   </div>
                 </div>)}
+
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                <div>
+                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-2">
+                    Connected Home Modules ({Array.isArray(pkg?.home_modules) ? pkg.home_modules.length : 0})
+                  </span>
+                  {Array.isArray(pkg?.home_modules) && pkg.home_modules.length > 0 ? (<div className="flex flex-wrap gap-1.5">
+                      {pkg.home_modules.map((hm: any) => (<span key={hm.id || hm.slug} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium">
+                          <span>{hm.name}</span>
+                          <span className="text-[10px] opacity-75 font-mono">{hm.path}</span>
+                        </span>))}
+                    </div>) : (<p className="text-[11px] text-slate-400 italic">No home modules linked to this subscription package.</p>)}
+                </div>
+
+                <div>
+                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-2">
+                    Connected Control Modules ({Array.isArray(pkg?.control_modules) ? pkg.control_modules.length : 0})
+                  </span>
+                  {Array.isArray(pkg?.control_modules) && pkg.control_modules.length > 0 ? (<div className="flex flex-wrap gap-1.5">
+                      {pkg.control_modules.map((cm: any) => (<span key={cm.id || cm.slug} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium">
+                          <span>{cm.name}</span>
+                        </span>))}
+                    </div>) : (<p className="text-[11px] text-slate-400 italic">No control modules linked to this subscription package.</p>)}
+                </div>
+              </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-4">

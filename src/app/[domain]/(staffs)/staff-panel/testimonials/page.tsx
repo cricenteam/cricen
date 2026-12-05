@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw } from 'react-icons/fi';
 export default function TestimonialPage() {
     const { website, getApiEndpoint } = useTenantWebsite();
@@ -85,9 +86,7 @@ export default function TestimonialPage() {
     const compileTestimonial = () => {
         if (!activeTemplate || !selectedStudent)
             return null;
-        let html = activeTemplate.html_content || '';
-        const css = activeTemplate.css_content || '';
-        const replacements: any = {
+        const replacements: Record<string, any> = {
             '{{student_name}}': selectedStudent.name || 'Student Name',
             '{{father_name}}': fatherName,
             '{{mother_name}}': motherName,
@@ -100,12 +99,12 @@ export default function TestimonialPage() {
             '{{testimonial_no}}': testimonialNo,
             '{{issue_date}}': new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
             '{{school_name}}': website?.name || 'Educational Institution',
+            '{{institution_name}}': website?.name || 'Educational Institution',
+            '{{school_address}}': website?.address || '',
+            '{{institution_address}}': website?.address || '',
+            '{{institution_logo}}': website?.logo_url || website?.logo || '',
         };
-        Object.entries(replacements).forEach(([k, v]: any) => {
-            const reg = new RegExp(k.replace(/([{}])/g, '\\$1'), 'g');
-            html = html.replace(reg, v);
-        });
-        return { html, css };
+        return { replacements };
     };
     const handleIssueAndSaveTestimonial = async () => {
         if (!selectedStudent) {
@@ -384,8 +383,7 @@ export default function TestimonialPage() {
                     minHeight: '842px',
                     boxSizing: 'border-box',
                 }}>
-                  <style dangerouslySetInnerHTML={{ __html: compiled.css }}/>
-                  <div dangerouslySetInnerHTML={{ __html: compiled.html }}/>
+                  <DocumentTemplateRenderer template={activeTemplate} replacements={compiled.replacements} />
                 </div>) : (<div className="p-12 text-center text-xs text-slate-400">Loading testimonial preview...</div>)}
             </div>
           </div>

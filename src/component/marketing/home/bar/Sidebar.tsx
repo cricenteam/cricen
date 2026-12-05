@@ -21,6 +21,9 @@ export default function Sidebar({ isOpen, onClose }: any) {
           </div>
 
           <nav className="flex flex-col p-4 space-y-1">
+            <Link href="/themes" onClick={onClose} className="px-3.5 py-2.5 rounded-xl font-medium text-slate-700 dark:text-slate-300 hover:text-secondary hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition-colors text-sm">
+              Themes
+            </Link>
 
             <Link href="/packages" onClick={onClose} className="px-3.5 py-2.5 rounded-xl font-medium text-slate-700 dark:text-slate-300 hover:text-secondary hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition-colors text-sm">
               Packages

@@ -4,10 +4,15 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import { useStoredThemeCard } from 'src/component/themes/cardBridge';
 const AuthorityCard = ({ authority, className = '', isRole = false }: any) => {
     const { tenantUrl } = useTenantWebsite();
+    const isRoleCardEarly = isRole || Boolean(authority?.href && !authority?.name && authority?.title);
+    const storedCard = useStoredThemeCard('board_member', authority, authority?.slug ? `/authorities/${authority.slug}` : undefined, className);
     if (!authority)
         return null;
+    if (!isRoleCardEarly && storedCard)
+        return <>{storedCard}</>;
     const { title, name, href, image, designation, designation_title, } = authority;
     const isRoleCard = isRole || Boolean(href && !name && title);
     const displayName = name || title || 'Board Member';

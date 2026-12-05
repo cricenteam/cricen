@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 export default function PaymentReceiptPage() {
     const { website, getApiEndpoint } = useTenantWebsite();
     const [receiptNo, setReceiptNo] = useState<any>(`REC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
@@ -37,9 +38,7 @@ export default function PaymentReceiptPage() {
     const compileReceipt = () => {
         if (!activeTemplate)
             return null;
-        let html = activeTemplate.html_content || '';
-        const css = activeTemplate.css_content || '';
-        const replacements: any = {
+        const replacements: Record<string, any> = {
             '{{receipt_no}}': receiptNo,
             '{{payment_date}}': paymentDate,
             '{{student_name}}': studentName,
@@ -52,12 +51,12 @@ export default function PaymentReceiptPage() {
             '{{due_balance}}': dueBalance,
             '{{payment_method}}': paymentMethod,
             '{{school_name}}': website?.name || 'Sky International Academy',
+            '{{institution_name}}': website?.name || 'Sky International Academy',
+            '{{school_address}}': website?.address || '',
+            '{{institution_address}}': website?.address || '',
+            '{{institution_logo}}': website?.logo_url || website?.logo || '',
         };
-        Object.entries(replacements).forEach(([k, v]: any) => {
-            const reg = new RegExp(k.replace(/([{}])/g, '\\$1'), 'g');
-            html = html.replace(reg, v);
-        });
-        return { html, css };
+        return { replacements };
     };
     const handleExportJpeg = async () => {
         if (!printDocRef.current)
@@ -184,8 +183,7 @@ export default function PaymentReceiptPage() {
                 minHeight: '419px',
                 boxSizing: 'border-box',
             }}>
-                <style dangerouslySetInnerHTML={{ __html: compiled.css }}/>
-                <div dangerouslySetInnerHTML={{ __html: compiled.html }}/>
+                <DocumentTemplateRenderer template={activeTemplate} replacements={compiled.replacements} />
               </div>) : (<div className="p-16 flex justify-center items-center">
                 <div className="loader loader-md"/>
               </div>)}

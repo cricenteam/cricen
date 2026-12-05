@@ -7,6 +7,8 @@ export interface TaskTemplateConfig {
   title: string;
   defaultWidth: number;
   defaultHeight: number;
+  defaultUnit?: 'mm' | 'px' | 'in';
+  supportsBackSide?: boolean;
 }
 
 export const ALL_TASKS: TaskTemplateConfig[] = [
@@ -18,7 +20,9 @@ export const ALL_TASKS: TaskTemplateConfig[] = [
     websiteTable: 'website_student_id_templates',
     title: 'Student ID Card Templates',
     defaultWidth: 86.00,
-    defaultHeight: 54.00
+    defaultHeight: 54.00,
+    defaultUnit: 'mm',
+    supportsBackSide: true
   },
   {
     key: 'teacher_id',
@@ -28,7 +32,9 @@ export const ALL_TASKS: TaskTemplateConfig[] = [
     websiteTable: 'website_teacher_id_templates',
     title: 'Teacher ID Card Templates',
     defaultWidth: 86.00,
-    defaultHeight: 54.00
+    defaultHeight: 54.00,
+    defaultUnit: 'mm',
+    supportsBackSide: true
   },
   {
     key: 'officer_id',
@@ -38,7 +44,9 @@ export const ALL_TASKS: TaskTemplateConfig[] = [
     websiteTable: 'website_officer_id_templates',
     title: 'Officer ID Card Templates',
     defaultWidth: 86.00,
-    defaultHeight: 54.00
+    defaultHeight: 54.00,
+    defaultUnit: 'mm',
+    supportsBackSide: true
   },
   {
     key: 'student_tc',

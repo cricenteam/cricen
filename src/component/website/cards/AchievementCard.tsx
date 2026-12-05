@@ -4,6 +4,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
+import { useStoredThemeCard } from 'src/component/themes/cardBridge';
 const stripHtml = (html: any) => {
     if (!html)
         return '';
@@ -11,14 +13,18 @@ const stripHtml = (html: any) => {
 };
 const AchievementCard = ({ achievement, href, className = '' }: any) => {
     const { tenantUrl } = useTenantWebsite();
+    const themeCard = useThemeCardStyle();
+    const storedCard = useStoredThemeCard('award', achievement, href || (achievement ? `/achievements/${achievement.slug || achievement.id}` : undefined), className);
     if (!achievement)
         return null;
+    if (storedCard)
+        return <>{storedCard}</>;
     const { title, description, image_url, image } = achievement;
     const coverImage = image_url || image;
     const cleanDescription = stripHtml(description);
     const targetHref = tenantUrl(href || `/achievements/${achievement.slug || achievement.id}`);
     return (<motion.div whileHover={{ y: -5, transition: { duration: 0.2 } }} className="h-full">
-      <Link href={targetHref} className={`bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-lg hover:shadow-primary/5 hover:border-primary/40 transition-colors duration-200 flex flex-col justify-between overflow-hidden group h-full ${className}`}>
+      <Link href={targetHref} style={themeCard.cardStyle} className={`bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-lg hover:shadow-primary/5 hover:border-primary/40 transition-colors duration-200 flex flex-col justify-between overflow-hidden group h-full ${themeCard.cardClassName} ${className}`}>
       <div>
         {coverImage && (<div className="w-full aspect-[16/9] bg-slate-100 dark:bg-slate-800 relative overflow-hidden">
             <Image src={coverImage} alt={title} width={500} height={300} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" unoptimized={coverImage.startsWith('http')}/>

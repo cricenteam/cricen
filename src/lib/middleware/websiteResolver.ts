@@ -11,6 +11,7 @@ import {
 import {
   ensureRedisReady,
   isRedisConnected,
+  fetchPackageModulesCache,
   fetchWebsiteModulesCache,
   invalidateWebsiteModulesCache,
   setWebsiteContextCache,
@@ -291,7 +292,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
            (SELECT COALESCE(wd.is_verified, FALSE) FROM website_domains wd WHERE wd.website_id = w.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS custom_domain_verified,
            w.institution_type, w.eiin_number, w.contact_email, w.contact_phone, w.address,
            w.facebook_url, w.twitter_url, w.instagram_url, w.youtube_url, w.linkedin_url,
-           w.primary_color, w.secondary_color, w.theme, w.status, w.is_maintenance_mode,
+           w.primary_color, w.secondary_color, w.theme, w.active_creator_theme_id, w.status, w.is_maintenance_mode,
            w.subscription_expires_at,
            COALESCE(w.maintenance_message, 'Our campus portal is temporarily under scheduled maintenance. Please check back shortly.') AS maintenance_message,
            COALESCE(w.currency, 'BDT') AS currency,
@@ -464,6 +465,14 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
 
       if (pkgRes && pkgRes.rows && pkgRes.rows.length > 0) {
         const pRow = pkgRes.rows[0];
+        const cachedPkgModules = await fetchPackageModulesCache(pRow.package_id, async () => ({
+          allowedControlModules: pRow.allowed_control_modules || [],
+          allowedControlModulePaths: pRow.allowed_control_module_paths || [],
+          allowedControlModuleSlugs: pRow.allowed_control_module_slugs || [],
+          allowedHomeModules: pRow.allowed_home_modules || [],
+          allowedHomeModulePaths: pRow.allowed_home_module_paths || [],
+          allowedHomeModuleSlugs: pRow.allowed_home_module_slugs || [],
+        }));
         const subIsActive = isSubscriptionActiveRecord({
           status: pRow.subscription_status,
           current_period_end: pRow.subscription_period_end,
@@ -511,12 +520,12 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
             subscription_billing_cycle: pRow.subscription_billing_cycle,
             subscription_period_end: pRow.subscription_period_end,
           },
-          allowedControlModules: pRow.allowed_control_modules || [],
-          allowedControlModulePaths: pRow.allowed_control_module_paths || [],
-          allowedControlModuleSlugs: pRow.allowed_control_module_slugs || [],
-          allowedHomeModules: pRow.allowed_home_modules || [],
-          allowedHomeModulePaths: pRow.allowed_home_module_paths || [],
-          allowedHomeModuleSlugs: pRow.allowed_home_module_slugs || [],
+          allowedControlModules: cachedPkgModules.allowedControlModules || pRow.allowed_control_modules || [],
+          allowedControlModulePaths: cachedPkgModules.allowedControlModulePaths || pRow.allowed_control_module_paths || [],
+          allowedControlModuleSlugs: cachedPkgModules.allowedControlModuleSlugs || pRow.allowed_control_module_slugs || [],
+          allowedHomeModules: cachedPkgModules.allowedHomeModules || pRow.allowed_home_modules || [],
+          allowedHomeModulePaths: cachedPkgModules.allowedHomeModulePaths || pRow.allowed_home_module_paths || [],
+          allowedHomeModuleSlugs: cachedPkgModules.allowedHomeModuleSlugs || pRow.allowed_home_module_slugs || [],
         };
       }
 

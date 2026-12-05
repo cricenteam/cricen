@@ -20,6 +20,10 @@ export default function HomeNavbar() {
               Packages
             </Link>
 
+            <Link href="/themes" className="text-xs xl:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-secondary dark:hover:text-secondary-light px-3 py-2 rounded-xl transition-colors">
+              Themes
+            </Link>
+
             <Link href="/about" className="text-xs xl:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-secondary dark:hover:text-secondary-light px-3 py-2 rounded-xl transition-colors">
               About
             </Link>

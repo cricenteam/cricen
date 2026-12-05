@@ -4,6 +4,7 @@ import { seedDeveloper } from './developer';
 import { seedHomeModules } from './home_modules';
 import { seedControlModules } from './control_modules';
 import { seedPackages } from './packages';
+import { seedDefaultTheme } from './default_theme';
 import { pool } from './db';
 
 export async function runAllSeeds(options: any = {}): Promise<{
@@ -25,6 +26,7 @@ export async function runAllSeeds(options: any = {}): Promise<{
     results.home_modules = await seedHomeModules();
     results.control_modules = await seedControlModules();
     results.packages = await seedPackages();
+    results.default_theme = await seedDefaultTheme(options);
 
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
     console.log('\n================================================================');
@@ -36,6 +38,7 @@ export async function runAllSeeds(options: any = {}): Promise<{
     console.log(`- Website Home Modules:         ${results.home_modules.home_modules_seeded}`);
     console.log(`- Website Control Modules:      ${results.control_modules.control_modules_seeded} (Control, Teacher, Student, Officer)`);
     console.log(`- Subscription Packages:        ${results.packages.packages_seeded} plans (with linked home & control modules)`);
+    console.log(`- Default DB Theme & Pages:     "${results.default_theme.theme_name}" (${results.default_theme.pages_seeded} pages)`);
     console.log('================================================================\n');
 
     return {

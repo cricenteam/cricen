@@ -1,5 +1,5 @@
 {
-  "name": "school",
+  "name": "cricen",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -11,6 +11,7 @@
     "seed": "node --experimental-strip-types seed/index.ts"
   },
   "dependencies": {
+    "@puckeditor/core": "^0.24.2",
     "@tiptap/pm": "^3.27.4",
     "@tiptap/react": "^3.27.4",
     "@tiptap/starter-kit": "^3.27.4",

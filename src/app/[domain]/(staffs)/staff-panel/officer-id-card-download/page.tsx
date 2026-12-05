@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw, FiDownload, FiCheck, FiShield, FiUser } from 'react-icons/fi';
 export default function OfficerIdCardDownloadPage() {
     const { website, getApiEndpoint } = useTenantWebsite();
@@ -186,7 +187,7 @@ export default function OfficerIdCardDownloadPage() {
                 backHtml = backHtml.replace(reg, v);
             }
         });
-        return { frontHtml, backHtml, css };
+        return { frontHtml, backHtml, css, replacements };
     };
     const handleDownloadSingleJpeg = async (officer: any) => {
         const frontEl = cardFrontRefs.current[officer.id];
@@ -509,7 +510,6 @@ export default function OfficerIdCardDownloadPage() {
                 return (<div key={o.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 flex flex-col justify-between shadow-2xs gap-3 print:border-none print:shadow-none">
                   <div className={`flex flex-wrap justify-center items-center gap-3 overflow-hidden bg-slate-50 dark:bg-slate-950 p-3 rounded ${cardSideView === 'both' ? 'sm:flex-row' : ''}`}>
                     {cardData ? (<>
-                        <style dangerouslySetInnerHTML={{ __html: cardData.css }}/>
                         {(cardSideView === 'both' || cardSideView === 'front') && (<div className="flex flex-col items-center gap-1.5">
                             {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
                                 Front Side
@@ -521,7 +521,7 @@ export default function OfficerIdCardDownloadPage() {
                                 height: cardHeight,
                                 maxWidth: '100%',
                             }}>
-                              <div dangerouslySetInnerHTML={{ __html: cardData.frontHtml }} style={{ width: '100%', height: '100%' }}/>
+                              <DocumentTemplateRenderer template={activeTemplate} side="front" replacements={cardData.replacements} className="w-full h-full"/>
                             </div>
                           </div>)}
 
@@ -536,10 +536,7 @@ export default function OfficerIdCardDownloadPage() {
                                 height: cardHeight,
                                 maxWidth: '100%',
                             }}>
-                              <div dangerouslySetInnerHTML={{
-                                __html: cardData.backHtml ||
-                                    '<div class="flex items-center justify-center h-full p-4 text-center text-xs text-slate-400 font-medium">No Back Design Configured</div>',
-                            }} style={{ width: '100%', height: '100%' }}/>
+                              <DocumentTemplateRenderer template={activeTemplate} side="back" replacements={cardData.replacements} className="w-full h-full"/>
                             </div>
                           </div>)}
                       </>) : (<>

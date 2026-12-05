@@ -134,3 +134,19 @@
     85.71% {background-position: calc(0*100%/5) 50%, calc(1*100%/5) 50%, calc(2*100%/5) 50%, calc(3*100%/5) 50%, calc(4*100%/5) 50%, calc(5*100%/5) 51%}
 }
 
+/* Ensure Puck Studio canvas elements (text, lines, boxes, links, images) drag smoothly */
+[data-puck-entry] [data-puck-component] {
+  user-select: none;
+  cursor: grab;
+}
+[data-puck-entry] [data-puck-component]:active {
+  cursor: grabbing;
+}
+[data-puck-entry] [data-puck-component] img,
+[data-puck-entry] [data-puck-component] a,
+[data-puck-entry] [data-puck-component] hr {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+
