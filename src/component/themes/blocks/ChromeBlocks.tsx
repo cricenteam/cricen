@@ -98,9 +98,9 @@ function useSafeTenantNav() {
         primaryColor: ctx?.primaryColor || ctx?.website?.primary_color || designTokens.primaryColor || '#1e40af',
         secondaryColor: ctx?.secondaryColor || ctx?.website?.secondary_color || designTokens.secondaryColor || '#0f172a',
         isDark: Boolean(ctx?.isDark),
-        toggleTheme: ctx?.toggleTheme || (() => {}),
+        toggleTheme: ctx?.toggleTheme || (() => { }),
         sidebarOpen: Boolean(ctx?.sidebar),
-        setSidebar: ctx?.setSidebar || (() => {}),
+        setSidebar: ctx?.setSidebar || (() => { }),
         resolveHref,
         isPathAllowed,
     };
@@ -880,13 +880,12 @@ function NavbarHeaderRenderer({
     return (
         <header
             ref={puck?.dragRef}
-            className={`w-full z-40 transition-colors ${sticky ? 'sticky top-0' : 'relative'} ${
-                isMinimal
+            className={`w-full z-40 transition-colors ${sticky ? 'sticky top-0' : 'relative'} ${isMinimal
                     ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800'
                     : isGlass
                         ? 'text-white backdrop-blur-md border-b border-white/20 shadow-sm'
                         : 'text-white border-b border-white/15 shadow-md'
-            }`}
+                }`}
             style={{
                 backgroundColor: isMinimal ? undefined : resolvedBg,
                 color: isMinimal ? undefined : resolvedText,
@@ -969,11 +968,10 @@ function NavbarHeaderRenderer({
                                     <button
                                         type="button"
                                         onClick={nav.toggleTheme}
-                                        className={`p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
-                                            isMinimal
+                                        className={`p-2 rounded-lg border text-xs cursor-pointer transition-colors ${isMinimal
                                                 ? 'border-slate-200 hover:bg-slate-100 text-slate-700'
                                                 : 'border-white/25 hover:bg-white/15'
-                                        }`}
+                                            }`}
                                         aria-label="Toggle Light/Dark Mode"
                                     >
                                         {nav.isDark ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
@@ -984,19 +982,17 @@ function NavbarHeaderRenderer({
                                     <div className="hidden md:flex items-center gap-1.5">
                                         <Link
                                             href={nav.resolveHref('/auth/student')}
-                                            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                                                isMinimal ? 'hover:bg-slate-100' : 'hover:bg-white/15'
-                                            }`}
+                                            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isMinimal ? 'hover:bg-slate-100' : 'hover:bg-white/15'
+                                                }`}
                                         >
                                             Student Portal
                                         </Link>
                                         <Link
                                             href={nav.resolveHref('/auth/access')}
-                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs transition-colors ${
-                                                isMinimal
+                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs transition-colors ${isMinimal
                                                     ? 'bg-primary text-white hover:opacity-90'
                                                     : 'bg-white text-slate-900 hover:bg-white/90'
-                                            }`}
+                                                }`}
                                         >
                                             Login
                                         </Link>
@@ -1017,9 +1013,8 @@ function NavbarHeaderRenderer({
                                 <button
                                     type="button"
                                     onClick={() => nav.setSidebar(!nav.sidebarOpen)}
-                                    className={`md:hidden p-2 rounded-lg border text-xs cursor-pointer ${
-                                        isMinimal ? 'border-slate-200 text-slate-800' : 'border-white/30'
-                                    }`}
+                                    className={`md:hidden p-2 rounded-lg border text-xs cursor-pointer ${isMinimal ? 'border-slate-200 text-slate-800' : 'border-white/30'
+                                        }`}
                                     aria-label="Open Menu"
                                 >
                                     <FiMenu className="w-4 h-4" />
@@ -1055,9 +1050,8 @@ function NavbarHeaderRenderer({
                                             >
                                                 <Link
                                                     href={nav.resolveHref(displayHref)}
-                                                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
-                                                        isMinimal ? 'hover:bg-slate-100' : 'hover:bg-white/15'
-                                                    }`}
+                                                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${isMinimal ? 'hover:bg-slate-100' : 'hover:bg-white/15'
+                                                        }`}
                                                 >
                                                     <span>{displayLabel}</span>
                                                     {hasDropdown && <FiChevronDown className="w-3 h-3 opacity-80" />}
@@ -1855,11 +1849,10 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
             <aside
                 ref={puck?.dragRef}
                 style={drawerBox.style}
-                className={`w-full max-w-xs h-full min-h-[480px] flex flex-col justify-between border shadow-xl ${
-                    isDarkSurface
+                className={`w-full max-w-xs h-full min-h-[480px] flex flex-col justify-between border shadow-xl ${isDarkSurface
                         ? 'bg-slate-900 text-slate-100 border-slate-800'
                         : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-800'
-                } ${drawerBox.className}`}
+                    } ${drawerBox.className}`}
             >
                 <div>
                     {typeof HeaderSlot === 'function' ? (
@@ -1936,11 +1929,10 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                                                         key={`${item.href}-${lIdx}`}
                                                         href={nav.resolveHref(item.href)}
                                                         onClick={closeFn}
-                                                        className={`block px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
-                                                            isDarkSurface
+                                                        className={`block px-3 py-2 rounded-xl text-xs font-medium transition-colors ${isDarkSurface
                                                                 ? 'text-slate-200 hover:bg-slate-800'
                                                                 : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                                                        }`}
+                                                            }`}
                                                     >
                                                         {item.label}
                                                     </Link>
