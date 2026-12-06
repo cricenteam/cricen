@@ -40,6 +40,7 @@ import {
     FaqItemBlock,
     FaqAccordionBlock,
     ContactStripBlock,
+    DesktopAppDownloadBlock,
     ImageBannerBlock,
     SpacerDivider,
 } from './blocks/PageBlocks';
@@ -158,6 +159,7 @@ const ALL_COMPONENTS = {
     FaqItemBlock,
     FaqAccordionBlock,
     ContactStripBlock,
+    DesktopAppDownloadBlock,
     ImageBannerBlock,
     SpacerDivider,
 };
@@ -400,8 +402,8 @@ export function getPuckConfigForSurface(surface: ThemeSurface): Config<any> {
                 ],
             },
             content: {
-                title: 'Editorial & Support',
-                components: ['RichTextSectionBlock', 'ImageBannerBlock', 'FaqAccordionBlock', 'FaqItemBlock', 'ContactStripBlock'],
+                title: 'Editorial, Support & Desktop App',
+                components: ['RichTextSectionBlock', 'ImageBannerBlock', 'FaqAccordionBlock', 'FaqItemBlock', 'DesktopAppDownloadBlock', 'ContactStripBlock'],
             },
         },
         components: ALL_COMPONENTS,

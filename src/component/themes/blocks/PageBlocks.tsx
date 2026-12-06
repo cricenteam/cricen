@@ -20,7 +20,7 @@ import EventCard from 'src/component/website/cards/EventCard';
 import TeacherCard from 'src/component/website/cards/TeacherCard';
 import AwardCard from 'src/component/website/cards/AwardCard';
 import ClubCard from 'src/component/website/cards/ClubCard';
-import { FiArrowRight, FiCheck, FiChevronDown, FiBookOpen, FiMail, FiMapPin, FiPhone } from 'react-icons/fi';
+import { FiArrowRight, FiCheck, FiChevronDown, FiBookOpen, FiDownload, FiGlobe, FiMail, FiMapPin, FiMonitor, FiPhone } from 'react-icons/fi';
 
 function useSafeTenantSite() {
     const ctx = useContext<any>(TenantWebsiteContext);
@@ -1678,6 +1678,241 @@ export const ImageBannerBlock: ComponentConfig<any> = {
         );
     },
 };
+
+export const DesktopAppDownloadBlock: ComponentConfig<any> = {
+    label: 'Windows Desktop WebView (.exe) Download',
+    inline: true,
+    fields: {
+        headerSlot: { type: 'slot' },
+        featuresSlot: { type: 'slot' },
+        actionsSlot: { type: 'slot' },
+        downloadButtonLabel: { type: 'text', label: 'Download Button Label' },
+        customTargetUrl: { type: 'text', label: 'Target Domain/URL Override (blank = Current Tenant Domain)' },
+        customAppName: { type: 'text', label: 'Desktop Window Title Override (blank = School Name)' },
+        alignment: {
+            type: 'select',
+            label: 'Layout Style',
+            options: [
+                { label: 'Split Card (Info Left / Download Box Right)', value: 'split' },
+                { label: 'Centered Showcase', value: 'centered' },
+            ],
+        },
+        showDomainBadge: {
+            type: 'radio',
+            label: 'Show Active Domain Badge',
+            options: [
+                { label: 'Show', value: true },
+                { label: 'Hide', value: false },
+            ],
+        },
+        showPlatformNote: {
+            type: 'radio',
+            label: 'Show Windows Compatibility Note',
+            options: [
+                { label: 'Show', value: true },
+                { label: 'Hide', value: false },
+            ],
+        },
+        bgColor: createColorPickerField('Card Background Color', ''),
+        textColor: createColorPickerField('Text Color', ''),
+        borderColor: createColorPickerField('Border Color', ''),
+        accentColor: createColorPickerField('Button & Accent Color', 'var(--primary)'),
+        tailwindClasses: { type: 'text', label: 'Custom Section Tailwind Classes' },
+        ...TAILWIND_ITEM_LAYOUT_FIELDS,
+    },
+    defaultProps: {
+        headerSlot: [
+            { type: 'TailwindBadgePill', props: { text: 'Desktop App • Windows WebView', variant: 'eyebrow' } },
+            {
+                type: 'TailwindHeadingText',
+                props: {
+                    tag: 'h2',
+                    eyebrow: '',
+                    text: 'Download Desktop WebView App (.exe)',
+                    fontFamilyClass: 'font-sans',
+                    fontSizeClass: 'text-2xl sm:text-3xl',
+                    fontWeightClass: 'font-semibold',
+                    paddingClass: 'p-0',
+                    tailwindClasses: 'text-slate-900 dark:text-white tracking-tight',
+                },
+            },
+            {
+                type: 'TailwindTextBlock',
+                props: {
+                    text: 'Launch this institutional portal as a dedicated Windows desktop window pre-configured for our domain—no address bar or browser clutter.',
+                    paddingClass: 'p-0',
+                },
+            },
+        ],
+        featuresSlot: [
+            { type: 'TailwindChecklistItem', props: { text: 'Direct launch into your active campus portal domain or subdomain' } },
+            { type: 'TailwindChecklistItem', props: { text: 'Dedicated app window with isolated student & staff login session' } },
+            { type: 'TailwindChecklistItem', props: { text: 'Ultra-lightweight (~12 KB) instant download for Windows 10 & 11' } },
+        ],
+        actionsSlot: [],
+        downloadButtonLabel: 'Download Windows App (.exe)',
+        customTargetUrl: '',
+        customAppName: '',
+        alignment: 'split',
+        showDomainBadge: true,
+        showPlatformNote: true,
+        bgColor: '',
+        textColor: '',
+        borderColor: '',
+        accentColor: 'var(--primary)',
+        tailwindClasses: '',
+    },
+    render: (props: any) => <DesktopAppDownloadRenderer {...props} />,
+};
+
+function DesktopAppDownloadRenderer({
+    puck,
+    headerSlot: HeaderSlot,
+    featuresSlot: FeaturesSlot,
+    actionsSlot: ActionsSlot,
+    downloadButtonLabel = 'Download Windows App (.exe)',
+    customTargetUrl = '',
+    customAppName = '',
+    alignment = 'split',
+    showDomainBadge = true,
+    showPlatformNote = true,
+    bgColor = '',
+    textColor = '',
+    borderColor = '',
+    accentColor = 'var(--primary)',
+    tailwindClasses = '',
+    ...layoutProps
+}: any) {
+    const site = useSafeTenantSite();
+    const cardStyleInfo = useThemeCardStyle();
+    const isEditing = Boolean(puck?.isEditing);
+    const [detectedOrigin, setDetectedOrigin] = useState<string>('');
+
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.location?.origin) {
+            setDetectedOrigin(window.location.origin);
+        }
+    }, []);
+
+    const slug = site.website?.slug || site.website?.subdomain || 'campus';
+    const displayDomain =
+        customTargetUrl ||
+        site.website?.custom_domain ||
+        (site.website?.subdomain ? `${site.website.subdomain}` : '') ||
+        detectedOrigin.replace(/^https?:\/\//, '') ||
+        `${slug}.localhost`;
+
+    const buildDownloadHref = () => {
+        if (!site.getApiEndpoint) return '#';
+        const base = site.getApiEndpoint('download-exe');
+        const params = new URLSearchParams();
+        if (customTargetUrl && customTargetUrl.trim()) {
+            params.set('url', customTargetUrl.trim());
+        } else if (detectedOrigin && !site.website?.custom_domain_verified) {
+            // Preserve active subdomain or custom host when accessed from a live tenant host
+            try {
+                const parsed = new URL(detectedOrigin);
+                const hostNoPort = parsed.hostname.toLowerCase();
+                if (hostNoPort !== 'localhost' && hostNoPort !== '127.0.0.1') {
+                    params.set('url', detectedOrigin);
+                }
+            } catch { }
+        }
+        if (customAppName && customAppName.trim()) {
+            params.set('name', customAppName.trim());
+        }
+        const qs = params.toString();
+        return qs ? `${base}?${qs}` : base;
+    };
+
+    const downloadHref = buildDownloadHref();
+    const box = resolveTailwindBoxStyle({ bgColor, textColor, borderColor, tailwindClasses });
+    const wrapCls = resolveItemWrapperClasses(layoutProps, 'w-full py-12 px-4 sm:px-6 lg:px-8');
+    const isCentered = alignment === 'centered';
+
+    return (
+        <section ref={puck?.dragRef} className={wrapCls}>
+            <div
+                style={{ ...cardStyleInfo.cardStyle, ...box.style }}
+                className={`max-w-6xl mx-auto rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm ${
+                    isCentered ? 'flex flex-col items-center text-center gap-6' : 'grid grid-cols-1 lg:grid-cols-12 gap-8 items-center'
+                } ${cardStyleInfo.cardClassName} ${box.className}`}
+            >
+                <div className={isCentered ? 'max-w-2xl space-y-4 w-full' : 'lg:col-span-7 space-y-4'}>
+                    {typeof HeaderSlot === 'function' ? (
+                        <HeaderSlot minEmptyHeight={48} collisionAxis="y" className="flex flex-col gap-3" />
+                    ) : null}
+                    {typeof FeaturesSlot === 'function' ? (
+                        <FeaturesSlot minEmptyHeight={36} collisionAxis="y" className="grid grid-cols-1 gap-2 pt-1" />
+                    ) : null}
+                </div>
+
+                <div
+                    className={
+                        isCentered
+                            ? 'w-full max-w-lg rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-6 space-y-4'
+                            : 'lg:col-span-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-6 space-y-4'
+                    }
+                >
+                    <div className="flex items-center gap-3">
+                        <div
+                            className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0"
+                            style={{ backgroundColor: accentColor || 'var(--primary)' }}
+                        >
+                            <FiMonitor className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0 text-left">
+                            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                                {customAppName || site.schoolName}
+                            </p>
+                            {showDomainBadge && (
+                                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
+                                    <FiGlobe className="w-3 h-3 shrink-0" />
+                                    <span className="truncate">{displayDomain}</span>
+                                </p>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                        <a
+                            href={isEditing ? undefined : downloadHref}
+                            download={isEditing ? undefined : `${slug}-Desktop-App.exe`}
+                            onClick={(e) => {
+                                if (isEditing || downloadHref === '#') {
+                                    e.preventDefault();
+                                }
+                            }}
+                            style={{ backgroundColor: accentColor || 'var(--primary)' }}
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
+                        >
+                            <FiDownload className="w-4 h-4 shrink-0" />
+                            <span>
+                                <InlinePuckText
+                                    nodeId={puck?.id}
+                                    propKey="downloadButtonLabel"
+                                    rawValue={downloadButtonLabel}
+                                    isEditing={isEditing}
+                                    placeholder="Download Windows App (.exe)"
+                                />
+                            </span>
+                        </a>
+                        {typeof ActionsSlot === 'function' ? (
+                            <ActionsSlot minEmptyHeight={28} collisionAxis="dynamic" className="flex flex-wrap items-center gap-2" />
+                        ) : null}
+                    </div>
+
+                    {showPlatformNote && (
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 text-left leading-relaxed">
+                            Runs on Windows 10 / 11 (x64 &amp; x86) using built-in Microsoft Edge / Chromium WebView. Double-click the downloaded{' '}
+                            <code className="font-mono text-[10px] px-1 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">.exe</code> to open directly.
+                        </p>
+                    )}
+                </div>
+            </div>
+        </section>
+    );
+}
 
 export const SpacerDivider: ComponentConfig<any> = {
     label: 'Spacer & Divider',

@@ -841,6 +841,54 @@ export function buildDefaultThemePages() {
           },
         },
         {
+          type: 'DesktopAppDownloadBlock',
+          props: {
+            id: 'def-desktop-app-1',
+            downloadButtonLabel: 'Download Windows App (.exe)',
+            customTargetUrl: '',
+            customAppName: '',
+            alignment: 'split',
+            showDomainBadge: true,
+            showPlatformNote: true,
+            bgColor: '',
+            textColor: '',
+            borderColor: '',
+            accentColor: 'var(--primary)',
+            tailwindClasses: '',
+            headerSlot: [
+              { type: 'TailwindBadgePill', props: { id: 'def-dsk-badge', text: 'Desktop App • Windows WebView', variant: 'eyebrow' } },
+              {
+                type: 'TailwindHeadingText',
+                props: {
+                  id: 'def-dsk-h2',
+                  tag: 'h2',
+                  eyebrow: '',
+                  text: 'Install Our Campus Portal on Windows',
+                  fontFamilyClass: 'font-sans',
+                  fontSizeClass: 'text-2xl sm:text-3xl',
+                  fontWeightClass: 'font-semibold',
+                  paddingClass: 'p-0',
+                  tailwindClasses: 'text-slate-900 dark:text-white tracking-tight',
+                },
+              },
+              {
+                type: 'TailwindTextBlock',
+                props: {
+                  id: 'def-dsk-desc',
+                  text: 'Download the standalone Windows WebView (.exe) app pre-bound to this domain or subdomain—instant access for students, guardians, and staff.',
+                  paddingClass: 'p-0',
+                },
+              },
+            ],
+            featuresSlot: [
+              { type: 'TailwindChecklistItem', props: { id: 'def-dsk-f1', text: 'Auto-configured for this live tenant domain or subdomain' } },
+              { type: 'TailwindChecklistItem', props: { id: 'def-dsk-f2', text: 'Dedicated app window powered by Windows Edge/Chromium WebView' } },
+              { type: 'TailwindChecklistItem', props: { id: 'def-dsk-f3', text: 'Single ~12 KB executable with isolated login profile' } },
+            ],
+            actionsSlot: [],
+          },
+        },
+        {
           type: 'ContactStripBlock',
           props: {
             id: 'def-contact-1',
