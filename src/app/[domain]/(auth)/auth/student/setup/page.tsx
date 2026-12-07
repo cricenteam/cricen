@@ -568,9 +568,7 @@ function StudentSetupContent() {
 
       {!loadingInit && alreadyCompletedStudent && (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-6 space-y-4">
           <div className="space-y-1">
-            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 uppercase tracking-wider">
-              Setup Already Completed
-            </span>
+
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Your student portal account is already active
             </h2>
@@ -624,9 +622,7 @@ function StudentSetupContent() {
 
       {!loadingInit && !alreadyCompletedStudent && submittedSuccess && (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-6 space-y-4">
           <div className="space-y-1">
-            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 uppercase tracking-wider">
-              Account Active &amp; Verified
-            </span>
+
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Account Setup Completed
             </h2>

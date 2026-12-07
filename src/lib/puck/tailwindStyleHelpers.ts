@@ -266,10 +266,18 @@ export const TAILWIND_BOX_FIELDS = {
         label: 'Border Thickness (Tailwind)',
         options: BORDER_WIDTH_OPTIONS,
     },
+    borderWidthPx: {
+        type: 'number' as const,
+        label: 'Exact Border Width (px)',
+    },
     borderRadiusClass: {
         type: 'select' as const,
-        label: 'Corner Radius (Tailwind)',
+        label: 'Box Corner Radius (Preset)',
         options: RADIUS_OPTIONS,
+    },
+    borderRadiusPx: {
+        type: 'number' as const,
+        label: 'Exact Box Radius (px)',
     },
     shadowClass: {
         type: 'select' as const,
@@ -321,6 +329,7 @@ export const TAILWIND_TEXT_FIELDS = {
     },
     textColor: createColorPickerField('Text Color (Theme Shade / Custom)', ''),
     bgColor: createColorPickerField('Background Color (Theme Shade / Custom)', ''),
+    bgGradient: { type: 'text' as const, label: 'Background Gradient CSS (optional)' },
     paddingClass: {
         type: 'select' as const,
         label: 'Padding',
@@ -333,8 +342,12 @@ export const TAILWIND_TEXT_FIELDS = {
     },
     borderRadiusClass: {
         type: 'select' as const,
-        label: 'Radius',
+        label: 'Box Corner Radius (Preset)',
         options: RADIUS_OPTIONS,
+    },
+    borderRadiusPx: {
+        type: 'number' as const,
+        label: 'Exact Box Radius (px)',
     },
     tailwindClasses: {
         type: 'text' as const,
@@ -517,6 +530,23 @@ export function resolveTailwindBoxStyle(props: Record<string, any>, extraClasses
     if (props?.borderColor?.trim()) {
         style.borderColor = props.borderColor.trim();
         if (!style.borderStyle) style.borderStyle = 'solid';
+    }
+    if (props?.borderWidthPx !== undefined && props?.borderWidthPx !== '') {
+        style.borderWidth = `${Math.max(0, Number(props.borderWidthPx) || 0)}px`;
+        if (!style.borderStyle) style.borderStyle = 'solid';
+    }
+    const RADIUS_CLASS_MAP: Record<string, string> = {
+        'rounded-none': '0px',
+        'rounded-md': '6px',
+        'rounded-xl': '12px',
+        'rounded-2xl': '16px',
+        'rounded-3xl': '24px',
+        'rounded-full': '9999px',
+    };
+    if (props?.borderRadiusPx !== undefined && props?.borderRadiusPx !== '') {
+        style.borderRadius = `${Math.max(0, Number(props.borderRadiusPx) || 0)}px`;
+    } else if (props?.borderRadiusClass && RADIUS_CLASS_MAP[props.borderRadiusClass]) {
+        style.borderRadius = RADIUS_CLASS_MAP[props.borderRadiusClass];
     }
 
     return { className: classes, style };

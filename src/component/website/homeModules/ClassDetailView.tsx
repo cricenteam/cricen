@@ -85,19 +85,14 @@ const ClassDetailsPage = () => {
           <button onClick={() => router.push(tenantUrl('/classes'))} className="text-xs font-semibold text-primary hover:underline cursor-pointer inline-flex items-center gap-1">
             ← Back to All Classes
           </button>
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-full">
-            Class Curriculum
-          </span>
+
         </motion.div>
 
         {loading ? (<div className="space-y-6">
-            <div className="w-full h-36 bg-slate-200 dark:bg-slate-800 rounded-2xl animate-pulse"></div>
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-8 space-y-3 shadow-xs">
-              <div className="w-48 h-6 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
-              <div className="w-full h-24 bg-slate-100 dark:bg-slate-800/60 rounded-xl"></div>
             </div>
           </div>) : selectedClass ? (<motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-8">
-            
+
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">

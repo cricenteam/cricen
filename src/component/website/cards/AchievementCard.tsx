@@ -31,9 +31,6 @@ const AchievementCard = ({ achievement, href, className = '' }: any) => {
           </div>)}
 
         <div className="p-4 sm:p-5 space-y-1.5">
-          <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full border bg-primary/10 text-primary border-primary/20 uppercase tracking-wider">
-            Campus Milestone
-          </span>
 
           <h3 className="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm group-hover:text-primary transition-colors line-clamp-2">
             {title}

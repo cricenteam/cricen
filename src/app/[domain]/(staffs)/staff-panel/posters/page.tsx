@@ -3,10 +3,10 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
-import { jsPDF } from 'jspdf';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import DocumentTemplateRenderer, { hasDocumentPuckLayout } from 'src/component/templates/DocumentTemplateRenderer';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+
 function computeExportCanvasPixels(w: any, h: any, unit: any) {
     let widthVal = parseFloat(w) || 1080;
     let heightVal = parseFloat(h) || 1080;
@@ -71,41 +71,6 @@ export default function StaffPostersHubPage() {
             return matchesSearch && matchesOrientation;
         });
     }, [posters, searchQuery, orientationFilter]);
-    const renderPosterDataUrl = async (poster: any) => {
-        const fabricData = poster.custom_fabric_data || poster.fabric_data;
-        if (!fabricData || !fabricData.objects || fabricData.objects.length === 0) {
-            throw new Error('No visual layout found for this poster.');
-        }
-        const fabricModule = await import('fabric');
-        const fabric = fabricModule.fabric || fabricModule.default || fabricModule;
-        const { pxW, pxH } = computeExportCanvasPixels(poster.dimension_width, poster.dimension_height, poster.dimension_unit);
-        const hiddenCanvasEl = document.createElement('canvas');
-        hiddenCanvasEl.width = pxW;
-        hiddenCanvasEl.height = pxH;
-        const staticCanvas = new fabric.StaticCanvas(hiddenCanvasEl, {
-            width: pxW,
-            height: pxH,
-            backgroundColor: '#0f172a',
-        });
-        return new Promise((resolve: any, reject: any) => {
-            staticCanvas.loadFromJSON(fabricData, () => {
-                try {
-                    staticCanvas.renderAll();
-                    const dataUrl = staticCanvas.toDataURL({
-                        format: 'jpeg',
-                        quality: 1.0,
-                        multiplier: 2,
-                    });
-                    staticCanvas.dispose();
-                    resolve(dataUrl);
-                }
-                catch (e: any) {
-                    staticCanvas.dispose();
-                    reject(e);
-                }
-            });
-        });
-    };
     const exportPuckPoster = async (poster: any, format: 'jpeg' | 'pdf') => {
         setExportTarget({ poster });
         await new Promise((r) => setTimeout(r, 120));
@@ -129,19 +94,7 @@ export default function StaffPostersHubPage() {
         setExportingId(poster.id);
         const toastId = toast.loading(`Generating high-resolution JPEG for "${poster.name}"...`);
         try {
-            if (hasDocumentPuckLayout(poster) || (!poster.custom_fabric_data && !poster.fabric_data)) {
-                await exportPuckPoster(poster, 'jpeg');
-                toast.success('JPEG poster downloaded successfully!', { id: toastId });
-                return;
-            }
-            const dataUrl: any = await renderPosterDataUrl(poster);
-            const filename = `${(poster.name || 'Website_Poster').replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}.jpeg`;
-            const link = document.createElement('a');
-            link.download = filename;
-            link.href = dataUrl;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            await exportPuckPoster(poster, 'jpeg');
             toast.success('JPEG poster downloaded successfully!', { id: toastId });
         }
         catch (err: any) {
@@ -157,42 +110,13 @@ export default function StaffPostersHubPage() {
         setExportingId(poster.id);
         const toastId = toast.loading(`Generating print-ready PDF for "${poster.name}"...`);
         try {
-            if (hasDocumentPuckLayout(poster) || (!poster.custom_fabric_data && !poster.fabric_data)) {
-                await exportPuckPoster(poster, 'pdf');
-                toast.success('PDF poster downloaded successfully!', { id: toastId });
-                return;
-            }
-            const dataUrl: any = await renderPosterDataUrl(poster);
-            let targetWidthMm = 210;
-            let targetHeightMm = 297;
-            if (poster.dimension_unit === 'mm') {
-                targetWidthMm = parseFloat(poster.dimension_width) || 210;
-                targetHeightMm = parseFloat(poster.dimension_height) || 297;
-            }
-            else if (poster.dimension_unit === 'in') {
-                targetWidthMm = (parseFloat(poster.dimension_width) || 8.27) * 25.4;
-                targetHeightMm = (parseFloat(poster.dimension_height) || 11.69) * 25.4;
-            }
-            else {
-                const wPx = parseFloat(poster.dimension_width) || 1080;
-                const hPx = parseFloat(poster.dimension_height) || 1080;
-                targetWidthMm = Math.round(wPx * 0.264583);
-                targetHeightMm = Math.round(hPx * 0.264583);
-            }
-            const isLandscape = targetWidthMm >= targetHeightMm;
-            const pdf = new jsPDF({
-                orientation: isLandscape ? 'landscape' : 'portrait',
-                unit: 'mm',
-                format: [targetWidthMm, targetHeightMm],
-            });
-            pdf.addImage(dataUrl, 'JPEG', 0, 0, targetWidthMm, targetHeightMm);
-            const filename = `${(poster.name || 'Website_Poster').replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}.pdf`;
-            pdf.save(filename);
+            await exportPuckPoster(poster, 'pdf');
             toast.success('PDF poster downloaded successfully!', { id: toastId });
         }
         catch (err: any) {
             console.error('PDF export error:', err);
             toast.error('Failed to export PDF: ' + err.message, { id: toastId });
+            setExportTarget(null);
         }
         finally {
             setExportingId(null);

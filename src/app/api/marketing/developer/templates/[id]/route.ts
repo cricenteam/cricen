@@ -57,7 +57,7 @@ export async function GET(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await hasModulePermission(request, 'templates');
+        const auth = await hasModulePermission(request, ['templates', 'developer-id']);
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: 403 });
         }
@@ -115,7 +115,7 @@ export async function PUT(request: any, context: any) {
         ]);
         return NextResponse.json({
             success: true,
-            message: 'Template updated successfully with Fabric.js models',
+            message: 'Template updated successfully.',
             record: res.rows[0],
         });
     }
@@ -126,7 +126,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await hasModulePermission(request, 'templates');
+        const auth = await hasModulePermission(request, ['templates', 'developer-id']);
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: 403 });
         }
@@ -156,7 +156,7 @@ export async function DELETE(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await hasModulePermission(request, 'templates');
+        const auth = await hasModulePermission(request, ['templates', 'developer-id']);
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: 403 });
         }

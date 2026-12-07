@@ -73,13 +73,8 @@ const Contact = () => {
     };
     return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
       <div className="w-full max-w-6xl mx-auto space-y-8">
-        
+
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="border-b border-slate-200/80 dark:border-slate-800 pb-6">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
-              Communication Desk
-            </span>
-          </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-normal text-slate-900 dark:text-white tracking-tight">
             Contact & Academic Support
           </h1>
@@ -89,9 +84,9 @@ const Contact = () => {
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
+
           <motion.div initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.45, delay: 0.1 }} className="lg:col-span-5 space-y-6">
-            
+
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-2xl space-y-5 shadow-xs">
               <h2 className="font-serif text-lg font-semibold text-slate-900 dark:text-white">
                 Institutional Directory

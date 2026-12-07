@@ -43,10 +43,7 @@ const StudentMaterialsPageContent = () => {
             <Link href={tenantUrl('/student/subjects')} className="text-xs font-medium text-primary hover:underline">
               ← Back to Subjects
             </Link>
-            <span className="text-slate-300 dark:text-slate-700">•</span>
-            <span className="text-[10px] font-semibold text-primary uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 border border-primary/20">
-              LMS Learning Resources
-            </span>
+
           </div>
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">{subjectName}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">

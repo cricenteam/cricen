@@ -46,7 +46,7 @@ function parsePipeLinks(text: string): Array<{ label: string; href: string }> {
 
 function useSafeTenantNav() {
     const ctx = useContext<any>(TenantWebsiteContext);
-    const { designTokens } = useTenantTheme();
+    const { designTokens, hasCustomTheme } = useTenantTheme();
     const resolveHref = (path: string) => {
         if (!path) return '#';
         if (path.startsWith('http://') || path.startsWith('https://')) return path;
@@ -95,8 +95,12 @@ function useSafeTenantNav() {
         phone: ctx?.website?.contact_phone || ctx?.websiteSettings?.contact_phone || '+880 1700-000000',
         email: ctx?.website?.contact_email || ctx?.websiteSettings?.contact_email || 'info@campus.edu',
         address: ctx?.website?.address || ctx?.websiteSettings?.address || '120 Academic Avenue, Knowledge Park',
-        primaryColor: ctx?.primaryColor || ctx?.website?.primary_color || designTokens.primaryColor || '#1e40af',
-        secondaryColor: ctx?.secondaryColor || ctx?.website?.secondary_color || designTokens.secondaryColor || '#0f172a',
+        primaryColor: hasCustomTheme
+            ? (designTokens.primaryColor || ctx?.primaryColor || ctx?.website?.primary_color || '#1e40af')
+            : (ctx?.primaryColor || ctx?.website?.primary_color || designTokens.primaryColor || '#1e40af'),
+        secondaryColor: hasCustomTheme
+            ? (designTokens.secondaryColor || ctx?.secondaryColor || ctx?.website?.secondary_color || '#0f172a')
+            : (ctx?.secondaryColor || ctx?.website?.secondary_color || designTokens.secondaryColor || '#0f172a'),
         isDark: Boolean(ctx?.isDark),
         toggleTheme: ctx?.toggleTheme || (() => { }),
         sidebarOpen: Boolean(ctx?.sidebar),
@@ -790,6 +794,7 @@ export const NavbarHeaderBlock: ComponentConfig<any> = {
                                 fontWeightClass: 'font-medium',
                                 textColor: '#ffffff',
                                 paddingClass: 'p-0',
+                                widthSpanClass: 'w-auto',
                             },
                         },
                         {
@@ -797,9 +802,9 @@ export const NavbarHeaderBlock: ComponentConfig<any> = {
                             props: {
                                 label: 'Learn More',
                                 href: '/admission/apply',
-                                variant: 'outline',
+                                variant: 'outline-light',
                                 size: 'sm',
-                                tailwindClasses: 'border-white/30 text-white hover:bg-white/15',
+                                tailwindClasses: '',
                             },
                         },
                     ],
@@ -810,8 +815,8 @@ export const NavbarHeaderBlock: ComponentConfig<any> = {
         centerSlot: [],
         rightSlot: [
             { type: 'NavbarThemeToggleElement', props: {} },
-            { type: 'TailwindButton', props: { label: 'Student Portal', href: '/auth/student', variant: 'outline', size: 'sm', tailwindClasses: 'hidden md:inline-flex border-white/25 text-white hover:bg-white/10' } },
-            { type: 'TailwindButton', props: { label: 'Login', href: '/auth/access', variant: 'outline', size: 'sm', tailwindClasses: 'hidden md:inline-flex bg-white text-slate-900 border-white hover:bg-white/90' } },
+            { type: 'TailwindButton', props: { label: 'Student Portal', href: '/auth/student', variant: 'outline-light', size: 'sm', tailwindClasses: 'hidden md:inline-flex' } },
+            { type: 'TailwindButton', props: { label: 'Login', href: '/auth/access', variant: 'white', size: 'sm', tailwindClasses: 'hidden md:inline-flex' } },
             { type: 'TailwindButton', props: { label: 'Apply Online', href: '/admission/apply', variant: 'secondary', size: 'sm' } },
             { type: 'NavbarMobileMenuButtonElement', props: { alwaysShow: false } },
         ],
@@ -824,7 +829,7 @@ export const NavbarHeaderBlock: ComponentConfig<any> = {
             { type: 'NavbarLinkItemElement', props: { label: 'Events', href: '/events', group: 'none' } },
             { type: 'NavbarLinkItemElement', props: { label: 'Teachers', href: '/teachers', group: 'none' } },
             { type: 'NavbarLinkItemElement', props: { label: 'Contact', href: '/contact', group: 'none' } },
-            { type: 'TailwindButton', props: { label: 'Pay Fees', href: '/pay', variant: 'outline', size: 'sm', selfAlignClass: 'ml-auto', tailwindClasses: 'border-white/25 text-white hover:bg-white/15' } },
+            { type: 'TailwindButton', props: { label: 'Pay Fees', href: '/pay', variant: 'outline-light', size: 'sm', selfAlignClass: 'ml-auto', tailwindClasses: '' } },
         ],
         variant: 'classic',
         sticky: true,
@@ -880,7 +885,7 @@ function NavbarHeaderRenderer({
     return (
         <header
             ref={puck?.dragRef}
-            className={`w-full z-40 transition-colors ${sticky ? 'sticky top-0' : 'relative'} ${isMinimal
+            className={`w-full z-40 transition-colors ${!isEditing && sticky ? 'sticky top-0' : 'relative'} ${isMinimal
                     ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800'
                     : isGlass
                         ? 'text-white backdrop-blur-md border-b border-white/20 shadow-sm'
@@ -892,7 +897,7 @@ function NavbarHeaderRenderer({
             }}
         >
             {typeof TopSlot === 'function' ? (
-                <TopSlot minEmptyHeight={20} collisionAxis="y" className="w-full" />
+                <TopSlot minEmptyHeight={20} collisionAxis="y" className="chrome-slot-row w-full" style={{ width: '100%', height: 'auto' }} />
             ) : null}
 
             {showAnnouncementBar && announcementText && (
@@ -916,7 +921,12 @@ function NavbarHeaderRenderer({
                 <div className="flex items-center justify-between min-h-14 sm:min-h-16 py-2 gap-3 flex-wrap">
                     <div className="flex items-center gap-3 min-w-0">
                         {typeof LeftSlot === 'function' ? (
-                            <LeftSlot minEmptyHeight={28} collisionAxis="dynamic" className="flex items-center gap-2.5 flex-wrap" />
+                            <LeftSlot
+                                minEmptyHeight={28}
+                                collisionAxis="dynamic"
+                                className="chrome-slot-inline flex items-center gap-2.5 flex-wrap"
+                                style={{ width: 'auto', height: 'auto' }}
+                            />
                         ) : (
                             <Link href={nav.resolveHref('/')} className="flex items-center gap-2.5 min-w-0">
                                 {nav.logoUrl ? (
@@ -934,7 +944,12 @@ function NavbarHeaderRenderer({
                     </div>
 
                     {typeof CenterSlot === 'function' ? (
-                        <CenterSlot minEmptyHeight={variant === 'compact' ? 28 : 12} collisionAxis="dynamic" className="flex items-center gap-2 flex-wrap" />
+                        <CenterSlot
+                            minEmptyHeight={variant === 'compact' ? 28 : 16}
+                            collisionAxis="dynamic"
+                            className="chrome-slot-inline flex items-center gap-2 flex-wrap"
+                            style={{ width: 'auto', height: 'auto', minWidth: isEditing ? (variant === 'compact' ? 100 : 28) : 0 }}
+                        />
                     ) : null}
 
                     {variant === 'compact' && hasLegacyLinks && (
@@ -959,7 +974,12 @@ function NavbarHeaderRenderer({
 
                     <div className="flex items-center gap-2 shrink-0 flex-wrap">
                         {typeof RightSlot === 'function' ? (
-                            <RightSlot minEmptyHeight={28} collisionAxis="dynamic" className="flex items-center gap-2 flex-wrap" />
+                            <RightSlot
+                                minEmptyHeight={28}
+                                collisionAxis="dynamic"
+                                className="chrome-slot-inline flex items-center gap-2 flex-wrap"
+                                style={{ width: 'auto', height: 'auto' }}
+                            />
                         ) : null}
 
                         {hasLegacyRow1 && (
@@ -1025,9 +1045,14 @@ function NavbarHeaderRenderer({
                 </div>
 
                 {(typeof BottomSlot === 'function' || (variant !== 'compact' && hasLegacyLinks)) && (
-                    <nav className="hidden md:flex items-center justify-between min-h-11 py-1.5 border-t border-white/15 gap-2 relative">
+                    <nav className={`hidden md:flex items-center min-h-11 py-1.5 border-t gap-2 relative ${isMinimal ? 'border-slate-200 dark:border-slate-800' : 'border-white/15'}`}>
                         {typeof BottomSlot === 'function' ? (
-                            <BottomSlot minEmptyHeight={28} collisionAxis="dynamic" className="w-full flex items-center justify-between gap-2 flex-wrap" />
+                            <BottomSlot
+                                minEmptyHeight={28}
+                                collisionAxis="dynamic"
+                                className="chrome-slot-row w-full flex items-center gap-1 sm:gap-1.5 flex-wrap"
+                                style={{ width: '100%', height: 'auto' }}
+                            />
                         ) : null}
 
                         {variant !== 'compact' && hasLegacyLinks && (
@@ -1189,6 +1214,7 @@ export const NavbarAnnouncementBlock: ComponentConfig<any> = {
                     fontWeightClass: 'font-medium',
                     textColor: '#ffffff',
                     paddingClass: 'p-0',
+                    widthSpanClass: 'w-auto',
                 },
             },
             {
@@ -1196,9 +1222,9 @@ export const NavbarAnnouncementBlock: ComponentConfig<any> = {
                 props: {
                     label: 'View Circulars',
                     href: '/admission',
-                    variant: 'outline',
+                    variant: 'outline-light',
                     size: 'sm',
-                    tailwindClasses: 'border-white/30 text-white hover:bg-white/15',
+                    tailwindClasses: '',
                 },
             },
         ],
@@ -1230,7 +1256,7 @@ export const NavbarAnnouncementBlock: ComponentConfig<any> = {
                     </Link>
                 )}
                 {typeof ContentSlot === 'function' ? (
-                    <ContentSlot minEmptyHeight={24} collisionAxis="x" className="flex flex-wrap items-center justify-center gap-3" />
+                    <ContentSlot minEmptyHeight={24} collisionAxis="x" className="chrome-slot-inline flex flex-wrap items-center justify-center gap-3" style={{ width: 'auto', height: 'auto' }} />
                 ) : null}
             </div>
         );
@@ -1338,7 +1364,7 @@ export const FooterLinkColumnElement: ComponentConfig<any> = {
         return (
             <div ref={puck?.dragRef} className={wrapCls} style={textColor ? { color: textColor } : undefined}>
                 <h4
-                    className="text-xs font-bold uppercase tracking-wider border-b border-white/15 pb-1.5"
+                    className="text-xs font-bold uppercase tracking-wider border-b border-current/20 pb-1.5"
                     style={borderColor ? { borderColor } : undefined}
                 >
                     <InlinePuckText nodeId={puck?.id} propKey="heading" rawValue={heading} isEditing={isEditing} placeholder="Column Heading" />
@@ -1434,12 +1460,14 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                     fontSizeClass: 'text-xs',
                     textColor: '#ffffff',
                     paddingClass: 'p-0',
-                    tailwindClasses: 'opacity-85 mr-auto',
+                    widthSpanClass: 'w-auto',
+                    selfAlignClass: 'mr-auto',
+                    tailwindClasses: 'opacity-85',
                 },
             },
-            { type: 'TailwindButton', props: { label: 'Policies', href: '/policies', variant: 'outline', size: 'sm', tailwindClasses: 'border-white/25 text-white hover:bg-white/10' } },
-            { type: 'TailwindButton', props: { label: 'FAQs', href: '/faqs', variant: 'outline', size: 'sm', tailwindClasses: 'border-white/25 text-white hover:bg-white/10' } },
-            { type: 'TailwindButton', props: { label: 'Support', href: '/contact', variant: 'outline', size: 'sm', tailwindClasses: 'border-white/25 text-white hover:bg-white/10' } },
+            { type: 'TailwindButton', props: { label: 'Policies', href: '/policies', variant: 'outline-light', size: 'sm', tailwindClasses: '' } },
+            { type: 'TailwindButton', props: { label: 'FAQs', href: '/faqs', variant: 'outline-light', size: 'sm', tailwindClasses: '' } },
+            { type: 'TailwindButton', props: { label: 'Support', href: '/contact', variant: 'outline-light', size: 'sm', tailwindClasses: '' } },
         ],
         variant: 'columns',
         showSocialBar: false,
@@ -1472,7 +1500,7 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
         return (
             <footer ref={puck?.dragRef} className="w-full border-t border-white/10 transition-colors" style={{ backgroundColor: resolvedBg, color: textColor }}>
                 {typeof TopSlot === 'function' ? (
-                    <TopSlot minEmptyHeight={20} collisionAxis="y" className="w-full" />
+                    <TopSlot minEmptyHeight={20} collisionAxis="y" className="chrome-slot-row w-full" style={{ width: '100%', height: 'auto' }} />
                 ) : null}
 
                 {showSocialBar && (
@@ -1548,7 +1576,8 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                         <MainSlot
                             minEmptyHeight={64}
                             collisionAxis="dynamic"
-                            className={variant === 'centered' ? 'text-center max-w-2xl mx-auto flex flex-col items-center gap-6' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8'}
+                            className={variant === 'centered' ? 'chrome-slot-row text-center max-w-2xl mx-auto flex flex-col items-center gap-6' : 'chrome-slot-row grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8'}
+                            style={{ width: '100%', height: 'auto' }}
                         />
                     ) : null}
 
@@ -1556,7 +1585,7 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                         {copyrightSuffix ? <p>&copy; {new Date().getFullYear()} {nav.schoolName}. {copyrightSuffix}</p> : null}
                         <div className="flex items-center gap-3 flex-wrap w-full">
                             {typeof BottomSlot === 'function' ? (
-                                <BottomSlot minEmptyHeight={28} collisionAxis="dynamic" className="flex items-center gap-2 flex-wrap w-full" />
+                                <BottomSlot minEmptyHeight={28} collisionAxis="dynamic" className="chrome-slot-row flex items-center gap-2 flex-wrap w-full" style={{ width: '100%', height: 'auto' }} />
                             ) : (
                                 <>
                                     {nav.isPathAllowed('/policies') && <Link href={nav.resolveHref('/policies')} className="hover:underline">Policies</Link>}

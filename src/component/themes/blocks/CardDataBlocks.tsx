@@ -117,11 +117,16 @@ export const CardContainerBlock: ComponentConfig<any> = {
             props,
             `group ${props.hoverEffect || ''} ${themeCard.cardClassName}`
         );
+        const finalRadius = box.style.borderRadius ?? themeCard.cardStyle?.borderRadius;
         return (
             <div
                 ref={props.puck?.dragRef}
                 className={box.className}
-                style={{ ...themeCard.cardStyle, ...box.style }}
+                style={{
+                    ...themeCard.cardStyle,
+                    ...box.style,
+                    ...(finalRadius !== undefined ? { borderRadius: finalRadius } : {}),
+                }}
             >
                 {typeof ContentSlot === 'function' ? (
                     <ContentSlot

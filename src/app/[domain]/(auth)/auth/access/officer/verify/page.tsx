@@ -130,9 +130,7 @@ function OfficerVerifyContent() {
       <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 sm:p-8 shadow-2xs space-y-6">
 
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 inline-block">
-            {website?.name || 'Campus Portal'}
-          </span>
+
           <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
             Officer Account Setup
           </h1>

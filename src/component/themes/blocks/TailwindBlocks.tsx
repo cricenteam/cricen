@@ -16,6 +16,7 @@ import {
     TAILWIND_TEXT_FIELDS,
 } from 'src/lib/puck/tailwindStyleHelpers';
 import { createColorPickerField } from 'src/component/themes/puckFields';
+import { createShapeBlockConfig } from 'src/component/puck/ShapeBlock';
 import { resolveCardFieldValue, useCardRecord } from 'src/component/themes/CardRecordContext';
 import { InlinePuckText } from './InlinePuckText';
 
@@ -567,6 +568,8 @@ export const TailwindButton: ComponentConfig<any> = {
                 { label: 'Secondary Light', value: 'secondary-light' },
                 { label: 'Secondary Dark', value: 'secondary-dark' },
                 { label: 'Outline Bordered (Light/Dark)', value: 'outline' },
+                { label: 'Outline White (On Dark Bg)', value: 'outline-light' },
+                { label: 'Ghost White (On Dark Bg)', value: 'ghost-light' },
                 { label: 'White Contrast', value: 'white' },
             ],
         },
@@ -608,7 +611,8 @@ export const TailwindButton: ComponentConfig<any> = {
         const site = useSafeTenantSiteHelpers();
         const isEditing = Boolean(props.puck?.isEditing);
         const v = props.variant || 'primary';
-        const presetCls =
+        const extra = String(props.tailwindClasses || '');
+        let presetCls =
             v === 'primary-light'
                 ? 'bg-primary-light hover:bg-primary text-white shadow-sm'
                 : v === 'primary-dark'
@@ -619,11 +623,24 @@ export const TailwindButton: ComponentConfig<any> = {
                             ? 'bg-secondary-light hover:bg-secondary text-white shadow-sm'
                             : v === 'secondary-dark'
                                 ? 'bg-secondary-dark hover:bg-secondary text-white shadow-sm'
-                                : v === 'outline'
-                                    ? 'border border-slate-300 dark:border-slate-700 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary dark:hover:text-primary-light bg-transparent'
-                                    : v === 'white'
-                                        ? 'bg-white text-slate-900 hover:bg-slate-100 shadow-xs'
-                                        : 'bg-primary hover:bg-primary-dark text-white shadow-sm';
+                                : v === 'outline-light'
+                                    ? 'border border-white/30 text-white hover:bg-white/15 bg-transparent'
+                                    : v === 'ghost-light'
+                                        ? 'border border-transparent text-white/95 hover:text-white hover:bg-white/15 bg-transparent'
+                                        : v === 'outline'
+                                            ? 'border border-slate-300 dark:border-slate-700 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary dark:hover:text-primary-light bg-transparent'
+                                            : v === 'white'
+                                                ? 'bg-white text-slate-900 hover:bg-white/90 shadow-xs'
+                                                : 'bg-primary hover:bg-primary-dark text-white shadow-sm';
+        if (/\b(?:[a-z]+:)*text-(?!xs\b|sm\b|base\b|lg\b|xl\b|left\b|center\b|right\b)/.test(extra)) {
+            presetCls = presetCls.replace(/\b(?:[a-z]+:)*text-(?:white|slate-\d+|primary(?:-light|-dark)?|secondary(?:-light|-dark)?)\b/g, '');
+        }
+        if (/\b(?:[a-z]+:)*bg-/.test(extra)) {
+            presetCls = presetCls.replace(/\b(?:[a-z]+:)*bg-(?:primary(?:-light|-dark)?|secondary(?:-light|-dark)?|white|transparent|slate-\d+)\b/g, '');
+        }
+        if (/\b(?:[a-z]+:)*border-/.test(extra)) {
+            presetCls = presetCls.replace(/\b(?:[a-z]+:)*border-(?:slate-\d+|white\/\d+|white|transparent|primary|secondary)\b/g, '');
+        }
         const sizeCls =
             props.size === 'sm'
                 ? 'px-3.5 py-2 text-xs rounded-lg'
@@ -1306,3 +1323,11 @@ export const TailwindMediaBox: ComponentConfig<any> = {
         );
     },
 };
+
+export const TailwindShapeBlock = createShapeBlockConfig({
+    label: 'Shape (Star, Round, Square, Rect)',
+    defaultWidth: '100px',
+    defaultHeight: '100px',
+    defaultShape: 'star',
+    defaultColor: 'var(--primary)',
+});

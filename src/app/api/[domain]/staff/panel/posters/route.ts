@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStaffSession } from 'src/lib/middleware/staff';
-import { generateStarterFabricJSON } from 'src/lib/templates/fabricTemplates';
 import { generateStarterDocumentPuckData } from 'src/lib/templates/documentPuckService';
 async function verifyStaffAccess(request: any, context: any) {
     const website = await resolveWebsiteFromRequest(request, context);
@@ -37,7 +36,6 @@ export async function GET(request: any, context: any) {
        WHERE website_id = $1
        ORDER BY updated_at DESC, id DESC`, [website.id]);
         if (res.rows.length === 0) {
-            const starterJSON = generateStarterFabricJSON('poster');
             const starterPuck = generateStarterDocumentPuckData('poster', 'front');
             const defaultName = `${website.name || 'Campus'} Admissions & Event Poster`;
             const insertRes = await queryDb(`INSERT INTO website_poster_templates (
@@ -54,7 +52,7 @@ export async function GET(request: any, context: any) {
                 1080.00,
                 'px',
                 JSON.stringify(starterPuck),
-                JSON.stringify(starterJSON),
+                '{}',
             ]);
             return NextResponse.json({
                 success: true,
@@ -90,7 +88,7 @@ export async function POST(request: any, context: any) {
         const dimWidth = parseFloat(body.dimension_width) || 1080;
         const dimHeight = parseFloat(body.dimension_height) || 1080;
         const dimUnit = body.dimension_unit || 'px';
-        const fabricData = body.fabric_data || body.custom_fabric_data || generateStarterFabricJSON('poster');
+        const fabricData = body.fabric_data || body.custom_fabric_data || {};
         const puckData = body.puck_data || body.custom_puck_data || generateStarterDocumentPuckData('poster', 'front');
         const htmlContent = body.html_content || body.custom_html || '';
         const isDefault = Boolean(body.is_default);

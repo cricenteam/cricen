@@ -49,7 +49,8 @@ export const PLATFORM_MODULES: PlatformModule[] = [
   { name: 'Company Policies', slug: 'policies', page_path: '/developer/policies', api_path: '/api/marketing/developer/policies', icon: 'BiFileText', description: 'Terms of service, privacy policies, refund terms, and legal compliance' },
   { name: 'Facebook Messages', slug: 'facebook-messages', page_path: '/developer/facebook-messages', api_path: '/api/marketing/developer/meta/messages', icon: 'BiLogoFacebook', description: 'Meta Graph API Facebook page messaging and automated webhook inbound' },
   { name: 'Instagram Messages', slug: 'instagram-messages', page_path: '/developer/instagram-messages', api_path: '/api/marketing/developer/meta/messages', icon: 'BiLogoInstagram', description: 'Meta Instagram direct messaging sync and customer conversation threads' },
-  { name: 'Document Templates', slug: 'templates', page_path: '/developer/templates', api_path: '/api/marketing/developer/templates', icon: 'BiFile', description: 'Visual designer templates, student ID cards, certificates, and TC templates' },
+  { name: 'Document Templates', slug: 'templates', page_path: '/developer/templates', api_path: '/api/marketing/developer/templates', icon: 'BiFile', description: 'Visual designer templates, developer ID cards, student ID cards, certificates, and TC templates' },
+  { name: 'Developer ID Cards', slug: 'developer-id', page_path: '/developer/templates/developer-id-card', api_path: '/api/marketing/developer/developer-ids', icon: 'BiIdCard', description: 'Internal developer ID card templates, credential issuance, and PDF/JPEG badges' },
   { name: 'WhatsApp Messages', slug: 'whatsapp-messages', page_path: '/developer/whatsapp-messages', api_path: '/api/marketing/developer/meta/messages', icon: 'BiLogoWhatsapp', description: 'WhatsApp Business API cloud conversations, message templates, and alerts' },
 ];
 

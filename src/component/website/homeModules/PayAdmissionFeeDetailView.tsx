@@ -84,9 +84,7 @@ export default function CandidateAdmissionPaymentPage() {
     if (!applicant) {
         return (<div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 py-10 sm:py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-10 text-center space-y-4 shadow-xs">
-          <span className="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full border bg-secondary/10 text-secondary border-secondary/20 uppercase tracking-wider">
-            Not Found
-          </span>
+
           <h3 className="font-serif text-2xl font-normal text-slate-900 dark:text-white">
             Application Record Not Found
           </h3>
@@ -105,9 +103,7 @@ export default function CandidateAdmissionPaymentPage() {
         return (<div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors">
         <div className="max-w-3xl mx-auto bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-primary/20 rounded-3xl p-8 sm:p-12 space-y-6 text-center shadow-xs">
           <div>
-            <span className="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full border bg-primary/10 text-primary border-primary/20 uppercase tracking-wider">
-              Settled &amp; Verified
-            </span>
+
             <h2 className="font-serif text-2xl sm:text-3xl font-normal text-slate-900 dark:text-white mt-3">
               Application Fee Cleared Successfully
             </h2>
@@ -145,16 +141,13 @@ export default function CandidateAdmissionPaymentPage() {
     }
     return (<div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors">
       <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
-        
+
         <div className="flex flex-col items-start gap-2 border-b border-slate-200 dark:border-slate-800 pb-8">
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <Link href="/pay/admission-fees" className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
               &larr; Back to Admission Search
             </Link>
-            <span className="text-slate-300 dark:text-slate-600">/</span>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-primary/10 text-primary border-primary/20 uppercase tracking-wider">
-              Step 2 of 3: Fee Clearance
-            </span>
+
           </div>
           <div className="w-full flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>

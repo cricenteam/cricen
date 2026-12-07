@@ -873,7 +873,7 @@ export default function PuckThemeStudio({
         return migrateLegacyZonesToSlots(activePage?.puck_data || null);
     }, [activeSurface, navbarData, footerData, sidebarData, activeCard, activePage]);
 
-    const surfacePuckConfig = useMemo(() => getPuckConfigForSurface(activeSurface), [activeSurface]);
+    const surfacePuckConfig = useMemo(() => getPuckConfigForSurface(activeSurface, { editorPreview: true }), [activeSurface]);
 
     const handlePuckPublishOrSave = async (data: any) => {
         const clean = normalizePuckData(data);
@@ -1526,10 +1526,64 @@ export default function PuckThemeStudio({
                                             <option value="mono">Mono</option>
                                         </select>
                                     </label>
+                                    <label className="flex items-center gap-2">
+                                        <span className="text-slate-300">Card Box Radius:</span>
+                                        <select
+                                            value={cardStyles.borderRadius || '16px'}
+                                            onChange={(e) => setCardStyles({ ...cardStyles, borderRadius: e.target.value })}
+                                            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                                        >
+                                            <option value="0px">Sharp (0px)</option>
+                                            <option value="6px">Small (6px)</option>
+                                            <option value="12px">Medium (12px)</option>
+                                            <option value="16px">Large (16px)</option>
+                                            <option value="24px">XL (24px)</option>
+                                            <option value="32px">2XL (32px)</option>
+                                        </select>
+                                        <input
+                                            type="text"
+                                            value={cardStyles.borderRadius || '16px'}
+                                            onChange={(e) => setCardStyles({ ...cardStyles, borderRadius: e.target.value })}
+                                            className="w-16 bg-slate-900 border border-slate-700 rounded px-1.5 py-1 font-mono text-white text-center"
+                                            title="Exact Card Border Radius (e.g. 12px or 0px)"
+                                        />
+                                    </label>
+                                    <label className="flex items-center gap-2">
+                                        <span className="text-slate-300">Card Bg:</span>
+                                        <input
+                                            type="color"
+                                            value={/^#[0-9a-fA-F]{6}$/.test(cardStyles.backgroundColor || '') ? cardStyles.backgroundColor : '#ffffff'}
+                                            onChange={(e) => setCardStyles({ ...cardStyles, backgroundColor: e.target.value })}
+                                            className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setCardStyles({ ...cardStyles, backgroundColor: '' })}
+                                            className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 hover:text-white cursor-pointer"
+                                        >
+                                            Reset
+                                        </button>
+                                    </label>
+                                    <label className="flex items-center gap-2">
+                                        <span className="text-slate-300">Card Border:</span>
+                                        <input
+                                            type="color"
+                                            value={/^#[0-9a-fA-F]{6}$/.test(cardStyles.borderColor || '') ? cardStyles.borderColor : '#cbd5e1'}
+                                            onChange={(e) => setCardStyles({ ...cardStyles, borderColor: e.target.value })}
+                                            className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setCardStyles({ ...cardStyles, borderColor: '' })}
+                                            className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 hover:text-white cursor-pointer"
+                                        >
+                                            Reset
+                                        </button>
+                                    </label>
                                     <button
                                         type="button"
                                         disabled={saving || !canEdit}
-                                        onClick={() => saveThemePayload({}, 'Global color & font tokens saved.')}
+                                        onClick={() => saveThemePayload({}, 'Global colors, card box radius & font tokens saved.')}
                                         className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
                                     >
                                         Save Tokens

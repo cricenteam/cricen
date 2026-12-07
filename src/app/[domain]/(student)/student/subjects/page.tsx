@@ -43,9 +43,7 @@ const SubjectsPage = () => {
     return (<div className="w-full space-y-4">
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <span className="text-[10px] font-semibold text-primary uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 border border-primary/20 inline-block mb-1">
-            Academic Curriculum &amp; Syllabus
-          </span>
+
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
             Enrolled Subjects &amp; Syllabus
           </h1>
@@ -132,14 +130,12 @@ const SubjectsPage = () => {
           {filteredSubjects.map((sub: any, idx: any) => (<div key={sub.id || idx} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 flex flex-col justify-between space-y-3">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-semibold text-primary uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 border border-primary/20">
-                    Subject Record
-                  </span>
+
                   {sub.subject_code && (<span className="text-[10px] font-mono font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
                       {sub.subject_code}
                     </span>)}
                 </div>
-                
+
                 <h3 className="font-semibold text-slate-900 dark:text-white text-sm">{sub.subject_name}</h3>
                 {sub.description && (<p className="text-slate-500 dark:text-slate-400 text-xs line-clamp-2">{sub.description}</p>)}
 

@@ -118,9 +118,7 @@ export default function AdminFeaturesPage() {
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
               Platform Features
             </h1>
-            <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-              Capabilities
-            </span>
+
             {!isAdminUser && (<span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-amber-50 text-amber-700 border-amber-200">
                 Read-Only
               </span>)}

@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import PuckDocumentStudio from 'src/component/templates/PuckDocumentStudio';
+import IdCardPuckStudio from 'src/component/templates/IdCardPuckStudio';
+import { isIdCardTaskKey } from 'src/lib/templates/idCardPuckStarter';
 
 const CATEGORY_BACK_ROUTE: Record<string, string> = {
     student_id_card: '/staff-panel/student-id-card-templates',
@@ -98,6 +100,18 @@ export default function StaffDocumentTemplatePuckEditorPage() {
                     Back to Templates
                 </button>
             </div>
+        );
+    }
+
+    if (isIdCardTaskKey(taskKey || category)) {
+        return (
+            <IdCardPuckStudio
+                mode="staff"
+                initialTemplate={template}
+                taskKey={taskKey}
+                onSave={handleSave}
+                onExitUrl={backHref}
+            />
         );
     }
 

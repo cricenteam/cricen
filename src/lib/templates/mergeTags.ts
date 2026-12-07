@@ -136,6 +136,46 @@ export const COMPREHENSIVE_OFFICER_TAGS: TemplateMergeTag[] = [
   { tag: '{{signatory_title}}', label: 'Signatory Authority', category: 'institution', sample: 'Executive Director / Registrar' },
 ];
 
+export const COMPREHENSIVE_DEVELOPER_TAGS: TemplateMergeTag[] = [
+  { tag: '{{developer_name}}', label: 'Developer Full Name', category: 'academic', sample: 'Tanvir Ahmmed' },
+  { tag: '{{developer_id}}', label: 'Developer Numeric ID', category: 'academic', sample: 'DEV-0001' },
+  { tag: '{{role_name}}', label: 'Role Title', category: 'academic', sample: 'Super Admin' },
+  { tag: '{{designation}}', label: 'Engineering Designation', category: 'academic', sample: 'Lead Full-Stack Architect' },
+  { tag: '{{department}}', label: 'Team / Department', category: 'academic', sample: 'Platform Engineering' },
+  { tag: '{{card_number}}', label: 'Card Serial Number', category: 'academic', sample: 'DEV-2026-0001' },
+  { tag: '{{joining_date}}', label: 'Member Since / Joined Date', category: 'academic', sample: '02 Oct 2026' },
+  { tag: '{{issue_date}}', label: 'Card Issue Date', category: 'academic', sample: '07 Dec 2026' },
+  { tag: '{{valid_upto}}', label: 'Valid Upto Date', category: 'academic', sample: '31 Dec 2028' },
+  { tag: '{{card_status}}', label: 'Card Status', category: 'academic', sample: 'ACTIVE' },
+  { tag: '{{barcode}}', label: 'Barcode Code', category: 'academic', sample: '*DEV20260001*' },
+  { tag: '{{qr_code}}', label: 'Verification QR Data', category: 'academic', sample: 'https://cricen.com/verify/DEV-2026-0001' },
+
+  { tag: '{{developer_photo}}', label: 'Developer Photo (URL / Avatar)', category: 'personal', sample: '/default-avatar.png' },
+  { tag: '{{blood_group}}', label: 'Blood Group', category: 'personal', sample: 'O+' },
+  { tag: '{{bio}}', label: 'Developer Bio', category: 'personal', sample: 'Platform Founder & Lead Full-Stack Architect' },
+
+  { tag: '{{email}}', label: 'Official Developer Email', category: 'contact', sample: 'tanvir004006@gmail.com' },
+  { tag: '{{phone}}', label: 'Developer Phone', category: 'contact', sample: '01987131369' },
+  { tag: '{{emergency_contact}}', label: 'Emergency Contact', category: 'contact', sample: '+880 1700-000000' },
+  { tag: '{{github_profile}}', label: 'GitHub Profile', category: 'contact', sample: 'https://github.com/tanvirahmmed2' },
+  { tag: '{{linkedin_profile}}', label: 'LinkedIn Profile', category: 'contact', sample: 'https://linkedin.com/in/tanvirahmmed4' },
+
+  { tag: '{{company_name}}', label: 'Platform / Company Name', category: 'institution', sample: 'Cricen Platform' },
+  { tag: '{{company_logo}}', label: 'Company Logo URL', category: 'institution', sample: '/icon.png' },
+  { tag: '{{website_url}}', label: 'Platform URL', category: 'institution', sample: 'https://cricen.com' },
+  { tag: '{{signatory_title}}', label: 'Authorized Signatory', category: 'institution', sample: 'Chief Executive Officer' },
+];
+
+export function getDefaultMergeTagsForTask(taskKey?: string | null): TemplateMergeTag[] {
+  const k = String(taskKey || '').toLowerCase();
+  if (k.includes('developer')) return COMPREHENSIVE_DEVELOPER_TAGS;
+  if (k.includes('teacher')) return COMPREHENSIVE_TEACHER_TAGS;
+  if (k.includes('officer')) return COMPREHENSIVE_OFFICER_TAGS;
+  if (k.includes('tc')) return COMPREHENSIVE_TC_TAGS;
+  if (k.includes('testimonial')) return COMPREHENSIVE_TESTIMONIAL_TAGS;
+  return COMPREHENSIVE_STUDENT_TAGS;
+}
+
 export const COMPREHENSIVE_TC_TAGS: TemplateMergeTag[] = [
   { tag: '{{tc_number}}', label: 'TC Serial Number', category: 'certificate', sample: 'TC-2026-0089' },
   { tag: '{{issue_date}}', label: 'Date of Issue', category: 'certificate', sample: '18 Oct 2026' },

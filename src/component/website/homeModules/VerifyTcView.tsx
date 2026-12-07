@@ -37,7 +37,7 @@ export default function VerifyTCPage() {
     };
     return (<div className="w-full min-h-[75vh] py-10 md:py-12 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950 transition-colors overflow-hidden">
       <div className="max-w-3xl mx-auto space-y-8">
-        
+
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="border-b border-slate-200/80 dark:border-slate-800 pb-6">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-[10px] uppercase font-bold text-primary tracking-widest block">
@@ -80,9 +80,7 @@ export default function VerifyTCPage() {
         {result && (<motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }} className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 pb-4">
               <div>
-                <span className="text-[10px] font-semibold text-primary-dark dark:text-primary-light uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 inline-block">
-                  [Status: Officially Verified]
-                </span>
+
                 <h2 className="text-xl font-serif font-medium text-slate-900 dark:text-white mt-1.5">
                   {result.tc_number || 'Transfer Certificate'}
                 </h2>

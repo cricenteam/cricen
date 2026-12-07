@@ -2,6 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import PuckDocumentStudio from 'src/component/templates/PuckDocumentStudio';
+import IdCardPuckStudio from 'src/component/templates/IdCardPuckStudio';
+import { isIdCardTaskKey } from 'src/lib/templates/idCardPuckStarter';
 
 export default function DeveloperTemplatePuckBuilder({
     taskKey,
@@ -78,6 +80,18 @@ export default function DeveloperTemplatePuckBuilder({
                     Return to Templates
                 </button>
             </div>
+        );
+    }
+
+    if (isIdCardTaskKey(taskKey)) {
+        return (
+            <IdCardPuckStudio
+                mode="developer"
+                initialTemplate={template}
+                taskKey={taskKey}
+                onSave={handleSave}
+                onExitUrl={exitUrl}
+            />
         );
     }
 

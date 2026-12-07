@@ -8,6 +8,8 @@ const TASK_ROUTE_MAP: any = {
     teacher_id_card: '/developer/templates/teacher-id-card/builder',
     officer_id: '/developer/templates/officer-id-card/builder',
     officer_id_card: '/developer/templates/officer-id-card/builder',
+    developer_id: '/developer/templates/developer-id-card/builder',
+    developer_id_card: '/developer/templates/developer-id-card/builder',
     student_tc: '/developer/templates/tc/builder',
     tc: '/developer/templates/tc/builder',
     student_testimonial: '/developer/templates/testimonial/builder',

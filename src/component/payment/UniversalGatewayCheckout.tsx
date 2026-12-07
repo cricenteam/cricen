@@ -609,9 +609,7 @@ export default function UniversalGatewayCheckout({ isOpen, onClose, invoice, ava
         <div className="w-full max-w-lg my-auto bg-white dark:bg-slate-900 rounded-md p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xl space-y-3">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
             <div>
-              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200 uppercase">
-                Payment Settled
-              </span>
+
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-1">
                 Official Transaction Receipt
               </h3>

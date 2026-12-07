@@ -411,9 +411,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
-              Institutional Profile CMS
-            </span>
+
             <span className="text-xs text-slate-400 font-mono">
               {website?.domain || 'Portal'}
             </span>
@@ -526,8 +524,6 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
           Loading {activeTab.replace('_', ' ')} data...
         </span>
       </div>) : currentList.length === 0 ? (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-12 text-center space-y-3">
-        <div className="w-12 h-12 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
-        </div>
         <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
           No {activeTab.replace('_', ' ')} found
         </h3>

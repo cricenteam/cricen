@@ -22,17 +22,6 @@ const Admission = () => {
             Applications for regular terms and specialized academic programs are evaluated transparently. Submit admission forms online or verify pre-registered student codes directly with the admissions registry.
           </p>
 
-          <div className="flex flex-wrap gap-2 pt-1 text-xs">
-            <span className="px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-[10px] font-semibold uppercase tracking-wider">
-              Verified Merit Evaluation
-            </span>
-            <span className="px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-semibold uppercase tracking-wider">
-              Automated Section Placement
-            </span>
-            <span className="px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-semibold uppercase tracking-wider">
-              Digital Payment &amp; Invoicing
-            </span>
-          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 shrink-0 w-full sm:w-auto">

@@ -201,9 +201,7 @@ export default function InstitutionalMissionsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                Institution Profile
-              </span>
+
               <span className="text-xs text-slate-400 font-mono">
                 {website?.domain || 'Portal'}
               </span>

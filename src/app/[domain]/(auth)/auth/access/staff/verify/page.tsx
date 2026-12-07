@@ -94,9 +94,7 @@ function StaffVerifyInner() {
     }
     if (status === 'invalid' || status === 'expired' || status === 'used') {
         return (<div className="space-y-4 text-center py-6">
-        <span className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wider px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 inline-block">
-          [{status.toUpperCase()}]
-        </span>
+
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
           {status === 'expired' ? 'Invitation Expired' : status === 'used' ? 'Account Already Configured' : 'Invalid Link'}
         </h2>
@@ -114,9 +112,7 @@ function StaffVerifyInner() {
     }
     if (status === 'success') {
         return (<div className="space-y-3 text-center py-6">
-        <span className="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 inline-block">
-          [Success]
-        </span>
+
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
           Account Setup Completed
         </h2>
@@ -186,11 +182,9 @@ export default function StaffVerifyPage() {
     const { website, tenantUrl } = useTenantWebsite();
     return (<div className="w-full min-h-[80vh] flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-6 sm:p-8 shadow-xs space-y-6">
-        
+
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 inline-block">
-            {website?.name || 'Staff Onboarding'}
-          </span>
+
           <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
             Staff Profile Verification
           </h1>

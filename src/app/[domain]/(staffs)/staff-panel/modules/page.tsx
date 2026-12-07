@@ -121,9 +121,7 @@ export default function TenantModulesPage() {
             <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               School Modules &amp; Services Directory
             </h1>
-            <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
-              {website?.name || 'Campus Portal'}
-            </span>
+
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Browse and configure all functional modules enabled on this campus website, including public portal pages and staff back-office workstations.

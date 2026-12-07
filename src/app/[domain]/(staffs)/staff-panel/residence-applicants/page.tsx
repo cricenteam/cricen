@@ -107,9 +107,7 @@ export default function ResidenceApplicantsPage() {
     <div className="w-full space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 inline-block mb-1">
-            Hall Applications &amp; Resident Queue
-          </span>
+
           <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
             Residence Seat Applications Desk
           </h1>

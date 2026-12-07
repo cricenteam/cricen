@@ -123,9 +123,7 @@ export default function CandidateUploadPage() {
     if (!applicant) {
         return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 py-10 px-4 sm:px-6 lg:px-8">
         <div className="w-full max-w-2xl mx-auto bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-8 sm:p-10 text-center space-y-3 shadow-xs">
-          <span className="text-xs uppercase tracking-[0.25em] font-semibold px-3 py-1 rounded-full border bg-secondary/10 text-secondary border-secondary/20 inline-block">
-            Not Found
-          </span>
+
           <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white mt-2">
             Applicant Record Not Found
           </h3>
@@ -144,9 +142,7 @@ export default function CandidateUploadPage() {
         return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 py-10 px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="w-full max-w-2xl mx-auto bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-8 sm:p-10 space-y-5 text-center shadow-xs">
           <div>
-            <span className="text-xs uppercase tracking-[0.25em] font-semibold px-3.5 py-1 rounded-full border bg-primary/10 text-primary border-primary/20 inline-block">
-              Fee Clearance Required
-            </span>
+
             <h2 className="font-serif text-2xl sm:text-3xl font-normal text-slate-900 dark:text-white mt-3 tracking-tight">
               Application Fee Clearance Required
             </h2>
@@ -185,9 +181,7 @@ export default function CandidateUploadPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="text-xs uppercase tracking-[0.2em] font-semibold px-3 py-0.5 rounded-full border bg-primary/10 text-primary border-primary/20">
-                  Application Verified
-                </span>
+
                 <span className="text-xs font-mono font-semibold text-slate-500">
                   #{applicant.application_no}
                 </span>
@@ -250,9 +244,7 @@ export default function CandidateUploadPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-5">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-xs uppercase tracking-[0.2em] font-semibold px-3 py-0.5 rounded-full border bg-primary/10 text-primary border-primary/20">
-                Step 3 of 3: Media Upload
-              </span>
+
               <span className="text-xs font-mono font-semibold text-slate-500">
                 Tracking: {applicant.application_no}
               </span>

@@ -1,5 +1,8 @@
 import { queryDb } from '../database/db';
-import { TASK_CONFIGS, generateStarterFabricJSON } from './fabricTemplates';
+import { ALL_TASKS } from './templateTables';
+import { getDefaultMergeTagsForTask } from './mergeTags';
+import { generateStarterIdCardPuckData, isIdCardTaskKey } from './idCardPuckStarter';
+import { generateStarterDocumentPuckData } from './documentPuckStarter';
 
 export interface SeedTemplateResult {
   action: 'created' | 'already_exists' | 'error';
@@ -11,11 +14,10 @@ export interface SeedTemplateResult {
 
 export async function seedSystemTemplates(developerId: string | number | null = null): Promise<SeedTemplateResult[]> {
   const results: SeedTemplateResult[] = [];
-  for (const [key, cfg] of Object.entries(TASK_CONFIGS)) {
+  for (const cfg of ALL_TASKS) {
     try {
-      const fabricJSON = generateStarterFabricJSON(key);
-      const defaultSlug = `default-${cfg.slug}`;
-      const defaultName = `Standard Default ${cfg.name}`;
+      const defaultSlug = `default-${cfg.key.replace(/_/g, '-')}`;
+      const defaultName = `Standard Default ${cfg.title}`;
 
       const checkRes = await queryDb(
         `SELECT id FROM ${cfg.systemTable} WHERE slug = $1 LIMIT 1`,
@@ -23,21 +25,31 @@ export async function seedSystemTemplates(developerId: string | number | null = 
       );
 
       if (checkRes.rows.length === 0) {
+        const unit = cfg.defaultUnit || (cfg.category === 'poster' ? 'px' : 'mm');
+        const puckFront = isIdCardTaskKey(cfg.key)
+          ? generateStarterIdCardPuckData(cfg.key, 'front', { width: cfg.defaultWidth, height: cfg.defaultHeight, unit })
+          : generateStarterDocumentPuckData(cfg.key, 'front');
+        const puckBack = cfg.supportsBackSide
+          ? (isIdCardTaskKey(cfg.key)
+              ? generateStarterIdCardPuckData(cfg.key, 'back', { width: cfg.defaultWidth, height: cfg.defaultHeight, unit })
+              : generateStarterDocumentPuckData(cfg.key, 'back'))
+          : { root: { props: {} }, content: [], zones: {} };
+
         const insertRes = await queryDb(
           `INSERT INTO ${cfg.systemTable} 
-           (name, slug, description, dimension_width, dimension_height, dimension_unit, fabric_data, fabric_back_data, available_merge_tags, is_active, is_system_default, created_by_developer_id)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE, TRUE, $10)
+           (name, slug, description, dimension_width, dimension_height, dimension_unit, puck_data, puck_back_data, fabric_data, fabric_back_data, available_merge_tags, is_active, is_system_default, created_by_developer_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, '{}'::jsonb, '{}'::jsonb, $9, TRUE, TRUE, $10)
            RETURNING id, name, slug`,
           [
             defaultName,
             defaultSlug,
-            `Official standard visual template for ${cfg.name}. Built with Fabric.js vector canvas.`,
-            cfg.dimension_width,
-            cfg.dimension_height,
-            cfg.dimension_unit,
-            JSON.stringify(fabricJSON),
-            cfg.hasBackSide ? JSON.stringify({ version: '5.3.0', background: '#ffffff', objects: [] }) : '{}',
-            JSON.stringify(cfg.mergeTags || []),
+            `Official standard visual Puck template for ${cfg.title}.`,
+            cfg.defaultWidth,
+            cfg.defaultHeight,
+            unit,
+            JSON.stringify(puckFront),
+            JSON.stringify(puckBack),
+            JSON.stringify(getDefaultMergeTagsForTask(cfg.key)),
             developerId,
           ]
         );

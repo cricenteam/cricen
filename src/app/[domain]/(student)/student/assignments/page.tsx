@@ -98,9 +98,7 @@ export default function StudentAssignmentsPage() {
     return (<div className="w-full space-y-4">
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded inline-block mb-1">
-            Academic Coursework
-          </span>
+
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
             Course Assignments &amp; Homework Tasks
           </h1>

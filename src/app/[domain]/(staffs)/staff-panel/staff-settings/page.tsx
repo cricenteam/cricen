@@ -153,16 +153,14 @@ export default function StaffSettingsPage() {
         return <TenantLoader fullScreen={false}/>;
     }
     return (<div className="w-full space-y-5">
-      
+
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               Staff Settings &amp; Profile Management
             </h1>
-            <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
-              Personal Configuration
-            </span>
+
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Update your personal identification, security credentials, contact details, and work experience dossier.
@@ -317,7 +315,6 @@ export default function StaffSettingsPage() {
 
               <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input type="checkbox" checked={isTwoFactorEnabled} onChange={(e: any) => setIsTwoFactorEnabled(e.target.checked)} className="sr-only peer"/>
-                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer dark:bg-slate-800 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
               </label>
             </div>
 

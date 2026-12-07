@@ -100,9 +100,7 @@ export default function PaymentGatewayCheckout({
           <BiCheckCircle />
         </div>
         <div className="space-y-1.5">
-          <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-            Payment Settled
-          </span>
+
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Invoice Completed</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             This invoice has been completed and verified. Your subscription is active.
@@ -164,9 +162,7 @@ export default function PaymentGatewayCheckout({
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
                 SSLCommerz Checkout
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-                Pending Payment
-              </span>
+
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Complete your subscription invoice or request developer manual payment verification.

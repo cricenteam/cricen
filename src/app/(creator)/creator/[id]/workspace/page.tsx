@@ -531,9 +531,7 @@ function WorkspaceContent() {
       <div className="bg-white border border-slate-200/80 rounded-xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
-              Institutional Workspace
-            </span>
+
             <span className="text-[11px] font-mono text-slate-500">
               {websites.length} of {maxWebsites} Websites Provisioned
             </span>

@@ -53,10 +53,7 @@ export default function ExamFeesPayPage() {
             <Link href="/pay" className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
               &larr; Fee Payment Portal
             </Link>
-            <span className="text-slate-300 dark:text-slate-600">/</span>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-primary/10 text-primary border-primary/20 uppercase tracking-wider">
-              Examination Clearance
-            </span>
+
           </div>
           <div className="w-full flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
@@ -165,9 +162,7 @@ export default function ExamFeesPayPage() {
                     </table>
                   </div>)}
               </div>) : !searching ? (<div className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-10 text-center space-y-2 shadow-xs">
-                <span className="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full border bg-secondary/10 text-secondary border-secondary/20 uppercase tracking-wider">
-                  Not Found
-                </span>
+
                 <h3 className="font-serif text-lg text-slate-900 dark:text-white mt-2">
                   No Record Matching &quot;{studentId}&quot;
                 </h3>

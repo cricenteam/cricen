@@ -292,9 +292,7 @@ export default function MetaMessenger({
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">{title}</h1>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800 uppercase">
-              Meta Graph API
-            </span>
+
             <span
               className={`inline-flex items-center gap-1 text-[9px] font-medium px-1.5 py-0.5 rounded border ${
                 socketConnected

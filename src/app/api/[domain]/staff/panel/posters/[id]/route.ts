@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStaffSession } from 'src/lib/middleware/staff';
-import { generateStarterFabricJSON } from 'src/lib/templates/fabricTemplates';
 import { generateStarterDocumentPuckData, hasValidPuckContent } from 'src/lib/templates/documentPuckService';
 async function verifyStaffAccess(request: any, context: any) {
     const website = await resolveWebsiteFromRequest(request, context);
@@ -31,7 +30,6 @@ export async function GET(request: any, context: any) {
         const { website } = auth;
         const { id } = await context.params;
         if (id === 'new') {
-            const starterJSON = generateStarterFabricJSON('poster');
             const starterPuck = generateStarterDocumentPuckData('poster', 'front');
             return NextResponse.json({
                 success: true,
@@ -44,8 +42,6 @@ export async function GET(request: any, context: any) {
                     dimension_unit: 'px',
                     custom_puck_data: starterPuck,
                     puck_data: starterPuck,
-                    custom_fabric_data: starterJSON,
-                    fabric_data: starterJSON,
                     website_id: website.id,
                 },
                 website: { id: website.id, name: website.name },

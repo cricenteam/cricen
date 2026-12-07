@@ -1,19 +1,33 @@
 'use client';
 import React from 'react';
-import { Config, DropZone, Viewports } from '@puckeditor/core';
+import { ComponentConfig, Config, Viewports } from '@puckeditor/core';
 import { normalizePuckData, PuckDataShape } from 'src/lib/themes/types';
-import { resolveTailwindBoxStyle, TAILWIND_BOX_FIELDS, TAILWIND_TEXT_FIELDS } from 'src/lib/puck/tailwindStyleHelpers';
+import {
+    FLEX_ALIGN_OPTIONS,
+    FLEX_JUSTIFY_OPTIONS,
+    JUSTIFY_ITEMS_OPTIONS,
+    resolveItemWrapperClasses,
+    resolveTailwindBoxStyle,
+    TAILWIND_BOX_FIELDS,
+    TAILWIND_ITEM_LAYOUT_FIELDS,
+    TAILWIND_TEXT_FIELDS,
+} from 'src/lib/puck/tailwindStyleHelpers';
+import { createColorPickerField } from 'src/component/themes/puckFields';
+import { InlinePuckText } from 'src/component/themes/blocks/InlinePuckText';
+import { createShapeBlockConfig } from 'src/component/puck/ShapeBlock';
+import { toCardPixels } from 'src/lib/templates/idCardPuckStarter';
 
 export const DOCUMENT_PUCK_VIEWPORTS: Viewports = [
-    { width: 375, height: 'auto', label: 'Mobile (375px)' },
-    { width: 768, height: 'auto', label: 'Card / Tablet (768px)' },
-    { width: 1024, height: 'auto', label: 'A4 / Desktop (1024px)' },
+    { width: 794, height: 'auto', label: 'A4 Portrait (210×297 mm)' },
+    { width: 1123, height: 'auto', label: 'A4 Landscape (297×210 mm)' },
+    { width: 1080, height: 'auto', label: 'Poster (1080 px)' },
 ];
 
-export function interpolateDocumentText(text: any, replacements: Record<string, any>): string {
+export function interpolateDocumentText(text: any, replacements?: Record<string, any>): string {
     if (text === null || text === undefined) return '';
     let str = String(text);
-    for (const [rawKey, rawVal] of Object.entries(replacements || {})) {
+    if (!replacements) return str;
+    for (const [rawKey, rawVal] of Object.entries(replacements)) {
         const cleanVal = rawVal === null || rawVal === undefined ? '' : String(rawVal);
         const keyWithBraces = rawKey.startsWith('{{') ? rawKey : `{{${rawKey}}}`;
         const escaped = keyWithBraces.replace(/([{}])/g, '\\$1');
@@ -70,203 +84,964 @@ function isRenderableImageUrl(src?: string): boolean {
     return clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('/') || clean.startsWith('data:image/');
 }
 
-export const DocHeaderBlock = {
-    label: 'Document Header & Emblem',
+function buildDocQrMatrix(seedText: string, size = 13): boolean[][] {
+    const str = String(seedText || 'DOC-VERIFY');
+    let hash = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+    const grid: boolean[][] = [];
+    for (let r = 0; r < size; r++) {
+        const row: boolean[] = [];
+        for (let c = 0; c < size; c++) {
+            const inTL = r < 4 && c < 4;
+            const inTR = r < 4 && c >= size - 4;
+            const inBL = r >= size - 4 && c < 4;
+            if (inTL || inTR || inBL) {
+                const rr = r >= size - 4 ? r - (size - 4) : r;
+                const cc = c >= size - 4 ? c - (size - 4) : c;
+                const border = rr === 0 || rr === 3 || cc === 0 || cc === 3;
+                const center = rr >= 1 && rr <= 2 && cc >= 1 && cc <= 2 && (rr === 1 || cc === 1);
+                row.push(border || center);
+            } else {
+                hash = Math.imul(hash ^ (r * 31 + c * 17), 16777619);
+                row.push(((hash >>> 0) % 10) < 5);
+            }
+        }
+        grid.push(row);
+    }
+    return grid;
+}
+
+const DOC_API_FIELD_OPTIONS = [
+    { label: 'Custom Text / Tags Below', value: '_custom' },
+    { label: 'School / Institution ({{school_name}})', value: '{{school_name}}' },
+    { label: 'School Address ({{school_address}})', value: '{{school_address}}' },
+    { label: 'Recipient Name ({{recipient_name}})', value: '{{recipient_name}}' },
+    { label: 'Student Name ({{student_name}})', value: '{{student_name}}' },
+    { label: 'Applicant Name ({{applicant_name}})', value: '{{applicant_name}}' },
+    { label: 'Award Title ({{award_title}})', value: '{{award_title}}' },
+    { label: 'Certificate ID ({{certificate_no}})', value: '{{certificate_no}}' },
+    { label: 'TC Serial No ({{tc_serial}})', value: '{{tc_serial}}' },
+    { label: 'Testimonial Ref ({{testimonial_no}})', value: '{{testimonial_no}}' },
+    { label: 'Receipt No ({{receipt_no}})', value: '{{receipt_no}}' },
+    { label: 'Issue Date ({{issue_date}})', value: '{{issue_date}}' },
+    { label: 'Event Date ({{event_date}})', value: '{{event_date}}' },
+    { label: 'Father Name ({{father_name}})', value: '{{father_name}}' },
+    { label: 'Mother Name ({{mother_name}})', value: '{{mother_name}}' },
+    { label: 'Registration No ({{registration_no}})', value: '{{registration_no}}' },
+    { label: 'Class Name ({{class_name}})', value: '{{class_name}}' },
+    { label: 'Exam Roll ({{exam_roll}})', value: '{{exam_roll}}' },
+    { label: 'Application No ({{application_no}})', value: '{{application_no}}' },
+    { label: 'Achievement Text ({{achievement_description}})', value: '{{achievement_description}}' },
+    { label: 'Paid Amount ({{paid_amount}})', value: '{{paid_amount}}' },
+    { label: 'Poster Headline ({{headline}})', value: '{{headline}}' },
+    { label: 'Poster CTA ({{call_to_action}})', value: '{{call_to_action}}' },
+];
+
+/* ============================================================================
+ * SLOT-BASED CONTAINERS (EXACT THEME BUILDER STRUCTURE)
+ * ============================================================================ */
+
+export const DocSectionBox: ComponentConfig<any> = {
+    label: 'Section / Flex & Grid Box',
+    inline: true,
     fields: {
-        title: { type: 'text' as const, label: 'Institution Title ({{school_name}})' },
-        subtitle: { type: 'text' as const, label: 'Subtitle / Address' },
-        badgeText: { type: 'text' as const, label: 'Document Type Badge' },
-        logoUrl: { type: 'text' as const, label: 'Logo URL ({{institution_logo}})' },
-        bgColor: { type: 'text' as const, label: 'Header Background (hex)' },
-        accentColor: { type: 'text' as const, label: 'Accent Color (hex)' },
-        textColor: { type: 'text' as const, label: 'Text Color (hex)' },
-        tailwindClasses: { type: 'text' as const, label: 'Custom Tailwind Classes' },
-        alignment: {
-            type: 'radio' as const,
-            label: 'Alignment',
+        content: { type: 'slot' },
+        layoutDirection: {
+            type: 'select',
+            label: 'Container Layout Mode',
             options: [
-                { label: 'Center', value: 'center' },
-                { label: 'Left', value: 'left' },
+                { label: 'Vertical Stack (flex-col)', value: 'flex flex-col' },
+                { label: 'Horizontal Row Wrap (flex-row flex-wrap)', value: 'flex flex-row flex-wrap' },
+                { label: 'Horizontal Row (flex-row)', value: 'flex flex-row' },
+                { label: 'Grid: 2 Columns', value: 'grid grid-cols-2' },
+                { label: 'Grid: 3 Columns', value: 'grid grid-cols-3' },
+                { label: 'Grid: 4 Columns', value: 'grid grid-cols-4' },
             ],
         },
-        showCurvedWave: {
-            type: 'radio' as const,
-            label: 'ID Card Curved Wave',
+        justifyContent: {
+            type: 'select',
+            label: 'Main-Axis Align (Justify)',
+            options: FLEX_JUSTIFY_OPTIONS,
+        },
+        alignItems: {
+            type: 'select',
+            label: 'Cross-Axis Align (Items)',
+            options: FLEX_ALIGN_OPTIONS,
+        },
+        justifyItems: {
+            type: 'select',
+            label: 'Grid Cell Align (justify-items)',
+            options: JUSTIFY_ITEMS_OPTIONS,
+        },
+        gapCss: { type: 'text', label: 'Gap (e.g. 12px)' },
+        flexGrowPage: {
+            type: 'radio',
+            label: 'Expand Page Middle Height',
             options: [
-                { label: 'Yes', value: true },
-                { label: 'No', value: false },
+                { label: 'Auto Height', value: false },
+                { label: 'Expand (flex-1)', value: true },
             ],
         },
+        ...TAILWIND_BOX_FIELDS,
+        bgColor: createColorPickerField('Background Color', ''),
+        textColor: createColorPickerField('Text Color', ''),
+        borderColor: createColorPickerField('Border Color', ''),
     },
     defaultProps: {
-        title: '{{school_name}}',
-        subtitle: '{{institution_address}}',
-        badgeText: 'Official Document',
-        logoUrl: '{{institution_logo}}',
-        bgColor: '#1e40af',
-        accentColor: '#0ea5e9',
-        textColor: '#ffffff',
-        alignment: 'center',
-        showCurvedWave: false,
+        content: [],
+        layoutDirection: 'flex flex-col',
+        justifyContent: 'justify-center',
+        alignItems: 'items-center',
+        justifyItems: 'justify-items-stretch',
+        gapCss: '10px',
+        flexGrowPage: false,
+        paddingClass: 'p-6',
+        tailwindClasses: '',
     },
-    render: ({ title, subtitle, badgeText, logoUrl, bgColor = '#1e40af', accentColor = '#0ea5e9', textColor = '#ffffff', alignment = 'center', showCurvedWave = false, tailwindClasses = '' }: any) => {
-        const hasLogo = isRenderableImageUrl(logoUrl);
+    render: (props: any) => {
+        const ContentSlot = props.content;
+        const layout = props.layoutDirection || 'flex flex-col';
+        const collisionAxis = layout.includes('flex-row') || layout.includes('grid') ? 'dynamic' : 'y';
+        const resolved = resolveTailwindBoxStyle(props);
+        const jItems = layout.includes('grid') ? (props.justifyItems || 'justify-items-stretch') : '';
+
+        return (
+            <section
+                ref={props.puck?.dragRef}
+                className={`w-full ${props.flexGrowPage ? 'flex-1' : ''} ${resolved.className}`}
+                style={resolved.style}
+            >
+                {typeof ContentSlot === 'function' ? (
+                    <ContentSlot
+                        minEmptyHeight={44}
+                        collisionAxis={collisionAxis}
+                        className={`w-full h-full ${layout} ${props.justifyContent || 'justify-center'} ${props.alignItems || 'items-center'} ${jItems}`}
+                        style={{ gap: props.gapCss || '10px' }}
+                    />
+                ) : null}
+            </section>
+        );
+    },
+};
+
+export const DocColumnsBlock: ComponentConfig<any> = {
+    label: 'Multi-Column Row (2–4 Cols)',
+    inline: true,
+    fields: {
+        columns: {
+            type: 'select',
+            label: 'Column Count',
+            options: [
+                { label: '2 Columns', value: 2 },
+                { label: '3 Columns', value: 3 },
+                { label: '4 Columns', value: 4 },
+            ],
+        },
+        templateColumns: { type: 'text', label: 'Column Sizes (e.g. 1fr auto 1fr)' },
+        gapCss: { type: 'text', label: 'Column Gap (e.g. 16px)' },
+        rowAlignItems: {
+            type: 'select',
+            label: 'Row Vertical Align',
+            options: [
+                { label: 'Bottom (end)', value: 'end' },
+                { label: 'Center', value: 'center' },
+                { label: 'Top (start)', value: 'start' },
+                { label: 'Stretch', value: 'stretch' },
+            ],
+        },
+        colJustifyContent: {
+            type: 'select',
+            label: 'Inside-Cell Vertical Align',
+            options: FLEX_JUSTIFY_OPTIONS,
+        },
+        colAlignItems: {
+            type: 'select',
+            label: 'Inside-Cell Horizontal Align',
+            options: FLEX_ALIGN_OPTIONS,
+        },
+        col_0: { type: 'slot' },
+        col_1: { type: 'slot' },
+        col_2: { type: 'slot' },
+        col_3: { type: 'slot' },
+        ...TAILWIND_BOX_FIELDS,
+        bgColor: createColorPickerField('Row Background Color', ''),
+        borderColor: createColorPickerField('Row Border Color', ''),
+    },
+    defaultProps: {
+        columns: 3,
+        templateColumns: '',
+        gapCss: '16px',
+        rowAlignItems: 'end',
+        colJustifyContent: 'justify-center',
+        colAlignItems: 'items-stretch',
+        paddingClass: 'p-6',
+        col_0: [],
+        col_1: [],
+        col_2: [],
+        col_3: [],
+        tailwindClasses: '',
+    },
+    render: (props: any) => {
+        const cols = [2, 3, 4].includes(Number(props.columns)) ? Number(props.columns) : 3;
+        const gridCols = props.templateColumns?.trim()
+            ? props.templateColumns.trim()
+            : `repeat(${cols}, minmax(0, 1fr))`;
+        const resolved = resolveTailwindBoxStyle(props, 'w-full');
+        const slotList = [props.col_0, props.col_1, props.col_2, props.col_3];
+        const indices = Array.from({ length: cols }, (_, i) => i);
+
+        return (
+            <div ref={props.puck?.dragRef} className={resolved.className} style={resolved.style}>
+                <div
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: gridCols,
+                        gap: props.gapCss || '16px',
+                        alignItems: props.rowAlignItems || 'end',
+                        width: '100%',
+                    }}
+                >
+                    {indices.map((idx) => {
+                        const ColSlot = slotList[idx];
+                        return (
+                            <div key={idx} className="min-w-0 h-full">
+                                {typeof ColSlot === 'function' ? (
+                                    <ColSlot
+                                        minEmptyHeight={44}
+                                        collisionAxis="y"
+                                        className={`w-full h-full flex flex-col gap-2 ${props.colJustifyContent || 'justify-center'} ${props.colAlignItems || 'items-stretch'}`}
+                                    />
+                                ) : null}
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        );
+    },
+};
+
+export const DocCardFrameBlock: ComponentConfig<any> = {
+    label: 'Styled Frame / Certificate Body Card',
+    inline: true,
+    fields: {
+        content: { type: 'slot' },
+        title: { type: 'text', label: 'Optional Frame Title' },
+        gapCss: { type: 'text', label: 'Inner Item Gap (e.g. 12px)' },
+        flexGrowPage: {
+            type: 'radio',
+            label: 'Expand Page Middle Height',
+            options: [
+                { label: 'Auto Height', value: false },
+                { label: 'Expand (flex-1)', value: true },
+            ],
+        },
+        ...TAILWIND_BOX_FIELDS,
+        bgColor: createColorPickerField('Card Fill Color', '#fffef9'),
+        textColor: createColorPickerField('Text Color', ''),
+        borderColor: createColorPickerField('Border Color', '#f59e0b'),
+    },
+    defaultProps: {
+        content: [],
+        title: '',
+        gapCss: '12px',
+        flexGrowPage: false,
+        bgColor: '#fffef9',
+        borderColor: '#f59e0b',
+        borderWidthClass: 'border',
+        borderRadiusClass: 'rounded-xl',
+        paddingClass: 'p-6',
+        marginClass: 'm-4',
+        tailwindClasses: '',
+    },
+    render: (props: any) => {
+        const ContentSlot = props.content;
+        const resolved = resolveTailwindBoxStyle(props);
+        const replacements = props.puck?.metadata?.previewReplacements;
+        const resolvedTitle = interpolateDocumentText(props.title, replacements);
+
         return (
             <div
-                className={tailwindClasses}
+                ref={props.puck?.dragRef}
+                className={`${props.flexGrowPage ? 'flex-1' : ''} ${resolved.className}`}
+                style={resolved.style}
+            >
+                {resolvedTitle && (
+                    <div className="text-xs font-bold uppercase tracking-wider mb-3 opacity-80">
+                        {resolvedTitle}
+                    </div>
+                )}
+                {typeof ContentSlot === 'function' ? (
+                    <ContentSlot
+                        minEmptyHeight={64}
+                        collisionAxis="y"
+                        className="w-full h-full flex flex-col justify-center"
+                        style={{ gap: props.gapCss || '12px' }}
+                    />
+                ) : null}
+            </div>
+        );
+    },
+};
+
+/* ============================================================================
+ * MOVABLE ATOMIC DOCUMENT ELEMENTS (inline: true + ref={props.puck?.dragRef})
+ * ============================================================================ */
+
+export const DocHeadingBlock: ComponentConfig<any> = {
+    label: 'Heading / Name / Certificate Title',
+    inline: true,
+    fields: {
+        fieldTag: {
+            type: 'select',
+            label: 'API Key (Quick Pick)',
+            options: DOC_API_FIELD_OPTIONS,
+        },
+        text: { type: 'text', label: 'Heading Text (supports {{tags}})' },
+        fontSize: { type: 'text', label: 'Font Size (e.g. 28px)' },
+        fontWeight: {
+            type: 'select',
+            label: 'Weight',
+            options: [
+                { label: 'Medium', value: '500' },
+                { label: 'Semi-Bold', value: '600' },
+                { label: 'Bold', value: '700' },
+                { label: 'Extra Bold', value: '800' },
+                { label: 'Black', value: '900' },
+            ],
+        },
+        fontFamily: {
+            type: 'select',
+            label: 'Font Family',
+            options: [
+                { label: 'Classic Serif (Georgia)', value: 'Georgia, serif' },
+                { label: 'Sans (Inter)', value: 'Inter, system-ui, sans-serif' },
+                { label: 'Monospace', value: 'ui-monospace, monospace' },
+            ],
+        },
+        color: createColorPickerField('Heading Color', '#b45309'),
+        align: {
+            type: 'radio',
+            label: 'Align',
+            options: [
+                { label: 'Left', value: 'left' },
+                { label: 'Center', value: 'center' },
+                { label: 'Right', value: 'right' },
+            ],
+        },
+        uppercase: {
+            type: 'radio',
+            label: 'Case',
+            options: [
+                { label: 'Normal', value: false },
+                { label: 'UPPERCASE', value: true },
+            ],
+        },
+        letterSpacing: { type: 'text', label: 'Letter Spacing (e.g. 0.5px)' },
+        underlineColor: createColorPickerField('Bottom Accent Line Color (optional)', ''),
+        padding: { type: 'text', label: 'Padding (e.g. 4px 16px)' },
+        ...TAILWIND_TEXT_FIELDS,
+        ...TAILWIND_ITEM_LAYOUT_FIELDS,
+    },
+    defaultProps: {
+        fieldTag: '_custom',
+        text: '{{recipient_name}}',
+        fontSize: '28px',
+        fontWeight: '800',
+        fontFamily: 'Georgia, serif',
+        color: '#b45309',
+        align: 'center',
+        uppercase: false,
+        letterSpacing: '0.5px',
+        underlineColor: '#d97706',
+        padding: '4px 18px',
+        tailwindClasses: '',
+    },
+    render: (props: any) => {
+        const replacements = props.puck?.metadata?.previewReplacements;
+        const isEditing = Boolean(props.puck?.isEditing);
+        const token = props.fieldTag && props.fieldTag !== '_custom' ? props.fieldTag : props.text;
+        const resolvedText = interpolateDocumentText(token, replacements);
+        const resolved = resolveTailwindBoxStyle({
+            ...props,
+            textColor: props.textColor || props.color || '#0f172a',
+        });
+        const wrapCls = resolveItemWrapperClasses(props, 'w-full min-w-0');
+        const alignVal = props.align || 'center';
+
+        return (
+            <div ref={props.puck?.dragRef} className={wrapCls} style={{ textAlign: alignVal }}>
+                <div
+                    className={resolved.className}
+                    style={{
+                        display: props.underlineColor?.trim() ? 'inline-block' : 'block',
+                        padding: props.padding || '4px 12px',
+                        fontSize: props.fontSize || '24px',
+                        fontWeight: props.fontWeight || '700',
+                        fontFamily: props.fontFamily || 'Georgia, serif',
+                        letterSpacing: props.letterSpacing || '0px',
+                        textTransform: props.uppercase ? 'uppercase' : 'none',
+                        borderBottom: props.underlineColor?.trim()
+                            ? `2px solid ${props.underlineColor.trim()}`
+                            : undefined,
+                        lineHeight: 1.25,
+                        ...resolved.style,
+                    }}
+                >
+                    {props.fieldTag && props.fieldTag !== '_custom' ? (
+                        resolvedText
+                    ) : (
+                        <InlinePuckText
+                            nodeId={props.id}
+                            propKey="text"
+                            rawValue={props.text || ''}
+                            renderedValue={resolvedText}
+                            isEditing={isEditing}
+                        />
+                    )}
+                </div>
+            </div>
+        );
+    },
+};
+
+export const DocTextBlock: ComponentConfig<any> = {
+    label: 'Text / Paragraph / API Tag',
+    inline: true,
+    fields: {
+        fieldTag: {
+            type: 'select',
+            label: 'API Key (Quick Pick)',
+            options: DOC_API_FIELD_OPTIONS,
+        },
+        text: { type: 'textarea', label: 'Text Content (supports {{tags}})' },
+        fontSize: { type: 'text', label: 'Font Size (e.g. 13px)' },
+        fontWeight: {
+            type: 'select',
+            label: 'Weight',
+            options: [
+                { label: 'Normal', value: '400' },
+                { label: 'Medium', value: '500' },
+                { label: 'Semi-Bold', value: '600' },
+                { label: 'Bold', value: '700' },
+                { label: 'Extra Bold', value: '800' },
+            ],
+        },
+        fontFamily: {
+            type: 'select',
+            label: 'Font Family',
+            options: [
+                { label: 'Sans (Inter)', value: 'Inter, system-ui, sans-serif' },
+                { label: 'Classic Serif (Georgia)', value: 'Georgia, serif' },
+                { label: 'Monospace', value: 'ui-monospace, monospace' },
+            ],
+        },
+        color: createColorPickerField('Text Color', '#0f172a'),
+        align: {
+            type: 'radio',
+            label: 'Align',
+            options: [
+                { label: 'Left', value: 'left' },
+                { label: 'Center', value: 'center' },
+                { label: 'Right', value: 'right' },
+                { label: 'Justify', value: 'justify' },
+            ],
+        },
+        lineHeight: { type: 'text', label: 'Line Height (e.g. 1.65)' },
+        padding: { type: 'text', label: 'Padding (e.g. 4px 12px)' },
+        ...TAILWIND_TEXT_FIELDS,
+        ...TAILWIND_ITEM_LAYOUT_FIELDS,
+    },
+    defaultProps: {
+        fieldTag: '_custom',
+        text: 'Custom document text or {{student_name}}',
+        fontSize: '13px',
+        fontWeight: '500',
+        fontFamily: 'Inter, system-ui, sans-serif',
+        color: '#0f172a',
+        align: 'center',
+        lineHeight: '1.65',
+        padding: '4px 12px',
+        tailwindClasses: '',
+    },
+    render: (props: any) => {
+        const replacements = props.puck?.metadata?.previewReplacements;
+        const isEditing = Boolean(props.puck?.isEditing);
+        const token = props.fieldTag && props.fieldTag !== '_custom' ? props.fieldTag : props.text;
+        const resolvedText = interpolateDocumentText(token, replacements);
+        const resolved = resolveTailwindBoxStyle({
+            ...props,
+            textColor: props.textColor || props.color || '#0f172a',
+        });
+        const wrapCls = resolveItemWrapperClasses(props, 'w-full min-w-0');
+
+        return (
+            <div ref={props.puck?.dragRef} className={wrapCls}>
+                <div
+                    className={resolved.className}
+                    style={{
+                        padding: props.paddingClass ? undefined : (props.padding || '4px 12px'),
+                        fontSize: props.fontSizeClass ? undefined : (props.fontSize || '13px'),
+                        fontWeight: props.fontWeightClass ? undefined : (props.fontWeight || '500'),
+                        fontFamily: props.fontFamily || 'Inter, system-ui, sans-serif',
+                        textAlign: props.textAlignClass ? undefined : (props.align || 'center'),
+                        whiteSpace: 'pre-line',
+                        lineHeight: props.lineHeight || 1.65,
+                        ...resolved.style,
+                    }}
+                >
+                    {props.fieldTag && props.fieldTag !== '_custom' ? (
+                        resolvedText
+                    ) : (
+                        <InlinePuckText
+                            nodeId={props.id}
+                            propKey="text"
+                            rawValue={props.text || ''}
+                            renderedValue={resolvedText}
+                            isEditing={isEditing}
+                            multiline
+                        />
+                    )}
+                </div>
+            </div>
+        );
+    },
+};
+
+export const DocKeyValueRowBlock: ComponentConfig<any> = {
+    label: 'Single Field Row (Label : Value)',
+    inline: true,
+    fields: {
+        label: { type: 'text', label: 'Label (e.g. Certificate ID)' },
+        fieldTag: {
+            type: 'select',
+            label: 'API Key Value',
+            options: DOC_API_FIELD_OPTIONS,
+        },
+        value: { type: 'text', label: 'Custom Value / {{tag}}' },
+        fontSize: { type: 'text', label: 'Font Size (e.g. 12px)' },
+        labelColor: createColorPickerField('Label Color', '#64748b'),
+        valueColor: createColorPickerField('Value Color', '#0f172a'),
+        align: {
+            type: 'radio',
+            label: 'Row Align',
+            options: [
+                { label: 'Left', value: 'left' },
+                { label: 'Center', value: 'center' },
+                { label: 'Right', value: 'right' },
+            ],
+        },
+        ...TAILWIND_ITEM_LAYOUT_FIELDS,
+    },
+    defaultProps: {
+        label: 'Certificate ID',
+        fieldTag: '{{certificate_no}}',
+        value: '{{certificate_no}}',
+        fontSize: '12px',
+        labelColor: '#64748b',
+        valueColor: '#0f172a',
+        align: 'left',
+    },
+    render: (props: any) => {
+        const replacements = props.puck?.metadata?.previewReplacements;
+        const isEditing = Boolean(props.puck?.isEditing);
+        const token = props.fieldTag && props.fieldTag !== '_custom' ? props.fieldTag : props.value;
+        const resolvedVal = interpolateDocumentText(token, replacements);
+        const resolvedLabel = interpolateDocumentText(props.label, replacements);
+        const justify = props.align === 'right' ? 'flex-end' : props.align === 'center' ? 'center' : 'flex-start';
+        const wrapCls = resolveItemWrapperClasses(props, 'w-full min-w-0');
+
+        return (
+            <div
+                ref={props.puck?.dragRef}
+                className={wrapCls}
                 style={{
-                    background: `linear-gradient(135deg, ${bgColor} 0%, ${accentColor} 100%)`,
-                    color: textColor,
-                    padding: showCurvedWave ? '14px 12px 26px 12px' : '18px 24px',
-                    position: 'relative',
-                    textAlign: alignment,
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    justifyContent: justify,
+                    gap: '6px',
+                    fontSize: props.fontSize || '12px',
+                    fontFamily: 'Inter, system-ui, sans-serif',
                 }}
             >
-                <div style={{ display: 'flex', flexDirection: alignment === 'center' ? 'column' : 'row', alignItems: 'center', justifyContent: alignment === 'center' ? 'center' : 'flex-start', gap: '10px' }}>
-                    {hasLogo && (
-                        <img src={logoUrl} alt="Logo" style={{ width: '40px', height: '40px', objectFit: 'contain', borderRadius: '8px', background: 'rgba(255,255,255,0.15)', padding: '2px' }} />
-                    )}
-                    <div>
-                        <div style={{ fontSize: '15px', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', lineHeight: 1.2 }}>
-                            {title}
-                        </div>
-                        {subtitle && (
-                            <div style={{ fontSize: '10.5px', opacity: 0.9, marginTop: '2px' }}>{subtitle}</div>
-                        )}
-                        {badgeText && (
-                            <div style={{ display: 'inline-block', marginTop: '6px', padding: '2px 10px', borderRadius: '999px', fontSize: '9.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', background: 'rgba(255,255,255,0.2)' }}>
-                                {badgeText}
-                            </div>
-                        )}
+                <span style={{ color: props.labelColor || '#64748b', fontWeight: 600 }}>
+                    <InlinePuckText
+                        nodeId={props.id}
+                        propKey="label"
+                        rawValue={props.label || ''}
+                        renderedValue={resolvedLabel}
+                        isEditing={isEditing}
+                    />
+                    :
+                </span>
+                <span style={{ color: props.valueColor || '#0f172a', fontWeight: 700 }}>
+                    {resolvedVal || '—'}
+                </span>
+            </div>
+        );
+    },
+};
+
+export const DocBadgeTagBlock: ComponentConfig<any> = {
+    label: 'Badge / Ribbon Pill',
+    inline: true,
+    fields: {
+        label: { type: 'text', label: 'Badge Text or {{tag}}' },
+        bgColor: createColorPickerField('Background Fill', '#f59e0b'),
+        textColor: createColorPickerField('Text Color', '#0f172a'),
+        borderColor: createColorPickerField('Border Color', ''),
+        fontSize: { type: 'text', label: 'Font Size (e.g. 11px)' },
+        align: {
+            type: 'radio',
+            label: 'Align',
+            options: [
+                { label: 'Left', value: 'left' },
+                { label: 'Center', value: 'center' },
+                { label: 'Right', value: 'right' },
+            ],
+        },
+        tailwindClasses: { type: 'text', label: 'Custom Tailwind Classes' },
+        ...TAILWIND_ITEM_LAYOUT_FIELDS,
+    },
+    defaultProps: {
+        label: '{{award_title}}',
+        bgColor: '#f59e0b',
+        textColor: '#0f172a',
+        borderColor: 'transparent',
+        fontSize: '11px',
+        align: 'center',
+        tailwindClasses: 'px-5 py-1.5 rounded-full font-extrabold uppercase tracking-wider',
+    },
+    render: (props: any) => {
+        const replacements = props.puck?.metadata?.previewReplacements;
+        const isEditing = Boolean(props.puck?.isEditing);
+        const resolvedLabel = interpolateDocumentText(props.label, replacements);
+        const wrapCls = resolveItemWrapperClasses(props, 'w-full');
+
+        return (
+            <div ref={props.puck?.dragRef} className={wrapCls} style={{ textAlign: props.align || 'center', padding: '4px 10px' }}>
+                <span
+                    className={`inline-block ${props.tailwindClasses || ''}`}
+                    style={{
+                        backgroundColor: props.bgColor || '#f59e0b',
+                        color: props.textColor || '#0f172a',
+                        border: props.borderColor ? `1px solid ${props.borderColor}` : undefined,
+                        fontSize: props.fontSize || '11px',
+                    }}
+                >
+                    <InlinePuckText
+                        nodeId={props.id}
+                        propKey="label"
+                        rawValue={props.label || ''}
+                        renderedValue={resolvedLabel}
+                        isEditing={isEditing}
+                    />
+                </span>
+            </div>
+        );
+    },
+};
+
+export const DocImageBlock: ComponentConfig<any> = {
+    label: 'Logo / Candidate Photo',
+    inline: true,
+    fields: {
+        imageUrl: { type: 'text', label: 'Image URL or {{tag}}' },
+        widthPx: { type: 'text', label: 'Width (e.g. 64px)' },
+        heightPx: { type: 'text', label: 'Height (e.g. 64px)' },
+        borderRadius: { type: 'text', label: 'Radius (e.g. 10px or 9999px)' },
+        borderColor: createColorPickerField('Border Color', '#cbd5e1'),
+        borderWidth: { type: 'number', label: 'Border Width (px)' },
+        align: {
+            type: 'radio',
+            label: 'Align',
+            options: [
+                { label: 'Left', value: 'left' },
+                { label: 'Center', value: 'center' },
+                { label: 'Right', value: 'right' },
+            ],
+        },
+        ...TAILWIND_ITEM_LAYOUT_FIELDS,
+    },
+    defaultProps: {
+        imageUrl: '{{institution_logo}}',
+        widthPx: '64px',
+        heightPx: '64px',
+        borderRadius: '10px',
+        borderColor: '#cbd5e1',
+        borderWidth: 1,
+        align: 'center',
+    },
+    render: (props: any) => {
+        const replacements = props.puck?.metadata?.previewReplacements;
+        const resolvedUrl = interpolateDocumentText(props.imageUrl, replacements);
+        const w = props.widthPx || '64px';
+        const h = props.heightPx || '64px';
+        const margin = props.align === 'left' ? '0 auto 0 0' : props.align === 'right' ? '0 0 0 auto' : '0 auto';
+        const wrapCls = resolveItemWrapperClasses(props, '');
+
+        const boxStyle: React.CSSProperties = {
+            width: w,
+            height: h,
+            borderRadius: props.borderRadius || '8px',
+            border: `${Number(props.borderWidth) || 0}px solid ${props.borderColor || 'transparent'}`,
+            margin,
+            boxSizing: 'border-box',
+        };
+
+        return (
+            <div ref={props.puck?.dragRef} className={wrapCls}>
+                {!isRenderableImageUrl(resolvedUrl) ? (
+                    <div
+                        style={{
+                            ...boxStyle,
+                            background: '#f1f5f9',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '10px',
+                            fontWeight: 700,
+                            color: '#64748b',
+                        }}
+                    >
+                        LOGO / PHOTO
                     </div>
-                </div>
-                {showCurvedWave && (
-                    <svg viewBox="0 0 500 90" preserveAspectRatio="none" style={{ position: 'absolute', bottom: '-1px', left: 0, width: '100%', height: '20px' }}>
-                        <path d="M0,10 C150,80 350,-20 500,30 L500,90 L0,90 Z" fill="#ffffff" />
-                    </svg>
+                ) : (
+                    <img
+                        src={resolvedUrl}
+                        alt="Document Visual"
+                        style={{ ...boxStyle, objectFit: 'cover', display: 'block' }}
+                    />
                 )}
             </div>
         );
     },
 };
 
-export const DocIdentityProfileBlock = {
-    label: 'Identity Card Profile & Photo',
+export const DocSealStampBlock: ComponentConfig<any> = {
+    label: 'Official Seal / Stamp Circle',
+    inline: true,
     fields: {
-        photoUrl: { type: 'text' as const, label: 'Photo URL ({{student_photo}})' },
-        fullName: { type: 'text' as const, label: 'Full Name ({{student_name}})' },
-        roleOrClass: { type: 'text' as const, label: 'Class / Role / Session' },
-        accentColor: { type: 'text' as const, label: 'Accent Color (hex)' },
-        fieldsText: { type: 'textarea' as const, label: 'Rows (one per line: Label|Value)' },
-        bgColor: { type: 'text' as const, label: 'Box Background Color (hex)' },
-        textColor: { type: 'text' as const, label: 'Text Color (hex)' },
-        tailwindClasses: { type: 'text' as const, label: 'Custom Tailwind Classes' },
+        topText: { type: 'text', label: 'Top Label' },
+        bottomText: { type: 'text', label: 'Bottom Label' },
+        sizePx: { type: 'number', label: 'Diameter (px)' },
+        color: createColorPickerField('Seal Ink Color', '#b45309'),
+        align: {
+            type: 'radio',
+            label: 'Align',
+            options: [
+                { label: 'Left', value: 'left' },
+                { label: 'Center', value: 'center' },
+                { label: 'Right', value: 'right' },
+            ],
+        },
+        ...TAILWIND_ITEM_LAYOUT_FIELDS,
     },
     defaultProps: {
-        photoUrl: '{{student_photo}}',
-        fullName: '{{student_name}}',
-        roleOrClass: '{{class_name}} ({{section_name}})',
-        accentColor: '#1e40af',
-        fieldsText: 'Reg No|{{registration_no}}\nRoll No|{{roll_no}}\nFather|{{father_name}}\nMother|{{mother_name}}\nBlood Group|{{blood_group}}',
-        bgColor: '',
-        textColor: '#0f172a',
-        tailwindClasses: '',
+        topText: 'OFFICIAL',
+        bottomText: 'SEAL',
+        sizePx: 76,
+        color: '#b45309',
+        align: 'center',
     },
-    render: ({ photoUrl, fullName, roleOrClass, accentColor = '#1e40af', fieldsText = '', bgColor = '', textColor = '#0f172a', tailwindClasses = '' }: any) => {
-        const hasPhoto = isRenderableImageUrl(photoUrl);
-        const rows = parsePipeRows(fieldsText);
-        const initial = String(fullName || 'S').replace(/\{|\}/g, '').charAt(0).toUpperCase() || 'S';
+    render: (props: any) => {
+        const size = Number(props.sizePx) || 76;
+        const ink = props.color || '#b45309';
+        const justify = props.align === 'left' ? 'flex-start' : props.align === 'right' ? 'flex-end' : 'center';
+        const wrapCls = resolveItemWrapperClasses(props, '');
 
         return (
-            <div className={tailwindClasses} style={{ padding: '12px 16px', color: textColor, backgroundColor: bgColor || undefined, fontFamily: 'Inter, system-ui, sans-serif' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: '10px' }}>
-                    {hasPhoto ? (
-                        <img src={photoUrl} alt={fullName} style={{ width: '72px', height: '72px', borderRadius: '9999px', objectFit: 'cover', border: `3px solid ${accentColor}`, background: '#ffffff' }} />
-                    ) : (
-                        <div style={{ width: '72px', height: '72px', borderRadius: '9999px', border: `3px solid ${accentColor}`, background: '#e0f2fe', color: accentColor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '26px' }}>
-                            {initial}
-                        </div>
-                    )}
-                    <div style={{ fontSize: '14px', fontWeight: 800, marginTop: '6px', color: '#0f172a' }}>{fullName}</div>
-                    {roleOrClass && (
-                        <div style={{ fontSize: '10.5px', fontWeight: 700, color: accentColor, marginTop: '2px' }}>{roleOrClass}</div>
-                    )}
+            <div ref={props.puck?.dragRef} className={wrapCls} style={{ display: 'flex', justifyContent: justify, padding: '4px' }}>
+                <div
+                    style={{
+                        width: `${size}px`,
+                        height: `${size}px`,
+                        borderRadius: '9999px',
+                        border: `2px dashed ${ink}`,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: ink,
+                        fontWeight: 800,
+                        fontSize: `${Math.max(8, Math.round(size * 0.13))}px`,
+                        letterSpacing: '0.8px',
+                        textTransform: 'uppercase',
+                        textAlign: 'center',
+                        transform: 'rotate(-8deg)',
+                        boxShadow: `inset 0 0 0 3px #ffffff, inset 0 0 0 4px ${ink}`,
+                    }}
+                >
+                    <span>{props.topText || 'OFFICIAL'}</span>
+                    <span>{props.bottomText || 'SEAL'}</span>
                 </div>
-
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10.5px', lineHeight: 1.5 }}>
-                    <tbody>
-                        {rows.map((r, i) => (
-                            <tr key={i} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                                <td style={{ color: '#64748b', fontWeight: 600, padding: '2.5px 4px', width: '42%' }}>{r.label}</td>
-                                <td style={{ color: '#94a3b8', width: '10px', padding: '2.5px 2px' }}>:</td>
-                                <td style={{ color: '#0f172a', fontWeight: 700, padding: '2.5px 4px' }}>{r.value || '—'}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
             </div>
         );
     },
 };
 
-export const DocCertificateBodyBlock = {
-    label: 'Certificate / TC / Testimonial Body',
+export const DocSignatureBlock: ComponentConfig<any> = {
+    label: 'Signature & Authority Title',
+    inline: true,
     fields: {
-        serialLabel: { type: 'text' as const, label: 'Serial Label' },
-        serialValue: { type: 'text' as const, label: 'Serial Value' },
-        issueDateValue: { type: 'text' as const, label: 'Issue Date' },
-        recipientIntro: { type: 'text' as const, label: 'Introductory Line' },
-        recipientName: { type: 'text' as const, label: 'Recipient Name' },
-        bodyParagraph: { type: 'textarea' as const, label: 'Main Certificate Statement' },
-        highlightColor: { type: 'text' as const, label: 'Accent Color (hex)' },
+        title: { type: 'text', label: 'Authority Title' },
+        subtitle: { type: 'text', label: 'Subtitle (optional)' },
+        signatureImageUrl: { type: 'text', label: 'Signature Image URL (optional)' },
+        lineWidth: { type: 'text', label: 'Line Width (e.g. 160px)' },
+        lineColor: createColorPickerField('Line Color', '#334155'),
+        textColor: createColorPickerField('Text Color', '#0f172a'),
+        align: {
+            type: 'radio',
+            label: 'Align',
+            options: [
+                { label: 'Left', value: 'left' },
+                { label: 'Center', value: 'center' },
+                { label: 'Right', value: 'right' },
+            ],
+        },
+        ...TAILWIND_ITEM_LAYOUT_FIELDS,
     },
     defaultProps: {
-        serialLabel: 'Ref No',
-        serialValue: '{{certificate_no}}',
-        issueDateValue: '{{issue_date}}',
-        recipientIntro: 'This is to certify that',
-        recipientName: '{{student_name}}',
-        bodyParagraph: 'Achieved outstanding performance and distinction with exemplary conduct.',
-        highlightColor: '#1e3a8a',
+        title: 'Principal / Director',
+        subtitle: '',
+        signatureImageUrl: '',
+        lineWidth: '160px',
+        lineColor: '#334155',
+        textColor: '#0f172a',
+        align: 'center',
     },
-    render: ({ serialLabel, serialValue, issueDateValue, recipientIntro, recipientName, bodyParagraph, highlightColor = '#1e3a8a' }: any) => (
-        <div style={{ padding: '20px 28px', color: '#1e293b', fontFamily: 'Georgia, serif' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', fontFamily: 'monospace', color: '#475569', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px', marginBottom: '18px' }}>
-                <span><strong>{serialLabel}:</strong> {serialValue}</span>
-                <span><strong>Date:</strong> {issueDateValue}</span>
-            </div>
-            <div style={{ textAlign: 'center', space: '12px' } as any}>
-                <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '2px', color: '#64748b', marginBottom: '6px' }}>
-                    {recipientIntro}
+    render: (props: any) => {
+        const replacements = props.puck?.metadata?.previewReplacements;
+        const isEditing = Boolean(props.puck?.isEditing);
+        const resolvedTitle = interpolateDocumentText(props.title, replacements);
+        const resolvedSub = interpolateDocumentText(props.subtitle, replacements);
+        const resolvedSigImg = interpolateDocumentText(props.signatureImageUrl, replacements);
+        const justify = props.align === 'left' ? 'flex-start' : props.align === 'right' ? 'flex-end' : 'center';
+        const wrapCls = resolveItemWrapperClasses(props, 'w-full');
+
+        return (
+            <div ref={props.puck?.dragRef} className={wrapCls} style={{ display: 'flex', justifyContent: justify, padding: '8px 4px', fontFamily: 'Inter, system-ui, sans-serif' }}>
+                <div style={{ textAlign: 'center', width: props.lineWidth || '160px' }}>
+                    {isRenderableImageUrl(resolvedSigImg) ? (
+                        <img src={resolvedSigImg} alt="Signature" style={{ height: '28px', margin: '0 auto 4px', objectFit: 'contain' }} />
+                    ) : (
+                        <div style={{ height: '22px' }} />
+                    )}
+                    <div
+                        style={{
+                            borderTop: `1.5px solid ${props.lineColor || '#334155'}`,
+                            paddingTop: '5px',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            color: props.textColor || '#0f172a',
+                        }}
+                    >
+                        <InlinePuckText
+                            nodeId={props.id}
+                            propKey="title"
+                            rawValue={props.title || ''}
+                            renderedValue={resolvedTitle}
+                            isEditing={isEditing}
+                        />
+                    </div>
+                    {resolvedSub && (
+                        <div style={{ fontSize: '9.5px', color: '#64748b', marginTop: '2px' }}>{resolvedSub}</div>
+                    )}
                 </div>
-                <div style={{ fontSize: '24px', fontWeight: 700, color: highlightColor, borderBottom: `2px solid ${highlightColor}`, display: 'inline-block', padding: '0 18px 4px', marginBottom: '16px' }}>
-                    {recipientName}
-                </div>
-                <p style={{ fontSize: '13.5px', lineHeight: 1.85, color: '#334155', textAlign: 'justify', maxWidth: '640px', margin: '0 auto' }}>
-                    {bodyParagraph}
-                </p>
             </div>
-        </div>
-    ),
+        );
+    },
 };
 
-export const DocDetailsTableBlock = {
-    label: 'Particulars / Receipt Table',
+export const DocQrVerifyBlock: ComponentConfig<any> = {
+    label: 'Verification QR Code Box',
+    inline: true,
     fields: {
-        title: { type: 'text' as const, label: 'Section Title' },
-        rowsText: { type: 'textarea' as const, label: 'Rows (one per line: Label|Value)' },
+        value: { type: 'text', label: 'QR / Reference Value' },
+        caption: { type: 'text', label: 'Caption Label' },
+        sizePx: { type: 'number', label: 'QR Size (px)' },
+        fgColor: createColorPickerField('QR Ink Color', '#0f172a'),
+        align: {
+            type: 'radio',
+            label: 'Align',
+            options: [
+                { label: 'Left', value: 'left' },
+                { label: 'Center', value: 'center' },
+                { label: 'Right', value: 'right' },
+            ],
+        },
+        ...TAILWIND_ITEM_LAYOUT_FIELDS,
+    },
+    defaultProps: {
+        value: '{{certificate_no}}',
+        caption: '{{certificate_no}}',
+        sizePx: 54,
+        fgColor: '#0f172a',
+        align: 'left',
+    },
+    render: (props: any) => {
+        const replacements = props.puck?.metadata?.previewReplacements;
+        const resolvedVal = interpolateDocumentText(props.value, replacements);
+        const resolvedCaption = interpolateDocumentText(props.caption, replacements);
+        const grid = buildDocQrMatrix(resolvedVal, 13);
+        const sz = Number(props.sizePx) || 54;
+        const fg = props.fgColor || '#0f172a';
+        const justify = props.align === 'left' ? 'flex-start' : props.align === 'right' ? 'flex-end' : 'center';
+        const wrapCls = resolveItemWrapperClasses(props, '');
+
+        return (
+            <div ref={props.puck?.dragRef} className={wrapCls} style={{ display: 'flex', justifyContent: justify, padding: '4px' }}>
+                <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}>
+                    <div style={{ width: `${sz}px`, height: `${sz}px`, padding: '3px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '4px' }}>
+                        <svg viewBox="0 0 13 13" style={{ width: '100%', height: '100%', shapeRendering: 'crispEdges' }}>
+                            <rect width="13" height="13" fill="#ffffff" />
+                            {grid.map((row, r) =>
+                                row.map((cell, c) =>
+                                    cell ? <rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" fill={fg} /> : null
+                                )
+                            )}
+                        </svg>
+                    </div>
+                    {resolvedCaption && (
+                        <span style={{ fontSize: '9px', fontFamily: 'monospace', color: '#475569' }}>
+                            {resolvedCaption}
+                        </span>
+                    )}
+                </div>
+            </div>
+        );
+    },
+};
+
+export const DocDetailsTableBlock: ComponentConfig<any> = {
+    label: 'Particulars / Receipt Table',
+    inline: true,
+    fields: {
+        title: { type: 'text', label: 'Section Title' },
+        rowsText: { type: 'textarea', label: 'Rows (one per line: Label|Value)' },
+        paddingCss: { type: 'text', label: 'Padding (e.g. 12px 24px)' },
+        ...TAILWIND_ITEM_LAYOUT_FIELDS,
     },
     defaultProps: {
         title: 'Document Particulars',
         rowsText: 'Student Name|{{student_name}}\nRegistration No|{{registration_no}}\nTotal Amount|{{total_amount}}\nPaid Amount|{{paid_amount}}',
+        paddingCss: '12px 24px',
     },
-    render: ({ title, rowsText = '' }: any) => {
-        const rows = parsePipeRows(rowsText);
+    render: (props: any) => {
+        const replacements = props.puck?.metadata?.previewReplacements;
+        const resolvedTitle = interpolateDocumentText(props.title, replacements);
+        const resolvedRows = interpolateDocumentText(props.rowsText || '', replacements);
+        const rows = parsePipeRows(resolvedRows);
+        const wrapCls = resolveItemWrapperClasses(props, 'w-full');
+
         return (
-            <div style={{ padding: '12px 24px', fontFamily: 'Inter, system-ui, sans-serif' }}>
-                {title && (
+            <div ref={props.puck?.dragRef} className={wrapCls} style={{ padding: props.paddingCss || '12px 24px', fontFamily: 'Inter, system-ui, sans-serif' }}>
+                {resolvedTitle && (
                     <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: '#475569', marginBottom: '8px' }}>
-                        {title}
+                        {resolvedTitle}
                     </div>
                 )}
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', border: '1px solid #e2e8f0' }}>
@@ -284,443 +1059,58 @@ export const DocDetailsTableBlock = {
     },
 };
 
-export const DocTermsAndBackBlock = {
-    label: 'ID Back Side / Rules & Validity',
+export const DocDividerSpacer: ComponentConfig<any> = {
+    label: 'Divider Line / Spacer',
+    inline: true,
     fields: {
-        headerTitle: { type: 'text' as const, label: 'Header Banner Title' },
-        headerBg: { type: 'text' as const, label: 'Banner Color (hex)' },
-        headerTextColor: { type: 'text' as const, label: 'Banner Text Color' },
-        rulesText: { type: 'textarea' as const, label: 'Bullet Rules (one per line)' },
-        fieldsText: { type: 'textarea' as const, label: 'Metadata Rows (Label|Value)' },
-        showQrBox: {
-            type: 'radio' as const,
-            label: 'Show Verification Code Box',
-            options: [
-                { label: 'Show', value: true },
-                { label: 'Hide', value: false },
-            ],
-        },
-        qrValue: { type: 'text' as const, label: 'QR / Barcode Value' },
-        signatureLabel: { type: 'text' as const, label: 'Authority Title' },
-    },
-    defaultProps: {
-        headerTitle: 'Terms & Identity Information',
-        headerBg: '#1e40af',
-        headerTextColor: '#ffffff',
-        rulesText: 'This card is non-transferable and remains property of the institution.\nIf found, kindly return to the campus administrative office.',
-        fieldsText: 'Contact|{{phone}}\nEmergency|{{emergency_contact}}\nIssue Date|{{issue_date}}\nValid Upto|{{valid_upto}}',
-        showQrBox: true,
-        qrValue: '{{qr_code}}',
-        signatureLabel: 'Principal / Registrar',
-    },
-    render: ({ headerTitle, headerBg = '#1e40af', headerTextColor = '#ffffff', rulesText = '', fieldsText = '', showQrBox = true, qrValue, signatureLabel }: any) => {
-        const rules = rulesText.split(/\r?\n/).map((s: string) => s.trim()).filter(Boolean);
-        const rows = parsePipeRows(fieldsText);
-        return (
-            <div style={{ padding: '14px', color: '#1e293b', fontFamily: 'Inter, system-ui, sans-serif', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%' }}>
-                <div>
-                    <div style={{ background: headerBg, color: headerTextColor, padding: '6px 10px', borderRadius: '6px', textAlign: 'center', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '10px' }}>
-                        {headerTitle}
-                    </div>
-                    <ul style={{ fontSize: '9.5px', lineHeight: 1.5, color: '#475569', paddingLeft: '16px', marginBottom: '10px' }}>
-                        {rules.map((rule: string, i: number) => (
-                            <li key={i} style={{ marginBottom: '4px' }}>{rule}</li>
-                        ))}
-                    </ul>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10px' }}>
-                        <tbody>
-                            {rows.map((r, i) => (
-                                <tr key={i}>
-                                    <td style={{ color: '#64748b', fontWeight: 600, padding: '2px 0', width: '44%' }}>{r.label}</td>
-                                    <td style={{ width: '8px' }}>:</td>
-                                    <td style={{ color: '#0f172a', fontWeight: 700 }}>{r.value || '—'}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-
-                <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px dashed #cbd5e1', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '8px' }}>
-                    {showQrBox && (
-                        <div style={{ padding: '4px 8px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '9px', fontFamily: 'monospace', color: '#475569', maxWidth: '58%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            VERIFY: {qrValue || 'ID'}
-                        </div>
-                    )}
-                    <div style={{ textAlign: 'center', marginLeft: 'auto' }}>
-                        <div style={{ width: '90px', borderTop: '1px solid #475569', paddingTop: '3px', fontSize: '9.5px', fontWeight: 700, color: '#0f172a' }}>
-                            {signatureLabel}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
-    },
-};
-
-export const DocSignatureRowBlock = {
-    label: 'Signatures & Official Seal Row',
-    fields: {
-        leftLabel: { type: 'text' as const, label: 'Left Signatory Title' },
-        rightLabel: { type: 'text' as const, label: 'Right Signatory Title' },
-        showStamp: {
-            type: 'radio' as const,
-            label: 'Official Seal Circle',
-            options: [
-                { label: 'Show', value: true },
-                { label: 'Hide', value: false },
-            ],
-        },
-        showQr: {
-            type: 'radio' as const,
-            label: 'Verification Reference',
-            options: [
-                { label: 'Show', value: true },
-                { label: 'Hide', value: false },
-            ],
-        },
-        qrValue: { type: 'text' as const, label: 'Verification Code' },
-    },
-    defaultProps: {
-        leftLabel: 'Office Registrar',
-        rightLabel: 'Principal / Headmaster',
-        showStamp: true,
-        showQr: true,
-        qrValue: '{{tc_serial}}',
-    },
-    render: ({ leftLabel, rightLabel, showStamp = true, showQr = true, qrValue }: any) => (
-        <div style={{ padding: '24px 28px 18px 28px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px', fontFamily: 'Inter, system-ui, sans-serif' }}>
-            <div style={{ textAlign: 'center', minWidth: '140px' }}>
-                <div style={{ borderTop: '1.5px solid #334155', paddingTop: '6px', fontSize: '11.5px', fontWeight: 700, color: '#0f172a' }}>
-                    {leftLabel}
-                </div>
-            </div>
-
-            {showStamp && (
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                    <div style={{ width: '64px', height: '64px', borderRadius: '9999px', border: '1.5px dashed #94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '9px', fontWeight: 700, textTransform: 'uppercase', color: '#64748b', textAlign: 'center' }}>
-                        Official<br />Seal
-                    </div>
-                    {showQr && qrValue && (
-                        <span style={{ fontSize: '9px', fontFamily: 'monospace', color: '#64748b' }}>Ref: {qrValue}</span>
-                    )}
-                </div>
-            )}
-
-            <div style={{ textAlign: 'center', minWidth: '140px' }}>
-                <div style={{ borderTop: '1.5px solid #334155', paddingTop: '6px', fontSize: '11.5px', fontWeight: 700, color: '#0f172a' }}>
-                    {rightLabel}
-                </div>
-            </div>
-        </div>
-    ),
-};
-
-export const DocPosterHeroBlock = {
-    label: 'Poster / Event Flyer Showcase',
-    fields: {
-        institutionName: { type: 'text' as const, label: 'Institution Name' },
-        badge: { type: 'text' as const, label: 'Top Badge' },
-        headline: { type: 'text' as const, label: 'Main Headline' },
-        subheadline: { type: 'textarea' as const, label: 'Subheadline / Description' },
-        eventDate: { type: 'text' as const, label: 'Event / Deadline Date' },
-        venue: { type: 'text' as const, label: 'Venue / Location' },
-        contactInfo: { type: 'text' as const, label: 'Contact Line' },
-        ctaText: { type: 'text' as const, label: 'Call To Action Banner' },
-        websiteUrl: { type: 'text' as const, label: 'Website URL' },
-        bgGradientStart: { type: 'text' as const, label: 'Gradient Start (hex)' },
-        bgGradientEnd: { type: 'text' as const, label: 'Gradient End (hex)' },
-        accentColor: { type: 'text' as const, label: 'Accent Color (hex)' },
-        textColor: { type: 'text' as const, label: 'Text Color (hex)' },
-        alignment: {
-            type: 'radio' as const,
-            label: 'Alignment',
-            options: [
-                { label: 'Center', value: 'center' },
-                { label: 'Left', value: 'left' },
-            ],
-        },
-    },
-    defaultProps: {
-        institutionName: '{{school_name}}',
-        badge: 'Official Campus Announcement',
-        headline: 'Admissions Open 2026–2027',
-        subheadline: 'Empowering future leaders with progressive STEM, humanities, and digital mentorship.',
-        eventDate: '{{event_date}}',
-        venue: '{{venue}}',
-        contactInfo: '{{contact_info}}',
-        ctaText: '{{call_to_action}}',
-        websiteUrl: '{{website_url}}',
-        bgGradientStart: '#0f172a',
-        bgGradientEnd: '#1e3a8a',
-        accentColor: '#f59e0b',
-        textColor: '#ffffff',
-        alignment: 'center',
-    },
-    render: ({ institutionName, badge, headline, subheadline, eventDate, venue, contactInfo, ctaText, websiteUrl, bgGradientStart = '#0f172a', bgGradientEnd = '#1e3a8a', accentColor = '#f59e0b', textColor = '#ffffff', alignment = 'center' }: any) => (
-        <div
-            style={{
-                background: `linear-gradient(145deg, ${bgGradientStart} 0%, ${bgGradientEnd} 100%)`,
-                color: textColor,
-                padding: '36px 28px',
-                minHeight: '420px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                textAlign: alignment,
-                fontFamily: 'Inter, system-ui, sans-serif',
-            }}
-        >
-            <div style={{ space: '12px' } as any}>
-                <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '2px', opacity: 0.9, marginBottom: '12px' }}>
-                    {institutionName}
-                </div>
-                {badge && (
-                    <div style={{ display: 'inline-block', background: accentColor, color: '#0f172a', padding: '5px 14px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '16px' }}>
-                        {badge}
-                    </div>
-                )}
-                <h1 style={{ fontSize: '30px', fontWeight: 900, lineHeight: 1.15, marginBottom: '12px' }}>{headline}</h1>
-                {subheadline && <p style={{ fontSize: '14px', opacity: 0.9, lineHeight: 1.6, maxWidth: '520px', margin: alignment === 'center' ? '0 auto' : '0' }}>{subheadline}</p>}
-            </div>
-
-            <div style={{ marginTop: '28px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.2)', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12.5px' }}>
-                {eventDate && <div><strong>Date:</strong> {eventDate}</div>}
-                {venue && <div><strong>Venue:</strong> {venue}</div>}
-                {contactInfo && <div><strong>Contact:</strong> {contactInfo}</div>}
-                {ctaText && (
-                    <div style={{ marginTop: '8px', display: 'inline-block', background: '#ffffff', color: '#0f172a', padding: '10px 20px', borderRadius: '10px', fontWeight: 800, fontSize: '13px', alignSelf: alignment === 'center' ? 'center' : 'flex-start' }}>
-                        {ctaText}
-                    </div>
-                )}
-                {websiteUrl && <div style={{ fontSize: '11px', opacity: 0.75, fontFamily: 'monospace', marginTop: '4px' }}>{websiteUrl}</div>}
-            </div>
-        </div>
-    ),
-};
-
-export const DocSectionContainer = {
-    label: 'Tailwind Box / Section Container',
-    fields: {
-        padding: { type: 'text' as const, label: 'Custom Padding (e.g. 16px)' },
-        backgroundColor: { type: 'text' as const, label: 'Legacy Background Color (hex)' },
-        ...TAILWIND_BOX_FIELDS,
-    },
-    defaultProps: { padding: '16px', backgroundColor: '#ffffff', tailwindClasses: '' },
-    render: (props: any) => {
-        const resolved = resolveTailwindBoxStyle({
-            ...props,
-            bgColor: props.bgColor || props.backgroundColor || '#ffffff',
-        });
-        return (
-            <div className={resolved.className} style={{ padding: props.paddingClass ? undefined : (props.padding || '16px'), ...resolved.style }}>
-                <DropZone zone="doc-section" />
-            </div>
-        );
-    },
-};
-
-export const DocTwoColumnRow = {
-    label: 'Multi-Column Layout Row',
-    fields: {
-        columns: {
-            type: 'select' as const,
-            label: 'Columns',
-            options: [
-                { label: '2 Equal Columns', value: 2 },
-                { label: '3 Equal Columns', value: 3 },
-            ],
-        },
-        gap: { type: 'text' as const, label: 'Gap (e.g. 16px)' },
-        ...TAILWIND_BOX_FIELDS,
-    },
-    defaultProps: { columns: 2, gap: '16px', tailwindClasses: '' },
-    render: (props: any) => {
-        const cols = Number(props.columns) === 3 ? 3 : 2;
-        const resolved = resolveTailwindBoxStyle(props, `grid grid-cols-1 ${cols === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} w-full`);
-        return (
-            <div className={resolved.className} style={{ gap: props.gap || '16px', ...resolved.style }}>
-                <div><DropZone zone="left-col" /></div>
-                <div><DropZone zone="right-col" /></div>
-                {cols === 3 && <div><DropZone zone="third-col" /></div>}
-            </div>
-        );
-    },
-};
-
-export const DocBoxCardBlock = {
-    label: 'Editable Styled Box / Card',
-    fields: {
-        title: { type: 'text' as const, label: 'Box Title (optional, supports {{tags}})' },
-        ...TAILWIND_BOX_FIELDS,
-    },
-    defaultProps: {
-        title: '',
-        bgColor: '#f8fafc',
-        borderColor: '#cbd5e1',
-        borderWidthClass: 'border',
-        borderRadiusClass: 'rounded-xl',
-        paddingClass: 'p-4',
-        marginClass: 'm-2',
-        tailwindClasses: '',
-    },
-    render: (props: any) => {
-        const resolved = resolveTailwindBoxStyle(props);
-        return (
-            <div className={resolved.className} style={resolved.style}>
-                {props.title && (
-                    <div className="text-xs font-bold uppercase tracking-wider mb-2 opacity-80">
-                        {props.title}
-                    </div>
-                )}
-                <DropZone zone="box-content" />
-            </div>
-        );
-    },
-};
-
-export const DocTextBlock = {
-    label: 'Custom Text / Heading',
-    fields: {
-        text: { type: 'textarea' as const, label: 'Text Content (supports {{tags}})' },
-        fontSize: { type: 'text' as const, label: 'Font Size (e.g. 14px)' },
-        fontWeight: {
-            type: 'select' as const,
-            label: 'Weight',
-            options: [
-                { label: 'Normal', value: '400' },
-                { label: 'Semi-Bold', value: '600' },
-                { label: 'Bold', value: '700' },
-                { label: 'Extra Bold', value: '800' },
-            ],
-        },
-        color: { type: 'text' as const, label: 'Color (hex)' },
-        align: {
-            type: 'radio' as const,
-            label: 'Align',
-            options: [
-                { label: 'Left', value: 'left' },
-                { label: 'Center', value: 'center' },
-                { label: 'Right', value: 'right' },
-            ],
-        },
-        ...TAILWIND_TEXT_FIELDS,
-    },
-    defaultProps: {
-        text: 'Custom document text or {{student_name}}',
-        fontSize: '13px',
-        fontWeight: '500',
-        color: '#0f172a',
-        align: 'left',
-        tailwindClasses: '',
-    },
-    render: (props: any) => {
-        const resolved = resolveTailwindBoxStyle({
-            ...props,
-            textColor: props.textColor || props.color || '#0f172a',
-        });
-        return (
-            <div
-                className={resolved.className}
-                style={{
-                    padding: props.paddingClass ? undefined : '6px 16px',
-                    fontSize: props.fontSizeClass ? undefined : (props.fontSize || '13px'),
-                    fontWeight: props.fontWeightClass ? undefined : (props.fontWeight || '500'),
-                    textAlign: props.textAlignClass ? undefined : (props.align || 'left'),
-                    whiteSpace: 'pre-line',
-                    lineHeight: 1.5,
-                    ...resolved.style,
-                }}
-            >
-                {props.text}
-            </div>
-        );
-    },
-};
-
-export const DocBadgeTagBlock = {
-    label: 'Badge / Status Pill',
-    fields: {
-        label: { type: 'text' as const, label: 'Badge Text (supports {{tags}})' },
-        bgColor: { type: 'text' as const, label: 'Badge Background (hex)' },
-        textColor: { type: 'text' as const, label: 'Badge Text Color (hex)' },
-        align: {
-            type: 'radio' as const,
-            label: 'Align',
-            options: [
-                { label: 'Left', value: 'left' },
-                { label: 'Center', value: 'center' },
-                { label: 'Right', value: 'right' },
-            ],
-        },
-        tailwindClasses: { type: 'text' as const, label: 'Custom Tailwind Classes' },
-    },
-    defaultProps: {
-        label: 'VERIFIED CREDENTIAL',
-        bgColor: '#1e40af',
-        textColor: '#ffffff',
-        align: 'center',
-        tailwindClasses: 'px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider',
-    },
-    render: ({ label, bgColor = '#1e40af', textColor = '#ffffff', align = 'center', tailwindClasses = '' }: any) => (
-        <div style={{ textAlign: align, padding: '4px 12px' }}>
-            <span className={`inline-block ${tailwindClasses}`} style={{ backgroundColor: bgColor, color: textColor }}>
-                {label}
-            </span>
-        </div>
-    ),
-};
-
-export const DocImageBlock = {
-    label: 'Logo / Image Box',
-    fields: {
-        imageUrl: { type: 'text' as const, label: 'Image URL or {{tag}}' },
-        width: { type: 'text' as const, label: 'Width (e.g. 96px)' },
-        height: { type: 'text' as const, label: 'Height (e.g. 96px)' },
-        borderRadius: { type: 'text' as const, label: 'Radius (e.g. 8px)' },
-    },
-    defaultProps: { imageUrl: '{{institution_logo}}', width: '72px', height: '72px', borderRadius: '8px' },
-    render: ({ imageUrl, width = '72px', height = '72px', borderRadius = '8px' }: any) => {
-        if (!isRenderableImageUrl(imageUrl)) {
-            return (
-                <div style={{ width, height, borderRadius, border: '1px dashed #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: '#64748b', margin: '0 auto' }}>
-                    Image
-                </div>
-            );
-        }
-        return <img src={imageUrl} alt="Asset" style={{ width, height, borderRadius, objectFit: 'cover', margin: '0 auto', display: 'block' }} />;
-    },
-};
-
-export const DocDividerSpacer = {
-    label: 'Divider / Spacer',
-    fields: {
-        height: { type: 'text' as const, label: 'Height (e.g. 12px)' },
+        verticalPadding: { type: 'text', label: 'Vertical Padding (e.g. 10px)' },
+        lineColor: createColorPickerField('Line Color', '#e2e8f0'),
+        thickness: { type: 'number', label: 'Line Thickness (px)' },
         showLine: {
-            type: 'radio' as const,
+            type: 'radio',
             label: 'Line',
             options: [
                 { label: 'Yes', value: true },
-                { label: 'No', value: false },
+                { label: 'No (Spacer only)', value: false },
             ],
         },
     },
-    defaultProps: { height: '12px', showLine: true },
-    render: ({ height = '12px', showLine = true }: any) => (
-        <div style={{ padding: `${height} 16px` }}>
-            {showLine && <hr style={{ border: 'none', borderTop: '1px solid #e2e8f0' }} />}
-        </div>
-    ),
+    defaultProps: {
+        verticalPadding: '10px',
+        lineColor: '#e2e8f0',
+        thickness: 1,
+        showLine: true,
+    },
+    render: (props: any) => {
+        const vPad = props.verticalPadding || '10px';
+        return (
+            <div ref={props.puck?.dragRef} className="w-full" style={{ padding: `${vPad} 16px`, boxSizing: 'border-box' }}>
+                {props.showLine !== false && (
+                    <hr style={{ border: 'none', borderTop: `${Number(props.thickness) || 1}px solid ${props.lineColor || '#e2e8f0'}`, margin: 0 }} />
+                )}
+            </div>
+        );
+    },
 };
+
+export const DocShapeBlock = createShapeBlockConfig({
+    label: 'Shape (Star, Round, Square, Rect)',
+    defaultWidth: '96px',
+    defaultHeight: '96px',
+    defaultShape: 'star',
+    defaultColor: '#f59e0b',
+});
 
 export const DOCUMENT_PUCK_CONFIG: Config<any> = {
     root: {
         fields: {
-            bgColor: { type: 'text', label: 'Canvas Background (hex)' },
-            bgGradient: { type: 'text', label: 'Canvas Gradient CSS (optional)' },
+            bgColor: createColorPickerField('Document Background', '#ffffff'),
+            bgGradient: { type: 'text', label: 'Gradient CSS (optional)' },
             bgImageUrl: { type: 'text', label: 'Watermark / Background Image URL' },
-            borderColor: { type: 'text', label: 'Frame Border Color (hex)' },
+            borderColor: createColorPickerField('Frame Border Color', '#cbd5e1'),
             borderWidth: { type: 'number', label: 'Border Width (px)' },
             borderRadius: { type: 'number', label: 'Corner Radius (px)' },
+            padding: { type: 'text', label: 'Inner Frame Padding (e.g. 0px)' },
             tailwindClasses: { type: 'text', label: 'Custom Canvas Tailwind Classes' },
         },
         defaultProps: {
@@ -728,62 +1118,96 @@ export const DOCUMENT_PUCK_CONFIG: Config<any> = {
             bgGradient: '',
             bgImageUrl: '',
             borderColor: '#cbd5e1',
-            borderWidth: 1,
-            borderRadius: 12,
+            borderWidth: 2,
+            borderRadius: 8,
+            padding: '0px',
             tailwindClasses: '',
         },
-        render: ({ children, bgColor = '#ffffff', bgGradient = '', bgImageUrl = '', borderColor = '#cbd5e1', borderWidth = 1, borderRadius = 12, tailwindClasses = '' }: any) => (
-            <div
-                className={tailwindClasses}
-                style={{
-                    backgroundColor: bgColor,
-                    backgroundImage: bgGradient?.trim()
-                        ? bgGradient.trim()
-                        : bgImageUrl?.trim()
-                            ? `url("${bgImageUrl.trim()}")`
-                            : undefined,
-                    backgroundSize: bgImageUrl?.trim() ? 'cover' : undefined,
-                    backgroundPosition: bgImageUrl?.trim() ? 'center' : undefined,
-                    border: `${Number(borderWidth) || 0}px solid ${borderColor}`,
-                    borderRadius: `${Number(borderRadius) || 0}px`,
-                    overflow: 'hidden',
-                    width: '100%',
-                    minHeight: '100%',
-                    boxSizing: 'border-box',
-                }}
-            >
-                {children}
-            </div>
-        ),
+        render: ({ children, puck, bgColor = '#ffffff', bgGradient = '', bgImageUrl = '', borderColor = '#cbd5e1', borderWidth = 2, borderRadius = 8, padding = '0px', tailwindClasses = '' }: any) => {
+            const meta = puck?.metadata || {};
+            const dims = toCardPixels(meta.dimensionWidth || 210, meta.dimensionHeight || 297, meta.dimensionUnit || 'mm');
+            const docW = Number(meta.docWidthPx) || dims.pxW;
+            const minH = Number(meta.docHeightPx) || dims.pxH;
+
+            return (
+                <div
+                    id="doc-canvas-frame"
+                    className={tailwindClasses}
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        position: 'relative',
+                        backgroundColor: bgColor,
+                        backgroundImage: bgGradient?.trim()
+                            ? bgGradient.trim()
+                            : bgImageUrl?.trim()
+                                ? `url("${bgImageUrl.trim()}")`
+                                : undefined,
+                        backgroundSize: bgImageUrl?.trim() ? 'cover' : undefined,
+                        backgroundPosition: bgImageUrl?.trim() ? 'center' : undefined,
+                        border: `${Number(borderWidth) || 0}px solid ${borderColor}`,
+                        borderRadius: `${Number(borderRadius) || 0}px`,
+                        padding: padding || '0px',
+                        overflow: 'hidden',
+                        width: puck?.isEditing ? '100%' : `${docW}px`,
+                        maxWidth: '100%',
+                        minHeight: `${minH}px`,
+                        boxSizing: 'border-box',
+                    }}
+                >
+                    {puck?.isEditing && (
+                        <style>{`
+                            #doc-canvas-frame > div,
+                            #doc-canvas-frame > div > [data-puck-dropzone] {
+                                display: flex;
+                                flex-direction: column;
+                                flex: 1 1 auto;
+                                min-height: ${minH}px;
+                                width: 100%;
+                            }
+                        `}</style>
+                    )}
+                    {children}
+                </div>
+            );
+        },
     },
     categories: {
-        identity: {
-            title: 'ID Card & Header Blocks',
-            components: ['DocHeaderBlock', 'DocIdentityProfileBlock', 'DocTermsAndBackBlock'],
+        layoutContainers: {
+            title: 'Layout Containers & Columns (Drag & Drop)',
+            components: ['DocSectionBox', 'DocColumnsBlock', 'DocCardFrameBlock'],
         },
-        certificates: {
-            title: 'Certificates, TC & Receipts',
-            components: ['DocCertificateBodyBlock', 'DocDetailsTableBlock', 'DocSignatureRowBlock'],
-        },
-        postersAndLayout: {
-            title: 'Posters, Tailwind Boxes & Typography',
-            components: ['DocPosterHeroBlock', 'DocSectionContainer', 'DocTwoColumnRow', 'DocBoxCardBlock', 'DocTextBlock', 'DocBadgeTagBlock', 'DocImageBlock', 'DocDividerSpacer'],
+        atomicElements: {
+            title: 'Movable Document & API Elements',
+            components: [
+                'DocHeadingBlock',
+                'DocTextBlock',
+                'DocKeyValueRowBlock',
+                'DocBadgeTagBlock',
+                'DocShapeBlock',
+                'DocImageBlock',
+                'DocSealStampBlock',
+                'DocSignatureBlock',
+                'DocQrVerifyBlock',
+                'DocDetailsTableBlock',
+                'DocDividerSpacer',
+            ],
         },
     },
     components: {
-        DocHeaderBlock,
-        DocIdentityProfileBlock,
-        DocTermsAndBackBlock,
-        DocCertificateBodyBlock,
-        DocDetailsTableBlock,
-        DocSignatureRowBlock,
-        DocPosterHeroBlock,
-        DocSectionContainer,
-        DocTwoColumnRow,
-        DocBoxCardBlock,
+        DocSectionBox,
+        DocColumnsBlock,
+        DocCardFrameBlock,
+        DocShapeBlock,
+        DocHeadingBlock,
         DocTextBlock,
+        DocKeyValueRowBlock,
         DocBadgeTagBlock,
         DocImageBlock,
+        DocSealStampBlock,
+        DocSignatureBlock,
+        DocQrVerifyBlock,
+        DocDetailsTableBlock,
         DocDividerSpacer,
     },
 };

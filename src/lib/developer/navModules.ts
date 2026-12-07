@@ -55,6 +55,7 @@ export const DEVELOPER_NAV_SECTIONS_DATA: DeveloperNavSection[] = [
             { href: '/developer/templates/student-id-card', label: 'StudentID', iconKey: 'user-check', keywords: 'templates id card student' },
             { href: '/developer/templates/teacher-id-card', label: 'TeacherID', iconKey: 'award', keywords: 'templates id card teacher' },
             { href: '/developer/templates/officer-id-card', label: 'OfficerID', iconKey: 'shield', keywords: 'templates id card officer' },
+            { href: '/developer/templates/developer-id-card', label: 'DeveloperID', iconKey: 'code', keywords: 'templates id card developer engineer badge' },
             { href: '/developer/templates/tc', label: 'TC', iconKey: 'file-text', keywords: 'templates tc transfer certificate' },
             { href: '/developer/templates/testimonial', label: 'Testimonials', iconKey: 'star', keywords: 'templates testimonial' },
             { href: '/developer/templates/certificate', label: 'Certificates', iconKey: 'award', keywords: 'templates academic certificate' },
@@ -188,6 +189,8 @@ export const DEVELOPER_MODULE_ALIAS_MAP: Record<string, string[]> = {
     'custom-email': ['custom-email', 'custom_email', 'custom-emails', 'emails'],
     'themes': ['themes', 'theme', 'custom-themes'],
     'theme': ['themes', 'theme', 'custom-themes'],
+    'templates': ['templates', 'developer-id', 'developer-ids'],
+    'developer-id': ['developer-id', 'developer-ids', 'templates'],
 };
 
 export function isDeveloperLinkAllowed(link: { href: string }, currentUser: any = null): boolean {

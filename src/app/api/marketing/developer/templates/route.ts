@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 import { ALL_TASKS, resolveTaskConfig } from 'src/lib/templates/templateTables';
-import { generateStarterFabricJSON, TASK_CONFIGS } from 'src/lib/templates/fabricTemplates';
+import { getDefaultMergeTagsForTask } from 'src/lib/templates/mergeTags';
 import { generateStarterDocumentPuckData } from 'src/lib/templates/documentPuckService';
+import { generateStarterIdCardPuckData, isIdCardTaskKey } from 'src/lib/templates/idCardPuckStarter';
 function generateSlug(text: any) {
     return (text || '')
         .toString()
@@ -14,7 +15,7 @@ function generateSlug(text: any) {
 }
 export async function GET(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'templates');
+        const auth = await hasModulePermission(request, ['templates', 'developer-id']);
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Unauthorized' }, { status: auth.status || 401 });
         }
@@ -112,7 +113,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'templates');
+        const auth = await hasModulePermission(request, ['templates', 'developer-id']);
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: 403 });
         }
@@ -137,15 +138,21 @@ export async function POST(request: any) {
         const dimensionWidth = Number(body.dimension_width || targetTask.defaultWidth);
         const dimensionHeight = Number(body.dimension_height || targetTask.defaultHeight);
         const dimensionUnit = body.dimension_unit || (targetTask.category === 'poster' ? 'px' : 'mm');
-        const starterJSON = generateStarterFabricJSON(targetTask.key);
-        const fabricData = body.fabric_data || starterJSON;
-        const fabricBackData = body.fabric_back_data || (targetTask.category.includes('id_card') ? { version: '5.3.0', background: '#ffffff', objects: [] } : {});
-        const puckData = body.puck_data || generateStarterDocumentPuckData(targetTask.key, 'front');
-        const puckBackData = body.puck_back_data || (targetTask.supportsBackSide ? generateStarterDocumentPuckData(targetTask.key, 'back') : { root: { props: {} }, content: [], zones: {} });
+        const fabricData = body.fabric_data || {};
+        const fabricBackData = body.fabric_back_data || {};
+        const starterPuckFront = isIdCardTaskKey(targetTask.key)
+            ? generateStarterIdCardPuckData(targetTask.key, 'front', { width: dimensionWidth, height: dimensionHeight, unit: dimensionUnit })
+            : generateStarterDocumentPuckData(targetTask.key, 'front');
+        const starterPuckBack = targetTask.supportsBackSide
+            ? (isIdCardTaskKey(targetTask.key)
+                ? generateStarterIdCardPuckData(targetTask.key, 'back', { width: dimensionWidth, height: dimensionHeight, unit: dimensionUnit })
+                : generateStarterDocumentPuckData(targetTask.key, 'back'))
+            : { root: { props: {} }, content: [], zones: {} };
+        const puckData = body.puck_data || starterPuckFront;
+        const puckBackData = body.puck_back_data || starterPuckBack;
         const htmlContent = body.html_content || '';
         const cssContent = body.css_content || '';
-        const taskMeta = TASK_CONFIGS[targetTask.key];
-        const availableMergeTags = body.available_merge_tags || taskMeta?.mergeTags || [];
+        const availableMergeTags = body.available_merge_tags || getDefaultMergeTagsForTask(targetTask.key);
         const devId = auth.developer?.id || null;
         const res = await queryDb(`INSERT INTO ${targetTask.systemTable}
        (name, slug, description, dimension_width, dimension_height, dimension_unit,

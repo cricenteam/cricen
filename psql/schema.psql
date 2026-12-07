@@ -1900,4 +1900,69 @@ CREATE TRIGGER update_staff_notifications_updated_at
     BEFORE UPDATE ON staff_notifications
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+-- ----------------------------------------------------------------------------
+-- DEVELOPER ID CARD TEMPLATES & ISSUED DEVELOPER IDs (PLATFORM TEAM)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS system_developer_id_templates (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) UNIQUE NOT NULL,
+    description TEXT,
+    dimension_width NUMERIC(8, 2) NOT NULL DEFAULT 86.00,
+    dimension_height NUMERIC(8, 2) NOT NULL DEFAULT 54.00,
+    dimension_unit VARCHAR(10) NOT NULL DEFAULT 'mm' CHECK (dimension_unit IN ('mm', 'px', 'in')),
+    puck_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
+    puck_back_data JSONB DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
+    fabric_data JSONB NOT NULL DEFAULT '{}',
+    fabric_back_data JSONB DEFAULT '{}',
+    html_content TEXT NOT NULL DEFAULT '',
+    html_back_content TEXT,
+    css_content TEXT NOT NULL DEFAULT '',
+    available_merge_tags JSONB NOT NULL DEFAULT '[]',
+    is_active BOOLEAN DEFAULT TRUE,
+    is_system_default BOOLEAN DEFAULT FALSE,
+    created_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE system_developer_id_templates ADD COLUMN IF NOT EXISTS puck_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
+ALTER TABLE system_developer_id_templates ADD COLUMN IF NOT EXISTS puck_back_data JSONB DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
+
+CREATE INDEX IF NOT EXISTS idx_system_developer_id_tpls_slug ON system_developer_id_templates(slug);
+
+DROP TRIGGER IF EXISTS update_system_developer_id_templates_updated_at ON system_developer_id_templates;
+CREATE TRIGGER update_system_developer_id_templates_updated_at
+    BEFORE UPDATE ON system_developer_id_templates
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS developer_ids (
+    id BIGSERIAL PRIMARY KEY,
+    developer_id BIGINT UNIQUE NOT NULL REFERENCES developers(id) ON DELETE CASCADE,
+    card_number VARCHAR(100) UNIQUE NOT NULL,
+    designation VARCHAR(255),
+    department VARCHAR(255) DEFAULT 'Platform Engineering',
+    blood_group VARCHAR(20),
+    emergency_contact VARCHAR(100),
+    photo_url VARCHAR(500),
+    issue_date DATE DEFAULT CURRENT_DATE,
+    expiry_date DATE,
+    valid_upto VARCHAR(100),
+    barcode_data VARCHAR(255),
+    qr_data VARCHAR(500),
+    card_status VARCHAR(50) DEFAULT 'active',
+    issued_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    custom_data JSONB DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_developer_ids_dev ON developer_ids(developer_id);
+CREATE INDEX IF NOT EXISTS idx_developer_ids_status ON developer_ids(card_status);
+
+DROP TRIGGER IF EXISTS update_developer_ids_updated_at ON developer_ids;
+CREATE TRIGGER update_developer_ids_updated_at
+    BEFORE UPDATE ON developer_ids
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
 

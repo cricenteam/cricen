@@ -147,9 +147,7 @@ export default function PurchasesPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">Platform Purchases</h1>
-            <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-              Purchases
-            </span>
+
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             All package orders placed by creators, tracking payment link status and subscription activation.

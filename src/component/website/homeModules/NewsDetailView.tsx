@@ -58,7 +58,7 @@ const NewsDetailPage = () => {
     const newsDate = newsItem.created_at ? new Date(newsItem.created_at) : null;
     return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
       <div className="max-w-5xl mx-auto space-y-6">
-        
+
         <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
           <Link href={tenantUrl('/news')} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary/40 transition-colors shadow-xs">
             &larr; Back to Press &amp; Bulletins
@@ -73,9 +73,7 @@ const NewsDetailPage = () => {
           <div className="p-6 sm:p-10 space-y-5">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold text-primary-dark dark:text-primary-light bg-primary/10 border border-primary/20 px-3 py-1 rounded-full uppercase tracking-wider">
-                  Campus Press
-                </span>
+
                 {newsDate && (<span className="text-xs text-slate-500 dark:text-slate-400">
                     {newsDate.toLocaleDateString(undefined, { dateStyle: 'long' })}
                   </span>)}

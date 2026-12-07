@@ -318,9 +318,7 @@ export default function WebsiteSettingsPage() {
             <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               Website Information &amp; Campus Settings
             </h1>
-            <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
-              Institutional Master Control
-            </span>
+
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Configure all public institutional metadata, branding, Cloudinary logo &amp; favicon assets, default billing currency, and campus system maintenance.
@@ -350,7 +348,7 @@ export default function WebsiteSettingsPage() {
       </div>
 
       <form onSubmit={handleSaveSettings} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 sm:p-6 shadow-2xs space-y-6">
-        
+
         {activeTab === 'general' && (<div className="space-y-4">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
@@ -464,7 +462,7 @@ export default function WebsiteSettingsPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
-              
+
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
@@ -746,7 +744,6 @@ export default function WebsiteSettingsPage() {
 
               <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input type="checkbox" checked={isMaintenanceMode} onChange={(e: any) => setIsMaintenanceMode(e.target.checked)} className="sr-only peer"/>
-                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer dark:bg-slate-800 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
               </label>
             </div>
 

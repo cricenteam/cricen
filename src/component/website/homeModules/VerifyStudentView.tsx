@@ -39,7 +39,7 @@ export default function VerifyStudentPage() {
     };
     return (<div className="w-full min-h-[75vh] py-10 md:py-12 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950 transition-colors overflow-hidden">
       <div className="max-w-3xl mx-auto space-y-8">
-        
+
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="border-b border-slate-200/80 dark:border-slate-800 pb-6">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-[10px] uppercase font-bold text-primary tracking-widest block">
@@ -78,9 +78,7 @@ export default function VerifyStudentPage() {
             {student ? (<div className="space-y-6">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-4">
                   <div className="flex items-center gap-2">
-                    <span className="px-3 py-1 rounded-full text-[10px] font-semibold bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/20">
-                      [Verified Record]
-                    </span>
+
                     <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">
                       {student.registration_number || student.reg_no || regNumber}
                     </span>
@@ -137,9 +135,7 @@ export default function VerifyStudentPage() {
                   <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">Institutional ID: {student.id || 'N/A'}</span>
                 </div>
               </div>) : (<div className="py-8 text-center space-y-2">
-                <span className="inline-block px-3 py-1 rounded-full text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20">
-                  [Record Not Found]
-                </span>
+
                 <h3 className="font-serif text-base font-medium text-slate-900 dark:text-white mt-2">
                   No Matching Student Record
                 </h3>

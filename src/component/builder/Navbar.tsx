@@ -14,10 +14,7 @@ export default function BuilderNavbar({ subdomain = 'alex-design', portfolioTitl
             <div className="flex flex-col">
               <span className="font-black text-white text-base leading-tight tracking-tight flex items-center gap-2">
                 Canvas Studio
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-gradient-to-r from-indigo-500/20 to-purple-500/20 text-indigo-300 border border-indigo-500/30 flex items-center gap-1">
-                  <StarIcon filled className="w-2.5 h-2.5 text-pink-400"/>
-                  BUILDER
-                </span>
+
               </span>
               <span className="text-[10px] uppercase font-semibold tracking-wider text-slate-400">
                 Drag-and-Drop Realtime Engine

@@ -155,9 +155,7 @@ export default function DeveloperNoticesPage() {
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
               Company Notices &amp; Bulletins
             </h1>
-            <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-              Workspace &amp; Overview
-            </span>
+
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Internal engineering announcements, maintenance schedules, and operational notices.

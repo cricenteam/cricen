@@ -103,9 +103,7 @@ export default function DeveloperNoticeBoardPage() {
             <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
               Developer Notice Board
             </h1>
-            <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-              Workspace &amp; Overview
-            </span>
+
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Internal company notices, technical bulletins, and role-assigned engineering updates.

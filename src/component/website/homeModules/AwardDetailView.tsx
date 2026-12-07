@@ -173,10 +173,6 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 uppercase tracking-wider">
-                    <FiAward className="text-xs"/>
-                    <span>Official Award</span>
-                  </span>
 
                   {award.year && (<span className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                       <FiCalendar className="text-xs text-primary"/>

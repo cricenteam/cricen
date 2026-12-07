@@ -62,9 +62,7 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
     <div className="w-full space-y-4">
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <span className="text-[10px] font-semibold text-primary uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 border border-primary/20 inline-block mb-1">
-            Campus Library Portal
-          </span>
+
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
             {role === 'student' ? 'Student Library & Borrowed Books' : 'Faculty Library & Reference Desk'}
           </h1>

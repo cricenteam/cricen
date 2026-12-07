@@ -49,6 +49,18 @@ export const ALL_TASKS: TaskTemplateConfig[] = [
     supportsBackSide: true
   },
   {
+    key: 'developer_id',
+    aliases: ['developer_id', 'developer_id_card', 'developer-id', 'developer-id-card', 'developerid', 'dev_id'],
+    category: 'developer_id_card',
+    systemTable: 'system_developer_id_templates',
+    websiteTable: '',
+    title: 'Developer ID Card Templates',
+    defaultWidth: 86.00,
+    defaultHeight: 54.00,
+    defaultUnit: 'mm',
+    supportsBackSide: true
+  },
+  {
     key: 'student_tc',
     aliases: ['student_tc', 'tc', 'student-tc'],
     category: 'tc',

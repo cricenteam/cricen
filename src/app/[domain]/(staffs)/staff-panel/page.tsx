@@ -321,9 +321,7 @@ const AdminHomePage = () => {
             <h3 className="font-semibold text-slate-800 dark:text-white text-sm">
               Security Login Logs
             </h3>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200/60 dark:border-slate-700">
-              Live Feed
-            </span>
+
           </div>
 
           {stats.loginLogs && stats.loginLogs.length > 0 ? (<div className="flex flex-col gap-2">

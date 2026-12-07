@@ -86,9 +86,7 @@ export default function StudentClassroomsHubPage() {
     return (<div className="w-full space-y-4">
       <div className="w-full pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span className="text-[10px] font-semibold text-primary uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 border border-primary/20 inline-block mb-1">
-            Student Learning Hub
-          </span>
+
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
             Classrooms &amp; Learning Management System
           </h1>

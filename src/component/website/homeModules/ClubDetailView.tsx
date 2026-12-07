@@ -63,7 +63,7 @@ const ClubDetailsPage = () => {
     }
     return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
       <div className="max-w-5xl mx-auto space-y-6">
-        
+
         <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
           <button onClick={() => router.push(tenantUrl('/clubs'))} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary/40 transition-colors shadow-xs cursor-pointer">
             &larr; Back to Student Clubs
@@ -76,9 +76,7 @@ const ClubDetailsPage = () => {
             </div>)}
 
           <div className="space-y-1.5">
-            <span className="text-[10px] font-semibold text-primary-dark dark:text-primary-light uppercase tracking-wider px-3 py-1 rounded-full bg-primary/10 border border-primary/20 inline-block">
-              Student Society
-            </span>
+
             <h1 className="text-3xl sm:text-4xl font-serif font-normal text-slate-900 dark:text-slate-100 tracking-tight">
               {selectedClub.name}
             </h1>

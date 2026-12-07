@@ -39,6 +39,9 @@ export async function GET(request: any, context: any) {
         const categoryOrTask = searchParams.get('category') || searchParams.get('task') || 'student_id_card';
         const recordIdParam = searchParams.get('id');
         const task = resolveTaskConfig(categoryOrTask) || ALL_TASKS[0];
+        if (!task.websiteTable) {
+            return NextResponse.json({ success: false, error: `Template category "${task.category}" is a platform developer module.` }, { status: 400 });
+        }
 
         if (recordIdParam && Number(recordIdParam) > 0) {
             const singleRes = await queryDb(
@@ -258,6 +261,9 @@ export async function POST(request: any, context: any) {
 
         const categoryOrTask = body.category || body.task || 'student_id_card';
         const task = resolveTaskConfig(categoryOrTask) || ALL_TASKS[0];
+        if (!task.websiteTable) {
+            return NextResponse.json({ success: false, error: `Template category "${task.category}" is a platform developer module.` }, { status: 400 });
+        }
 
         if (body.action === 'extract_template') {
             const sysId = Number(body.system_template_id);
@@ -408,6 +414,9 @@ export async function PUT(request: any, context: any) {
         const templateId = body.id;
         const categoryOrTask = body.category || body.task;
         const task = resolveTaskConfig(categoryOrTask) || ALL_TASKS[0];
+        if (!task.websiteTable) {
+            return NextResponse.json({ success: false, error: `Template category "${task.category}" is a platform developer module.` }, { status: 400 });
+        }
 
         if (!templateId) {
             return NextResponse.json({ success: false, error: 'Template record ID is required.' }, { status: 400 });

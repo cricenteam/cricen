@@ -171,10 +171,7 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
           <div className="p-6 sm:p-10 space-y-6">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-dark dark:text-primary-light uppercase tracking-wider px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
-                  <FiCalendar className="text-xs"/>
-                  Campus Event
-                </span>
+
                 {event.is_applicable ? (<span className="text-[11px] font-bold text-secondary-dark dark:text-secondary-light px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20">
                     Registration Open
                   </span>) : (<span className="text-[11px] font-medium text-slate-500 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">

@@ -253,9 +253,7 @@ export default function ClassInformationPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-              Academic Curricula
-            </span>
+
             <span className="text-[11px] font-medium text-slate-400">
               {website?.name || 'Institution Workspace'}
             </span>
@@ -270,20 +268,20 @@ export default function ClassInformationPage() {
 
         <div className="flex items-center gap-2.5 flex-wrap">
           <button type="button" onClick={() => fetchData(true)} disabled={refreshing || loading} className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer disabled:opacity-60" title="Refresh record list">
-            
+
             Refresh
           </button>
 
           <Link href={tenantUrl('/classes')} target="_blank" className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
-            
+
             Public Classes
           </Link>
 
           {!isFormOpen ? <button type="button" onClick={openCreateForm} className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-xs transition-colors cursor-pointer">
-              
+
               Add Class Profile
             </button> : <button type="button" onClick={handleCloseForm} className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer">
-              
+
               Close Editor
             </button>}
         </div>
@@ -293,9 +291,6 @@ export default function ClassInformationPage() {
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Class Profiles</span>
-            <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50">
-              
-            </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -313,9 +308,6 @@ export default function ClassInformationPage() {
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Academic Levels</span>
-            <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/50">
-              
-            </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -331,9 +323,6 @@ export default function ClassInformationPage() {
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Avg. Annual Cost</span>
-            <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-900/50">
-              
-            </div>
           </div>
           <div className="mt-2 flex items-baseline gap-1">
             <span className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -349,9 +338,6 @@ export default function ClassInformationPage() {
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Pending Profiles</span>
-            <div className="p-2 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border border-purple-100 dark:border-purple-900/50">
-              
-            </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -460,7 +446,7 @@ export default function ClassInformationPage() {
                 Cancel
               </button>
               <button type="submit" disabled={submitting} className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60">
-                
+
                 {formMode === 'create' ? 'Save Class Profile' : 'Update Profile'}
               </button>
             </div>
@@ -470,7 +456,7 @@ export default function ClassInformationPage() {
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="flex flex-1 items-center gap-2.5">
           <div className="relative flex-1 max-w-md">
-            
+
             <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full px-3.5 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"/>
             {searchTerm && <button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
                 Close
@@ -504,9 +490,6 @@ export default function ClassInformationPage() {
           <Loader />
           <p className="text-xs text-slate-400">Loading academic class profiles...</p>
         </div> : filteredList.length === 0 ? <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center max-w-md mx-auto space-y-4 shadow-xs">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/50">
-            
-          </div>
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
               {searchTerm || selectedClassFilter !== 'all' ? 'No Matching Profiles' : 'No Class Profiles Created Yet'}
@@ -516,7 +499,7 @@ export default function ClassInformationPage() {
             </p>
           </div>
           {!isFormOpen && <button type="button" onClick={openCreateForm} className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer">
-              
+
               Add First Class Profile
             </button>}
         </div> : viewMode === 'cards' ? (<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -550,7 +533,7 @@ export default function ClassInformationPage() {
                   </div>
 
                   {item.motto ? <div className="mt-3 px-3 py-2 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/40 text-emerald-800 dark:text-emerald-300 text-xs italic flex items-center gap-2">
-                      
+
                       <span className="line-clamp-2">&ldquo;{item.motto}&rdquo;</span>
                     </div> : <div className="mt-3 text-[11px] text-slate-400 italic">
                       No motto defined yet
@@ -575,7 +558,7 @@ export default function ClassInformationPage() {
                         __html: item.description
                     }}/>
                     </div> : <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-400 italic flex items-center gap-1.5">
-                      
+
                       Detailed syllabus description not configured
                     </div>}
                 </div>
@@ -583,7 +566,7 @@ export default function ClassInformationPage() {
 
               {deleteConfirmId === item.id ? <div className="p-4 border-t border-red-200 dark:border-red-900 bg-red-50/80 dark:bg-red-950/40 flex items-center justify-between text-xs animate-fadeIn">
                   <div className="flex items-center gap-1.5 text-red-700 dark:text-red-300 font-medium">
-                    
+
                     <span>Delete this profile?</span>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -658,7 +641,7 @@ export default function ClassInformationPage() {
 
                     <td className="py-3.5 px-4 max-w-sm text-slate-500 dark:text-slate-400">
                       {item.description ? <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-                          
+
                           Tiptap Formatted
                         </span> : <span className="text-slate-400 italic">None</span>}
                     </td>
