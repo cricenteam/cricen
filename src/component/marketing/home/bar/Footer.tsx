@@ -22,66 +22,31 @@ const Footer = () => {
         <SubscribeForm source="HOME_FOOTER" />
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-slate-800">
+        {/* 1. Main Website Important Links */}
         <div className="space-y-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-            Products
+            Website
           </p>
           <ul className="space-y-2 text-xs text-slate-400 font-normal">
             <li>
+              <Link href="/" className="hover:text-white transition-colors">
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link href="/about" className="hover:text-white transition-colors">
+                About Us
+              </Link>
+            </li>
+            <li>
               <Link href="/packages" className="hover:text-white transition-colors">
-                Packages &amp; Pricing
-              </Link>
-            </li>
-            <li>
-              <Link href="/themes" className="hover:text-white transition-colors">
-                Campus Themes
-              </Link>
-            </li>
-            <li>
-              <Link href="/updates" className="hover:text-white transition-colors">
-                Platform Updates
+                Pricing
               </Link>
             </li>
             <li>
               <Link href="/reviews" className="hover:text-white transition-colors">
-                Verified Reviews
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-            Resources
-          </p>
-          <ul className="space-y-2 text-xs text-slate-400 font-normal">
-            <li>
-              <Link href="/tutorials" className="hover:text-white transition-colors">
-                Video Tutorials
-              </Link>
-            </li>
-            <li>
-              <Link href="/blogs" className="hover:text-white transition-colors">
-                Articles &amp; Blogs
-              </Link>
-            </li>
-            <li>
-              <Link href="/faqs" className="hover:text-white transition-colors">
-                Frequently Asked Questions
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-            Platform
-          </p>
-          <ul className="space-y-2 text-xs text-slate-400 font-normal">
-            <li>
-              <Link href="/about" className="hover:text-white transition-colors">
-                About Us
+                Reviews
               </Link>
             </li>
             <li>
@@ -91,41 +56,100 @@ const Footer = () => {
             </li>
             <li>
               <Link href="/policies" className="hover:text-white transition-colors">
-                Company Policies
+                Policies
               </Link>
             </li>
           </ul>
         </div>
 
+        {/* 2. Resources About the Main Website */}
         <div className="space-y-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-            Contact &amp; Location
+            Resources
+          </p>
+          <ul className="space-y-2 text-xs text-slate-400 font-normal">
+            <li>
+              <Link href="/updates" className="hover:text-white transition-colors">
+                Updates
+              </Link>
+            </li>
+            <li>
+              <Link href="/tutorials" className="hover:text-white transition-colors">
+                Tutorials
+              </Link>
+            </li>
+            <li>
+              <Link href="/blogs" className="hover:text-white transition-colors">
+                Blogs
+              </Link>
+            </li>
+            <li>
+              <Link href="/faqs" className="hover:text-white transition-colors">
+                FAQs
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        {/* 3. Information About Tenant Websites */}
+        <div className="space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            Websites
+          </p>
+          <ul className="space-y-2 text-xs text-slate-400 font-normal">
+            <li>
+              <Link href="/academics" className="hover:text-white transition-colors">
+                Academic ystem
+              </Link>
+            </li>
+            <li>
+              <Link href="/payment-handlers" className="hover:text-white transition-colors">
+                Payment Gateways
+              </Link>
+            </li>
+            <li>
+              <Link href="/themes" className="hover:text-white transition-colors">
+                Themes
+              </Link>
+            </li>
+            <li>
+              <Link href={creator?.id ? `/creator/${creator.id}/workspace` : '/creator/login'} className="hover:text-white transition-colors">
+                {creator?.id ? 'Manage Workspace' : 'Creator Studio Login'}
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        {/* 4. Address & Contact Info About the Main Website */}
+        <div className="space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            Contact &amp; Address
           </p>
           <div className="space-y-2 text-xs text-slate-400 font-normal">
             <div>
               <Link href="/contact" className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium transition-colors">
                 <span>Contact &amp; Support</span>
-                <span>→</span>
+                <span>&rarr;</span>
               </Link>
             </div>
 
-            <div className="pt-1 space-y-1.5 font-mono text-11px">
+            <div className="pt-1 space-y-1.5 font-mono text-[11px]">
               {SITE_MAIL && (<div className="flex items-center gap-1.5 truncate">
-                <span className="text-slate-500 font-sans text-10px uppercase">Email</span>
+                <span className="text-slate-500 font-sans text-[10px] uppercase">Email</span>
                 <a href={`mailto:${SITE_MAIL}`} className="hover:text-white transition-colors truncate">
                   {SITE_MAIL}
                 </a>
               </div>)}
 
               {SITE_CONTACT && (<div className="flex items-center gap-1.5 truncate">
-                <span className="text-slate-500 font-sans text-10px uppercase">Phone</span>
+                <span className="text-slate-500 font-sans text-[10px] uppercase">Phone</span>
                 <a href={`tel:${SITE_CONTACT}`} className="hover:text-white transition-colors truncate">
                   {SITE_CONTACT}
                 </a>
               </div>)}
 
               {SITE_ADDRESS && (<div className="flex items-start gap-1.5 pt-0.5">
-                <span className="text-slate-500 font-sans text-10px uppercase shrink-0 mt-0.5">Address</span>
+                <span className="text-slate-500 font-sans text-[10px] uppercase shrink-0 mt-0.5">Address</span>
                 <span className="line-clamp-2 text-slate-400 font-sans text-xs">{SITE_ADDRESS}</span>
               </div>)}
             </div>

@@ -1,19 +1,19 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
-import { initiateSslcommerzPayment } from 'src/lib/sslcommerz/gateway';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
+import { initiateSslcommerzPayment } from 'src/lib/sslcommerz/gateway';
 
 export async function POST(request: any) {
   try {
     const sessionCreator = await getCreatorSession(request);
-    const body = await request.json().catch(() => ({}));
-    const creatorId = Number(body.creatorId || sessionCreator?.id);
-
-    if (!creatorId) {
+    if (!sessionCreator) {
       return NextResponse.json({ success: false, error: 'Creator authentication required' }, { status: 401 });
     }
 
-    if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+    const body = await request.json().catch(() => ({}));
+    const creatorId = Number(sessionCreator.id);
+
+    if (body.creatorId && Number(body.creatorId) !== creatorId) {
       return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }
 
@@ -24,7 +24,7 @@ export async function POST(request: any) {
 
     if (paymentId) {
       const payRes = await queryDb(
-        `SELECT pay.*, 
+        `SELECT pay.*,
                 COALESCE(pay.billing_cycle, pu.billing_cycle, 'monthly') AS resolved_billing_cycle,
                 COALESCE(pay.package_id, pu.package_id) AS resolved_package_id,
                 p.name AS package_name,
@@ -42,6 +42,9 @@ export async function POST(request: any) {
         return NextResponse.json({ success: false, error: 'Payment invoice not found' }, { status: 404 });
       }
       payment = payRes.rows[0];
+      if (['successful', 'completed', 'paid'].includes(String(payment.status || '').toLowerCase())) {
+        return NextResponse.json({ success: false, error: 'This invoice has already been paid.' }, { status: 400 });
+      }
       creator = {
         name: payment.creator_name,
         email: payment.creator_email,
@@ -133,9 +136,8 @@ export async function POST(request: any) {
       const invoiceNo = `INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
       const initTxId = `TXN-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-      await queryDb('BEGIN');
-      try {
-        const payRes = await queryDb(
+      payment = await withTransaction(async (txQuery) => {
+        const payRes = await txQuery(
           `INSERT INTO payments (
             creator_id, package_id, promo_id, billing_cycle,
             invoice_no, transaction_id, amount, base_amount, discount_amount,
@@ -162,22 +164,19 @@ export async function POST(request: any) {
             creator.phone,
           ]
         );
-        payment = payRes.rows[0];
-        paymentId = payment.id;
+        const inserted = payRes.rows[0];
 
         if (promoRecord) {
-          await queryDb(
+          await txQuery(
             `INSERT INTO promo_usages (promo_id, creator_id, payment_id, discount_amount)
              VALUES ($1, $2, $3, $4)`,
-            [promoRecord.id, creatorId, paymentId, discountAmount]
+            [promoRecord.id, creatorId, inserted.id, discountAmount]
           );
         }
 
-        await queryDb('COMMIT');
-      } catch (err: any) {
-        await queryDb('ROLLBACK');
-        throw err;
-      }
+        return inserted;
+      });
+      paymentId = payment.id;
     }
 
     if (body.createOnly) {
@@ -198,6 +197,7 @@ export async function POST(request: any) {
 
     const sslSession = await initiateSslcommerzPayment({
       paymentId,
+      purchaseId: payment.purchase_id || null,
       creatorId,
       amount: Number(payment.amount),
       currency: payment.currency,
@@ -216,6 +216,7 @@ export async function POST(request: any) {
       gatewayUrl: sslSession.gatewayUrl,
       sessionKey: sslSession.sessionKey,
       tranId: sslSession.tranId,
+      mode: sslSession.mode,
       amount: payment.amount,
       currency: payment.currency,
     });

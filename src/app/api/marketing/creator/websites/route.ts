@@ -251,11 +251,11 @@ export async function GET(request: any) {
       });
     }
 
-    const creatorId = creatorIdParam ? Number(creatorIdParam) : Number(sessionCreator?.id);
-    if (!creatorId) {
-      return NextResponse.json({ success: false, error: "Unauthorized or missing creator ID" }, { status: 401 });
+    if (!sessionCreator?.id) {
+      return NextResponse.json({ success: false, error: "Unauthorized or missing creator session" }, { status: 401 });
     }
-    if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+    const creatorId = Number(sessionCreator.id);
+    if (creatorIdParam && Number(creatorIdParam) !== creatorId) {
       return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
     }
 
@@ -463,10 +463,11 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
     });
   }
 
-  if (!creatorId) {
-    return NextResponse.json({ success: false, error: "Unauthorized: Creator ID required" }, { status: 401 });
+  if (!sessionCreator?.id) {
+    return NextResponse.json({ success: false, error: "Unauthorized: Valid creator session required" }, { status: 401 });
   }
-  if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+  const effectiveCreatorId = Number(sessionCreator.id);
+  if (body.creatorId && Number(body.creatorId) !== effectiveCreatorId) {
     return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
   }
 

@@ -50,13 +50,24 @@ export default function CreatorPurchasesPage() {
             isMounted = false;
         };
     }, [creatorId]);
+    const [renewalCurrency, setRenewalCurrency] = useState<string>(() => {
+        try {
+            return (typeof window !== 'undefined' ? localStorage.getItem('preferred_currency') : null) || 'BDT';
+        }
+        catch {
+            return 'BDT';
+        }
+    });
     const isYearly = renewalCycle === 'yearly';
+    const currKey = `${renewalCurrency.toLowerCase()}_per_month`;
+    const activePkgMonthly = Number(activeSubscription?.[currKey] ?? activeSubscription?.bdt_per_month ?? activeSubscription?.price ?? 0);
+    const activeRenewalTotal = isYearly ? activePkgMonthly * 12 : activePkgMonthly;
     const pkgBdtPrice = isYearly
-        ? Number(activeSubscription?.bdt_per_month || 3500) * 12
-        : Number(activeSubscription?.bdt_per_month || 3500);
+        ? Number(activeSubscription?.bdt_per_month || 0) * 12
+        : Number(activeSubscription?.bdt_per_month || 0);
     const pkgUsdPrice = isYearly
-        ? Number(activeSubscription?.usd_per_month || 29) * 12
-        : Number(activeSubscription?.usd_per_month || 29);
+        ? Number(activeSubscription?.usd_per_month ?? activeSubscription?.price ?? 0) * 12
+        : Number(activeSubscription?.usd_per_month ?? activeSubscription?.price ?? 0);
     const handleStartRenewalPayment = async () => {
         setCreatingOrder(true);
         setRenewalError('');
@@ -75,6 +86,7 @@ export default function CreatorPurchasesPage() {
                     packageId: Number(packageId),
                     paymentMethod: renewalGateway,
                     billingCycle: renewalCycle,
+                    currency: renewalCurrency,
                     notes: `Subscription renewal for ${activeSubscription?.package_name || 'package'}`,
                 }),
             });
@@ -169,8 +181,8 @@ export default function CreatorPurchasesPage() {
             <div className="space-y-1">
               <span className="text-slate-400 text-[10px] uppercase font-semibold">Websites Limit</span>
               <div className="text-sm font-semibold font-mono text-slate-900">
-                {activeSubscription.max_websites ?? activeSubscription.max_portfolios ?? 1}{' '}
-                {(activeSubscription.max_websites ?? activeSubscription.max_portfolios ?? 1) === 1 ? 'Website' : 'Websites'}
+                {activeSubscription.websitesAllowed ?? activeSubscription.max_websites ?? 1}{' '}
+                {(activeSubscription.websitesAllowed ?? activeSubscription.max_websites ?? 1) === 1 ? 'Website' : 'Websites'}
               </div>
               <span className="text-[10px] text-slate-500">Full subdomain & edge support</span>
             </div>
@@ -251,9 +263,13 @@ export default function CreatorPurchasesPage() {
                         {p.billing_cycle || 'monthly'}
                       </td>
                       <td className="py-2.5 font-mono font-medium text-slate-900">
-                        {p.payment_currency === 'BDT' || (p.payment_method || '').toUpperCase() === 'BKASH' || String(p.notes || '').toUpperCase().includes('BKASH')
-                        ? `৳${Number(p.payment_amount || p.total_amount || 0).toLocaleString()} BDT`
-                        : `$${Number(p.payment_amount || p.total_amount || 0).toFixed(2)} USD`}
+                        {(() => {
+                        const curr = String(p.payment_currency || p.currency || 'BDT').toUpperCase();
+                        const syms: Record<string, string> = { BDT: '৳', USD: '$', EUR: '€', GBP: '£', AUD: 'A$', CAD: 'C$' };
+                        const sym = syms[curr] || '';
+                        const amt = Number(p.payment_amount ?? p.total_amount ?? 0);
+                        return `${sym}${amt.toLocaleString()} ${curr}`;
+                    })()}
                       </td>
                       <td className="py-2.5 text-slate-600">
                         {p.payment_method || 'SSLCommerz'}
@@ -328,17 +344,26 @@ export default function CreatorPurchasesPage() {
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 mb-1.5">
-                  Select Payment Gateway
+                  Billing Currency &amp; Payment Gateway
                 </label>
+                <div className="mb-2 flex items-center gap-2">
+                  {(['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'] as const).map((curr) => (
+                    <button key={curr} type="button" onClick={() => setRenewalCurrency(curr)} className={`px-2.5 py-1 rounded border text-[11px] font-mono font-semibold cursor-pointer ${renewalCurrency === curr
+                        ? 'border-slate-900 bg-slate-900 text-white'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
+                      {curr}
+                    </button>
+                  ))}
+                </div>
                 <div className="grid grid-cols-1 gap-2">
-                  <button type="button" onClick={() => setRenewalGateway('sslcommerz')} className="p-3 rounded-xl border border-secondary bg-secondary/10 ring-1 ring-secondary/30 font-semibold text-slate-900 dark:text-white text-left cursor-pointer">
+                  <button type="button" onClick={() => setRenewalGateway('sslcommerz')} className="p-3 rounded-xl border border-secondary bg-secondary/10 ring-1 ring-secondary/30 font-semibold text-slate-900 text-left cursor-pointer">
                     <div className="flex items-center justify-between">
                       <div>
                         <span className="block text-xs font-bold text-secondary">SSLCommerz Payment Gateway</span>
                         <span className="block text-[10px] text-slate-500">bKash, Nagad, Rocket, Bank Cards, &amp; Net Banking</span>
                       </div>
                       <span className="font-mono text-xs font-bold text-slate-900">
-                        ৳{pkgBdtPrice.toLocaleString()} BDT / ${pkgUsdPrice.toFixed(2)} USD
+                        {renewalCurrency} {activeRenewalTotal.toLocaleString()}
                       </span>
                     </div>
                   </button>
@@ -357,7 +382,7 @@ export default function CreatorPurchasesPage() {
                 <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold text-slate-900">
                   <span>Payable Total:</span>
                   <span>
-                    ৳{pkgBdtPrice.toLocaleString()} BDT (${pkgUsdPrice.toFixed(2)} USD)
+                    {renewalCurrency} {activeRenewalTotal.toLocaleString()} (৳{pkgBdtPrice.toLocaleString()} BDT / ${pkgUsdPrice.toFixed(2)} USD)
                   </span>
                 </div>
               </div>

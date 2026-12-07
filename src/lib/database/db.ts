@@ -39,4 +39,25 @@ export const queryDb = <T extends QueryResultRow = QueryResultRow>(
   params?: any[]
 ): Promise<QueryResult<T>> => pool.query<T>(text, params);
 
+export type TxQueryFn = <T extends QueryResultRow = QueryResultRow>(
+  text: string,
+  params?: any[]
+) => Promise<QueryResult<T>>;
+
+export async function withTransaction<R>(fn: (txQuery: TxQueryFn) => Promise<R>): Promise<R> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const txQuery: TxQueryFn = (text, params) => client.query(text, params);
+    const result = await fn(txQuery);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 export default pool;

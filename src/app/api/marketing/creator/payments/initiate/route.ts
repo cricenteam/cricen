@@ -7,8 +7,11 @@ export async function POST(request: any) {
   const client = await pool.connect();
   try {
     const sessionCreator = await getCreatorSession(request);
+    if (!sessionCreator?.id) {
+      return NextResponse.json({ error: 'Unauthorized: Valid creator session required' }, { status: 401 });
+    }
     const body = await request.json();
-    const creatorId = Number(body.creatorId || sessionCreator?.id);
+    const creatorId = Number(sessionCreator.id);
     const {
       packageId,
       billingCycle = 'monthly',
@@ -17,12 +20,12 @@ export async function POST(request: any) {
       createOnly = false,
     } = body;
 
-    if (!creatorId || !packageId) {
-      return NextResponse.json({ error: 'creatorId and packageId are required' }, { status: 400 });
+    if (body.creatorId && Number(body.creatorId) !== creatorId) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    if (!packageId) {
+      return NextResponse.json({ error: 'packageId is required' }, { status: 400 });
     }
 
     await client.query('BEGIN');

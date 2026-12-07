@@ -119,8 +119,13 @@ function PaymentsContent() {
                         {p.package_name || 'Standard Tier'}
                       </td>
                       <td className="py-2.5 font-mono font-medium text-slate-900">
-                        {p.currency === 'BDT' ? `৳${p.amount}` : `$${Number(p.amount || 0).toFixed(2)}`}{' '}
-                        <span className="text-[10px] text-slate-500">{p.currency || 'USD'}</span>
+                        {(() => {
+                        const curr = String(p.currency || 'BDT').toUpperCase();
+                        const syms: Record<string, string> = { BDT: '৳', USD: '$', EUR: '€', GBP: '£', AUD: 'A$', CAD: 'C$' };
+                        const sym = syms[curr] || '';
+                        return `${sym}${Number(p.amount || 0).toLocaleString()} `;
+                    })()}
+                        <span className="text-[10px] text-slate-500">{p.currency || 'BDT'}</span>
                       </td>
                       <td className="py-2.5 text-slate-600">
                         {p.payment_method || 'SSLCommerz'}
@@ -140,11 +145,9 @@ function PaymentsContent() {
                         : '—'}
                       </td>
                       <td className="py-2.5 text-right space-x-2.5">
-                        {isPending && (
-                          <Link href={`/creator/${creator?.id}/payments/${p.id}/pay`} className="text-secondary hover:underline font-bold">
+                        {isPending && (<Link href={`/creator/${creator?.id}/payments/${p.id}/pay`} className="text-emerald-700 hover:underline font-semibold">
                             Pay Now
-                          </Link>
-                        )}
+                          </Link>)}
                         <Link href={`/creator/${creator?.id}/payments/${p.id}`} className="text-slate-800 hover:text-blue-600 hover:underline font-medium">
                           View Receipt
                         </Link>
@@ -166,9 +169,6 @@ function PaymentsContent() {
                     }} className="text-blue-600 hover:text-blue-800 hover:underline font-medium cursor-pointer">
                           Print
                         </button>
-                        {isPending && (<Link href={`/creator/${creator?.id}/payments/${p.id}/pay`} className="text-emerald-700 hover:underline font-semibold">
-                            Pay Now
-                          </Link>)}
                       </td>
                     </tr>);
             })}

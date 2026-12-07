@@ -1,267 +1,291 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+
+import React from 'react';
 import Link from 'next/link';
-import { BiBriefcase, BiMapPin, BiTime, BiSearch, BiDollarCircle, BiRightArrowAlt, BiGlobe, BiHeart, BiRocket, BiLaptop, BiTrendingUp, BiSpeaker, } from 'react-icons/bi';
-import { SITE_NAME } from 'src/lib/database/secret';
-import LoadingScreen from 'src/component/common/LoadingScreen';
+import { motion } from 'framer-motion';
+import {
+  BiGlobe,
+  BiHeart,
+  BiRocket,
+  BiLaptop,
+  BiTrendingUp,
+  BiSpeaker,
+  BiLayer,
+  BiCheckCircle,
+} from 'react-icons/bi';
+import { SITE_NAME, SITE_MAIL } from 'src/lib/database/secret';
+
+const COMPANY_CAREER_TEAMS = [
+  {
+    name: 'Platform & Systems Engineering',
+    focus: 'Multi-tenant architecture, distributed caching, relational data isolation, and visual builders.',
+    details:
+      'Builds high-throughput web infrastructure powering institutional websites, student information systems, real-time messaging, and visual drag-and-drop studios.',
+  },
+  {
+    name: 'Product Design & User Experience',
+    focus: 'Design systems, accessibility, role-tailored portals, and theme templates.',
+    details:
+      'Crafts intuitive interfaces used daily by school administrators, faculty members, students, and parents across desktop and mobile devices.',
+  },
+  {
+    name: 'Payments & Financial Infrastructure',
+    focus: 'Gateway adapters, encrypted credential vaults, purpose routing, and ledger integrity.',
+    details:
+      'Connects domestic mobile wallets, bank gateways, and international card processors with zero-trust verification and clear reconciliation tools.',
+  },
+  {
+    name: 'Campus Onboarding & Customer Success',
+    focus: 'Institution migrations, staff training, workflow optimization, and technical support.',
+    details:
+      'Partners closely with schools, colleges, and universities to model academic hierarchies, import records, and launch campus operations smoothly.',
+  },
+];
+
+const CULTURE_PERKS = [
+  {
+    icon: BiGlobe,
+    title: 'Work With Flexibility',
+    desc: 'Collaborate across remote and hybrid hubs. Focus on thoughtful outcomes and deep work rather than rigid clock-watching.',
+  },
+  {
+    icon: BiRocket,
+    title: 'High Ownership Early',
+    desc: 'Ship features used daily by schools, colleges, universities, teachers, and thousands of students without layers of red tape.',
+  },
+  {
+    icon: BiTrendingUp,
+    title: 'Competitive Compensation',
+    desc: 'Performance-aligned salaries, growth tracks, and meaningful incentives that reward craftsmanship and reliability.',
+  },
+  {
+    icon: BiLaptop,
+    title: 'Workstation & Tooling Support',
+    desc: 'Receive hardware allowances, reliable internet support, and access to modern developer and design tooling.',
+  },
+  {
+    icon: BiHeart,
+    title: 'Health & Personal Balance',
+    desc: 'Supportive health benefits, empathetic teammates, and respect for family commitments and personal recovery.',
+  },
+  {
+    icon: BiSpeaker,
+    title: 'Continuous Learning',
+    desc: 'Grow through mentorship, code and design reviews, real architectural challenges, and supported skill development.',
+  },
+];
+
+const HIRING_PROCESS = [
+  {
+    step: '01',
+    title: 'Introduction & Outreach',
+    desc: 'Share your background, portfolio, or repository links directly with our hiring team.',
+  },
+  {
+    step: '02',
+    title: 'Craft & Practical Discussion',
+    desc: 'Meet engineers, designers, or operations leads to discuss real-world systems and problems.',
+  },
+  {
+    step: '03',
+    title: 'Hands-On Collaboration',
+    desc: 'Work through a realistic architectural, design, or onboarding exercise matching day-to-day work.',
+  },
+  {
+    step: '04',
+    title: 'Offer & Onboarding',
+    desc: 'Finalize compensation details, get equipped, and launch alongside dedicated team mentors.',
+  },
+];
+
 export default function CareersPage() {
-    const [careers, setCareers] = useState<any>([]);
-    const [departments, setDepartments] = useState<any>([]);
-    const [loading, setLoading] = useState<any>(true);
-    const [search, setSearch] = useState<any>('');
-    const [selectedDept, setSelectedDept] = useState<any>('All');
-    const [selectedType, setSelectedType] = useState<any>('All');
-    const [selectedWorkplace, setSelectedWorkplace] = useState<any>('All');
-    useEffect(() => {
-        async function loadCareers() {
-            try {
-                setLoading(true);
-                const res = await fetch('/api/marketing/careers');
-                const data = res.ok ? await res.json() : { success: false };
-                if (data.success) {
-                    setCareers(data.careers || []);
-                    setDepartments(data.departments || []);
-                }
-            }
-            catch (err: any) {
-                console.error('Failed to load careers:', err);
-            }
-            finally {
-                setLoading(false);
-            }
-        }
-        loadCareers();
-    }, []);
-    const filteredCareers = useMemo(() => {
-        const normalize = (str: any) => (str || '').toUpperCase().replace(/[-\s]/g, '_');
-        return careers.filter((job: any) => {
-            const matchDept = selectedDept === 'All' || job.department === selectedDept;
-            const matchType = selectedType === 'All' || normalize(job.job_type) === normalize(selectedType);
-            const matchWorkplace = selectedWorkplace === 'All' || normalize(job.workplace_type) === normalize(selectedWorkplace);
-            const matchSearch = !search.trim() ||
-                (job.title || '').toLowerCase().includes(search.toLowerCase()) ||
-                (job.department || '').toLowerCase().includes(search.toLowerCase()) ||
-                (job.location || '').toLowerCase().includes(search.toLowerCase()) ||
-                (job.description || '').toLowerCase().includes(search.toLowerCase());
-            return matchDept && matchType && matchWorkplace && matchSearch;
-        });
-    }, [careers, selectedDept, selectedType, selectedWorkplace, search]);
-    const culturePerks = [
-        {
-            icon: BiGlobe,
-            title: 'Work From Anywhere',
-            desc: 'Our team is distributed across the globe. Work from wherever you do your most impactful thinking.',
-        },
-        {
-            icon: BiRocket,
-            title: 'Accelerated Ownership',
-            desc: 'No bureaucracy. Ship products directly to hundreds of thousands of creators and see immediate impact.',
-        },
-        {
-            icon: BiTrendingUp,
-            title: 'Competitive Compensation',
-            desc: 'Top-tier global salaries, equity incentives, and performance bonuses that reward your dedication.',
-        },
-        {
-            icon: BiLaptop,
-            title: 'Home Office & Tech Stipend',
-            desc: 'Get your dream setup equipped with latest hardware, ergonomic accessories, and high-speed internet reimbursement.',
-        },
-        {
-            icon: BiHeart,
-            title: 'Wellness & Health First',
-            desc: 'Comprehensive health coverage, mental wellness memberships, and generous parental leave.',
-        },
-        {
-            icon: BiSpeaker,
-            title: 'Unlimited Paid Time Off',
-            desc: 'Take the time you need to recharge, explore new hobbies, and spend quality moments with loved ones.',
-        },
-    ];
-    return (<div className="w-full min-h-screen bg-slate-50/50 dark:bg-slate-950 py-12 md:py-16 px-4 sm:px-6 lg:px-8 space-y-16">
-      
-      <div className="max-w-6xl mx-auto text-center space-y-5">
-       
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold text-slate-900 dark:text-white tracking-tight leading-tight">
-          Build The Next Generation of {SITE_NAME}
-          Web & Portfolio Creation
-        </h1>
+  const fadeUp: any = {
+    hidden: { opacity: 0, y: 30 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
+  };
+  const stagger: any = {
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.12 } },
+  };
 
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-          We empower creators, developers, and brands worldwide to launch breathtaking digital portfolios in minutes. Come build high-impact products with our mission-driven team.
-        </p>
+  return (
+    <div className="text-slate-900 dark:text-slate-100 w-full antialiased pt-6">
+      {/* Editorial Hero matching (home)/about */}
+      <section className="w-full p-4 md:p-10 lg:p-20">
+        <motion.div initial="hidden" animate="visible" variants={stagger} className="w-full">
+          <motion.span
+            variants={fadeUp}
+            className="inline-block uppercase tracking-[0.25em] text-xs font-semibold text-slate-400 dark:text-slate-500 mb-8"
+          >
+            Careers at {SITE_NAME}
+          </motion.span>
 
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-          <a href="#openings" className="px-6 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-md hover:opacity-95 transition-all">
-            Explore Open Positions ({careers.length})
-          </a>
-          <a href="#culture" className="px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors">
-            Our Culture & Perks
-          </a>
-        </div>
-      </div>
+          <motion.h1
+            variants={fadeUp}
+            className="text-4xl sm:text-5xl lg:text-8xl font-semibold leading-[1.05] tracking-tight text-slate-900 dark:text-white mb-10"
+          >
+            Build the Infrastructure
+            <br />
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
+              Behind Modern Campuses
+            </span>
+          </motion.h1>
 
-      <div id="culture" className="max-w-6xl mx-auto space-y-8 scroll-mt-24">
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white">
-            Why You’ll Love Working With Us
+          <motion.p
+            variants={fadeUp}
+            className="text-2xl md:text-3xl font-medium leading-snug text-slate-600 dark:text-slate-300 mb-10 max-w-4xl"
+          >
+            We help educational institutions{' '}
+            <span className="text-slate-900 dark:text-white font-semibold">
+              run academics, payments, and digital websites effortlessly.
+            </span>
+          </motion.p>
+
+          <motion.p
+            variants={fadeUp}
+            className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed mb-14 max-w-4xl"
+          >
+            Our team brings together systems engineers, designers, fintech builders, and campus onboarding specialists
+            who care deeply about building fast, dependable software for institutions around the world.
+          </motion.p>
+
+          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
+            <a
+              href="#teams"
+              className="inline-flex items-center justify-center px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-full hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all duration-300 shadow-md"
+            >
+              Explore Our Teams
+            </a>
+            <a
+              href="#culture"
+              className="inline-flex items-center justify-center px-8 py-4 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-full hover:border-primary-light hover:text-primary hover:bg-primary/10 transition-all duration-300"
+            >
+              Culture &amp; Benefits &rarr;
+            </a>
+          </motion.div>
+        </motion.div>
+      </section>
+
+      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
+
+      {/* Culture & Perks */}
+      <section id="culture" className="w-full py-24 px-6 scroll-mt-20">
+        <div className="text-center max-w-2xl mx-auto mb-16">
+          <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2">
+            Culture &amp; Benefits
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-semibold text-slate-900 dark:text-white tracking-tight">
+            Why People Grow With Us
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
-            We foster an empathetic, high-trust environment where ambitious people do their life’s best work.
+          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-3">
+            We foster an empathetic, high-trust environment where builders take early ownership and ship meaningful
+            tools every week.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {culturePerks.map((perk: any, i: any) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {CULTURE_PERKS.map((perk, i) => {
             const Icon = perk.icon;
-            return (<div key={i} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-indigo-300 dark:hover:border-indigo-700 transition-all space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 flex items-center justify-center text-indigo-600 dark:text-indigo-400 text-2xl">
+            return (
+              <div
+                key={i}
+                className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all space-y-3"
+              >
+                <div className="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 flex items-center justify-center text-primary text-2xl">
                   <Icon />
                 </div>
-                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                  {perk.title}
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  {perk.desc}
-                </p>
-              </div>);
-        })}
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{perk.title}</h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{perk.desc}</p>
+              </div>
+            );
+          })}
         </div>
-      </div>
+      </section>
 
-      <div id="openings" className="max-w-6xl mx-auto space-y-6 scroll-mt-24">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Careers & Opportunities
+      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
+
+      {/* Functional Teams Inside the Company */}
+      <section id="teams" className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40 scroll-mt-20">
+        <div className="mx-auto grid md:grid-cols-[1fr_2fr] gap-20 items-start">
+          <div className="md:sticky md:top-28">
+            <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-3">
+              Inside {SITE_NAME}
             </span>
-            <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white mt-1">
-              Current Open Roles
+            <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white leading-tight mb-6">
+              Core Teams &amp;
+              <br />
+              Disciplines
             </h2>
-          </div>
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Showing {filteredCareers.length} of {careers.length} openings
-          </span>
-        </div>
-
-        <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
-          <div className="relative">
-            <BiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"/>
-            <input type="text" value={search} onChange={(e: any) => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 text-sm text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-indigo-500"/>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">
-              Department:
-            </span>
-            <button type="button" onClick={() => setSelectedDept('All')} className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${selectedDept === 'All'
-            ? 'bg-indigo-600 text-white shadow-2xs'
-            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`}>
-              All Departments
-            </button>
-            {departments.map((dept: any) => (<button key={dept} type="button" onClick={() => setSelectedDept(dept)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${selectedDept === dept
-                ? 'bg-indigo-600 text-white shadow-2xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`}>
-                {dept}
-              </button>))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-100 dark:border-slate-800">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Workplace:
-              </span>
-              <select value={selectedWorkplace} onChange={(e: any) => setSelectedWorkplace(e.target.value)} className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-hidden">
-                <option value="All">All Types</option>
-                <option value="REMOTE">Remote</option>
-                <option value="HYBRID">Hybrid</option>
-                <option value="ON_SITE">On-Site</option>
-              </select>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Type:
-              </span>
-              <select value={selectedType} onChange={(e: any) => setSelectedType(e.target.value)} className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-hidden">
-                <option value="All">All Employment</option>
-                <option value="FULL_TIME">Full-Time</option>
-                <option value="PART_TIME">Part-Time</option>
-                <option value="CONTRACT">Contract</option>
-                <option value="INTERNSHIP">Internship</option>
-              </select>
-            </div>
-
-            {(selectedDept !== 'All' || selectedType !== 'All' || selectedWorkplace !== 'All' || search) && (<button type="button" onClick={() => {
-                setSelectedDept('All');
-                setSelectedType('All');
-                setSelectedWorkplace('All');
-                setSearch('');
-            }} className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer ml-auto">
-                Reset Filters
-              </button>)}
-          </div>
-        </div>
-
-        {loading ? (<LoadingScreen fullScreen={false} label="Loading open positions..."/>) : filteredCareers.length === 0 ? (<div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 flex items-center justify-center text-indigo-500 text-3xl">
-              <BiBriefcase />
-            </div>
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-              No matching positions found
-            </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-              We couldn't find any job posts matching your criteria. Try resetting your search or filters.
+            <p className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed">
+              Every team operates leanly with direct collaboration between product, engineering, and campus partners.
             </p>
-          </div>) : (<div className="grid grid-cols-1 gap-4">
-            {filteredCareers.map((job: any) => (<div key={job.id} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 shadow-xs hover:shadow-md transition-all p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 group">
-                <div className="space-y-3 flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900">
-                      {job.department}
-                    </span>
-                    <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                      {(job.job_type || 'Full-time').replace(/_/g, ' ')}
-                    </span>
-                    <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                      <BiMapPin className="text-slate-400"/>
-                      {job.location || 'Remote'} ({job.workplace_type || 'Remote'})
-                    </span>
-                    {job.is_featured && (<span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
-                        ★ Featured
-                      </span>)}
-                  </div>
+          </div>
 
-                  <div>
-                    <h3 className="text-xl font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                      {job.title}
-                    </h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">
-                      {job.description}
-                    </p>
-                  </div>
+          <div className="flex flex-col gap-0">
+            {COMPANY_CAREER_TEAMS.map((team, idx) => (
+              <div
+                key={team.name}
+                className="relative pl-10 pb-14 border-l-2 border-slate-200 dark:border-slate-700 last:border-transparent group"
+              >
+                <div className="absolute -left-2.25 top-1 w-4 h-4 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 group-hover:border-primary group-hover:bg-primary/10 transition-all duration-300" />
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-primary block mb-1">
+                  0{idx + 1} • {team.focus}
+                </span>
+                <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{team.name}</h3>
+                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed">{team.details}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-1">
-                    {job.salary_range && (<span className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
-                        <BiDollarCircle className="text-slate-400 text-sm"/>
-                        {job.salary_range}
-                      </span>)}
-                    {job.deadline && (<span className="flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold">
-                        <BiTime />
-                        Closes: {new Date(job.deadline).toLocaleDateString()}
-                      </span>)}
-                    <span>Posted {new Date(job.created_at).toLocaleDateString()}</span>
-                  </div>
-                </div>
+      {/* Hiring Process Dark Band */}
+      <section className="w-full py-24 px-6 bg-slate-900 text-white">
+        <div className="max-w-5xl mx-auto space-y-12">
+          <div className="text-center space-y-3">
+            <span className="text-xs font-semibold tracking-widest text-primary-light uppercase block">
+              How We Hire
+            </span>
+            <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight">Clear, Respectful Hiring Process</h2>
+          </div>
 
-                <div className="shrink-0 pt-2 md:pt-0">
-                  <Link href={`/careers/${job.slug}`} className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs shadow-indigo-200 dark:shadow-none transition-all w-full md:w-auto">
-                    <span>View Role & Apply</span>
-                    <BiRightArrowAlt className="text-lg group-hover:translate-x-1 transition-transform"/>
-                  </Link>
-                </div>
-              </div>))}
-          </div>)}
-      </div>
-    </div>);
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {HIRING_PROCESS.map((item) => (
+              <div key={item.step} className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
+                <span className="text-xs font-mono font-bold text-primary-light">STEP {item.step}</span>
+                <h3 className="text-base font-semibold text-white">{item.title}</h3>
+                <p className="text-xs text-slate-300 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-4 text-center space-y-4">
+            <p className="text-sm text-slate-300">
+              Interested in joining our team? Send your resume and work links directly to{' '}
+              <a href={`mailto:${SITE_MAIL}`} className="text-primary-light underline font-semibold">
+                {SITE_MAIL}
+              </a>
+              .
+            </p>
+            <div className="flex flex-wrap justify-center gap-4">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition"
+              >
+                <BiCheckCircle className="text-primary" />
+                <span>Introduce Yourself</span>
+              </Link>
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full border border-white/20 text-white font-semibold text-sm hover:bg-white/10 transition"
+              >
+                <BiLayer />
+                <span>About {SITE_NAME}</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 }

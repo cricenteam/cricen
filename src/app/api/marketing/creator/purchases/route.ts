@@ -5,14 +5,14 @@ import { generateToken } from 'src/lib/utils/random';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
+        if (!sessionCreator?.id) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
+        }
         const { searchParams } = new URL(request.url);
         const creatorIdParam = searchParams.get('creatorId');
         const purchaseIdParam = searchParams.get('id');
-        const creatorId = creatorIdParam ? Number(creatorIdParam) : Number(sessionCreator?.id);
-        if (!creatorId) {
-            return NextResponse.json({ success: false, error: 'Unauthorized or missing creator ID' }, { status: 401 });
-        }
-        if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+        const creatorId = Number(sessionCreator.id);
+        if (creatorIdParam && Number(creatorIdParam) !== creatorId) {
             return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
         }
         if (purchaseIdParam) {
@@ -21,7 +21,6 @@ export async function GET(request: any) {
                 p.slug AS package_slug, 
                 p.description AS package_description,
                 1 AS max_websites,
-                1 AS max_portfolios,
                 pay.id AS payment_id,
                 pay.status AS payment_status, 
                 pay.transaction_id,
@@ -43,7 +42,6 @@ export async function GET(request: any) {
               p.name AS package_name, 
               p.slug AS package_slug, 
               1 AS max_websites,
-              1 AS max_portfolios,
               pay.id AS payment_id,
               pay.status AS payment_status, 
               pay.transaction_id,
@@ -66,12 +64,12 @@ export async function GET(request: any) {
     }
 }
 export async function handlePurchasesAction(body: any, sessionCreator: any) {
-    const { action } = body;
-    const creatorId = Number(body.creatorId || sessionCreator?.id);
-    if (!creatorId) {
-        return NextResponse.json({ success: false, error: 'Unauthorized: Creator ID required' }, { status: 401 });
+    if (!sessionCreator?.id) {
+        return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
     }
-    if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+    const { action } = body;
+    const creatorId = Number(sessionCreator.id);
+    if (body.creatorId && Number(body.creatorId) !== creatorId) {
         return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }
     if (action === 'create_order' || !action) {
@@ -102,14 +100,18 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
             websiteName: websiteName || '',
             billingCycle: isYearly ? 'yearly' : 'monthly',
         });
-        const puRes = await queryDb(`INSERT INTO purchases (creator_id, package_id, purchase_code, billing_cycle, base_amount, total_amount, status, notes)
-       VALUES ($1, $2, $3, $4, $5, $5, 'pending', $6)
-       RETURNING *`, [creatorId, packageId, purchaseCode, isYearly ? 'yearly' : 'monthly', baseAmount, purchaseNotes]);
+        const cycleValue = isYearly ? 'yearly' : 'monthly';
+        const invoiceNo = `INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const creatorRes = await queryDb(`SELECT email, phone FROM creators WHERE id = $1 LIMIT 1`, [creatorId]);
+        const creatorRow = creatorRes.rows[0] || {};
+        const puRes = await queryDb(`INSERT INTO purchases (creator_id, package_id, purchase_code, billing_cycle, currency, base_amount, total_amount, status, notes)
+       VALUES ($1, $2, $3, $4, $5, $6, $6, 'pending', $7)
+       RETURNING *`, [creatorId, packageId, purchaseCode, cycleValue, currency, baseAmount, purchaseNotes]);
         const purchase = puRes.rows[0];
         const transactionId = generateToken(12);
-        const payRes = await queryDb(`INSERT INTO payments (purchase_id, creator_id, transaction_id, amount, currency, payment_method, status, payment_date)
-       VALUES ($1, $2, $3, $4, $5, $6, 'pending', CURRENT_TIMESTAMP)
-       RETURNING *`, [purchase.id, creatorId, transactionId, baseAmount, currency, paymentMethod]);
+        const payRes = await queryDb(`INSERT INTO payments (purchase_id, creator_id, package_id, billing_cycle, invoice_no, transaction_id, amount, base_amount, discount_amount, currency, payment_method, payment_gateway, status, payer_email, payer_phone, payment_date)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $7, 0.00, $8, $9, 'sslcommerz', 'pending', $10, $11, CURRENT_TIMESTAMP)
+       RETURNING *`, [purchase.id, creatorId, packageId, cycleValue, invoiceNo, transactionId, baseAmount, currency, paymentMethod || 'sslcommerz', creatorRow.email || null, creatorRow.phone || null]);
         const payment = payRes.rows[0];
         return NextResponse.json({
             success: true,
@@ -130,9 +132,12 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
         if (!purchaseId || !status) {
             return NextResponse.json({ success: false, error: 'Purchase ID and status required' }, { status: 400 });
         }
-        const res = await queryDb('UPDATE purchases SET status = $1 WHERE id = $2 AND creator_id = $3 RETURNING *', [status, Number(purchaseId), creatorId]);
+        if (String(status).toLowerCase() !== 'cancelled') {
+            return NextResponse.json({ success: false, error: 'Creators can only cancel pending orders.' }, { status: 403 });
+        }
+        const res = await queryDb("UPDATE purchases SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND creator_id = $2 AND status = 'pending' RETURNING *", [Number(purchaseId), creatorId]);
         if (res.rows.length === 0) {
-            return NextResponse.json({ success: false, error: 'Purchase not found or unauthorized' }, { status: 404 });
+            return NextResponse.json({ success: false, error: 'Pending purchase not found or cannot be cancelled' }, { status: 404 });
         }
         return NextResponse.json({ success: true, purchase: res.rows[0] });
     }

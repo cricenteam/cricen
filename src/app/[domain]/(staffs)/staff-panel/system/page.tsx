@@ -425,9 +425,8 @@ export default function SystemManagementPage() {
 
   if (loading) {
     return (
-      <div className="w-full py-20 flex flex-col items-center justify-center gap-3">
-        <div className="loader loader-md" />
-        <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">Loading system studio...</span>
+      <div className="w-full py-20 flex flex-col items-center justify-center">
+        <div className="loader loader-md" role="status" aria-label="Loading" />
       </div>
     );
   }

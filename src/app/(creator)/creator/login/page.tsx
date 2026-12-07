@@ -304,7 +304,7 @@ function CreatorLoginForm() {
     </div>);
 }
 export default function CreatorLoginPage() {
-    return (<CreatorAuthLayout headline="Creator Login" description="Access your school, academy, and portfolio website deployments.">
+    return (<CreatorAuthLayout headline="Creator Login" description="Access your school, university, and educational website deployments.">
       <Suspense fallback={<LoadingScreen fullScreen={false} size="sm" label="Loading login..."/>}>
         <CreatorLoginForm />
       </Suspense>

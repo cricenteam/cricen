@@ -314,10 +314,10 @@ export const META_PHONE_NUMBER_ID = process.env.META_PHONE_NUMBER_ID || '';
 export const META_WABA_ID = process.env.META_WABA_ID || '';
 export const META_WEBHOOK_VERIFY_TOKEN = process.env.META_WEBHOOK_VERIFY_TOKEN || 'sii_meta_secure_verify_token_2026';
 
-export const SSLCOMMERZ_STORE_ID = process.env.SSLCOMMERZ_STORE_ID || 'testbox';
-export const SSLCOMMERZ_STORE_PASSWORD = process.env.SSLCOMMERZ_STORE_PASSWORD || 'qwerty';
-export const SSLCOMMERZ_IS_LIVE = process.env.SSLCOMMERZ_IS_LIVE === 'true';
-export const SSLCOMMERZ_MODE = process.env.SSLCOMMERZ_MODE || (SSLCOMMERZ_IS_LIVE ? 'live' : 'sandbox');
+export const SSLCOMMERZ_STORE_ID = cleanEnv(process.env.SSLCOMMERZ_STORE_ID) || 'testbox';
+export const SSLCOMMERZ_STORE_PASSWORD = cleanEnv(process.env.SSLCOMMERZ_STORE_PASSWORD) || 'qwerty';
+export const SSLCOMMERZ_MODE = cleanEnv(process.env.SSLCOMMERZ_MODE).toLowerCase() || (cleanEnv(process.env.SSLCOMMERZ_IS_LIVE).toLowerCase() === 'true' ? 'live' : 'sandbox');
+export const SSLCOMMERZ_IS_LIVE = cleanEnv(process.env.SSLCOMMERZ_IS_LIVE).toLowerCase() === 'true' || SSLCOMMERZ_MODE === 'live';
 
 export const USD_TO_BDT_RATE = parseFloat(process.env.USD_TO_BDT_RATE || '120');
 

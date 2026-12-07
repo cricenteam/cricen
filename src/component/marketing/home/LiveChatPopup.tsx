@@ -151,7 +151,7 @@ export default function LiveChatPopup() {
         }
         catch (_: any) { }
     }, []);
-    
+
     useEffect(() => {
         const handleResize = () => {
             setPosition((prev: any) => {
@@ -267,35 +267,35 @@ export default function LiveChatPopup() {
         fetch(url)
             .then((res: any) => (res.ok ? res.json() : { success: false }))
             .then((data: any) => {
-            if (!isMounted)
-                return;
-            if (data.success && data.chat && data.chat.status !== 'CLOSED') {
-                const deduped = dedupeMessages(data.messages || []);
-                setChatSession(data.chat);
-                setMessages(deduped);
-                lastMessageCountRef.current = deduped.length;
-                const createdTime = new Date(data.chat.created_at).getTime() || Date.now();
-                const elapsed = Date.now() - createdTime;
-                const remainingHrs = Math.max(1, Math.round((COOKIE_EXPIRY_MS - elapsed) / (1000 * 60 * 60)));
-                setSessionRemainingHours(remainingHrs);
-                setLiveCookie({
-                    sessionId: data.chat.session_id,
-                    chatId: data.chat.id,
-                    visitorName: data.chat.visitor_name,
-                    visitorEmail: data.chat.visitor_email,
-                    createdAt: createdTime,
-                    expiresAt: createdTime + COOKIE_EXPIRY_MS,
-                });
-            }
-            else {
-                clearLiveCookie();
-                setChatSession(null);
-                setMessages([]);
-            }
-        })
+                if (!isMounted)
+                    return;
+                if (data.success && data.chat && data.chat.status !== 'CLOSED') {
+                    const deduped = dedupeMessages(data.messages || []);
+                    setChatSession(data.chat);
+                    setMessages(deduped);
+                    lastMessageCountRef.current = deduped.length;
+                    const createdTime = new Date(data.chat.created_at).getTime() || Date.now();
+                    const elapsed = Date.now() - createdTime;
+                    const remainingHrs = Math.max(1, Math.round((COOKIE_EXPIRY_MS - elapsed) / (1000 * 60 * 60)));
+                    setSessionRemainingHours(remainingHrs);
+                    setLiveCookie({
+                        sessionId: data.chat.session_id,
+                        chatId: data.chat.id,
+                        visitorName: data.chat.visitor_name,
+                        visitorEmail: data.chat.visitor_email,
+                        createdAt: createdTime,
+                        expiresAt: createdTime + COOKIE_EXPIRY_MS,
+                    });
+                }
+                else {
+                    clearLiveCookie();
+                    setChatSession(null);
+                    setMessages([]);
+                }
+            })
             .catch((err: any) => {
-            console.error('Live chat session verification error:', err);
-        });
+                console.error('Live chat session verification error:', err);
+            });
         return () => {
             isMounted = false;
         };
@@ -563,118 +563,118 @@ export default function LiveChatPopup() {
         };
     };
     return (<>
-      {isOpen && (<div style={getPopupStyle()} className="bg-white border border-slate-200 shadow-2xl rounded-xl flex flex-col overflow-hidden transition-all duration-200 animate-in fade-in slide-in-from-bottom-3 font-sans">
-          <div className="bg-primary px-4 py-3.5 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
-            <div className="flex items-center gap-2.5 ">
-              <div className="relative">
-                <div className="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-sm shadow-sm">
-                  <BiSupport className="text-lg"/>
-                </div>
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-slate-900 rounded-full"/>
-              </div>
-              <div>
-                <h3 className="text-sm font-bold leading-tight">{SITE_NAME || 'Platform'} Support</h3>
+        {isOpen && (<div style={getPopupStyle()} className="bg-white border border-slate-200 shadow-2xl rounded-xl flex flex-col overflow-hidden transition-all duration-200 animate-in fade-in slide-in-from-bottom-3 font-sans">
+            <div className="bg-primary px-4 py-3.5 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
+                <div className="flex items-center gap-2.5 ">
+                    <div className="relative">
+                        <div className="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                            <BiSupport className="text-lg" />
+                        </div>
+                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-slate-900 rounded-full" />
+                    </div>
+                    <div>
+                        <h3 className="text-sm font-bold leading-tight">Support</h3>
 
-              </div>
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-1">
+                    {chatSession && (<button type="button" onClick={handleEndChat} className="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg transition-colors cursor-pointer" title="End chat session (clears 24h cookie)" aria-label="End chat session">
+                        <BiPowerOff className="text-base" />
+                    </button>)}
+                    <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer" title="Minimize chat" aria-label="Minimize chat">
+                        <BiMinus className="text-lg" />
+                    </button>
+                    <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer" title="Close chat" aria-label="Close chat">
+                        <BiX className="text-xl" />
+                    </button>
+                </div>
             </div>
 
-            <div className="flex items-center gap-1">
-              {chatSession && (<button type="button" onClick={handleEndChat} className="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg transition-colors cursor-pointer" title="End chat session (clears 24h cookie)" aria-label="End chat session">
-                  <BiPowerOff className="text-base"/>
-                </button>)}
-              <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer" title="Minimize chat" aria-label="Minimize chat">
-                <BiMinus className="text-lg"/>
-              </button>
-              <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer" title="Close chat" aria-label="Close chat">
-                <BiX className="text-xl"/>
-              </button>
-            </div>
-          </div>
+            {!chatSession ? (<div className="flex-1 p-6 flex flex-col justify-between overflow-y-auto bg-slate-50">
+                <div className="space-y-4">
+                    <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl mx-auto mb-2 border border-indigo-100">
+                        <BiMessageRoundedDots />
+                    </div>
+                    <div className="text-center space-y-1">
+                        <h4 className="text-base font-bold text-slate-900">How can we help you?</h4>
+                        <p className="text-xs text-slate-500 leading-relaxed">
+                            Connect directly with a dedicated developer or support specialist. A 24-hour cookie keeps your session saved across visits.
+                        </p>
+                    </div>
 
-          {!chatSession ? (<div className="flex-1 p-6 flex flex-col justify-between overflow-y-auto bg-slate-50">
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl mx-auto mb-2 border border-indigo-100">
-                  <BiMessageRoundedDots />
+                    <form onSubmit={handleStartChat} className="space-y-3 pt-2">
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                Your Full Name <span className="text-rose-500">*</span>
+                            </label>
+                            <input type="text" required value={visitorName} onChange={(e: any) => setVisitorName(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800 transition-colors shadow-2xs" />
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                Email Address (Optional)
+                            </label>
+                            <input type="email" value={visitorEmail} onChange={(e: any) => setVisitorEmail(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800 transition-colors shadow-2xs" />
+                        </div>
+
+                        <button type="submit" disabled={loading || !visitorName.trim()} className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 mt-4">
+                            {loading ? (<div className="loader loader-sm loader-white" />) : (<span>Start Live Chat →</span>)}
+                        </button>
+                    </form>
                 </div>
-                <div className="text-center space-y-1">
-                  <h4 className="text-base font-bold text-slate-900">How can we help you?</h4>
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    Connect directly with a dedicated developer or support specialist. A 24-hour cookie keeps your session saved across visits.
-                  </p>
+
+                <div className="flex items-center justify-center gap-2 text-[10px] text-slate-500 pt-4 border-t border-slate-200/60">
+                    <span>🔒 24-hour persistent cookie session will be established</span>
                 </div>
-
-                <form onSubmit={handleStartChat} className="space-y-3 pt-2">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Your Full Name <span className="text-rose-500">*</span>
-                    </label>
-                    <input type="text" required value={visitorName} onChange={(e: any) => setVisitorName(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800 transition-colors shadow-2xs"/>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Email Address (Optional)
-                    </label>
-                    <input type="email" value={visitorEmail} onChange={(e: any) => setVisitorEmail(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800 transition-colors shadow-2xs"/>
-                  </div>
-
-                  <button type="submit" disabled={loading || !visitorName.trim()} className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 mt-4">
-                    {loading ? (<div className="loader loader-sm loader-white"/>) : (<span>Start Live Chat →</span>)}
-                  </button>
-                </form>
-              </div>
-
-              <div className="flex items-center justify-center gap-2 text-[10px] text-slate-500 pt-4 border-t border-slate-200/60">
-                <span>🔒 24-hour persistent cookie session will be established</span>
-              </div>
             </div>) : (<div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50">
-              <div className="px-4 py-2 bg-slate-100 border-b border-slate-200 text-[11px] text-slate-600 flex items-center justify-between shrink-0">
-                <span className="truncate">
-                  Chatting as <strong className="text-slate-800">{chatSession.visitor_name}</strong>
-                </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shrink-0">
-                  <BiTime className="text-xs"/>
-                  <span>24h Active ({sessionRemainingHours}h left)</span>
-                </span>
-              </div>
+                <div className="px-4 py-2 bg-slate-100 border-b border-slate-200 text-[11px] text-slate-600 flex items-center justify-between shrink-0">
+                    <span className="truncate">
+                        Chatting as <strong className="text-slate-800">{chatSession.visitor_name}</strong>
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shrink-0">
+                        <BiTime className="text-xs" />
+                        <span>24h Active ({sessionRemainingHours}h left)</span>
+                    </span>
+                </div>
 
-              <div className="flex-1 p-4 overflow-y-auto space-y-3.5">
-                {messages.map((msg: any, idx: any) => {
-                    const isVisitor = String(msg.sender_type || '').toUpperCase() === 'VISITOR';
-                    return (<div key={msg.id != null && msg.id !== '' ? String(msg.id) : `idx-${idx}`} className={`flex flex-col ${isVisitor ? 'items-end' : 'items-start'}`}>
-                      <div className="flex items-center gap-1 mb-1 px-1">
-                        <span className="text-[10px] font-semibold text-slate-500">
-                          {isVisitor ? 'You' : 'Support Specialist'}
-                        </span>
-                      </div>
-                      <div className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-2xs ${isVisitor
-                            ? 'bg-slate-900 text-white rounded-br-xs'
-                            : 'bg-white text-slate-900 border border-slate-200 rounded-bl-xs'}`}>
-                        {msg.message}
-                      </div>
-                      <span className="text-[9px] text-slate-400 mt-0.5 px-1">
-                        {msg.created_at
-                            ? new Date(msg.created_at).toLocaleTimeString([], {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                            })
-                            : ''}
-                      </span>
-                    </div>);
-                })}
-                <div ref={messagesEndRef}/>
-              </div>
+                <div className="flex-1 p-4 overflow-y-auto space-y-3.5">
+                    {messages.map((msg: any, idx: any) => {
+                        const isVisitor = String(msg.sender_type || '').toUpperCase() === 'VISITOR';
+                        return (<div key={msg.id != null && msg.id !== '' ? String(msg.id) : `idx-${idx}`} className={`flex flex-col ${isVisitor ? 'items-end' : 'items-start'}`}>
+                            <div className="flex items-center gap-1 mb-1 px-1">
+                                <span className="text-[10px] font-semibold text-slate-500">
+                                    {isVisitor ? 'You' : 'Support Specialist'}
+                                </span>
+                            </div>
+                            <div className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-2xs ${isVisitor
+                                ? 'bg-slate-900 text-white rounded-br-xs'
+                                : 'bg-white text-slate-900 border border-slate-200 rounded-bl-xs'}`}>
+                                {msg.message}
+                            </div>
+                            <span className="text-[9px] text-slate-400 mt-0.5 px-1">
+                                {msg.created_at
+                                    ? new Date(msg.created_at).toLocaleTimeString([], {
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                    })
+                                    : ''}
+                            </span>
+                        </div>);
+                    })}
+                    <div ref={messagesEndRef} />
+                </div>
 
-              <form onSubmit={handleSendMessage} className="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
-                <input type="text" value={inputMessage} onChange={(e: any) => setInputMessage(e.target.value)} className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-800 focus:bg-white transition-all shadow-2xs"/>
-                <button type="submit" disabled={!inputMessage.trim() || sending} className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white transition-all cursor-pointer shadow-xs" title="Send message" aria-label="Send message">
-                  {sending ? (<div className="loader loader-sm loader-white"/>) : (<BiSend className="text-base"/>)}
-                </button>
-              </form>
+                <form onSubmit={handleSendMessage} className="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
+                    <input type="text" value={inputMessage} onChange={(e: any) => setInputMessage(e.target.value)} className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-800 focus:bg-white transition-all shadow-2xs" />
+                    <button type="submit" disabled={!inputMessage.trim() || sending} className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white transition-all cursor-pointer shadow-xs" title="Send message" aria-label="Send message">
+                        {sending ? (<div className="loader loader-sm loader-white" />) : (<BiSend className="text-base" />)}
+                    </button>
+                </form>
             </div>)}
         </div>)}
 
-      <div ref={launcherRef} style={position
+        <div ref={launcherRef} style={position
             ? {
                 position: 'fixed',
                 left: `${position.x}px`,
@@ -689,29 +689,29 @@ export default function LiveChatPopup() {
                 zIndex: 70,
                 touchAction: 'none',
             }} className={`font-sans select-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}>
-        <button type="button" onMouseDown={(e: any) => {
-            if (e.button !== 0)
-                return;
-            e.preventDefault();
-            handlePointerDown(e.clientX, e.clientY);
-        }} onTouchStart={(e: any) => {
-            if (e.touches && e.touches[0]) {
-                handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
-            }
-        }} className={`relative flex items-center justify-center w-14 h-14 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-150 select-none ${isDragging ? 'cursor-grabbing scale-105 shadow-indigo-500/30' : 'cursor-grab'}`} aria-label="Live chat support (click to chat or drag anywhere)" title={isDragging ? 'Dragging...' : 'Click to chat, or drag anywhere on screen'}>
-          {isOpen ? (<BiX className="text-2xl pointer-events-none"/>) : (<>
-              <BiMessageRoundedDots className="text-2xl pointer-events-none"/>
+            <button type="button" onMouseDown={(e: any) => {
+                if (e.button !== 0)
+                    return;
+                e.preventDefault();
+                handlePointerDown(e.clientX, e.clientY);
+            }} onTouchStart={(e: any) => {
+                if (e.touches && e.touches[0]) {
+                    handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }} className={`relative flex items-center justify-center w-14 h-14 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-150 select-none ${isDragging ? 'cursor-grabbing scale-105 shadow-indigo-500/30' : 'cursor-grab'}`} aria-label="Live chat support (click to chat or drag anywhere)" title={isDragging ? 'Dragging...' : 'Click to chat, or drag anywhere on screen'}>
+                {isOpen ? (<BiX className="text-2xl pointer-events-none" />) : (<>
+                    <BiMessageRoundedDots className="text-2xl pointer-events-none" />
 
-              <span className="absolute -top-1 -right-1 flex h-4 w-4 pointer-events-none">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-white"></span>
-              </span>
+                    <span className="absolute -top-1 -right-1 flex h-4 w-4 pointer-events-none">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-white"></span>
+                    </span>
 
-              {unreadCount > 0 && (<span className="absolute -top-2 -left-2 bg-rose-600 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-md animate-bounce pointer-events-none">
-                  {unreadCount}
-                </span>)}
-            </>)}
-        </button>
-      </div>
+                    {unreadCount > 0 && (<span className="absolute -top-2 -left-2 bg-rose-600 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-md animate-bounce pointer-events-none">
+                        {unreadCount}
+                    </span>)}
+                </>)}
+            </button>
+        </div>
     </>);
 }

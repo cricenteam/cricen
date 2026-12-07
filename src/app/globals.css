@@ -137,7 +137,7 @@
   --size: 1.4px;
 }
 
-:root:not(.dark) [data-loader-inline="true"] .loader {
+:root:not(.dark) .loader:not(.loader-white) {
   --color-1: #0f172a;
 }
 

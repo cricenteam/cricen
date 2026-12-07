@@ -1,30 +1,17 @@
 import { NextResponse } from 'next/server';
 import { getBaseUrl } from 'src/lib/database/secret';
-import { validateSslcommerzPayment, processSuccessfulPayment } from 'src/lib/sslcommerz/gateway';
+import {
+  extractSslcommerzParams,
+  validateSslcommerzPayment,
+  verifyAndResolveSslcommerzPayment,
+  processSuccessfulPayment,
+} from 'src/lib/sslcommerz/gateway';
 import { queryDb } from 'src/lib/database/db';
 
-export async function POST(request: any) {
+async function handleSuccessCallback(request: any) {
   try {
     const origin = getBaseUrl(request);
-    let bodyData: Record<string, string> = {};
-
-    const contentType = request.headers.get('content-type') || '';
-    if (contentType.includes('application/x-www-form-urlencoded') || contentType.includes('multipart/form-data')) {
-      const formData = await request.formData();
-      formData.forEach((value: any, key: string) => {
-        bodyData[key] = String(value);
-      });
-    } else {
-      const rawText = await request.text();
-      try {
-        bodyData = JSON.parse(rawText);
-      } catch {
-        const params = new URLSearchParams(rawText);
-        params.forEach((value, key) => {
-          bodyData[key] = value;
-        });
-      }
-    }
+    const bodyData = await extractSslcommerzParams(request);
 
     const valId = bodyData.val_id;
     const tranId = bodyData.tran_id;
@@ -39,47 +26,64 @@ export async function POST(request: any) {
 
     if (!validation.isValid) {
       if (paymentId) {
-        await queryDb(`UPDATE payments SET status = 'failed', gateway_response = $1 WHERE id = $2`, [
-          JSON.stringify(validation.raw || bodyData),
-          paymentId,
-        ]);
+        await queryDb(
+          `UPDATE payments SET status = 'failed', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
+           WHERE id = $2 AND status NOT IN ('successful', 'completed', 'paid')`,
+          [JSON.stringify(validation.raw || bodyData), paymentId]
+        );
       }
-      return NextResponse.redirect(`${origin}/creator/checkout?status=failed&tranId=${tranId || ''}`, 303);
+      return NextResponse.redirect(`${origin}/creator/checkout?status=failed&tranId=${encodeURIComponent(tranId || '')}`, 303);
     }
 
-    let resolvedPaymentId = paymentId;
-    if (!resolvedPaymentId && tranId) {
-      const paySearch = await queryDb(`SELECT id FROM payments WHERE transaction_id = $1 LIMIT 1`, [tranId]);
-      if (paySearch.rows.length > 0) {
-        resolvedPaymentId = paySearch.rows[0].id;
+    const resolution = await verifyAndResolveSslcommerzPayment(validation, paymentId, tranId);
+    if (!resolution.matched || !resolution.payment) {
+      const targetCreator = bodyData.value_c || resolution.payment?.creator_id;
+      const targetPayment = resolution.payment?.id || paymentId;
+      if (targetCreator && targetPayment) {
+        return NextResponse.redirect(
+          `${origin}/creator/${targetCreator}/payments/${targetPayment}/pay?status=failed&error=${encodeURIComponent(resolution.reason || 'Validation mismatch')}`,
+          303
+        );
       }
-    }
-
-    if (resolvedPaymentId) {
-      await processSuccessfulPayment({
-        paymentId: resolvedPaymentId,
-        purchaseId: purchaseId || undefined,
-        tranId: validation.tranId || tranId,
-        valId,
-        gatewayResponse: validation.raw || bodyData,
-        paymentMethod: validation.cardType || 'sslcommerz',
-      });
-    }
-
-    const targetCreatorId = bodyData.value_c || (resolvedPaymentId ? (await queryDb(`SELECT creator_id FROM payments WHERE id = $1 LIMIT 1`, [resolvedPaymentId])).rows[0]?.creator_id : null);
-    if (targetCreatorId && resolvedPaymentId) {
       return NextResponse.redirect(
-        `${origin}/creator/${targetCreatorId}/payments/${resolvedPaymentId}?status=success&tranId=${tranId || ''}`,
+        `${origin}/creator/checkout?status=failed&message=${encodeURIComponent(resolution.reason || 'Validation mismatch')}`,
+        303
+      );
+    }
+
+    const resolvedPaymentId = Number(resolution.payment.id);
+    const resolvedCreatorId = bodyData.value_c || resolution.payment.creator_id;
+
+    await processSuccessfulPayment({
+      paymentId: resolvedPaymentId,
+      purchaseId: purchaseId || resolution.payment.purchase_id || undefined,
+      tranId: validation.tranId || tranId,
+      valId,
+      gatewayResponse: validation.raw || bodyData,
+      paymentMethod: validation.cardType || 'sslcommerz',
+    });
+
+    if (resolvedCreatorId && resolvedPaymentId) {
+      return NextResponse.redirect(
+        `${origin}/creator/${resolvedCreatorId}/payments/${resolvedPaymentId}?status=success&tranId=${encodeURIComponent(validation.tranId || tranId || '')}`,
         303
       );
     }
 
     return NextResponse.redirect(
-      `${origin}/creator/checkout?status=success&purchaseId=${purchaseId || ''}&paymentId=${resolvedPaymentId || ''}&tranId=${tranId || ''}`,
+      `${origin}/creator/checkout?status=success&purchaseId=${purchaseId || ''}&paymentId=${resolvedPaymentId || ''}&tranId=${encodeURIComponent(tranId || '')}`,
       303
     );
   } catch (err: any) {
     const origin = getBaseUrl(request);
     return NextResponse.redirect(`${origin}/creator/checkout?status=error&message=${encodeURIComponent(err.message)}`, 303);
   }
+}
+
+export async function POST(request: any) {
+  return handleSuccessCallback(request);
+}
+
+export async function GET(request: any) {
+  return handleSuccessCallback(request);
 }

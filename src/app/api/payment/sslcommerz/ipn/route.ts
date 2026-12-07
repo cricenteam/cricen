@@ -1,28 +1,15 @@
 import { NextResponse } from 'next/server';
-import { validateSslcommerzPayment, processSuccessfulPayment } from 'src/lib/sslcommerz/gateway';
+import {
+  extractSslcommerzParams,
+  validateSslcommerzPayment,
+  verifyAndResolveSslcommerzPayment,
+  processSuccessfulPayment,
+} from 'src/lib/sslcommerz/gateway';
 import { queryDb } from 'src/lib/database/db';
 
-export async function POST(request: any) {
+async function handleIpn(request: any) {
   try {
-    let bodyData: Record<string, string> = {};
-
-    const contentType = request.headers.get('content-type') || '';
-    if (contentType.includes('application/x-www-form-urlencoded') || contentType.includes('multipart/form-data')) {
-      const formData = await request.formData();
-      formData.forEach((value: any, key: string) => {
-        bodyData[key] = String(value);
-      });
-    } else {
-      const rawText = await request.text();
-      try {
-        bodyData = JSON.parse(rawText);
-      } catch {
-        const params = new URLSearchParams(rawText);
-        params.forEach((value, key) => {
-          bodyData[key] = value;
-        });
-      }
-    }
+    const bodyData = await extractSslcommerzParams(request);
 
     const valId = bodyData.val_id;
     const tranId = bodyData.tran_id;
@@ -37,35 +24,39 @@ export async function POST(request: any) {
 
     if (!validation.isValid) {
       if (paymentId) {
-        await queryDb(`UPDATE payments SET status = 'failed', gateway_response = $1 WHERE id = $2`, [
-          JSON.stringify(validation.raw || bodyData),
-          paymentId,
-        ]);
+        await queryDb(
+          `UPDATE payments SET status = 'failed', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
+           WHERE id = $2 AND status NOT IN ('successful', 'completed', 'paid')`,
+          [JSON.stringify(validation.raw || bodyData), paymentId]
+        );
       }
       return NextResponse.json({ success: false, message: 'Validation failed', status: validation.status }, { status: 400 });
     }
 
-    let resolvedPaymentId = paymentId;
-    if (!resolvedPaymentId && tranId) {
-      const paySearch = await queryDb(`SELECT id FROM payments WHERE transaction_id = $1 LIMIT 1`, [tranId]);
-      if (paySearch.rows.length > 0) {
-        resolvedPaymentId = paySearch.rows[0].id;
-      }
+    const resolution = await verifyAndResolveSslcommerzPayment(validation, paymentId, tranId);
+    if (!resolution.matched || !resolution.payment) {
+      return NextResponse.json({ success: false, error: resolution.reason || 'Transaction verification mismatch' }, { status: 400 });
     }
 
-    if (resolvedPaymentId) {
-      await processSuccessfulPayment({
-        paymentId: resolvedPaymentId,
-        purchaseId: purchaseId || undefined,
-        tranId: validation.tranId || tranId,
-        valId,
-        gatewayResponse: validation.raw || bodyData,
-        paymentMethod: validation.cardType || 'sslcommerz',
-      });
-    }
+    await processSuccessfulPayment({
+      paymentId: Number(resolution.payment.id),
+      purchaseId: purchaseId || resolution.payment.purchase_id || undefined,
+      tranId: validation.tranId || tranId,
+      valId,
+      gatewayResponse: validation.raw || bodyData,
+      paymentMethod: validation.cardType || 'sslcommerz',
+    });
 
     return NextResponse.json({ success: true, message: 'IPN processed successfully' });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
+}
+
+export async function POST(request: any) {
+  return handleIpn(request);
+}
+
+export async function GET(request: any) {
+  return handleIpn(request);
 }

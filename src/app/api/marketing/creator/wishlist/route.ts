@@ -5,13 +5,13 @@ import { fetchCreatorWishlist, invalidateWishlistCache } from 'src/lib/redis/red
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
+        if (!sessionCreator?.id) {
+            return NextResponse.json({ success: false, error: 'Unauthorized or missing creator session', package_ids: [], wishlists: [] }, { status: 401 });
+        }
         const { searchParams } = new URL(request.url);
         const creatorIdParam = searchParams.get('creatorId');
-        const creatorId = creatorIdParam ? Number(creatorIdParam) : Number(sessionCreator?.id);
-        if (!creatorId) {
-            return NextResponse.json({ success: false, error: 'Unauthorized or missing creator ID', package_ids: [], wishlists: [] }, { status: 401 });
-        }
-        if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+        const creatorId = Number(sessionCreator.id);
+        if (creatorIdParam && Number(creatorIdParam) !== creatorId) {
             return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
         }
         const data = await fetchCreatorWishlist(creatorId, async () => {
@@ -63,12 +63,15 @@ export async function GET(request: any) {
 export async function POST(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
+        if (!sessionCreator?.id) {
+            return NextResponse.json({ success: false, error: 'Please log in as a creator to save packages to your wishlist.' }, { status: 401 });
+        }
         const body = await request.json();
-        const creatorId = Number(body.creatorId || sessionCreator?.id);
+        const creatorId = Number(sessionCreator.id);
         const packageId = Number(body.packageId || body.id);
         const action = body.action || 'toggle';
-        if (!creatorId) {
-            return NextResponse.json({ success: false, error: 'Please log in as a creator to save packages to your wishlist.' }, { status: 401 });
+        if (body.creatorId && Number(body.creatorId) !== creatorId) {
+            return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
         }
         if (!packageId) {
             return NextResponse.json({ success: false, error: 'Package ID is required.' }, { status: 400 });
@@ -111,21 +114,26 @@ export async function POST(request: any) {
 export async function DELETE(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
+        if (!sessionCreator?.id) {
+            return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+        }
         const { searchParams } = new URL(request.url);
-        let creatorId = searchParams.get('creatorId') ? Number(searchParams.get('creatorId')) : sessionCreator?.id;
+        const creatorIdParam = searchParams.get('creatorId');
+        const creatorId = Number(sessionCreator.id);
         let packageId = searchParams.get('packageId') ? Number(searchParams.get('packageId')) : null;
         let clearAll = searchParams.get('clear') === 'true' || searchParams.get('all') === 'true';
         if (!packageId && !clearAll) {
             const body = await request.json().catch(() => ({}));
             if (body.packageId || body.id)
                 packageId = Number(body.packageId || body.id);
-            if (body.creatorId)
-                creatorId = Number(body.creatorId);
+            if (body.creatorId && Number(body.creatorId) !== creatorId) {
+                return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
+            }
             if (body.clear || body.all)
                 clearAll = true;
         }
-        if (!creatorId) {
-            return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+        if (creatorIdParam && Number(creatorIdParam) !== creatorId) {
+            return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
         }
         if (clearAll || !packageId) {
             await queryDb('DELETE FROM wishlists WHERE creator_id = $1', [creatorId]);

@@ -9,7 +9,10 @@ import { generateToken } from 'src/lib/utils/random';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
 import { getClientIp, getUserAgent, inspectMalwareAndAttacks, checkRateLimit, } from 'src/lib/security/shield';
 async function verifyWebsiteOwnership(websiteId: any, sessionCreator: any, creatorIdParam: any) {
-    const cId = sessionCreator?.id || creatorIdParam;
+    if (!sessionCreator?.id && !sessionCreator?.isDeveloper) {
+        return null;
+    }
+    const cId = sessionCreator?.isDeveloper ? (creatorIdParam || sessionCreator?.id) : sessionCreator?.id;
     if (!cId || !websiteId)
         return null;
     const res = await queryDb(`SELECT id, creator_id, name, slug, 

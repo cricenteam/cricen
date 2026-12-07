@@ -10,6 +10,15 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
     const [payment, setPayment] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
     const [error, setError] = useState<any>('');
+    const [sslStatus, setSslStatus] = useState<string>('');
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const sp = new URLSearchParams(window.location.search);
+            const st = sp.get('status') || '';
+            if (st)
+                setSslStatus(st);
+        }
+    }, []);
     useEffect(() => {
         let isMounted = true;
         if (creatorId && paymentId) {
@@ -131,6 +140,16 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
             </Link>)}
         </div>
       </div>
+
+      {sslStatus === 'success' && isCompleted && (<div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p className="font-bold text-sm">SSLCommerz Payment Verified &amp; Completed</p>
+            <p className="text-xs text-emerald-700">Your transaction is confirmed and your subscription is now active.</p>
+          </div>
+          <Link href={`/creator/${creatorId}/subscription`} className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shrink-0">
+            View Subscription &rarr;
+          </Link>
+        </div>)}
 
       {isPending && (<div className="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
           <div className="space-y-1">

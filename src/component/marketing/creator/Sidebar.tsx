@@ -78,7 +78,7 @@ export default function CreatorSidebar({ isOpen, onClose, creator, activeSubscri
     const hasActivePlan = Boolean(stats?.hasActivePackage || activeSubscription?.is_active);
     const hasPurchaseHistory = (stats?.totalPurchases ?? purchases.length) > 0 || (stats?.totalSubscriptions ?? subscriptions.length) > 0;
     const daysRemaining = stats?.daysRemaining ?? (activeSubscription?.current_period_end ? 30 : 0);
-    const maxWebsites = stats?.maxWebsites ?? (activeSubscription?.is_active ? (activeSubscription?.max_websites ?? activeSubscription?.max_portfolios ?? 1) : 0);
+    const maxWebsites = stats?.maxWebsites ?? (activeSubscription?.is_active ? (activeSubscription?.websitesAllowed ?? activeSubscription?.max_websites ?? 1) : 0);
     const websitesCount = websites.length;
     const isLinkActive = (link: any) => {
         const fullHref = `${basePath}${link.href}`;

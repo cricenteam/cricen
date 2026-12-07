@@ -1,41 +1,26 @@
 import { NextResponse } from 'next/server';
 import { getBaseUrl } from 'src/lib/database/secret';
 import { queryDb } from 'src/lib/database/db';
+import { extractSslcommerzParams } from 'src/lib/sslcommerz/gateway';
 
-export async function POST(request: any) {
+async function handleCancelCallback(request: any) {
   try {
     const origin = getBaseUrl(request);
-    let bodyData: Record<string, string> = {};
-
-    const contentType = request.headers.get('content-type') || '';
-    if (contentType.includes('application/x-www-form-urlencoded') || contentType.includes('multipart/form-data')) {
-      const formData = await request.formData();
-      formData.forEach((value: any, key: string) => {
-        bodyData[key] = String(value);
-      });
-    } else {
-      const rawText = await request.text();
-      try {
-        bodyData = JSON.parse(rawText);
-      } catch {
-        const params = new URLSearchParams(rawText);
-        params.forEach((value, key) => {
-          bodyData[key] = value;
-        });
-      }
-    }
+    const bodyData = await extractSslcommerzParams(request);
 
     const tranId = bodyData.tran_id;
     const paymentId = bodyData.value_b ? Number(bodyData.value_b) : null;
 
     if (paymentId) {
       await queryDb(
-        `UPDATE payments SET status = 'cancelled', gateway_response = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`,
+        `UPDATE payments SET status = 'cancelled', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
+         WHERE id = $2 AND status NOT IN ('successful', 'completed', 'paid')`,
         [JSON.stringify(bodyData), paymentId]
       );
     } else if (tranId) {
       await queryDb(
-        `UPDATE payments SET status = 'cancelled', gateway_response = $1, updated_at = CURRENT_TIMESTAMP WHERE transaction_id = $2`,
+        `UPDATE payments SET status = 'cancelled', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
+         WHERE transaction_id = $2 AND status NOT IN ('successful', 'completed', 'paid')`,
         [JSON.stringify(bodyData), tranId]
       );
     }
@@ -43,17 +28,25 @@ export async function POST(request: any) {
     const targetCreatorId = bodyData.value_c || (paymentId ? (await queryDb(`SELECT creator_id FROM payments WHERE id = $1 LIMIT 1`, [paymentId])).rows[0]?.creator_id : null);
     if (targetCreatorId && paymentId) {
       return NextResponse.redirect(
-        `${origin}/creator/${targetCreatorId}/payments/${paymentId}/pay?status=cancelled&tranId=${tranId || ''}`,
+        `${origin}/creator/${targetCreatorId}/payments/${paymentId}/pay?status=cancelled&tranId=${encodeURIComponent(tranId || '')}`,
         303
       );
     }
 
     return NextResponse.redirect(
-      `${origin}/creator/checkout?status=cancelled&tranId=${tranId || ''}`,
+      `${origin}/creator/checkout?status=cancelled&tranId=${encodeURIComponent(tranId || '')}`,
       303
     );
   } catch (err: any) {
     const origin = getBaseUrl(request);
     return NextResponse.redirect(`${origin}/creator/checkout?status=error&message=${encodeURIComponent(err.message)}`, 303);
   }
+}
+
+export async function POST(request: any) {
+  return handleCancelCallback(request);
+}
+
+export async function GET(request: any) {
+  return handleCancelCallback(request);
 }

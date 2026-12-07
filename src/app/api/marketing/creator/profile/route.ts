@@ -8,13 +8,13 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
-        const { searchParams } = new URL(request.url);
-        const creatorIdParam = searchParams.get('creatorId');
-        const creatorId = creatorIdParam ? Number(creatorIdParam) : Number(sessionCreator?.id);
-        if (!creatorId) {
+        if (!sessionCreator?.id) {
             return NextResponse.json({ success: false, error: 'Unauthorized: Creator session required' }, { status: 401 });
         }
-        if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+        const { searchParams } = new URL(request.url);
+        const creatorIdParam = searchParams.get('creatorId');
+        const creatorId = Number(sessionCreator.id);
+        if (creatorIdParam && Number(creatorIdParam) !== creatorId) {
             return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
         }
         const res = await queryDb(`SELECT id, name, email, phone, country, city, address,
@@ -33,12 +33,12 @@ export async function GET(request: any) {
     }
 }
 export async function handleProfileAction(body: any, sessionCreator: any, request?: any) {
-    const { action } = body;
-    const creatorId = Number(body.creatorId || sessionCreator?.id);
-    if (!creatorId) {
-        return NextResponse.json({ success: false, error: 'Creator ID required.' }, { status: 401 });
+    if (!sessionCreator?.id) {
+        return NextResponse.json({ success: false, error: 'Unauthorized: Creator session required.' }, { status: 401 });
     }
-    if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+    const { action } = body;
+    const creatorId = Number(sessionCreator.id);
+    if (body.creatorId && Number(body.creatorId) !== creatorId) {
         return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }
     if (action === 'update_profile' || !action) {

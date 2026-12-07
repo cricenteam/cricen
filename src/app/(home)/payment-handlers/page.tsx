@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
@@ -13,510 +13,512 @@ import {
   FiCheckCircle,
   FiActivity,
   FiGlobe,
-  FiArrowRight,
   FiLayers,
 } from 'react-icons/fi';
 
-const GATEWAY_PROVIDERS = [
+const GATEWAY_INTEGRATIONS = [
   {
-    id: 'bkash',
     name: 'bKash Tokenized Checkout',
     category: 'Mobile Banking',
     currencies: ['BDT'],
     setupNeeds: 'App Key, App Secret, Merchant Username & Password',
-    notes:
-      'Supports full tokenized grant negotiation, hosted wallet authorization, immediate payment execution, and live status queries across Sandbox and Live production.',
+    desc: 'Supports full tokenized grant negotiation, hosted wallet authorization, immediate payment execution, and live payment status queries across both Sandbox testing and Live production.',
   },
   {
-    id: 'eps',
     name: 'Easy Payment System (EPS)',
     category: 'Banking Portal',
     currencies: ['BDT'],
     setupNeeds: 'Merchant ID, Store ID, Username, Password & Hash Key',
-    notes:
-      'Connects institutional portals to local Bangladeshi banks and mobile wallets using signed HMAC request headers and instant settlement verification.',
+    desc: 'Connects institutional portals directly to local Bangladeshi bank accounts and MFS wallets using signed HMAC request headers and instant settlement verification.',
   },
   {
-    id: 'sslcommerz',
     name: 'SSLCommerz Payment Gateway',
-    category: 'Aggregator',
+    category: 'Payment Aggregator',
     currencies: ['BDT', 'USD', 'EUR', 'GBP'],
     setupNeeds: 'Store ID & Store Password',
-    notes:
-      'Delivers multi-channel checkout covering local/international cards and MFS wallets, paired with IPN validation and automated fraud risk screening.',
+    desc: 'Delivers multi-channel hosted checkout covering local and international cards alongside mobile banking, paired with server validation and automated risk screening.',
   },
   {
-    id: 'surjopay',
     name: 'shurjoPay Merchant Gateway',
-    category: 'Aggregator',
+    category: 'Payment Aggregator',
     currencies: ['BDT', 'USD'],
-    setupNeeds: 'Merchant Username, Password & Assigned Prefix',
-    notes:
-      'Provides token-based session initialization and bank/MFS verification workflows tailored for educational institutions.',
+    setupNeeds: 'Merchant Username, Password & Merchant Prefix',
+    desc: 'Provides token-based session initialization and multi-channel bank and MFS verification workflows tailored for schools, colleges, and academies.',
   },
   {
-    id: 'sonali_gateway',
     name: 'Sonali Bank e-Payment Gateway',
-    category: 'Treasury / Banking Portal',
+    category: 'Treasury & Banking Portal',
     currencies: ['BDT'],
-    setupNeeds: 'Portal ID, Secret Key, Institution Code & Service ID',
-    notes:
-      'Official national treasury and public institutional e-payment gateway with automated challan handshakes and status polling.',
+    setupNeeds: 'Portal ID, Secret Key, Institution Merchant Code & Optional Service ID',
+    desc: 'Official national treasury and public institutional e-payment gateway supporting automated challan handshakes, treasury redirects, and status polling.',
   },
   {
-    id: 'stripe',
     name: 'Stripe Connect & Card Processing',
-    category: 'Global Cards',
+    category: 'Global Card Processing',
     currencies: ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'SGD', 'BDT'],
     setupNeeds: 'Publishable Key, Secret Key, Optional Webhook Signing Secret & Connected Account',
-    notes:
-      'Enables global debit/credit cards, Apple Pay, and Google Pay through hosted Checkout Sessions with cryptographic webhook signature verification.',
+    desc: 'Enables global debit and credit cards, Apple Pay, and Google Pay through hosted Checkout Sessions protected by cryptographic webhook signature verification.',
   },
   {
-    id: 'paypal',
     name: 'PayPal Commerce Platform',
-    category: 'Global Wallet',
+    category: 'International Wallet',
     currencies: ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'SGD'],
     setupNeeds: 'Client ID, Client Secret & Optional Webhook Identifier',
-    notes:
-      'Integrates OAuth2 order creation and capture flows for international tuition collection and online course enrollments.',
+    desc: 'Integrates OAuth2 order creation and capture workflows for international tuition collection, cross-border admissions, and online course enrollments.',
   },
   {
-    id: 'paddle',
     name: 'Paddle Billing',
-    category: 'Merchant of Record',
+    category: 'Global Merchant of Record',
     currencies: ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'SGD'],
-    setupNeeds: 'Vendor / Account ID, API Key, Client Token & Webhook Secret',
-    notes:
-      'Global tax-compliant checkout transactions backed by cryptographic webhook verification for cross-border students.',
+    setupNeeds: 'Vendor / Account ID, API Key, Optional Client Token & Webhook Secret',
+    desc: 'Global tax-compliant international card checkout backed by cryptographic signature verification for cross-border students and learners.',
+  },
+];
+
+const CORE_HIGHLIGHTS = [
+  {
+    icon: <FiLock className="w-6 h-6 text-primary" />,
+    title: 'Per-Tenant Encrypted Vault',
+    desc: 'Every institution connects its own merchant keys encrypted with authenticated AES-256-GCM envelopes using unique initialization vectors and integrity tags.',
+  },
+  {
+    icon: <FiShuffle className="w-6 h-6 text-secondary" />,
+    title: 'Purpose & Failover Routing',
+    desc: 'Route tuition, exams, admissions, hostel dues, and courses through a single universal account or split each purpose across specialized primary and fallback accounts.',
+  },
+  {
+    icon: <FiShield className="w-6 h-6 text-primary" />,
+    title: 'Zero-Trust Settlement Checks',
+    desc: 'Every callback and webhook validates cryptographic signatures, gateway fraud risk flags, settled amount totals, and currency parity before clearing invoices.',
   },
 ];
 
 const FEE_PURPOSES = [
-  { label: 'All Institutional Fees (Universal Default)', scope: 'Global catch-all fallback route across every campus fee type' },
-  { label: 'Education / Tuition Fees', scope: 'Monthly school and college tuition, lab fees, and session charges' },
-  { label: 'Examination & Admit Card Fees', scope: 'Term exams, semester finals, practicals, and board registration dues' },
-  { label: 'Admission Circular & Application Fees', scope: 'Online admission form purchases and applicant registration' },
-  { label: 'Residential Hall & Hostel Fees', scope: 'Dormitory rent, dining charges, and optional per-hostel gateway overrides' },
-  { label: 'Course & LMS Enrollment Fees', scope: 'Public or student course checkout, discounts, and instant access unlocking' },
-  { label: 'Other & Miscellaneous Dues', scope: 'Library fines, ID card re-issuance, certificates, and activity charges' },
-];
-
-const FRONTEND_SYSTEMS = [
   {
-    component: 'Staff Gateway & Routing Studio',
-    audience: 'Institutional Finance & System Admins',
-    features: [
-      'Merchant Account Manager: Connect unlimited sandbox and live accounts per gateway with dynamic credential forms, masked secret previews, active toggles, and one-click connection ping tests.',
-      'Purpose Routing Matrix: Switch between Universal Mode (one primary & fallback gateway for all fees) and Modular Mode (assign dedicated accounts per fee category or residential hostel).',
-      'End-to-End Checkout Simulator: Test payment creation, live upstream status polling, and verification directly inside the admin studio before going live.',
-      'Multi-Currency Manager: Maintain portal exchange rates and switch institutional base currencies safely with automatic provider compatibility checks.',
-    ],
+    title: 'All Institutional Fees (Universal Default)',
+    desc: 'Catch-all default account automatically used across tuition, exams, admissions, courses, and campus dues when modular overrides are not set.',
   },
   {
-    component: 'Multi-Account Payment Launcher Modal',
-    audience: 'Students, Applicants & Guardians',
-    features: [
-      'Purpose-Aware Gateway Picker: Automatically displays only the active accounts routed for the invoice category (tuition, exam, admission, hostel, or course) with clear sandbox/live indicators.',
-      'Smart Payer Collection: Captures optional payer contact metadata, initiates a secure checkout session, and handles hosted gateway redirects or instant confirmation smoothly.',
-      'Guided Recovery States: Displays human-readable validation and gateway response feedback without losing invoice context.',
-    ],
+    title: 'Education & Monthly Tuition Fees',
+    desc: 'Dedicated merchant routing for recurring monthly academic tuition, lab fees, and session charges.',
   },
   {
-    component: 'Interactive Branded Checkout Experience',
-    audience: 'Guided Multi-Step Fee Checkout',
-    features: [
-      'Tailored Input Flows: Supports mobile wallet verification steps, card formatting helpers, aggregator channel tabs, and treasury portal selections inside a clean modal interface.',
-      'Multi-Currency Awareness: Dynamically renders local currency symbols and formatted payable balances matching the tenant base denomination.',
-      'Instant Receipt Projection: Summarizes settled amounts, transaction references, and confirmation details immediately after verification.',
-    ],
+    title: 'Examination & Admit Card Fees',
+    desc: 'Handles term exams, semester finals, practical assessments, and board registration fees cleanly.',
   },
   {
-    component: 'Dedicated Fee & Ledger Portals',
-    audience: 'Student, Learner & Accounting Teams',
-    features: [
-      'Self-Service Dues Lookup: Lets guardians and students check outstanding tuition, exam, and residence bills by roll, registration, or tracking number while keeping personal details masked.',
-      'Unified Ledger & Receipts: Tracks initiated, pending, verified, failed, and refunded transactions with downloadable receipt templates and payroll reconciliation.',
-    ],
+    title: 'Admission Circular & Applicant Fees',
+    desc: 'Powers public online admission form purchases and entrance registration fees without requiring login.',
+  },
+  {
+    title: 'Residential Hall & Hostel Fees',
+    desc: 'Supports both global residential routing and hall-specific account overrides for separate dormitory banks.',
+  },
+  {
+    title: 'Course & LMS Enrollment Fees',
+    desc: 'Processes public and student course checkouts, discount redemptions, and automatic enrollment activation on settlement.',
+  },
+  {
+    title: 'Other & Miscellaneous Dues',
+    desc: 'Handles library fines, replacement ID cards, transcripts, certificates, and extracurricular charges.',
   },
 ];
 
-const PAYMENT_BACKEND_SYSTEMS = [
+const FRONTEND_EXPERIENCES = [
   {
-    title: 'Configuration & Permission Gateway',
-    scope: 'Merchant Vault, Currency Sync & Routing Matrix',
-    desc: 'Handles merchant onboarding, validates selected currencies against each provider’s supported list, manages primary and fallback assignments per fee category, runs non-destructive credential tests, and invalidates caches when institutional currency changes.',
+    title: 'Staff Gateway & Routing Studio',
+    sub: 'Institutional Finance Configuration',
+    points: [
+      'Merchant Account Manager for connecting unlimited sandbox and live accounts per gateway with masked secret previews and instant ping connection testing',
+      'Purpose Routing Matrix supporting quick switching between Universal mode and Modular per-purpose routing with primary and fallback selection',
+      'Built-in End-to-End Simulator enabling staff to test session creation, live status polling, and verification before accepting student payments',
+      'Multi-Currency Manager synchronized directly with the institution’s primary accounting currency and exchange rates',
+    ],
   },
   {
-    title: 'Intelligent Route Resolution & Initiation',
-    scope: 'Pre-Flight Ledger & Hosted Checkout Creation',
-    desc: 'Resolves the optimal active gateway account (checking explicit selection, exact purpose/hostel match, universal default, and fallback candidates), records an initiated audit row before calling the provider, decrypts credentials in memory, and returns secure checkout redirect URLs.',
+    title: 'Multi-Account Payment Launcher',
+    sub: 'Purpose-Aware Student & Public Checkout',
+    points: [
+      'Automatically filters displayed payment choices to the active merchant accounts configured for that specific fee purpose',
+      'Clearly surfaces live vs test environment indicators and primary default accounts',
+      'Collects optional payer contact info, launches secure checkout sessions cleanly, and handles upstream redirects smoothly',
+    ],
   },
   {
-    title: 'Callback, Live Status Check & Settlement Pipeline',
-    scope: 'Redirect Handling & Upstream Polling',
-    desc: 'Normalizes GET/POST JSON or form-encoded provider redirects, gracefully marks user cancellations or failures, polls live gateway status APIs on demand, and routes confirmed payments into idempotent financial settlement—including instant LMS course activation.',
+    title: 'Branded Multi-Step Checkout Modal',
+    sub: 'Guided In-Portal Fee Experience',
+    points: [
+      'Supports guided wallet input, card number and expiry formatting, aggregator channel selection, and treasury flows inside a responsive interface',
+      'Dynamically formats balances and currency symbols across all supported domestic and international denominations',
+      'Generates immediate confirmation receipts with invoice numbers and gateway transaction references',
+    ],
   },
   {
-    title: 'Webhook Ingestion & Integrity Validator',
-    scope: 'Asynchronous Provider Events & Anti-Tamper Checks',
-    desc: 'Ingests asynchronous webhooks across mobile banking, aggregator, and international card networks, matches external references back to tenant transactions, verifies cryptographic webhook headers, checks gateway risk flags, and enforces exact amount and currency parity before marking invoices paid.',
-  },
-];
-
-const LEDGER_LAYERS = [
-  {
-    name: 'Provider Registry',
-    desc: 'Defines active supported payment drivers, categories, supported currencies, and dynamic form schemas for credential capture.',
-  },
-  {
-    name: 'Encrypted Account Vault',
-    desc: 'Stores per-tenant merchant accounts, sandbox/live modes, settlement currencies, payout preferences, verification status, and encrypted credentials.',
-  },
-  {
-    name: 'Purpose Assignment Matrix',
-    desc: 'Maps fee types and optional residential halls to primary and fallback merchant accounts with ordering priority and portal visibility flags.',
-  },
-  {
-    name: 'Multi-Gateway Audit Ledger',
-    desc: 'Maintains immutable logs for every attempt including gross amounts, processing fees, platform/net splits, gateway references, and validation states.',
-  },
-  {
-    name: 'Tenant Currency Registry',
-    desc: 'Synchronizes the institution’s primary operating currency and custom multi-currency conversion rates cleanly across invoices and gateways.',
+    title: 'Self-Service Dues & Ledger Portals',
+    sub: 'Dues Lookup, Tracking & Financial Reconciliation',
+    points: [
+      'Lets students and parents query outstanding tuition, exam, admission, or hostel bills safely while masking personal contact details',
+      'Unified staff payment logs track initiated, pending, settled, failed, cancelled, and refunded attempts alongside custom printable receipt templates',
+    ],
   },
 ];
 
-const PIPELINE_STAGES = [
+const BACKEND_HANDLERS = [
   {
-    step: '01',
-    title: 'Encrypt & Store',
-    desc: 'Merchant keys entered by finance staff are encrypted on the server using AES-256-GCM with unique initialization vectors and authentication tags before database persistence.',
+    title: 'Gateway Configuration & Credential Engine',
+    desc: 'Validates gateway compatibility against institution currency, seals sensitive keys with AES-256-GCM before storage, prevents masked placeholder strings from overwriting real secrets, and merges unsaved edits safely during connection tests.',
   },
   {
-    step: '02',
-    title: 'Route Resolution',
-    desc: 'At checkout, the dispatcher ranks active candidates by exact fee purpose and residential hall match, falling back to universal or default accounts if needed.',
+    title: 'Route Resolution & Checkout Initiation',
+    desc: 'Ranks active merchant accounts by explicit selection, exact fee category or hostel match, universal fallback, and institution default—writing a pre-flight ledger entry before requesting a checkout session from the upstream driver.',
   },
   {
-    step: '03',
-    title: 'Initiate & Redirect',
-    desc: 'A pre-flight ledger transaction is created first so callback and cancel links remain reliably bound while the chosen provider generates a hosted checkout session.',
+    title: 'Callback Normalization & Live Status Polling',
+    desc: 'Normalizes provider GET or POST redirects across JSON and form-encoded payloads, handles explicit user cancellations safely, polls live gateway transaction endpoints on demand, and routes confirmed payments into settlement.',
   },
   {
-    step: '04',
-    title: 'Verify & Settle',
-    desc: 'Returned callbacks and webhooks undergo signature, risk, amount, and currency validation before idempotently settling tuition, exam, admission, or course balances.',
+    title: 'Webhook Ingestion & Anti-Tamper Validation',
+    desc: 'Matches asynchronous webhooks from card, wallet, and aggregator networks back to tenant invoices, validates provider cryptographic signatures, screens risk levels, checks settled amount and currency parity, and triggers idempotent invoice clearing.',
   },
 ];
 
 export default function PaymentHandlersPage() {
-  const [selectedProviderId, setSelectedProviderId] = useState<string>('bkash');
-  const activeProvider = GATEWAY_PROVIDERS.find((d) => d.id === selectedProviderId) || GATEWAY_PROVIDERS[0];
-
   const fadeUp: any = {
-    hidden: { opacity: 0, y: 24 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+    hidden: { opacity: 0, y: 30 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
+  };
+  const stagger: any = {
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.12 } },
   };
 
   return (
-    <div className="w-full text-slate-900 dark:text-slate-100 antialiased">
-      {/* Hero */}
-      <section className="w-full bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-800 px-4 sm:px-6 lg:px-12 py-16 lg:py-24">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-wider uppercase text-emerald-300">
-            <FiCreditCard /> Multi-Gateway Payment Architecture
-          </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] max-w-4xl">
-            Multi-Tenant{' '}
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-emerald-300 via-teal-300 to-sky-400">
-              Payment Gateways &amp; API Handlers
+    <div className="text-slate-900 dark:text-slate-100 w-full antialiased pt-6">
+      {/* Editorial Hero matching (home)/about */}
+      <section className="w-full p-4 md:p-10 lg:p-20">
+        <motion.div initial="hidden" animate="visible" variants={stagger} className="w-full">
+          <motion.span
+            variants={fadeUp}
+            className="inline-block uppercase tracking-[0.25em] text-xs font-semibold text-slate-400 dark:text-slate-500 mb-8"
+          >
+            Payment Gateway Architecture
+          </motion.span>
+
+          <motion.h1
+            variants={fadeUp}
+            className="text-4xl sm:text-5xl lg:text-8xl font-semibold leading-[1.05] tracking-tight text-slate-900 dark:text-white mb-10"
+          >
+            Multi-Tenant
+            <br />
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
+              Payment Handlers
             </span>
-          </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
-            Built so every institution can collect tuition, examination, admission, residential hostel, and course fees
-            using its own merchant accounts across 8 domestic and global gateways. Powered by authenticated credential
-            encryption, smart purpose-based routing, interactive checkout components, and tamper-proof settlement
-            verification.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-2">
+          </motion.h1>
+
+          <motion.p
+            variants={fadeUp}
+            className="text-2xl md:text-3xl font-medium leading-snug text-slate-600 dark:text-slate-300 mb-10 max-w-4xl"
+          >
+            Connect institutional merchant accounts directly—{' '}
+            <span className="text-slate-900 dark:text-white font-semibold">
+              encrypted at rest, routed by fee purpose, and verified before settlement.
+            </span>
+          </motion.p>
+
+          <motion.p
+            variants={fadeUp}
+            className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed mb-14 max-w-4xl"
+          >
+            Every educational portal configures its own domestic and international payment gateways across sandbox and
+            live environments. From frontend checkout modals to server-side driver dispatchers and webhook integrity
+            validators, every payment step stays isolated, auditable, and resilient.
+          </motion.p>
+
+          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
             <Link
               href="/academics"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary hover:bg-primary-dark text-white font-semibold text-sm transition shadow-lg"
+              className="inline-flex items-center justify-center px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-full hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all duration-300 shadow-md"
             >
-              <span>Academic Management System</span>
-              <FiArrowRight />
+              Explore Academic Architecture &rarr;
             </Link>
             <Link
               href="/packages"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition"
+              className="inline-flex items-center justify-center px-8 py-4 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-full hover:border-primary-light hover:text-primary hover:bg-primary/10 transition-all duration-300"
             >
               Explore Packages
             </Link>
-          </div>
+          </motion.div>
+        </motion.div>
+      </section>
+
+      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
+
+      {/* 3 Core Architectural Highlights */}
+      <section className="w-full py-24 px-6 mx-auto">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: false, margin: '-40px' }}
+          variants={stagger}
+          className="grid grid-cols-1 md:grid-cols-3 gap-12"
+        >
+          {CORE_HIGHLIGHTS.map((item, i) => (
+            <motion.div key={i} variants={fadeUp} className="flex flex-col gap-4">
+              <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl w-fit border border-slate-100 dark:border-slate-700">
+                {item.icon}
+              </div>
+              <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">{item.title}</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{item.desc}</p>
+            </motion.div>
+          ))}
+        </motion.div>
+      </section>
+
+      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
+
+      {/* All 8 Supported Payment Gateway Integrations Shown Sequentially One After Another */}
+      <section className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40">
+        <div className="mx-auto grid md:grid-cols-[1fr_2fr] gap-20 items-start">
+          <motion.div
+            className="md:sticky md:top-28"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false }}
+            variants={fadeUp}
+          >
+            <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-3">
+              Gateway Adapter Drivers
+            </span>
+            <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white leading-tight mb-6">
+              8 Supported Payment
+              <br />
+              Gateway Integrations
+            </h2>
+            <p className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed">
+              Each provider runs through a standardized driver adapter supporting connection testing, checkout creation,
+              live status polling, and verification—allowing institutions to run multiple gateways in parallel.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="flex flex-col gap-0"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, margin: '-80px' }}
+            variants={stagger}
+          >
+            {GATEWAY_INTEGRATIONS.map((gw, idx) => (
+              <motion.div
+                key={gw.name}
+                variants={fadeUp}
+                className="relative pl-10 pb-14 border-l-2 border-slate-200 dark:border-slate-700 last:border-transparent group"
+              >
+                <div className="absolute -left-2.25 top-1 w-4 h-4 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 group-hover:border-primary group-hover:bg-primary/10 transition-all duration-300" />
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+                    0{idx + 1} • {gw.category}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {gw.currencies.map((cur) => (
+                      <span
+                        key={cur}
+                        className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                      >
+                        {cur}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{gw.name}</h3>
+                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed mb-3">{gw.desc}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">Merchant Credentials:</span>{' '}
+                  {gw.setupNeeds}
+                </p>
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
       </section>
 
-      {/* 4 Core Execution Stages */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-14 space-y-8">
-        <div className="space-y-2">
-          <span className="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-            End-to-End Orchestration
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            Four-Stage Payment Lifecycle
-          </h2>
-        </div>
+      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {PIPELINE_STAGES.map((item) => (
-            <motion.div
-              key={item.step}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeUp}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3 shadow-2xs"
+      {/* Purpose Routing Matrix */}
+      <section className="w-full py-24 px-6">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: false }}
+          variants={stagger}
+          className="text-center mb-16 max-w-3xl mx-auto"
+        >
+          <motion.span
+            variants={fadeUp}
+            className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
+          >
+            Intelligent Routing Engine
+          </motion.span>
+          <motion.h2
+            variants={fadeUp}
+            className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
+          >
+            Fee Purpose Assignment &amp; Failover Matrix
+          </motion.h2>
+          <motion.p variants={fadeUp} className="text-sm sm:text-base text-slate-500 dark:text-slate-400">
+            Assign universal defaults or map dedicated primary and fallback merchant accounts—including per-hostel
+            residential overrides—to all seven institutional fee workflows.
+          </motion.p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {FEE_PURPOSES.map((fp) => (
+            <div
+              key={fp.title}
+              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all space-y-2.5"
             >
-              <span className="inline-block text-xs font-bold font-mono px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
-                STAGE {item.step}
-              </span>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">{item.title}</h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{item.desc}</p>
-            </motion.div>
+              <div className="flex items-center justify-between gap-2">
+                <FiCreditCard className="text-primary" />
+                <FiGlobe className="text-slate-400" />
+              </div>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{fp.title}</h3>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{fp.desc}</p>
+            </div>
           ))}
         </div>
       </section>
 
-      {/* Interactive Gateway Providers Explorer */}
-      <section className="w-full bg-white dark:bg-slate-900/60 border-y border-slate-200 dark:border-slate-800 py-16 px-4 sm:px-6 lg:px-12">
-        <div className="max-w-7xl mx-auto space-y-8">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-              <FiGlobe /> Unified Gateway Adapter Layer
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-              8 Supported Payment Gateway Integrations
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
-              Each gateway driver implements a standardized adapter interface covering connection testing, payment
-              initiation, status polling, and verification—so switching providers or running multiple gateways side by
-              side requires zero code changes.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {GATEWAY_PROVIDERS.map((gw) => (
-              <button
-                key={gw.id}
-                type="button"
-                onClick={() => setSelectedProviderId(gw.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                  selectedProviderId === gw.id
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
-                    : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400'
-                }`}
-              >
-                {gw.name}
-              </button>
+      {/* Dark Contrast Band: 4-Stage Orchestration & Anti-Tamper Guarantee */}
+      <section className="w-full py-28 px-6 bg-slate-900">
+        <motion.div
+          className="mx-auto text-center flex flex-col items-center max-w-5xl"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: false }}
+          variants={fadeUp}
+        >
+          <span className="text-xs font-semibold tracking-widest text-primary-light uppercase mb-4">
+            Four-Stage Orchestration Pipeline
+          </span>
+          <h2 className="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.08] text-white mb-10">
+            Encrypt. Route.
+            <br />
+            Initiate. Settle.
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full text-left">
+            {[
+              {
+                num: '01',
+                title: 'Encrypt & Store',
+                text: 'Merchant secrets are encrypted with AES-256-GCM prior to storage and masked whenever viewed in the staff console.',
+              },
+              {
+                num: '02',
+                title: 'Route Resolution',
+                text: 'Dispatcher ranks explicit selection, exact purpose or hostel match, universal default, and active fallback accounts.',
+              },
+              {
+                num: '03',
+                title: 'Pre-Flight Session',
+                text: 'A ledger entry is logged first so callback and cancel links remain reliably bound before upstream redirection.',
+              },
+              {
+                num: '04',
+                title: 'Zero-Trust Verify',
+                text: 'HMAC signatures, risk flags, amount totals, and currency parity are verified prior to atomic invoice settlement.',
+              },
+            ].map((st) => (
+              <div key={st.num} className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
+                <span className="text-xs font-mono font-bold text-primary-light">STAGE {st.num}</span>
+                <h3 className="text-base font-semibold text-white">{st.title}</h3>
+                <p className="text-xs text-slate-300 leading-relaxed">{st.text}</p>
+              </div>
             ))}
           </div>
+        </motion.div>
+      </section>
 
-          <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
-                  {activeProvider.category}
-                </span>
-                <span className="text-xs font-medium text-slate-500">Sandbox &amp; Live Modes Supported</span>
+      {/* Frontend Payment Systems */}
+      <section className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40">
+        <div className="text-center mb-16 max-w-3xl mx-auto">
+          <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2">
+            Frontend Systems
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4">
+            Interactive Checkout &amp; Administration Interfaces
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {FRONTEND_EXPERIENCES.map((ui) => (
+            <div
+              key={ui.title}
+              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4"
+            >
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2.5">
+                  <FiLayout className="text-primary" />
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{ui.title}</h3>
+                </div>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{ui.sub}</span>
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">{activeProvider.name}</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{activeProvider.notes}</p>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-xs font-semibold text-slate-500">Supported Currencies:</span>
-                {activeProvider.currencies.map((cur) => (
-                  <span
-                    key={cur}
-                    className="px-2.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-mono font-bold"
-                  >
-                    {cur}
-                  </span>
+              <ul className="space-y-2.5">
+                {ui.points.map((pt, i) => (
+                  <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                    <FiCheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span>{pt}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
-
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800 pb-2">
-                <FiLock className="text-emerald-600" /> Merchant Onboarding Requirements
-              </div>
-              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                {activeProvider.setupNeeds}
-              </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Sensitive keys and secrets are automatically masked in staff dashboards and encrypted before storage.
-              </p>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* Encryption & Purpose Routing Overview */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-16 grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-2xs">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-            <FiShield /> Cryptographic Credential Vault
-          </div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            Authenticated AES-256-GCM Secret Protection
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Every institution brings its own merchant credentials without sharing keys with the platform globally or
-            with other tenants. Before saving, sensitive credentials are sealed inside authenticated AES-256-GCM
-            encrypted envelopes using per-record random initialization vectors and cryptographic integrity tags.
-          </p>
-          <ul className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 pt-1">
-            <li className="flex items-start gap-2">
-              <FiCheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-              <span>Secret values are never returned in plaintext to browser clients—only partially masked previews.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <FiCheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-              <span>Editing account labels, active status, or currencies preserves existing encrypted secrets safely.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <FiCheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-              <span>Connection tests merge unsaved edits in memory without mutating live production credentials.</span>
-            </li>
-          </ul>
-        </div>
+      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-2xs">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-            <FiShuffle /> Smart Purpose Routing Matrix
-          </div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            Flexible Routing Across 7 Fee Categories
-          </h2>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {FEE_PURPOSES.map((fp) => (
-              <div key={fp.label} className="py-2.5 space-y-0.5">
-                <div className="text-xs font-bold text-slate-900 dark:text-white">{fp.label}</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">{fp.scope}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Frontend Components Section */}
-      <section className="w-full bg-slate-100/70 dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800 py-16 px-4 sm:px-6 lg:px-12">
-        <div className="max-w-7xl mx-auto space-y-8">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-sky-400">
-              <FiLayout /> Frontend Checkout &amp; Admin Studio
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-              Payment Gateway Frontend Architecture
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {FRONTEND_SYSTEMS.map((ui) => (
-              <div
-                key={ui.component}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-2xs"
-              >
-                <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between gap-2 flex-wrap">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">{ui.component}</h3>
-                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300">
-                    {ui.audience}
-                  </span>
-                </div>
-                <ul className="space-y-2.5">
-                  {ui.features.map((feat, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-                      <FiCheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Architecture Layers & Backend Services */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-16 space-y-12">
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400">
-            <FiLayers /> Financial Data Architecture
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            Core Storage Layers Powering Multi-Gateway Billing
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {LEDGER_LAYERS.map((layer) => (
-              <div
-                key={layer.name}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2 shadow-2xs"
-              >
-                <h3 className="text-xs font-bold text-purple-600 dark:text-purple-400">{layer.name}</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{layer.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">
-            <FiServer /> Payment Handler Services
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            How Backend Payment Handlers &amp; Webhooks Work
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {PAYMENT_BACKEND_SYSTEMS.map((svc) => (
-              <div
-                key={svc.title}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3 shadow-2xs"
-              >
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <FiActivity className="text-emerald-500 shrink-0" />
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">{svc.title}</h3>
-                  </div>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
-                    {svc.scope}
-                  </span>
-                </div>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{svc.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Integrity & Tamper Checks Summary */}
-        <div className="bg-slate-900 dark:bg-slate-950 text-white border border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
-              <FiShield /> Zero-Trust Settlement Validation
-            </div>
-            <h3 className="text-xl font-bold">Tamper-Proof Payment Verification</h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Every callback return and webhook event verifies provider cryptographic signatures, inspects gateway fraud
-              risk indicators, confirms settled amounts meet invoice totals, and enforces currency parity before marking
-              any tuition, examination, admission, or course enrollment settled.
-            </p>
-          </div>
-          <Link
-            href="/academics"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-slate-900 font-bold text-xs sm:text-sm hover:bg-slate-100 transition shrink-0"
+      {/* Backend Payment Handler Services */}
+      <section className="w-full py-24 px-6">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: false }}
+          variants={stagger}
+          className="text-center mb-16 max-w-3xl mx-auto"
+        >
+          <motion.span
+            variants={fadeUp}
+            className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
           >
-            <span>Explore Academic System</span>
-            <FiArrowRight />
-          </Link>
+            Backend Handler Pipeline
+          </motion.span>
+          <motion.h2
+            variants={fadeUp}
+            className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
+          >
+            Server-Side Processing, Callbacks &amp; Webhooks
+          </motion.h2>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {BACKEND_HANDLERS.map((svc, idx) => (
+            <div key={svc.title} className="border-t border-slate-200 dark:border-slate-800 pt-6 space-y-2">
+              <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-base">
+                {idx % 2 === 0 ? (
+                  <FiServer className="w-5 h-5 text-primary shrink-0" />
+                ) : (
+                  <FiActivity className="w-5 h-5 text-secondary shrink-0" />
+                )}
+                <span>{svc.title}</span>
+              </div>
+              <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed pl-7">{svc.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-16 pt-10 border-t border-slate-100 dark:border-slate-800 text-center">
+          <div className="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-4">
+            <FiLayers className="text-primary" /> Built with full tenant ledger isolation, currency sync, and receipt automation
+          </div>
         </div>
       </section>
     </div>

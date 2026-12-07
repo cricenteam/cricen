@@ -1,517 +1,497 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   FiLayers,
   FiSliders,
+  FiCpu,
+  FiShield,
   FiUsers,
+  FiCheckCircle,
+  FiServer,
   FiCalendar,
   FiBookOpen,
   FiAward,
-  FiCheckCircle,
-  FiArrowRight,
-  FiCpu,
-  FiShield,
-  FiServer,
 } from 'react-icons/fi';
 
 const HIERARCHY_MODELS = [
   {
-    id: 'school',
     title: 'Class & Section Model',
     audience: 'Primary Schools, High Schools & K-12',
     anchor: 'Class / Grade',
     flow: ['Academic Year', 'Class / Grade', 'Section (Optional)'],
-    rules: [
-      { label: 'Department / Faculty', enabled: false, required: false },
-      { label: 'Academic Year', enabled: true, required: true },
-      { label: 'Class / Grade', enabled: true, required: true },
-      { label: 'Section / Group', enabled: true, required: false },
-    ],
-    summary:
-      'Built for standard school structures where students enroll directly into grade levels grouped by academic sessions and optional classroom sections.',
+    rules: 'Department hidden • Academic Year required • Class required • Section optional',
+    desc: 'Designed for standard schools where students enroll directly into grade levels grouped by academic sessions and optional classroom sections.',
   },
   {
-    id: 'college',
     title: 'Department, Class & Section Model',
     audience: 'Colleges, Morning/Day Shifts & Version Schools',
     anchor: 'Department',
     flow: ['Department (Stream / Shift)', 'Academic Year', 'Class', 'Section'],
-    rules: [
-      { label: 'Department / Faculty', enabled: true, required: true },
-      { label: 'Academic Year', enabled: true, required: true },
-      { label: 'Class / Grade', enabled: true, required: true },
-      { label: 'Section / Group', enabled: true, required: false },
-    ],
-    summary:
-      'Organizes classes beneath overarching departments—such as Science, Commerce, Arts, Morning/Day shifts, or Bangla/English versions—with mandatory stream assignment.',
+    rules: 'Department required • Academic Year required • Class required • Section optional',
+    desc: 'Organizes classes beneath overarching departments—such as Science, Commerce, Arts, Morning/Day shifts, or Bangla/English versions—with mandatory stream assignment.',
   },
   {
-    id: 'university',
     title: 'Department & Cohort Model',
     audience: 'Universities, Institutes & Coaching Academies',
     anchor: 'Department',
     flow: ['Department / Faculty', 'Batch / Semester', 'Section / Cohort'],
-    rules: [
-      { label: 'Department / Faculty', enabled: true, required: true },
-      { label: 'Academic Year', enabled: true, required: true },
-      { label: 'Class / Grade', enabled: false, required: false },
-      { label: 'Section / Cohort', enabled: true, required: false },
-    ],
-    summary:
-      'Removes rigid school-style grade levels completely so learners belong directly to academic faculties and intake batches or semesters.',
+    rules: 'Department required • Batch / Semester required • Class disabled • Section optional',
+    desc: 'Removes rigid school-style grade levels completely so learners enroll directly into academic faculties and intake batches or semesters.',
   },
   {
-    id: 'custom',
-    title: 'Custom Modular Configuration',
+    title: 'Custom Modular Toggle Mode',
     audience: 'Hybrid, Technical & Specialized Campuses',
     anchor: 'Administrator Selected Anchor',
-    flow: ['Any combination of Department, Session, Class & Section + Custom Institutional Terminology'],
-    rules: [
-      { label: 'Department / Faculty', enabled: true, required: false },
-      { label: 'Academic Year', enabled: true, required: true },
-      { label: 'Class / Grade', enabled: true, required: false },
-      { label: 'Section / Group', enabled: true, required: false },
-    ],
-    summary:
-      'Lets administrators enable or disable any structural layer independently, define which fields are mandatory during admissions, and rename academic terms to match institutional culture.',
+    flow: ['Any combination of Department, Session, Class & Section + Custom Labels'],
+    rules: 'Every dimension independently toggled • Custom required rules • Custom UI terminology',
+    desc: 'Allows administrators to toggle any academic layer on or off, define mandatory enrollment rules, and rename institutional terms like changing Class to Semester or Cohort.',
+  },
+];
+
+const CORE_PILLARS = [
+  {
+    icon: <FiSliders className="w-6 h-6 text-primary" />,
+    title: 'Dynamic Hierarchy Engine',
+    desc: 'Adaptable rules govern which academic dimensions appear across admissions, student registration, routines, and exams with zero code changes.',
+  },
+  {
+    icon: <FiCpu className="w-6 h-6 text-secondary" />,
+    title: 'Multi-Layer Context Caching',
+    desc: 'Institutional academic rules stay warm in memory and distributed Redis layers so public pages, portals, and forms load instantaneously.',
+  },
+  {
+    icon: <FiShield className="w-6 h-6 text-primary" />,
+    title: 'Strict Role & Tenant Isolation',
+    desc: 'Every request verifies campus ownership, package module entitlements, and fine-grained staff, faculty, student, and guardian permissions.',
   },
 ];
 
 const ACADEMIC_DOMAINS = [
   {
-    title: 'Institutional Hierarchy & Terminology Rules',
-    badge: 'Core Engine',
-    details:
-      'Each tenant stores its chosen educational model, active vs required structural rules, designated primary anchor, and custom vocabulary labels (for example renaming Class to Semester or Session to Batch) so every form and page speaks your institution’s language.',
+    title: 'Hierarchy Rules & Vocabulary Personalization',
+    badge: 'Configuration Layer',
+    desc: 'Stores each campus’s selected hierarchy mode, mandatory field toggles, primary organizational anchor, and custom terminology labels across every interface.',
   },
   {
     title: 'Departments, Streams & Academic Leadership',
     badge: 'Division Layer',
-    details:
-      'Supports multi-faculty, shift, and version divisions with dedicated overview profiles, fee policies, and appointed department heads linked directly to faculty records.',
+    desc: 'Manages faculties, academic streams, shifts, or study versions alongside overview showcases, department fees, and assigned department heads.',
   },
   {
     title: 'Academic Years, Classes & Classroom Sections',
     badge: 'Structure Layer',
-    details:
-      'Manages intake terms, active session flags, grade catalogs, seat capacities, and homeroom class-teacher assignments cleanly scoped to each campus.',
+    desc: 'Tracks active academic sessions, grade catalogs, classroom room capacities, and homeroom class-teacher assignments cleanly scoped per campus.',
   },
   {
-    title: 'Master Subject Catalog & Term Offerings',
+    title: 'Subject Catalog & Term Curriculum Offerings',
     badge: 'Curriculum Layer',
-    details:
-      'Separates reusable subject definitions (names, codes, core vs elective classifications) from specific term offerings mapped to active departments, sessions, classes, and sections with credit hours and pass/full marks.',
+    desc: 'Separates reusable subject templates from active term offerings mapped precisely to active departments, sessions, classes, and sections.',
   },
   {
-    title: 'Automated Class Routines & Faculty Scheduling',
-    badge: 'Timetable Engine',
-    details:
-      'Pairs teaching days and configurable time periods with offered subjects and room numbers. When a routine slot omits an explicit instructor, the system automatically resolves the assigned primary subject teacher.',
+    title: 'Weekly Timetables & Teacher Resolution',
+    badge: 'Scheduling Engine',
+    desc: 'Combines configurable teaching days and bell periods with offered subjects and rooms—automatically resolving assigned subject teachers when needed.',
   },
   {
     title: 'Promotions, Merit Migration & Alumni Records',
     badge: 'Progression Layer',
-    details:
-      'Handles year-end class transitions, merit-based roll updates, audit trails of previous enrollments, and formal archiving of graduating cohorts into searchable institutional alumni rosters.',
+    desc: 'Automates year-end promotions, roll-number transitions, historical enrollment audits, and graduation archiving into searchable alumni registries.',
   },
 ];
 
-const API_SYSTEMS = [
-  {
-    title: 'Architecture & Configuration Service',
-    scope: 'Hierarchy Rules & Campus Settings',
-    desc: 'Serves and updates each tenant’s structural rules, enforces at least one active academic dimension, synchronizes custom terminology labels, and refreshes distributed edge caches immediately upon save so forms update in real time.',
-  },
-  {
-    title: 'Structural Catalog & Timetable APIs',
-    scope: 'Departments, Sessions, Classes, Sections & Routines',
-    desc: 'Provides tenant-isolated creation, editing, filtering, and conflict-aware scheduling across divisions, subjects, days, and periods—verifying staff role permissions and package entitlements on every request.',
-  },
-  {
-    title: 'Admission, Enrollment & Attendance Pipelines',
-    scope: 'Applicants, Bulk Onboarding & Daily Presence',
-    desc: 'Adapts admission circular forms to active hierarchy rules, processes bulk student imports and verification checks, and powers daily, monthly, yearly, and spreadsheet attendance recording.',
-  },
-  {
-    title: 'Progression, Examination & Role Portal Services',
-    scope: 'Exams, Results, Promotions & Portals',
-    desc: 'Delivers dedicated, privacy-scoped feeds to Student timetables, Teacher subject rosters, CBT exam engines, official academic transcripts, admit cards, and alumni migration workflows.',
-  },
-];
-
-const FRONTEND_PORTALS = [
+const PORTAL_EXPERIENCES = [
   {
     role: 'Staff Administration Studio',
-    audience: 'Principals, Registrars & Academic Coordinators',
-    color: 'text-blue-600 dark:text-blue-400',
-    modules: [
-      'System & Architecture Studio — visual hierarchy selector, custom dimension switches, and live terminology editor',
-      'Structure Managers — departments, academic years, classes, sections, classrooms, and faculty leadership assignments',
-      'Curriculum & Scheduling — subject catalogs, offered curriculum bindings, teaching days, periods, and weekly class routines',
-      'Admissions, Attendance & Progression — applicant evaluation, bulk student registration, merit migration, and alumni tracking',
-      'Examinations & Official Documents — marks processing, CBT exam builder, certificates, admit cards, testimonials, and transfer certificates',
+    sub: 'Principals, Registrars & Coordinators',
+    points: [
+      'System & Architecture Studio to select hierarchy modes, toggle structural layers, and customize institutional vocabulary',
+      'Department, academic year, class, section, classroom, and faculty leadership management',
+      'Master subject creation, curriculum mapping, teaching days, periods, and weekly class routines',
+      'Admission circular processing, bulk student onboarding, merit promotion, and alumni tracking',
+      'Offline exams, timed online assessments, admit cards, transfer certificates, ID cards, and testimonials',
     ],
   },
   {
     role: 'Faculty & Teacher Workspace',
-    audience: 'Instructors, Class Advisors & Evaluators',
-    color: 'text-indigo-600 dark:text-indigo-400',
-    modules: [
-      'Assigned Teaching Load — automatically filtered subject rosters matching faculty department, class, and section bindings',
-      'Classroom Attendance Terminal — fast roll-call recording and attendance review across assigned periods',
-      'Examination & Marks Entry — paper routines, evaluation submissions, and online assessment supervision',
+    sub: 'Instructors & Class Advisors',
+    points: [
+      'Assigned teaching load automatically scoped to active subject, class, department, and section bindings',
+      'Daily classroom attendance recording and roll-call review tools',
+      'Examination schedules, evaluation mark submission, and supervised assessment tools',
     ],
   },
   {
     role: 'Student & Learner Portal',
-    audience: 'Enrolled Students & Parents',
-    color: 'text-emerald-600 dark:text-emerald-400',
-    modules: [
-      'Personalized Academic Overview — enrolled subjects, credit details, and weekly class schedule aligned with the active term',
-      'Attendance Insights — transparent daily presence logs alongside monthly and yearly attendance percentages',
-      'Exam Hub & Credentials — downloadable admit cards, exam timetables, published report cards, and online CBT participation',
+    sub: 'Enrolled Students & Families',
+    points: [
+      'Personalized curriculum subjects and live weekly timetable synchronized to current enrollment',
+      'Transparent daily, monthly, and yearly attendance statistics',
+      'Self-service admit cards, published report cards, exam schedules, and online assessments',
     ],
   },
   {
-    role: 'Public Institutional Portal',
-    audience: 'Prospective Applicants & Visitors',
-    color: 'text-amber-600 dark:text-amber-400',
-    modules: [
-      'Adaptive Online Admission Forms — automatically render only the academic choices required by the campus model',
-      'Public Academic Showcase — department profiles, curriculum highlights, and faculty showcases styled with campus branding',
-      'Result & Document Verification — public circular merit lookups and verifiable academic certificate checks',
+    role: 'Public Campus Website',
+    sub: 'Prospective Applicants & Visitors',
+    points: [
+      'Adaptive admission application forms mirroring the campus’s active academic structure automatically',
+      'Public department, class curriculum, and faculty showcase sections styled with campus branding',
+      'Verifiable merit result notices and official academic credential lookups',
     ],
   },
 ];
 
-export default function AcademicsArchitecturePage() {
-  const [selectedModelId, setSelectedModelId] = useState<string>('school');
-  const activeModel = HIERARCHY_MODELS.find((m) => m.id === selectedModelId) || HIERARCHY_MODELS[0];
+const BACKEND_SERVICES = [
+  {
+    title: 'Configuration & Terminology Service',
+    desc: 'Reads, validates, and updates tenant academic settings while guaranteeing at least one active dimension and refreshing distributed caches across all portals immediately.',
+  },
+  {
+    title: 'Catalog & Timetable Scheduling Handlers',
+    desc: 'Provides tenant-isolated creation, editing, filtering, and period-conflict checks across divisions, sessions, classes, sections, subjects, and weekly schedules.',
+  },
+  {
+    title: 'Enrollment, Attendance & Merit Pipelines',
+    desc: 'Translates approved admission candidates into active student records, validates bulk CSV imports, records daily/monthly attendance, and executes safe batch promotions.',
+  },
+  {
+    title: 'Role-Scoped Portal Delivery Services',
+    desc: 'Enforces staff module permissions alongside student and faculty session checks so every role receives accurate, privacy-isolated academic feeds.',
+  },
+];
 
+export default function AcademicsPage() {
   const fadeUp: any = {
-    hidden: { opacity: 0, y: 24 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+    hidden: { opacity: 0, y: 30 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
+  };
+  const stagger: any = {
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.12 } },
   };
 
   return (
-    <div className="w-full text-slate-900 dark:text-slate-100 antialiased">
-      {/* Hero Section */}
-      <section className="w-full bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-800 px-4 sm:px-6 lg:px-12 py-16 lg:py-24">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-wider uppercase text-blue-300">
-            <FiLayers /> Tenant Core Architecture
-          </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] max-w-4xl">
-            Modular Multi-Tenant{' '}
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 via-cyan-300 to-emerald-300">
-              Academic Management System
+    <div className="text-slate-900 dark:text-slate-100 w-full antialiased pt-6">
+      {/* Editorial Hero matching (home)/about */}
+      <section className="w-full p-4 md:p-10 lg:p-20">
+        <motion.div initial="hidden" animate="visible" variants={stagger} className="w-full">
+          <motion.span
+            variants={fadeUp}
+            className="inline-block uppercase tracking-[0.25em] text-xs font-semibold text-slate-400 dark:text-slate-500 mb-8"
+          >
+            Tenant Academic Architecture
+          </motion.span>
+
+          <motion.h1
+            variants={fadeUp}
+            className="text-4xl sm:text-5xl lg:text-8xl font-semibold leading-[1.05] tracking-tight text-slate-900 dark:text-white mb-10"
+          >
+            Modular Systems for
+            <br />
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
+              Academic Operations
             </span>
-          </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
-            Every educational institution hosted on our platform operates an adaptable academic core engineered to
-            mirror real institutional structures. Whether managing a primary school, multi-shift college, coaching
-            academy, or university, forms, timetables, attendance, exams, and student promotions adapt automatically with
-            complete tenant isolation.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-2">
+          </motion.h1>
+
+          <motion.p
+            variants={fadeUp}
+            className="text-2xl md:text-3xl font-medium leading-snug text-slate-600 dark:text-slate-300 mb-10 max-w-4xl"
+          >
+            One adaptable academic engine engineered to{' '}
+            <span className="text-slate-900 dark:text-white font-semibold">
+              mirror schools, colleges, coaching centers, and universities effortlessly.
+            </span>
+          </motion.p>
+
+          <motion.p
+            variants={fadeUp}
+            className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed mb-14 max-w-4xl"
+          >
+            From admissions and hierarchy setup to curriculum mapping, weekly timetables, attendance tracking,
+            examinations, promotions, and alumni archives—every institutional portal adapts dynamically with complete
+            tenant isolation.
+          </motion.p>
+
+          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
             <Link
               href="/payment-handlers"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary hover:bg-primary-dark text-white font-semibold text-sm transition shadow-lg"
+              className="inline-flex items-center justify-center px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-full hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all duration-300 shadow-md"
             >
-              <span>Explore Payment Handlers</span>
-              <FiArrowRight />
+              Explore Payment Handlers &rarr;
             </Link>
             <Link
               href="/packages"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition"
+              className="inline-flex items-center justify-center px-8 py-4 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-full hover:border-primary-light hover:text-primary hover:bg-primary/10 transition-all duration-300"
             >
               View Plans &amp; Modules
             </Link>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </section>
 
-      {/* Core Architectural Pillars */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              icon: <FiSliders className="w-6 h-6 text-blue-600 dark:text-blue-400" />,
-              title: 'Dynamic Hierarchy Resolution',
-              desc: 'Four institutional structure modes govern which academic dimensions appear, which fields are mandatory during enrollment, and how institutional labels are displayed.',
-            },
-            {
-              icon: <FiCpu className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />,
-              title: 'High-Speed Context Caching',
-              desc: 'Tenant academic configurations are cached in memory and distributed Redis layers so staff studios, admission forms, and student dashboards load instantaneously.',
-            },
-            {
-              icon: <FiShield className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />,
-              title: 'Strict Role & Tenant Isolation',
-              desc: 'Every action enforces institutional boundaries, subscribed module entitlements, and fine-grained view, create, edit, and delete permissions across roles.',
-            },
-          ].map((card, idx) => (
-            <motion.div
-              key={idx}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeUp}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-3"
-            >
-              <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                {card.icon}
+      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
+
+      {/* 3 Core Architectural Pillars */}
+      <section className="w-full py-24 px-6 mx-auto">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: false, margin: '-40px' }}
+          variants={stagger}
+          className="grid grid-cols-1 md:grid-cols-3 gap-12"
+        >
+          {CORE_PILLARS.map((value, i) => (
+            <motion.div key={i} variants={fadeUp} className="flex flex-col gap-4">
+              <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl w-fit border border-slate-100 dark:border-slate-700">
+                {value.icon}
               </div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{card.title}</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{card.desc}</p>
+              <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">{value.title}</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{value.desc}</p>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </section>
 
-      {/* Interactive Hierarchy Model Explorer */}
-      <section className="w-full bg-white dark:bg-slate-900/60 border-y border-slate-200 dark:border-slate-800 py-16 px-4 sm:px-6 lg:px-12">
-        <div className="max-w-7xl mx-auto space-y-8">
-          <div className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">
-              Adaptive Institutional Structure
+      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
+
+      {/* Sequential List of All 4 Academic Hierarchy Models */}
+      <section className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40">
+        <div className="mx-auto grid md:grid-cols-[1fr_2fr] gap-20 items-start">
+          <motion.div
+            className="md:sticky md:top-28"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false }}
+            variants={fadeUp}
+          >
+            <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-3">
+              Hierarchy Engine
             </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-              Interactive Academic Hierarchy Models
+            <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white leading-tight mb-6">
+              Four Institutional
+              <br />
+              Structure Models
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
-              Explore how an institution configures its academic tree in the Staff Architecture Studio—controlling active
-              layers, mandatory registration rules, and its primary anchor point.
+            <p className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed">
+              Institutions select their structure inside the Staff System &amp; Architecture Studio. Every registration
+              form, class roster, timetable, and exam filters automatically to match the chosen model.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="flex flex-wrap gap-2">
-            {HIERARCHY_MODELS.map((model) => (
-              <button
-                key={model.id}
-                type="button"
-                onClick={() => setSelectedModelId(model.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                  selectedModelId === model.id
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xs'
-                    : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400'
-                }`}
+          <motion.div
+            className="flex flex-col gap-0"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, margin: '-80px' }}
+            variants={stagger}
+          >
+            {HIERARCHY_MODELS.map((model, idx) => (
+              <motion.div
+                key={model.title}
+                variants={fadeUp}
+                className="relative pl-10 pb-14 border-l-2 border-slate-200 dark:border-slate-700 last:border-transparent group"
               >
-                {model.title}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
-            <div className="lg:col-span-2 space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
-                  Ideal For: {activeModel.audience}
-                </span>
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">{activeModel.title}</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{activeModel.summary}</p>
-
-              <div className="pt-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Enrollment &amp; Curriculum Flow
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  {activeModel.flow.map((step, i) => (
-                    <React.Fragment key={i}>
-                      <span className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <div className="absolute -left-2.25 top-1 w-4 h-4 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 group-hover:border-primary group-hover:bg-primary/10 transition-all duration-300" />
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+                    0{idx + 1} • {model.audience}
+                  </span>
+                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium">
+                    Primary Anchor: {model.anchor}
+                  </span>
+                </div>
+                <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{model.title}</h3>
+                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed mb-4">{model.desc}</p>
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  {model.flow.map((step, sIdx) => (
+                    <React.Fragment key={sIdx}>
+                      <span className="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200">
                         {step}
                       </span>
-                      {i < activeModel.flow.length - 1 && (
-                        <span className="text-slate-400 font-bold">&rarr;</span>
+                      {sIdx < model.flow.length - 1 && (
+                        <span className="text-slate-400 text-xs font-bold">&rarr;</span>
                       )}
                     </React.Fragment>
                   ))}
                 </div>
-              </div>
-
-              <div className="pt-2 text-xs text-slate-600 dark:text-slate-400">
-                Primary Institutional Anchor:{' '}
-                <span className="px-2.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-bold">
-                  {activeModel.anchor}
-                </span>
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 pb-2 border-b border-slate-100 dark:border-slate-800">
-                Active Dimension Behavior
-              </div>
-              {activeModel.rules.map((rule) => (
-                <div
-                  key={rule.label}
-                  className="flex items-center justify-between text-xs py-1.5 border-b last:border-none border-slate-100 dark:border-slate-800"
-                >
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">{rule.label}</span>
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                        rule.enabled
-                          ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                      }`}
-                    >
-                      {rule.enabled ? 'ACTIVE' : 'HIDDEN'}
-                    </span>
-                    {rule.enabled && (
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          rule.required
-                            ? 'bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
-                        }`}
-                      >
-                        {rule.required ? 'REQUIRED' : 'OPTIONAL'}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Relational Data Domains */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-16 space-y-8">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-            <FiLayers /> Structured Academic Data Model
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            How Tenant Academic Records Fit Together
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
-            Every campus maintains strict relational boundaries—cascading cleanly per tenant while linking intake terms,
-            curricula, instructors, schedules, assessments, and graduation histories.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {ACADEMIC_DOMAINS.map((item) => (
-            <div
-              key={item.title}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-2.5 shadow-2xs"
-            >
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">{item.title}</h3>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
-                  {item.badge}
-                </span>
-              </div>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{item.details}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Frontend Multi-Portal Workflows */}
-      <section className="w-full bg-slate-100/70 dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800 py-16 px-4 sm:px-6 lg:px-12">
-        <div className="max-w-7xl mx-auto space-y-8">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-              <FiUsers /> Multi-Role Frontend Portals
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-              Connected Experience Across Every Campus Role
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {FRONTEND_PORTALS.map((portal) => (
-              <div
-                key={portal.role}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-2xs"
-              >
-                <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <h3 className={`text-base font-bold ${portal.color}`}>{portal.role}</h3>
-                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    {portal.audience}
-                  </span>
-                </div>
-                <ul className="space-y-2.5">
-                  {portal.modules.map((mod, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-                      <FiCheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                      <span>{mod}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                <p className="text-xs text-slate-400 dark:text-slate-500">{model.rules}</p>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Backend Service Architecture */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-16 space-y-8">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">
-            <FiServer /> Backend Service Layer
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            How Academic APIs &amp; Background Flows Operate
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
-            Behind the frontend portals, modular server handlers validate requests against tenant domains, package
-            allowances, and role permissions before executing transactional database updates.
-          </p>
-        </div>
+      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {API_SYSTEMS.map((svc) => (
+      {/* Relational Data Architecture */}
+      <section className="w-full py-24 px-6">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: false }}
+          variants={stagger}
+          className="text-center mb-16 max-w-3xl mx-auto"
+        >
+          <motion.span
+            variants={fadeUp}
+            className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
+          >
+            Relational Architecture
+          </motion.span>
+          <motion.h2
+            variants={fadeUp}
+            className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
+          >
+            How Tenant Academic Records Connect
+          </motion.h2>
+          <motion.p variants={fadeUp} className="text-sm sm:text-base text-slate-500 dark:text-slate-400">
+            Every institution runs inside strict multi-tenant relational boundaries connecting divisions, intake years,
+            curriculum offerings, timetables, assessments, and alumni archives.
+          </motion.p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {ACADEMIC_DOMAINS.map((domain) => (
             <div
-              key={svc.title}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3 shadow-2xs"
+              key={domain.title}
+              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all space-y-3"
             >
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">{svc.title}</h3>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
-                  {svc.scope}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
+                  {domain.badge}
                 </span>
+                <FiLayers className="text-slate-400" />
               </div>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{svc.desc}</p>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{domain.title}</h3>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{domain.desc}</p>
             </div>
           ))}
         </div>
+      </section>
 
-        {/* Bottom Lifecycle Flow Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4">
-          <div className="p-5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 space-y-2">
-            <div className="flex items-center gap-2 font-bold text-sm text-blue-800 dark:text-blue-300">
-              <FiCalendar /> Admissions &rarr; Roster Sync
+      {/* Dark Contrast Band */}
+      <section className="w-full py-28 px-6 bg-slate-900">
+        <motion.div
+          className="mx-auto text-center flex flex-col items-center max-w-4xl"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: false }}
+          variants={fadeUp}
+        >
+          <span className="text-xs font-semibold tracking-widest text-primary-light uppercase mb-4">
+            End-to-End Student Lifecycle
+          </span>
+          <h2 className="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.08] text-white mb-8">
+            Admission to Alumni.
+            <br />
+            Unified in One Core.
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full text-left mt-4">
+            <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                <FiCalendar className="text-primary-light" /> Admissions &amp; Enrollment
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Approved applicants convert seamlessly into active students preserving their department, class, session,
+                and section assignments without duplicate data entry.
+              </p>
             </div>
-            <p className="text-xs text-blue-900/80 dark:text-blue-200/80 leading-relaxed">
-              Approved applicants automatically carry their chosen academic year, class, department, and section directly
-              into active student rosters without re-entry.
-            </p>
-          </div>
-          <div className="p-5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/50 space-y-2">
-            <div className="flex items-center gap-2 font-bold text-sm text-indigo-800 dark:text-indigo-300">
-              <FiBookOpen /> Curriculum &rarr; Routines &rarr; CBT
+            <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                <FiBookOpen className="text-secondary-light" /> Teaching, Attendance &amp; Exams
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Curriculum offerings drive period timetables, daily attendance tracking, term marksheets, and timed
+                online assessments from one coordinated record set.
+              </p>
             </div>
-            <p className="text-xs text-indigo-900/80 dark:text-indigo-200/80 leading-relaxed">
-              Offered subjects anchor weekly timetables, daily attendance rolls, offline exam marksheets, and timed
-              computer-based assessments inside one unified thread.
-            </p>
-          </div>
-          <div className="p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 space-y-2">
-            <div className="flex items-center gap-2 font-bold text-sm text-emerald-800 dark:text-emerald-300">
-              <FiAward /> Promotion &rarr; Alumni &amp; Certificates
+            <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                <FiAward className="text-primary-light" /> Promotion &amp; Credentials
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Merit migration records full promotion histories while feeding customizable ID cards, admit cards,
+                testimonials, and transfer certificate studios.
+              </p>
             </div>
-            <p className="text-xs text-emerald-900/80 dark:text-emerald-200/80 leading-relaxed">
-              Merit migration preserves full historical snapshots while feeding customizable Transfer Certificates, Admit
-              Cards, ID Cards, and Testimonial generators.
-            </p>
           </div>
+        </motion.div>
+      </section>
+
+      {/* Multi-Role Frontend Portals */}
+      <section className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40">
+        <div className="text-center mb-16 max-w-3xl mx-auto">
+          <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2">
+            Frontend Portals
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4">
+            Tailored Interfaces for Every Campus Role
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {PORTAL_EXPERIENCES.map((portal) => (
+            <div
+              key={portal.role}
+              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4"
+            >
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2.5">
+                  <FiUsers className="text-primary" />
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{portal.role}</h3>
+                </div>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{portal.sub}</span>
+              </div>
+              <ul className="space-y-2.5">
+                {portal.points.map((pt, i) => (
+                  <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                    <FiCheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
+
+      {/* Backend API Systems */}
+      <section className="w-full py-24 px-6">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: false }}
+          variants={stagger}
+          className="text-center mb-16 max-w-3xl mx-auto"
+        >
+          <motion.span
+            variants={fadeUp}
+            className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
+          >
+            Backend Service Layer
+          </motion.span>
+          <motion.h2
+            variants={fadeUp}
+            className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
+          >
+            How Academic Server Handlers Operate
+          </motion.h2>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {BACKEND_SERVICES.map((svc) => (
+            <div key={svc.title} className="border-t border-slate-200 dark:border-slate-800 pt-6 space-y-2">
+              <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-base">
+                <FiServer className="w-5 h-5 text-primary shrink-0" />
+                <span>{svc.title}</span>
+              </div>
+              <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed pl-7">{svc.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
     </div>

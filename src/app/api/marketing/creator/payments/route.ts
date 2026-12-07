@@ -6,16 +6,15 @@ import { initiateSslcommerzPayment, processSuccessfulPayment, getSslcommerzConfi
 export async function GET(request: any) {
   try {
     const sessionCreator = await getCreatorSession(request);
+    if (!sessionCreator) {
+      return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
+    }
     const { searchParams } = new URL(request.url);
     const creatorIdParam = searchParams.get('creatorId');
     const paymentIdParam = searchParams.get('id');
-    const creatorId = creatorIdParam ? Number(creatorIdParam) : Number(sessionCreator?.id);
+    const creatorId = creatorIdParam ? Number(creatorIdParam) : Number(sessionCreator.id);
 
-    if (!creatorId) {
-      return NextResponse.json({ success: false, error: 'Unauthorized or missing creator ID' }, { status: 401 });
-    }
-
-    if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+    if (Number(sessionCreator.id) !== creatorId) {
       return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }
 
@@ -88,14 +87,13 @@ export async function GET(request: any) {
 }
 
 export async function handlePaymentsAction(body: any, sessionCreator: any, request: any) {
-  const action = body.action || 'pay_invoice';
-  const creatorId = Number(body.creatorId || sessionCreator?.id);
-
-  if (!creatorId) {
-    return NextResponse.json({ success: false, error: 'Creator ID is required' }, { status: 400 });
+  if (!sessionCreator?.id) {
+    return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
   }
+  const action = body.action || 'pay_invoice';
+  const creatorId = Number(sessionCreator.id);
 
-  if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+  if (body.creatorId && Number(body.creatorId) !== creatorId) {
     return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
   }
 
@@ -178,48 +176,10 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
   }
 
   if (action === 'confirm_payment' || action === 'complete_payment') {
-    const paymentId = Number(body.paymentId || body.id);
-    const payRes = await queryDb(
-      `SELECT pay.*, 
-          pu.package_id,
-          pu.billing_cycle,
-          pu.period_start,
-          pu.period_end
-       FROM payments pay
-       LEFT JOIN purchases pu ON pay.purchase_id = pu.id
-       WHERE pay.id = $1 AND pay.creator_id = $2
-       LIMIT 1`,
-      [paymentId, creatorId]
-    );
-
-    const payment = payRes.rows[0];
-    if (!payment) {
-      return NextResponse.json({ success: false, error: 'Payment invoice not found or unauthorized' }, { status: 404 });
-    }
-
-    if (payment.status === 'successful') {
-      return NextResponse.json({
-        success: true,
-        message: 'This invoice is already paid and completed.',
-        payment,
-      });
-    }
-
-    const txnId = body.transactionId || `TX-${Date.now()}`;
-    const result = await processSuccessfulPayment({
-      paymentId: payment.id,
-      purchaseId: payment.purchase_id,
-      tranId: txnId,
-      valId: txnId,
-      gatewayResponse: body,
-      paymentMethod: body.paymentMethod || 'sslcommerz',
-    });
-
     return NextResponse.json({
-      success: true,
-      message: 'Payment completed successfully. Your package subscription is now active!',
-      result,
-    });
+      success: false,
+      error: 'Direct payment confirmation is not permitted. Complete checkout through SSLCommerz or contact a developer for manual settlement.',
+    }, { status: 403 });
   }
 
   return NextResponse.json({ success: false, error: `Unknown payments action: ${action}` }, { status: 400 });

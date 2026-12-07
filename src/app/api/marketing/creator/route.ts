@@ -56,11 +56,15 @@ export async function GET(request: any) {
                 p.short_description AS package_short_description,
                 p.description AS package_description, 
                 COALESCE(p.bdt_per_month, 0) AS bdt_per_month,
+                COALESCE(p.usd_per_month, 0) AS usd_per_month,
+                COALESCE(p.eur_per_month, 0) AS eur_per_month,
+                COALESCE(p.gbp_per_month, 0) AS gbp_per_month,
+                COALESCE(p.aud_per_month, 0) AS aud_per_month,
+                COALESCE(p.cad_per_month, 0) AS cad_per_month,
                 COALESCE(p.usd_per_month, 0) AS price,
-                (COALESCE(p.usd_per_month, 0) * 100)::int AS price_in_cents, 
-                'USD' AS currency, 
+                (COALESCE(p.usd_per_month, 0) * 100)::int AS price_in_cents,
+                'USD' AS currency,
                 1 AS max_websites,
-                1 AS max_portfolios,
                 COALESCE(p.max_teachers, 0) AS max_teachers,
                 COALESCE(p.max_students, 0) AS max_students,
                 COALESCE(p.max_staff, 0) AS max_staff,
@@ -294,6 +298,9 @@ export async function POST(request: any) {
             return await handleAuthAction(body, request);
         }
         const sessionCreator = await getCreatorSession(request);
+        if (!sessionCreator?.id) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
+        }
         const websiteActions = ['create_website', 'setup_website', 'update_website', 'delete_website', 'check_domain'];
         if (websiteActions.includes(action)) {
             return await handleWebsitesAction(body, sessionCreator, request);
@@ -312,7 +319,7 @@ export async function POST(request: any) {
         }
         const profileActions = ['update_profile', 'change_password', 'toggle_2fa', 'list_sessions', 'revoke_session', 'revoke_other_sessions'];
         if (profileActions.includes(action)) {
-            return await handleProfileAction(body, sessionCreator);
+            return await handleProfileAction(body, sessionCreator, request);
         }
         const supportActions = ['create_ticket', 'add_message'];
         if (supportActions.includes(action)) {

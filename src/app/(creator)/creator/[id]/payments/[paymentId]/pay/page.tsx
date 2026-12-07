@@ -14,6 +14,21 @@ export default function CreatorPaymentPayPage({ params }: any) {
   const [loading, setLoading] = useState<boolean>(true);
   const [initiating, setInitiating] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
+  const [gatewayStatus, setGatewayStatus] = useState<string>('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const st = sp.get('status') || '';
+      const errParam = sp.get('error') || sp.get('message') || '';
+      if (st) setGatewayStatus(st);
+      if (st === 'failed') {
+        setError(errParam || 'SSLCommerz payment failed or was declined. You can retry below.');
+      } else if (st === 'cancelled') {
+        setError('Payment session was cancelled before completion. You can try again below.');
+      }
+    }
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -76,7 +91,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
     return <LoadingScreen fullScreen={true} label="Loading payment checkout..." />;
   }
 
-  if (error || !payment) {
+  if (!payment) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center py-12 px-4 sm:px-6">
         <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center space-y-4 shadow-xl">

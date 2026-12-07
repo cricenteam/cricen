@@ -11,13 +11,13 @@ import {
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
+        if (!sessionCreator?.id) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
+        }
         const { searchParams } = new URL(request.url);
         const creatorIdParam = searchParams.get('creatorId');
-        const creatorId = creatorIdParam ? Number(creatorIdParam) : Number(sessionCreator?.id);
-        if (!creatorId) {
-            return NextResponse.json({ success: false, error: 'Unauthorized or missing creator ID' }, { status: 401 });
-        }
-        if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+        const creatorId = Number(sessionCreator.id);
+        if (creatorIdParam && Number(creatorIdParam) !== creatorId) {
             return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
         }
         await ensureLifecycleSynced();
@@ -41,7 +41,6 @@ export async function GET(request: any) {
               (COALESCE(p.usd_per_month, 0) * 100)::int AS price_in_cents, 
               'USD' AS currency, 
               1 AS max_websites,
-              1 AS max_portfolios,
               COALESCE(p.max_teachers, 0) AS max_teachers,
               COALESCE(p.max_students, 0) AS max_students,
               COALESCE(p.max_staff, 0) AS max_staff,
@@ -125,81 +124,25 @@ export async function GET(request: any) {
     }
 }
 export async function handleSubscriptionsAction(body: any, sessionCreator: any) {
-    const { action } = body;
-    const creatorId = Number(body.creatorId || sessionCreator?.id);
-    if (!creatorId) {
-        return NextResponse.json({ success: false, error: 'Unauthorized: Creator ID required' }, { status: 401 });
+    if (!sessionCreator?.id) {
+        return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
     }
-    if (sessionCreator && Number(sessionCreator.id) !== creatorId) {
+    const { action } = body;
+    const creatorId = Number(sessionCreator.id);
+    if (body.creatorId && Number(body.creatorId) !== creatorId) {
         return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }
     if (action === 'purchase_subscription' || action === 'purchase') {
-        const packageId = Number(body.packageId);
-        const paymentMethod = body.paymentMethod || 'EPS';
-        if (!packageId) {
-            return NextResponse.json({ success: false, error: 'Package ID is required.' }, { status: 400 });
-        }
-        const pkgRes = await queryDb('SELECT * FROM packages WHERE id = $1 LIMIT 1', [packageId]);
-        const pkg = pkgRes.rows[0];
-        if (!pkg) {
-            return NextResponse.json({ success: false, error: 'Selected package does not exist.' }, { status: 404 });
-        }
-        const isYearly = String(pkg.billing_interval || body.billingCycle || '').toLowerCase() === 'yearly';
-        const billingCycle = isYearly ? 'yearly' : 'monthly';
-        const baseAmount = isYearly ? Number(pkg.usd_per_month || 0) * 12 : Number(pkg.usd_per_month || 0);
-        const durationInterval = isYearly ? "INTERVAL '365 days'" : "INTERVAL '30 days'";
-        const purchaseCode = generateToken(12);
-        const puRes = await queryDb(`INSERT INTO purchases (creator_id, package_id, purchase_code, billing_cycle, base_amount, total_amount, status, period_start, period_end, notes)
-       VALUES ($1, $2, $3, $4, $5, $5, 'completed', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + ${durationInterval}, $6)
-       RETURNING *`, [creatorId, packageId, purchaseCode, billingCycle, baseAmount, `Direct purchase of ${pkg.name}`]);
-        const purchase = puRes.rows[0];
-        const transactionId = generateToken(12);
-        const payRes = await queryDb(`INSERT INTO payments (purchase_id, creator_id, transaction_id, amount, currency, payment_method, status, payment_date)
-       VALUES ($1, $2, $3, $4, 'USD', $5, 'successful', CURRENT_TIMESTAMP)
-       RETURNING *`, [purchase.id, creatorId, transactionId, baseAmount, paymentMethod]);
-        const subRes = await queryDb(`INSERT INTO subscriptions (
-         creator_id, package_id, purchase_id, status, billing_cycle,
-         current_period_start, current_period_end
-       ) VALUES (
-         $1, $2, $3, 'active', $4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + ${durationInterval}
-       ) RETURNING *`, [creatorId, packageId, purchase.id, billingCycle]);
-        const targetWebsiteId = body.websiteId ? Number(body.websiteId) : null;
-        if (targetWebsiteId && subRes.rows[0]?.id) {
-            await queryDb(
-                `UPDATE subscriptions SET website_id = $1 WHERE id = $2 AND creator_id = $3`,
-                [targetWebsiteId, subRes.rows[0].id, creatorId]
-            ).catch(() => {});
-            await queryDb(
-                `UPDATE websites SET subscription_id = $1, subscription_expires_at = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3 AND creator_id = $4`,
-                [subRes.rows[0].id, subRes.rows[0].current_period_end, targetWebsiteId, creatorId]
-            ).catch(() => {});
-            await Promise.all([
-                invalidateWebsiteModulesCache(targetWebsiteId),
-                invalidateWebsiteCache(targetWebsiteId),
-            ]).catch(() => {});
-        }
-        await queryDb('DELETE FROM wishlists WHERE creator_id = $1', [creatorId]).catch(() => { });
-        const pkgBundle = await getPackageModulesBundle(packageId).catch(() => null);
         return NextResponse.json({
-            success: true,
-            subscription: {
-                ...subRes.rows[0],
-                package_name: pkg.name,
-                package_slug: pkg.slug,
-                max_websites: pkg.max_websites || 1,
-                home_modules: pkgBundle?.home_modules || [],
-                control_modules: pkgBundle?.control_modules || [],
-            },
-            purchase,
-            payment: payRes.rows[0],
-            wishlistCleared: true,
-        });
+            success: false,
+            error: 'Direct unpaid subscription activation is disabled. Please proceed through SSLCommerz checkout.',
+        }, { status: 400 });
     }
     if (action === 'renew' || action === 'renew_subscription') {
         const subId = Number(body.subscriptionId || body.id);
         const packageId = Number(body.packageId || 0);
-        let queryText = 'SELECT s.*, p.name AS package_name, p.slug AS package_slug, p.bdt_per_month, p.usd_per_month, p.eur_per_month, p.gbp_per_month, p.aud_per_month, p.cad_per_month, COALESCE(p.usd_per_month, 0) AS monthly_price_usd, (COALESCE(p.usd_per_month, 0) * 12) AS yearly_price_usd, COALESCE(p.bdt_per_month, 0) AS monthly_price_bdt, (COALESCE(p.bdt_per_month, 0) * 12) AS yearly_price_bdt, 1 AS max_websites FROM subscriptions s JOIN packages p ON s.package_id = p.id WHERE s.creator_id = $1';
-        const params = [creatorId];
+        let queryText = 'SELECT s.*, p.name AS package_name, p.slug AS package_slug, p.bdt_per_month, p.usd_per_month, p.eur_per_month, p.gbp_per_month, p.aud_per_month, p.cad_per_month FROM subscriptions s JOIN packages p ON s.package_id = p.id WHERE s.creator_id = $1';
+        const params: any[] = [creatorId];
         if (subId) {
             queryText += ' AND s.id = $2 LIMIT 1';
             params.push(subId);
@@ -218,84 +161,31 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
         }
         const isYearly = String(body.billingCycle || sub.billing_cycle || '').toLowerCase() === 'yearly';
         const billingCycle = isYearly ? 'yearly' : 'monthly';
-        const durationInterval = isYearly ? "INTERVAL '365 days'" : "INTERVAL '30 days'";
         const requestedCurrency = String(body.currency || 'BDT').toUpperCase();
         const currency = ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'].includes(requestedCurrency) ? requestedCurrency : 'BDT';
         const currKey = `${currency.toLowerCase()}_per_month`;
         const monthlyRate = Number(sub[currKey] ?? sub.bdt_per_month ?? 0);
         const baseAmount = isYearly ? monthlyRate * 12 : monthlyRate;
-        const now = new Date();
-        const currentEnd = sub.current_period_end ? new Date(sub.current_period_end) : null;
-        const isExpired = !currentEnd || currentEnd <= now;
-        let updateRes;
-        if (isExpired) {
-            updateRes = await queryDb(`UPDATE subscriptions
-         SET status = 'active',
-             billing_cycle = $1,
-             current_period_start = CURRENT_TIMESTAMP,
-             current_period_end = CURRENT_TIMESTAMP + ${durationInterval},
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $2 AND creator_id = $3
-         RETURNING *`, [billingCycle, sub.id, creatorId]);
-        }
-        else {
-            updateRes = await queryDb(`UPDATE subscriptions
-         SET status = 'active',
-             billing_cycle = $1,
-             current_period_end = current_period_end + ${durationInterval},
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $2 AND creator_id = $3
-         RETURNING *`, [billingCycle, sub.id, creatorId]);
-        }
-        const updatedSub = updateRes.rows[0];
         const purchaseCode = generateToken(12);
-        const puRes = await queryDb(`INSERT INTO purchases (
-         creator_id, package_id, website_id, purchase_code, billing_cycle,
-         base_amount, total_amount, status, period_start, period_end, notes
-       ) VALUES (
-         $1, $2, $3, $4, $5,
-         $6, $6, 'completed', $7, $8, $9
-       ) RETURNING *`, [
-            creatorId,
-            sub.package_id,
-            sub.website_id,
-            purchaseCode,
-            billingCycle,
-            baseAmount,
-            updatedSub.current_period_start,
-            updatedSub.current_period_end,
-            `Renewal of ${sub.package_name}`
-        ]);
-        const transactionId = generateToken(12);
-        const payRes = await queryDb(`INSERT INTO payments (
-         purchase_id, creator_id, transaction_id, amount, currency,
-         payment_method, status, payment_date
-       ) VALUES ($1, $2, $3, $4, $5, $6, 'successful', CURRENT_TIMESTAMP)
-       RETURNING *`, [puRes.rows[0].id, creatorId, transactionId, baseAmount, currency, body.paymentMethod || 'renewal']);
-        if (updatedSub?.website_id) {
-            await queryDb(
-                `UPDATE websites SET subscription_expires_at = $1, status = 'active', is_maintenance_mode = FALSE, updated_at = CURRENT_TIMESTAMP WHERE id = $2`,
-                [updatedSub.current_period_end, updatedSub.website_id]
-            ).catch(() => {});
-            await Promise.all([
-                invalidateSubscriptionModulesCache(updatedSub.id),
-                invalidateWebsiteModulesCache(updatedSub.website_id),
-                invalidateWebsiteCache(updatedSub.website_id),
-            ]).catch(() => {});
-        }
+        const invoiceNo = `INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const puRes = await queryDb(`INSERT INTO purchases (creator_id, package_id, purchase_code, billing_cycle, currency, base_amount, total_amount, status, notes)
+       VALUES ($1, $2, $3, $4, $5, $6, $6, 'pending', $7)
+       RETURNING *`, [creatorId, sub.package_id, purchaseCode, billingCycle, currency, baseAmount, `Renewal order for ${sub.package_name}`]);
+        const purchase = puRes.rows[0];
+        const txnId = generateToken(12);
+        const payRes = await queryDb(`INSERT INTO payments (purchase_id, creator_id, package_id, billing_cycle, invoice_no, transaction_id, amount, base_amount, discount_amount, currency, payment_method, payment_gateway, status, payment_date)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $7, 0.00, $8, 'sslcommerz', 'sslcommerz', 'pending', CURRENT_TIMESTAMP)
+       RETURNING *`, [purchase.id, creatorId, sub.package_id, billingCycle, invoiceNo, txnId, baseAmount, currency]);
+        const payment = payRes.rows[0];
         return NextResponse.json({
             success: true,
-            message: isExpired
-                ? `Subscription renewed successfully! Period starts from now until ${new Date(updatedSub.current_period_end).toLocaleDateString()}.`
-                : `Subscription extended successfully! Extended to ${new Date(updatedSub.current_period_end).toLocaleDateString()}.`,
-            subscription: {
-                ...updatedSub,
-                package_name: sub.package_name,
-                package_slug: sub.package_slug,
-                max_websites: sub.max_websites || 1,
-            },
-            purchase: puRes.rows[0],
-            payment: payRes.rows[0],
+            requiresPayment: true,
+            paymentId: payment.id,
+            purchaseId: purchase.id,
+            payment,
+            purchase,
+            redirectUrl: `/creator/${creatorId}/payments/${payment.id}/pay`,
+            message: 'Renewal invoice created. Complete SSLCommerz payment to extend your subscription.',
         });
     }
     if (action === 'cancel') {

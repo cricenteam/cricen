@@ -29,29 +29,31 @@ function SubscriptionContent() {
         setRenewMsg('');
         setRenewErr('');
         try {
-            const res = await fetch('/api/marketing/creator/subscriptions', {
+            const preferredCurrency = (typeof window !== 'undefined' ? localStorage.getItem('preferred_currency') : null) || 'BDT';
+            const res = await fetch('/api/marketing/creator/purchases', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    action: 'renew',
+                    action: 'create_order',
                     creatorId: Number(creatorId),
-                    subscriptionId: Number(sub.id),
                     packageId: Number(sub.package_id),
+                    paymentMethod: 'sslcommerz',
                     billingCycle: sub.billing_interval || sub.billing_cycle || 'monthly',
+                    currency: preferredCurrency,
+                    notes: `Subscription renewal for ${sub.package_name || 'package'}`,
                 }),
             });
             const data = await res.json();
-            if (data.success) {
-                setRenewMsg(data.message || `Renewed package "${sub.package_name}" successfully.`);
-                if (refetch)
-                    await refetch();
+            if (data.success && data.payment?.id) {
+                window.location.href = `/creator/${creatorId}/payments/${data.payment.id}/pay`;
+                return;
             }
             else {
-                setRenewErr(data.error || 'Failed to renew package.');
+                setRenewErr(data.error || 'Failed to initiate renewal invoice.');
             }
         }
         catch {
-            setRenewErr('Network error while renewing subscription.');
+            setRenewErr('Network error while creating renewal invoice.');
         }
         finally {
             setRenewingSubId(null);
@@ -78,8 +80,7 @@ function SubscriptionContent() {
                                 contact_phone: matched.contact_phone || creator?.phone || '',
                                 primary_color: matched.primary_color || '#2563eb',
                                 secondary_color: matched.secondary_color || '#1e40af',
-                                font_family: matched.font_family || 'Inter',
-                                currency: matched.setting_currency || 'USD',
+                                currency: matched.currency || 'BDT',
                             });
                         }
                     })
@@ -90,7 +91,7 @@ function SubscriptionContent() {
         }
     }, [targetWebsiteId, websites, creator]);
     const daysRemaining = stats?.daysRemaining ?? (activeSubscription?.current_period_end ? 30 : 0);
-    const maxWebsites = stats?.maxWebsites || activeSubscription?.max_websites || activeSubscription?.max_portfolios || 1;
+    const maxWebsites = stats?.maxWebsites || activeSubscription?.websitesAllowed || activeSubscription?.max_websites || 1;
     const isSubActive = Boolean(activeSubscription && stats?.hasActivePackage);
     const handleOpenSettings = async (website: any) => {
         setSelectedWebsiteForSettings(website);
@@ -111,8 +112,7 @@ function SubscriptionContent() {
                     contact_phone: website.contact_phone || creator?.phone || '',
                     primary_color: website.primary_color || '#2563eb',
                     secondary_color: website.secondary_color || '#1e40af',
-                    font_family: website.font_family || 'Inter',
-                    currency: website.setting_currency || 'USD',
+                    currency: website.currency || 'BDT',
                 });
             }
         }
@@ -405,7 +405,7 @@ function SubscriptionContent() {
                       </span>
                     </div>
                     <span className="text-[11px] text-slate-500 font-mono">
-                      {w.subdomain}.platform.com
+                      {w.subdomain}
                     </span>
                   </div>
 
@@ -416,7 +416,7 @@ function SubscriptionContent() {
                     <Link href={`/creator/${creatorId}/workspace/${w.subdomain || w.slug}?tab=staffs`} className="px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium">
                       Staff &amp; Permissions
                     </Link>
-                    <a href={`/website/${cleanSub}`} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium">
+                    <a href={`/sites/${cleanSub}`} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium">
                       Live
                     </a>
                   </div>
@@ -464,7 +464,7 @@ function SubscriptionContent() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 mb-1">Primary Color</label>
                   <div className="flex items-center gap-2">
@@ -479,16 +479,6 @@ function SubscriptionContent() {
                     <input type="color" value={siteSettings?.secondary_color || '#0ea5e9'} onChange={(e: any) => setSiteSettings({ ...siteSettings, secondary_color: e.target.value })} className="w-8 h-8 rounded border border-slate-300 p-0.5 cursor-pointer"/>
                     <span className="font-mono text-[11px]">{siteSettings?.secondary_color}</span>
                   </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">Font Family</label>
-                  <select value={siteSettings?.font_family || 'Inter'} onChange={(e: any) => setSiteSettings({ ...siteSettings, font_family: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
-                    <option value="Inter">Inter</option>
-                    <option value="Roboto">Roboto</option>
-                    <option value="Outfit">Outfit</option>
-                    <option value="Poppins">Poppins</option>
-                  </select>
                 </div>
               </div>
 

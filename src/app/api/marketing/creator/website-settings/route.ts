@@ -4,17 +4,18 @@ import { getCreatorSession, invalidateWebsiteCache } from 'src/lib/middleware/cr
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
+        if (!sessionCreator?.id) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Creator session required' }, { status: 401 });
+        }
         const { searchParams } = new URL(request.url);
         const websiteIdParam = searchParams.get('websiteId') || searchParams.get('id');
         if (!websiteIdParam) {
             return NextResponse.json({ success: false, error: 'websiteId query parameter is required' }, { status: 400 });
         }
         const websiteId = Number(websiteIdParam);
-        if (sessionCreator) {
-            const ownerCheck = await queryDb('SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1', [websiteId, sessionCreator.id]);
-            if (ownerCheck.rows.length === 0) {
-                return NextResponse.json({ success: false, error: 'Unauthorized: Website not owned by creator' }, { status: 403 });
-            }
+        const ownerCheck = await queryDb('SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1', [websiteId, sessionCreator.id]);
+        if (ownerCheck.rows.length === 0) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Website not owned by creator' }, { status: 403 });
         }
         const res = await queryDb(`SELECT w.*, 
               w.id AS website_id,
@@ -48,16 +49,17 @@ export async function GET(request: any) {
 export async function POST(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
+        if (!sessionCreator?.id) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Creator session required' }, { status: 401 });
+        }
         const body = await request.json();
         const websiteId = Number(body.websiteId || body.website_id || body.id);
         if (!websiteId) {
             return NextResponse.json({ success: false, error: 'websiteId is required' }, { status: 400 });
         }
-        if (sessionCreator) {
-            const ownerCheck = await queryDb('SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1', [websiteId, sessionCreator.id]);
-            if (ownerCheck.rows.length === 0) {
-                return NextResponse.json({ success: false, error: 'Unauthorized: Website not owned by creator' }, { status: 403 });
-            }
+        const ownerCheck = await queryDb('SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1', [websiteId, sessionCreator.id]);
+        if (ownerCheck.rows.length === 0) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Website not owned by creator' }, { status: 403 });
         }
         const websiteUpdates: any[] = [];
         const websiteValues: any[] = [];

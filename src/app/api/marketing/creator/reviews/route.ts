@@ -54,7 +54,6 @@ export async function GET(request: any) {
                 id: creator.id,
                 name: creator.name,
                 email: creator.email,
-                institution: creator.institution,
             },
             websites: websitesRes.rows || [],
         });
@@ -84,7 +83,7 @@ export async function POST(request: any) {
         const rating = Number(body.rating);
         const title = (body.title || '').trim();
         const reviewText = (body.content || body.review_text || body.comment || '').trim();
-        const institutionName = (body.institution_name || creator.institution || '').trim();
+        const institutionName = (body.institution_name || '').trim();
         const reviewerName = (body.reviewer_name || creator.name || 'Verified Creator').trim();
         const websiteId = body.website_id ? Number(body.website_id) : null;
         if (!rating || rating < 1 || rating > 5) {
@@ -162,7 +161,7 @@ export async function PUT(request: any) {
         const rating = Number(body.rating);
         const title = (body.title || '').trim();
         const reviewText = (body.content || body.review_text || body.comment || '').trim();
-        const institutionName = (body.institution_name || creator.institution || '').trim();
+        const institutionName = (body.institution_name || '').trim();
         const reviewerName = (body.reviewer_name || creator.name || 'Verified Creator').trim();
         const websiteId = body.website_id ? Number(body.website_id) : null;
         if (!rating || rating < 1 || rating > 5) {

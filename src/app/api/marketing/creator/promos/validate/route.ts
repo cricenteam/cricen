@@ -8,7 +8,7 @@ export async function POST(request: any) {
     const sessionCreator = await getCreatorSession(request);
     const body = await request.json().catch(() => ({}));
     const rawCode = (body.code || body.promoCode || '').toString().trim();
-    const creatorId = Number(body.creatorId || sessionCreator?.id);
+    const creatorId = sessionCreator?.id ? Number(sessionCreator.id) : null;
     const packageId = body.packageId ? Number(body.packageId) : null;
     const billingCycle = String(body.billingCycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
     const currency = String(body.currency || 'BDT').toUpperCase();

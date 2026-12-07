@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
+import { getCreatorSession } from 'src/lib/middleware/creator';
 import { uploadImage } from 'src/lib/database/cloudinary';
 import { emitSupportMessage } from 'src/lib/realtime/socketServer';
 import { notifyDeveloperAllowed } from 'src/lib/notifications/service';
 export async function GET(request: any, context: any) {
     try {
+        const sessionCreator = await getCreatorSession(request);
+        if (!sessionCreator?.id) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
+        }
         const params = await context?.params;
         const ticketId = params?.ticketId;
         if (!ticketId) {
@@ -31,6 +36,9 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Support ticket not found.' }, { status: 404 });
         }
         const ticket = ticketRes.rows[0];
+        if (Number(ticket.creator_id) !== Number(sessionCreator.id)) {
+            return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
+        }
         const messagesRes = await queryDb(`
       SELECT 
         m.id,
@@ -79,6 +87,10 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
+        const sessionCreator = await getCreatorSession(request);
+        if (!sessionCreator?.id) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
+        }
         const params = await context?.params;
         const ticketId = params?.ticketId;
         if (!ticketId) {
@@ -121,7 +133,10 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Support ticket not found.' }, { status: 404 });
         }
         const ticket = ticketRes.rows[0];
-        const senderId = creatorId ? Number(creatorId) : ticket.creator_id;
+        if (Number(ticket.creator_id) !== Number(sessionCreator.id)) {
+            return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
+        }
+        const senderId = Number(sessionCreator.id);
         let imageId = null;
         if (imageFile && typeof imageFile === 'object' && imageFile.size > 0) {
             const uploadRes = await uploadImage(imageFile, 'support_tickets');

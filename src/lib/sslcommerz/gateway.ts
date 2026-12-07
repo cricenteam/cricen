@@ -1,11 +1,18 @@
-import { SSLCOMMERZ_STORE_ID, SSLCOMMERZ_STORE_PASSWORD, SSLCOMMERZ_IS_LIVE, getBaseUrl } from 'src/lib/database/secret';
-import { queryDb } from 'src/lib/database/db';
+import {
+  SSLCOMMERZ_STORE_ID,
+  SSLCOMMERZ_STORE_PASSWORD,
+  SSLCOMMERZ_IS_LIVE,
+  SSLCOMMERZ_MODE,
+  getBaseUrl,
+} from 'src/lib/database/secret';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import { notifyCreator, notifyDeveloperAllowed } from 'src/lib/notifications/service';
 
 export function getSslcommerzConfig() {
   const storeId = SSLCOMMERZ_STORE_ID || 'testbox';
   const storePasswd = SSLCOMMERZ_STORE_PASSWORD || 'qwerty';
   const isLive = Boolean(SSLCOMMERZ_IS_LIVE);
+  const mode = SSLCOMMERZ_MODE || (isLive ? 'live' : 'sandbox');
   const baseUrl = isLive
     ? 'https://securepay.sslcommerz.com'
     : 'https://sandbox.sslcommerz.com';
@@ -14,10 +21,54 @@ export function getSslcommerzConfig() {
     storeId,
     storePasswd,
     isLive,
+    mode,
     baseUrl,
     initUrl: `${baseUrl}/gwprocess/v4/api.php`,
     validateUrl: `${baseUrl}/validator/api/validationserverAPI.php`,
   };
+}
+
+export async function extractSslcommerzParams(request: any): Promise<Record<string, string>> {
+  const data: Record<string, string> = {};
+  try {
+    const url = new URL(request.url);
+    url.searchParams.forEach((value, key) => {
+      data[key] = value;
+    });
+  } catch {}
+
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    return data;
+  }
+
+  const contentType = request.headers?.get('content-type') || '';
+  if (contentType.includes('application/x-www-form-urlencoded') || contentType.includes('multipart/form-data')) {
+    const formData = await request.formData();
+    formData.forEach((value: any, key: string) => {
+      data[key] = String(value);
+    });
+    return data;
+  }
+
+  const rawText = await request.text().catch(() => '');
+  if (!rawText) return data;
+
+  try {
+    const parsed = JSON.parse(rawText);
+    if (parsed && typeof parsed === 'object') {
+      for (const [key, val] of Object.entries(parsed)) {
+        if (val !== undefined && val !== null) {
+          data[key] = String(val);
+        }
+      }
+    }
+  } catch {
+    const params = new URLSearchParams(rawText);
+    params.forEach((value, key) => {
+      data[key] = value;
+    });
+  }
+  return data;
 }
 
 export interface SslcommerzInitiateParams {
@@ -38,18 +89,23 @@ export interface SslcommerzInitiateParams {
 export async function initiateSslcommerzPayment(params: SslcommerzInitiateParams) {
   const config = getSslcommerzConfig();
   const origin = getBaseUrl(params.request);
+  const amountNum = Number(params.amount);
 
-  const tranId = `SSL-${params.paymentId}-${Date.now().toString().slice(-6)}`;
+  if (!Number.isFinite(amountNum) || amountNum <= 0) {
+    throw new Error('Payable amount must be greater than zero to start an SSLCommerz session.');
+  }
+
+  const tranId = `SSL-${params.paymentId}-${Date.now().toString(36).toUpperCase()}`;
 
   await queryDb(
-    `UPDATE payments SET transaction_id = $1, payment_gateway = 'sslcommerz' WHERE id = $2`,
+    `UPDATE payments SET transaction_id = $1, payment_gateway = 'sslcommerz', updated_at = CURRENT_TIMESTAMP WHERE id = $2`,
     [tranId, Number(params.paymentId)]
   );
 
   const form = new URLSearchParams();
   form.append('store_id', config.storeId);
   form.append('store_passwd', config.storePasswd);
-  form.append('total_amount', String(Number(params.amount).toFixed(2)));
+  form.append('total_amount', amountNum.toFixed(2));
   form.append('currency', (params.currency || 'BDT').toUpperCase());
   form.append('tran_id', tranId);
   form.append('success_url', `${origin}/api/payment/sslcommerz/success`);
@@ -81,11 +137,11 @@ export async function initiateSslcommerzPayment(params: SslcommerzInitiateParams
     body: form.toString(),
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (data.status === 'SUCCESS' && data.GatewayPageURL) {
     await queryDb(
-      `UPDATE payments SET gateway_order_id = $1, gateway_response = $2 WHERE id = $3`,
+      `UPDATE payments SET gateway_order_id = $1, gateway_response = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3`,
       [data.sessionkey || '', JSON.stringify(data), Number(params.paymentId)]
     );
 
@@ -94,6 +150,7 @@ export async function initiateSslcommerzPayment(params: SslcommerzInitiateParams
       gatewayUrl: data.GatewayPageURL,
       sessionKey: data.sessionkey,
       tranId,
+      mode: config.mode,
       raw: data,
     };
   }
@@ -108,7 +165,7 @@ export async function validateSslcommerzPayment(valId: string) {
   )}&store_passwd=${encodeURIComponent(config.storePasswd)}&v=1&format=json`;
 
   const response = await fetch(url, { method: 'GET' });
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   const isValid = data.status === 'VALID' || data.status === 'VALIDATED';
 
@@ -117,13 +174,48 @@ export async function validateSslcommerzPayment(valId: string) {
     status: data.status,
     tranId: data.tran_id,
     amount: Number(data.amount || 0),
-    currency: data.currency,
+    currency: (data.currency || '').toUpperCase(),
+    currencyAmount: Number(data.currency_amount || 0),
+    currencyType: (data.currency_type || '').toUpperCase(),
     cardType: data.card_type,
     bankTranId: data.bank_tran_id,
     cardIssuer: data.card_issuer,
     cardBrand: data.card_brand,
     raw: data,
   };
+}
+
+export async function verifyAndResolveSslcommerzPayment(validation: Awaited<ReturnType<typeof validateSslcommerzPayment>>, hintedPaymentId?: number | null, hintedTranId?: string | null) {
+  let paymentRow: any = null;
+  if (hintedPaymentId) {
+    const res = await queryDb(`SELECT * FROM payments WHERE id = $1 LIMIT 1`, [hintedPaymentId]);
+    paymentRow = res.rows[0] || null;
+  }
+  const effectiveTranId = hintedTranId || validation.tranId;
+  if (!paymentRow && effectiveTranId) {
+    const res = await queryDb(`SELECT * FROM payments WHERE transaction_id = $1 LIMIT 1`, [effectiveTranId]);
+    paymentRow = res.rows[0] || null;
+  }
+  if (!paymentRow) {
+    return { matched: false, reason: 'Payment record not found', payment: null };
+  }
+
+  if (validation.tranId && paymentRow.transaction_id && validation.tranId !== paymentRow.transaction_id) {
+    return { matched: false, reason: 'Transaction ID mismatch', payment: paymentRow };
+  }
+
+  const expectedAmount = Number(paymentRow.amount || 0);
+  const expectedCurrency = String(paymentRow.currency || 'BDT').toUpperCase();
+  const validatedCurrencyMatch =
+    (validation.currencyType === expectedCurrency && validation.currencyAmount > 0 && Math.abs(validation.currencyAmount - expectedAmount) <= 1.5) ||
+    (validation.currency === expectedCurrency && Math.abs(validation.amount - expectedAmount) <= 1.5) ||
+    (expectedCurrency !== 'BDT' && validation.currencyAmount > 0 && Math.abs(validation.currencyAmount - expectedAmount) <= 1.5);
+
+  if (!validatedCurrencyMatch && expectedAmount > 0 && Math.abs(validation.amount - expectedAmount) > 1.5) {
+    return { matched: false, reason: 'Validated amount or currency mismatch', payment: paymentRow };
+  }
+
+  return { matched: true, reason: '', payment: paymentRow };
 }
 
 export async function processSuccessfulPayment({
@@ -145,44 +237,42 @@ export async function processSuccessfulPayment({
   paymentMethod?: string;
   manualNotes?: string;
 }) {
-  const payRes = await queryDb(
-    `SELECT pay.*, 
-            COALESCE(pay.billing_cycle, pu.billing_cycle, 'monthly') AS resolved_billing_cycle,
-            COALESCE(pay.package_id, pu.package_id) AS resolved_package_id,
-            pu.id AS pur_id, pu.status AS pur_status,
-            p.name AS package_name
-     FROM payments pay
-     LEFT JOIN purchases pu ON pay.purchase_id = pu.id
-     LEFT JOIN packages p ON COALESCE(pay.package_id, pu.package_id) = p.id
-     WHERE pay.id = $1 LIMIT 1`,
-    [paymentId]
-  );
+  const txResult = await withTransaction(async (txQuery) => {
+    const payRes = await txQuery(
+      `SELECT pay.*,
+              COALESCE(pay.billing_cycle, pu.billing_cycle, 'monthly') AS resolved_billing_cycle,
+              COALESCE(pay.package_id, pu.package_id) AS resolved_package_id,
+              pu.id AS pur_id, pu.status AS pur_status,
+              p.name AS package_name
+       FROM payments pay
+       LEFT JOIN purchases pu ON pay.purchase_id = pu.id
+       LEFT JOIN packages p ON COALESCE(pay.package_id, pu.package_id) = p.id
+       WHERE pay.id = $1
+       FOR UPDATE OF pay`,
+      [paymentId]
+    );
 
-  if (payRes.rows.length === 0) {
-    throw new Error('Payment record not found');
-  }
+    if (payRes.rows.length === 0) {
+      throw new Error('Payment record not found');
+    }
 
-  const payment = payRes.rows[0];
-  const pId = purchaseId || payment.purchase_id || payment.pur_id || null;
-  const targetPackageId = payment.resolved_package_id || payment.package_id;
-  const billingCycle = payment.resolved_billing_cycle || payment.billing_cycle || 'monthly';
+    const payment = payRes.rows[0];
+    if (['successful', 'completed', 'paid'].includes(String(payment.status || '').toLowerCase())) {
+      return { alreadyProcessed: true, payment };
+    }
 
-  if (payment.status === 'successful') {
-    return { success: true, message: 'Payment already processed successfully', payment };
-  }
-
-  const isYearly = String(billingCycle).toLowerCase() === 'yearly';
-  const durationDays = isYearly ? 365 : 30;
-  const payAmount = Number(payment.amount);
-  const payCurrency = (payment.currency || 'BDT').toUpperCase();
-  const effectiveTranId = tranId || payment.transaction_id || `TXN-${Date.now()}`;
-
-  await queryDb('BEGIN');
-  try {
+    const pId = purchaseId || payment.purchase_id || payment.pur_id || null;
+    const targetPackageId = payment.resolved_package_id || payment.package_id;
+    const billingCycle = payment.resolved_billing_cycle || payment.billing_cycle || 'monthly';
+    const isYearly = String(billingCycle).toLowerCase() === 'yearly';
+    const durationDays = isYearly ? 365 : 30;
+    const payAmount = Number(payment.amount);
+    const payCurrency = (payment.currency || 'BDT').toUpperCase();
+    const effectiveTranId = tranId || payment.transaction_id || `TXN-${Date.now()}`;
     const resolvedGateway = paymentMethod === 'directpay' ? 'directpay' : (payment.payment_gateway || 'sslcommerz');
 
-    await queryDb(
-      `UPDATE payments 
+    await txQuery(
+      `UPDATE payments
        SET status = 'successful',
            transaction_id = COALESCE($1, transaction_id),
            gateway_order_id = COALESCE($2, gateway_order_id),
@@ -206,17 +296,17 @@ export async function processSuccessfulPayment({
       ]
     );
 
-    await queryDb(
+    await txQuery(
       `INSERT INTO payment_transactions (
         payment_id, creator_id, transaction_id, amount, currency,
         payment_gateway, payment_method, gateway_transaction_id,
-        gateway_order_id, gateway_response, processed_by_developer_id,
-        manual_payment_notes, status, paid_at
+        gateway_order_id, bank_tran_id, card_type, card_brand, card_issuer,
+        gateway_response, processed_by_developer_id, manual_payment_notes, status, paid_at
       ) VALUES (
         $1, $2, $3, $4, $5,
         $6, $7, $8,
-        $9, $10, $11,
-        $12, 'successful', CURRENT_TIMESTAMP
+        $9, $10, $11, $12, $13,
+        $14, $15, $16, 'successful', CURRENT_TIMESTAMP
       )`,
       [
         paymentId,
@@ -228,6 +318,10 @@ export async function processSuccessfulPayment({
         paymentMethod,
         effectiveTranId,
         valId || null,
+        gatewayResponse?.bank_tran_id || null,
+        gatewayResponse?.card_type || null,
+        gatewayResponse?.card_brand || null,
+        gatewayResponse?.card_issuer || null,
         gatewayResponse ? JSON.stringify(gatewayResponse) : null,
         processedByDeveloperId || null,
         manualNotes || null,
@@ -236,7 +330,7 @@ export async function processSuccessfulPayment({
 
     let effectivePurchaseId = pId ? Number(pId) : null;
     if (effectivePurchaseId) {
-      await queryDb(
+      await txQuery(
         `UPDATE purchases
          SET status = 'completed',
              period_start = CURRENT_TIMESTAMP,
@@ -247,7 +341,7 @@ export async function processSuccessfulPayment({
       );
     } else if (targetPackageId) {
       const puCode = `PUR-${paymentId}-${Date.now().toString().slice(-5)}`;
-      const puIns = await queryDb(
+      const puIns = await txQuery(
         `INSERT INTO purchases (
            creator_id, package_id, promo_id, purchase_code, billing_cycle,
            base_amount, discount_amount, tax_amount, total_amount, currency,
@@ -273,35 +367,46 @@ export async function processSuccessfulPayment({
       );
       effectivePurchaseId = Number(puIns.rows[0]?.id || 0) || null;
       if (effectivePurchaseId) {
-        await queryDb(`UPDATE payments SET purchase_id = $1 WHERE id = $2`, [effectivePurchaseId, paymentId]);
+        await txQuery(`UPDATE payments SET purchase_id = $1 WHERE id = $2`, [effectivePurchaseId, paymentId]);
       }
     }
 
     let isRenewal = false;
     let affectedSubId: number | null = null;
     if (targetPackageId) {
-      const subCheck = await queryDb(
-        `SELECT id FROM subscriptions WHERE creator_id = $1 AND package_id = $2 ORDER BY id DESC LIMIT 1`,
+      const subCheck = await txQuery(
+        `SELECT id, current_period_end FROM subscriptions WHERE creator_id = $1 AND package_id = $2 ORDER BY id DESC LIMIT 1`,
         [payment.creator_id, targetPackageId]
       );
 
       if (subCheck.rows.length > 0) {
         isRenewal = true;
         affectedSubId = Number(subCheck.rows[0].id);
-        await queryDb(
+        const updSub = await txQuery(
           `UPDATE subscriptions
            SET status = 'active',
                payment_id = $1,
                purchase_id = COALESCE($2, purchase_id),
                billing_cycle = $3,
-               current_period_start = CURRENT_TIMESTAMP,
-               current_period_end = CURRENT_TIMESTAMP + ($4 || ' days')::interval,
+               current_period_start = CASE
+                 WHEN current_period_end IS NOT NULL AND current_period_end > CURRENT_TIMESTAMP THEN current_period_start
+                 ELSE CURRENT_TIMESTAMP
+               END,
+               current_period_end = GREATEST(COALESCE(current_period_end, CURRENT_TIMESTAMP), CURRENT_TIMESTAMP) + ($4 || ' days')::interval,
                updated_at = CURRENT_TIMESTAMP
-           WHERE id = $5`,
-          [paymentId, effectivePurchaseId || null, billingCycle, durationDays, subCheck.rows[0].id]
+           WHERE id = $5
+           RETURNING current_period_end`,
+          [paymentId, effectivePurchaseId || null, billingCycle, durationDays, affectedSubId]
         );
+        const nextPeriodEnd = updSub.rows[0]?.current_period_end || null;
+        if (nextPeriodEnd) {
+          await txQuery(
+            `UPDATE websites SET subscription_expires_at = $1, updated_at = CURRENT_TIMESTAMP WHERE subscription_id = $2 AND creator_id = $3`,
+            [nextPeriodEnd, affectedSubId, payment.creator_id]
+          ).catch(() => {});
+        }
       } else {
-        const subIns = await queryDb(
+        const subIns = await txQuery(
           `INSERT INTO subscriptions (
             creator_id, package_id, payment_id, purchase_id, status, billing_cycle,
             current_period_start, current_period_end
@@ -313,24 +418,26 @@ export async function processSuccessfulPayment({
       }
     }
 
-    const balRes = await queryDb(
-      `SELECT available_balance FROM platform_balances WHERE currency = $1 LIMIT 1`,
+    await txQuery(`DELETE FROM wishlists WHERE creator_id = $1`, [payment.creator_id]).catch(() => {});
+
+    const balRes = await txQuery(
+      `SELECT available_balance FROM platform_balances WHERE currency = $1 LIMIT 1 FOR UPDATE`,
       [payCurrency]
     );
     const prevBalance = balRes.rows.length > 0 ? Number(balRes.rows[0].available_balance) : 0;
     const newBalance = prevBalance + payAmount;
 
-    await queryDb(
+    await txQuery(
       `INSERT INTO platform_balances (currency, total_revenue, available_balance, pending_balance, total_withdrawn)
        VALUES ($1, $2, $2, 0.00, 0.00)
-       ON CONFLICT (currency) DO UPDATE 
+       ON CONFLICT (currency) DO UPDATE
        SET total_revenue = platform_balances.total_revenue + EXCLUDED.total_revenue,
            available_balance = platform_balances.available_balance + EXCLUDED.available_balance,
            updated_at = CURRENT_TIMESTAMP`,
       [payCurrency, payAmount]
     );
 
-    await queryDb(
+    await txQuery(
       `INSERT INTO cashflows (
         title, category, flow_type, amount, currency, balance_after,
         reference_type, reference_id, creator_id, developer_id,
@@ -359,56 +466,82 @@ export async function processSuccessfulPayment({
       ]
     );
 
-    await queryDb('COMMIT');
+    return {
+      alreadyProcessed: false,
+      payment,
+      payAmount,
+      payCurrency,
+      effectiveTranId,
+      targetPackageId,
+      billingCycle,
+      durationDays,
+      isRenewal,
+      affectedSubId,
+      effectivePurchaseId,
+    };
+  });
 
+  if (txResult.alreadyProcessed) {
+    return { success: true, message: 'Payment already processed successfully', payment: txResult.payment };
+  }
+
+  const {
+    payment,
+    payAmount,
+    payCurrency,
+    effectiveTranId,
+    targetPackageId,
+    billingCycle,
+    durationDays,
+    isRenewal,
+    affectedSubId,
+    effectivePurchaseId,
+  } = txResult;
+
+  await notifyCreator({
+    creatorId: payment.creator_id,
+    type: 'payment_completed',
+    title: 'Payment Completed',
+    message: `Your payment of ${payCurrency} ${payAmount} for ${payment.package_name || 'your plan'} (${effectiveTranId}) succeeded.`,
+    link: `/creator/{creatorId}/payments/${paymentId}`,
+    referenceType: 'payment',
+    referenceId: paymentId,
+    metadata: { amount: payAmount, currency: payCurrency, tranId: effectiveTranId },
+  });
+
+  if (targetPackageId) {
     await notifyCreator({
       creatorId: payment.creator_id,
-      type: 'payment_completed',
-      title: 'Payment Completed',
-      message: `Your payment of ${payCurrency} ${payAmount} for ${payment.package_name || 'your plan'} (${effectiveTranId}) succeeded.`,
-      link: `/creator/{creatorId}/payments/${paymentId}`,
-      referenceType: 'payment',
-      referenceId: paymentId,
-      metadata: { amount: payAmount, currency: payCurrency, tranId: effectiveTranId },
+      type: isRenewal ? 'subscription_renewed' : 'subscription_started',
+      title: isRenewal ? 'Subscription Renewed' : 'Subscription Started',
+      message: `Your ${billingCycle} ${payment.package_name || ''} subscription is now active (+${durationDays} days).`,
+      link: '/creator/{creatorId}/subscription',
+      referenceType: 'subscription',
+      referenceId: affectedSubId || effectivePurchaseId || paymentId,
     });
-
-    if (targetPackageId) {
-      await notifyCreator({
-        creatorId: payment.creator_id,
-        type: isRenewal ? 'subscription_renewed' : 'subscription_started',
-        title: isRenewal ? 'Subscription Renewed' : 'Subscription Started',
-        message: `Your ${billingCycle} ${payment.package_name || ''} subscription is now active for ${durationDays} days.`,
-        link: '/creator/{creatorId}/subscription',
-        referenceType: 'subscription',
-        referenceId: affectedSubId || effectivePurchaseId || paymentId,
-      });
-
-      await notifyDeveloperAllowed({
-        moduleSlug: 'subscriptions',
-        excludeDeveloperId: processedByDeveloperId || null,
-        type: isRenewal ? 'subscription_renewed' : 'subscription_started',
-        title: isRenewal ? 'Subscription Renewed' : 'New Subscription Started',
-        message: `Creator #${payment.creator_id} ${isRenewal ? 'renewed' : 'started'} ${payment.package_name || 'plan'} (${billingCycle}).`,
-        link: affectedSubId ? `/developer/subscriptions/${affectedSubId}` : '/developer/subscriptions',
-        referenceType: 'subscription',
-        referenceId: affectedSubId || effectivePurchaseId || paymentId,
-      });
-    }
 
     await notifyDeveloperAllowed({
-      moduleSlug: 'payments',
+      moduleSlug: 'subscriptions',
       excludeDeveloperId: processedByDeveloperId || null,
-      type: 'payment_completed',
-      title: 'Payment Completed',
-      message: `Creator #${payment.creator_id} completed payment of ${payCurrency} ${payAmount} (${paymentMethod}).`,
-      link: '/developer/payments',
-      referenceType: 'payment',
-      referenceId: paymentId,
+      type: isRenewal ? 'subscription_renewed' : 'subscription_started',
+      title: isRenewal ? 'Subscription Renewed' : 'New Subscription Started',
+      message: `Creator #${payment.creator_id} ${isRenewal ? 'renewed' : 'started'} ${payment.package_name || 'plan'} (${billingCycle}).`,
+      link: affectedSubId ? `/developer/subscriptions/${affectedSubId}` : '/developer/subscriptions',
+      referenceType: 'subscription',
+      referenceId: affectedSubId || effectivePurchaseId || paymentId,
     });
-
-    return { success: true, message: 'Payment successfully settled, transaction recorded and subscription activated' };
-  } catch (err: any) {
-    await queryDb('ROLLBACK');
-    throw err;
   }
+
+  await notifyDeveloperAllowed({
+    moduleSlug: 'payments',
+    excludeDeveloperId: processedByDeveloperId || null,
+    type: 'payment_completed',
+    title: 'Payment Completed',
+    message: `Creator #${payment.creator_id} completed payment of ${payCurrency} ${payAmount} (${paymentMethod}).`,
+    link: '/developer/payments',
+    referenceType: 'payment',
+    referenceId: paymentId,
+  });
+
+  return { success: true, message: 'Payment successfully settled, transaction recorded and subscription activated' };
 }
