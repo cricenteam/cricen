@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyStaffPaymentAccess, ensureWebsiteCurrencies } from 'src/lib/database/paymentGateways';
+import { invalidateWebsiteCache } from 'src/lib/middleware/creator';
 export const dynamic = 'force-dynamic';
 export async function GET(request: any, context: any) {
     try {
@@ -41,6 +42,7 @@ export async function POST(request: any, context: any) {
         if (isBase) {
             await queryDb(`UPDATE website_currencies SET is_base_currency = FALSE WHERE website_id = $1`, [auth.website.id]);
             await queryDb(`UPDATE websites SET currency = $1 WHERE id = $2`, [cleanCode, auth.website.id]);
+            await invalidateWebsiteCache(auth.website.id).catch(() => {});
         }
         const upsertRes = await queryDb(`
       INSERT INTO website_currencies (
@@ -95,6 +97,7 @@ export async function PUT(request: any, context: any) {
         if (is_base_currency) {
             await queryDb(`UPDATE website_currencies SET is_base_currency = FALSE WHERE website_id = $1`, [auth.website.id]);
             await queryDb(`UPDATE websites SET currency = $1 WHERE id = $2`, [cur.code, auth.website.id]);
+            await invalidateWebsiteCache(auth.website.id).catch(() => {});
         }
         const newRate = exchange_rate !== undefined ? parseFloat(exchange_rate) || 1.0 : cur.exchange_rate;
         const newActive = is_active !== undefined ? Boolean(is_active) : cur.is_active;
@@ -108,7 +111,7 @@ export async function PUT(request: any, context: any) {
       WHERE id = $4 AND website_id = $5
       RETURNING *
     `, [newBase ? 1.0 : newRate, newActive, newBase, id, auth.website.id]);
-        const updatedCurrencies = await ensureWebsiteCurrencies(auth.website.id, auth.website.currency || 'BDT');
+        const updatedCurrencies = await ensureWebsiteCurrencies(auth.website.id, newBase ? cur.code : (auth.website.currency || 'BDT'));
         return NextResponse.json({
             success: true,
             message: `Currency '${cur.code}' updated successfully.`,

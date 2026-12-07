@@ -235,7 +235,7 @@ export async function verifyStaffPaymentAccess(
     if (url.includes('/admissions')) {
       targetModule = 'admissions';
     } else if (url.includes('/configure/payments')) {
-      targetModule = 'settings';
+      targetModule = 'configure-payments';
     } else if (url.includes('/payments') || url.includes('/fees')) {
       targetModule = 'fees';
     }
@@ -244,7 +244,7 @@ export async function verifyStaffPaymentAccess(
   if (targetModule) {
     const hasAllowance =
       (await hasTenantModuleAllowance(website, targetModule)) ||
-      (targetModule === 'settings' ? true : false) ||
+      (targetModule === 'configure-payments' || targetModule === 'settings' ? true : false) ||
       (targetModule === 'fees' ? await hasTenantModuleAllowance(website, 'accounting') : false);
 
     if (!hasAllowance) {
@@ -268,7 +268,10 @@ export async function verifyStaffPaymentAccess(
       const hasPerm =
         hasStaffModulePermission(staffSession, targetModule, action) ||
         (targetModule === 'fees' && hasStaffModulePermission(staffSession, 'accounting', action)) ||
-        (targetModule === 'settings' && (hasStaffModulePermission(staffSession, 'settings', action) || hasStaffModulePermission(staffSession, 'fees', action)));
+        ((targetModule === 'configure-payments' || targetModule === 'settings') &&
+          (hasStaffModulePermission(staffSession, 'configure-payments', action) ||
+           hasStaffModulePermission(staffSession, 'settings', action) ||
+           hasStaffModulePermission(staffSession, 'fees', action)));
 
       if (!hasPerm) {
         return {

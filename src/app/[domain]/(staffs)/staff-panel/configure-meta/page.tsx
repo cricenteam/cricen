@@ -21,8 +21,10 @@ export default function ConfigureMetaPage() {
     const [showSecret, setShowSecret] = useState<any>(false);
     const [showToken, setShowToken] = useState<any>(false);
     const [isConfigured, setIsConfigured] = useState<any>(false);
+    const [confirmClear, setConfirmClear] = useState<boolean>(false);
     const [webhookCallbackUrl, setWebhookCallbackUrl] = useState<any>('');
     const [updatedAt, setUpdatedAt] = useState<any>(null);
+    const inboxBase = domain ? `/${domain}/staff-panel` : '/staff-panel';
     useEffect(() => {
         fetchMetaConfig();
     }, [domain]);
@@ -31,27 +33,35 @@ export default function ConfigureMetaPage() {
         setErrorMessage(null);
         try {
             const res = await fetch(`/api/${domain}/staff/panel/configure/meta`);
-            const data = await res.json();
-            if (data.success) {
-                setWebhookCallbackUrl(data.webhookCallbackUrl || '');
-                if (data.meta) {
-                    setMetaWebhookVerifyToken(data.meta.meta_webhook_verify_token || '');
-                    setMetaAppSecret(data.meta.meta_app_secret || '');
-                    setMetaAppId(data.meta.meta_app_id || '');
-                    setMetaPageAccessToken(data.meta.meta_page_access_token || '');
-                    setWhatsappPhoneNumberId(data.meta.whatsapp_phone_number_id || '');
-                    setIsActive(Boolean(data.meta.is_active));
-                    setIsConfigured(Boolean(data.configured));
-                    setUpdatedAt(data.meta.updated_at);
-                }
-                else {
-                    setIsConfigured(false);
-                }
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'Failed to load Meta configuration.');
+            }
+            setWebhookCallbackUrl(data.webhookCallbackUrl || '');
+            if (data.meta) {
+                setMetaWebhookVerifyToken(data.meta.meta_webhook_verify_token || '');
+                setMetaAppSecret(data.meta.meta_app_secret || '');
+                setMetaAppId(data.meta.meta_app_id || '');
+                setMetaPageAccessToken(data.meta.meta_page_access_token || '');
+                setWhatsappPhoneNumberId(data.meta.whatsapp_phone_number_id || '');
+                setIsActive(Boolean(data.meta.is_active));
+                setIsConfigured(Boolean(data.configured));
+                setUpdatedAt(data.meta.updated_at);
+            }
+            else {
+                setMetaWebhookVerifyToken('');
+                setMetaAppSecret('');
+                setMetaAppId('');
+                setMetaPageAccessToken('');
+                setWhatsappPhoneNumberId('');
+                setIsActive(true);
+                setIsConfigured(false);
+                setUpdatedAt(null);
             }
         }
         catch (err: any) {
             console.error('Failed to load Meta configuration:', err);
-            setErrorMessage('Failed to connect to Meta configuration service.');
+            setErrorMessage(err?.message || 'Failed to connect to Meta configuration service.');
         }
         finally {
             setLoading(false);
@@ -82,8 +92,12 @@ export default function ConfigureMetaPage() {
             setStatusMessage('Meta integration keys saved successfully.');
             setIsConfigured(true);
             if (data.meta) {
-                setMetaAppSecret(data.meta.meta_app_secret);
-                setMetaPageAccessToken(data.meta.meta_page_access_token);
+                setMetaWebhookVerifyToken(data.meta.meta_webhook_verify_token || '');
+                setMetaAppSecret(data.meta.meta_app_secret || '');
+                setMetaAppId(data.meta.meta_app_id || '');
+                setMetaPageAccessToken(data.meta.meta_page_access_token || '');
+                setWhatsappPhoneNumberId(data.meta.whatsapp_phone_number_id || '');
+                setIsActive(Boolean(data.meta.is_active));
                 setUpdatedAt(data.meta.updated_at);
             }
             setTimeout(() => setStatusMessage(null), 4000);
@@ -96,25 +110,27 @@ export default function ConfigureMetaPage() {
         }
     };
     const handleClear = async () => {
-        if (!true) {
-            return;
-        }
         setSaving(true);
+        setErrorMessage(null);
         try {
             const res = await fetch(`/api/${domain}/staff/panel/configure/meta`, {
                 method: 'DELETE'
             });
-            const data = await res.json();
-            if (data.success) {
-                setMetaWebhookVerifyToken('');
-                setMetaAppSecret('');
-                setMetaAppId('');
-                setMetaPageAccessToken('');
-                setWhatsappPhoneNumberId('');
-                setIsConfigured(false);
-                setStatusMessage('Meta configuration removed.');
-                setTimeout(() => setStatusMessage(null), 3000);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'Failed to clear Meta configuration.');
             }
+            setMetaWebhookVerifyToken('');
+            setMetaAppSecret('');
+            setMetaAppId('');
+            setMetaPageAccessToken('');
+            setWhatsappPhoneNumberId('');
+            setIsActive(true);
+            setUpdatedAt(null);
+            setIsConfigured(false);
+            setConfirmClear(false);
+            setStatusMessage('Meta configuration removed.');
+            setTimeout(() => setStatusMessage(null), 3000);
         }
         catch (err: any) {
             setErrorMessage(err.message);
@@ -138,6 +154,14 @@ export default function ConfigureMetaPage() {
         setCopiedWebhook(true);
         setTimeout(() => setCopiedWebhook(false), 2000);
     };
+    if (loading && !isConfigured && !metaAppId && !metaWebhookVerifyToken && !errorMessage) {
+        return (
+          <div className="w-full py-20 flex flex-col items-center justify-center gap-3">
+            <div className="loader loader-md" />
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">Loading Meta platform configuration...</span>
+          </div>
+        );
+    }
     return (<div className="w-full space-y-6 pb-10">
       {statusMessage && (<div className="p-4 rounded-2xl text-xs bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-2">
@@ -187,7 +211,7 @@ export default function ConfigureMetaPage() {
             <span className={`text-base font-bold ${metaPageAccessToken ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
               {metaPageAccessToken ? 'Outbound Ready' : 'Token Required'}
             </span>
-            <Link href="/staff-panel/message-facebook" className="text-xs text-blue-600 hover:underline flex items-center gap-1 font-medium">
+            <Link href={`${inboxBase}/message-facebook`} className="text-xs text-blue-600 hover:underline flex items-center gap-1 font-medium">
               Open <FiExternalLink />
             </Link>
           </div>
@@ -203,7 +227,7 @@ export default function ConfigureMetaPage() {
             <span className={`text-base font-bold ${metaPageAccessToken ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
               {metaPageAccessToken ? 'Outbound Ready' : 'Token Required'}
             </span>
-            <Link href="/staff-panel/message-instagram" className="text-xs text-pink-600 hover:underline flex items-center gap-1 font-medium">
+            <Link href={`${inboxBase}/message-instagram`} className="text-xs text-pink-600 hover:underline flex items-center gap-1 font-medium">
               Open <FiExternalLink />
             </Link>
           </div>
@@ -219,7 +243,7 @@ export default function ConfigureMetaPage() {
             <span className={`text-base font-bold ${whatsappPhoneNumberId && metaPageAccessToken ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
               {whatsappPhoneNumberId && metaPageAccessToken ? 'Connected' : 'Phone Required'}
             </span>
-            <Link href="/staff-panel/message-whatsapp" className="text-xs text-emerald-600 hover:underline flex items-center gap-1 font-medium">
+            <Link href={`${inboxBase}/message-whatsapp`} className="text-xs text-emerald-600 hover:underline flex items-center gap-1 font-medium">
               Open <FiExternalLink />
             </Link>
           </div>
@@ -232,7 +256,9 @@ export default function ConfigureMetaPage() {
             <span className={`text-base font-bold ${metaWebhookVerifyToken && metaAppSecret ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'}`}>
               {metaWebhookVerifyToken && metaAppSecret ? 'Verified' : 'Incomplete'}
             </span>
-            <span className="text-xs text-emerald-600">Active</span>
+            <span className={`text-xs font-medium ${isActive && isConfigured ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
+              {!isConfigured ? 'Unconfigured' : isActive ? 'Active' : 'Paused'}
+            </span>
           </div>
           <p className="text-[11px] text-slate-400 mt-1">Handshake signature ready</p>
         </div>
@@ -249,9 +275,22 @@ export default function ConfigureMetaPage() {
                 Configure your Meta App environment keys to receive customer messages and send automated or staff replies via Facebook, Instagram, and WhatsApp.
               </p>
             </div>
-            {isConfigured && (<button type="button" onClick={handleClear} className="text-xs text-rose-600 hover:text-rose-700 flex items-center gap-1 cursor-pointer font-medium px-3 py-1.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
-                <FiTrash2 /> Clear Config
-              </button>)}
+            {isConfigured && (
+              confirmClear ? (
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={handleClear} disabled={saving} className="text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-xl font-semibold cursor-pointer disabled:opacity-50">
+                    Confirm Clear
+                  </button>
+                  <button type="button" onClick={() => setConfirmClear(false)} className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-3 py-1.5 rounded-xl font-medium cursor-pointer">
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirmClear(true)} className="text-xs text-rose-600 hover:text-rose-700 flex items-center gap-1 cursor-pointer font-medium px-3 py-1.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                  <FiTrash2 /> Clear Config
+                </button>
+              )
+            )}
           </div>
 
           <form onSubmit={handleSave} className="space-y-6">
@@ -388,19 +427,19 @@ export default function ConfigureMetaPage() {
               Direct access to live channel workstations:
             </p>
             <div className="pt-2 space-y-2">
-              <Link href="/staff-panel/message-facebook" className="flex items-center justify-between p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 text-xs text-slate-700 dark:text-slate-300 border border-slate-100 dark:border-slate-800 transition">
+              <Link href={`${inboxBase}/message-facebook`} className="flex items-center justify-between p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 text-xs text-slate-700 dark:text-slate-300 border border-slate-100 dark:border-slate-800 transition">
                 <span className="flex items-center gap-2.5 font-medium">
                   <FaFacebook className="text-blue-600" size={16}/> Facebook Messenger
                 </span>
                 <FiExternalLink className="text-slate-400"/>
               </Link>
-              <Link href="/staff-panel/message-instagram" className="flex items-center justify-between p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 text-xs text-slate-700 dark:text-slate-300 border border-slate-100 dark:border-slate-800 transition">
+              <Link href={`${inboxBase}/message-instagram`} className="flex items-center justify-between p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 text-xs text-slate-700 dark:text-slate-300 border border-slate-100 dark:border-slate-800 transition">
                 <span className="flex items-center gap-2.5 font-medium">
                   <FaInstagram className="text-pink-600" size={16}/> Instagram Direct
                 </span>
                 <FiExternalLink className="text-slate-400"/>
               </Link>
-              <Link href="/staff-panel/message-whatsapp" className="flex items-center justify-between p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 text-xs text-slate-700 dark:text-slate-300 border border-slate-100 dark:border-slate-800 transition">
+              <Link href={`${inboxBase}/message-whatsapp`} className="flex items-center justify-between p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 text-xs text-slate-700 dark:text-slate-300 border border-slate-100 dark:border-slate-800 transition">
                 <span className="flex items-center gap-2.5 font-medium">
                   <FaWhatsapp className="text-emerald-600" size={16}/> WhatsApp Cloud
                 </span>

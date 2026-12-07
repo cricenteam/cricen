@@ -10,9 +10,10 @@ export async function GET(request: any, context: any) {
         const assignmentsRes = await queryDb(`
       SELECT pa.id, pa.website_id, pa.purpose, pa.hostel_id, pa.title, pa.description,
              pa.gateway_account_id, pa.fallback_gateway_account_id,
+             pa.is_primary, pa.priority,
              pa.is_active, pa.allow_student_portal, pa.allow_public_checkout,
              pa.created_at, pa.updated_at,
-             h.name AS hostel_name, h.type AS hostel_type,
+             h.name AS hostel_name, h.gender AS hostel_type,
              ga.account_name, ga.gateway_code, ga.environment, ga.currency, ga.is_active AS account_is_active,
              fga.account_name AS fallback_account_name, fga.gateway_code AS fallback_gateway_code,
              fga.environment AS fallback_environment
@@ -91,7 +92,7 @@ async function handleAssignRoute(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json().catch(() => ({}));
-        const { purpose, hostel_id = null, title, description, gateway_account_id, fallback_gateway_account_id = null, is_active = true, allow_student_portal = true, allow_public_checkout = true } = body;
+        const { purpose, hostel_id = null, title, description, gateway_account_id, fallback_gateway_account_id = null, is_active = true, is_primary = false, priority = 0, allow_student_portal = true, allow_public_checkout = true } = body;
         if (!purpose) {
             return NextResponse.json({ success: false, error: 'Fee task/purpose is required.' }, { status: 400 });
         }
@@ -137,12 +138,6 @@ async function handleAssignRoute(request: any, context: any) {
                 error: `Cannot route '${finalTitle}' to '${primaryAcc.account_name}': Provider '${primaryAcc.gateway_name}' is incompatible with your portal base currency (${websiteCurrency}). Supported: ${supportedCurrencies.join(', ')}.`
             }, { status: 400 });
         }
-        if (accCurrency !== websiteCurrency && !supportedCurrencies.includes(websiteCurrency)) {
-            return NextResponse.json({
-                success: false,
-                error: `Account '${primaryAcc.account_name}' currency (${accCurrency}) does not match portal currency (${websiteCurrency}).`
-            }, { status: 400 });
-        }
         if (fallback_gateway_account_id) {
             const fbCheck = await queryDb(`
         SELECT a.id, a.account_name, a.currency, g.supported_currencies
@@ -162,28 +157,38 @@ async function handleAssignRoute(request: any, context: any) {
             }
         }
         const finalDesc = description !== undefined ? (description ? description.trim() : null) : (purposeMeta ? purposeMeta.description : null);
-        const staffId = auth.user?.id || null;
+        const staffId = auth.role === 'staff'
+            ? (auth.staffSession?.staff_id || auth.staffSession?.id || auth.user?.id || null)
+            : null;
+        if (Boolean(is_primary)) {
+            await queryDb(`UPDATE website_payment_purpose_assignments
+       SET is_primary = FALSE, updated_at = CURRENT_TIMESTAMP
+       WHERE website_id = $1 AND purpose = $2 AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)`, [auth.website.id, purpose, finalHostelId]);
+        }
         const upsertRes = await queryDb(`
       INSERT INTO website_payment_purpose_assignments (
         website_id, purpose, hostel_id, title, description,
         gateway_account_id, fallback_gateway_account_id,
+        is_primary, priority,
         is_active, allow_student_portal, allow_public_checkout,
         assigned_by_staff_id, updated_at
       ) VALUES (
         $1, $2, $3, $4, $5,
         $6, $7,
-        $8, $9, $10,
-        $11, CURRENT_TIMESTAMP
+        $8, $9,
+        $10, $11, $12,
+        $13, CURRENT_TIMESTAMP
       )
-      ON CONFLICT (website_id, purpose, (COALESCE(hostel_id, 0))) DO UPDATE
+      ON CONFLICT (website_id, purpose, COALESCE(hostel_id, 0), gateway_account_id) DO UPDATE
       SET title = EXCLUDED.title,
           description = EXCLUDED.description,
-          gateway_account_id = EXCLUDED.gateway_account_id,
           fallback_gateway_account_id = EXCLUDED.fallback_gateway_account_id,
+          is_primary = EXCLUDED.is_primary,
+          priority = EXCLUDED.priority,
           is_active = EXCLUDED.is_active,
           allow_student_portal = EXCLUDED.allow_student_portal,
           allow_public_checkout = EXCLUDED.allow_public_checkout,
-          assigned_by_staff_id = EXCLUDED.assigned_by_staff_id,
+          assigned_by_staff_id = COALESCE(EXCLUDED.assigned_by_staff_id, website_payment_purpose_assignments.assigned_by_staff_id),
           updated_at = CURRENT_TIMESTAMP
       RETURNING *
     `, [
@@ -194,6 +199,8 @@ async function handleAssignRoute(request: any, context: any) {
             finalDesc,
             gateway_account_id,
             fallback_gateway_account_id || null,
+            Boolean(is_primary),
+            Number(priority) || 0,
             Boolean(is_active),
             Boolean(allow_student_portal),
             Boolean(allow_public_checkout),

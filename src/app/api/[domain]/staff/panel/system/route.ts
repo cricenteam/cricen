@@ -5,6 +5,7 @@ import { getWebsiteUrl } from 'src/lib/database/secret';
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import { normalizeAcademicConfig } from 'src/lib/modules/academicConfig';
 import { setWebsiteContextCache } from 'src/lib/redis/redisClient';
+import { setWebsiteBaseCurrency } from 'src/lib/database/paymentGateways';
 
 const SYSTEM_MODULES = ['system', 'settings', 'routine'];
 const ACADEMIC_WRITE_MODULES = ['system', 'settings', 'routine', 'class-setup'];
@@ -96,7 +97,14 @@ export async function GET(request: any, context: any) {
 
     const primaryDomain = domainsRes.rows.find((d: any) => d.is_primary)?.domain || auth.website?.domain || null;
     const subDomain = domainsRes.rows.find((d: any) => d.domain_type === 'subdomain')?.domain || auth.website?.subdomain || website.slug || null;
-    const customDomain = domainsRes.rows.find((d: any) => d.domain_type === 'custom_domain')?.domain || auth.website?.custom_domain || null;
+    const customDomain = domainsRes.rows.find((d: any) => d.domain_type === 'custom_domain' || d.domain_type === 'custom')?.domain || auth.website?.custom_domain || null;
+
+    const enrichedWebsite = {
+      ...website,
+      domain: primaryDomain,
+      subdomain: subDomain,
+      custom_domain: customDomain,
+    };
 
     await setWebsiteContextCache({
       websiteId,
@@ -109,7 +117,7 @@ export async function GET(request: any, context: any) {
 
     return NextResponse.json({
       success: true,
-      website,
+      website: enrichedWebsite,
       domains: domainsRes.rows,
       academicConfig: normalizedConfig,
       modules: modulesRes.rows || [],
@@ -163,6 +171,10 @@ export async function PUT(request: any, context: any) {
       return NextResponse.json({ success: false, error: 'Please enter a valid contact email address.' }, { status: 400 });
     }
 
+    const cleanCurrency = currency !== undefined && String(currency).trim()
+      ? String(currency).trim().toUpperCase()
+      : null;
+
     const updateRes = await queryDb(
       `UPDATE websites
        SET name = COALESCE($1, name),
@@ -191,9 +203,9 @@ export async function PUT(request: any, context: any) {
        RETURNING *`,
       [
         name ? String(name).trim() : null,
-        institution_type || null,
+        institution_type ? String(institution_type).trim() : null,
         eiin_number !== undefined ? String(eiin_number).trim() : null,
-        currency || null,
+        cleanCurrency,
         contact_email !== undefined ? String(contact_email).trim() : null,
         contact_phone !== undefined ? String(contact_phone).trim() : null,
         address !== undefined ? String(address).trim() : null,
@@ -216,11 +228,22 @@ export async function PUT(request: any, context: any) {
       ]
     );
 
+    if (cleanCurrency) {
+      await setWebsiteBaseCurrency(auth.website.id, cleanCurrency).catch(() => {});
+    }
+
     await invalidateWebsiteCache(auth.website.id);
     const updatedWebsite = updateRes.rows[0];
+    let latestAcademicConfig = auth.website?.academic_config || null;
+    if (!latestAcademicConfig) {
+      const cfgRes = await queryDb(`SELECT * FROM website_academic_configs WHERE website_id = $1 LIMIT 1`, [auth.website.id]).catch(() => ({ rows: [] }));
+      if (cfgRes.rows[0]) {
+        latestAcademicConfig = normalizeAcademicConfig(cfgRes.rows[0]);
+      }
+    }
     await setWebsiteContextCache({
       websiteId: auth.website.id,
-      academicConfig: auth.website?.academic_config || null,
+      academicConfig: latestAcademicConfig,
       domain: auth.website?.domain || auth.website?.custom_domain || auth.website?.subdomain || null,
       subdomain: auth.website?.subdomain || updatedWebsite?.slug || null,
       customDomain: auth.website?.custom_domain || null,

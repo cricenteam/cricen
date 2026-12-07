@@ -3007,16 +3007,29 @@ CREATE TABLE IF NOT EXISTS website_payment_gateway_accounts (
     gateway_code VARCHAR(50) NOT NULL REFERENCES website_payment_gateways(code) ON DELETE RESTRICT,
     account_name VARCHAR(150) NOT NULL,
     account_number VARCHAR(100),
+    account_type VARCHAR(50) DEFAULT 'merchant_payout',
     environment VARCHAR(20) NOT NULL DEFAULT 'sandbox' CHECK (environment IN ('sandbox', 'live')),
     currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    payout_details JSONB NOT NULL DEFAULT '{}'::jsonb,
     credentials JSONB NOT NULL DEFAULT '{}'::jsonb,
+    available_balance NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+    pending_escrow_balance NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+    total_platform_fees_paid NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
     is_active BOOLEAN DEFAULT TRUE,
     is_default BOOLEAN DEFAULT FALSE,
+    is_verified BOOLEAN DEFAULT FALSE,
     notes TEXT,
     created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE website_payment_gateway_accounts ADD COLUMN IF NOT EXISTS account_type VARCHAR(50) DEFAULT 'merchant_payout';
+ALTER TABLE website_payment_gateway_accounts ADD COLUMN IF NOT EXISTS payout_details JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE website_payment_gateway_accounts ADD COLUMN IF NOT EXISTS available_balance NUMERIC(12, 2) NOT NULL DEFAULT 0.00;
+ALTER TABLE website_payment_gateway_accounts ADD COLUMN IF NOT EXISTS pending_escrow_balance NUMERIC(12, 2) NOT NULL DEFAULT 0.00;
+ALTER TABLE website_payment_gateway_accounts ADD COLUMN IF NOT EXISTS total_platform_fees_paid NUMERIC(12, 2) NOT NULL DEFAULT 0.00;
+ALTER TABLE website_payment_gateway_accounts ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT FALSE;
 
 DROP TRIGGER IF EXISTS update_website_payment_gateway_accounts_updated_at ON website_payment_gateway_accounts;
 CREATE TRIGGER update_website_payment_gateway_accounts_updated_at
@@ -3076,8 +3089,16 @@ CREATE TABLE IF NOT EXISTS website_payment_transactions (
     payer_name VARCHAR(150),
     payer_email VARCHAR(150),
     payer_phone VARCHAR(50),
+    gross_amount NUMERIC(12, 2) DEFAULT 0.00 CHECK (gross_amount >= 0),
+    gateway_processing_fee NUMERIC(12, 2) DEFAULT 0.00,
+    platform_commission_amount NUMERIC(12, 2) DEFAULT 0.00,
+    merchant_net_amount NUMERIC(12, 2) DEFAULT 0.00,
+    charge_model_applied VARCHAR(50),
+    split_status VARCHAR(50),
     amount NUMERIC(12, 2) NOT NULL CHECK (amount >= 0),
     currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    settled_currency VARCHAR(10),
+    exchange_rate_applied NUMERIC(12, 4),
     environment VARCHAR(20) NOT NULL DEFAULT 'sandbox' CHECK (environment IN ('sandbox', 'live')),
     transaction_id VARCHAR(150),
     gateway_reference VARCHAR(255),
@@ -3094,6 +3115,15 @@ CREATE TABLE IF NOT EXISTS website_payment_transactions (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS gross_amount NUMERIC(12, 2) DEFAULT 0.00;
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS gateway_processing_fee NUMERIC(12, 2) DEFAULT 0.00;
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS platform_commission_amount NUMERIC(12, 2) DEFAULT 0.00;
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS merchant_net_amount NUMERIC(12, 2) DEFAULT 0.00;
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS charge_model_applied VARCHAR(50);
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS split_status VARCHAR(50);
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS settled_currency VARCHAR(10);
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS exchange_rate_applied NUMERIC(12, 4);
 
 DROP TRIGGER IF EXISTS update_website_payment_transactions_updated_at ON website_payment_transactions;
 CREATE TRIGGER update_website_payment_transactions_updated_at

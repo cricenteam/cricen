@@ -538,34 +538,45 @@ export default function ConfigurePaymentsPage() {
 
   const handleSimCheck = async () => {
     if (!simResult?.transactionRecordId) return;
-    const res = await fetch(`/api/${domain}/pay/check?tx=${simResult.transactionRecordId}&live=true`);
-    const data = await res.json();
-    setSimCheckResult(data);
+    try {
+      const res = await fetch(`/api/${domain}/pay/check?tx=${simResult.transactionRecordId}&live=true`);
+      const data = await res.json().catch(() => ({}));
+      setSimCheckResult(data);
+      if (!data.success) {
+        setToast({ type: 'error', text: data.error || 'Status check failed.' });
+      }
+    } catch (err: any) {
+      setToast({ type: 'error', text: err?.message || 'Error checking payment status.' });
+    }
   };
 
   const handleSimVerify = async () => {
     if (!simResult?.transactionRecordId) return;
-    const res = await fetch(`/api/${domain}/pay/verify`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        txId: simResult.transactionRecordId,
-        gatewayQuery: {
-          paymentID: simResult.gatewayReference,
-          order_id: simResult.gatewayReference,
-          session_id: simResult.gatewayReference,
-          tran_id: simResult.gatewayReference,
-          txn_id: simResult.gatewayReference,
-          status: simResult.isSimulated ? 'simulated' : undefined,
-        },
-      }),
-    });
-    const data = await res.json();
-    setSimVerifyResult(data);
-    if (data.success) {
-      setToast({ type: 'success', text: 'Transaction verified and settled!' });
-    } else {
-      setToast({ type: 'error', text: data.error || 'Verification failed.' });
+    try {
+      const res = await fetch(`/api/${domain}/pay/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          txId: simResult.transactionRecordId,
+          gatewayQuery: {
+            paymentID: simResult.gatewayReference,
+            order_id: simResult.gatewayReference,
+            session_id: simResult.gatewayReference,
+            tran_id: simResult.gatewayReference,
+            txn_id: simResult.gatewayReference,
+            status: simResult.isSimulated ? 'simulated' : undefined,
+          },
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      setSimVerifyResult(data);
+      if (data.success) {
+        setToast({ type: 'success', text: 'Transaction verified and settled!' });
+      } else {
+        setToast({ type: 'error', text: data.error || 'Verification failed.' });
+      }
+    } catch (err: any) {
+      setToast({ type: 'error', text: err?.message || 'Error verifying payment.' });
     }
   };
 
@@ -599,8 +610,8 @@ export default function ConfigurePaymentsPage() {
 
   if (loading) {
     return (
-      <div className="py-12 flex flex-col items-center justify-center text-xs text-slate-500 dark:text-slate-400 space-y-2">
-        <div className="w-8 h-8 border-2 border-slate-300 dark:border-slate-700 border-t-primary rounded-full animate-spin" />
+      <div className="py-16 flex flex-col items-center justify-center text-xs text-slate-500 dark:text-slate-400 space-y-3">
+        <div className="loader loader-md" />
         <p>Loading payment gateway configurations...</p>
       </div>
     );
@@ -668,7 +679,7 @@ export default function ConfigurePaymentsPage() {
           { id: 'accounts', label: 'Merchant Accounts', icon: FiCreditCard },
           { id: 'routing', label: 'Purpose Routing Matrix', icon: FiSettings },
           { id: 'simulator', label: 'Create / Check / Verify Tester', icon: FiActivity },
-          { id: 'catalog', label: 'Supported Providers (8)', icon: FiGlobe },
+          { id: 'catalog', label: `Supported Providers (${gateways.length})`, icon: FiGlobe },
           { id: 'currencies', label: 'Currencies', icon: FiDollarSign },
         ].map((t: any) => {
           const Icon = t.icon;
@@ -716,7 +727,7 @@ export default function ConfigurePaymentsPage() {
               <form onSubmit={handleSaveAccount} className="p-5 space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="gwCodeSelect">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="gwCodeSelect">
                       Gateway Provider
                     </label>
                     <select
@@ -730,7 +741,7 @@ export default function ConfigurePaymentsPage() {
                         handleFormChange('currency', supported.includes(websiteCurrency) ? websiteCurrency : supported[0]);
                       }}
                       disabled={formMode === 'edit'}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white disabled:bg-slate-100"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 disabled:bg-slate-100 dark:disabled:bg-slate-800/70"
                     >
                       {gateways.map((g) => (
                         <option key={g.code} value={g.code}>
@@ -741,7 +752,7 @@ export default function ConfigurePaymentsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="accNameInput">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="accNameInput">
                       Account Label / Nickname *
                     </label>
                     <input
@@ -751,14 +762,14 @@ export default function ConfigurePaymentsPage() {
                       value={formData.account_name}
                       onChange={(e) => handleFormChange('account_name', e.target.value)}
                       placeholder="e.g. Main Tuition bKash / Course Stripe"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="accNumberInput">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="accNumberInput">
                       Account / Wallet / Store ID
                     </label>
                     <input
@@ -766,32 +777,32 @@ export default function ConfigurePaymentsPage() {
                       type="text"
                       value={formData.account_number}
                       onChange={(e) => handleFormChange('account_number', e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="envSelect">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="envSelect">
                       Mode / Environment
                     </label>
                     <select
                       id="envSelect"
                       value={formData.environment}
                       onChange={(e) => handleFormChange('environment', e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                     >
                       <option value="sandbox">Sandbox / Test</option>
                       <option value="live">Live Production</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="currSelect">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="currSelect">
                       Settlement Currency
                     </label>
                     <select
                       id="currSelect"
                       value={formData.currency}
                       onChange={(e) => handleFormChange('currency', e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                     >
                       {(activeGatewayObj?.supported_currencies || ['BDT']).map((c: string) => (
                         <option key={c} value={c}>
@@ -802,12 +813,12 @@ export default function ConfigurePaymentsPage() {
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                       Assign Fee Purposes (Single or Multiple)
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
                       Selected: {(formData.purposes || []).length}
                     </span>
                   </div>
@@ -818,7 +829,9 @@ export default function ConfigurePaymentsPage() {
                         <label
                           key={fp.code}
                           className={`flex items-start gap-2 p-2.5 rounded-lg border text-xs cursor-pointer transition ${
-                            checked ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold' : 'bg-white border-slate-200 text-slate-700'
+                            checked
+                              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold'
+                              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                           }`}
                         >
                           <input
@@ -837,10 +850,10 @@ export default function ConfigurePaymentsPage() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-200 space-y-3">
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">Merchant API Credentials</h4>
-                    <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Merchant API Credentials</h4>
+                    <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full">
                       AES-256-GCM
                     </span>
                   </div>
@@ -853,14 +866,14 @@ export default function ConfigurePaymentsPage() {
                         return (
                           <div key={field.key}>
                             <div className="flex justify-between items-center mb-1">
-                              <label className="block text-xs font-semibold text-slate-700" htmlFor={`field_${field.key}`}>
+                              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300" htmlFor={`field_${field.key}`}>
                                 {field.label} {field.required && <span className="text-rose-500">*</span>}
                               </label>
                               {isSecret && (
                                 <button
                                   type="button"
                                   onClick={() => toggleSecretVisibility(field.key)}
-                                  className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1"
+                                  className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1 cursor-pointer"
                                 >
                                   {isVisible ? <FiEyeOff /> : <FiEye />}
                                   <span>{isVisible ? 'Mask' : 'Reveal'}</span>
@@ -873,7 +886,7 @@ export default function ConfigurePaymentsPage() {
                               required={field.required && formMode === 'create'}
                               value={currentVal}
                               onChange={(e) => handleCredentialChange(field.key, e.target.value)}
-                              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono"
+                              className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono"
                             />
                           </div>
                         );
@@ -881,7 +894,7 @@ export default function ConfigurePaymentsPage() {
                   </div>
                 </div>
 
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={Boolean(formData.is_default)}
@@ -895,20 +908,20 @@ export default function ConfigurePaymentsPage() {
                   <div
                     className={`p-3 rounded-lg text-xs font-medium ${
                       testResult.success
-                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        : 'bg-rose-50 text-rose-800 border border-rose-200'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                        : 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
                     }`}
                   >
                     {testResult.message || testResult.error}
                   </div>
                 )}
 
-                <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
+                <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => handleTestConnection(null)}
                     disabled={testingAccountId === 'form'}
-                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-lg text-xs"
+                    className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold rounded-lg text-xs cursor-pointer"
                   >
                     {testingAccountId === 'form' ? 'Testing Handshake...' : 'Test Connection'}
                   </button>
@@ -916,14 +929,14 @@ export default function ConfigurePaymentsPage() {
                     <button
                       type="button"
                       onClick={() => setIsAccountFormOpen(false)}
-                      className="px-4 py-2 text-slate-600 hover:bg-slate-100 font-medium rounded-lg text-xs"
+                      className="px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium rounded-lg text-xs cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={actionLoading}
-                      className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow-md disabled:opacity-50"
+                      className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow-md disabled:opacity-50 cursor-pointer"
                     >
                       {actionLoading ? 'Saving Account...' : 'Save Account'}
                     </button>
@@ -1175,7 +1188,7 @@ export default function ConfigurePaymentsPage() {
                   <select
                     value={universalGatewayId}
                     onChange={(e) => setUniversalGatewayId(e.target.value)}
-                    className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950"
+                    className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                   >
                     <option value="">Select Primary Universal Account</option>
                     {accounts.filter((a) => a.is_active).map((a) => (
@@ -1187,7 +1200,7 @@ export default function ConfigurePaymentsPage() {
                   <select
                     value={universalFallbackId}
                     onChange={(e) => setUniversalFallbackId(e.target.value)}
-                    className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950"
+                    className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                   >
                     <option value="">No Fallback Account</option>
                     {accounts.filter((a) => a.is_active).map((a) => (
@@ -1197,7 +1210,24 @@ export default function ConfigurePaymentsPage() {
                     ))}
                   </select>
                 </div>
-                <div className="flex justify-end">
+                <div className="flex justify-end gap-2">
+                  {assignments.some((a) => a.purpose === 'all_fees') && (
+                    <button
+                      type="button"
+                      disabled={savingRoute === 'all_fees'}
+                      onClick={async () => {
+                        const uni = assignments.find((a) => a.purpose === 'all_fees');
+                        if (uni?.id) {
+                          await handleRemovePurposeRoute(uni.id, 'all_fees');
+                          setUniversalGatewayId('');
+                          setUniversalFallbackId('');
+                        }
+                      }}
+                      className="px-4 py-1.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 text-rose-700 dark:text-rose-300 font-semibold text-xs rounded-lg cursor-pointer"
+                    >
+                      Clear Universal Route
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleSaveAllUniversal}
@@ -1288,7 +1318,7 @@ export default function ConfigurePaymentsPage() {
                           setPendingRouteAccountByPurpose((prev) => ({ ...prev, [fp.code]: e.target.value }))
                         }
                         aria-label={`Assign Gateway for ${fp.label}`}
-                        className="flex-1 px-3 py-1.5 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950"
+                        className="flex-1 px-3 py-1.5 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                       >
                         <option value="">
                           {availableToAdd.length > 0 ? '+ Add Gateway Account...' : 'All active accounts assigned'}
@@ -1334,7 +1364,7 @@ export default function ConfigurePaymentsPage() {
                   id="simTaskSelect"
                   value={simTask}
                   onChange={(e) => setSimTask(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                 >
                   {feePurposes.map((fp) => (
                     <option key={fp.code} value={fp.code}>
@@ -1351,7 +1381,7 @@ export default function ConfigurePaymentsPage() {
                   id="simGwSelect"
                   value={simGatewayAccountId}
                   onChange={(e) => setSimGatewayAccountId(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                 >
                   <option value="">Auto-resolve from Purpose Routing</option>
                   {accounts.filter((a) => a.is_active).map((a) => (
@@ -1373,7 +1403,7 @@ export default function ConfigurePaymentsPage() {
                   type="number"
                   value={simAmount}
                   onChange={(e) => setSimAmount(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
@@ -1385,7 +1415,7 @@ export default function ConfigurePaymentsPage() {
                   type="text"
                   value={simPayerName}
                   onChange={(e) => setSimPayerName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
@@ -1397,7 +1427,7 @@ export default function ConfigurePaymentsPage() {
                   type="tel"
                   value={simPayerPhone}
                   onChange={(e) => setSimPayerPhone(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                 />
               </div>
             </div>

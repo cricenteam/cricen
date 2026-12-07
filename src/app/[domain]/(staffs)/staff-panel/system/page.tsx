@@ -152,12 +152,23 @@ function hydrateHierarchyState(c: any) {
   };
 }
 
+function normalizeInstitutionType(raw: any): string {
+  const val = String(raw || '').trim().toLowerCase();
+  if (!val) return 'school';
+  const direct = INSTITUTION_TYPES.find((t) => t.value === val || t.label.toLowerCase() === val);
+  if (direct) return direct.value;
+  const slugged = val.replace(/\s+/g, '-');
+  const slugMatch = INSTITUTION_TYPES.find((t) => t.value === slugged);
+  if (slugMatch) return slugMatch.value;
+  return 'school';
+}
+
 function hydrateProfileState(w: any) {
   return {
     name: w.name || '',
-    institution_type: w.institution_type || 'school',
+    institution_type: normalizeInstitutionType(w.institution_type),
     eiin_number: w.eiin_number || '',
-    currency: w.currency || 'BDT',
+    currency: String(w.currency || 'BDT').trim().toUpperCase(),
     contact_email: w.contact_email || '',
     contact_phone: w.contact_phone || '',
     address: w.address || '',
@@ -440,7 +451,7 @@ export default function SystemManagementPage() {
             Retry
           </button>
           <Link
-            href="/staff-panel"
+            href={domain ? `/${domain}/staff-panel` : '/staff-panel'}
             className="px-4 py-2 rounded text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             Back to Dashboard

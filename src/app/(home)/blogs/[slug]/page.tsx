@@ -157,7 +157,7 @@ export default function SingleBlogPage({ params }: any) {
     {(blog.summary || blog.excerpt) && (<section className="bg-primary-light dark:bg-primary-dark border-b border-primary/20 dark:border-primary-dark/30 py-8 sm:py-12 px-4 sm:px-6 lg:px-8 shadow-xs">
       <div className="max-w-4xl mx-auto text-center space-y-2">
 
-        <p className="text-lg sm:text-2xl font-medium text-slate-900 dark:text-dark leading-relaxed tracking-tight">
+        <p className="text-lg sm:text-2xl font-medium text-white dark:text-white leading-relaxed tracking-tight">
           &ldquo;{blog.summary || blog.excerpt}&rdquo;
         </p>
       </div>

@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useParams } from 'next/navigation';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
@@ -30,6 +31,8 @@ const KNOWN_GATEWAYS = [
     { code: 'razorpay', name: 'Razorpay', category: 'card_international', supported_currencies: ['INR', 'USD', 'EUR', 'GBP', 'BDT', 'AED', 'SGD'] },
 ];
 export default function WebsiteSettingsPage() {
+    const params: any = useParams();
+    const domain = params?.domain || '';
     const { website, getApiEndpoint, fetchWebsiteSettings } = useTenantWebsite();
     const [loading, setLoading] = useState<any>(true);
     const [submitting, setSubmitting] = useState<any>(false);
@@ -744,6 +747,7 @@ export default function WebsiteSettingsPage() {
 
               <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input type="checkbox" checked={isMaintenanceMode} onChange={(e: any) => setIsMaintenanceMode(e.target.checked)} className="sr-only peer"/>
+                <div className="w-11 h-6 bg-slate-200 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
               </label>
             </div>
 
@@ -777,7 +781,7 @@ export default function WebsiteSettingsPage() {
           </div>)}
 
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <Link href="/staff-panel" className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+          <Link href={domain ? `/${domain}/staff-panel` : '/staff-panel'} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
             ← Return to Dashboard
           </Link>
 

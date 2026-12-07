@@ -14,17 +14,14 @@ export async function GET(request: any) {
         if (mode !== 'subscribe' || !token) {
             return new Response('Bad Request: Invalid hub parameters', { status: 400 });
         }
-        if (!META_WEBHOOK_VERIFY_TOKEN ||
-            typeof META_WEBHOOK_VERIFY_TOKEN !== 'string' ||
-            !META_WEBHOOK_VERIFY_TOKEN.trim()) {
-            console.warn('Meta Webhook Handshake: META_WEBHOOK_VERIFY_TOKEN is not configured on server.');
-            return new Response('Forbidden: Server webhook token not configured', { status: 403 });
-        }
+        const cleanToken = String(token).trim();
         let isTokenMatch = Boolean(META_WEBHOOK_VERIFY_TOKEN &&
-            String(token).trim() === META_WEBHOOK_VERIFY_TOKEN.trim());
+            typeof META_WEBHOOK_VERIFY_TOKEN === 'string' &&
+            META_WEBHOOK_VERIFY_TOKEN.trim() &&
+            cleanToken === META_WEBHOOK_VERIFY_TOKEN.trim());
         if (!isTokenMatch) {
             try {
-                const webCheck = await pool.query(`SELECT website_id FROM website_meta WHERE meta_webhook_verify_token = $1 AND is_active = TRUE LIMIT 1`, [String(token).trim()]);
+                const webCheck = await pool.query(`SELECT website_id FROM website_meta WHERE meta_webhook_verify_token = $1 AND is_active = TRUE LIMIT 1`, [cleanToken]);
                 if (webCheck.rows.length > 0) {
                     isTokenMatch = true;
                 }
@@ -58,23 +55,42 @@ export async function POST(request: any) {
             return new Response('Payload Too Large', { status: 413 });
         }
         const signature = request.headers.get('x-hub-signature-256');
-        if (META_APP_SECRET) {
-            if (!signature) {
-                console.warn('Meta webhook POST rejected: Missing X-Hub-Signature-256 header.');
-                return new Response('Forbidden: Signature required', { status: 403 });
-            }
-            const isValid = verifyMetaWebhookSignature(rawBody, signature, META_APP_SECRET);
-            if (!isValid) {
-                console.warn('Meta webhook POST rejected: Invalid signature.');
-                return new Response('Forbidden: Invalid signature', { status: 403 });
-            }
-        }
         let body: any = {};
         try {
             body = JSON.parse(rawBody);
         }
         catch {
             return new Response('Bad Request: Invalid JSON body', { status: 400 });
+        }
+        let isSignatureValid = Boolean(META_APP_SECRET && signature && verifyMetaWebhookSignature(rawBody, signature, META_APP_SECRET));
+        if (!isSignatureValid && signature) {
+            try {
+                const entryId = String(body?.entry?.[0]?.id || '').trim();
+                const phoneId = String(body?.entry?.[0]?.changes?.[0]?.value?.metadata?.phone_number_id || '').trim();
+                const tenantSecretsRes = await pool.query(
+                    `SELECT meta_app_secret FROM website_meta
+                     WHERE is_active = TRUE AND meta_app_secret IS NOT NULL AND meta_app_secret <> ''
+                       AND ($1 = '' OR meta_app_id = $1 OR whatsapp_phone_number_id = $2)`,
+                    [entryId, phoneId]
+                );
+                for (const row of tenantSecretsRes.rows) {
+                    if (verifyMetaWebhookSignature(rawBody, signature, row.meta_app_secret)) {
+                        isSignatureValid = true;
+                        break;
+                    }
+                }
+            }
+            catch { }
+        }
+        if (META_APP_SECRET || signature) {
+            if (!signature) {
+                console.warn('Meta webhook POST rejected: Missing X-Hub-Signature-256 header.');
+                return new Response('Forbidden: Signature required', { status: 403 });
+            }
+            if (!isSignatureValid) {
+                console.warn('Meta webhook POST rejected: Invalid signature.');
+                return new Response('Forbidden: Invalid signature', { status: 403 });
+            }
         }
         const events = parseIncomingMetaWebhook(body);
         if (events.length === 0) {

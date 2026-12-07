@@ -3,6 +3,7 @@ import pool from "@/lib/database/db";
 import { verifyStaffPaymentAccess } from "@/lib/database/paymentGateways";
 import { encryptCredentials, decryptCredentials, maskCredentials, mergeCredentials } from "@/lib/tenant-gateways/crypto";
 import { testGatewayAccount } from "@/lib/tenant-gateways/dispatcher";
+import { invalidateWebsiteCache } from "@/lib/middleware/creator";
 
 export const dynamic = "force-dynamic";
 
@@ -267,6 +268,7 @@ export async function POST(request: any, context: any) {
         [website.id, cleanCode, symbol, exchangeRate]
       );
       await client.query("COMMIT");
+      await invalidateWebsiteCache(website.id).catch(() => {});
       return NextResponse.json({ success: true, baseCurrency: cleanCode });
     }
 
@@ -293,16 +295,34 @@ export async function POST(request: any, context: any) {
         throw new Error("Account name is required.");
       }
 
+      const cleanAccountCurrency = String(currency || website.currency || "BDT").toUpperCase().trim();
+      const gwMetaRes = await client.query(
+        `SELECT name, supported_currencies, credential_schema FROM website_payment_gateways WHERE code = $1 LIMIT 1`,
+        [normalizedCode]
+      );
+      if (gwMetaRes.rows.length > 0) {
+        const gwMeta = gwMetaRes.rows[0];
+        const supported = Array.isArray(gwMeta.supported_currencies) ? gwMeta.supported_currencies : ["BDT"];
+        if (!supported.includes(cleanAccountCurrency)) {
+          throw new Error(
+            `${gwMeta.name} does not support ${cleanAccountCurrency}. Supported currencies: ${supported.join(", ")}.`
+          );
+        }
+      }
+
       if (isDefault) {
         await client.query(`UPDATE website_payment_gateway_accounts SET is_default = FALSE WHERE website_id = $1`, [website.id]);
       }
 
+      const staffId = auth.role === "staff"
+        ? (auth.staffSession?.staff_id || auth.staffSession?.id || auth.user?.id || null)
+        : null;
       const encryptedCreds = encryptCredentials(credentials);
       const accInsert = await client.query(
         `INSERT INTO website_payment_gateway_accounts (
            website_id, gateway_code, account_name, account_number, account_type,
-           environment, currency, payout_details, credentials, is_active, is_default, is_verified, notes
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE, $10, TRUE, $11)
+           environment, currency, payout_details, credentials, is_active, is_default, is_verified, notes, created_by_staff_id
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE, $10, TRUE, $11, $12)
          RETURNING *`,
         [
           website.id,
@@ -311,11 +331,12 @@ export async function POST(request: any, context: any) {
           accountNumber ? accountNumber.trim() : null,
           accountType,
           environment === "live" ? "live" : "sandbox",
-          currency.toUpperCase(),
+          cleanAccountCurrency,
           JSON.stringify(payoutDetails),
           JSON.stringify(encryptedCreds),
           Boolean(isDefault),
           notes || null,
+          staffId,
         ]
       );
 
@@ -337,7 +358,7 @@ export async function POST(request: any, context: any) {
         success: true,
         account: {
           ...newAccount,
-          credentials: maskCredentials(credentials),
+          credentials: maskCredentials(credentials, gwMetaRes.rows[0]?.credential_schema || []),
           purposes: Array.isArray(purposes) ? purposes : [],
         },
       });
@@ -349,15 +370,15 @@ export async function POST(request: any, context: any) {
         gatewayCode,
         accountName,
         accountNumber,
-        accountType = "merchant_payout",
+        accountType,
         environment,
         currency,
         credentials = {},
-        payoutDetails = {},
+        payoutDetails,
         purposes,
-        isActive = true,
-        isDefault = false,
-        notes = "",
+        isActive,
+        isDefault,
+        notes,
       } = body;
 
       if (!accountId) throw new Error("Account ID is required for update.");
@@ -377,6 +398,25 @@ export async function POST(request: any, context: any) {
       }
 
       const normalizedCode = gatewayCode ? normalizeGatewayCode(gatewayCode) : existing.gateway_code;
+      if (!VALID_GATEWAYS.includes(normalizedCode)) {
+        throw new Error(`Unsupported gateway code: ${gatewayCode}`);
+      }
+      const nextCurrency = currency ? String(currency).toUpperCase().trim() : existing.currency;
+      const gwMetaRes = await client.query(
+        `SELECT name, supported_currencies, credential_schema FROM website_payment_gateways WHERE code = $1 LIMIT 1`,
+        [normalizedCode]
+      );
+      if (gwMetaRes.rows.length > 0 && currency) {
+        const gwMeta = gwMetaRes.rows[0];
+        const supported = Array.isArray(gwMeta.supported_currencies) ? gwMeta.supported_currencies : ["BDT"];
+        if (!supported.includes(nextCurrency)) {
+          throw new Error(
+            `${gwMeta.name} does not support ${nextCurrency}. Supported currencies: ${supported.join(", ")}.`
+          );
+        }
+      }
+
+      const nextIsDefault = isDefault !== undefined ? Boolean(isDefault) : Boolean(existing.is_default);
       const updateRes = await client.query(
         `UPDATE website_payment_gateway_accounts
          SET gateway_code = $1,
@@ -397,13 +437,13 @@ export async function POST(request: any, context: any) {
           normalizedCode,
           accountName ? accountName.trim() : existing.account_name,
           accountNumber !== undefined ? (accountNumber ? accountNumber.trim() : null) : existing.account_number,
-          accountType || existing.account_type,
+          accountType !== undefined ? accountType : existing.account_type,
           environment ? (environment === "live" ? "live" : "sandbox") : existing.environment,
-          currency ? currency.toUpperCase() : existing.currency,
+          nextCurrency,
           JSON.stringify(encryptedCreds),
-          payoutDetails ? JSON.stringify(payoutDetails) : existing.payout_details,
+          payoutDetails !== undefined ? JSON.stringify(payoutDetails) : JSON.stringify(existing.payout_details || {}),
           isActive !== undefined ? Boolean(isActive) : existing.is_active,
-          Boolean(isDefault),
+          nextIsDefault,
           notes !== undefined ? notes : existing.notes,
           accountId,
           website.id,
@@ -422,7 +462,7 @@ export async function POST(request: any, context: any) {
             websiteId: website.id,
             purpose: p,
             gatewayAccountId: Number(accountId),
-            isPrimary: Boolean(isDefault),
+            isPrimary: nextIsDefault,
           });
         }
       }
@@ -432,7 +472,7 @@ export async function POST(request: any, context: any) {
         success: true,
         account: {
           ...updateRes.rows[0],
-          credentials: maskCredentials(mergedPlainCreds),
+          credentials: maskCredentials(mergedPlainCreds, gwMetaRes.rows[0]?.credential_schema || []),
           purposes: Array.isArray(purposes) ? purposes : undefined,
         },
       });

@@ -98,40 +98,56 @@
 .animate-shimmer { animation: shimmer 3s linear infinite; }
 
 .loader {
-  height: 30px;
-  aspect-ratio: 3;
-  --c: no-repeat linear-gradient(#000000 0 0);
-  background:
-    var(--c) calc(0*100%/5) 50%,
-    var(--c) calc(1*100%/5) 50%,
-    var(--c) calc(2*100%/5) 50%,
-    var(--c) calc(3*100%/5) 50%,
-    var(--c) calc(4*100%/5) 50%,
-    var(--c) calc(5*100%/5) 50%;
-  background-size: calc(100%/6 + 1px) 50%;
-  animation: l19 1s infinite cubic-bezier(0.5, 170, 0.5, -170);
+  --color-1: #fff;
+  --color-2: #ff3d00;
+  --size: 1px;
+
+  width: calc(48 * var(--size));
+  height: calc(48 * var(--size));
+  border: calc(3 * var(--size)) solid var(--color-1);
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+  box-sizing: border-box;
+  animation: rotation 1s linear infinite;
+}
+.loader::after {
+  content: '';
+  box-sizing: border-box;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(40 * var(--size));
+  height: calc(40 * var(--size));
+  border-radius: 50%;
+  border: calc(3 * var(--size)) solid;
+  border-color: var(--color-2) transparent;
 }
 
 .loader.loader-sm {
-  height: 20px;
-  transform: scale(0.7);
+  --size: 0.5px;
 }
 
 .loader.loader-md {
-  height: 30px;
+  --size: 1px;
 }
 
 .loader.loader-lg {
-  height: 40px;
+  --size: 1.4px;
 }
 
-@keyframes l19 {
-    14.28% {background-position: calc(0*100%/5) 51%, calc(1*100%/5) 50%, calc(2*100%/5) 50%, calc(3*100%/5) 50%, calc(4*100%/5) 50%, calc(5*100%/5) 50%}
-    28.57% {background-position: calc(0*100%/5) 50%, calc(1*100%/5) 51%, calc(2*100%/5) 50%, calc(3*100%/5) 50%, calc(4*100%/5) 50%, calc(5*100%/5) 50%}
-    42.85% {background-position: calc(0*100%/5) 50%, calc(1*100%/5) 50%, calc(2*100%/5) 51%, calc(3*100%/5) 50%, calc(4*100%/5) 50%, calc(5*100%/5) 50%}
-    57.14% {background-position: calc(0*100%/5) 50%, calc(1*100%/5) 50%, calc(2*100%/5) 50%, calc(3*100%/5) 51%, calc(4*100%/5) 50%, calc(5*100%/5) 50%}
-    71.42% {background-position: calc(0*100%/5) 50%, calc(1*100%/5) 50%, calc(2*100%/5) 50%, calc(3*100%/5) 50%, calc(4*100%/5) 51%, calc(5*100%/5) 50%}
-    85.71% {background-position: calc(0*100%/5) 50%, calc(1*100%/5) 50%, calc(2*100%/5) 50%, calc(3*100%/5) 50%, calc(4*100%/5) 50%, calc(5*100%/5) 51%}
+:root:not(.dark) [data-loader-inline="true"] .loader {
+  --color-1: #0f172a;
+}
+
+@keyframes rotation {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* Ensure Puck Studio canvas elements (text, lines, boxes, links, images) drag smoothly */
