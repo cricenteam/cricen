@@ -98,7 +98,7 @@ export default function UpdatesPage() {
     <section className="w-full px-4 sm:px-6 lg:px-8 pt-12 w-full space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <BiBell className="text-secondary text-2xl" /> All Releases
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -150,7 +150,7 @@ export default function UpdatesPage() {
           const targetUrl = `/updates/${item.slug || item.id}`;
           return (<article key={item.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-secondary/50 rounded-2xl p-6 sm:p-7 shadow-xs hover:shadow-md transition-all space-y-3.5 group">
             <div className="flex items-center justify-between gap-3 flex-wrap">
-              <span className="inline-block px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary font-mono font-bold text-xs border border-secondary/20">
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary font-mono font-semibold text-xs border border-secondary/20">
                 {item.version || 'Release'}
               </span>
 
@@ -160,7 +160,7 @@ export default function UpdatesPage() {
               </div>)}
             </div>
 
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-secondary transition-colors tracking-tight">
+            <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white group-hover:text-secondary transition-colors tracking-tight">
               <Link href={targetUrl} className="hover:underline">
                 {item.title}
               </Link>

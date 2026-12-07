@@ -163,14 +163,11 @@ export default function SingleBlogPage({ params }: any) {
       </div>
     </section>)}
 
-    <div className="w-full py-8 sm:py-12 px-4 sm:px-6 lg:px-8 w-full space-y-10">
+    <div className="w-full py-8 max-w-7xl mx-auto sm:py-12 px-4 sm:px-6 lg:px-8 w-full space-y-10">
       <section className="space-y-4">
         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
           {blog.category && (<span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary border border-secondary/20">
             <BiCategory className="text-xs" /> {blog.category}
-          </span>)}
-          {blog.author_name && (<span className="flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
-            <BiUser className="text-primary text-xs" /> {blog.author_name}
           </span>)}
           {publishedDate && (<span className="flex items-center gap-1">
             <BiCalendar className="text-xs" /> {publishedDate}
