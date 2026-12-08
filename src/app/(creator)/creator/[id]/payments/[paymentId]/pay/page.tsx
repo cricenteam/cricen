@@ -2,7 +2,6 @@
 
 import { use, useState, useEffect } from 'react';
 import Link from 'next/link';
-import { BiArrowBack, BiLoaderAlt, BiShieldQuarter, BiLockAlt, BiCreditCard, BiInfoCircle } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 
 export default function CreatorPaymentPayPage({ params }: any) {
@@ -14,18 +13,16 @@ export default function CreatorPaymentPayPage({ params }: any) {
   const [loading, setLoading] = useState<boolean>(true);
   const [initiating, setInitiating] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
-  const [gatewayStatus, setGatewayStatus] = useState<string>('');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const sp = new URLSearchParams(window.location.search);
       const st = sp.get('status') || '';
       const errParam = sp.get('error') || sp.get('message') || '';
-      if (st) setGatewayStatus(st);
       if (st === 'failed') {
-        setError(errParam || 'SSLCommerz payment failed or was declined. You can retry below.');
+        setError(errParam || 'SSLCommerz payment failed or was declined. Please retry below.');
       } else if (st === 'cancelled') {
-        setError('Payment session was cancelled before completion. You can try again below.');
+        setError('Payment session was cancelled before completion. You can retry below.');
       }
     }
   }, []);
@@ -88,29 +85,35 @@ export default function CreatorPaymentPayPage({ params }: any) {
   };
 
   if (loading) {
-    return <LoadingScreen fullScreen={true} label="Loading payment checkout..." />;
+    return <LoadingScreen fullScreen={false} size="sm" label="Loading payment checkout..." />;
   }
 
   if (!payment) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center py-12 px-4 sm:px-6">
-        <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center space-y-4 shadow-xl">
-          <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-semibold">
-            {error || 'Invoice not found.'}
+      <div className="w-full space-y-4 text-xs text-slate-800">
+        <div className="bg-white border border-slate-200 rounded p-4 flex items-center justify-between">
+          <div>
+            <h1 className="text-base font-semibold text-slate-900">Invoice Checkout</h1>
+            <p className="text-slate-500 text-xs mt-0.5">Unable to load invoice record.</p>
           </div>
           <Link
             href={`/creator/${creatorId}/payments`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 underline"
+            className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
           >
             &larr; Back to Invoices
           </Link>
+        </div>
+
+        <div className="p-4 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+          {error || 'Invoice record not found.'}
         </div>
       </div>
     );
   }
 
-  const isAlreadyPaid = ['successful', 'completed', 'paid'].includes(payment.status?.toLowerCase());
-  const currency = (payment.currency || 'BDT').toUpperCase();
+  const isAlreadyPaid = ['successful', 'completed', 'paid'].includes(String(payment.status || '').toLowerCase());
+  const isFailedOrCancelled = ['failed', 'cancelled'].includes(String(payment.status || '').toLowerCase());
+  const currency = String(payment.currency || 'BDT').toUpperCase();
   const currencySymbols: Record<string, string> = {
     BDT: '৳',
     USD: '$',
@@ -119,114 +122,207 @@ export default function CreatorPaymentPayPage({ params }: any) {
     AUD: 'A$',
     CAD: 'C$',
   };
-  const symbol = currencySymbols[currency] || '$';
+  const symbol = currencySymbols[currency] || '';
+  const totalAmount = Number(payment.amount || 0);
+  const baseAmount = Number(payment.base_amount || totalAmount);
+  const discountAmount = Number(payment.discount_amount || 0);
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
-          <Link
-            href={`/creator/${creatorId}/payments/${paymentId}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
-          >
-            <BiArrowBack className="text-base" />
-            <span>Back to Invoice</span>
-          </Link>
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-400 shadow-xs">
-            <BiShieldQuarter className="text-sm text-secondary" />
-            <span>SSLCommerz Secured</span>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-          <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-secondary/10 border border-secondary/20 text-secondary flex items-center justify-center text-2xl mb-2">
-              <BiCreditCard />
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+    <div className="w-full space-y-4 text-xs text-slate-800">
+      {/* Header Bar */}
+      <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-base font-semibold text-slate-900">
               Settle Invoice #{payment.invoice_no || payment.id}
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Pay securely via Cards, bKash, Nagad, Rocket, or Internet Banking.
-            </p>
+            <span
+              className={`text-[9px] font-medium px-1.5 py-0.2 rounded border uppercase ${
+                isAlreadyPaid
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : isFailedOrCancelled
+                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200'
+              }`}
+            >
+              {payment.status || 'unpaid'}
+            </span>
+          </div>
+          <p className="text-slate-500 text-xs mt-0.5">
+            Complete your subscription payment securely via SSLCommerz or review your invoice details.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/creator/${creatorId}/payments/${paymentId}`}
+            className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
+          >
+            View Invoice
+          </Link>
+          <Link
+            href={`/creator/${creatorId}/payments`}
+            className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
+          >
+            All Invoices
+          </Link>
+        </div>
+      </div>
+
+      {error && (
+        <div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+          {error}
+        </div>
+      )}
+
+      {/* Invoice Summary Metric Row */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="bg-white border border-slate-200 rounded p-3">
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Total Payable</span>
+          <div className="text-sm font-semibold text-slate-900 font-mono">
+            {symbol}{totalAmount.toLocaleString()} {currency}
+          </div>
+          <span className="text-[10px] text-slate-500">Invoice #{payment.id}</span>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded p-3">
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Package Plan</span>
+          <div className="text-sm font-semibold text-slate-900 truncate">
+            {payment.package_name || 'SaaS Subscription'}
+          </div>
+          <span className="text-[10px] text-slate-500">Included tier</span>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded p-3">
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Billing Cycle</span>
+          <div className="text-sm font-semibold text-slate-900 capitalize">
+            {payment.billing_interval || payment.billing_cycle || 'Monthly'}
+          </div>
+          <span className="text-[10px] text-slate-500">Renewal term</span>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded p-3">
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Transaction Ref</span>
+          <div className="text-sm font-semibold text-slate-900 font-mono truncate">
+            {payment.transaction_id || `PAY-${payment.id}`}
+          </div>
+          <span className="text-[10px] text-slate-500">Gateway reference</span>
+        </div>
+      </div>
+
+      {/* Main Payment Card & Sidebar Info */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2 bg-white border border-slate-200 rounded p-4 space-y-4">
+          <div className="border-b border-slate-100 pb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">SSLCommerz Payment Gateway</h2>
+              <p className="text-[11px] text-slate-500">
+                Instant automated verification and subscription activation after payment.
+              </p>
+            </div>
+            <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-mono font-medium self-start sm:self-auto">
+              SSLCommerz
+            </span>
           </div>
 
-          {error && (
-            <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
-              <BiInfoCircle className="text-base shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {['bKash', 'Nagad', 'Rocket', 'Visa', 'Mastercard', 'Net Banking'].map((method) => (
+              <span
+                key={method}
+                className="px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-medium"
+              >
+                {method}
+              </span>
+            ))}
+          </div>
 
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
-              <span>Package</span>
-              <span className="font-semibold text-slate-900 dark:text-white">
-                {payment.package_name || 'SaaS Subscription'}
+          <div className="p-3 rounded bg-slate-50 border border-slate-200/80 space-y-1.5">
+            <div className="flex justify-between text-slate-600">
+              <span>Package Subtotal</span>
+              <span className="font-mono text-slate-900 font-medium">
+                {symbol}{baseAmount.toLocaleString()} {currency}
               </span>
             </div>
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
-              <span>Billing Cycle</span>
-              <span className="font-semibold text-slate-900 dark:text-white capitalize">
-                {payment.billing_interval || payment.billing_cycle || 'Monthly'}
-              </span>
-            </div>
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
-              <span>Invoice Status</span>
-              <span className={`font-bold uppercase text-[11px] px-2 py-0.5 rounded-md ${
-                isAlreadyPaid
-                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                  : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-              }`}>
-                {payment.status || 'UNPAID'}
-              </span>
-            </div>
-            <div className="border-t border-slate-200 dark:border-slate-700/80 pt-2.5 flex justify-between items-baseline font-bold text-slate-900 dark:text-white">
-              <span className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Total Due
-              </span>
-              <span className="text-2xl font-mono text-secondary">
-                {symbol}{Number(payment.amount || 0).toLocaleString()} {currency}
+            {discountAmount > 0 && (
+              <div className="flex justify-between text-emerald-700">
+                <span>Promo Discount</span>
+                <span className="font-mono font-medium">
+                  -{symbol}{discountAmount.toLocaleString()} {currency}
+                </span>
+              </div>
+            )}
+            <div className="flex justify-between border-t border-slate-200 pt-1.5 font-semibold text-slate-900">
+              <span>Total Payable</span>
+              <span className="font-mono">
+                {symbol}{totalAmount.toLocaleString()} {currency}
               </span>
             </div>
           </div>
 
           {isAlreadyPaid ? (
-            <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-center space-y-3">
-              <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                This invoice has already been successfully paid and settled.
-              </p>
+            <div className="p-4 rounded bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="font-semibold text-emerald-900">Invoice Paid &amp; Verified</p>
+                <p className="text-[11px] text-emerald-700">
+                  This invoice has already been settled and your subscription is active.
+                </p>
+              </div>
               <Link
                 href={`/creator/${creatorId}/payments/${paymentId}`}
-                className="inline-block py-2.5 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition"
+                className="px-3 py-1.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-center transition-colors shrink-0"
               >
-                View Official Receipt
+                View Official Receipt &rarr;
               </Link>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={handlePaySslcommerz}
-              disabled={initiating}
-              className="w-full py-4 px-6 rounded-2xl bg-secondary hover:bg-secondary-dark text-white font-bold text-xs uppercase tracking-wider transition shadow-xl shadow-secondary/25 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
-            >
-              {initiating ? (
-                <>
-                  <BiLoaderAlt className="animate-spin text-base" />
-                  <span>Connecting to SSLCommerz...</span>
-                </>
-              ) : (
-                <>
-                  <BiLockAlt className="text-base" />
-                  <span>Pay with SSLCommerz &rarr;</span>
-                </>
-              )}
-            </button>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <p className="text-[11px] text-slate-500">
+                You will be redirected to SSLCommerz to authorize your payment and return automatically.
+              </p>
+              <button
+                type="button"
+                onClick={handlePaySslcommerz}
+                disabled={initiating}
+                className="px-4 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+              >
+                {initiating ? 'Connecting to SSLCommerz...' : 'Pay with SSLCommerz →'}
+              </button>
+            </div>
           )}
+        </div>
 
-          <div className="text-center pt-2 border-t border-slate-100 dark:border-slate-800">
-            <p className="text-[11px] text-slate-400">
-              Authorized developers can also record manual settlements using Payment ID #{payment.id}.
+        <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
+          <div className="border-b border-slate-100 pb-2">
+            <h2 className="text-sm font-semibold text-slate-900">Account &amp; Settlement Info</h2>
+            <p className="text-[11px] text-slate-500">Billing account and manual verification details.</p>
+          </div>
+
+          <div className="space-y-2 text-xs">
+            <div className="p-2.5 rounded bg-slate-50 border border-slate-200/80 space-y-0.5">
+              <span className="text-[10px] uppercase font-semibold text-slate-400 block">Billed To</span>
+              <div className="font-medium text-slate-900">{payment.creator_name || `Creator #${creatorId}`}</div>
+              <div className="text-[11px] text-slate-500 truncate">{payment.creator_email || '—'}</div>
+            </div>
+
+            <div className="p-2.5 rounded bg-slate-50 border border-slate-200/80 space-y-1">
+              <div className="flex justify-between text-slate-600">
+                <span>Payment ID:</span>
+                <span className="font-mono font-semibold text-slate-900">#{payment.id}</span>
+              </div>
+              {payment.purchase_id && (
+                <div className="flex justify-between text-slate-600">
+                  <span>Order ID:</span>
+                  <span className="font-mono text-slate-800">#{payment.purchase_id}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-slate-600">
+                <span>Method:</span>
+                <span className="font-mono uppercase text-slate-800">{payment.payment_method || 'sslcommerz'}</span>
+              </div>
+            </div>
+
+            <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
+              For direct bank transfer or manual developer settlement, share Payment ID <strong className="font-mono text-slate-800">#{payment.id}</strong> with platform support.
             </p>
           </div>
         </div>

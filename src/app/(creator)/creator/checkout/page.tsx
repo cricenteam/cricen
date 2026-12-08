@@ -3,20 +3,17 @@
 import { Suspense, useState, useEffect, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {
-  BiShieldQuarter,
-  BiArrowBack,
-  BiLoaderAlt,
-  BiInfoCircle,
-  BiStar,
-  BiLockAlt,
-  BiHeart,
-  BiCheckCircle,
-  BiTag,
-  BiX,
-} from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { Context } from 'src/component/helper/Context';
+
+const CURRENCY_OPTIONS = [
+  { code: 'BDT', symbol: '৳', label: 'BDT (৳)' },
+  { code: 'USD', symbol: '$', label: 'USD ($)' },
+  { code: 'EUR', symbol: '€', label: 'EUR (€)' },
+  { code: 'GBP', symbol: '£', label: 'GBP (£)' },
+  { code: 'AUD', symbol: 'A$', label: 'AUD (A$)' },
+  { code: 'CAD', symbol: 'C$', label: 'CAD (C$)' },
+];
 
 const DEFAULT_CURRENCY_SYMBOLS: Record<string, string> = {
   BDT: '৳',
@@ -27,11 +24,19 @@ const DEFAULT_CURRENCY_SYMBOLS: Record<string, string> = {
   CAD: 'C$',
 };
 
+function formatStorageLimit(mb: number) {
+  if (!mb || mb <= 0) return '5 GB';
+  if (mb >= 1024) {
+    const gb = mb / 1024;
+    return Number.isInteger(gb) ? `${gb} GB` : `${gb.toFixed(1)} GB`;
+  }
+  return `${mb} MB`;
+}
+
 function CheckoutContent() {
   const router = useRouter();
   const context = useContext<any>(Context) || {};
   const contextCurrency = context.currency;
-  const contextCurrencySymbol = context.currencySymbol;
 
   const [creator, setCreator] = useState<any>(null);
   const [checkingAuth, setCheckingAuth] = useState<boolean>(true);
@@ -51,10 +56,25 @@ function CheckoutContent() {
   const [error, setError] = useState<string>('');
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const status = sp.get('status') || '';
+      const errMsg = sp.get('error') || sp.get('message') || '';
+      if (status === 'failed') {
+        setError(errMsg || 'Payment verification failed. Please review your order and try again.');
+      } else if (status === 'cancelled') {
+        setError('Payment session was cancelled before completion.');
+      } else if (status === 'error' && errMsg) {
+        setError(errMsg);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     try {
       const stored = typeof window !== 'undefined' ? localStorage.getItem('preferred_currency') : null;
-      const initialCurr = stored || contextCurrency || 'BDT';
-      setSavedCurrency(String(initialCurr).toUpperCase());
+      const initialCurr = String(stored || contextCurrency || 'BDT').toUpperCase();
+      setSavedCurrency(DEFAULT_CURRENCY_SYMBOLS[initialCurr] ? initialCurr : 'BDT');
     } catch {
       setSavedCurrency('BDT');
     }
@@ -102,8 +122,17 @@ function CheckoutContent() {
     initCheckout();
   }, []);
 
+  const handleCurrencyChange = (curr: string) => {
+    setSavedCurrency(curr);
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('preferred_currency', curr);
+      }
+    } catch {}
+  };
+
   const activeCurrency = savedCurrency || 'BDT';
-  const currencySymbol = contextCurrencySymbol || DEFAULT_CURRENCY_SYMBOLS[activeCurrency] || '$';
+  const currencySymbol = DEFAULT_CURRENCY_SYMBOLS[activeCurrency] || '৳';
 
   const selectedPkg =
     wishlistPackages.find((p: any) => Number(p.package_id || p.id) === selectedPkgId) ||
@@ -123,13 +152,13 @@ function CheckoutContent() {
   const applyCode = async (rawCode: string) => {
     const cleanCode = rawCode.trim().toUpperCase();
     if (!cleanCode) {
-      setPromoError('Please type a promo code.');
+      setPromoError('Please enter a promo code.');
       setPromoMessage('');
       return;
     }
 
     if (appliedPromo) {
-      setPromoError('A promo code is already applied to this order. Remove it first to apply another.');
+      setPromoError('A promo code is already applied. Remove it first to apply another.');
       return;
     }
 
@@ -154,21 +183,20 @@ function CheckoutContent() {
       if (data.success && data.promo) {
         setAppliedPromo(data.promo);
         setPromoInput(data.promo.code);
-        setPromoMessage(data.message || `${data.promo.code} applied! ${data.promo.discount_percentage}% discount granted.`);
+        setPromoMessage(data.message || `${data.promo.code} applied (${data.promo.discount_percentage}% off).`);
         setPromoError('');
       } else {
         setPromoError(data.error || 'Invalid or expired promo code.');
         setAppliedPromo(null);
       }
     } catch {
-      setPromoError('Unable to validate promo code due to a network error.');
+      setPromoError('Network error while validating promo code.');
     } finally {
       setValidatingPromo(false);
     }
   };
 
-  const handleApplyPromo = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleApplyPromo = async () => {
     await applyCode(promoInput);
   };
 
@@ -186,7 +214,7 @@ function CheckoutContent() {
       return;
     }
     if (!selectedPkg) {
-      setError('No wishlisted package selected.');
+      setError('No saved package selected.');
       return;
     }
 
@@ -209,371 +237,458 @@ function CheckoutContent() {
 
       const data = await res.json();
       if (data.success && data.paymentId) {
-        router.push(`/creator/${creator.id}/payments/${data.paymentId}`);
+        router.push(`/creator/${creator.id}/payments/${data.paymentId}/pay`);
         return;
       } else {
-        setError(data.error || 'Failed to initialize unpaid invoice. Please try again.');
+        setError(data.error || 'Failed to create invoice. Please try again.');
       }
     } catch {
-      setError('Network error processing checkout order.');
+      setError('Network error creating checkout invoice.');
     } finally {
       setLoading(false);
     }
   };
 
   if (checkingAuth || loadingWishlist) {
-    return <LoadingScreen fullScreen={true} label="Loading checkout..." />;
-  }
-
-  if (!creator) {
-    return (
-      <div className="min-h-[75vh] flex items-center justify-center py-12 px-4 sm:px-6">
-        <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 sm:p-10 text-center space-y-6 shadow-xl">
-          <div className="w-14 h-14 mx-auto rounded-3xl bg-secondary/10 border border-secondary/20 text-secondary flex items-center justify-center text-2xl">
-            <BiLockAlt />
-          </div>
-          <div className="space-y-1.5">
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white">Sign In to Continue</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Sign in with your creator account to complete your subscription order.
-            </p>
-          </div>
-          <div className="flex flex-col gap-2.5">
-            <Link
-              href={`/creator/login?redirect=${encodeURIComponent('/creator/checkout')}`}
-              className="w-full py-3 px-4 rounded-2xl bg-secondary hover:bg-secondary-dark text-white font-bold text-xs tracking-wide transition shadow-md shadow-secondary/20 text-center"
-            >
-              Sign In to Creator Portal &rarr;
-            </Link>
-            <Link
-              href="/creator/register"
-              className="w-full py-3 px-4 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-xs transition text-center"
-            >
-              Create Account
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (wishlistPackages.length === 0) {
-    return (
-      <div className="min-h-[75vh] flex items-center justify-center py-12 px-4 sm:px-6">
-        <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 sm:p-10 text-center space-y-6 shadow-xl">
-          <div className="w-16 h-16 mx-auto rounded-3xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-500 flex items-center justify-center text-3xl">
-            <BiHeart />
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Your Wishlist is Empty</h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm mx-auto">
-              Please browse our packages and add your preferred educational platform plan to your wishlist to proceed with checkout.
-            </p>
-          </div>
-          <div>
-            <Link
-              href="/packages"
-              className="inline-flex items-center justify-center py-3.5 px-6 rounded-2xl bg-secondary hover:bg-secondary-dark text-white font-bold text-xs uppercase tracking-wider transition shadow-md shadow-secondary/20"
-            >
-              Browse Packages &rarr;
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
+    return <LoadingScreen fullScreen={false} size="sm" label="Loading checkout..." />;
   }
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto space-y-8">
-        <div className="flex items-center justify-between">
+    <div className="min-h-screen bg-slate-50 text-slate-800 text-xs flex flex-col">
+      {/* Top Studio Bar matching CreatorNavbar */}
+      <nav className="w-full bg-white border-b border-slate-200 px-4 sm:px-6 h-12 sticky top-0 z-30 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Link
+            href={creator?.id ? `/creator/${creator.id}` : '/packages'}
+            className="text-sm font-semibold text-slate-900"
+          >
+            Studio
+          </Link>
+          <span className="text-slate-300">/</span>
+          <span className="text-xs font-medium text-slate-600">Checkout</span>
+        </div>
+
+        <div className="flex items-center gap-2">
           <Link
             href="/packages"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+            className="px-2.5 py-1 rounded border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
           >
-            <BiArrowBack className="text-base" />
-            <span>Browse Packages</span>
+            Browse Packages
           </Link>
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-400 shadow-xs">
-            <BiShieldQuarter className="text-sm text-secondary" />
-            <span>Secure Checkout</span>
-          </div>
+          {creator?.id && (
+            <Link
+              href={`/creator/${creator.id}`}
+              className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors"
+            >
+              Creator Panel
+            </Link>
+          )}
         </div>
+      </nav>
 
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold uppercase tracking-wider">
-            <BiStar className="text-sm" />
-            <span>Wishlist Checkout</span>
+      <main className="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
+        {!creator ? (
+          <div className="bg-white border border-slate-200 rounded p-6 max-w-md mx-auto mt-8 text-center space-y-4">
+            <div className="space-y-1">
+              <h1 className="text-base font-semibold text-slate-900">Sign In to Continue</h1>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Sign in with your creator account to review your saved plan and complete checkout.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Link
+                href={`/creator/login?redirect=${encodeURIComponent('/creator/checkout')}`}
+                className="w-full py-2 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-center transition-colors"
+              >
+                Sign In to Creator Studio &rarr;
+              </Link>
+              <Link
+                href="/creator/register"
+                className="w-full py-2 px-4 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-center transition-colors"
+              >
+                Create Account
+              </Link>
+            </div>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Checkout Your Plan
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-            Review your wishlisted package in your saved currency ({activeCurrency}) and proceed to pay.
-          </p>
-        </div>
-
-        {error && (
-          <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2.5">
-            <BiInfoCircle className="text-lg shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleContinueToPay} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Wishlisted Plan
-              </label>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-0.5 rounded-full border border-rose-200 dark:border-rose-900">
-                <BiHeart className="text-xs" />
-                <span>Wishlist</span>
-              </span>
+        ) : wishlistPackages.length === 0 ? (
+          <div className="space-y-4">
+            <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 className="text-base font-semibold text-slate-900">Plan Checkout</h1>
+                <p className="text-slate-500 text-xs mt-0.5">
+                  Select an institutional package to start your subscription.
+                </p>
+              </div>
+              <Link
+                href={`/creator/${creator.id}/payments`}
+                className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium self-start sm:self-auto"
+              >
+                View Invoices
+              </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-3">
-              {wishlistPackages.map((pkg: any) => {
-                const pkgIdNumber = Number(pkg.package_id || pkg.id);
-                const isSelected = selectedPkgId === pkgIdNumber;
-                const itemMonthly = Number(pkg[currKey] ?? pkg.bdt_per_month ?? 0);
-                const itemPrice = isYearly ? itemMonthly * 12 : itemMonthly;
+            {error && (
+              <div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+                {error}
+              </div>
+            )}
 
-                return (
-                  <label
-                    key={pkgIdNumber}
-                    className={`flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition-all ${
-                      isSelected
-                        ? 'border-secondary bg-secondary/5 dark:bg-secondary/10 ring-2 ring-secondary/20 shadow-md'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/50 dark:hover:bg-slate-800/30'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3.5">
-                      {wishlistPackages.length > 1 && (
-                        <input
-                          type="radio"
-                          name="wishlistSelection"
-                          checked={isSelected}
-                          onChange={() => setSelectedPkgId(pkgIdNumber)}
-                          className="w-4 h-4 text-secondary focus:ring-secondary cursor-pointer"
-                        />
-                      )}
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900 dark:text-white text-sm">
-                            {pkg.name}
-                          </span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
-                            <BiHeart className="text-xs" />
-                            <span>In Wishlist</span>
-                          </span>
-                          {pkg.is_popular && (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800">
-                              Popular
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                          {pkg.tagline || pkg.description || 'Institutional platform and website suite'}
-                        </div>
+            <div className="bg-white border border-slate-200 rounded p-8 text-center space-y-3">
+              <h2 className="text-sm font-semibold text-slate-900">No Package Selected Yet</h2>
+              <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                Your saved plan selection is empty. Browse our subscription packages and add a plan to your wishlist to proceed with checkout.
+              </p>
+              <div className="pt-1 flex items-center justify-center gap-2">
+                <Link
+                  href="/packages"
+                  className="px-4 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors"
+                >
+                  Browse Packages &rarr;
+                </Link>
+                <Link
+                  href={`/creator/${creator.id}`}
+                  className="px-4 py-2 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
+                >
+                  Back to Panel
+                </Link>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleContinueToPay} className="space-y-4">
+            {/* Page Header */}
+            <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-base font-semibold text-slate-900">
+                    Subscription Checkout
+                  </h1>
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-medium">
+                    SSLCommerz Ready
+                  </span>
+                </div>
+                <p className="text-slate-500 text-xs mt-0.5">
+                  Review your selected plan, choose billing cycle and currency, and proceed to payment.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/packages"
+                  className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
+                >
+                  Change Plan
+                </Link>
+                <Link
+                  href={`/creator/${creator.id}/payments`}
+                  className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
+                >
+                  Past Invoices
+                </Link>
+              </div>
+            </div>
+
+            {error && (
+              <div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+                {error}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+              {/* Left 2 Columns: Plan Details, Billing Cycle, Currency, Promo */}
+              <div className="lg:col-span-2 space-y-4">
+                {/* Selected Plan Card */}
+                <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <h2 className="text-sm font-semibold text-slate-900">Selected Package</h2>
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700">
+                      1 Website Slot Included
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {wishlistPackages.map((pkg: any) => {
+                      const pkgIdNumber = Number(pkg.package_id || pkg.id);
+                      const isSelected = selectedPkgId === pkgIdNumber;
+                      const itemMonthly = Number(pkg[currKey] ?? pkg.bdt_per_month ?? 0);
+                      const itemPrice = isYearly ? itemMonthly * 12 : itemMonthly;
+
+                      return (
+                        <label
+                          key={pkgIdNumber}
+                          className={`block p-3.5 rounded border cursor-pointer transition-colors ${
+                            isSelected
+                              ? 'border-slate-900 bg-slate-50'
+                              : 'border-slate-200 hover:bg-slate-50/70'
+                          }`}
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="flex items-start gap-2.5">
+                              {wishlistPackages.length > 1 && (
+                                <input
+                                  type="radio"
+                                  name="wishlistSelection"
+                                  checked={isSelected}
+                                  onChange={() => setSelectedPkgId(pkgIdNumber)}
+                                  className="mt-0.5 cursor-pointer"
+                                />
+                              )}
+                              <div className="space-y-0.5">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm font-semibold text-slate-900">
+                                    {pkg.name}
+                                  </span>
+                                  {pkg.is_popular && (
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-medium">
+                                      Popular
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-slate-500">
+                                  {pkg.tagline || pkg.description || 'Institutional multi-tenant SaaS workspace'}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="sm:text-right font-mono shrink-0">
+                              <span className="text-sm font-semibold text-slate-900">
+                                {currencySymbol}{itemPrice.toLocaleString()} {activeCurrency}
+                              </span>
+                              <span className="block text-[10px] text-slate-500">
+                                per {isYearly ? 'year (12 months)' : 'month (30 days)'}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 mt-3 border-t border-slate-200/80 text-[11px]">
+                            <div>
+                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">Students</span>
+                              <span className="font-mono font-medium text-slate-800">
+                                {Number(pkg.max_students ?? 0).toLocaleString()} Max
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">Teachers</span>
+                              <span className="font-mono font-medium text-slate-800">
+                                {Number(pkg.max_teachers ?? 0).toLocaleString()} Max
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">Staff</span>
+                              <span className="font-mono font-medium text-slate-800">
+                                {Number(pkg.max_staff ?? 0).toLocaleString()} Max
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">Storage</span>
+                              <span className="font-mono font-medium text-slate-800">
+                                {formatStorageLimit(Number(pkg.max_storage_mb ?? 5120))}
+                              </span>
+                            </div>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Billing Cycle & Currency */}
+                <div className="bg-white border border-slate-200 rounded p-4 space-y-4">
+                  <div className="border-b border-slate-100 pb-2">
+                    <h2 className="text-sm font-semibold text-slate-900">Billing Preferences</h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-medium text-slate-700">
+                        Billing Cycle
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setBillingCycle('MONTHLY')}
+                          className={`p-2.5 rounded border text-left cursor-pointer transition-colors ${
+                            billingCycle === 'MONTHLY'
+                              ? 'border-slate-900 bg-slate-50 text-slate-900 font-semibold'
+                              : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          <span className="block text-xs">Monthly</span>
+                          <span className="block text-[10px] text-slate-500 mt-0.5 font-normal">30 Days Term</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBillingCycle('YEARLY')}
+                          className={`p-2.5 rounded border text-left cursor-pointer transition-colors ${
+                            billingCycle === 'YEARLY'
+                              ? 'border-slate-900 bg-slate-50 text-slate-900 font-semibold'
+                              : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          <span className="block text-xs">Yearly</span>
+                          <span className="block text-[10px] text-slate-500 mt-0.5 font-normal">365 Days Term</span>
+                        </button>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <span className="font-mono font-bold text-slate-900 dark:text-white text-sm">
-                        {currencySymbol}{itemPrice.toLocaleString()} {activeCurrency}
+
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-medium text-slate-700">
+                        Invoice Currency
+                      </label>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {CURRENCY_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.code}
+                            type="button"
+                            onClick={() => handleCurrencyChange(opt.code)}
+                            className={`px-2 py-1.5 rounded border font-mono text-[11px] font-medium cursor-pointer transition-colors ${
+                              activeCurrency === opt.code
+                                ? 'border-slate-900 bg-slate-900 text-white'
+                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            }`}
+                          >
+                            {opt.code}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Promo Code */}
+                <div className="bg-white border border-slate-200 rounded p-4 space-y-2.5">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <h2 className="text-sm font-semibold text-slate-900">Promo Code</h2>
+                    {appliedPromo && (
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-medium">
+                        {appliedPromo.discount_percentage}% Discount Applied
                       </span>
-                      <span className="text-[10px] text-slate-400 block font-medium">
-                        /{isYearly ? 'year' : 'month'}
+                    )}
+                  </div>
+
+                  {!appliedPromo ? (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          aria-label="Promo code"
+                          placeholder="Enter promo code (optional)"
+                          value={promoInput}
+                          onChange={(e) => {
+                            setPromoInput(e.target.value);
+                            setPromoError('');
+                          }}
+                          className="flex-1 bg-white border border-slate-300 rounded px-3 py-1.5 text-xs font-mono uppercase text-slate-900 focus:outline-none focus:border-slate-800"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleApplyPromo}
+                          disabled={validatingPromo || !promoInput.trim()}
+                          className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          {validatingPromo ? 'Checking...' : 'Apply Code'}
+                        </button>
+                      </div>
+                      {promoError && (
+                        <p className="text-[11px] font-medium text-rose-600">{promoError}</p>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between p-2.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900">
+                      <div>
+                        <span className="font-mono font-semibold">{appliedPromo.code}</span>
+                        <span className="text-[11px] text-emerald-700 block">
+                          {appliedPromo.name} ({appliedPromo.discount_percentage}% off)
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRemovePromo}
+                        className="px-2.5 py-1 rounded border border-emerald-300 bg-white text-emerald-800 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-[11px] font-medium cursor-pointer transition-colors"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+
+                  {promoMessage && !promoError && (
+                    <p className="text-[11px] font-medium text-emerald-700">{promoMessage}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Right Column: Order Summary & Checkout Action */}
+              <div className="bg-white border border-slate-200 rounded p-4 space-y-4">
+                <div className="border-b border-slate-100 pb-2">
+                  <h2 className="text-sm font-semibold text-slate-900">Order Summary</h2>
+                  <p className="text-[11px] text-slate-500">Invoice preview before payment</p>
+                </div>
+
+                <div className="p-3 rounded bg-slate-50 border border-slate-200/80 space-y-2">
+                  <div className="flex justify-between text-slate-600">
+                    <span>Account</span>
+                    <span className="font-medium text-slate-900 truncate max-w-[160px]">
+                      {creator.email}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-slate-600">
+                    <span>Package</span>
+                    <span className="font-medium text-slate-900">{selectedPkg?.name || 'Standard'}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600">
+                    <span>Term</span>
+                    <span className="font-medium text-slate-900 capitalize">
+                      {isYearly ? 'Yearly (365 days)' : 'Monthly (30 days)'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-slate-600">
+                    <span>Subtotal</span>
+                    <span className="font-mono font-medium text-slate-900">
+                      {currencySymbol}{baseAmount.toLocaleString()} {activeCurrency}
+                    </span>
+                  </div>
+
+                  {appliedPromo && discountAmount > 0 && (
+                    <div className="flex justify-between text-emerald-700">
+                      <span>Discount ({appliedPromo.discount_percentage}%)</span>
+                      <span className="font-mono font-medium">
+                        -{currencySymbol}{discountAmount.toLocaleString()} {activeCurrency}
                       </span>
                     </div>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
+                  )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Billing Cycle
-              </label>
-              <div className="grid grid-cols-2 gap-2 bg-slate-50 dark:bg-slate-800/60 p-1 rounded-2xl border border-slate-200 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setBillingCycle('MONTHLY')}
-                  className={`py-2 px-3 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                    billingCycle === 'MONTHLY'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  Monthly
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBillingCycle('YEARLY')}
-                  className={`py-2 px-3 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                    billingCycle === 'YEARLY'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  Annual (12 Mo)
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Saved Currency
-              </label>
-              <div className="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-900 dark:text-white font-mono">
-                  {activeCurrency} ({currencySymbol})
-                </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  From site preferences
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <BiTag className="text-sm text-secondary" />
-                <span>Promo Code</span>
-              </label>
-              {appliedPromo && (
-                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
-                  <BiCheckCircle className="text-xs" />
-                  <span>{appliedPromo.discount_percentage}% Discount Active</span>
-                </span>
-              )}
-            </div>
-
-            {!appliedPromo ? (
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <div className="flex-1">
-                    <input
-                      type="text"
-                      value={promoInput}
-                      onChange={(e) => {
-                        setPromoInput(e.target.value);
-                        setPromoError('');
-                      }}
-                      className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono uppercase text-slate-900 dark:text-white focus:outline-none focus:border-secondary"
-                    />
+                  <div className="border-t border-slate-200 pt-2 flex justify-between items-baseline font-semibold text-slate-900">
+                    <span>Total Payable</span>
+                    <span className="text-base font-mono">
+                      {currencySymbol}{finalAmount.toLocaleString()} {activeCurrency}
+                    </span>
                   </div>
+                </div>
+
+                <div className="space-y-2">
                   <button
-                    type="button"
-                    onClick={handleApplyPromo}
-                    disabled={validatingPromo || !promoInput.trim()}
-                    className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wide transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-2.5 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    {validatingPromo ? (
-                      <BiLoaderAlt className="animate-spin text-sm" />
-                    ) : (
-                      <span>Apply</span>
-                    )}
+                    {loading ? 'Creating Invoice...' : 'Proceed to SSLCommerz Payment →'}
                   </button>
-                </div>
-                {promoError && (
-                  <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1">
-                    <BiInfoCircle className="text-xs" />
-                    <span>{promoError}</span>
+                  <p className="text-[11px] text-slate-500 text-center leading-relaxed">
+                    Supports bKash, Nagad, Rocket, Visa, Mastercard, and Internet Banking via SSLCommerz.
                   </p>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
-                <div className="flex items-center gap-2">
-                  <BiCheckCircle className="text-emerald-600 dark:text-emerald-400 text-base shrink-0" />
-                  <div>
-                    <span className="font-mono font-bold text-emerald-800 dark:text-emerald-300 text-xs">
-                      {appliedPromo.code}
-                    </span>
-                    <span className="text-[11px] text-emerald-700 dark:text-emerald-400 block">
-                      {appliedPromo.name} ({appliedPromo.discount_percentage}% off)
-                    </span>
-                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleRemovePromo}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
-                  title="Remove Promo"
-                >
-                  <BiX className="text-base" />
-                </button>
               </div>
-            )}
-            {promoMessage && !promoError && (
-              <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                {promoMessage}
-              </p>
-            )}
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
-              <span>Creator Account</span>
-              <span className="text-slate-900 dark:text-white font-medium">{creator.email}</span>
             </div>
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
-              <span>Wishlisted Plan</span>
-              <span className="text-slate-900 dark:text-white font-medium">
-                {selectedPkg?.name || 'Standard'} ({isYearly ? 'Annual' : 'Monthly'})
-              </span>
-            </div>
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
-              <span>Package Subtotal</span>
-              <span className="font-mono text-slate-900 dark:text-white font-semibold">
-                {currencySymbol}{baseAmount.toLocaleString()} {activeCurrency}
-              </span>
-            </div>
-
-            {appliedPromo && discountAmount > 0 && (
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-medium">
-                <span>Promo Discount ({appliedPromo.discount_percentage}%)</span>
-                <span className="font-mono font-bold">
-                  -{currencySymbol}{discountAmount.toLocaleString()} {activeCurrency}
-                </span>
-              </div>
-            )}
-
-            <div className="border-t border-slate-200 dark:border-slate-700/80 pt-2.5 flex justify-between items-baseline font-bold text-slate-900 dark:text-white">
-              <span className="text-sm">Total Payable</span>
-              <span className="text-xl font-mono text-secondary">
-                {currencySymbol}{finalAmount.toLocaleString()} {activeCurrency}
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-4 px-6 rounded-2xl bg-secondary hover:bg-secondary-dark text-white font-bold text-xs uppercase tracking-wider transition shadow-xl shadow-secondary/25 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            {loading ? (
-              <>
-                <BiLoaderAlt className="animate-spin text-base" />
-                <span>Creating Unpaid Invoice...</span>
-              </>
-            ) : (
-              <span>Continue to Pay &rarr;</span>
-            )}
-          </button>
-        </form>
-      </div>
+          </form>
+        )}
+      </main>
     </div>
   );
 }
 
 export default function CreatorCheckoutPage() {
   return (
-    <Suspense fallback={<LoadingScreen fullScreen={true} label="Loading checkout..." />}>
+    <Suspense fallback={<LoadingScreen fullScreen={false} size="sm" label="Loading checkout..." />}>
       <CheckoutContent />
     </Suspense>
   );
