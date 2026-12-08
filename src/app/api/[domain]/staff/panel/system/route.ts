@@ -3,7 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { hasStaffModulePermission, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { getWebsiteUrl } from 'src/lib/database/secret';
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
-import { normalizeAcademicConfig } from 'src/lib/modules/academicConfig';
+import { getWebsiteAcademicConfig, normalizeAcademicConfig } from 'src/lib/modules/academicConfig';
 import { setWebsiteContextCache } from 'src/lib/redis/redisClient';
 import { setWebsiteBaseCurrency } from 'src/lib/database/paymentGateways';
 
@@ -37,7 +37,7 @@ export async function GET(request: any, context: any) {
     }
 
     const websiteId = auth.website.id;
-    const [siteRes, domainsRes, configRes, modulesRes] = await Promise.all([
+    const [siteRes, domainsRes, cachedAcademicConfig, modulesRes] = await Promise.all([
       queryDb(
         `SELECT w.*,
                 s.id AS subscription_id,
@@ -63,7 +63,7 @@ export async function GET(request: any, context: any) {
         [websiteId]
       ),
       queryDb(`SELECT * FROM website_domains WHERE website_id = $1 ORDER BY is_primary DESC, id ASC`, [websiteId]),
-      queryDb(`SELECT * FROM website_academic_configs WHERE website_id = $1 LIMIT 1`, [websiteId]),
+      getWebsiteAcademicConfig(auth.website),
       Array.isArray(auth.website?.allowed_control_modules) && auth.website.allowed_control_modules.length > 0
         ? Promise.resolve({ rows: auth.website.allowed_control_modules })
         : queryDb(
@@ -93,7 +93,7 @@ export async function GET(request: any, context: any) {
 
     const canEdit = resolveCanWrite(auth, SYSTEM_MODULES);
     const canEditAcademic = resolveCanWrite(auth, ACADEMIC_WRITE_MODULES);
-    const normalizedConfig = normalizeAcademicConfig(configRes.rows[0] || auth.website?.academic_config || null);
+    const normalizedConfig = normalizeAcademicConfig(cachedAcademicConfig);
 
     const primaryDomain = domainsRes.rows.find((d: any) => d.is_primary)?.domain || auth.website?.domain || null;
     const subDomain = domainsRes.rows.find((d: any) => d.domain_type === 'subdomain')?.domain || auth.website?.subdomain || website.slug || null;
@@ -236,10 +236,7 @@ export async function PUT(request: any, context: any) {
     const updatedWebsite = updateRes.rows[0];
     let latestAcademicConfig = auth.website?.academic_config || null;
     if (!latestAcademicConfig) {
-      const cfgRes = await queryDb(`SELECT * FROM website_academic_configs WHERE website_id = $1 LIMIT 1`, [auth.website.id]).catch(() => ({ rows: [] }));
-      if (cfgRes.rows[0]) {
-        latestAcademicConfig = normalizeAcademicConfig(cfgRes.rows[0]);
-      }
+      latestAcademicConfig = await getWebsiteAcademicConfig(auth.website.id).catch(() => null);
     }
     await setWebsiteContextCache({
       websiteId: auth.website.id,

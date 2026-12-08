@@ -574,6 +574,16 @@ export async function verifyStaffModuleAccess(request: any, context: any, module
   };
 }
 
+export function getStaffModuleActionPermissions(auth: any, moduleSlugOrList: any) {
+  const isCreatorOrDev = Boolean(auth?.isCreator);
+  return {
+    canView: true,
+    canCreate: isCreatorOrDev || hasStaffModulePermission(auth?.staffSession, moduleSlugOrList, 'create'),
+    canEdit: isCreatorOrDev || hasStaffModulePermission(auth?.staffSession, moduleSlugOrList, 'edit'),
+    canDelete: isCreatorOrDev || hasStaffModulePermission(auth?.staffSession, moduleSlugOrList, 'delete'),
+  };
+}
+
 export function checkStaffContactsPermission(staffSession: any, action = 'view'): boolean {
   if (!staffSession) return false;
   const staff = staffSession.staff || staffSession.user || staffSession;

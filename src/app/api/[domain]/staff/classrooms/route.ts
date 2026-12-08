@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server';
 import { query } from 'src/lib/database/db';
 import { verifyStaffClassroomAccess } from 'src/lib/middleware/classroom_auth';
+import { getStaffModuleActionPermissions } from 'src/lib/middleware/staff';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+
+const CLASSROOM_MODULES = ['lms', 'routine', 'classrooms', 'classroom', 'classes', 'sis'];
+
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyStaffClassroomAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
+        const academicConfig = await getWebsiteAcademicConfig(auth.website);
         const { searchParams } = new URL(request.url);
         const classId = searchParams.get('class_id');
         const sessionId = searchParams.get('session_id');
@@ -36,8 +42,14 @@ export async function GET(request: any, context: any) {
       ORDER BY cls.name ASC, c.name ASC
     `;
         const res = await query(sql, params);
+        const permissions = auth.actor?.type === 'officer'
+            ? { canView: true, canCreate: true, canEdit: true, canDelete: true }
+            : getStaffModuleActionPermissions(auth, CLASSROOM_MODULES);
         return NextResponse.json({
             success: true,
+            academicConfig,
+            locked: !academicConfig.use_class || !academicConfig.use_session,
+            permissions,
             classrooms: res.rows
         });
     }
@@ -52,10 +64,28 @@ export async function POST(request: any, context: any) {
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
+        const academicConfig = await getWebsiteAcademicConfig(auth.website);
+        if (!academicConfig.use_class || !academicConfig.use_session) {
+            return NextResponse.json({
+                success: false,
+                locked: true,
+                error: 'Classrooms require both Class and Academic Year modules to be enabled in Education System settings.',
+            }, { status: 403 });
+        }
         const body = await request.json().catch(() => ({}));
         const { class_id, session_id, name, room_number, description, is_active = true } = body;
         if (!class_id || !session_id || !name?.trim()) {
             return NextResponse.json({ success: false, error: 'Class, Session, and Classroom Name are required.' }, { status: 400 });
+        }
+        const [classCheck, sessionCheck] = await Promise.all([
+            query(`SELECT id FROM website_classes WHERE id = $1 AND website_id = $2`, [class_id, auth.website.id]),
+            query(`SELECT id FROM website_sessions WHERE id = $1 AND website_id = $2`, [session_id, auth.website.id]),
+        ]);
+        if (classCheck.rows.length === 0) {
+            return NextResponse.json({ success: false, error: 'Selected class not found.' }, { status: 404 });
+        }
+        if (sessionCheck.rows.length === 0) {
+            return NextResponse.json({ success: false, error: 'Selected session not found.' }, { status: 404 });
         }
         const existing = await query(`SELECT id FROM website_classrooms 
        WHERE website_id = $1 AND class_id = $2 AND session_id = $3 LIMIT 1`, [auth.website.id, class_id, session_id]);

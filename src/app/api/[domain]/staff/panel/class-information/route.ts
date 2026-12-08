@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { verifyAcademicDimensionEnabled } from 'src/lib/modules/academicConfig';
+const CLASS_INFO_MODULES = ['class-information', 'class-setup', 'routine'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    const auth = await verifyStaffModuleAccess(request, context, ['class-information', 'class-setup', 'routine'], action);
+    const auth = await verifyStaffModuleAccess(request, context, CLASS_INFO_MODULES, action);
     if (auth.error)
         return auth;
     const dim = await verifyAcademicDimensionEnabled(auth.website, 'class');
@@ -63,6 +64,7 @@ export async function GET(request: any, context: any) {
             success: true,
             locked: Boolean(auth.academicDim?.locked),
             academicConfig: auth.academicDim?.config || null,
+            permissions: getStaffModuleActionPermissions(auth, CLASS_INFO_MODULES),
             class_information: result.rows,
             available_classes: classesResult.rows,
             total: result.rowCount,
@@ -77,7 +79,7 @@ export async function POST(request: any, context: any) {
     try {
         const auth = await verifyStaffAccess(request, context, 'create');
         if (auth.error) {
-            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+            return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         }
         const body = await request.json().catch(() => ({}));
         const { class_id, motto, summary, description, expected_cost, } = body;
@@ -135,7 +137,7 @@ export async function PUT(request: any, context: any) {
     try {
         const auth = await verifyStaffAccess(request, context, 'edit');
         if (auth.error) {
-            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+            return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         }
         const body = await request.json().catch(() => ({}));
         const { id, class_id, motto, summary, description, expected_cost, } = body;
@@ -190,7 +192,7 @@ export async function DELETE(request: any, context: any) {
     try {
         const auth = await verifyStaffAccess(request, context, 'delete');
         if (auth.error) {
-            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+            return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         }
         const { searchParams } = new URL(request.url);
         let id = searchParams.get('id');

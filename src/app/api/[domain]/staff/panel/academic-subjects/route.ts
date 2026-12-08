@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { getWebsiteAcademicConfig, getEnabledAcademicDimensions } from 'src/lib/modules/academicConfig';
 
+const ACADEMIC_SUBJECT_MODULES = ['subjects', 'class-subject', 'class-routine', 'routine', 'class-setup'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    return verifyStaffModuleAccess(request, context, ['subjects', 'class-subject', 'class-routine', 'routine', 'class-setup'], action);
+    return verifyStaffModuleAccess(request, context, ACADEMIC_SUBJECT_MODULES, action);
 }
 
 function parseNullableId(val: any): number | null {
@@ -141,6 +142,7 @@ export async function GET(request: any, context: any) {
         const payload = {
             academicConfig: config,
             enabledDimensions,
+            permissions: getStaffModuleActionPermissions(auth, ACADEMIC_SUBJECT_MODULES),
             academicSubjects: academicSubjectsRes.rows,
             subjects: subjectsRes.rows,
             departments: departmentsRes.rows,
@@ -184,6 +186,19 @@ export async function POST(request: any, context: any) {
         const sessionId = config.use_session ? parseNullableId(body.session_id) : null;
         const classId = config.use_class ? parseNullableId(body.class_id) : null;
         const sectionId = config.use_section ? parseNullableId(body.section_id) : null;
+
+        if (config.use_department && config.require_department && !departmentId) {
+            return NextResponse.json({ success: false, error: `${config.labels?.department || 'Department'} is required.` }, { status: 400 });
+        }
+        if (config.use_session && config.require_session && !sessionId) {
+            return NextResponse.json({ success: false, error: `${config.labels?.session || 'Academic Year'} is required.` }, { status: 400 });
+        }
+        if (config.use_class && config.require_class && !classId) {
+            return NextResponse.json({ success: false, error: `${config.labels?.class || 'Class'} is required.` }, { status: 400 });
+        }
+        if (config.use_section && config.require_section && !sectionId) {
+            return NextResponse.json({ success: false, error: `${config.labels?.section || 'Section'} is required.` }, { status: 400 });
+        }
 
         if (!departmentId && !sessionId && !classId && !sectionId) {
             return NextResponse.json({ success: false, error: 'Please select at least one academic scope (e.g. Department, Session, Class, or Section).' }, { status: 400 });
@@ -276,6 +291,31 @@ export async function PUT(request: any, context: any) {
         if (!departmentId && !sessionId && !classId && !sectionId) {
             return NextResponse.json({ success: false, error: 'At least one academic scope must remain selected.' }, { status: 400 });
         }
+        if (config.use_department && config.require_department && !departmentId) {
+            return NextResponse.json({ success: false, error: `${config.labels?.department || 'Department'} is required.` }, { status: 400 });
+        }
+        if (config.use_session && config.require_session && !sessionId) {
+            return NextResponse.json({ success: false, error: `${config.labels?.session || 'Academic Year'} is required.` }, { status: 400 });
+        }
+        if (config.use_class && config.require_class && !classId) {
+            return NextResponse.json({ success: false, error: `${config.labels?.class || 'Class'} is required.` }, { status: 400 });
+        }
+        if (config.use_section && config.require_section && !sectionId) {
+            return NextResponse.json({ success: false, error: `${config.labels?.section || 'Section'} is required.` }, { status: 400 });
+        }
+
+        const [subjCheck, deptCheck, sessCheck, classCheck, secCheck] = await Promise.all([
+            queryDb(`SELECT id FROM website_subjects WHERE id = $1 AND website_id = $2`, [subjectId, websiteId]),
+            departmentId ? queryDb(`SELECT id FROM website_departments WHERE id = $1 AND website_id = $2`, [departmentId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+            sessionId ? queryDb(`SELECT id FROM website_sessions WHERE id = $1 AND website_id = $2`, [sessionId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+            classId ? queryDb(`SELECT id FROM website_classes WHERE id = $1 AND website_id = $2`, [classId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+            sectionId ? queryDb(`SELECT id FROM website_sections WHERE id = $1 AND website_id = $2`, [sectionId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+        ]);
+        if (subjCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid subject.' }, { status: 400 });
+        if (deptCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid department.' }, { status: 400 });
+        if (sessCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid session.' }, { status: 400 });
+        if (classCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid class.' }, { status: 400 });
+        if (secCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid section.' }, { status: 400 });
 
         const fullMarks = body.full_marks !== undefined && body.full_marks !== '' ? Math.max(0, Number(body.full_marks) || 0) : existing.full_marks;
         const passMarks = body.pass_marks !== undefined && body.pass_marks !== '' ? Math.max(0, Number(body.pass_marks) || 0) : existing.pass_marks;

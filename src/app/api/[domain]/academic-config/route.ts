@@ -23,7 +23,7 @@ export async function GET(request: any, context: any) {
                             d.description,
                             di.motto,
                             di.summary,
-                            COALESCE((SELECT COUNT(*) FROM website_classes wc WHERE wc.website_id = d.website_id AND wc.department_id = d.id), 0)::int AS class_count
+                            COALESCE((SELECT COUNT(DISTINCT was.class_id) FROM website_academic_subjects was WHERE was.website_id = d.website_id AND was.department_id = d.id AND was.class_id IS NOT NULL), 0)::int AS class_count
                      FROM website_departments d
                      LEFT JOIN website_department_information di ON di.department_id = d.id AND di.website_id = d.website_id
                      WHERE d.website_id = $1 AND d.is_active = TRUE

@@ -15,6 +15,7 @@ import {
   fetchWebsiteModulesCache,
   invalidateWebsiteModulesCache,
   setWebsiteContextCache,
+  fetchWebsiteAcademicConfigCache,
   invalidateWebsiteAcademicConfigCache,
 } from '../redis/redisClient';
 import { expandModuleKeys } from '../modules/moduleMappings';
@@ -561,7 +562,10 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
         `Website modules load (${website.id})`
       ),
       raceTimeout(
-        query(`SELECT * FROM website_academic_configs WHERE website_id = $1 LIMIT 1`, [website.id]),
+        fetchWebsiteAcademicConfigCache(website.id, async () => {
+          const cfgRes = await query(`SELECT * FROM website_academic_configs WHERE website_id = $1 LIMIT 1`, [website.id]);
+          return cfgRes?.rows?.[0] ? normalizeAcademicConfig(cfgRes.rows[0]) : normalizeAcademicConfig(null);
+        }),
         moduleTimeoutMs,
         `Website academic config load (${website.id})`
       ),
@@ -649,7 +653,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
     website.allowed_module_slugs = allowedControlModuleSlugs;
     website.allowedModules = allowedControlModuleSlugs;
 
-    const rawCfg = cfgResult.status === 'fulfilled' ? cfgResult.value?.rows?.[0] : null;
+    const rawCfg = cfgResult.status === 'fulfilled' ? cfgResult.value : null;
     website.academic_config = normalizeAcademicConfig(rawCfg);
     website.academicConfig = website.academic_config;
 

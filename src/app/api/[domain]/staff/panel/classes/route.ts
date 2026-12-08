@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { verifyAcademicDimensionEnabled } from 'src/lib/modules/academicConfig';
+const CLASS_MODULES = ['class-setup', 'classes', 'routine'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    const auth = await verifyStaffModuleAccess(request, context, ['class-setup', 'classes', 'routine'], action);
+    const auth = await verifyStaffModuleAccess(request, context, CLASS_MODULES, action);
     if (auth.error)
         return auth;
     const dim = await verifyAcademicDimensionEnabled(auth.website, 'class');
@@ -29,6 +30,7 @@ export async function GET(request: any, context: any) {
             success: true,
             locked: Boolean(auth.academicDim?.locked),
             academicConfig: auth.academicDim?.config || null,
+            permissions: getStaffModuleActionPermissions(auth, CLASS_MODULES),
             classes: result.rows,
             payload: {
                 classes: result.rows,

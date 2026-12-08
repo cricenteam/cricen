@@ -1,14 +1,17 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+const PERIOD_MODULES = ['routine', 'class-setup', 'settings', 'class-periods'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    return verifyStaffModuleAccess(request, context, ['routine', 'class-setup', 'settings'], action);
+    return verifyStaffModuleAccess(request, context, PERIOD_MODULES, action);
 }
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'view');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+        const academicConfig = await getWebsiteAcademicConfig(auth.website);
         const { searchParams } = new URL(request.url);
         const dayId = searchParams.get('day_id');
         let queryText = `
@@ -30,6 +33,8 @@ export async function GET(request: any, context: any) {
         const result = await queryDb(queryText, params);
         return NextResponse.json({
             success: true,
+            academicConfig,
+            permissions: getStaffModuleActionPermissions(auth, PERIOD_MODULES),
             periods: result.rows,
             payload: { periods: result.rows }
         });
@@ -41,7 +46,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'create');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await request.json().catch(() => ({}));
@@ -124,13 +129,19 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'edit');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await request.json().catch(() => ({}));
         const { id, day_id, name, start_time, end_time, is_break } = body;
         if (!id) {
             return NextResponse.json({ success: false, error: 'Period ID is required.' }, { status: 400 });
+        }
+        if (day_id !== undefined && day_id !== null && day_id !== '') {
+            const dayCheck = await queryDb(`SELECT id FROM website_days WHERE id = $1 AND website_id = $2 LIMIT 1`, [day_id, auth.website.id]);
+            if (dayCheck.rows.length === 0) {
+                return NextResponse.json({ success: false, error: 'Selected day does not exist in this portal.' }, { status: 404 });
+            }
         }
         const updateRes = await queryDb(`UPDATE website_periods
        SET day_id = COALESCE($1, day_id),
@@ -168,7 +179,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'delete');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const { searchParams } = new URL(request.url);

@@ -1,11 +1,16 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 
 export default function ClassSectionPage() {
   const params: any = useParams();
   const domain = params?.domain || '';
   const [sections, setSections] = useState<any>([]);
+  const [academicConfig, setAcademicConfig] = useState<any>(null);
+  const [locked, setLocked] = useState<boolean>(false);
+  const [permissions, setPermissions] = useState<any>({ canCreate: true, canEdit: true, canDelete: true });
+  const [hasFetched, setHasFetched] = useState<boolean>(false);
   const [loading, setLoading] = useState<any>(true);
   const [searchTerm, setSearchTerm] = useState<any>('');
   const [isFormOpen, setIsFormOpen] = useState<any>(false);
@@ -30,8 +35,12 @@ export default function ClassSectionPage() {
       const secData = await res.json();
       if (secData.success) {
         setSections(secData.sections || []);
+        if (secData.academicConfig) setAcademicConfig(secData.academicConfig);
+        if (secData.locked !== undefined) setLocked(Boolean(secData.locked));
+        if (secData.permissions) setPermissions(secData.permissions);
       }
       else {
+        if (secData.locked) setLocked(true);
         setErrorMsg(secData.error || 'Failed to fetch sections.');
       }
     }
@@ -39,6 +48,7 @@ export default function ClassSectionPage() {
       setErrorMsg('Network error fetching sections data.');
     }
     finally {
+      setHasFetched(true);
       setLoading(false);
     }
   }, [domain]);
@@ -153,37 +163,93 @@ export default function ClassSectionPage() {
     }
   };
 
-  return (<div className="w-full space-y-4">
+  const sectionLabel = academicConfig?.labels?.section || 'Section';
+  const isLocked = locked || Boolean(academicConfig && !academicConfig.use_section);
+
+  if (loading && !hasFetched) {
+    return (
+      <div className="w-full min-h-[50vh] flex items-center justify-center">
+        <div className="loader loader-sm" />
+      </div>
+    );
+  }
+
+  if (isLocked) {
+    return (
+      <div className="w-full max-w-xl mx-auto my-8 p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-center space-y-3">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-white">{sectionLabel} Module Disabled</h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          The {sectionLabel} dimension is currently turned off in Education System settings.
+        </p>
+        <Link
+          href={`/${domain}/staff-panel/system`}
+          className="inline-flex items-center px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium transition"
+        >
+          Configure Education System
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full space-y-4">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h1 className="text-base font-semibold text-slate-900 dark:text-white">{sectionLabel} Management</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Manage {sectionLabel.toLowerCase()} capacities, assigned rooms, and enrollments.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => fetchData(false)}
+            className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition cursor-pointer text-xs font-medium"
+          >
+            Refresh
+          </button>
+          {permissions.canCreate && (
+            <button
+              type="button"
+              onClick={openCreateForm}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer"
+            >
+              <span>+ Add {sectionLabel}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Sections</p>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total {sectionLabel}s</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">{sections.length}</span>
             <span className="text-[10px] font-medium text-slate-500">Independent Units</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Section Capacity</p>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{sectionLabel} Capacity</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-xl font-semibold text-secondary dark:text-secondary-light font-mono">
               {sections.reduce((sum: any, s: any) => sum + (parseInt(s.capacity, 10) || 0), 0)}
             </span>
-            <span className="text-[10px] font-medium text-emerald-600">Total Seats</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Total Seats</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Assigned Students</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-semibold text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-xl font-semibold text-primary dark:text-primary-light font-mono">
               {sections.reduce((sum: any, s: any) => sum + (parseInt(s.student_count, 10) || 0), 0)}
             </span>
-            <span className="text-[10px] font-medium text-blue-600">Enrolled</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Enrolled</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Rooms Assigned</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-slate-800 dark:text-slate-200 font-mono">
@@ -194,21 +260,26 @@ export default function ClassSectionPage() {
         </div>
       </div>
 
-      {successMsg && (<div className="p-3 rounded text-xs bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
+      {successMsg && (
+        <div className="p-3 rounded text-xs bg-secondary/10 border border-secondary/30 text-secondary-dark dark:text-secondary-light flex items-center justify-between">
           <span>{successMsg}</span>
           <button type="button" onClick={() => setSuccessMsg('')} className="text-[10px] font-mono cursor-pointer hover:underline">DISMISS</button>
-        </div>)}
-      {errorMsg && (<div className="p-3 rounded text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 flex items-center justify-between">
+        </div>
+      )}
+      {errorMsg && (
+        <div className="p-3 rounded text-xs bg-primary/5 border border-primary/25 text-primary-dark dark:text-primary-light flex items-center justify-between">
           <span>{errorMsg}</span>
           <button type="button" onClick={() => setErrorMsg('')} className="text-[10px] font-mono cursor-pointer hover:underline">DISMISS</button>
-        </div>)}
+        </div>
+      )}
 
-      {deleteConfirmId && (<div className="p-4 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-slate-900 dark:text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in">
+      {deleteConfirmId && (
+        <div className="p-4 rounded bg-primary/5 border border-primary/25 text-slate-900 dark:text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold text-rose-900 dark:text-rose-200">
-              Confirm Deleting Section: {sections.find((s: any) => s.id === deleteConfirmId)?.name || `#${deleteConfirmId}`}?
+            <p className="text-xs font-semibold text-primary-dark dark:text-primary-light">
+              Confirm Deleting {sectionLabel}: {sections.find((s: any) => s.id === deleteConfirmId)?.name || `#${deleteConfirmId}`}?
             </p>
-            <p className="text-[11px] text-rose-700 dark:text-rose-300/80 mt-0.5">
+            <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
               This will unassign students and routine schedules registered in this section.
             </p>
           </div>
@@ -216,21 +287,23 @@ export default function ClassSectionPage() {
             <button type="button" onClick={() => setDeleteConfirmId(null)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 cursor-pointer">
               Cancel
             </button>
-            <button type="button" onClick={() => handleDelete(deleteConfirmId)} disabled={deletingId === deleteConfirmId} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
+            <button type="button" onClick={() => handleDelete(deleteConfirmId)} disabled={deletingId === deleteConfirmId} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
               {deletingId === deleteConfirmId ? <span>Deleting...</span> : <span>Confirm Delete</span>}
             </button>
           </div>
-        </div>)}
+        </div>
+      )}
 
-      {isFormOpen && (<div ref={formSectionRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm space-y-4 animate-fade-in">
+      {isFormOpen && (
+        <div ref={formSectionRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-600"/>
+              <span className="w-2 h-2 rounded-full bg-primary" />
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                {editingSection ? `Edit Section: ${editingSection.name}` : 'Create New Section / Batch'}
+                {editingSection ? `Edit ${sectionLabel}: ${editingSection.name}` : `Create New ${sectionLabel} / Batch`}
               </h3>
             </div>
-            <button type="button" onClick={closeForm} className="text-slate-400 hover:text-slate-700 dark:hover:text-white px-2 py-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Close form">
+            <button type="button" onClick={closeForm} className="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-white px-2 py-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Close form">
               Close
             </button>
           </div>
@@ -239,23 +312,23 @@ export default function ClassSectionPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Section Name / Title <span className="text-rose-500">*</span>
+                  {sectionLabel} Name / Title <span className="text-primary">*</span>
                 </label>
-                <input type="text" aria-label="Section Name" value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900"/>
+                <input type="text" aria-label="Section Name" value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Max Student Capacity (Seats)
                 </label>
-                <input type="number" aria-label="Max Student Capacity" min="1" max="1000" value={formData.capacity} onChange={(e: any) => setFormData({ ...formData, capacity: e.target.value })} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono"/>
+                <input type="number" aria-label="Max Student Capacity" min="1" max="1000" value={formData.capacity} onChange={(e: any) => setFormData({ ...formData, capacity: e.target.value })} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono" />
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Assigned Room / Venue Number
                 </label>
-                <input type="text" aria-label="Assigned Room or Venue Number" value={formData.room_number} onChange={(e: any) => setFormData({ ...formData, room_number: e.target.value })} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
+                <input type="text" aria-label="Assigned Room or Venue Number" value={formData.room_number} onChange={(e: any) => setFormData({ ...formData, room_number: e.target.value })} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
               </div>
             </div>
 
@@ -263,41 +336,47 @@ export default function ClassSectionPage() {
               <button type="button" onClick={closeForm} className="px-3.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer disabled:opacity-50 min-w-[110px] flex items-center justify-center gap-1.5">
-                {submitting ? (<span>Saving...</span>) : editingSection ? (<span>Update Section</span>) : (<span>Create Section</span>)}
+              <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50 min-w-[110px] flex items-center justify-center gap-1.5">
+                {submitting ? <span>Saving...</span> : editingSection ? <span>Update {sectionLabel}</span> : <span>Create {sectionLabel}</span>}
               </button>
             </div>
           </form>
-        </div>)}
+        </div>
+      )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-1 max-w-md">
-            <input type="text" aria-label="Search section or room" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900"/>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={() => fetchData(false)} className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer text-xs" title="Refresh">
-              Refresh
-            </button>
-            <button type="button" onClick={openCreateForm} className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer">
-              <span>+ Add Section</span>
-            </button>
+            <input
+              type="text"
+              aria-label="Search section or room"
+              placeholder={`Search ${sectionLabel.toLowerCase()} or room...`}
+              value={searchTerm}
+              onChange={(e: any) => setSearchTerm(e.target.value)}
+              className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+            />
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          {loading ? (<div className="py-12 flex justify-center items-center">
-              <div className="loader loader-sm"/>
-            </div>) : filteredSections.length === 0 ? (<div className="py-12 text-center space-y-2">
-              <p className="text-xs font-medium text-slate-600 dark:text-slate-400">No sections found.</p>
-              <button type="button" onClick={openCreateForm} className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
-                Create your first section
-              </button>
-            </div>) : (<table className="w-full text-left text-xs">
+          {loading ? (
+            <div className="py-12 flex justify-center items-center">
+              <div className="loader loader-sm" />
+            </div>
+          ) : filteredSections.length === 0 ? (
+            <div className="py-12 text-center space-y-2">
+              <p className="text-xs font-medium text-slate-600 dark:text-slate-400">No {sectionLabel.toLowerCase()}s found.</p>
+              {permissions.canCreate && (
+                <button type="button" onClick={openCreateForm} className="text-xs text-primary dark:text-primary-light hover:underline cursor-pointer">
+                  Create your first {sectionLabel.toLowerCase()}
+                </button>
+              )}
+            </div>
+          ) : (
+            <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider">
-                  <th className="py-2.5 px-3">Section Name</th>
+                  <th className="py-2.5 px-3">{sectionLabel} Name</th>
                   <th className="py-2.5 px-3">Max Capacity</th>
                   <th className="py-2.5 px-3">Assigned Room</th>
                   <th className="py-2.5 px-3">Students</th>
@@ -305,7 +384,8 @@ export default function ClassSectionPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
-                {filteredSections.map((sec: any) => (<tr key={sec.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
+                {filteredSections.map((sec: any) => (
+                  <tr key={sec.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="py-3 px-3 font-semibold text-slate-900 dark:text-white">
                       <span>{sec.name}</span>
                     </td>
@@ -313,27 +393,38 @@ export default function ClassSectionPage() {
                       {sec.capacity} seats
                     </td>
                     <td className="py-3 px-3">
-                      {sec.room_number ? (<span className="text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                      {sec.room_number ? (
+                        <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300">
                           {sec.room_number}
-                        </span>) : (<span className="text-slate-400 italic">Not set</span>)}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 italic">Not set</span>
+                      )}
                     </td>
-                    <td className="py-3 px-3 font-mono text-blue-600 dark:text-blue-400">
+                    <td className="py-3 px-3 font-mono text-primary dark:text-primary-light">
                       {sec.student_count || 0}
                     </td>
                     <td className="py-3 px-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button type="button" onClick={() => openEditForm(sec)} className="px-2 py-1 rounded text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Edit">
-                          Edit
-                        </button>
-                        <button type="button" onClick={() => setDeleteConfirmId(sec.id)} className="px-2 py-1 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer" title="Delete">
-                          Delete
-                        </button>
+                        {permissions.canEdit && (
+                          <button type="button" onClick={() => openEditForm(sec)} className="px-2 py-1 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light hover:bg-primary/10 transition cursor-pointer" title="Edit">
+                            Edit
+                          </button>
+                        )}
+                        {permissions.canDelete && (
+                          <button type="button" onClick={() => setDeleteConfirmId(sec.id)} className="px-2 py-1 rounded text-primary dark:text-primary-light hover:bg-primary/10 transition cursor-pointer" title="Delete">
+                            Delete
+                          </button>
+                        )}
                       </div>
                     </td>
-                  </tr>))}
+                  </tr>
+                ))}
               </tbody>
-            </table>)}
+            </table>
+          )}
         </div>
       </div>
-    </div>);
+    </div>
+  );
 }

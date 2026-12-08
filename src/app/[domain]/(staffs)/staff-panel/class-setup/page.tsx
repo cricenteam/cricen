@@ -1,11 +1,16 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 
 export default function ClassSetupPage() {
   const params: any = useParams();
   const domain = params?.domain || '';
   const [classes, setClasses] = useState<any>([]);
+  const [academicConfig, setAcademicConfig] = useState<any>(null);
+  const [locked, setLocked] = useState<boolean>(false);
+  const [permissions, setPermissions] = useState<any>({ canCreate: true, canEdit: true, canDelete: true });
+  const [hasFetched, setHasFetched] = useState<boolean>(false);
   const [loading, setLoading] = useState<any>(true);
   const [searchTerm, setSearchTerm] = useState<any>('');
   const [isFormOpen, setIsFormOpen] = useState<any>(false);
@@ -31,8 +36,12 @@ export default function ClassSetupPage() {
       const data = await res.json();
       if (data.success) {
         setClasses(data.classes || []);
+        if (data.academicConfig) setAcademicConfig(data.academicConfig);
+        if (data.locked !== undefined) setLocked(Boolean(data.locked));
+        if (data.permissions) setPermissions(data.permissions);
       }
       else {
+        if (data.locked) setLocked(true);
         setErrorMsg(data.error || 'Failed to fetch classes.');
       }
     }
@@ -40,6 +49,7 @@ export default function ClassSetupPage() {
       setErrorMsg('Network error fetching classes.');
     }
     finally {
+      setHasFetched(true);
       setLoading(false);
     }
   }, [domain]);
@@ -165,10 +175,31 @@ export default function ClassSetupPage() {
     }
   };
 
+  const classLabel = academicConfig?.labels?.class || 'Class';
+  const isLocked = locked || Boolean(academicConfig && !academicConfig.use_class);
+
+  if (loading && !hasFetched) {
+    return (<div className="w-full min-h-[50vh] flex items-center justify-center">
+        <div className="loader loader-sm" />
+      </div>);
+  }
+
+  if (isLocked) {
+    return (<div className="w-full max-w-xl mx-auto my-8 p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-center space-y-3 shadow-2xs">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{classLabel} Setup Disabled</h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          The {classLabel} dimension is currently turned off in Education System settings.
+        </p>
+        <Link href={`/${domain}/staff-panel/system`} className="inline-flex items-center px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium">
+          Configure Education System
+        </Link>
+      </div>);
+  }
+
   return (<div className="w-full space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Classes</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total {classLabel}es</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">{classes.length}</span>
             <span className="text-[10px] font-medium text-slate-500">Independent Levels</span>
@@ -186,27 +217,27 @@ export default function ClassSetupPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Mapped Subjects</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-semibold text-emerald-600 dark:text-emerald-400 font-mono">{totalSubjects}</span>
-            <span className="text-[10px] font-medium text-emerald-600">Curriculum Links</span>
+            <span className="text-xl font-semibold text-secondary dark:text-secondary-light font-mono">{totalSubjects}</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Curriculum Links</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Profiles Configured</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-semibold text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-xl font-semibold text-primary dark:text-primary-light font-mono">
               {classes.filter((c: any) => c.has_information).length}
             </span>
-            <span className="text-[10px] font-medium text-blue-600">With Class Info</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">With Info</span>
           </div>
         </div>
       </div>
 
-      {successMsg && (<div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 rounded text-xs text-emerald-800 dark:text-emerald-200 font-medium">
+      {successMsg && (<div className="p-3 bg-secondary/10 border border-secondary/20 rounded text-xs text-secondary-dark dark:text-secondary-light font-medium">
           {successMsg}
         </div>)}
 
-      {errorMsg && (<div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded text-xs text-rose-800 dark:text-rose-200 font-medium">
+      {errorMsg && (<div className="p-3 bg-primary/10 border border-primary/30 rounded text-xs text-primary-dark dark:text-primary-light font-medium">
           {errorMsg}
         </div>)}
 
@@ -214,13 +245,13 @@ export default function ClassSetupPage() {
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                {editingClass ? `Edit Class: ${editingClass.name}` : 'Create New Class'}
+                {editingClass ? `Edit ${classLabel}: ${editingClass.name}` : `Create New ${classLabel}`}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Define independent class level, unique code, and default seat capacity.
               </p>
             </div>
-            <button type="button" onClick={closeForm} className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
+            <button type="button" onClick={closeForm} className="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
               Close
             </button>
           </div>
@@ -229,23 +260,23 @@ export default function ClassSetupPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Class Name <span className="text-rose-500">*</span>
+                  {classLabel} Name <span className="text-primary">*</span>
                 </label>
-                <input type="text" aria-label="Class Name" value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900"/>
+                <input type="text" aria-label="Class Name" value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Class Code / Identifier <span className="text-rose-500">*</span>
+                  {classLabel} Code / Identifier <span className="text-primary">*</span>
                 </label>
-                <input type="text" aria-label="Class Code" value={formData.code} onChange={(e: any) => setFormData({ ...formData, code: e.target.value })} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono uppercase"/>
+                <input type="text" aria-label="Class Code" value={formData.code} onChange={(e: any) => setFormData({ ...formData, code: e.target.value })} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono uppercase"/>
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Maximum Seat Capacity
                 </label>
-                <input type="number" aria-label="Maximum Seat Capacity" min="1" max="2000" value={formData.max_seats} onChange={(e: any) => setFormData({ ...formData, max_seats: e.target.value })} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono"/>
+                <input type="number" aria-label="Maximum Seat Capacity" min="1" max="2000" value={formData.max_seats} onChange={(e: any) => setFormData({ ...formData, max_seats: e.target.value })} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono"/>
               </div>
             </div>
 
@@ -253,15 +284,15 @@ export default function ClassSetupPage() {
               <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Description / Remarks
               </label>
-              <input type="text" aria-label="Description" value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
+              <input type="text" aria-label="Description" value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={closeForm} className="px-3.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer disabled:opacity-50 min-w-[110px] flex items-center justify-center gap-1.5">
-                {submitting ? (<span>Saving...</span>) : editingClass ? (<span>Update Class</span>) : (<span>Create Class</span>)}
+              <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50 min-w-[110px] flex items-center justify-center gap-1.5">
+                {submitting ? (<span>Saving...</span>) : editingClass ? (<span>Update {classLabel}</span>) : (<span>Create {classLabel}</span>)}
               </button>
             </div>
           </form>
@@ -270,32 +301,34 @@ export default function ClassSetupPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-1 max-w-md">
-            <input type="text" aria-label="Search classes" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900"/>
+            <input type="text" aria-label="Search classes" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
           </div>
 
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => fetchClasses(false)} className="px-2.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">
               Refresh
             </button>
-            <button type="button" onClick={openCreateForm} className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer">
-              <span>+ Add Class</span>
-            </button>
+            {permissions.canCreate && (
+              <button type="button" onClick={openCreateForm} className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer">
+                <span>+ Add {classLabel}</span>
+              </button>
+            )}
           </div>
         </div>
 
         <div className="overflow-x-auto">
           {loading ? (<div className="py-12 flex justify-center items-center">
-              <span className="text-xs text-slate-400">Loading classes...</span>
+              <div className="loader loader-sm" />
             </div>) : filteredClasses.length === 0 ? (<div className="py-12 text-center space-y-2">
-              <p className="text-xs font-medium text-slate-600 dark:text-slate-400">No classes configured yet.</p>
-              <button type="button" onClick={openCreateForm} className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
-                Set up your first school class
-              </button>
+              <p className="text-xs font-medium text-slate-600 dark:text-slate-400">No {classLabel.toLowerCase()}es configured yet.</p>
+              {permissions.canCreate && <button type="button" onClick={openCreateForm} className="text-xs text-primary dark:text-primary-light hover:underline cursor-pointer">
+                Set up your first school {classLabel.toLowerCase()}
+              </button>}
             </div>) : (<table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider">
-                  <th className="py-2.5 px-3">Class / Grade</th>
-                  <th className="py-2.5 px-3">Class Code</th>
+                  <th className="py-2.5 px-3">{classLabel} / Level</th>
+                  <th className="py-2.5 px-3">Code</th>
                   <th className="py-2.5 px-3">Max Seats</th>
                   <th className="py-2.5 px-3">Subjects</th>
                   <th className="py-2.5 px-3 text-right">Actions</th>
@@ -305,7 +338,7 @@ export default function ClassSetupPage() {
                 {filteredClasses.map((item: any) => (<tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="py-3 px-3 font-semibold text-slate-900 dark:text-white">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-semibold text-[11px] text-slate-700 dark:text-slate-300 shrink-0">
+                        <div className="w-7 h-7 rounded bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center font-semibold text-[11px] border border-primary/20 shrink-0">
                           {item.name?.slice(0, 2).toUpperCase() || 'CL'}
                         </div>
                         <div>
@@ -323,25 +356,27 @@ export default function ClassSetupPage() {
                       {item.max_seats} seats
                     </td>
                     <td className="py-3 px-3">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-secondary dark:text-secondary-light">
                         <span>{item.subject_count || 0} subjects</span>
                       </span>
                     </td>
                     <td className="py-3 px-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button type="button" onClick={() => openEditForm(item)} className="px-2 py-1 rounded text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-                          Edit
-                        </button>
-                        {deleteConfirmId === item.id ? (<div className="inline-flex items-center gap-1">
-                            <button type="button" onClick={() => handleDelete(item.id)} disabled={deletingId === item.id} className="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-semibold hover:bg-rose-700 cursor-pointer disabled:opacity-50">
+                        {permissions.canEdit && (
+                          <button type="button" onClick={() => openEditForm(item)} className="px-2 py-1 rounded text-slate-500 hover:text-primary hover:bg-primary/10 transition cursor-pointer">
+                            Edit
+                          </button>
+                        )}
+                        {permissions.canDelete && (deleteConfirmId === item.id ? (<div className="inline-flex items-center gap-1">
+                            <button type="button" onClick={() => handleDelete(item.id)} disabled={deletingId === item.id} className="px-2 py-1 rounded bg-primary text-white text-[10px] font-semibold hover:bg-primary-dark cursor-pointer disabled:opacity-50">
                               {deletingId === item.id ? 'Deleting...' : 'Confirm'}
                             </button>
                             <button type="button" onClick={() => setDeleteConfirmId(null)} className="px-1.5 py-1 rounded text-slate-400 hover:text-slate-600 text-[10px] cursor-pointer">
                               Cancel
                             </button>
-                          </div>) : (<button type="button" onClick={() => setDeleteConfirmId(item.id)} className="px-2 py-1 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer">
+                          </div>) : (<button type="button" onClick={() => setDeleteConfirmId(item.id)} className="px-2 py-1 rounded text-primary hover:text-primary-dark hover:bg-primary/10 transition cursor-pointer">
                             Delete
-                          </button>)}
+                          </button>))}
                       </div>
                     </td>
                   </tr>))}

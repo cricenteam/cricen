@@ -1,5 +1,6 @@
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
 import { getStaffSession, hasStaffModulePermission } from './staff';
+import { getCreatorSession } from './creator';
 import { getOfficerSession } from './officer';
 import { getTeacherSession } from './teacher';
 import { getStudentSession } from './students';
@@ -11,10 +12,29 @@ export async function verifyStaffClassroomAccess(request: any, context?: any, ac
     return { error: 'Educational institution portal not found.', status: 404, code: 'WEBSITE_NOT_FOUND' };
   }
 
-  const hasAllowance = (await hasTenantModuleAllowance(website, 'routine')) || (await hasTenantModuleAllowance(website, 'sis'));
+  const creatorSession = await getCreatorSession(request);
+  if (creatorSession && (String(creatorSession.id) === String(website.creator_id) || creatorSession.isDeveloper)) {
+    return {
+      website,
+      isCreator: true,
+      actor: {
+        type: 'creator',
+        id: creatorSession.id,
+        name: creatorSession.name || 'Administrator',
+        email: creatorSession.email || null,
+        role: 'creator',
+      },
+      allowed: true,
+    };
+  }
+
+  const hasAllowance =
+    (await hasTenantModuleAllowance(website, 'lms')) ||
+    (await hasTenantModuleAllowance(website, 'routine')) ||
+    (await hasTenantModuleAllowance(website, 'sis'));
   if (!hasAllowance) {
     return {
-      error: "The 'routine' / 'sis' module is not included in this institution's subscription plan.",
+      error: "The 'lms' / 'routine' / 'sis' module is not included in this institution's subscription plan.",
       status: 403,
       code: 'MODULE_NOT_SUBSCRIBED',
       website,
@@ -34,6 +54,7 @@ export async function verifyStaffClassroomAccess(request: any, context?: any, ac
     }
 
     const hasClassroomPerm =
+      hasStaffModulePermission(staffSession, 'lms', action) ||
       hasStaffModulePermission(staffSession, 'routine', action) ||
       hasStaffModulePermission(staffSession, 'classrooms', action) ||
       hasStaffModulePermission(staffSession, 'classroom', action) ||

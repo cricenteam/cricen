@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+const DAY_MODULES = ['routine', 'class-setup', 'settings', 'class-days'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    return verifyStaffModuleAccess(request, context, ['routine', 'class-setup', 'settings'], action);
+    return verifyStaffModuleAccess(request, context, DAY_MODULES, action);
 }
 const DEFAULT_DAYS = [
     { name: 'Sunday', order: 1, status: 'on' },
@@ -15,9 +17,10 @@ const DEFAULT_DAYS = [
 ];
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'view');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+        const academicConfig = await getWebsiteAcademicConfig(auth.website);
         let result = await queryDb(`SELECT d.*,
               COALESCE((SELECT COUNT(*) FROM website_periods p WHERE p.day_id = d.id), 0)::int AS period_count
        FROM website_days d
@@ -37,6 +40,8 @@ export async function GET(request: any, context: any) {
         }
         return NextResponse.json({
             success: true,
+            academicConfig,
+            permissions: getStaffModuleActionPermissions(auth, DAY_MODULES),
             days: result.rows,
             payload: { days: result.rows }
         });
@@ -48,7 +53,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'create');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await request.json().catch(() => ({}));
@@ -67,12 +72,13 @@ export async function POST(request: any, context: any) {
         if (!name || !String(name).trim()) {
             return NextResponse.json({ success: false, error: 'Day name is required.' }, { status: 400 });
         }
+        const parsedOrder = Math.min(7, Math.max(1, parseInt(day_order, 10) || 1));
         const insertRes = await queryDb(`INSERT INTO website_days (website_id, name, day_order, status)
        VALUES ($1, $2, $3, $4)
        RETURNING *`, [
             auth.website.id,
             String(name).trim(),
-            parseInt(day_order, 10) || 1,
+            parsedOrder,
             status === 'off' ? 'off' : 'on'
         ]);
         return NextResponse.json({
@@ -91,7 +97,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'edit');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await request.json().catch(() => ({}));
@@ -99,6 +105,7 @@ export async function PUT(request: any, context: any) {
         if (!id) {
             return NextResponse.json({ success: false, error: 'Day ID is required.' }, { status: 400 });
         }
+        const parsedOrder = day_order !== undefined ? Math.min(7, Math.max(1, parseInt(day_order, 10) || 1)) : null;
         const updateRes = await queryDb(`UPDATE website_days
        SET name = COALESCE($1, name),
            day_order = COALESCE($2, day_order),
@@ -107,7 +114,7 @@ export async function PUT(request: any, context: any) {
        WHERE id = $4 AND website_id = $5
        RETURNING *`, [
             name !== undefined ? String(name).trim() : null,
-            day_order !== undefined ? parseInt(day_order, 10) : null,
+            parsedOrder,
             status !== undefined ? (status === 'off' ? 'off' : 'on') : null,
             id,
             auth.website.id
@@ -123,12 +130,15 @@ export async function PUT(request: any, context: any) {
     }
     catch (error: any) {
         console.error('Error in PUT day:', error);
+        if (error.code === '23505') {
+            return NextResponse.json({ success: false, error: 'A day with this name already exists.' }, { status: 409 });
+        }
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'delete');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const { searchParams } = new URL(request.url);

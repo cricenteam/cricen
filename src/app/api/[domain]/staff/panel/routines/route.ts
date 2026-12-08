@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { getWebsiteAcademicConfig, getEnabledAcademicDimensions } from 'src/lib/modules/academicConfig';
 
+const ROUTINE_MODULES = ['class-routine', 'routine', 'class-setup', 'subjects', 'class-subject'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    return verifyStaffModuleAccess(request, context, ['class-routine', 'routine', 'class-setup', 'subjects', 'class-subject'], action);
+    return verifyStaffModuleAccess(request, context, ROUTINE_MODULES, action);
 }
 
 function parseNullableId(val: any): number | null {
@@ -239,6 +240,7 @@ export async function GET(request: any, context: any) {
         const payload = {
             academicConfig: config,
             enabledDimensions,
+            permissions: getStaffModuleActionPermissions(auth, ROUTINE_MODULES),
             routines: routinesRes.rows,
             academicSubjects: academicSubjectsRes.rows,
             days: daysRes.rows,
@@ -409,7 +411,13 @@ export async function PUT(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Valid period is required.' }, { status: 400 });
         }
 
-        const periodCheck = await queryDb(`SELECT id, day_id FROM website_periods WHERE id = $1 AND website_id = $2`, [periodId, websiteId]);
+        const [subjCheck, dayCheck, periodCheck] = await Promise.all([
+            queryDb(`SELECT id FROM website_academic_subjects WHERE id = $1 AND website_id = $2`, [academicSubjectId, websiteId]),
+            queryDb(`SELECT id FROM website_days WHERE id = $1 AND website_id = $2`, [dayId, websiteId]),
+            queryDb(`SELECT id, day_id FROM website_periods WHERE id = $1 AND website_id = $2`, [periodId, websiteId]),
+        ]);
+        if (subjCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Academic subject mapping not found.' }, { status: 404 });
+        if (dayCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Day not found.' }, { status: 404 });
         if (periodCheck.rowCount === 0 || Number(periodCheck.rows[0].day_id) !== Number(dayId)) {
             return NextResponse.json({ success: false, error: 'Selected period does not belong to the chosen day.' }, { status: 400 });
         }

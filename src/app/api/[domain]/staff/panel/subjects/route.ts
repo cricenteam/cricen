@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 
+const SUBJECT_MODULES = ['subjects', 'class-subject', 'class-routine', 'routine'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    return verifyStaffModuleAccess(request, context, ['subjects', 'class-subject', 'class-routine'], action);
+    return verifyStaffModuleAccess(request, context, SUBJECT_MODULES, action);
 }
 
 export async function GET(request: any, context: any) {
@@ -13,24 +15,29 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
 
-        const result = await queryDb(
-            `SELECT s.id,
-                    s.website_id,
-                    s.name,
-                    s.code,
-                    s.type,
-                    s.description,
-                    s.created_at,
-                    s.updated_at,
-                    COALESCE((SELECT COUNT(*) FROM website_academic_subjects was WHERE was.subject_id = s.id AND was.website_id = s.website_id), 0)::int AS assignment_count
-             FROM website_subjects s
-             WHERE s.website_id = $1
-             ORDER BY s.name ASC`,
-            [auth.website.id]
-        );
+        const [result, academicConfig] = await Promise.all([
+            queryDb(
+                `SELECT s.id,
+                        s.website_id,
+                        s.name,
+                        s.code,
+                        s.type,
+                        s.description,
+                        s.created_at,
+                        s.updated_at,
+                        COALESCE((SELECT COUNT(*) FROM website_academic_subjects was WHERE was.subject_id = s.id AND was.website_id = s.website_id), 0)::int AS assignment_count
+                 FROM website_subjects s
+                 WHERE s.website_id = $1
+                 ORDER BY s.name ASC`,
+                [auth.website.id]
+            ),
+            getWebsiteAcademicConfig(auth.website),
+        ]);
 
         return NextResponse.json({
             success: true,
+            academicConfig,
+            permissions: getStaffModuleActionPermissions(auth, SUBJECT_MODULES),
             subjects: result.rows,
             payload: {
                 subjects: result.rows,

@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { getWebsiteAcademicConfig, getEnabledAcademicDimensions } from 'src/lib/modules/academicConfig';
 
+const HEAD_MODULES = ['department-head', 'departments', 'classes', 'sections', 'class-setup', 'routine'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    return verifyStaffModuleAccess(request, context, ['department-head', 'departments', 'classes', 'sections', 'class-setup', 'routine'], action);
+    return verifyStaffModuleAccess(request, context, HEAD_MODULES, action);
 }
 
 function parseNullableId(val: any): number | null {
@@ -122,6 +123,8 @@ export async function GET(request: any, context: any) {
         const payload = {
             academicConfig: config,
             enabledDimensions,
+            locked: enabledDimensions.length === 0,
+            permissions: getStaffModuleActionPermissions(auth, HEAD_MODULES),
             academic_heads: headsRes.rows,
             dept_heads: headsRes.rows,
             department_heads: headsRes.rows,
@@ -156,6 +159,10 @@ export async function POST(request: any, context: any) {
 
         const websiteId = auth.website.id;
         const config = await getWebsiteAcademicConfig(auth.website);
+        const enabledDims = getEnabledAcademicDimensions(config).filter((d) => d !== 'session');
+        if (enabledDims.length === 0) {
+            return NextResponse.json({ success: false, locked: true, error: 'Academic head scopes are disabled in Education System settings.' }, { status: 403 });
+        }
         const body = await request.json().catch(() => ({}));
 
         const teacherId = parseNullableId(body.teacher_id);
@@ -167,12 +174,26 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Please select a teacher.' }, { status: 400 });
         }
         if (!departmentId && !classId && !sectionId) {
-            return NextResponse.json({ success: false, error: 'Please select at least one scope (Department, Class, or Section).' }, { status: 400 });
+            return NextResponse.json({ success: false, error: 'Please select at least one enabled scope (Department, Class, or Section).' }, { status: 400 });
         }
 
-        const teacherCheck = await queryDb(`SELECT id FROM website_teachers WHERE id = $1 AND website_id = $2`, [teacherId, websiteId]);
+        const [teacherCheck, deptCheck, classCheck, secCheck] = await Promise.all([
+            queryDb(`SELECT id FROM website_teachers WHERE id = $1 AND website_id = $2`, [teacherId, websiteId]),
+            departmentId ? queryDb(`SELECT id FROM website_departments WHERE id = $1 AND website_id = $2`, [departmentId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+            classId ? queryDb(`SELECT id FROM website_classes WHERE id = $1 AND website_id = $2`, [classId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+            sectionId ? queryDb(`SELECT id FROM website_sections WHERE id = $1 AND website_id = $2`, [sectionId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+        ]);
         if (teacherCheck.rowCount === 0) {
             return NextResponse.json({ success: false, error: 'Selected teacher not found.' }, { status: 404 });
+        }
+        if (deptCheck.rowCount === 0) {
+            return NextResponse.json({ success: false, error: 'Selected department not found.' }, { status: 404 });
+        }
+        if (classCheck.rowCount === 0) {
+            return NextResponse.json({ success: false, error: 'Selected class not found.' }, { status: 404 });
+        }
+        if (secCheck.rowCount === 0) {
+            return NextResponse.json({ success: false, error: 'Selected section not found.' }, { status: 404 });
         }
 
         const existingRes = await queryDb(
@@ -252,6 +273,25 @@ export async function PUT(request: any, context: any) {
         }
         if (!departmentId && !classId && !sectionId) {
             return NextResponse.json({ success: false, error: 'At least one scope (Department, Class, or Section) must remain selected.' }, { status: 400 });
+        }
+
+        const [teacherCheck, deptCheck, classCheck, secCheck] = await Promise.all([
+            queryDb(`SELECT id FROM website_teachers WHERE id = $1 AND website_id = $2`, [teacherId, websiteId]),
+            departmentId ? queryDb(`SELECT id FROM website_departments WHERE id = $1 AND website_id = $2`, [departmentId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+            classId ? queryDb(`SELECT id FROM website_classes WHERE id = $1 AND website_id = $2`, [classId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+            sectionId ? queryDb(`SELECT id FROM website_sections WHERE id = $1 AND website_id = $2`, [sectionId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+        ]);
+        if (teacherCheck.rowCount === 0) {
+            return NextResponse.json({ success: false, error: 'Selected teacher not found.' }, { status: 404 });
+        }
+        if (deptCheck.rowCount === 0) {
+            return NextResponse.json({ success: false, error: 'Selected department not found.' }, { status: 404 });
+        }
+        if (classCheck.rowCount === 0) {
+            return NextResponse.json({ success: false, error: 'Selected class not found.' }, { status: 404 });
+        }
+        if (secCheck.rowCount === 0) {
+            return NextResponse.json({ success: false, error: 'Selected section not found.' }, { status: 404 });
         }
 
         await queryDb(
