@@ -136,14 +136,14 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
           </button>
 
           {isPending && (<Link href={`/creator/${creatorId}/payments/${paymentId}/pay`} className="px-5 py-2 rounded-lg bg-secondary hover:bg-secondary-dark text-white font-bold transition-all shadow-md shadow-secondary/20 flex items-center gap-1.5">
-              <span>Pay with SSLCommerz &rarr;</span>
+              <span>Pay Online Now &rarr;</span>
             </Link>)}
         </div>
       </div>
 
       {sslStatus === 'success' && isCompleted && (<div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <p className="font-bold text-sm">SSLCommerz Payment Verified &amp; Completed</p>
+            <p className="font-bold text-sm">Payment Verified &amp; Completed</p>
             <p className="text-xs text-emerald-700">Your transaction is confirmed and your subscription is now active.</p>
           </div>
           <Link href={`/creator/${creatorId}/subscription`} className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shrink-0">
@@ -158,7 +158,7 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
               <span>Unpaid Invoice Awaiting Settlement</span>
             </div>
             <p className="text-xs text-amber-700 leading-relaxed">
-              This subscription invoice is pending. Settle online now with SSLCommerz or provide Payment ID #{paymentId} to an authorized developer.
+              This subscription invoice is pending. Settle online now or provide Payment ID #{paymentId} to an authorized developer.
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
@@ -233,7 +233,9 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
               </div>
               <div className="flex justify-between">
                 <span>Payment Gateway:</span>
-                <strong className="text-slate-800 font-mono uppercase">{payment.payment_method || 'SSLCommerz'}</strong>
+                <strong className="text-slate-800 font-mono uppercase">
+                  {String(payment.payment_method || '').toLowerCase() === 'sslcommerz' ? 'Online Payment' : (payment.payment_method || 'Online Payment')}
+                </strong>
               </div>
               <div className="flex justify-between">
                 <span>Transaction Ref:</span>

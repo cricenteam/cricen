@@ -1,15 +1,18 @@
 import { NextResponse } from 'next/server';
-import pool from 'src/lib/database/db';
-import { initiateSslcommerzPayment } from 'src/lib/sslcommerz/gateway';
+import { queryDb } from 'src/lib/database/db';
+import {
+  initiateSslcommerzPayment,
+  upsertUnpaidPackageOrder,
+} from 'src/lib/sslcommerz/gateway';
 import { getCreatorSession } from 'src/lib/middleware/creator';
 
 export async function POST(request: any) {
-  const client = await pool.connect();
   try {
     const sessionCreator = await getCreatorSession(request);
     if (!sessionCreator?.id) {
       return NextResponse.json({ error: 'Unauthorized: Valid creator session required' }, { status: 401 });
     }
+
     const body = await request.json();
     const creatorId = Number(sessionCreator.id);
     const {
@@ -28,35 +31,33 @@ export async function POST(request: any) {
       return NextResponse.json({ error: 'packageId is required' }, { status: 400 });
     }
 
-    await client.query('BEGIN');
-
-    const pkgRes = await client.query(`SELECT * FROM packages WHERE id = $1 AND is_active = TRUE`, [packageId]);
+    const pkgRes = await queryDb(`SELECT * FROM packages WHERE id = $1 AND is_active = TRUE`, [packageId]);
     if (pkgRes.rows.length === 0) {
-      throw new Error('Selected package not found or inactive.');
+      return NextResponse.json({ error: 'Selected package not found or inactive.' }, { status: 404 });
     }
     const pkg = pkgRes.rows[0];
 
-    const creatorRes = await client.query(
-      `SELECT id, name, email, phone, address, city FROM creators WHERE id = $1`,
+    const creatorRes = await queryDb(
+      `SELECT id, name, email, phone, address, city, country FROM creators WHERE id = $1`,
       [creatorId]
     );
     if (creatorRes.rows.length === 0) {
-      throw new Error('Creator account not found.');
+      return NextResponse.json({ error: 'Creator account not found.' }, { status: 404 });
     }
     const creator = creatorRes.rows[0];
 
-    const isYearly = String(billingCycle).toLowerCase() === 'yearly';
-    const finalCurrency = String(currency || 'BDT').toUpperCase();
-    const currKey = `${finalCurrency.toLowerCase()}_per_month`;
-    const monthlyRate = Number(pkg[currKey] ?? pkg.bdt_per_month ?? 0);
-    const baseAmount = isYearly ? monthlyRate * 12 : monthlyRate;
+    const normalizedCycle: 'monthly' | 'yearly' = String(billingCycle).toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
+    const isYearly = normalizedCycle === 'yearly';
+    const finalCurrency = 'BDT';
+    const monthlyRate = Number(pkg.bdt_per_month ?? 0);
+    const baseAmount = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
 
     let promoRecord: any = null;
     let discountAmount = 0;
     const cleanPromo = promoCode ? String(promoCode).trim().toUpperCase() : null;
 
     if (cleanPromo) {
-      const promoRes = await client.query(
+      const promoRes = await queryDb(
         `SELECT * FROM promos WHERE UPPER(code) = UPPER($1) AND is_active = TRUE LIMIT 1`,
         [cleanPromo]
       );
@@ -67,7 +68,7 @@ export async function POST(request: any) {
         const isStarted = !promo.start_date || new Date(promo.start_date) <= now;
 
         if (isNotExpired && isStarted) {
-          const usageRes = await client.query(
+          const usageRes = await queryDb(
             `SELECT COUNT(*)::int AS count FROM promo_usages WHERE promo_id = $1 AND creator_id = $2`,
             [promo.id, creatorId]
           );
@@ -77,7 +78,7 @@ export async function POST(request: any) {
           if (usageCount < maxPerCreator) {
             let totalLimitOk = true;
             if (promo.max_total_uses !== null) {
-              const totalRes = await client.query(
+              const totalRes = await queryDb(
                 `SELECT COUNT(*)::int AS count FROM promo_usages WHERE promo_id = $1`,
                 [promo.id]
               );
@@ -97,93 +98,38 @@ export async function POST(request: any) {
     }
 
     const totalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
-    const invoiceNo = `INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const purchaseCode = `PUR-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const tempTxId = `TXN-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const billingCycleClean = isYearly ? 'yearly' : 'monthly';
-
-    const purchaseInsert = await client.query(
-      `INSERT INTO purchases (
-         creator_id, package_id, promo_id, purchase_code, billing_cycle,
-         base_amount, discount_amount, tax_amount, total_amount, currency, status, notes
-       ) VALUES (
-         $1, $2, $3, $4, $5,
-         $6, $7, 0.00, $8, $9, 'pending', 'Creator package checkout initiated'
-       ) RETURNING *`,
-      [
-        creatorId,
-        packageId,
-        promoRecord ? promoRecord.id : null,
-        purchaseCode,
-        billingCycleClean,
-        baseAmount,
-        discountAmount,
-        totalAmount,
-        finalCurrency,
-      ]
-    );
-    const purchase = purchaseInsert.rows[0];
-
-    const payInsert = await client.query(
-      `INSERT INTO payments (
-         purchase_id, creator_id, package_id, promo_id, billing_cycle,
-         invoice_no, transaction_id, amount, base_amount, discount_amount,
-         currency, payment_method, payment_gateway, status,
-         payer_email, payer_phone
-       ) VALUES (
-         $1, $2, $3, $4, $5,
-         $6, $7, $8, $9, $10,
-         $11, 'sslcommerz', 'sslcommerz', 'unpaid',
-         $12, $13
-       ) RETURNING *`,
-      [
-        purchase.id,
-        creatorId,
-        packageId,
-        promoRecord ? promoRecord.id : null,
-        billingCycleClean,
-        invoiceNo,
-        tempTxId,
-        totalAmount,
-        baseAmount,
-        discountAmount,
-        finalCurrency,
-        creator.email,
-        creator.phone,
-      ]
-    );
-
-    const payment = payInsert.rows[0];
-    const paymentRowId = payment.id;
-
-    if (promoRecord) {
-      await client.query(
-        `INSERT INTO promo_usages (promo_id, creator_id, payment_id, discount_amount)
-         VALUES ($1, $2, $3, $4)`,
-        [promoRecord.id, creatorId, paymentRowId, discountAmount]
-      );
-    }
+    const { purchase, payment } = await upsertUnpaidPackageOrder({
+      creatorId,
+      packageId: Number(packageId),
+      billingCycle: normalizedCycle,
+      currency: finalCurrency,
+      baseAmount,
+      discountAmount,
+      totalAmount,
+      promoId: promoRecord ? Number(promoRecord.id) : null,
+      paymentMethod: 'sslcommerz',
+      payerEmail: creator.email || null,
+      payerPhone: creator.phone || null,
+      notes: `Checkout order for ${pkg.name} (${normalizedCycle})`,
+    });
 
     if (createOnly) {
-      await client.query('COMMIT');
       return NextResponse.json({
         success: true,
-        paymentId: paymentRowId,
+        paymentId: payment.id,
         purchaseId: purchase.id,
         invoiceNo: payment.invoice_no,
-        creatorId,
         amount: totalAmount,
         currency: finalCurrency,
-        status: 'unpaid',
-        payment,
-        purchase,
+        status: payment.status || 'unpaid',
       });
     }
 
     const sslSession = await initiateSslcommerzPayment({
+      paymentId: payment.id,
       purchaseId: purchase.id,
-      paymentId: paymentRowId,
       creatorId,
+      packageId: Number(packageId),
       amount: totalAmount,
       currency: finalCurrency,
       customerName: creator.name,
@@ -191,29 +137,25 @@ export async function POST(request: any) {
       customerPhone: creator.phone,
       customerAddress: creator.address,
       customerCity: creator.city,
-      productName: `${pkg.name} (${billingCycle}) SaaS Subscription`,
+      customerCountry: creator.country,
+      productName: `${pkg.name} (${normalizedCycle}) Plan`,
       request,
     });
 
-    await client.query('COMMIT');
-
     return NextResponse.json({
       success: true,
-      paymentId: paymentRowId,
-      invoiceNo: payment.invoice_no,
-      creatorId,
       gateway: 'sslcommerz',
       gatewayUrl: sslSession.gatewayUrl,
-      checkoutUrl: sslSession.gatewayUrl,
-      sessionKey: sslSession.sessionKey,
+      paymentId: payment.id,
+      purchaseId: purchase.id,
       tranId: sslSession.tranId,
       amount: totalAmount,
       currency: finalCurrency,
     });
-  } catch (error: any) {
-    await client.query('ROLLBACK');
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  } finally {
-    client.release();
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err?.message || 'Failed to initiate payment checkout' },
+      { status: 500 }
+    );
   }
 }

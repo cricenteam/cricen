@@ -8,6 +8,7 @@ import {
     invalidateSubscriptionModulesCache,
     invalidateWebsiteModulesCache,
 } from 'src/lib/redis/redisClient';
+import { upsertUnpaidPackageOrder } from 'src/lib/sslcommerz/gateway';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -160,23 +161,26 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
             return NextResponse.json({ success: false, error: 'Subscription record not found.' }, { status: 404 });
         }
         const isYearly = String(body.billingCycle || sub.billing_cycle || '').toLowerCase() === 'yearly';
-        const billingCycle = isYearly ? 'yearly' : 'monthly';
-        const requestedCurrency = String(body.currency || 'BDT').toUpperCase();
-        const currency = ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'].includes(requestedCurrency) ? requestedCurrency : 'BDT';
-        const currKey = `${currency.toLowerCase()}_per_month`;
-        const monthlyRate = Number(sub[currKey] ?? sub.bdt_per_month ?? 0);
-        const baseAmount = isYearly ? monthlyRate * 12 : monthlyRate;
-        const purchaseCode = generateToken(12);
-        const invoiceNo = `INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-        const puRes = await queryDb(`INSERT INTO purchases (creator_id, package_id, purchase_code, billing_cycle, currency, base_amount, total_amount, status, notes)
-       VALUES ($1, $2, $3, $4, $5, $6, $6, 'pending', $7)
-       RETURNING *`, [creatorId, sub.package_id, purchaseCode, billingCycle, currency, baseAmount, `Renewal order for ${sub.package_name}`]);
-        const purchase = puRes.rows[0];
-        const txnId = generateToken(12);
-        const payRes = await queryDb(`INSERT INTO payments (purchase_id, creator_id, package_id, billing_cycle, invoice_no, transaction_id, amount, base_amount, discount_amount, currency, payment_method, payment_gateway, status, payment_date)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $7, 0.00, $8, 'sslcommerz', 'sslcommerz', 'pending', CURRENT_TIMESTAMP)
-       RETURNING *`, [purchase.id, creatorId, sub.package_id, billingCycle, invoiceNo, txnId, baseAmount, currency]);
-        const payment = payRes.rows[0];
+        const billingCycle: 'monthly' | 'yearly' = isYearly ? 'yearly' : 'monthly';
+        const currency = 'BDT';
+        const monthlyRate = Number(sub.bdt_per_month ?? 0);
+        const baseAmount = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
+        const creatorRes = await queryDb(`SELECT email, phone FROM creators WHERE id = $1 LIMIT 1`, [creatorId]);
+        const creatorRow = creatorRes.rows[0] || {};
+        const { purchase, payment } = await upsertUnpaidPackageOrder({
+            creatorId,
+            packageId: Number(sub.package_id),
+            billingCycle,
+            currency,
+            baseAmount,
+            discountAmount: 0,
+            totalAmount: baseAmount,
+            promoId: null,
+            paymentMethod: 'sslcommerz',
+            payerEmail: creatorRow.email || null,
+            payerPhone: creatorRow.phone || null,
+            notes: `Renewal order for ${sub.package_name}`,
+        });
         return NextResponse.json({
             success: true,
             requiresPayment: true,
@@ -185,7 +189,7 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
             payment,
             purchase,
             redirectUrl: `/creator/${creatorId}/payments/${payment.id}/pay`,
-            message: 'Renewal invoice created. Complete SSLCommerz payment to extend your subscription.',
+            message: 'Renewal invoice created. Complete payment to extend your subscription.',
         });
     }
     if (action === 'cancel') {

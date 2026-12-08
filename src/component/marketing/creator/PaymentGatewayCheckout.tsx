@@ -71,17 +71,17 @@ export default function PaymentGatewayCheckout({
       if (data.success && data.gatewayUrl) {
         window.location.href = data.gatewayUrl;
       } else {
-        setError(data.error || 'Failed to initiate SSLCommerz payment gateway. Please try again.');
+        setError(data.error || 'Failed to initiate payment gateway. Please try again.');
         setPaying(false);
       }
     } catch {
-      setError('Network error connecting to SSLCommerz.');
+      setError('Network error connecting to payment gateway.');
       setPaying(false);
     }
   };
 
   if (loading) {
-    return <LoadingScreen fullScreen={false} size="sm" label="Loading SSLCommerz checkout..." />;
+    return <LoadingScreen fullScreen={false} size="sm" label="Loading payment checkout..." />;
   }
 
   if (paymentSuccess) {
@@ -165,7 +165,7 @@ export default function PaymentGatewayCheckout({
           <div className="font-mono font-semibold text-slate-900 text-sm">
             {currencySymbol}{displayAmount.toLocaleString()} {displayCurrency}
           </div>
-          <div className="text-[10px] text-slate-500">SSLCommerz Gateway</div>
+          <div className="text-[10px] text-slate-500">Online Payment Gateway</div>
         </div>
       </div>
 
@@ -197,7 +197,7 @@ export default function PaymentGatewayCheckout({
             disabled={paying}
             className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer disabled:opacity-50"
           >
-            {paying ? 'Redirecting to SSLCommerz...' : 'Proceed to SSLCommerz →'}
+            {paying ? 'Redirecting to Payment Gateway...' : 'Proceed to Payment →'}
           </button>
         </div>
       </div>

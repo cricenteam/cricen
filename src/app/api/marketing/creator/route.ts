@@ -123,12 +123,21 @@ export async function GET(request: any) {
          ORDER BY w.id DESC LIMIT 50`, [creatorId]).catch(() => ({ rows: [] })),
             queryDb(`SELECT pay.*, 
                 (pay.amount * 100)::bigint AS amount_in_cents,
+                COALESCE(pay.package_id, pu.package_id) AS package_id,
                 p.name AS package_name, 
                 p.slug AS package_slug, 
-                pu.billing_cycle AS billing_interval
+                1 AS max_websites,
+                COALESCE(p.max_teachers, 0) AS max_teachers,
+                COALESCE(p.max_students, 0) AS max_students,
+                COALESCE(p.max_staff, 0) AS max_staff,
+                COALESCE(p.max_storage_mb, 5120) AS max_storage_mb,
+                pu.purchase_code,
+                pu.period_start,
+                pu.period_end,
+                COALESCE(pay.billing_cycle, pu.billing_cycle, 'monthly') AS billing_interval
          FROM payments pay
          LEFT JOIN purchases pu ON pay.purchase_id = pu.id
-         LEFT JOIN packages p ON pu.package_id = p.id
+         LEFT JOIN packages p ON COALESCE(pay.package_id, pu.package_id) = p.id
          WHERE pay.creator_id = $1
          ORDER BY pay.id DESC LIMIT 50`, [creatorId]).catch(() => ({ rows: [] })),
             queryDb(`SELECT p.id, p.name, p.slug, p.short_description, p.tagline, p.description,
@@ -305,7 +314,7 @@ export async function POST(request: any) {
         if (websiteActions.includes(action)) {
             return await handleWebsitesAction(body, sessionCreator, request);
         }
-        const purchaseActions = ['create_order', 'update_status'];
+        const purchaseActions = ['create_order', 'update_status', 'delete_purchase'];
         if (purchaseActions.includes(action)) {
             return await handlePurchasesAction(body, sessionCreator);
         }

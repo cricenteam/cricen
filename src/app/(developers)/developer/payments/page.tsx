@@ -17,6 +17,7 @@ export default function AdminPaymentsPage() {
     const [toastMessage, setToastMessage] = useState<any>('');
     const [errorMessage, setErrorMessage] = useState<any>('');
     const [confirmPaidTarget, setConfirmPaidTarget] = useState<any>(null);
+    const [confirmPaidMethod, setConfirmPaidMethod] = useState<string>('manual_payment');
     const [confirmPaidNotes, setConfirmPaidNotes] = useState<any>('');
     const [confirmDeleteTarget, setConfirmDeleteTarget] = useState<any>(null);
     const fetchPayments = async () => {
@@ -69,24 +70,25 @@ export default function AdminPaymentsPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     paymentId: confirmPaidTarget.id,
-                    payment_method: 'directpay',
-                    manual_payment_notes: confirmPaidNotes || 'DirectPay settlement verified by developer',
+                    payment_method: confirmPaidMethod || 'manual_payment',
+                    manual_payment_notes: confirmPaidNotes || 'Manual payment collected and verified by developer',
                 }),
             });
             const data = await res.json();
             if (data.success) {
-                setToastMessage(`Payment #${confirmPaidTarget.id} settled via DirectPay & subscription activated.`);
+                setToastMessage(`Payment #${confirmPaidTarget.id} marked paid (manual payment) & subscription updated for Creator #${confirmPaidTarget.creator_id}.`);
                 setConfirmPaidTarget(null);
                 setConfirmPaidNotes('');
+                setConfirmPaidMethod('manual_payment');
                 fetchPayments();
                 setTimeout(() => setToastMessage(''), 5000);
             }
             else {
-                setErrorMessage(data.error || 'Failed to settle payment via DirectPay.');
+                setErrorMessage(data.error || 'Failed to settle manual payment.');
             }
         }
         catch {
-            setErrorMessage('Error processing DirectPay settlement.');
+            setErrorMessage('Error processing manual payment settlement.');
         }
         finally {
             setUpdatingId(null);
@@ -172,7 +174,7 @@ export default function AdminPaymentsPage() {
             (statusFilter.toUpperCase() === 'PENDING' && (p.status?.toLowerCase() === 'pending' || p.status?.toLowerCase() === 'unpaid'));
         return matchesSearch && matchesStatus;
     });
-    const unpaidCount = payments.filter((p: any) => p.status === 'UNPAID' || p.status === 'PENDING' || p.status === 'pending').length;
+    const unpaidCount = payments.filter((p: any) => ['unpaid', 'pending', 'due'].includes(String(p.status || '').toLowerCase())).length;
     return (<div className="w-full space-y-4 text-xs">
       {toastMessage && (<div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
           <span className="font-medium">{toastMessage}</span>
@@ -272,8 +274,12 @@ export default function AdminPaymentsPage() {
                     No payment transactions found.
                   </td>
                 </tr>) : (filtered.map((p: any) => {
-            const isUnpaid = p.status === 'UNPAID' || p.status === 'PENDING' || p.status === 'pending';
-            const isCompleted = p.status === 'COMPLETED' || p.status === 'successful' || p.status === 'SUCCESSFUL';
+            const st = String(p.status || '').toLowerCase();
+            const isUnpaid = ['unpaid', 'pending', 'due'].includes(st);
+            const isCompleted = ['successful', 'completed', 'paid'].includes(st);
+            const gatewayDisplay = String(p.payment_gateway || '').toLowerCase() === 'manual_payment'
+                ? 'Manual Payment'
+                : (p.payment_gateway || p.payment_method || '—');
             const numAmount = Number(p.amount !== undefined ? p.amount : (Number(p.amount_in_cents || 0) / 100));
             const curr = String(p.currency || 'BDT').toUpperCase();
             const sym = curr === 'BDT' ? '৳' : '$';
@@ -302,7 +308,10 @@ export default function AdminPaymentsPage() {
                       </td>
 
                       <td className="py-3">
-                        <span className="font-mono text-xs">{p.payment_gateway || p.payment_method}</span>
+                        <span className="font-mono text-xs">{gatewayDisplay}</span>
+                        {p.payment_method && p.payment_method !== p.payment_gateway && (
+                          <span className="block text-[10px] text-slate-400 font-mono">{p.payment_method}</span>
+                        )}
                       </td>
 
                       <td className="py-3">
@@ -316,9 +325,13 @@ export default function AdminPaymentsPage() {
                       </td>
 
                       <td className="py-3">
-                        {p.developer_name ? (<div>
-                            <span className="font-medium text-indigo-600 dark:text-indigo-400">{p.developer_name}</span>
-                            <span className="block text-[10px] text-slate-400">Developer</span>
+                        {p.developer_name || p.processed_by_developer_id ? (<div>
+                            <span className="font-medium text-indigo-600 dark:text-indigo-400">
+                              {p.developer_name || `Developer #${p.processed_by_developer_id}`}
+                            </span>
+                            <span className="block text-[10px] text-slate-400 font-mono">
+                              Dev ID #{p.processed_by_developer_id}
+                            </span>
                           </div>) : (<span className="text-slate-400 text-[11px]">System Online</span>)}
                       </td>
 
@@ -330,9 +343,10 @@ export default function AdminPaymentsPage() {
                         <div className="inline-flex items-center gap-1.5">
                           {isUnpaid && (<button type="button" onClick={() => {
                         setConfirmPaidTarget(p);
-                        setConfirmPaidNotes(`DirectPay settlement verified by developer`);
+                        setConfirmPaidMethod('manual_payment');
+                        setConfirmPaidNotes(`Manual payment collected and verified by developer`);
                     }} className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer shadow-xs">
-                              Mark DirectPay
+                              Take Manual Pay
                             </button>)}
 
                           <button type="button" onClick={() => {
@@ -358,10 +372,24 @@ export default function AdminPaymentsPage() {
       {confirmPaidTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 border border-slate-200 dark:border-slate-800">
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Confirm DirectPay Settlement</h3>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">Confirm Manual Payment Settlement</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Settling Payment #{confirmPaidTarget.id} for Creator #{confirmPaidTarget.creator_id} via DirectPay will record the transaction and immediately activate their subscription.
+                Taking manual payment for Payment #{confirmPaidTarget.id} (Creator #{confirmPaidTarget.creator_id}) will record your developer ID, set the gateway to <span className="font-mono font-semibold">manual_payment</span>, and start or update their subscription.
               </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Manual Payment Method
+              </label>
+              <select value={confirmPaidMethod} onChange={(e: any) => setConfirmPaidMethod(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600">
+                <option value="manual_payment">Manual Payment (General)</option>
+                <option value="manual_cash">Cash Payment</option>
+                <option value="manual_bank_transfer">Bank Wire / Transfer</option>
+                <option value="manual_bkash_agent">Direct bKash Agent / Merchant</option>
+                <option value="manual_nagad_agent">Direct Nagad Agent / Merchant</option>
+                <option value="manual_cheque">Bank Cheque / Draft</option>
+              </select>
             </div>
 
             <div>

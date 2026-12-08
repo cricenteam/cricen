@@ -178,20 +178,15 @@ const Footer = () => {
               className="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded px-2.5 py-1 focus:outline-none focus:border-emerald-500 cursor-pointer"
             >
               {currencies && currencies.length > 0 ? (
-                currencies.map((c: any) => (
-                  <option key={c.code} value={c.code} className="bg-slate-900 text-white">
-                    {c.code} ({c.symbol}) - {c.name}
-                  </option>
-                ))
+                currencies
+                  .filter((c: any) => String(c.code || '').toUpperCase() === 'BDT')
+                  .map((c: any) => (
+                    <option key={c.code} value={c.code} className="bg-slate-900 text-white">
+                      {c.code} ({c.symbol}) - {c.name}
+                    </option>
+                  ))
               ) : (
-                <>
-                  <option value="BDT" className="bg-slate-900 text-white">BDT (৳) - Bangladeshi Taka</option>
-                  <option value="USD" className="bg-slate-900 text-white">USD ($) - US Dollar</option>
-                  <option value="EUR" className="bg-slate-900 text-white">EUR (€) - Euro</option>
-                  <option value="GBP" className="bg-slate-900 text-white">GBP (£) - British Pound</option>
-                  <option value="AUD" className="bg-slate-900 text-white">AUD (A$) - Australian Dollar</option>
-                  <option value="CAD" className="bg-slate-900 text-white">CAD (C$) - Canadian Dollar</option>
-                </>
+                <option value="BDT" className="bg-slate-900 text-white">BDT (৳) - Bangladeshi Taka</option>
               )}
             </select>
           </div>

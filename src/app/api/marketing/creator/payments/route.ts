@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
 import { initiateSslcommerzPayment, processSuccessfulPayment, getSslcommerzConfig } from 'src/lib/sslcommerz/gateway';
 
@@ -190,6 +190,74 @@ export async function POST(request: any) {
     const sessionCreator = await getCreatorSession(request);
     const body = await request.json();
     return await handlePaymentsAction(body, sessionCreator, request);
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: any) {
+  try {
+    const sessionCreator = await getCreatorSession(request);
+    if (!sessionCreator?.id) {
+      return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
+    }
+    const creatorId = Number(sessionCreator.id);
+    const { searchParams } = new URL(request.url);
+    let paymentId = Number(searchParams.get('id') || searchParams.get('paymentId'));
+    if (!paymentId) {
+      const body = await request.json().catch(() => ({}));
+      paymentId = Number(body.id || body.paymentId);
+    }
+    if (!paymentId) {
+      return NextResponse.json({ success: false, error: 'Payment ID is required' }, { status: 400 });
+    }
+
+    const result = await withTransaction(async (txQuery) => {
+      const payRes = await txQuery(
+        `SELECT id, purchase_id, status FROM payments WHERE id = $1 AND creator_id = $2 FOR UPDATE`,
+        [paymentId, creatorId]
+      );
+      if (payRes.rows.length === 0) {
+        return { status: 404, error: 'Invoice not found' };
+      }
+      const payRow = payRes.rows[0];
+      if (['successful', 'completed', 'paid'].includes(String(payRow.status || '').toLowerCase())) {
+        return { status: 403, error: 'Paid invoices cannot be deleted.' };
+      }
+
+      if (payRow.purchase_id) {
+        const puRes = await txQuery(
+          `SELECT id, status FROM purchases WHERE id = $1 AND creator_id = $2 FOR UPDATE`,
+          [payRow.purchase_id, creatorId]
+        );
+        const purchaseRow = puRes.rows[0];
+        if (purchaseRow && String(purchaseRow.status || '').toLowerCase() === 'completed') {
+          return { status: 403, error: 'Completed purchase invoices cannot be deleted.' };
+        }
+        const subCheck = await txQuery(
+          `SELECT id FROM subscriptions WHERE purchase_id = $1 OR payment_id = $2 LIMIT 1`,
+          [payRow.purchase_id, paymentId]
+        );
+        if (subCheck.rows.length > 0) {
+          return { status: 403, error: 'Invoices linked to a subscription cannot be deleted.' };
+        }
+        await txQuery(`DELETE FROM promo_usages WHERE payment_id = $1 OR purchase_id = $2`, [paymentId, payRow.purchase_id]);
+        await txQuery(`DELETE FROM payments WHERE id = $1 AND creator_id = $2`, [paymentId, creatorId]);
+        if (purchaseRow) {
+          await txQuery(`DELETE FROM purchases WHERE id = $1 AND creator_id = $2`, [payRow.purchase_id, creatorId]);
+        }
+      } else {
+        await txQuery(`DELETE FROM promo_usages WHERE payment_id = $1`, [paymentId]);
+        await txQuery(`DELETE FROM payments WHERE id = $1 AND creator_id = $2`, [paymentId, creatorId]);
+      }
+      return { status: 200 };
+    });
+
+    if (result.status !== 200) {
+      return NextResponse.json({ success: false, error: result.error }, { status: result.status });
+    }
+
+    return NextResponse.json({ success: true, deletedId: paymentId, message: 'Unpaid invoice deleted successfully.' });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }

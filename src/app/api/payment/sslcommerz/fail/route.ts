@@ -14,13 +14,13 @@ async function handleFailCallback(request: any) {
 
     if (paymentId) {
       await queryDb(
-        `UPDATE payments SET status = 'failed', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
+        `UPDATE payments SET status = 'unpaid', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
          WHERE id = $2 AND status NOT IN ('successful', 'completed', 'paid')`,
         [JSON.stringify(bodyData), paymentId]
       );
     } else if (tranId) {
       await queryDb(
-        `UPDATE payments SET status = 'failed', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
+        `UPDATE payments SET status = 'unpaid', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
          WHERE transaction_id = $2 AND status NOT IN ('successful', 'completed', 'paid')`,
         [JSON.stringify(bodyData), tranId]
       );

@@ -20,9 +20,9 @@ export default function CreatorPaymentPayPage({ params }: any) {
       const st = sp.get('status') || '';
       const errParam = sp.get('error') || sp.get('message') || '';
       if (st === 'failed') {
-        setError(errParam || 'SSLCommerz payment failed or was declined. Please retry below.');
+        setError(errParam || 'Payment was not completed. Your purchase remains unpaid and you can retry below.');
       } else if (st === 'cancelled') {
-        setError('Payment session was cancelled before completion. You can retry below.');
+        setError('Payment session was cancelled before completion. Your purchase remains unpaid and you can retry anytime.');
       }
     }
   }, []);
@@ -75,10 +75,10 @@ export default function CreatorPaymentPayPage({ params }: any) {
         window.location.href = data.gatewayUrl;
         return;
       } else {
-        setError(data.error || 'Failed to initiate SSLCommerz gateway session.');
+        setError(data.error || 'Failed to initiate online payment session.');
       }
     } catch {
-      setError('Network error initiating SSLCommerz gateway.');
+      setError('Network error connecting to payment gateway.');
     } finally {
       setInitiating(false);
     }
@@ -149,7 +149,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
             </span>
           </div>
           <p className="text-slate-500 text-xs mt-0.5">
-            Complete your subscription payment securely via SSLCommerz or review your invoice details.
+            Complete your subscription payment securely online or review your invoice details.
           </p>
         </div>
 
@@ -215,13 +215,13 @@ export default function CreatorPaymentPayPage({ params }: any) {
         <div className="lg:col-span-2 bg-white border border-slate-200 rounded p-4 space-y-4">
           <div className="border-b border-slate-100 pb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">SSLCommerz Payment Gateway</h2>
+              <h2 className="text-sm font-semibold text-slate-900">Online Payment Gateway</h2>
               <p className="text-[11px] text-slate-500">
                 Instant automated verification and subscription activation after payment.
               </p>
             </div>
             <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-mono font-medium self-start sm:self-auto">
-              SSLCommerz
+              Online Pay
             </span>
           </div>
 
@@ -277,7 +277,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
               <p className="text-[11px] text-slate-500">
-                You will be redirected to SSLCommerz to authorize your payment and return automatically.
+                You will be redirected to the payment page to authorize your payment and return automatically.
               </p>
               <button
                 type="button"
@@ -285,7 +285,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
                 disabled={initiating}
                 className="px-4 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
               >
-                {initiating ? 'Connecting to SSLCommerz...' : 'Pay with SSLCommerz →'}
+                {initiating ? 'Connecting to Payment Gateway...' : 'Pay Online Now →'}
               </button>
             </div>
           )}
@@ -317,7 +317,9 @@ export default function CreatorPaymentPayPage({ params }: any) {
               )}
               <div className="flex justify-between text-slate-600">
                 <span>Method:</span>
-                <span className="font-mono uppercase text-slate-800">{payment.payment_method || 'sslcommerz'}</span>
+                <span className="font-mono uppercase text-slate-800">
+                  {String(payment.payment_method || '').toLowerCase() === 'sslcommerz' ? 'Online Payment' : (payment.payment_method || 'Online Payment')}
+                </span>
               </div>
             </div>
 

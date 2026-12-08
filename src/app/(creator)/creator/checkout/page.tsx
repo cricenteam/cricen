@@ -8,20 +8,10 @@ import { Context } from 'src/component/helper/Context';
 
 const CURRENCY_OPTIONS = [
   { code: 'BDT', symbol: '৳', label: 'BDT (৳)' },
-  { code: 'USD', symbol: '$', label: 'USD ($)' },
-  { code: 'EUR', symbol: '€', label: 'EUR (€)' },
-  { code: 'GBP', symbol: '£', label: 'GBP (£)' },
-  { code: 'AUD', symbol: 'A$', label: 'AUD (A$)' },
-  { code: 'CAD', symbol: 'C$', label: 'CAD (C$)' },
 ];
 
 const DEFAULT_CURRENCY_SYMBOLS: Record<string, string> = {
   BDT: '৳',
-  USD: '$',
-  EUR: '€',
-  GBP: '£',
-  AUD: 'A$',
-  CAD: 'C$',
 };
 
 function formatStorageLimit(mb: number) {
@@ -71,13 +61,12 @@ function CheckoutContent() {
   }, []);
 
   useEffect(() => {
+    setSavedCurrency('BDT');
     try {
-      const stored = typeof window !== 'undefined' ? localStorage.getItem('preferred_currency') : null;
-      const initialCurr = String(stored || contextCurrency || 'BDT').toUpperCase();
-      setSavedCurrency(DEFAULT_CURRENCY_SYMBOLS[initialCurr] ? initialCurr : 'BDT');
-    } catch {
-      setSavedCurrency('BDT');
-    }
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('preferred_currency', 'BDT');
+      }
+    } catch {}
   }, [contextCurrency]);
 
   useEffect(() => {
@@ -364,7 +353,7 @@ function CheckoutContent() {
                     Subscription Checkout
                   </h1>
                   <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-medium">
-                    SSLCommerz Ready
+                    Online Payment Ready
                   </span>
                 </div>
                 <p className="text-slate-500 text-xs mt-0.5">
@@ -533,23 +522,13 @@ function CheckoutContent() {
 
                     <div className="space-y-1.5">
                       <label className="block text-[11px] font-medium text-slate-700">
-                        Invoice Currency
+                        Billing Currency
                       </label>
-                      <div className="grid grid-cols-3 gap-1.5">
-                        {CURRENCY_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.code}
-                            type="button"
-                            onClick={() => handleCurrencyChange(opt.code)}
-                            className={`px-2 py-1.5 rounded border font-mono text-[11px] font-medium cursor-pointer transition-colors ${
-                              activeCurrency === opt.code
-                                ? 'border-slate-900 bg-slate-900 text-white'
-                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                            }`}
-                          >
-                            {opt.code}
-                          </button>
-                        ))}
+                      <div className="p-2.5 rounded border border-slate-200 bg-slate-50 flex items-center justify-between">
+                        <span className="font-mono font-semibold text-slate-900">
+                          BDT (৳)
+                        </span>
+                        <span className="text-[10px] text-slate-500">Bangladeshi Taka</span>
                       </div>
                     </div>
                   </div>
@@ -671,10 +650,10 @@ function CheckoutContent() {
                     disabled={loading}
                     className="w-full py-2.5 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    {loading ? 'Creating Invoice...' : 'Proceed to SSLCommerz Payment →'}
+                    {loading ? 'Preparing Checkout...' : 'Proceed to Payment →'}
                   </button>
                   <p className="text-[11px] text-slate-500 text-center leading-relaxed">
-                    Supports bKash, Nagad, Rocket, Visa, Mastercard, and Internet Banking via SSLCommerz.
+                    Supports bKash, Nagad, Rocket, Visa, Mastercard, and Internet Banking.
                   </p>
                 </div>
               </div>

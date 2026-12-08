@@ -10,17 +10,22 @@ export async function POST(request: any) {
       return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
     }
 
-    const developerId = auth.developer?.id || auth.user?.id || null;
+    const developerId = Number(auth.developer?.id || auth.user?.id || 0);
+    if (!developerId) {
+      return NextResponse.json({ success: false, error: 'Authenticated developer ID is required.' }, { status: 401 });
+    }
+
     const body = await request.json().catch(() => ({}));
     let paymentId = body.paymentId ? Number(body.paymentId) : null;
     const purchaseId = body.purchaseId ? Number(body.purchaseId) : null;
-    const notes = body.notes || body.manual_payment_notes || 'DirectPay settlement approved by developer';
-    const paymentMethod = body.payment_method || body.paymentMethod || 'directpay';
+    const notes = body.notes || body.manual_payment_notes || 'Manual payment received and verified by developer';
+    const rawMethod = String(body.payment_method || body.paymentMethod || 'manual_payment').trim();
+    const paymentMethod = rawMethod === 'directpay' ? 'manual_payment' : rawMethod;
 
     if (!paymentId && purchaseId) {
       const payRes = await queryDb(`SELECT id FROM payments WHERE purchase_id = $1 ORDER BY id DESC LIMIT 1`, [purchaseId]);
       if (payRes.rows.length > 0) {
-        paymentId = payRes.rows[0].id;
+        paymentId = Number(payRes.rows[0].id);
       }
     }
 
@@ -36,7 +41,8 @@ export async function POST(request: any) {
       tranId: manualTxn,
       valId: manualTxn,
       gatewayResponse: {
-        approval_type: 'developer_manual_payment',
+        approval_type: 'manual_payment',
+        payment_gateway: 'manual_payment',
         developer_id: developerId,
         approved_at: new Date().toISOString(),
         notes,
@@ -48,7 +54,7 @@ export async function POST(request: any) {
 
     return NextResponse.json({
       success: true,
-      message: 'Payment manually verified and subscription activated successfully',
+      message: 'Manual payment recorded and creator subscription updated successfully.',
       result,
     });
   } catch (error: any) {

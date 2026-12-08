@@ -103,8 +103,7 @@ export async function POST(request: any) {
       if (pkgRes.rows.length > 0) {
         const pkg = pkgRes.rows[0];
         const isYearly = billingCycle === 'yearly';
-        const currKey = `${currency.toLowerCase()}_per_month`;
-        const monthlyRate = Number(pkg[currKey] ?? pkg.bdt_per_month ?? 0);
+        const monthlyRate = Number(pkg.bdt_per_month ?? 0);
         baseAmount = isYearly ? monthlyRate * 12 : monthlyRate;
         const discountPct = Number(promo.discount_percentage || 0);
         discountAmount = Number(((baseAmount * discountPct) / 100).toFixed(2));

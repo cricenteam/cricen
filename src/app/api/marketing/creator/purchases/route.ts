@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
-import { generateToken } from 'src/lib/utils/random';
+import { upsertUnpaidPackageOrder } from 'src/lib/sslcommerz/gateway';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -48,12 +48,18 @@ export async function GET(request: any) {
               pay.payment_method,
               pay.payment_date,
               pay.created_at AS payment_created_at,
-              pay.currency AS payment_currency,
-              pay.amount AS payment_amount,
+              COALESCE(pay.currency, pu.currency, 'BDT') AS payment_currency,
+              COALESCE(pay.amount, pu.total_amount, 0) AS payment_amount,
               (COALESCE(pay.amount, pu.total_amount, 0) * 100)::bigint AS amount_in_cents
        FROM purchases pu
        LEFT JOIN packages p ON pu.package_id = p.id
-       LEFT JOIN payments pay ON pay.purchase_id = pu.id
+       LEFT JOIN LATERAL (
+         SELECT id, status, transaction_id, payment_method, payment_date, created_at, currency, amount
+         FROM payments
+         WHERE purchase_id = pu.id
+         ORDER BY id DESC
+         LIMIT 1
+       ) pay ON TRUE
        WHERE pu.creator_id = $1
        ORDER BY pu.id DESC`, [creatorId]).catch(() => ({ rows: [] }));
         return NextResponse.json({ success: true, purchases: res.rows });
@@ -74,8 +80,8 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
     }
     if (action === 'create_order' || !action) {
         const packageId = Number(body.packageId);
-        const paymentMethod = String(body.paymentMethod || 'eps').toLowerCase();
-        const billingCycle = (body.billingInterval || body.billingCycle || 'monthly').toLowerCase();
+        const paymentMethod = String(body.paymentMethod || 'sslcommerz').toLowerCase();
+        const billingCycle: 'monthly' | 'yearly' = (body.billingInterval || body.billingCycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
         const subdomain = (body.subdomain || '').trim().toLowerCase();
         const websiteName = (body.websiteName || '').trim();
         const notes = body.notes || '';
@@ -88,34 +94,30 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
             return NextResponse.json({ success: false, error: 'Selected package does not exist or is inactive' }, { status: 404 });
         }
         const isYearly = billingCycle === 'yearly';
-        const requestedCurrency = String(body.currency || 'BDT').toUpperCase();
-        const currency = ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'].includes(requestedCurrency) ? requestedCurrency : 'BDT';
-        const currKey = `${currency.toLowerCase()}_per_month`;
-        const monthlyRate = Number(pkg[currKey] ?? pkg.bdt_per_month ?? 0);
-        const baseAmount = isYearly ? monthlyRate * 12 : monthlyRate;
-        const purchaseCode = generateToken(12);
-        const purchaseNotes = JSON.stringify({
-            notes: notes || 'Package checkout order',
-            subdomain: subdomain || '',
-            websiteName: websiteName || '',
-            billingCycle: isYearly ? 'yearly' : 'monthly',
-        });
-        const cycleValue = isYearly ? 'yearly' : 'monthly';
-        const invoiceNo = `INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const currency = 'BDT';
+        const monthlyRate = Number(pkg.bdt_per_month ?? 0);
+        const baseAmount = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
+        const purchaseNotes = notes || `Package checkout (${pkg.name}${subdomain ? ` - ${subdomain}` : ''}${websiteName ? ` / ${websiteName}` : ''})`;
         const creatorRes = await queryDb(`SELECT email, phone FROM creators WHERE id = $1 LIMIT 1`, [creatorId]);
         const creatorRow = creatorRes.rows[0] || {};
-        const puRes = await queryDb(`INSERT INTO purchases (creator_id, package_id, purchase_code, billing_cycle, currency, base_amount, total_amount, status, notes)
-       VALUES ($1, $2, $3, $4, $5, $6, $6, 'pending', $7)
-       RETURNING *`, [creatorId, packageId, purchaseCode, cycleValue, currency, baseAmount, purchaseNotes]);
-        const purchase = puRes.rows[0];
-        const transactionId = generateToken(12);
-        const payRes = await queryDb(`INSERT INTO payments (purchase_id, creator_id, package_id, billing_cycle, invoice_no, transaction_id, amount, base_amount, discount_amount, currency, payment_method, payment_gateway, status, payer_email, payer_phone, payment_date)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $7, 0.00, $8, $9, 'sslcommerz', 'pending', $10, $11, CURRENT_TIMESTAMP)
-       RETURNING *`, [purchase.id, creatorId, packageId, cycleValue, invoiceNo, transactionId, baseAmount, currency, paymentMethod || 'sslcommerz', creatorRow.email || null, creatorRow.phone || null]);
-        const payment = payRes.rows[0];
+        const { purchase, payment, overwritten } = await upsertUnpaidPackageOrder({
+            creatorId,
+            packageId,
+            billingCycle,
+            currency,
+            baseAmount,
+            discountAmount: 0,
+            totalAmount: baseAmount,
+            promoId: null,
+            paymentMethod,
+            payerEmail: creatorRow.email || null,
+            payerPhone: creatorRow.phone || null,
+            notes: purchaseNotes,
+        });
         return NextResponse.json({
             success: true,
-            message: 'Order created successfully. Ready for payment.',
+            overwritten,
+            message: overwritten ? 'Updated your existing unpaid order. Ready for payment.' : 'Order created successfully. Ready for payment.',
             purchase: {
                 ...purchase,
                 payment_id: payment.id,
@@ -126,6 +128,13 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
             },
             package: pkg,
         });
+    }
+    if (action === 'delete_purchase') {
+        const purchaseId = Number(body.purchaseId || body.id);
+        if (!purchaseId) {
+            return NextResponse.json({ success: false, error: 'Purchase ID is required' }, { status: 400 });
+        }
+        return await deleteUnpaidPurchaseResponse(purchaseId, creatorId);
     }
     if (action === 'update_status') {
         const { purchaseId, status } = body;
@@ -143,6 +152,66 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
     }
     return NextResponse.json({ success: false, error: `Unknown purchases action: ${action}` }, { status: 400 });
 }
+export async function deleteUnpaidPurchaseResponse(purchaseId: number, creatorId: number) {
+    try {
+        const result = await withTransaction(async (txQuery) => {
+            const puRes = await txQuery(
+                `SELECT id, creator_id, status FROM purchases WHERE id = $1 AND creator_id = $2 FOR UPDATE`,
+                [purchaseId, creatorId]
+            );
+            if (puRes.rows.length === 0) {
+                return { status: 404, error: 'Purchase not found' };
+            }
+            const purchase = puRes.rows[0];
+            if (String(purchase.status || '').toLowerCase() === 'completed') {
+                return { status: 403, error: 'Paid or completed purchases cannot be deleted.' };
+            }
+
+            const paidCheck = await txQuery(
+                `SELECT id, status FROM payments WHERE purchase_id = $1 FOR UPDATE`,
+                [purchaseId]
+            );
+            const hasPaidPayment = paidCheck.rows.some((p: any) =>
+                ['successful', 'completed', 'paid'].includes(String(p.status || '').toLowerCase())
+            );
+            if (hasPaidPayment) {
+                return { status: 403, error: 'Paid purchases cannot be deleted.' };
+            }
+
+            const subCheck = await txQuery(
+                `SELECT id FROM subscriptions WHERE purchase_id = $1 LIMIT 1`,
+                [purchaseId]
+            );
+            if (subCheck.rows.length > 0) {
+                return { status: 403, error: 'Purchases linked to a subscription cannot be deleted.' };
+            }
+
+            await txQuery(
+                `DELETE FROM promo_usages WHERE purchase_id = $1 OR payment_id IN (SELECT id FROM payments WHERE purchase_id = $1)`,
+                [purchaseId]
+            );
+            await txQuery(
+                `DELETE FROM payments WHERE purchase_id = $1 AND creator_id = $2 AND status NOT IN ('successful', 'completed', 'paid')`,
+                [purchaseId, creatorId]
+            );
+            await txQuery(
+                `DELETE FROM purchases WHERE id = $1 AND creator_id = $2`,
+                [purchaseId, creatorId]
+            );
+            return { status: 200 };
+        });
+
+        if (result.status !== 200) {
+            return NextResponse.json({ success: false, error: result.error }, { status: result.status });
+        }
+        return NextResponse.json({ success: true, deletedId: purchaseId, message: 'Unpaid purchase deleted successfully.' });
+    }
+    catch (error: any) {
+        console.error('Error deleting unpaid purchase:', error);
+        return NextResponse.json({ success: false, error: error.message || 'Failed to delete purchase' }, { status: 500 });
+    }
+}
+
 export async function POST(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -151,6 +220,29 @@ export async function POST(request: any) {
     }
     catch (error: any) {
         console.error('Purchases POST API error:', error);
+        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    }
+}
+
+export async function DELETE(request: any) {
+    try {
+        const sessionCreator = await getCreatorSession(request);
+        if (!sessionCreator?.id) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
+        }
+        const { searchParams } = new URL(request.url);
+        let purchaseId = Number(searchParams.get('id') || searchParams.get('purchaseId'));
+        if (!purchaseId) {
+            const body = await request.json().catch(() => ({}));
+            purchaseId = Number(body.id || body.purchaseId);
+        }
+        if (!purchaseId) {
+            return NextResponse.json({ success: false, error: 'Purchase ID is required' }, { status: 400 });
+        }
+        return await deleteUnpaidPurchaseResponse(purchaseId, Number(sessionCreator.id));
+    }
+    catch (error: any) {
+        console.error('Purchases DELETE API error:', error);
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 }

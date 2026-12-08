@@ -5,18 +5,51 @@ import { useCreator } from '../layout';
 import PaymentGatewayCheckout from 'src/component/marketing/creator/PaymentGatewayCheckout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 export default function CreatorPurchasesPage() {
-    const { creatorId, activeSubscription, stats = {}, refetch, } = useCreator();
+    const { creatorId, activeSubscription, packages = [], stats = {}, refetch, } = useCreator();
     const [purchasesList, setPurchasesList] = useState<any>([]);
     const [loadingPurchases, setLoadingPurchases] = useState<any>(true);
     const [renewalModalOpen, setRenewalModalOpen] = useState<any>(false);
+    const [modalMode, setModalMode] = useState<'renew' | 'upgrade'>('renew');
+    const [selectedPackageId, setSelectedPackageId] = useState<number | null>(null);
     const [renewalCycle, setRenewalCycle] = useState<any>('monthly');
     const [renewalGateway, setRenewalGateway] = useState<any>('sslcommerz');
     const [creatingOrder, setCreatingOrder] = useState<any>(false);
     const [activePaymentId, setActivePaymentId] = useState<any>(null);
     const [renewalError, setRenewalError] = useState<any>('');
     const [renewalSuccess, setRenewalSuccess] = useState<any>('');
+    const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+    const [deletingPurchaseId, setDeletingPurchaseId] = useState<number | null>(null);
+    const [deleteError, setDeleteError] = useState<string>('');
+    const [deleteSuccess, setDeleteSuccess] = useState<string>('');
     const daysRemaining = stats?.daysRemaining || 0;
     const isPlanActive = Boolean(activeSubscription && (stats?.hasActivePackage || daysRemaining > 0));
+    const handleDeletePurchase = async (purchaseId: number) => {
+        setDeletingPurchaseId(purchaseId);
+        setDeleteError('');
+        setDeleteSuccess('');
+        try {
+            const res = await fetch(`/api/marketing/creator/purchases?id=${purchaseId}`, {
+                method: 'DELETE',
+            });
+            const json = await res.json();
+            if (json.success) {
+                setPurchasesList((prev: any[]) => prev.filter((item: any) => Number(item.id) !== Number(purchaseId)));
+                setConfirmDeleteId(null);
+                setDeleteSuccess(json.message || 'Unpaid purchase deleted.');
+                if (refetch)
+                    await refetch();
+            }
+            else {
+                setDeleteError(json.error || 'Failed to delete unpaid purchase.');
+            }
+        }
+        catch {
+            setDeleteError('Network error while deleting purchase.');
+        }
+        finally {
+            setDeletingPurchaseId(null);
+        }
+    };
     const loadPurchases = async () => {
         try {
             const res = await fetch(`/api/marketing/creator/purchases?creatorId=${creatorId}`);
@@ -50,33 +83,30 @@ export default function CreatorPurchasesPage() {
             isMounted = false;
         };
     }, [creatorId]);
-    const [renewalCurrency, setRenewalCurrency] = useState<string>(() => {
-        try {
-            return (typeof window !== 'undefined' ? localStorage.getItem('preferred_currency') : null) || 'BDT';
-        }
-        catch {
-            return 'BDT';
-        }
-    });
+    const renewalCurrency = 'BDT';
     const isYearly = renewalCycle === 'yearly';
-    const currKey = `${renewalCurrency.toLowerCase()}_per_month`;
-    const activePkgMonthly = Number(activeSubscription?.[currKey] ?? activeSubscription?.bdt_per_month ?? activeSubscription?.price ?? 0);
-    const activeRenewalTotal = isYearly ? activePkgMonthly * 12 : activePkgMonthly;
+    const upgradeCandidates = (packages || []).filter(
+        (pkg: any) => Number(pkg.id) !== Number(activeSubscription?.package_id)
+    );
+    const effectiveTargetPackage = modalMode === 'upgrade'
+        ? (upgradeCandidates.find((p: any) => Number(p.id) === Number(selectedPackageId)) || upgradeCandidates[0] || activeSubscription)
+        : activeSubscription;
     const pkgBdtPrice = isYearly
-        ? Number(activeSubscription?.bdt_per_month || 0) * 12
-        : Number(activeSubscription?.bdt_per_month || 0);
-    const pkgUsdPrice = isYearly
-        ? Number(activeSubscription?.usd_per_month ?? activeSubscription?.price ?? 0) * 12
-        : Number(activeSubscription?.usd_per_month ?? activeSubscription?.price ?? 0);
+        ? Number(effectiveTargetPackage?.bdt_per_month || 0) * 12
+        : Number(effectiveTargetPackage?.bdt_per_month || 0);
+    const activeRenewalTotal = pkgBdtPrice;
     const handleStartRenewalPayment = async () => {
         setCreatingOrder(true);
         setRenewalError('');
         try {
-            const packageId = activeSubscription?.package_id || activeSubscription?.id;
+            const packageId = modalMode === 'upgrade'
+                ? (effectiveTargetPackage?.id || selectedPackageId)
+                : (activeSubscription?.package_id || activeSubscription?.id);
             if (!packageId) {
-                setRenewalError('No purchased package found to renew.');
+                setRenewalError('Please select a package.');
                 return;
             }
+            const pkgTitle = effectiveTargetPackage?.package_name || effectiveTargetPackage?.name || 'package';
             const res = await fetch('/api/marketing/creator/purchases', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -87,7 +117,9 @@ export default function CreatorPurchasesPage() {
                     paymentMethod: renewalGateway,
                     billingCycle: renewalCycle,
                     currency: renewalCurrency,
-                    notes: `Subscription renewal for ${activeSubscription?.package_name || 'package'}`,
+                    notes: modalMode === 'upgrade'
+                        ? `Package upgrade/change to ${pkgTitle}`
+                        : `Subscription renewal for ${pkgTitle}`,
                 }),
             });
             const json = await res.json();
@@ -95,11 +127,11 @@ export default function CreatorPurchasesPage() {
                 setActivePaymentId(json.payment.id);
             }
             else {
-                setRenewalError(json.error || 'Failed to initiate renewal invoice.');
+                setRenewalError(json.error || 'Failed to initiate payment invoice.');
             }
         }
         catch (err: any) {
-            setRenewalError('Network error initiating renewal order.');
+            setRenewalError('Network error initiating order.');
         }
         finally {
             setCreatingOrder(false);
@@ -129,12 +161,24 @@ export default function CreatorPurchasesPage() {
 
         <div className="flex items-center gap-2">
           {activeSubscription && (<button type="button" onClick={() => {
+                setModalMode('renew');
+                setSelectedPackageId(Number(activeSubscription.package_id));
                 setRenewalModalOpen(true);
                 setActivePaymentId(null);
                 setRenewalError('');
                 setRenewalSuccess('');
             }} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors cursor-pointer">
               Renew Subscription
+            </button>)}
+          {activeSubscription && upgradeCandidates.length > 0 && (<button type="button" onClick={() => {
+                setModalMode('upgrade');
+                setSelectedPackageId(Number(upgradeCandidates[0].id));
+                setRenewalModalOpen(true);
+                setActivePaymentId(null);
+                setRenewalError('');
+                setRenewalSuccess('');
+            }} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
+              Change / Upgrade
             </button>)}
           <Link href="/packages" className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">
             Explore All Packages
@@ -144,6 +188,12 @@ export default function CreatorPurchasesPage() {
 
       {renewalSuccess && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
           {renewalSuccess}
+        </div>)}
+      {deleteSuccess && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+          {deleteSuccess}
+        </div>)}
+      {deleteError && (<div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+          {deleteError}
         </div>)}
 
       <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
@@ -199,6 +249,8 @@ export default function CreatorPurchasesPage() {
 
             <div className="flex flex-col gap-2">
               <button type="button" onClick={() => {
+                setModalMode('renew');
+                setSelectedPackageId(Number(activeSubscription.package_id));
                 setRenewalModalOpen(true);
                 setActivePaymentId(null);
                 setRenewalError('');
@@ -206,9 +258,18 @@ export default function CreatorPurchasesPage() {
             }} className="w-full py-2 px-3 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-center transition-colors cursor-pointer">
                 Renew Plan Duration
               </button>
-              <Link href="/packages" className="w-full py-1.5 px-3 rounded border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-center transition-colors">
-                Change / Upgrade
-              </Link>
+              {upgradeCandidates.length > 0 ? (<button type="button" onClick={() => {
+                    setModalMode('upgrade');
+                    setSelectedPackageId(Number(upgradeCandidates[0].id));
+                    setRenewalModalOpen(true);
+                    setActivePaymentId(null);
+                    setRenewalError('');
+                    setRenewalSuccess('');
+                }} className="w-full py-1.5 px-3 rounded border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-center transition-colors cursor-pointer">
+                  Change / Upgrade
+                </button>) : (<Link href="/packages" className="w-full py-1.5 px-3 rounded border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-center transition-colors">
+                  Explore Packages
+                </Link>)}
             </div>
           </div>) : (<div className="py-6 text-center space-y-2">
             <p className="text-slate-600 font-medium">No active package subscription found.</p>
@@ -250,8 +311,12 @@ export default function CreatorPurchasesPage() {
               </thead>
               <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
                 {purchasesList.map((p: any) => {
-                const isCompleted = p.status === 'completed' || p.payment_status === 'successful';
-                const isPending = p.status === 'pending';
+                const isCompleted = p.status === 'completed' || ['successful', 'completed', 'paid'].includes(String(p.payment_status || '').toLowerCase());
+                const isPending = !isCompleted;
+                const displayStatus = isCompleted ? 'paid' : 'unpaid';
+                const gatewayLabel = String(p.payment_method || '').toLowerCase() === 'sslcommerz'
+                    ? 'Online Payment'
+                    : (p.payment_method || 'Online Payment');
                 return (<tr key={p.id} className="hover:bg-slate-50">
                       <td className="py-2.5 font-mono text-slate-900 font-medium">
                         {p.purchase_code || String(p.id)}
@@ -272,15 +337,13 @@ export default function CreatorPurchasesPage() {
                     })()}
                       </td>
                       <td className="py-2.5 text-slate-600">
-                        {p.payment_method || 'SSLCommerz'}
+                        {gatewayLabel}
                       </td>
                       <td className="py-2.5">
-                        <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border ${isCompleted
+                        <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border uppercase ${isCompleted
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : isPending
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
-                            : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
-                          {p.status}
+                        : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                          {displayStatus}
                         </span>
                       </td>
                       <td className="py-2.5 text-slate-500 font-mono text-[11px]">
@@ -289,10 +352,23 @@ export default function CreatorPurchasesPage() {
                       <td className="py-2.5 font-mono text-slate-500 text-[10px]">
                         {p.transaction_id || '—'}
                       </td>
-                      <td className="py-2.5 text-right">
+                      <td className="py-2.5 text-right whitespace-nowrap space-x-2">
+                        {isPending && p.payment_id && (<Link href={`/creator/${creatorId}/payments/${p.payment_id}/pay`} className="text-emerald-700 hover:underline font-semibold">
+                            Pay Now
+                          </Link>)}
                         {p.payment_id ? (<Link href={`/creator/${creatorId}/payments/${p.payment_id}`} className="text-slate-800 hover:underline font-medium">
                             View Invoice
-                          </Link>) : (<span className="text-slate-400">—</span>)}
+                          </Link>) : null}
+                        {isPending && (confirmDeleteId === Number(p.id) ? (<span className="inline-flex items-center gap-1 ml-1">
+                            <button type="button" disabled={deletingPurchaseId === Number(p.id)} onClick={() => handleDeletePurchase(Number(p.id))} className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-medium cursor-pointer disabled:opacity-50">
+                              {deletingPurchaseId === Number(p.id) ? 'Deleting...' : 'Confirm'}
+                            </button>
+                            <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 text-[10px] cursor-pointer">
+                              Cancel
+                            </button>
+                          </span>) : (<button type="button" onClick={() => setConfirmDeleteId(Number(p.id))} className="text-rose-600 hover:underline font-medium cursor-pointer">
+                            Delete
+                          </button>))}
                       </td>
                     </tr>);
             })}
@@ -305,10 +381,12 @@ export default function CreatorPurchasesPage() {
           <div className="flex items-center justify-between border-b border-slate-100 pb-2">
             <div>
               <h3 className="text-sm font-semibold text-slate-900">
-                Renew Subscription Plan
+                {modalMode === 'upgrade' ? 'Upgrade or Change Package' : 'Renew Subscription Plan'}
               </h3>
               <p className="text-[11px] text-slate-500">
-                {activeSubscription?.package_name || 'Package'} &middot; Extend Duration
+                {modalMode === 'upgrade'
+                    ? `Current plan: ${activeSubscription?.package_name || 'Package'} → Select a new package to switch on payment`
+                    : `${activeSubscription?.package_name || 'Package'} · Extend Duration`}
               </p>
             </div>
             <button type="button" onClick={() => setRenewalModalOpen(false)} className="text-slate-400 hover:text-slate-700 font-medium cursor-pointer">
@@ -321,6 +399,28 @@ export default function CreatorPurchasesPage() {
             </div>)}
 
           {!activePaymentId ? (<div className="space-y-4">
+              {modalMode === 'upgrade' && upgradeCandidates.length > 0 && (<div>
+                  <label className="block text-[11px] font-medium text-slate-700 mb-1.5">
+                    Select New Package
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {upgradeCandidates.map((pkg: any) => {
+                        const isPicked = Number(effectiveTargetPackage?.id) === Number(pkg.id);
+                        const rate = isYearly ? Number(pkg.bdt_per_month || 0) * 12 : Number(pkg.bdt_per_month || 0);
+                        return (<button key={pkg.id} type="button" onClick={() => setSelectedPackageId(Number(pkg.id))} className={`p-2.5 rounded border text-left cursor-pointer transition-colors ${isPicked
+                                ? 'border-slate-900 bg-slate-50 text-slate-900 font-semibold'
+                                : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-slate-900">{pkg.name}</span>
+                              <span className="font-mono text-xs text-slate-900">৳{rate.toLocaleString()}</span>
+                            </div>
+                            <span className="block text-[10px] text-slate-500 mt-0.5 truncate">
+                              {pkg.max_students} students · {pkg.max_teachers} teachers · {pkg.max_staff} staff
+                            </span>
+                          </button>);
+                    })}
+                  </div>
+                </div>)}
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 mb-1.5">
                   Select Renewal Duration
@@ -346,24 +446,15 @@ export default function CreatorPurchasesPage() {
                 <label className="block text-[11px] font-medium text-slate-700 mb-1.5">
                   Billing Currency &amp; Payment Gateway
                 </label>
-                <div className="mb-2 flex items-center gap-2">
-                  {(['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'] as const).map((curr) => (
-                    <button key={curr} type="button" onClick={() => setRenewalCurrency(curr)} className={`px-2.5 py-1 rounded border text-[11px] font-mono font-semibold cursor-pointer ${renewalCurrency === curr
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
-                      {curr}
-                    </button>
-                  ))}
-                </div>
                 <div className="grid grid-cols-1 gap-2">
                   <button type="button" onClick={() => setRenewalGateway('sslcommerz')} className="p-3 rounded-xl border border-secondary bg-secondary/10 ring-1 ring-secondary/30 font-semibold text-slate-900 text-left cursor-pointer">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="block text-xs font-bold text-secondary">SSLCommerz Payment Gateway</span>
-                        <span className="block text-[10px] text-slate-500">bKash, Nagad, Rocket, Bank Cards, &amp; Net Banking</span>
+                        <span className="block text-xs font-semibold text-slate-900">Online Payment Gateway</span>
+                        <span className="block text-[10px] text-slate-500">bKash, Nagad, Rocket, Bank Cards, &amp; Net Banking (BDT)</span>
                       </div>
                       <span className="font-mono text-xs font-bold text-slate-900">
-                        {renewalCurrency} {activeRenewalTotal.toLocaleString()}
+                        ৳{activeRenewalTotal.toLocaleString()} BDT
                       </span>
                     </div>
                   </button>
@@ -372,17 +463,21 @@ export default function CreatorPurchasesPage() {
 
               <div className="p-3 rounded bg-slate-50 border border-slate-200 space-y-1 font-mono text-[11px]">
                 <div className="flex justify-between text-slate-600">
-                  <span>Package:</span>
-                  <span className="text-slate-900 font-sans font-medium">{activeSubscription?.package_name}</span>
+                  <span>{modalMode === 'upgrade' ? 'New Package:' : 'Package:'}</span>
+                  <span className="text-slate-900 font-sans font-medium">
+                    {effectiveTargetPackage?.package_name || effectiveTargetPackage?.name}
+                  </span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Extension:</span>
-                  <span className="text-slate-900">{isYearly ? '365 Days' : '30 Days'}</span>
+                  <span>Effect on Payment:</span>
+                  <span className="text-slate-900">
+                    {modalMode === 'upgrade' ? 'Change package + add term' : `+${isYearly ? '365 Days' : '30 Days'} duration`}
+                  </span>
                 </div>
                 <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold text-slate-900">
                   <span>Payable Total:</span>
                   <span>
-                    {renewalCurrency} {activeRenewalTotal.toLocaleString()} (৳{pkgBdtPrice.toLocaleString()} BDT / ${pkgUsdPrice.toFixed(2)} USD)
+                    ৳{activeRenewalTotal.toLocaleString()} BDT
                   </span>
                 </div>
               </div>

@@ -277,7 +277,7 @@ export default function CreatorDashboardPage() {
           </div>) : (<div className="p-5 rounded bg-slate-50 border border-slate-200/80 text-center space-y-2">
             <p className="text-slate-700 font-medium">You do not have an active subscription plan yet.</p>
             <p className="text-[11px] text-slate-500">
-              Subscribe to a package to unlock institutional website provisioning, student/teacher panels, and SSLCommerz billing.
+              Subscribe to a package to unlock institutional website provisioning, student/teacher panels, and online billing.
             </p>
             <div className="pt-1">
               <Link href="/packages" className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors">

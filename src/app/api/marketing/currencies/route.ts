@@ -1,25 +1,20 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 
+const SSLCOMMERZ_SUPPORTED_CURRENCIES = [
+  { id: 1, code: 'BDT', name: 'Bangladeshi Taka', symbol: '৳', is_default: true },
+];
+
 export async function GET() {
   try {
     const res = await queryDb(
       `SELECT id, code, name, symbol, is_default, created_at, updated_at
        FROM currencies
+       WHERE UPPER(code) = 'BDT'
        ORDER BY is_default DESC, id ASC`
     );
 
-    let rows = res.rows;
-    if (rows.length === 0) {
-      rows = [
-        { id: 1, code: 'BDT', name: 'Bangladeshi Taka', symbol: '৳', is_default: true },
-        { id: 2, code: 'USD', name: 'United States Dollar', symbol: '$', is_default: false },
-        { id: 3, code: 'EUR', name: 'Euro', symbol: '€', is_default: false },
-        { id: 4, code: 'GBP', name: 'British Pound', symbol: '£', is_default: false },
-        { id: 5, code: 'AUD', name: 'Australian Dollar', symbol: 'A$', is_default: false },
-        { id: 6, code: 'CAD', name: 'Canadian Dollar', symbol: 'C$', is_default: false },
-      ];
-    }
+    const rows = res.rows.length > 0 ? res.rows : SSLCOMMERZ_SUPPORTED_CURRENCIES;
 
     return NextResponse.json({
       success: true,
@@ -30,14 +25,7 @@ export async function GET() {
     return NextResponse.json({
       success: false,
       error: error.message,
-      currencies: [
-        { id: 1, code: 'BDT', name: 'Bangladeshi Taka', symbol: '৳', is_default: true },
-        { id: 2, code: 'USD', name: 'United States Dollar', symbol: '$', is_default: false },
-        { id: 3, code: 'EUR', name: 'Euro', symbol: '€', is_default: false },
-        { id: 4, code: 'GBP', name: 'British Pound', symbol: '£', is_default: false },
-        { id: 5, code: 'AUD', name: 'Australian Dollar', symbol: 'A$', is_default: false },
-        { id: 6, code: 'CAD', name: 'Canadian Dollar', symbol: 'C$', is_default: false },
-      ],
+      currencies: SSLCOMMERZ_SUPPORTED_CURRENCIES,
     }, { status: 200 });
   }
 }

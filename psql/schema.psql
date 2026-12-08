@@ -835,13 +835,14 @@ CREATE TABLE IF NOT EXISTS purchases (
 
 ALTER TABLE purchases ADD COLUMN IF NOT EXISTS promo_id BIGINT REFERENCES promos(id) ON DELETE SET NULL;
 ALTER TABLE purchases ADD COLUMN IF NOT EXISTS currency VARCHAR(10) NOT NULL DEFAULT 'BDT';
+CREATE INDEX IF NOT EXISTS idx_purchases_creator_pkg_status ON purchases(creator_id, package_id, status);
 
 CREATE TABLE IF NOT EXISTS promo_usages (
     id BIGSERIAL PRIMARY KEY,
     promo_id BIGINT NOT NULL REFERENCES promos(id) ON DELETE CASCADE,
     creator_id BIGINT NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
     payment_id BIGINT REFERENCES payments(id) ON DELETE CASCADE,
-    purchase_id BIGINT REFERENCES purchases(id) ON DELETE SET NULL,
+    purchase_id BIGINT REFERENCES purchases(id) ON DELETE CASCADE,
     discount_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00 CHECK (discount_amount >= 0.00),
     used_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -857,7 +858,7 @@ CREATE TRIGGER update_purchases_updated_at
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS payments (
     id BIGSERIAL PRIMARY KEY,
-    purchase_id BIGINT REFERENCES purchases(id) ON DELETE SET NULL,
+    purchase_id BIGINT REFERENCES purchases(id) ON DELETE CASCADE,
     creator_id BIGINT NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
     package_id BIGINT REFERENCES packages(id) ON DELETE SET NULL,
     promo_id BIGINT REFERENCES promos(id) ON DELETE SET NULL,
@@ -884,6 +885,20 @@ CREATE TABLE IF NOT EXISTS payments (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_tier1_payments_gw_order ON payments(gateway_order_id);
+CREATE INDEX IF NOT EXISTS idx_tier1_payments_creator_pkg_status ON payments(creator_id, package_id, status);
+
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE constraint_name = 'payments_purchase_id_fkey' AND table_name = 'payments'
+    ) THEN
+        ALTER TABLE payments DROP CONSTRAINT payments_purchase_id_fkey;
+        ALTER TABLE payments
+            ADD CONSTRAINT payments_purchase_id_fkey
+            FOREIGN KEY (purchase_id) REFERENCES purchases(id) ON DELETE CASCADE;
+    END IF;
+END $$;
 
 DROP TRIGGER IF EXISTS update_payments_updated_at ON payments;
 CREATE TRIGGER update_payments_updated_at
@@ -957,7 +972,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     website_id BIGINT REFERENCES websites(id) ON DELETE CASCADE,
     package_id BIGINT NOT NULL REFERENCES packages(id) ON DELETE CASCADE,
     payment_id BIGINT REFERENCES payments(id) ON DELETE SET NULL,
-    purchase_id BIGINT REFERENCES purchases(id) ON DELETE SET NULL,
+    purchase_id BIGINT REFERENCES purchases(id) ON DELETE CASCADE,
     status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'suspended', 'trailing', 'past_due', 'cancelled', 'expired')),
     billing_cycle VARCHAR(50) NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'yearly', 'lifetime', 'custom')),
     current_period_start TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,

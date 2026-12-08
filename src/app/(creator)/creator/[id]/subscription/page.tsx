@@ -5,7 +5,7 @@ import { useCreator } from '../layout';
 import Link from 'next/link';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 function SubscriptionContent() {
-    const { creatorId, creator, subscriptions = [], activeSubscription, activeSubscriptions = [], websites = [], stats = {}, refetch, } = useCreator();
+    const { creatorId, creator, subscriptions = [], activeSubscription, activeSubscriptions = [], packages = [], websites = [], stats = {}, refetch, } = useCreator();
     const displaySubscriptions = subscriptions.length > 0
         ? subscriptions
         : activeSubscriptions.length > 0
@@ -22,8 +22,46 @@ function SubscriptionContent() {
     const [settingsMsg, setSettingsMsg] = useState<any>('');
     const [settingsErr, setSettingsErr] = useState<any>('');
     const [renewingSubId, setRenewingSubId] = useState<any>(null);
+    const [upgradeSub, setUpgradeSub] = useState<any>(null);
+    const [upgradeTargetId, setUpgradeTargetId] = useState<number | null>(null);
+    const [upgradeCycle, setUpgradeCycle] = useState<'monthly' | 'yearly'>('monthly');
+    const [upgrading, setUpgrading] = useState<boolean>(false);
     const [renewMsg, setRenewMsg] = useState<any>('');
     const [renewErr, setRenewErr] = useState<any>('');
+    const handleStartUpgrade = async () => {
+        if (!upgradeSub || !upgradeTargetId)
+            return;
+        setUpgrading(true);
+        setRenewErr('');
+        try {
+            const targetPkg = (packages || []).find((p: any) => Number(p.id) === Number(upgradeTargetId));
+            const res = await fetch('/api/marketing/creator/purchases', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'create_order',
+                    creatorId: Number(creatorId),
+                    packageId: Number(upgradeTargetId),
+                    paymentMethod: 'sslcommerz',
+                    billingCycle: upgradeCycle,
+                    currency: 'BDT',
+                    notes: `Package upgrade/change to ${targetPkg?.name || `Package #${upgradeTargetId}`}`,
+                }),
+            });
+            const data = await res.json();
+            if (data.success && data.payment?.id) {
+                window.location.href = `/creator/${creatorId}/payments/${data.payment.id}/pay`;
+                return;
+            }
+            setRenewErr(data.error || 'Failed to initiate package change invoice.');
+        }
+        catch {
+            setRenewErr('Network error while creating upgrade invoice.');
+        }
+        finally {
+            setUpgrading(false);
+        }
+    };
     const handleRenew = async (sub: any) => {
         setRenewingSubId(sub.id);
         setRenewMsg('');
@@ -248,6 +286,15 @@ function SubscriptionContent() {
                         </svg>
                         {renewingSubId === sub.id ? 'Renewing...' : 'Renew Package'}
                       </button>
+                      {(packages || []).some((p: any) => Number(p.id) !== Number(sub.package_id)) && (<button type="button" onClick={() => {
+                        const candidates = (packages || []).filter((p: any) => Number(p.id) !== Number(sub.package_id));
+                        setUpgradeSub(sub);
+                        setUpgradeTargetId(candidates[0]?.id ? Number(candidates[0].id) : null);
+                        setUpgradeCycle((sub.billing_interval || sub.billing_cycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly');
+                        setRenewErr('');
+                    }} className="px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
+                          Change / Upgrade
+                        </button>)}
                       {sub.payment_id && (<Link href={`/creator/${creatorId}/payments/${sub.payment_id}`} className="px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors">
                           View Receipt
                         </Link>)}
@@ -372,6 +419,59 @@ function SubscriptionContent() {
                   </div>
                 </div>);
             })}
+          </div>)}
+        {upgradeSub && (<div className="bg-white rounded border border-slate-200 p-4 space-y-3 text-xs shadow-sm">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Change or Upgrade Package
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Current plan: {upgradeSub.package_name}. Select another package below to switch after payment.
+                </p>
+              </div>
+              <button type="button" onClick={() => setUpgradeSub(null)} className="text-slate-400 hover:text-slate-700 font-medium cursor-pointer">
+                Close
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {(packages || []).filter((p: any) => Number(p.id) !== Number(upgradeSub.package_id)).map((pkg: any) => {
+                    const isPicked = Number(upgradeTargetId) === Number(pkg.id);
+                    const rate = upgradeCycle === 'yearly' ? Number(pkg.bdt_per_month || 0) * 12 : Number(pkg.bdt_per_month || 0);
+                    return (<button key={pkg.id} type="button" onClick={() => setUpgradeTargetId(Number(pkg.id))} className={`p-3 rounded border text-left cursor-pointer transition-colors ${isPicked
+                            ? 'border-slate-900 bg-slate-50 font-semibold text-slate-900'
+                            : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-900">{pkg.name}</span>
+                      <span className="font-mono font-semibold text-slate-900">৳{rate.toLocaleString()} BDT</span>
+                    </div>
+                    <span className="block text-[10px] text-slate-500 mt-1">
+                      {pkg.max_students} students · {pkg.max_teachers} teachers · {pkg.max_staff} staff
+                    </span>
+                  </button>);
+                })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <div className="inline-flex rounded border border-slate-200 p-0.5 bg-slate-50">
+                <button type="button" onClick={() => setUpgradeCycle('monthly')} className={`px-3 py-1 rounded text-[11px] font-medium cursor-pointer ${upgradeCycle === 'monthly' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'}`}>
+                  Monthly (30d)
+                </button>
+                <button type="button" onClick={() => setUpgradeCycle('yearly')} className={`px-3 py-1 rounded text-[11px] font-medium cursor-pointer ${upgradeCycle === 'yearly' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'}`}>
+                  Yearly (365d)
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setUpgradeSub(null)} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium cursor-pointer">
+                  Cancel
+                </button>
+                <button type="button" disabled={upgrading || !upgradeTargetId} onClick={handleStartUpgrade} className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer disabled:opacity-50">
+                  {upgrading ? 'Creating Invoice...' : 'Proceed to Payment →'}
+                </button>
+              </div>
+            </div>
           </div>)}
       </div>
 

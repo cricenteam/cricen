@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
-import { queryDb, withTransaction } from 'src/lib/database/db';
+import { queryDb } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
-import { initiateSslcommerzPayment } from 'src/lib/sslcommerz/gateway';
+import {
+  initiateSslcommerzPayment,
+  upsertUnpaidPackageOrder,
+} from 'src/lib/sslcommerz/gateway';
 
 export async function POST(request: any) {
   try {
@@ -19,6 +22,7 @@ export async function POST(request: any) {
 
     let paymentId = body.paymentId ? Number(body.paymentId) : null;
     let payment: any = null;
+    let purchase: any = null;
     let creator: any = null;
     let pkg: any = null;
 
@@ -28,11 +32,14 @@ export async function POST(request: any) {
                 COALESCE(pay.billing_cycle, pu.billing_cycle, 'monthly') AS resolved_billing_cycle,
                 COALESCE(pay.package_id, pu.package_id) AS resolved_package_id,
                 p.name AS package_name,
+                p.bdt_per_month,
+                pr.discount_percentage AS promo_discount_percentage,
                 c.name AS creator_name, c.email AS creator_email, c.phone AS creator_phone,
-                c.address AS creator_address, c.city AS creator_city
+                c.address AS creator_address, c.city AS creator_city, c.country AS creator_country
          FROM payments pay
          LEFT JOIN purchases pu ON pay.purchase_id = pu.id
          LEFT JOIN packages p ON COALESCE(pay.package_id, pu.package_id) = p.id
+         LEFT JOIN promos pr ON COALESCE(pay.promo_id, pu.promo_id) = pr.id
          JOIN creators c ON pay.creator_id = c.id
          WHERE pay.id = $1 AND pay.creator_id = $2
          LIMIT 1`,
@@ -45,17 +52,43 @@ export async function POST(request: any) {
       if (['successful', 'completed', 'paid'].includes(String(payment.status || '').toLowerCase())) {
         return NextResponse.json({ success: false, error: 'This invoice has already been paid.' }, { status: 400 });
       }
+      if (String(payment.currency || '').toUpperCase() !== 'BDT' && Number(payment.bdt_per_month || 0) > 0) {
+        const isYearlyExisting = String(payment.resolved_billing_cycle || '').toLowerCase() === 'yearly';
+        const bdtBase = Number((isYearlyExisting ? Number(payment.bdt_per_month) * 12 : Number(payment.bdt_per_month)).toFixed(2));
+        const pct = Number(payment.promo_discount_percentage || 0);
+        const bdtDiscount = pct > 0 ? Number(((bdtBase * pct) / 100).toFixed(2)) : 0;
+        const bdtFinal = Math.max(0, Number((bdtBase - bdtDiscount).toFixed(2)));
+        await queryDb(
+          `UPDATE payments SET currency = 'BDT', base_amount = $1, discount_amount = $2, amount = $3, updated_at = CURRENT_TIMESTAMP WHERE id = $4`,
+          [bdtBase, bdtDiscount, bdtFinal, payment.id]
+        );
+        if (payment.purchase_id) {
+          await queryDb(
+            `UPDATE purchases SET currency = 'BDT', base_amount = $1, discount_amount = $2, total_amount = $3, updated_at = CURRENT_TIMESTAMP WHERE id = $4`,
+            [bdtBase, bdtDiscount, bdtFinal, payment.purchase_id]
+          ).catch(() => {});
+        }
+        payment.currency = 'BDT';
+        payment.base_amount = bdtBase;
+        payment.discount_amount = bdtDiscount;
+        payment.amount = bdtFinal;
+      }
       creator = {
         name: payment.creator_name,
         email: payment.creator_email,
         phone: payment.creator_phone,
         address: payment.creator_address,
         city: payment.creator_city,
+        country: payment.creator_country,
       };
-      pkg = { name: payment.package_name || 'SaaS Subscription Plan' };
+      pkg = {
+        id: payment.resolved_package_id,
+        name: payment.package_name || 'SaaS Subscription Plan',
+      };
     } else {
       const packageId = Number(body.packageId);
-      const billingCycle = String(body.billingCycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
+      const billingCycle: 'monthly' | 'yearly' =
+        String(body.billingCycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
       const requestedCurrency = String(body.currency || 'BDT').toUpperCase();
 
       if (!packageId) {
@@ -72,7 +105,7 @@ export async function POST(request: any) {
       pkg = pkgRes.rows[0];
 
       const creatorRes = await queryDb(
-        `SELECT id, name, email, phone, address, city FROM creators WHERE id = $1 LIMIT 1`,
+        `SELECT id, name, email, phone, address, city, country FROM creators WHERE id = $1 LIMIT 1`,
         [creatorId]
       );
       if (creatorRes.rows.length === 0) {
@@ -81,10 +114,8 @@ export async function POST(request: any) {
       creator = creatorRes.rows[0];
 
       const isYearly = billingCycle === 'yearly';
-      const validCurrencies = ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'];
-      const currency = validCurrencies.includes(requestedCurrency) ? requestedCurrency : 'BDT';
-      const currKey = `${currency.toLowerCase()}_per_month`;
-      const monthlyRate = Number(pkg[currKey] ?? pkg.bdt_per_month ?? 0);
+      const currency = 'BDT';
+      const monthlyRate = Number(pkg.bdt_per_month ?? 0);
       const baseAmount = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
 
       let promoRecord: any = null;
@@ -133,56 +164,30 @@ export async function POST(request: any) {
       }
 
       const finalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
-      const invoiceNo = `INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      const initTxId = `TXN-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-
-      payment = await withTransaction(async (txQuery) => {
-        const payRes = await txQuery(
-          `INSERT INTO payments (
-            creator_id, package_id, promo_id, billing_cycle,
-            invoice_no, transaction_id, amount, base_amount, discount_amount,
-            currency, payment_method, payment_gateway, status,
-            payer_email, payer_phone
-          ) VALUES (
-            $1, $2, $3, $4,
-            $5, $6, $7, $8, $9,
-            $10, 'sslcommerz', 'sslcommerz', 'unpaid',
-            $11, $12
-          ) RETURNING *`,
-          [
-            creatorId,
-            packageId,
-            promoRecord ? promoRecord.id : null,
-            billingCycle,
-            invoiceNo,
-            initTxId,
-            finalAmount,
-            baseAmount,
-            discountAmount,
-            currency,
-            creator.email,
-            creator.phone,
-          ]
-        );
-        const inserted = payRes.rows[0];
-
-        if (promoRecord) {
-          await txQuery(
-            `INSERT INTO promo_usages (promo_id, creator_id, payment_id, discount_amount)
-             VALUES ($1, $2, $3, $4)`,
-            [promoRecord.id, creatorId, inserted.id, discountAmount]
-          );
-        }
-
-        return inserted;
+      const upserted = await upsertUnpaidPackageOrder({
+        creatorId,
+        packageId,
+        billingCycle,
+        currency,
+        baseAmount,
+        discountAmount,
+        totalAmount: finalAmount,
+        promoId: promoRecord ? Number(promoRecord.id) : null,
+        paymentMethod: 'sslcommerz',
+        payerEmail: creator.email || null,
+        payerPhone: creator.phone || null,
+        notes: `Checkout order for ${pkg.name} (${billingCycle})`,
       });
-      paymentId = payment.id;
+      purchase = upserted.purchase;
+      payment = upserted.payment;
+      paymentId = Number(payment.id);
     }
 
     if (body.createOnly) {
       return NextResponse.json({
         success: true,
         paymentId,
+        purchaseId: payment.purchase_id || purchase?.id || null,
         invoiceNo: payment.invoice_no,
         amount: payment.amount,
         currency: payment.currency,
@@ -197,8 +202,9 @@ export async function POST(request: any) {
 
     const sslSession = await initiateSslcommerzPayment({
       paymentId,
-      purchaseId: payment.purchase_id || null,
+      purchaseId: payment.purchase_id || purchase?.id || null,
       creatorId,
+      packageId: payment.resolved_package_id || payment.package_id || pkg?.id || null,
       amount: Number(payment.amount),
       currency: payment.currency,
       customerName: creator.name,
@@ -206,6 +212,7 @@ export async function POST(request: any) {
       customerPhone: creator.phone,
       customerAddress: creator.address,
       customerCity: creator.city,
+      customerCountry: creator.country,
       productName: `${pkg.name} SaaS Subscription`,
       request,
     });
@@ -213,6 +220,7 @@ export async function POST(request: any) {
     return NextResponse.json({
       success: true,
       paymentId,
+      purchaseId: payment.purchase_id || purchase?.id || null,
       gatewayUrl: sslSession.gatewayUrl,
       sessionKey: sslSession.sessionKey,
       tranId: sslSession.tranId,

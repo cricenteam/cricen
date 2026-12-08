@@ -12,6 +12,33 @@ function PaymentsContent() {
     const highlightedPaymentId = searchParams.get('paymentId');
     const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
     const [searchTerm, setSearchTerm] = useState<any>('');
+    const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+    const [deletingId, setDeletingId] = useState<number | null>(null);
+    const [actionError, setActionError] = useState<string>('');
+    const handleDeleteUnpaidInvoice = async (paymentId: number) => {
+        setDeletingId(paymentId);
+        setActionError('');
+        try {
+            const res = await fetch(`/api/marketing/creator/payments?id=${paymentId}`, {
+                method: 'DELETE',
+            });
+            const json = await res.json();
+            if (json.success) {
+                setConfirmDeleteId(null);
+                if (refetch)
+                    await refetch();
+            }
+            else {
+                setActionError(json.error || 'Failed to delete unpaid invoice.');
+            }
+        }
+        catch {
+            setActionError('Network error while deleting invoice.');
+        }
+        finally {
+            setDeletingId(null);
+        }
+    };
     const { spentUsd, spentBdt } = payments.reduce((acc: any, p: any) => {
         if (['successful', 'completed'].includes(p.status?.toLowerCase())) {
             const amt = Number(p.amount || 0);
@@ -34,7 +61,7 @@ function PaymentsContent() {
             p.payment_method?.toLowerCase().includes(q) ||
             p.status?.toLowerCase().includes(q));
     });
-    const unpaidCount = payments.filter((p: any) => ['unpaid', 'pending'].includes(p.status?.toLowerCase())).length;
+    const unpaidCount = payments.filter((p: any) => !['successful', 'completed', 'paid'].includes(String(p.status || '').toLowerCase())).length;
     return (<div className="w-full space-y-4 text-xs text-slate-800">
       <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -55,6 +82,9 @@ function PaymentsContent() {
 
       {orderPlaced && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
           Order placed successfully. Complete your payment below to activate.
+        </div>)}
+      {actionError && (<div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+          {actionError}
         </div>)}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -109,8 +139,11 @@ function PaymentsContent() {
               </thead>
               <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
                 {filtered.map((p: any) => {
-                const isSuccessful = ['successful', 'completed'].includes(p.status?.toLowerCase());
-                const isPending = ['pending', 'unpaid'].includes(p.status?.toLowerCase());
+                const isSuccessful = ['successful', 'completed', 'paid'].includes(p.status?.toLowerCase());
+                const isPending = !isSuccessful;
+                const gatewayLabel = String(p.payment_method || '').toLowerCase() === 'sslcommerz'
+                    ? 'Online Payment'
+                    : (p.payment_method || 'Online Payment');
                 return (<tr key={p.id} className="hover:bg-slate-50">
                       <td className="py-2.5 font-mono text-slate-900 font-medium">
                         {p.transaction_id || p.id}
@@ -128,15 +161,13 @@ function PaymentsContent() {
                         <span className="text-[10px] text-slate-500">{p.currency || 'BDT'}</span>
                       </td>
                       <td className="py-2.5 text-slate-600">
-                        {p.payment_method || 'SSLCommerz'}
+                        {gatewayLabel}
                       </td>
                       <td className="py-2.5">
-                        <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border ${isSuccessful
+                        <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border uppercase ${isSuccessful
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : isPending
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
-                            : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
-                          {p.status}
+                        : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                          {isSuccessful ? 'paid' : 'unpaid'}
                         </span>
                       </td>
                       <td className="py-2.5 text-slate-500 font-mono text-[11px]">
@@ -144,7 +175,7 @@ function PaymentsContent() {
                         ? new Date(p.payment_date || p.created_at).toLocaleDateString()
                         : '—'}
                       </td>
-                      <td className="py-2.5 text-right space-x-2.5">
+                      <td className="py-2.5 text-right space-x-2.5 whitespace-nowrap">
                         {isPending && (<Link href={`/creator/${creator?.id}/payments/${p.id}/pay`} className="text-emerald-700 hover:underline font-semibold">
                             Pay Now
                           </Link>)}
@@ -169,6 +200,16 @@ function PaymentsContent() {
                     }} className="text-blue-600 hover:text-blue-800 hover:underline font-medium cursor-pointer">
                           Print
                         </button>
+                        {isPending && (confirmDeleteId === Number(p.id) ? (<span className="inline-flex items-center gap-1 ml-1">
+                            <button type="button" disabled={deletingId === Number(p.id)} onClick={() => handleDeleteUnpaidInvoice(Number(p.id))} className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-medium cursor-pointer disabled:opacity-50">
+                              {deletingId === Number(p.id) ? 'Deleting...' : 'Confirm'}
+                            </button>
+                            <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 text-[10px] cursor-pointer">
+                              Cancel
+                            </button>
+                          </span>) : (<button type="button" onClick={() => setConfirmDeleteId(Number(p.id))} className="text-rose-600 hover:underline font-medium cursor-pointer">
+                            Delete
+                          </button>))}
                       </td>
                     </tr>);
             })}

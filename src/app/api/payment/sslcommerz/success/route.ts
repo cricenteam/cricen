@@ -27,10 +27,14 @@ async function handleSuccessCallback(request: any) {
     if (!validation.isValid) {
       if (paymentId) {
         await queryDb(
-          `UPDATE payments SET status = 'failed', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
+          `UPDATE payments SET status = 'unpaid', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
            WHERE id = $2 AND status NOT IN ('successful', 'completed', 'paid')`,
           [JSON.stringify(validation.raw || bodyData), paymentId]
         );
+      }
+      const targetCreator = bodyData.value_c || (paymentId ? (await queryDb(`SELECT creator_id FROM payments WHERE id = $1 LIMIT 1`, [paymentId])).rows[0]?.creator_id : null);
+      if (targetCreator && paymentId) {
+        return NextResponse.redirect(`${origin}/creator/${targetCreator}/payments/${paymentId}/pay?status=failed&tranId=${encodeURIComponent(tranId || '')}`, 303);
       }
       return NextResponse.redirect(`${origin}/creator/checkout?status=failed&tranId=${encodeURIComponent(tranId || '')}`, 303);
     }

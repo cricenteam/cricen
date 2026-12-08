@@ -115,7 +115,6 @@ export default function PaymentForm({ onSuccess, onCancel }: any) {
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Currency</label>
             <select value={formData.currency} onChange={(e: any) => setFormData({ ...formData, currency: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600">
               <option value="BDT">BDT (৳ Taka)</option>
-              <option value="USD">USD ($ Dollar)</option>
             </select>
           </div>
 
