@@ -7,21 +7,30 @@ const Sidebar = () => {
     const pathname = usePathname();
     const { teacherSidebar, setTeacherSidebar, tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [isClubAdmin, setIsClubAdmin] = useState<any>(false);
+    const [isHallProvost, setIsHallProvost] = useState<boolean>(false);
     const [clubDropdownOpen, setClubDropdownOpen] = useState<any>(false);
     useEffect(() => {
-        async function checkClubAdmin() {
+        async function checkRoles() {
             try {
-                const res = await fetch(getApiEndpoint('teacher/clubs'));
-                const data = await res.json();
-                if (data?.success && (data?.payload?.isClubAdmin || data?.paylod?.isClubAdmin)) {
-                    setIsClubAdmin(true);
+                const [clubRes, provostRes] = await Promise.all([
+                    fetch(getApiEndpoint('teacher/clubs')).catch(() => null),
+                    fetch(getApiEndpoint('teacher/residence?check=1')).catch(() => null),
+                ]);
+                if (clubRes && clubRes.ok) {
+                    const cData = await clubRes.json().catch(() => ({}));
+                    if (cData?.success && (cData?.isClubAdmin || cData?.payload?.isClubAdmin || cData?.paylod?.isClubAdmin)) {
+                        setIsClubAdmin(true);
+                    }
                 }
-            }
-            catch (err: any) {
-                console.error('Error checking club admin status:', err);
+                if (provostRes && provostRes.ok) {
+                    const pData = await provostRes.json().catch(() => ({}));
+                    if (pData?.isProvost) setIsHallProvost(true);
+                }
+            } catch {
+                // Ignore background navigation role check errors
             }
         }
-        checkClubAdmin();
+        checkRoles();
     }, [getApiEndpoint]);
     useEffect(() => {
         if (pathname.includes('/teacher/clubs')) {
@@ -42,6 +51,7 @@ const Sidebar = () => {
         { label: 'Discussions', href: '/teacher/course-chat' },
         { label: 'Leaves', href: '/teacher/leaves' },
         { label: 'Library', href: '/teacher/library' },
+        ...(isHallProvost ? [{ label: 'Hall Provost', href: '/teacher/residence' }] : []),
         { label: 'Salary', href: '/teacher/salary' },
         { label: 'IDCard', href: '/teacher/id-card' },
         { label: 'Profile', href: '/teacher/profile' },

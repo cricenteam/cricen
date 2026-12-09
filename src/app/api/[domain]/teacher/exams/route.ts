@@ -101,7 +101,7 @@ export async function GET(request: any, context: any) {
       subjectsRes,
     ] = await Promise.all([
       queryDb(
-        `SELECT department_id, session_id, class_id, section_id, subject_id
+        `SELECT academic_subject_id, department_id, session_id, class_id, section_id, subject_id
          FROM website_teacher_academics
          WHERE website_id = $1 AND teacher_id = $2`,
         [websiteId, session.id]
@@ -169,13 +169,17 @@ export async function GET(request: any, context: any) {
     const assignments = assignmentsRes.rows || [];
     const assignedClassIds = new Set(assignments.map((a: any) => a.class_id).filter(Boolean).map(String));
     const assignedSubjectIds = new Set(assignments.map((a: any) => a.subject_id).filter(Boolean).map(String));
+    const assignedAcadSubjIds = new Set(assignments.map((a: any) => a.academic_subject_id).filter(Boolean).map(String));
 
     const exams = assignedClassIds.size > 0
       ? examsRes.rows.filter((e: any) => !e.class_id || assignedClassIds.has(String(e.class_id)))
       : examsRes.rows;
     const examIdSet = new Set(exams.map((e: any) => String(e.id)));
     const schedules = routinesRes.rows.filter(
-      (r: any) => examIdSet.has(String(r.exam_id)) || assignedSubjectIds.has(String(r.subject_id))
+      (r: any) =>
+        examIdSet.has(String(r.exam_id)) ||
+        assignedSubjectIds.has(String(r.subject_id)) ||
+        (r.academic_subject_id && assignedAcadSubjIds.has(String(r.academic_subject_id)))
     );
 
     const payload = {

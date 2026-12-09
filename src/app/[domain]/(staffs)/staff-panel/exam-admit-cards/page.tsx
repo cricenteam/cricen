@@ -1,20 +1,24 @@
 'use client';
-import React, { useState, useEffect, useCallback } from 'react';
-import { useParams } from 'next/navigation';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
 import { FiSearch, FiCheckCircle, FiXCircle, FiFileText, FiEdit2, FiTrash2, FiUsers, FiClock, FiPrinter, FiPlus, FiAlertCircle, FiX } from 'react-icons/fi';
-export default function ExamAdmitCardsPage() {
+function ExamAdmitCardsContent() {
     const params: any = useParams();
+    const searchParams = useSearchParams();
     const domain = params?.domain || '';
+    const initialExam = searchParams.get('exam_id') || 'all';
     const [candidates, setCandidates] = useState<any>([]);
     const [meta, setMeta] = useState<any>({ classes: [], exams: [] });
     const [loading, setLoading] = useState<any>(true);
     const [searchTerm, setSearchTerm] = useState<any>('');
-    const [selectedExam, setSelectedExam] = useState<any>('all');
+    const [selectedExam, setSelectedExam] = useState<any>(initialExam);
     const [selectedClass, setSelectedClass] = useState<any>('all');
     const [selectedStatus, setSelectedStatus] = useState<any>('all');
     const [pagination, setPagination] = useState<any>({ page: 1, limit: 10, total: 0, totalPages: 1 });
     const [isModalOpen, setIsModalOpen] = useState<any>(false);
     const [editingCand, setEditingCand] = useState<any>(null);
+    const [deleteTarget, setDeleteTarget] = useState<any>(null);
+    const [deleting, setDeleting] = useState<boolean>(false);
     const [submitting, setSubmitting] = useState<any>(false);
     const [feedback, setFeedback] = useState<any>(null);
     const [formData, setFormData] = useState<any>({
@@ -25,6 +29,7 @@ export default function ExamAdmitCardsPage() {
         auto_generate_admit: false
     });
     useEffect(() => {
+        if (!domain) return;
         async function loadMeta() {
             try {
                 const res = await fetch(`/api/${domain}/exams/meta`);
@@ -41,8 +46,9 @@ export default function ExamAdmitCardsPage() {
             }
         }
         loadMeta();
-    }, []);
+    }, [domain]);
     const fetchCandidates = useCallback(async (page: any = 1) => {
+        if (!domain) return;
         setLoading(true);
         try {
             const qParams = new URLSearchParams({
@@ -72,7 +78,7 @@ export default function ExamAdmitCardsPage() {
         finally {
             setLoading(false);
         }
-    }, [searchTerm, selectedExam, selectedClass, selectedStatus]);
+    }, [domain, searchTerm, selectedExam, selectedClass, selectedStatus]);
     useEffect(() => {
         const timer = setTimeout(() => {
             fetchCandidates(1);
@@ -143,22 +149,19 @@ export default function ExamAdmitCardsPage() {
             setSubmitting(false);
         }
     };
-    const handleDelete = async (id: any, name: any) => {
-        if (!true) {
-            return;
-        }
+    const handleConfirmDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
         try {
-            const res = await fetch(`/api/${domain}/exams/candidates?id=${id}`, { method: 'DELETE' });
+            const res = await fetch(`/api/${domain}/exams/candidates?id=${deleteTarget.id}`, { method: 'DELETE' });
             const resData = await res.json();
             if (res.ok && resData.success) {
+                setDeleteTarget(null);
                 fetchCandidates(pagination.page);
             }
-            else {
-                console.warn(resData.error || 'Failed to delete candidate.');
-            }
         }
-        catch (err: any) {
-            console.warn('Error deleting candidate.');
+        finally {
+            setDeleting(false);
         }
     };
     const approvedCount = candidates.filter((c: any) => c.candidate_status === 'approved').length;
@@ -170,14 +173,14 @@ export default function ExamAdmitCardsPage() {
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Total Candidates</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{pagination.total}</span>
-            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Total Enrolled</span>
+            <span className="text-[11px] font-semibold text-secondary-dark dark:text-secondary-light">Total Enrolled</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Admit Cards Issued</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">{admitIssuedCount}</span>
+            <span className="text-xl font-bold text-secondary-dark dark:text-secondary-light font-mono">{admitIssuedCount}</span>
             <span className="text-[11px] font-medium text-slate-500">Admit Active</span>
           </div>
         </div>
@@ -185,16 +188,16 @@ export default function ExamAdmitCardsPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Approved Candidates</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-blue-600 dark:text-blue-400 font-mono">{approvedCount}</span>
-            <span className="text-[11px] font-medium text-blue-600/80">Ready for Admit</span>
+            <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">{approvedCount}</span>
+            <span className="text-[11px] font-medium text-primary/80 dark:text-primary-light/80">Ready for Admit</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Pending Review</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-amber-600 dark:text-amber-400 font-mono">{pendingCount}</span>
-            <span className="text-[11px] font-medium text-amber-600/80">Action needed</span>
+            <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{pendingCount}</span>
+            <span className="text-[11px] font-medium text-slate-500">Action needed</span>
           </div>
         </div>
       </div>
@@ -270,41 +273,39 @@ export default function ExamAdmitCardsPage() {
                       <div className="text-[10px] text-slate-400">{row.session_name}</div>
                     </td>
                     <td className="px-3 py-2.5 font-mono font-bold">
-                      {row.admit_card_number ? (<span className="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded text-[10px] border border-indigo-200 dark:border-indigo-800">
+                      {row.admit_card_number ? (<span className="text-primary dark:text-primary-light bg-primary/10 px-2 py-0.5 rounded text-[10px] border border-primary/25">
                           {row.admit_card_number}
                         </span>) : (<span className="text-slate-400 italic text-[10px]">Not Issued</span>)}
                     </td>
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${row.payment_status === 'paid'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:text-secondary-light'
                 : row.payment_status === 'partially_paid'
-                    ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
-                    : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'}`}>
+                    ? 'bg-primary/10 text-primary-dark border-primary/25 dark:text-primary-light'
+                    : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
                         {row.payment_status}
                       </span>
                     </td>
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${row.candidate_status === 'admit_issued'
-                ? 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-800'
+                ? 'bg-primary/10 text-primary-dark border-primary/25 dark:text-primary-light'
                 : row.candidate_status === 'approved'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
-                    : row.candidate_status === 'rejected'
-                        ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'
-                        : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'}`}>
+                    ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:text-secondary-light'
+                    : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
                         {row.candidate_status.replace('_', ' ')}
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-                      {row.candidate_status !== 'admit_issued' && (<button onClick={() => handleQuickStatus(row.id, 'admit_issued', true)} title="Generate & Issue Admit Card" className="px-2 py-1 rounded text-[10px] font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer">
+                      {row.candidate_status !== 'admit_issued' && (<button onClick={() => handleQuickStatus(row.id, 'admit_issued', true)} title="Generate & Issue Admit Card" className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer">
                           Issue Admit
                         </button>)}
-                      {row.candidate_status === 'pending' && (<button onClick={() => handleQuickStatus(row.id, 'approved')} title="Approve Candidate" className="px-2 py-1 rounded text-[10px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+                      {row.candidate_status === 'pending' && (<button onClick={() => handleQuickStatus(row.id, 'approved')} title="Approve Candidate" className="px-2 py-1 rounded text-[10px] font-semibold bg-secondary hover:bg-secondary-dark text-white transition cursor-pointer">
                           Approve
                         </button>)}
-                      <button onClick={() => handleOpenEdit(row)} title="Edit / Review" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 transition cursor-pointer">
+                      <button onClick={() => handleOpenEdit(row)} title="Edit / Review" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
                         <FiEdit2 className="text-xs"/>
                       </button>
-                      <button onClick={() => handleDelete(row.id, row.student_name)} title="Delete Candidate" className="p-1 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer">
+                      <button onClick={() => setDeleteTarget(row)} title="Delete Candidate" className="p-1 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 transition cursor-pointer">
                         <FiTrash2 className="text-xs"/>
                       </button>
                     </td>
@@ -345,8 +346,8 @@ export default function ExamAdmitCardsPage() {
 
             <form onSubmit={handleSaveModal} className="p-6 space-y-4">
               {feedback && (<div className={`p-3 rounded-lg text-xs font-medium flex items-center gap-2 ${feedback.type === 'error'
-                    ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'}`}>
+                    ? 'bg-primary/5 text-primary-dark border border-primary/25 dark:text-primary-light'
+                    : 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:text-secondary-light'}`}>
                   {feedback.type === 'error' ? <FiAlertCircle /> : <FiCheckCircle />}
                   <span>{feedback.text}</span>
                 </div>)}
@@ -393,12 +394,37 @@ export default function ExamAdmitCardsPage() {
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer disabled:opacity-50">
+                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                   {submitting ? 'Saving...' : 'Update Status'}
                 </button>
               </div>
             </form>
           </div>
         </div>)}
+
+      {deleteTarget && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-sm p-5 space-y-3 shadow-xl">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Remove Candidate Registration</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Remove <strong>{deleteTarget.student_name || `Student #${deleteTarget.student_id}`}</strong> from this exam?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setDeleteTarget(null)} className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">
+                Cancel
+              </button>
+              <button type="button" onClick={handleConfirmDelete} disabled={deleting} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer">
+                {deleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>)}
     </div>);
+}
+
+export default function ExamAdmitCardsPage() {
+    return (
+        <Suspense fallback={<div className="w-full py-12 flex justify-center"><div className="loader loader-sm" /></div>}>
+            <ExamAdmitCardsContent />
+        </Suspense>
+    );
 }

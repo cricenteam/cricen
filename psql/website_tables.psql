@@ -578,26 +578,67 @@ CREATE TABLE IF NOT EXISTS website_academic_head (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     teacher_id BIGINT NOT NULL REFERENCES website_teachers(id) ON DELETE CASCADE,
     department_id BIGINT REFERENCES website_departments(id) ON DELETE CASCADE,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE CASCADE,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE CASCADE,
     section_id BIGINT REFERENCES website_sections(id) ON DELETE CASCADE,
+    role VARCHAR(120) NOT NULL DEFAULT 'Head of Department',
+    remarks TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    assigned_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     CHECK (
         department_id IS NOT NULL
+        OR session_id IS NOT NULL
         OR class_id IS NOT NULL
         OR section_id IS NOT NULL
     )
 );
 
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns WHERE table_name = 'website_academic_head' AND column_name = 'session_id'
+    ) THEN
+        ALTER TABLE website_academic_head ADD COLUMN session_id BIGINT REFERENCES website_sessions(id) ON DELETE CASCADE;
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns WHERE table_name = 'website_academic_head' AND column_name = 'role'
+    ) THEN
+        ALTER TABLE website_academic_head ADD COLUMN role VARCHAR(120) NOT NULL DEFAULT 'Head of Department';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns WHERE table_name = 'website_academic_head' AND column_name = 'remarks'
+    ) THEN
+        ALTER TABLE website_academic_head ADD COLUMN remarks TEXT;
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns WHERE table_name = 'website_academic_head' AND column_name = 'is_active'
+    ) THEN
+        ALTER TABLE website_academic_head ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT TRUE;
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns WHERE table_name = 'website_academic_head' AND column_name = 'assigned_by_staff_id'
+    ) THEN
+        ALTER TABLE website_academic_head ADD COLUMN assigned_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL;
+    END IF;
+    ALTER TABLE website_academic_head DROP CONSTRAINT IF EXISTS website_academic_head_check;
+    ALTER TABLE website_academic_head ADD CONSTRAINT website_academic_head_check
+        CHECK (department_id IS NOT NULL OR session_id IS NOT NULL OR class_id IS NOT NULL OR section_id IS NOT NULL);
+END $$;
+
 CREATE INDEX IF NOT EXISTS idx_ws_academic_head_web ON website_academic_head(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_academic_head_teacher ON website_academic_head(website_id, teacher_id);
 CREATE INDEX IF NOT EXISTS idx_ws_academic_head_dept ON website_academic_head(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_ws_academic_head_session ON website_academic_head(website_id, session_id);
 CREATE INDEX IF NOT EXISTS idx_ws_academic_head_class ON website_academic_head(website_id, class_id);
 CREATE INDEX IF NOT EXISTS idx_ws_academic_head_section ON website_academic_head(website_id, section_id);
+DROP INDEX IF EXISTS idx_ws_academic_head_scope_unique;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_academic_head_scope_unique
     ON website_academic_head (
         website_id,
         COALESCE(department_id, 0),
+        COALESCE(session_id, 0),
         COALESCE(class_id, 0),
         COALESCE(section_id, 0)
     );
@@ -812,7 +853,7 @@ CREATE TRIGGER update_website_subjects_updated_at
 -- ----------------------------------------------------------------------------
 -- 16. WEBSITE ACADEMIC SUBJECTS TABLE (Unified Subject Mapping to Active Dimensions)
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_academic_subjects (
+CREATE TABLE IF NOT EXISTS website_academic_subject (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
@@ -833,14 +874,14 @@ CREATE TABLE IF NOT EXISTS website_academic_subjects (
     )
 );
 
-CREATE INDEX IF NOT EXISTS idx_ws_academic_subjects_web ON website_academic_subjects(website_id);
-CREATE INDEX IF NOT EXISTS idx_ws_academic_subjects_subject ON website_academic_subjects(website_id, subject_id);
-CREATE INDEX IF NOT EXISTS idx_ws_academic_subjects_dept ON website_academic_subjects(website_id, department_id);
-CREATE INDEX IF NOT EXISTS idx_ws_academic_subjects_session ON website_academic_subjects(website_id, session_id);
-CREATE INDEX IF NOT EXISTS idx_ws_academic_subjects_class ON website_academic_subjects(website_id, class_id);
-CREATE INDEX IF NOT EXISTS idx_ws_academic_subjects_section ON website_academic_subjects(website_id, section_id);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_academic_subjects_unique
-    ON website_academic_subjects (
+CREATE INDEX IF NOT EXISTS idx_ws_academic_subject_web ON website_academic_subject(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_academic_subject_subject ON website_academic_subject(website_id, subject_id);
+CREATE INDEX IF NOT EXISTS idx_ws_academic_subject_dept ON website_academic_subject(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_ws_academic_subject_session ON website_academic_subject(website_id, session_id);
+CREATE INDEX IF NOT EXISTS idx_ws_academic_subject_class ON website_academic_subject(website_id, class_id);
+CREATE INDEX IF NOT EXISTS idx_ws_academic_subject_section ON website_academic_subject(website_id, section_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_academic_subject_unique
+    ON website_academic_subject (
         website_id,
         subject_id,
         COALESCE(department_id, 0),
@@ -849,9 +890,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_academic_subjects_unique
         COALESCE(section_id, 0)
     );
 
-DROP TRIGGER IF EXISTS update_website_academic_subjects_updated_at ON website_academic_subjects;
-CREATE TRIGGER update_website_academic_subjects_updated_at
-    BEFORE UPDATE ON website_academic_subjects
+DROP TRIGGER IF EXISTS update_website_academic_subject_updated_at ON website_academic_subject;
+CREATE TRIGGER update_website_academic_subject_updated_at
+    BEFORE UPDATE ON website_academic_subject
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
@@ -900,7 +941,7 @@ CREATE TRIGGER update_website_periods_updated_at
 CREATE TABLE IF NOT EXISTS website_routines (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    academic_subject_id BIGINT NOT NULL REFERENCES website_academic_subjects(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT NOT NULL REFERENCES website_academic_subject(id) ON DELETE CASCADE,
     day_id BIGINT NOT NULL REFERENCES website_days(id) ON DELETE CASCADE,
     period_id BIGINT NOT NULL REFERENCES website_periods(id) ON DELETE CASCADE,
     teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
@@ -1259,6 +1300,7 @@ CREATE TABLE IF NOT EXISTS website_teachers (
     address TEXT,
     permanent_address TEXT,
     joining_date DATE DEFAULT CURRENT_DATE,
+    salary NUMERIC(12, 2) DEFAULT 0.00,
     photo_url TEXT,
     photo_id VARCHAR(255),
     password VARCHAR(255) NOT NULL,
@@ -1288,6 +1330,12 @@ BEGIN
         SELECT 1 FROM pg_constraint WHERE conname = 'uq_website_teachers_web_number'
     ) THEN
         ALTER TABLE website_teachers ADD CONSTRAINT uq_website_teachers_web_number UNIQUE (website_id, number);
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns WHERE table_name = 'website_teachers' AND column_name = 'salary'
+    ) THEN
+        ALTER TABLE website_teachers ADD COLUMN salary NUMERIC(12, 2) DEFAULT 0.00;
     END IF;
 
     IF NOT EXISTS (
@@ -1434,6 +1482,7 @@ CREATE TABLE IF NOT EXISTS website_teacher_academics (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     teacher_id BIGINT NOT NULL REFERENCES website_teachers(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE CASCADE,
     department_id BIGINT REFERENCES website_departments(id) ON DELETE CASCADE,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE CASCADE,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE CASCADE,
@@ -1445,7 +1494,8 @@ CREATE TABLE IF NOT EXISTS website_teacher_academics (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     CHECK (
-        department_id IS NOT NULL
+        academic_subject_id IS NOT NULL
+        OR department_id IS NOT NULL
         OR session_id IS NOT NULL
         OR class_id IS NOT NULL
         OR section_id IS NOT NULL
@@ -1454,6 +1504,7 @@ CREATE TABLE IF NOT EXISTS website_teacher_academics (
 );
 
 CREATE INDEX IF NOT EXISTS idx_ws_teacher_academics_web_teacher ON website_teacher_academics(website_id, teacher_id);
+CREATE INDEX IF NOT EXISTS idx_ws_teacher_academics_acad_subj ON website_teacher_academics(website_id, academic_subject_id);
 CREATE INDEX IF NOT EXISTS idx_ws_teacher_academics_subject ON website_teacher_academics(website_id, subject_id);
 CREATE INDEX IF NOT EXISTS idx_ws_teacher_academics_dept ON website_teacher_academics(website_id, department_id);
 CREATE INDEX IF NOT EXISTS idx_ws_teacher_academics_class ON website_teacher_academics(website_id, class_id);
@@ -1462,6 +1513,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_teacher_academics_unique
     ON website_teacher_academics (
         website_id,
         teacher_id,
+        COALESCE(academic_subject_id, 0),
         COALESCE(department_id, 0),
         COALESCE(session_id, 0),
         COALESCE(class_id, 0),
@@ -1928,8 +1980,6 @@ CREATE TABLE IF NOT EXISTS website_halls (
     name VARCHAR(255) NOT NULL,
     code VARCHAR(50),
     gender VARCHAR(20) DEFAULT 'male' CHECK (gender IN ('male', 'female', 'co-ed')),
-    provost_name VARCHAR(255),
-    provost_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
     provost_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     contact_number VARCHAR(50),
     email VARCHAR(255),
@@ -2010,10 +2060,13 @@ CREATE TABLE IF NOT EXISTS website_hall_seat_allocations (
     end_date DATE,
     status VARCHAR(50) DEFAULT 'active' CHECK (status IN ('active', 'vacated', 'cancelled', 'suspended')),
     fee_monthly NUMERIC(10, 2) DEFAULT 0.00,
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
     remarks TEXT,
     allocated_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    allocated_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     vacated_date DATE,
     vacated_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    vacated_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     vacate_reason TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
@@ -2027,6 +2080,7 @@ CREATE TRIGGER update_website_hall_seat_allocations_updated_at
 -- Residence / Hall Indexes
 CREATE INDEX IF NOT EXISTS idx_ws_halls_website ON website_halls(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_halls_active ON website_halls(website_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_ws_halls_provost_teacher ON website_halls(provost_teacher_id);
 CREATE INDEX IF NOT EXISTS idx_ws_hall_rooms_hall ON website_hall_rooms(hall_id);
 CREATE INDEX IF NOT EXISTS idx_ws_hall_rooms_website ON website_hall_rooms(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_hall_seats_room ON website_hall_room_seats(room_id);
@@ -2049,6 +2103,7 @@ CREATE TABLE IF NOT EXISTS website_hall_applications (
     status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'allocated')),
     admin_remarks TEXT,
     reviewed_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    reviewed_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     reviewed_at TIMESTAMPTZ,
     applied_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -2574,11 +2629,37 @@ CREATE INDEX IF NOT EXISTS idx_ws_exams_sec ON website_exams(website_id, section
 CREATE INDEX IF NOT EXISTS idx_ws_exams_cat ON website_exams(website_id, exam_category);
 CREATE INDEX IF NOT EXISTS idx_ws_exams_status ON website_exams(website_id, status);
 
+-- 1A. Exam Subjects Table (Connects Exam with website_academic_subject)
+CREATE TABLE IF NOT EXISTS website_exam_subjects (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    exam_id BIGINT NOT NULL REFERENCES website_exams(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT NOT NULL REFERENCES website_academic_subject(id) ON DELETE CASCADE,
+    subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
+    full_marks NUMERIC(6, 2) NOT NULL DEFAULT 100.00 CHECK (full_marks >= 0.00),
+    pass_marks NUMERIC(6, 2) NOT NULL DEFAULT 33.00 CHECK (pass_marks >= 0.00),
+    is_optional BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, exam_id, academic_subject_id)
+);
+
+DROP TRIGGER IF EXISTS update_website_exam_subjects_updated_at ON website_exam_subjects;
+CREATE TRIGGER update_website_exam_subjects_updated_at
+    BEFORE UPDATE ON website_exam_subjects
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_exam_subjects_web ON website_exam_subjects(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_exam_subjects_exam ON website_exam_subjects(website_id, exam_id);
+CREATE INDEX IF NOT EXISTS idx_ws_exam_subjects_acad_subj ON website_exam_subjects(website_id, academic_subject_id);
+
 -- 1B. Exam Routines Table (Date, Time & Subject Schedule per Exam)
 CREATE TABLE IF NOT EXISTS website_exam_routines (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     exam_id BIGINT NOT NULL REFERENCES website_exams(id) ON DELETE CASCADE,
+    exam_subject_id BIGINT REFERENCES website_exam_subjects(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE CASCADE,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
     exam_date DATE NOT NULL,
     start_time VARCHAR(50) NOT NULL,
@@ -2599,6 +2680,7 @@ CREATE TRIGGER update_website_exam_routines_updated_at
 
 CREATE INDEX IF NOT EXISTS idx_ws_exam_routines_web ON website_exam_routines(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_exam_routines_exam ON website_exam_routines(website_id, exam_id);
+CREATE INDEX IF NOT EXISTS idx_ws_exam_routines_acad_subj ON website_exam_routines(website_id, academic_subject_id);
 CREATE INDEX IF NOT EXISTS idx_ws_exam_routines_date ON website_exam_routines(website_id, exam_date);
 
 -- 2. Exam Grades Table (Grade Scale / Grade List)
@@ -2785,21 +2867,24 @@ CREATE INDEX IF NOT EXISTS idx_ws_edu_pay_inv ON website_education_fee_payments(
 CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_edu_pay_uniq_due ON website_education_fee_payments(website_id, student_id, education_fee_id, month_name) WHERE education_fee_id IS NOT NULL;
 
 -- ----------------------------------------------------------------------------
--- 54. WEBSITE CLASSROOMS (Academic Classroom Hubs for Classes & Sessions)
+-- 54. WEBSITE CLASSROOMS (Academic Subject Classrooms)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_classrooms (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    class_id BIGINT NOT NULL REFERENCES website_classes(id) ON DELETE CASCADE,
-    session_id BIGINT NOT NULL REFERENCES website_sessions(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE CASCADE,
+    subject_id BIGINT REFERENCES website_subjects(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
     name VARCHAR(255) NOT NULL,
     room_number VARCHAR(100),
     description TEXT,
     is_active BOOLEAN DEFAULT TRUE,
     created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(website_id, class_id, session_id)
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 DROP TRIGGER IF EXISTS update_website_classrooms_updated_at ON website_classrooms;
@@ -2808,8 +2893,42 @@ CREATE TRIGGER update_website_classrooms_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 CREATE INDEX IF NOT EXISTS idx_ws_classrooms_web ON website_classrooms(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_classrooms_acad_subj ON website_classrooms(website_id, academic_subject_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_classrooms_acad_subj_unique ON website_classrooms(website_id, academic_subject_id) WHERE academic_subject_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_ws_classrooms_dept ON website_classrooms(website_id, department_id);
 CREATE INDEX IF NOT EXISTS idx_ws_classrooms_class ON website_classrooms(website_id, class_id);
 CREATE INDEX IF NOT EXISTS idx_ws_classrooms_sess ON website_classrooms(website_id, session_id);
+CREATE INDEX IF NOT EXISTS idx_ws_classrooms_sec ON website_classrooms(website_id, section_id);
+CREATE INDEX IF NOT EXISTS idx_ws_classrooms_subj ON website_classrooms(website_id, subject_id);
+
+-- ----------------------------------------------------------------------------
+-- 54B. WEBSITE CLASSROOM TOPICS (Topics, Rich Content & Links)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_classroom_topics (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    classroom_id BIGINT NOT NULL REFERENCES website_classrooms(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
+    subject_id BIGINT REFERENCES website_subjects(id) ON DELETE SET NULL,
+    title VARCHAR(255) NOT NULL,
+    topic_order INT NOT NULL DEFAULT 1,
+    content TEXT,
+    links JSONB NOT NULL DEFAULT '[]'::jsonb,
+    pdf_url TEXT,
+    is_published BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_classroom_topics_updated_at ON website_classroom_topics;
+CREATE TRIGGER update_website_classroom_topics_updated_at
+    BEFORE UPDATE ON website_classroom_topics
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_cr_topics_web ON website_classroom_topics(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_cr_topics_cr ON website_classroom_topics(website_id, classroom_id);
+CREATE INDEX IF NOT EXISTS idx_ws_cr_topics_acad_subj ON website_classroom_topics(website_id, academic_subject_id);
 
 -- ----------------------------------------------------------------------------
 -- 55. WEBSITE CLASSROOM SYLLABUS
@@ -2818,11 +2937,13 @@ CREATE TABLE IF NOT EXISTS website_classroom_syllabus (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     classroom_id BIGINT NOT NULL REFERENCES website_classrooms(id) ON DELETE CASCADE,
-    class_id BIGINT NOT NULL REFERENCES website_classes(id) ON DELETE CASCADE,
-    session_id BIGINT NOT NULL REFERENCES website_sessions(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     pdf_url TEXT,
+    links JSONB NOT NULL DEFAULT '[]'::jsonb,
     description TEXT,
     created_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -2845,13 +2966,15 @@ CREATE TABLE IF NOT EXISTS website_classroom_assignments (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     classroom_id BIGINT NOT NULL REFERENCES website_classrooms(id) ON DELETE CASCADE,
-    class_id BIGINT NOT NULL REFERENCES website_classes(id) ON DELETE CASCADE,
-    session_id BIGINT NOT NULL REFERENCES website_sessions(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
     topic_name VARCHAR(255) NOT NULL,
     description TEXT,
     submission_date DATE NOT NULL,
     pdf_url TEXT,
+    links JSONB NOT NULL DEFAULT '[]'::jsonb,
     created_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
@@ -2874,11 +2997,13 @@ CREATE TABLE IF NOT EXISTS website_classroom_lectures (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     classroom_id BIGINT NOT NULL REFERENCES website_classrooms(id) ON DELETE CASCADE,
-    class_id BIGINT NOT NULL REFERENCES website_classes(id) ON DELETE CASCADE,
-    session_id BIGINT NOT NULL REFERENCES website_sessions(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     pdf_url TEXT,
+    links JSONB NOT NULL DEFAULT '[]'::jsonb,
     description TEXT,
     created_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -2901,12 +3026,14 @@ CREATE TABLE IF NOT EXISTS website_classroom_notes (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     classroom_id BIGINT NOT NULL REFERENCES website_classrooms(id) ON DELETE CASCADE,
-    class_id BIGINT NOT NULL REFERENCES website_classes(id) ON DELETE CASCADE,
-    session_id BIGINT NOT NULL REFERENCES website_sessions(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     description TEXT,
     pdf_url TEXT,
+    links JSONB NOT NULL DEFAULT '[]'::jsonb,
     created_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
@@ -3481,6 +3608,7 @@ CREATE TABLE IF NOT EXISTS website_student_exam_marks (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     exam_id BIGINT NOT NULL REFERENCES website_exams(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
     department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
@@ -3510,6 +3638,7 @@ CREATE INDEX IF NOT EXISTS idx_ws_sem_web ON website_student_exam_marks(website_
 CREATE INDEX IF NOT EXISTS idx_ws_sem_exam ON website_student_exam_marks(website_id, exam_id);
 CREATE INDEX IF NOT EXISTS idx_ws_sem_stu ON website_student_exam_marks(website_id, student_id);
 CREATE INDEX IF NOT EXISTS idx_ws_sem_subj ON website_student_exam_marks(website_id, subject_id);
+CREATE INDEX IF NOT EXISTS idx_ws_sem_acad_subj ON website_student_exam_marks(website_id, academic_subject_id);
 
 -- ----------------------------------------------------------------------------
 -- 70. WEBSITE STUDENT EXAM RESULTS TABLE (Term Summary & GPA Marksheet)
@@ -3523,8 +3652,11 @@ CREATE TABLE IF NOT EXISTS website_student_exam_results (
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    total_subjects INT NOT NULL DEFAULT 0,
     total_marks NUMERIC(8, 2) NOT NULL DEFAULT 0.00,
     obtained_marks NUMERIC(8, 2) NOT NULL DEFAULT 0.00,
+    average_marks NUMERIC(6, 2) NOT NULL DEFAULT 0.00,
+    percentage NUMERIC(5, 2) NOT NULL DEFAULT 0.00,
     gpa NUMERIC(4, 2) NOT NULL DEFAULT 0.00,
     grade_name VARCHAR(50),
     merit_rank INT,
@@ -5492,6 +5624,7 @@ CREATE TABLE IF NOT EXISTS website_exam_papers (
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
     subject_id BIGINT REFERENCES website_subjects(id) ON DELETE SET NULL,
     exam_category VARCHAR(20) NOT NULL DEFAULT 'offline' CHECK (exam_category IN ('offline', 'online')),
     visibility VARCHAR(20) NOT NULL DEFAULT 'private' CHECK (visibility IN ('public', 'private')),

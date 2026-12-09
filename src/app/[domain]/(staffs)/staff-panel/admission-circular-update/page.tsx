@@ -37,6 +37,7 @@ function CircularUpdateContent() {
     const initialId = searchParams.get('id') || '';
     const [circulars, setCirculars] = useState<any>([]);
     const [academicConfig, setAcademicConfig] = useState<any>(DEFAULT_ACADEMIC_CONFIG);
+    const [permissions, setPermissions] = useState<any>({ canEdit: true });
     const [departments, setDepartments] = useState<any>([]);
     const [classes, setClasses] = useState<any>([]);
     const [sessions, setSessions] = useState<any>([]);
@@ -167,6 +168,9 @@ function CircularUpdateContent() {
                             ...data.academic_config,
                             labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
                         });
+                    }
+                    if (data.permissions) {
+                        setPermissions(data.permissions);
                     }
                     setDepartments(data.departments || []);
                     setClasses(data.classes || []);
@@ -348,7 +352,7 @@ function CircularUpdateContent() {
           <label className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider">
             Select Circular to Update
           </label>
-          <select value={selectedId} onChange={(e: any) => handleSelectCircular(e.target.value)} className="w-full text-xs font-medium px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500 cursor-pointer">
+          <select value={selectedId} onChange={(e: any) => handleSelectCircular(e.target.value)} className="w-full text-xs font-medium px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
             {circulars.length === 0 ? <option value="">No circulars found</option> : circulars.map((c: any) => <option key={c.id} value={c.id}>
                   {c.title} (ID: #{c.id}) — {c.status?.toUpperCase()}
                 </option>)}
@@ -361,10 +365,10 @@ function CircularUpdateContent() {
           </Link>
 
           {selectedId && <>
-              <Link href={tenantUrl(`/staff-panel/admission-applicants?circular_id=${selectedId}`)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 transition">
+              <Link href={tenantUrl(`/staff-panel/admission-applicants?circular_id=${selectedId}`)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium bg-primary/10 text-primary dark:text-primary-light border border-primary/20 hover:bg-primary/20 transition">
                 Applicants ({selectedCircular?.total_applicants || 0})
               </Link>
-              <Link href={tenantUrl('/staff-panel/admission-result')} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition">
+              <Link href={tenantUrl('/staff-panel/admission-result')} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20 hover:bg-secondary/20 transition">
                 Merit Results
               </Link>
             </>}
@@ -381,24 +385,24 @@ function CircularUpdateContent() {
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-            <span className="text-[10px] uppercase font-bold text-amber-500">Pending Review</span>
-            <div className="text-xl font-bold text-amber-600 dark:text-amber-400 mt-0.5">
+            <span className="text-[10px] uppercase font-bold text-primary dark:text-primary-light">Pending Review</span>
+            <div className="text-xl font-bold text-primary dark:text-primary-light mt-0.5">
               {selectedCircular.pending_applicants || 0}
             </div>
             <span className="text-[10px] text-slate-500">Awaiting evaluation</span>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-            <span className="text-[10px] uppercase font-bold text-emerald-500">Selected / Merit</span>
-            <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <span className="text-[10px] uppercase font-bold text-secondary dark:text-secondary-light">Selected / Merit</span>
+            <div className="text-xl font-bold text-secondary dark:text-secondary-light mt-0.5">
               {selectedCircular.selected_applicants || 0}
             </div>
             <span className="text-[10px] text-slate-500">Eligible for admission</span>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-            <span className="text-[10px] uppercase font-bold text-sky-500">Enrolled Students</span>
-            <div className="text-xl font-bold text-sky-600 dark:text-sky-400 mt-0.5">
+            <span className="text-[10px] uppercase font-bold text-primary">Enrolled Students</span>
+            <div className="text-xl font-bold text-primary mt-0.5">
               {selectedCircular.enrolled_applicants || 0}
             </div>
             <span className="text-[10px] text-slate-500">Completed admission</span>
@@ -409,7 +413,6 @@ function CircularUpdateContent() {
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              
               Circular Configuration &amp; Criteria
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -417,11 +420,11 @@ function CircularUpdateContent() {
             </p>
           </div>
 
-          <button type="submit" disabled={saving || !selectedId} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition shadow-2xs disabled:opacity-50 cursor-pointer min-w-[140px]">
+          {permissions?.canEdit !== false && (<button type="submit" disabled={saving || !selectedId} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition shadow-2xs disabled:opacity-50 cursor-pointer min-w-[140px]">
             {saving ? <div className="loader loader-sm loader-white"/> : <>
                 <span>Save Circular Updates</span>
               </>}
-          </button>
+          </button>)}
         </div>
 
         <div className="space-y-4">
@@ -429,16 +432,16 @@ function CircularUpdateContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="md:col-span-2 space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Circular Title <span className="text-rose-500">*</span>
+                Circular Title <span className="text-primary">*</span>
               </label>
-              <input type="text" name="title" value={form.title} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500"/>
+              <input type="text" name="title" value={form.title} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Selection Method
               </label>
-              <select name="selection_method" value={form.selection_method} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500 cursor-pointer">
+              <select name="selection_method" value={form.selection_method} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
                 <option value="exam">Exam Based Admission</option>
                 <option value="merit">Merit Based (Past Grade / GPA)</option>
                 <option value="manual">Manual Selection</option>
@@ -447,9 +450,9 @@ function CircularUpdateContent() {
 
             {academicConfig.use_department && (<div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Target {deptLabel} {academicConfig.require_department ? <span className="text-rose-500">*</span> : ''}
+                Target {deptLabel} {academicConfig.require_department ? <span className="text-primary">*</span> : ''}
               </label>
-              <select name="department_id" value={form.department_id} required={Boolean(academicConfig.require_department)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500 cursor-pointer">
+              <select name="department_id" value={form.department_id} required={Boolean(academicConfig.require_department)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
                 <option value="">Select {deptLabel}</option>
                 {departments.map((d: any) => <option key={d.id} value={d.id}>
                     {d.name} {d.code ? `(${d.code})` : ''}
@@ -459,9 +462,9 @@ function CircularUpdateContent() {
 
             {academicConfig.use_class && (<div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Target {classLabel} {academicConfig.require_class ? <span className="text-rose-500">*</span> : ''}
+                Target {classLabel} {academicConfig.require_class ? <span className="text-primary">*</span> : ''}
               </label>
-              <select name="class_id" value={form.class_id} required={Boolean(academicConfig.require_class)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500 cursor-pointer">
+              <select name="class_id" value={form.class_id} required={Boolean(academicConfig.require_class)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
                 <option value="">General / All {classLabel}s</option>
                 {classes.map((cls: any) => <option key={cls.id} value={cls.id}>
                     {cls.name}
@@ -471,9 +474,9 @@ function CircularUpdateContent() {
 
             {academicConfig.use_session && (<div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                {sessionLabel} {academicConfig.require_session ? <span className="text-rose-500">*</span> : ''}
+                {sessionLabel} {academicConfig.require_session ? <span className="text-primary">*</span> : ''}
               </label>
-              <select name="session_id" value={form.session_id} required={Boolean(academicConfig.require_session)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500 cursor-pointer">
+              <select name="session_id" value={form.session_id} required={Boolean(academicConfig.require_session)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
                 <option value="">Current {sessionLabel}</option>
                 {sessions.map((sess: any) => <option key={sess.id} value={sess.id}>
                     {sess.name}
@@ -485,7 +488,7 @@ function CircularUpdateContent() {
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Intake Capacity (Seats)
               </label>
-              <input type="number" name="capacity" value={form.capacity} onChange={handleChange} min="1" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500"/>
+              <input type="number" name="capacity" value={form.capacity} onChange={handleChange} min="1" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
             </div>
           </div>
         </div>
@@ -495,90 +498,90 @@ function CircularUpdateContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Application Start Date <span className="text-rose-500">*</span>
+                Application Start Date <span className="text-primary">*</span>
               </label>
-              <input type="date" name="start_date" value={form.start_date} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500"/>
+              <input type="date" name="start_date" value={form.start_date} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Application End Date <span className="text-rose-500">*</span>
+                Application End Date <span className="text-primary">*</span>
               </label>
-              <input type="date" name="end_date" value={form.end_date} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500"/>
+              <input type="date" name="end_date" value={form.end_date} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
             </div>
           </div>
         </div>
 
-        {form.selection_method === 'merit' && (<div className="p-3 bg-amber-50/40 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 rounded-md space-y-2">
-            <div className="flex items-center justify-between border-b border-amber-100 dark:border-amber-900/40 pb-1.5">
-              <span className="text-[11px] font-semibold text-amber-900 dark:text-amber-200 uppercase tracking-wider">
+        {form.selection_method === 'merit' && (<div className="p-3 bg-secondary/5 border border-secondary/20 rounded-md space-y-2">
+            <div className="flex items-center justify-between border-b border-secondary/20 pb-1.5">
+              <span className="text-[11px] font-semibold text-secondary-dark dark:text-secondary-light uppercase tracking-wider">
                 Applicant Past Academic Requirements (Required for Merit Evaluation)
               </span>
-              <span className="text-[10px] text-amber-600 dark:text-amber-300 font-mono">
+              <span className="text-[10px] text-secondary dark:text-secondary-light font-mono">
                 Merit Selection Mode
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Previous Class Required <span className="text-rose-500">*</span>
+                  Previous Class Required <span className="text-primary">*</span>
                 </label>
-                <input type="text" name="last_class" value={form.last_class} onChange={handleChange} required={form.selection_method === 'merit'} className="w-full text-xs px-2.5 py-1.5 rounded border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                <input type="text" name="last_class" value={form.last_class} onChange={handleChange} required={form.selection_method === 'merit'} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
               </div>
               <div>
                 <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Minimum GPA / Grade Required
                 </label>
-                <input type="number" step="0.01" name="last_class_grade" value={form.last_class_grade} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                <input type="number" step="0.01" name="last_class_grade" value={form.last_class_grade} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
               </div>
               <div>
                 <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Previous Institution (or N/A)
                 </label>
-                <input type="text" name="last_institution" value={form.last_institution} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                <input type="text" name="last_institution" value={form.last_institution} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
               </div>
             </div>
           </div>)}
 
-        {form.selection_method === 'exam' && (<div className="p-4 bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-800/50 rounded-lg space-y-3">
-            <div className="flex items-center justify-between border-b border-purple-100 dark:border-purple-900/40 pb-2">
-              <span className="text-xs font-semibold text-purple-900 dark:text-purple-200">
+        {form.selection_method === 'exam' && (<div className="p-4 bg-primary/5 border border-primary/20 rounded-lg space-y-3">
+            <div className="flex items-center justify-between border-b border-primary/20 pb-2">
+              <span className="text-xs font-semibold text-primary-dark dark:text-primary-light">
                 Admission Exam Schedule &amp; Subject Marks Breakdown
               </span>
-              <span className="text-[10px] text-purple-600 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2 py-0.5 rounded font-mono">
+              <span className="text-[10px] text-primary dark:text-primary-light bg-primary/10 px-2 py-0.5 rounded font-mono">
                 Exam-based Intake
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[10px] font-semibold text-purple-900 dark:text-purple-300 mb-1">
-                  Exam Date &amp; Time <span className="text-rose-500">*</span>
+                <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Exam Date &amp; Time <span className="text-primary">*</span>
                 </label>
-                <input type="date" name="exam_date" value={form.exam_date} onChange={handleChange} required={form.selection_method === 'exam'} className="w-full text-xs px-2.5 py-1.5 rounded border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                <input type="date" name="exam_date" value={form.exam_date} onChange={handleChange} required={form.selection_method === 'exam'} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-purple-900 dark:text-purple-300 mb-1">
+                <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Admit Card Publish Date
                 </label>
-                <input type="date" name="admit_publish_date" value={form.admit_publish_date} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                <input type="date" name="admit_publish_date" value={form.admit_publish_date} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-purple-900 dark:text-purple-300 mb-1">
+                <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Exam Venue
                 </label>
-                <input type="text" name="exam_venue" value={form.exam_venue} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                <input type="text" name="exam_venue" value={form.exam_venue} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-semibold text-purple-900 dark:text-purple-300">
+                <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                   Exam Subjects (Title, Mark, Time)
                 </span>
-                <button type="button" onClick={addSubjectRow} className="text-[11px] font-medium text-purple-600 hover:text-purple-700 dark:text-purple-400 cursor-pointer">
+                <button type="button" onClick={addSubjectRow} className="text-[11px] font-medium text-primary hover:underline cursor-pointer">
                   + Add Subject
                 </button>
               </div>
@@ -588,7 +591,7 @@ function CircularUpdateContent() {
                     <input type="text" value={sub.title} onChange={(e: any) => updateSubjectRow(idx, 'title', e.target.value)} className="flex-2 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium"/>
                     <input type="number" value={sub.mark} onChange={(e: any) => updateSubjectRow(idx, 'mark', e.target.value)} className="w-24 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                     <input type="text" value={sub.time} onChange={(e: any) => updateSubjectRow(idx, 'time', e.target.value)} className="w-28 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
-                    {form.exam_subjects.length > 1 && (<button type="button" onClick={() => removeSubjectRow(idx)} className="px-2 py-1 text-slate-400 hover:text-rose-600 rounded text-xs transition cursor-pointer" title="Remove subject">
+                    {form.exam_subjects.length > 1 && (<button type="button" onClick={() => removeSubjectRow(idx)} className="px-2 py-1 text-slate-400 hover:text-primary rounded text-xs transition cursor-pointer" title="Remove subject">
                         Remove
                       </button>)}
                   </div>))}
@@ -609,7 +612,7 @@ function CircularUpdateContent() {
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Minimum Age (Years)
               </label>
-              <input type="number" name="min_age" value={form.min_age} onChange={handleChange} min="3" max="30" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500"/>
+              <input type="number" name="min_age" value={form.min_age} onChange={handleChange} min="3" max="30" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
               <p className="text-[10px] text-slate-400">Leave blank if no minimum age restriction.</p>
             </div>
 
@@ -617,7 +620,7 @@ function CircularUpdateContent() {
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Maximum Age (Years)
               </label>
-              <input type="number" name="max_age" value={form.max_age} onChange={handleChange} min="3" max="35" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500"/>
+              <input type="number" name="max_age" value={form.max_age} onChange={handleChange} min="3" max="35" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
               <p className="text-[10px] text-slate-400">Leave blank if no maximum age ceiling.</p>
             </div>
           </div>
@@ -630,21 +633,21 @@ function CircularUpdateContent() {
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Fee Title
               </label>
-              <input type="text" name="fee_title" value={form.fee_title} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500"/>
+              <input type="text" name="fee_title" value={form.fee_title} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Fee Amount <span className="text-rose-500">*</span>
+                Fee Amount <span className="text-primary">*</span>
               </label>
-              <input type="number" name="fee_amount" value={form.fee_amount} onChange={handleChange} min="0" step="0.01" required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500 font-mono"/>
+              <input type="number" name="fee_amount" value={form.fee_amount} onChange={handleChange} min="0" step="0.01" required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono"/>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Currency
               </label>
-              <select name="fee_currency" value={form.fee_currency} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500 cursor-pointer font-mono">
+              <select name="fee_currency" value={form.fee_currency} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer font-mono">
                 <option value="BDT">BDT (৳)</option>
                 <option value="USD">USD ($)</option>
                 <option value="EUR">EUR (€)</option>
@@ -656,7 +659,7 @@ function CircularUpdateContent() {
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Late Submission Fee
               </label>
-              <input type="number" name="late_fee" value={form.late_fee} onChange={handleChange} min="0" step="0.01" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500 font-mono"/>
+              <input type="number" name="late_fee" value={form.late_fee} onChange={handleChange} min="0" step="0.01" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono"/>
             </div>
           </div>
         </div>
@@ -668,15 +671,16 @@ function CircularUpdateContent() {
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Intake Status
               </label>
-              <select name="status" value={form.status} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-sky-500 cursor-pointer">
+              <select name="status" value={form.status} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
                 <option value="open">Open (Accepting Applications)</option>
+                <option value="upcoming">Upcoming</option>
                 <option value="closed">Closed (Intake Ended)</option>
                 <option value="archived">Archived</option>
               </select>
             </div>
 
             <div className="flex items-center space-x-2 pt-6">
-              <input type="checkbox" id="is_published" name="is_published" checked={form.is_published} onChange={handleChange} className="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 border-slate-300 dark:border-slate-700 cursor-pointer"/>
+              <input type="checkbox" id="is_published" name="is_published" checked={form.is_published} onChange={handleChange} className="w-4 h-4 rounded accent-primary border-slate-300 dark:border-slate-700 cursor-pointer"/>
               <label htmlFor="is_published" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
                 Publish on Public Website (Visible to applicants)
               </label>
@@ -699,11 +703,11 @@ function CircularUpdateContent() {
             Cancel
           </Link>
 
-          <button type="submit" disabled={saving || !selectedId} className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm disabled:opacity-50 cursor-pointer min-w-[140px]">
+          {permissions?.canEdit !== false && (<button type="submit" disabled={saving || !selectedId} className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded text-xs font-bold bg-primary hover:bg-primary-dark text-white transition shadow-sm disabled:opacity-50 cursor-pointer min-w-[140px]">
             {saving ? <div className="loader loader-sm loader-white"/> : <>
                 <span>Save Circular Updates</span>
               </>}
-          </button>
+          </button>)}
         </div>
       </form>
     </div>;

@@ -23,7 +23,8 @@ export async function GET(request: any, context: any) {
                   'teacher_id', t.id,
                   'department_id', ah.department_id,
                   'name', t.name,
-                  'designation', COALESCE(des.title, 'Head of Department'),
+                  'designation', COALESCE(des.title, 'Faculty Member'),
+                  'role', COALESCE(ah.role, 'Head of Department'),
                   'image', t.photo_url,
                   'email', t.email,
                   'phone', COALESCE(t.phone, t.number),
@@ -32,8 +33,8 @@ export async function GET(request: any, context: any) {
                 )
                 FROM website_academic_head ah
                 JOIN website_teachers t ON t.id = ah.teacher_id AND t.website_id = ah.website_id
-                LEFT JOIN website_teacher_designation des ON des.id = t.designation_id
-                WHERE ah.department_id = d.id AND ah.website_id = d.website_id AND t.is_active = TRUE
+                LEFT JOIN website_teacher_designation des ON des.id = t.designation_id AND des.website_id = t.website_id
+                WHERE ah.department_id = d.id AND ah.website_id = d.website_id AND ah.is_active = TRUE AND t.is_active = TRUE
                 ORDER BY (ah.class_id IS NULL AND ah.section_id IS NULL) DESC, ah.id ASC
                 LIMIT 1
               ) AS dept_head

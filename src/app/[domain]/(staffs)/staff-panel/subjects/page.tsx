@@ -169,7 +169,7 @@ export default function SubjectsPage() {
                 </div>
                 <div className="flex items-center gap-2">
                     <Link
-                        href={`/${domain}/staff-panel/class-subject`}
+                        href={`/${domain}/staff-panel/academic-subject`}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                     >
                         <FiLayers className="w-3.5 h-3.5 text-primary" />
@@ -306,7 +306,7 @@ export default function SubjectsPage() {
                                         </td>
                                         <td className="py-3 px-3">
                                             <Link
-                                                href={`/${domain}/staff-panel/class-subject`}
+                                                href={`/${domain}/staff-panel/academic-subject`}
                                                 className="text-xs font-medium text-primary dark:text-primary-light hover:underline"
                                             >
                                                 {Number(sub.assignment_count || 0)} scope{Number(sub.assignment_count || 0) === 1 ? '' : 's'}

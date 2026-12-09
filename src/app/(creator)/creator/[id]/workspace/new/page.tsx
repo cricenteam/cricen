@@ -1677,7 +1677,7 @@ export default function CreateWebsitePage() {
                 <div className="space-y-2 border border-slate-200 rounded p-3.5 bg-slate-50/40">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-900">
-                      F. Subjects &amp; Academic Mapping (website_subjects &amp; website_academic_subjects)
+                      F. Subjects &amp; Academic Mapping (website_subjects &amp; website_academic_subject)
                     </span>
                     <button
                       type="button"

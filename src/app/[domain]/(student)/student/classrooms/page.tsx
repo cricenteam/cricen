@@ -1,266 +1,403 @@
 'use client';
 import React, { useState, useEffect, useCallback, useContext } from 'react';
+import {
+  FiBookOpen,
+  FiFileText,
+  FiLayers,
+  FiVideo,
+  FiFolder,
+  FiList,
+  FiDownload,
+  FiCalendar,
+  FiUser,
+  FiExternalLink,
+  FiInfo,
+} from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
-export default function StudentClassroomsHubPage() {
-    const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
-    const [classrooms, setClassrooms] = useState<any>([]);
-    const [selectedClassroomId, setSelectedClassroomId] = useState<any>(null);
-    const [classroomData, setClassroomData] = useState<any>(null);
-    const [loadingClassrooms, setLoadingClassrooms] = useState<any>(true);
-    const [loadingDetails, setLoadingDetails] = useState<any>(false);
-    const [activeTab, setActiveTab] = useState<any>('all');
-    const [subjectFilter, setSubjectFilter] = useState<any>('');
-    const [search, setSearch] = useState<any>('');
-    useEffect(() => {
-        async function fetchStudentClassrooms() {
-            setLoadingClassrooms(true);
-            try {
-                const res = await fetch(getApiEndpoint('student/classrooms'));
-                const data = await res.json();
-                if (data.success && data.classrooms?.length > 0) {
-                    setClassrooms(data.classrooms);
-                    setSelectedClassroomId(data.classrooms[0].id);
-                }
-                else {
-                    setClassrooms([]);
-                }
-            }
-            catch (err: any) {
-                console.error('Error fetching student classrooms:', err);
-            }
-            finally {
-                setLoadingClassrooms(false);
-            }
-        }
-        fetchStudentClassrooms();
-    }, [getApiEndpoint]);
-    const fetchClassroomMaterials = useCallback(async (classroomId: any) => {
-        if (!classroomId)
-            return;
-        setLoadingDetails(true);
-        try {
-            const res = await fetch(getApiEndpoint(`student/classrooms/${classroomId}`));
-            const data = await res.json();
-            if (data.success) {
-                setClassroomData(data);
-            }
-        }
-        catch (err: any) {
-            console.error('Error fetching classroom materials:', err);
-        }
-        finally {
-            setLoadingDetails(false);
-        }
-    }, [getApiEndpoint]);
-    useEffect(() => {
-        if (selectedClassroomId) {
-            fetchClassroomMaterials(selectedClassroomId);
-        }
-    }, [selectedClassroomId, fetchClassroomMaterials]);
-    const allMaterials = classroomData ? [
-        ...(classroomData.syllabus || []).map((item: any) => ({ ...item, type: 'syllabus' })),
-        ...(classroomData.assignments || []).map((item: any) => ({ ...item, type: 'assignment' })),
-        ...(classroomData.lectures || []).map((item: any) => ({ ...item, type: 'lecture' })),
-        ...(classroomData.notes || []).map((item: any) => ({ ...item, type: 'note' }))
-    ] : [];
-    const uniqueSubjects = Array.from(new Set(allMaterials.map((m: any) => m.subject_name).filter(Boolean)));
-    const filteredItems = allMaterials.filter((item: any) => {
-        if (activeTab !== 'all' && activeTab !== `${item.type}s` && activeTab !== item.type) {
-            return false;
-        }
-        if (subjectFilter && item.subject_name !== subjectFilter) {
-            return false;
-        }
-        if (search.trim()) {
-            const q = search.toLowerCase();
-            const textMatch = (item.title && item.title.toLowerCase().includes(q)) ||
-                (item.topic_name && item.topic_name.toLowerCase().includes(q)) ||
-                (item.description && item.description.toLowerCase().includes(q)) ||
-                (item.subject_name && item.subject_name.toLowerCase().includes(q)) ||
-                (item.teacher_name && item.teacher_name.toLowerCase().includes(q));
-            if (!textMatch)
-                return false;
-        }
-        return true;
-    });
-    return (<div className="w-full space-y-4">
-      <div className="w-full pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
 
-          <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
-            Classrooms &amp; Learning Management System
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Access course syllabi, assignments, lecture slides, and notes for your enrolled class.
-          </p>
+export default function StudentClassroomsPage() {
+  const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
+  const [classrooms, setClassrooms] = useState<any[]>([]);
+  const [selectedClassroom, setSelectedClassroom] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState<string>('topics');
+
+  const [topics, setTopics] = useState<any[]>([]);
+  const [syllabus, setSyllabus] = useState<any[]>([]);
+  const [assignments, setAssignments] = useState<any[]>([]);
+  const [lectures, setLectures] = useState<any[]>([]);
+  const [notes, setNotes] = useState<any[]>([]);
+
+  const [loading, setLoading] = useState<boolean>(true);
+  const [loadingMaterials, setLoadingMaterials] = useState<boolean>(false);
+
+  const fetchClassroomMaterials = useCallback(
+    async (classroomId: number | string) => {
+      setLoadingMaterials(true);
+      try {
+        const res = await fetch(getApiEndpoint(`student/classrooms/${classroomId}`));
+        const data = await res.json();
+        if (data.success) {
+          setTopics(data.topics || []);
+          setSyllabus(data.syllabus || []);
+          setAssignments(data.assignments || []);
+          setLectures(data.lectures || []);
+          setNotes(data.notes || []);
+        }
+      } catch (err: any) {
+        console.error('Error fetching student classroom materials:', err);
+      } finally {
+        setLoadingMaterials(false);
+      }
+    },
+    [getApiEndpoint]
+  );
+
+  const fetchClassrooms = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(getApiEndpoint('student/classrooms'));
+      const data = await res.json();
+      if (data.success) {
+        const list = data.classrooms || [];
+        setClassrooms(list);
+        if (list.length > 0) {
+          setSelectedClassroom(list[0]);
+          fetchClassroomMaterials(list[0].id);
+        }
+      }
+    } catch (err: any) {
+      console.error('Error fetching student classrooms:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [getApiEndpoint, fetchClassroomMaterials]);
+
+  useEffect(() => {
+    fetchClassrooms();
+  }, [fetchClassrooms]);
+
+  const handleSelectClassroom = (cr: any) => {
+    setSelectedClassroom(cr);
+    fetchClassroomMaterials(cr.id);
+  };
+
+  if (loading) {
+    return (
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 flex items-center justify-center">
+        <div className="loader loader-md" />
+      </div>
+    );
+  }
+
+  if (classrooms.length === 0) {
+    return (
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center flex flex-col items-center justify-center space-y-3">
+        <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center text-3xl">
+          <FiInfo />
+        </div>
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white">No Active Classrooms</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md leading-relaxed">
+          No subject classrooms match your enrolled academic profile yet. Once an administrator configures your department/class/session classrooms, they will appear here.
+        </p>
+      </div>
+    );
+  }
+
+  const allFeed = [
+    ...topics.map((i: any) => ({ ...i, _type: 'topic', _label: 'Topic' })),
+    ...lectures.map((i: any) => ({ ...i, _type: 'lecture', _label: 'Lecture' })),
+    ...notes.map((i: any) => ({ ...i, _type: 'note', _label: 'Note' })),
+    ...syllabus.map((i: any) => ({ ...i, _type: 'syllabus', _label: 'Syllabus' })),
+    ...assignments.map((i: any) => ({ ...i, _type: 'assignment', _label: 'Assignment' })),
+  ].sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+  const activeItems =
+    ({
+      topics: topics.map((i: any) => ({ ...i, _type: 'topic', _label: 'Topic' })),
+      all: allFeed,
+      syllabus: syllabus.map((i: any) => ({ ...i, _type: 'syllabus', _label: 'Syllabus' })),
+      assignments: assignments.map((i: any) => ({ ...i, _type: 'assignment', _label: 'Assignment' })),
+      lectures: lectures.map((i: any) => ({ ...i, _type: 'lecture', _label: 'Lecture' })),
+      notes: notes.map((i: any) => ({ ...i, _type: 'note', _label: 'Note' })),
+    } as Record<string, any[]>)[activeTab] || [];
+
+  return (
+    <div className="space-y-6 pb-16">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xs space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <FiBookOpen className="text-primary" /> My Subject Classrooms ({classrooms.length})
+          </h2>
         </div>
 
-        {classrooms.length > 1 && (<div className="flex items-center gap-1.5 overflow-x-auto">
-            {classrooms.map((cr: any) => (<button key={cr.id} type="button" onClick={() => setSelectedClassroomId(cr.id)} className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${selectedClassroomId === cr.id
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
-                {cr.name} ({cr.class_name})
-              </button>))}
-          </div>)}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {classrooms.map((cr: any) => {
+            const isSelected = selectedClassroom?.id === cr.id;
+            return (
+              <button
+                key={cr.id}
+                type="button"
+                onClick={() => handleSelectClassroom(cr)}
+                className={`px-4 py-2.5 rounded-xl text-left border transition-all cursor-pointer shrink-0 ${
+                  isSelected
+                    ? 'bg-primary text-white border-primary shadow-sm'
+                    : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-primary/40'
+                }`}
+              >
+                <div className="text-xs font-bold leading-tight">
+                  {cr.subject_name || cr.name}
+                  {cr.subject_code ? ` (${cr.subject_code})` : ''}
+                </div>
+                <div
+                  className={`text-[10px] mt-0.5 ${
+                    isSelected ? 'text-white/80' : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {[cr.teacher_name, cr.class_name || cr.department_name].filter(Boolean).join(' • ') ||
+                    'Classroom'}
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {loadingClassrooms ? (<div className="h-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md animate-pulse"/>) : classrooms.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-2">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">No Classrooms Available</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            There are currently no active classrooms assigned to your enrolled class and session.
-          </p>
-        </div>) : (<div className="space-y-4">
-          {classroomData?.classroom && (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5">
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                <div className="space-y-1.5 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20 uppercase tracking-wider">
-                      {classroomData.classroom.class_name || 'Enrolled Class'}
-                    </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-mono">
-                      {classroomData.classroom.session_name || 'Academic Session'}
-                    </span>
-                    {classroomData.classroom.room_number && (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                        Room {classroomData.classroom.room_number}
-                      </span>)}
-                  </div>
-
-                  <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white pt-0.5">
-                    {classroomData.classroom.name}
-                  </h2>
-
-                  {classroomData.classroom.description && (<div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-none pt-1" dangerouslySetInnerHTML={{ __html: classroomData.classroom.description }}/>)}
-                </div>
-
-                <div className="grid grid-cols-4 gap-2 text-center shrink-0 w-full md:w-auto">
-                  <div className="bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-md border border-slate-200 dark:border-slate-700 min-w-[70px]">
-                    <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Syllabus</p>
-                    <p className="text-sm font-semibold text-primary mt-0.5">
-                      {classroomData.syllabus?.length || 0}
-                    </p>
-                  </div>
-                  <div className="bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-md border border-slate-200 dark:border-slate-700 min-w-[70px]">
-                    <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Tasks</p>
-                    <p className="text-sm font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
-                      {classroomData.assignments?.length || 0}
-                    </p>
-                  </div>
-                  <div className="bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-md border border-slate-200 dark:border-slate-700 min-w-[70px]">
-                    <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Lectures</p>
-                    <p className="text-sm font-semibold text-secondary mt-0.5">
-                      {classroomData.lectures?.length || 0}
-                    </p>
-                  </div>
-                  <div className="bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-md border border-slate-200 dark:border-slate-700 min-w-[70px]">
-                    <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Notes</p>
-                    <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                      {classroomData.notes?.length || 0}
-                    </p>
-                  </div>
-                </div>
+      {selectedClassroom && (
+        <div className="bg-gradient-to-r from-primary-dark via-primary to-secondary-dark rounded-2xl p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                {selectedClassroom.subject_name && (
+                  <span className="px-2.5 py-0.5 rounded-lg bg-white/15 border border-white/25 text-white text-xs font-bold">
+                    {selectedClassroom.subject_name}{' '}
+                    {selectedClassroom.subject_code ? `(${selectedClassroom.subject_code})` : ''}
+                  </span>
+                )}
+                {selectedClassroom.department_name && (
+                  <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-white text-xs font-medium">
+                    {selectedClassroom.department_name}
+                  </span>
+                )}
+                {selectedClassroom.class_name && (
+                  <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-white text-xs font-medium">
+                    {selectedClassroom.class_name}
+                  </span>
+                )}
+                {selectedClassroom.section_name && (
+                  <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-white text-xs font-medium">
+                    {selectedClassroom.section_name}
+                  </span>
+                )}
+                {selectedClassroom.session_name && (
+                  <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-white text-xs font-medium">
+                    {selectedClassroom.session_name}
+                  </span>
+                )}
+                {selectedClassroom.room_number && (
+                  <span className="px-2.5 py-0.5 rounded-lg bg-secondary/40 text-white border border-white/20 text-xs font-semibold">
+                    Room {selectedClassroom.room_number}
+                  </span>
+                )}
               </div>
-            </div>)}
 
-          <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1">
-              <button type="button" onClick={() => setActiveTab('all')} className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${activeTab === 'all'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
-                All Resources ({allMaterials.length})
-              </button>
-              <button type="button" onClick={() => setActiveTab('syllabus')} className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${activeTab === 'syllabus'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
-                Syllabus ({classroomData?.syllabus?.length || 0})
-              </button>
-              <button type="button" onClick={() => setActiveTab('assignments')} className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${activeTab === 'assignments'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
-                Assignments ({classroomData?.assignments?.length || 0})
-              </button>
-              <button type="button" onClick={() => setActiveTab('lectures')} className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${activeTab === 'lectures'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
-                Lectures ({classroomData?.lectures?.length || 0})
-              </button>
-              <button type="button" onClick={() => setActiveTab('notes')} className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${activeTab === 'notes'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
-                Notes ({classroomData?.notes?.length || 0})
-              </button>
-            </div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                {selectedClassroom.name}
+              </h1>
 
-            <div className="flex items-center gap-2 flex-wrap">
-              {uniqueSubjects.length > 0 && (<select value={subjectFilter} onChange={(e: any) => setSubjectFilter(e.target.value)} className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary cursor-pointer">
-                  <option value="">All Subjects</option>
-                  {uniqueSubjects.map((sub: any) => (<option key={sub} value={sub}>
-                      {sub}
-                    </option>))}
-                </select>)}
+              {selectedClassroom.teacher_name && (
+                <p className="text-xs text-white/85 mt-1.5 flex items-center gap-1.5">
+                  <FiUser className="text-xs" /> Instructor: <span className="font-semibold">{selectedClassroom.teacher_name}</span>
+                </p>
+              )}
 
-              <input type="text" value={search} onChange={(e: any) => setSearch(e.target.value)} className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-hidden focus:border-primary w-48 sm:w-56"/>
+              {selectedClassroom.description && (
+                <div
+                  className="text-white/85 text-xs sm:text-sm mt-2 max-w-2xl prose prose-invert"
+                  dangerouslySetInnerHTML={{ __html: selectedClassroom.description }}
+                />
+              )}
             </div>
           </div>
+        </div>
+      )}
 
-          {loadingDetails ? (<div className="space-y-3">
-              {[1, 2, 3].map((i: any) => (<div key={i} className="h-28 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md animate-pulse"/>))}
-            </div>) : filteredItems.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-1.5">
-              <h3 className="text-xs font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wider">No Learning Items Found</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
-                {search || subjectFilter
-                    ? 'No course materials matched your filter criteria.'
-                    : 'Instructors have not uploaded materials in this category yet.'}
-              </p>
-            </div>) : (<div className="space-y-3">
-              {filteredItems.map((item: any) => {
-                    const isAssignment = item.type === 'assignment';
-                    const isSyllabus = item.type === 'syllabus';
-                    const isLecture = item.type === 'lecture';
-                    return (<div key={`${item.type}-${item.id}`} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-2.5 hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                      <div className="space-y-1 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${isAssignment
-                            ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-                            : isSyllabus
-                                ? 'bg-primary/10 text-primary border border-primary/20'
-                                : isLecture
-                                    ? 'bg-secondary/10 text-secondary border border-secondary/20'
-                                    : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'}`}>
-                            {isAssignment ? 'Assignment' : isSyllabus ? 'Syllabus' : isLecture ? 'Lecture' : 'Study Note'}
-                          </span>
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-1.5 flex flex-wrap gap-1 shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setActiveTab('topics')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'topics'
+              ? 'bg-primary text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+          }`}
+        >
+          <FiList /> Topics &amp; Links ({topics.length})
+        </button>
 
-                          <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-medium border border-slate-200 dark:border-slate-700">
-                            {item.subject_name || 'Subject'}
-                          </span>
+        <button
+          type="button"
+          onClick={() => setActiveTab('all')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'all'
+              ? 'bg-primary text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+          }`}
+        >
+          <FiBookOpen /> All Content ({allFeed.length})
+        </button>
 
-                          {isAssignment && item.submission_date && (<span className="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[10px] font-medium border border-rose-200 dark:border-rose-800 font-mono">
-                              Due: {new Date(item.submission_date).toLocaleDateString('en-GB')}
-                            </span>)}
+        <button
+          type="button"
+          onClick={() => setActiveTab('syllabus')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'syllabus'
+              ? 'bg-primary text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+          }`}
+        >
+          <FiFileText /> Syllabus ({syllabus.length})
+        </button>
 
-                          {item.teacher_name && (<span className="text-[11px] text-slate-500 dark:text-slate-400">
-                              By {item.teacher_name}
-                            </span>)}
+        <button
+          type="button"
+          onClick={() => setActiveTab('assignments')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'assignments'
+              ? 'bg-primary text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+          }`}
+        >
+          <FiLayers /> Assignments ({assignments.length})
+        </button>
 
-                          <span className="text-[11px] text-slate-400 font-mono">
-                            • {new Date(item.created_at).toLocaleDateString('en-GB')}
-                          </span>
-                        </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab('lectures')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'lectures'
+              ? 'bg-primary text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+          }`}
+        >
+          <FiVideo /> Lectures ({lectures.length})
+        </button>
 
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white pt-0.5">
-                          {isAssignment ? item.topic_name : item.title}
-                        </h3>
-                      </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab('notes')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'notes'
+              ? 'bg-primary text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+          }`}
+        >
+          <FiFolder /> Study Notes ({notes.length})
+        </button>
+      </div>
 
-                      {item.pdf_url && (<a href={item.pdf_url} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shrink-0 self-start">
-                          Download Attachment
-                        </a>)}
+      {loadingMaterials ? (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 flex items-center justify-center">
+          <div className="loader loader-md" />
+        </div>
+      ) : activeItems.length === 0 ? (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center flex flex-col items-center justify-center space-y-2">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-2xl">
+            <FiBookOpen />
+          </div>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Nothing Uploaded Here Yet</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Topics, study content, links, and materials published by your subject teacher will appear here.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {activeItems.map((item: any) => {
+            const links = Array.isArray(item.links) ? item.links : [];
+            const bodyHtml = item._type === 'topic' ? item.content : item.description;
+            return (
+              <div
+                key={`${item._type}-${item.id}`}
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-2xs hover:shadow-sm transition-all"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div className="space-y-2 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary-dark dark:text-primary-light text-[10px] font-bold border border-primary/20">
+                        {item._label}
+                        {item._type === 'topic' && item.topic_order ? ` #${item.topic_order}` : ''}
+                      </span>
+
+                      {(item.subject_name || selectedClassroom?.subject_name) && (
+                        <span className="px-2 py-0.5 rounded-md bg-secondary/10 text-secondary-dark dark:text-secondary-light text-[10px] font-bold border border-secondary/20">
+                          {item.subject_name || selectedClassroom?.subject_name}
+                        </span>
+                      )}
+
+                      {item._type === 'assignment' && item.submission_date && (
+                        <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary-dark dark:text-primary-light text-[10px] font-bold border border-primary/20 flex items-center gap-1">
+                          <FiCalendar className="text-[10px]" /> Due:{' '}
+                          {new Date(item.submission_date).toLocaleDateString()}
+                        </span>
+                      )}
+
+                      {item.teacher_name && (
+                        <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                          <FiUser className="text-[10px]" /> {item.teacher_name}
+                        </span>
+                      )}
+
+                      <span className="text-[10px] text-slate-400">
+                        • {new Date(item.created_at).toLocaleDateString()}
+                      </span>
                     </div>
 
-                    {item.description && (<div className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/40 p-3 rounded border border-slate-100 dark:border-slate-800 leading-relaxed" dangerouslySetInnerHTML={{ __html: item.description }}/>)}
-                  </div>);
-                })}
-            </div>)}
-        </div>)}
-    </div>);
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white pt-0.5">
+                      {item.topic_name || item.title}
+                    </h3>
+
+                    {bodyHtml && (
+                      <div
+                        className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 prose prose-slate dark:prose-invert max-w-none leading-relaxed bg-slate-50/70 dark:bg-slate-800/30 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800"
+                        dangerouslySetInnerHTML={{ __html: bodyHtml }}
+                      />
+                    )}
+
+                    {links.length > 0 && (
+                      <div className="pt-2 flex flex-wrap gap-2">
+                        {links.map((lk: any, idx: number) => (
+                          <a
+                            key={idx}
+                            href={lk.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary/10 hover:bg-secondary/20 text-secondary-dark dark:text-secondary-light border border-secondary/25 text-xs font-semibold transition-colors"
+                          >
+                            <FiExternalLink className="text-xs shrink-0" />
+                            <span>{lk.label || lk.url}</span>
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {item.pdf_url && (
+                    <div className="shrink-0 pt-2 sm:pt-0">
+                      <a
+                        href={item.pdf_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold shadow-sm transition-colors"
+                      >
+                        <FiDownload className="text-xs" /> Open Resource
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 }

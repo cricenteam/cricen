@@ -42,7 +42,7 @@ export async function GET(request: any, context: any) {
       const parsedId = parseInt(subjectIdParam, 10);
       if (!isNaN(parsedId)) {
         const csCheck = await queryDb(
-          `SELECT subject_id FROM website_academic_subjects WHERE id = $1 AND website_id = $2 LIMIT 1`,
+          `SELECT subject_id FROM website_academic_subject WHERE id = $1 AND website_id = $2 LIMIT 1`,
           [parsedId, website.id]
         );
         subjectId = csCheck.rows.length > 0 ? Number(csCheck.rows[0].subject_id) : parsedId;

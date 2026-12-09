@@ -141,8 +141,8 @@ export default function PaymentExamUnpaidPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Pending Invoices</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-rose-600 dark:text-rose-400 font-mono">{pagination.total}</span>
-            <span className="text-[11px] font-semibold text-rose-600">Action Needed</span>
+            <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">{pagination.total}</span>
+            <span className="text-[11px] font-semibold text-primary dark:text-primary-light">Action Needed</span>
           </div>
         </div>
 
@@ -157,11 +157,11 @@ export default function PaymentExamUnpaidPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Ledger Navigation</p>
           <div className="flex items-center gap-2 mt-1">
-            <Link href="/staff-panel/payment-exam-list" className="text-xs font-semibold text-blue-600 hover:underline">
+            <Link href={`/${domain}/staff-panel/payment-exam-list`} className="text-xs font-semibold text-primary dark:text-primary-light hover:underline">
               All Invoices &rarr;
             </Link>
             <span className="text-slate-300">|</span>
-            <Link href="/staff-panel/payment-exam-paid" className="text-xs font-semibold text-emerald-600 hover:underline">
+            <Link href={`/${domain}/staff-panel/payment-exam-paid`} className="text-xs font-semibold text-secondary-dark dark:text-secondary-light hover:underline">
               Cleared Dues &rarr;
             </Link>
           </div>
@@ -174,7 +174,7 @@ export default function PaymentExamUnpaidPage() {
             <FiSearch className="absolute left-3 top-2.5 text-slate-400 text-xs"/>
             <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
           </div>
-          <span className="text-xs font-semibold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-800">
+          <span className="text-xs font-semibold text-primary-dark dark:text-primary-light bg-primary/10 px-2.5 py-1 rounded-lg border border-primary/25">
             Showing Unpaid & Pending Dues
           </span>
         </div>

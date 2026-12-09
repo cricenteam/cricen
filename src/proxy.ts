@@ -177,7 +177,8 @@ export function proxy(request: any) {
 
     const KNOWN_TENANT_API_SEGMENTS = new Set([
       'abouts', 'admissions', 'announcements', 'authorities', 'awards', 'board-members',
-      'campus-data', 'class-subject-teachers', 'class-subjects', 'classes', 'club-news',
+      'academic-config', 'academic-subject', 'academic-subject-teachers',
+      'campus-data', 'classes', 'club-news',
       'clubs', 'collaborations', 'contact', 'courses', 'departments', 'designations', 'events',
       'exams', 'facilities', 'faqs', 'fees', 'gallery', 'histories', 'home', 'hostels',
       'infrastructure', 'institutional', 'learner', 'library', 'milestones', 'missions', 'modules',

@@ -23,7 +23,7 @@ export async function GET(request: any, context: any) {
                             d.description,
                             di.motto,
                             di.summary,
-                            COALESCE((SELECT COUNT(DISTINCT was.class_id) FROM website_academic_subjects was WHERE was.website_id = d.website_id AND was.department_id = d.id AND was.class_id IS NOT NULL), 0)::int AS class_count
+                            COALESCE((SELECT COUNT(DISTINCT was.class_id) FROM website_academic_subject was WHERE was.website_id = d.website_id AND was.department_id = d.id AND was.class_id IS NOT NULL), 0)::int AS class_count
                      FROM website_departments d
                      LEFT JOIN website_department_information di ON di.department_id = d.id AND di.website_id = d.website_id
                      WHERE d.website_id = $1 AND d.is_active = TRUE
@@ -46,7 +46,7 @@ export async function GET(request: any, context: any) {
                             c.description,
                             ci.motto,
                             ci.summary,
-                            COALESCE((SELECT COUNT(*) FROM website_academic_subjects was WHERE was.class_id = c.id AND was.website_id = c.website_id), 0)::int AS subject_count
+                            COALESCE((SELECT COUNT(*) FROM website_academic_subject was WHERE was.class_id = c.id AND was.website_id = c.website_id), 0)::int AS subject_count
                      FROM website_classes c
                      LEFT JOIN website_class_information ci ON ci.class_id = c.id AND ci.website_id = c.website_id
                      WHERE c.website_id = $1

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { verifyAcademicDimensionEnabled } from 'src/lib/modules/academicConfig';
+import { invalidateAcademicHeadsCache } from 'src/lib/redis/redisClient';
 const SECTION_MODULES = ['class-section', 'sections', 'class-setup', 'routine'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
     const auth = await verifyStaffModuleAccess(request, context, SECTION_MODULES, action);
@@ -67,6 +68,7 @@ export async function POST(request: any, context: any) {
             room_number ? String(room_number).trim() : null
         ]);
         const savedSection = insertRes.rows[0];
+        await invalidateAcademicHeadsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             section: { ...savedSection, student_count: 0 },
@@ -107,6 +109,7 @@ export async function PUT(request: any, context: any) {
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Section not found.' }, { status: 404 });
         }
+        await invalidateAcademicHeadsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             section: updateRes.rows[0],
@@ -134,6 +137,7 @@ export async function DELETE(request: any, context: any) {
         if (delRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Section not found.' }, { status: 404 });
         }
+        await invalidateAcademicHeadsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: `Section "${delRes.rows[0].name}" deleted successfully.`

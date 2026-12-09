@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
-import { FiAward, FiCheckCircle, FiCpu, FiGlobe, FiPrinter } from 'react-icons/fi';
+import { FiAward, FiCheckCircle, FiCpu, FiGlobe, FiPrinter, FiEye, FiX } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { printSingleMarkSheet } from 'src/lib/receipts/singleMarkSheet';
 
@@ -12,11 +12,13 @@ export default function StaffExamResultsManager({
 }) {
   const { getApiEndpoint } = useTenantWebsite();
   const [exams, setExams] = useState<any[]>([]);
+  const [grades, setGrades] = useState<any[]>([]);
   const [examId, setExamId] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [marks, setMarks] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [inspectResult, setInspectResult] = useState<any>(null);
 
   useEffect(() => {
     async function loadMeta() {
@@ -24,6 +26,7 @@ export default function StaffExamResultsManager({
       if (res.ok) {
         const data = await res.json();
         setExams(data.exams || []);
+        setGrades(data.grades || []);
         if (data.exams?.[0]) setExamId(String(data.exams[0].id));
       }
     }
@@ -39,6 +42,7 @@ export default function StaffExamResultsManager({
         const data = await res.json();
         setResults(data.mark_sheets || data.results || []);
         setMarks(data.marks || []);
+        if (data.grades) setGrades(data.grades);
       }
     } finally {
       setLoading(false);
@@ -111,10 +115,10 @@ export default function StaffExamResultsManager({
               <option key={ex.id} value={ex.id}>{ex.name} ({ex.term} • {ex.exam_category || 'offline'})</option>
             ))}
           </select>
-          <button onClick={() => handleProcessResults(false)} disabled={processing || !examId} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer disabled:opacity-50">
+          <button onClick={() => handleProcessResults(false)} disabled={processing || !examId} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50">
             <FiCpu /> Process Mark Sheets
           </button>
-          <button onClick={() => handlePublish(true)} disabled={processing || !examId} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50">
+          <button onClick={() => handlePublish(true)} disabled={processing || !examId} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-secondary hover:bg-secondary-dark text-white cursor-pointer disabled:opacity-50">
             <FiGlobe /> Publish Results
           </button>
           <button onClick={() => handlePublish(false)} disabled={processing || !examId} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50">
@@ -122,6 +126,17 @@ export default function StaffExamResultsManager({
           </button>
         </div>
       </div>
+
+      {grades.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2">
+          <span className="font-semibold text-slate-500 mr-1">Active Grading Scale:</span>
+          {grades.map((g: any) => (
+            <span key={g.id} className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">
+              {g.grade_name} ({parseFloat(g.point_numeric).toFixed(2)}): {parseFloat(g.mark_from)}-{parseFloat(g.mark_to)}%
+            </span>
+          ))}
+        </div>
+      )}
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
         <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
@@ -173,14 +188,21 @@ export default function StaffExamResultsManager({
                       <span className="font-bold text-primary">{Number(gpaVal).toFixed(2)}</span> ({gradeVal})
                     </td>
                     <td className="px-3 py-2">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${r.result_status === 'passed' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${r.result_status === 'passed' ? 'bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30' : 'bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/25'}`}>
                         {r.result_status}
                       </span>
                     </td>
                     <td className="px-3 py-2">
-                      {r.is_published ? <FiCheckCircle className="text-emerald-600" /> : <span className="text-slate-400">Draft</span>}
+                      {r.is_published ? <FiCheckCircle className="text-secondary-dark dark:text-secondary-light" /> : <span className="text-slate-400">Draft</span>}
                     </td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-3 py-2 text-right whitespace-nowrap space-x-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setInspectResult({ result: r, marks: studentMarks })}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-primary/40 cursor-pointer"
+                      >
+                        <FiEye /> Breakdown
+                      </button>
                       <button
                         onClick={() =>
                           printSingleMarkSheet({
@@ -199,7 +221,7 @@ export default function StaffExamResultsManager({
                             marks: studentMarks,
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-primary text-white hover:bg-primary-dark cursor-pointer"
                       >
                         <FiPrinter /> Print
                       </button>
@@ -211,6 +233,53 @@ export default function StaffExamResultsManager({
           </tbody>
         </table>
       </div>
+
+      {inspectResult && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl shadow-xl overflow-hidden max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Subject-wise Result Breakdown — {inspectResult.result?.student_name}
+                </h3>
+                <p className="text-[11px] text-slate-500 font-mono">
+                  Average: {Number(inspectResult.result?.percentage || 0).toFixed(2)}% • GPA: {Number(inspectResult.result?.total_gpa ?? inspectResult.result?.gpa ?? 0).toFixed(2)} • Grade: {inspectResult.result?.total_grade ?? inspectResult.result?.grade_name}
+                </p>
+              </div>
+              <button type="button" onClick={() => setInspectResult(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+                <FiX className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto">
+              <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg">
+                <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500">
+                  <tr>
+                    <th className="px-3 py-2">Subject</th>
+                    <th className="px-3 py-2 text-center">Obtained</th>
+                    <th className="px-3 py-2 text-center">Full / Pass</th>
+                    <th className="px-3 py-2 text-center">Grade</th>
+                    <th className="px-3 py-2 text-center">Point</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {(inspectResult.marks || []).map((sm: any, idx: number) => (
+                    <tr key={idx}>
+                      <td className="px-3 py-2 font-medium">
+                        {sm.subject_name} <span className="text-[10px] font-mono text-slate-400">{sm.subject_code}</span>
+                        {sm.is_optional && <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">Optional</span>}
+                      </td>
+                      <td className="px-3 py-2 text-center font-mono font-bold">{sm.is_absent ? 'ABS' : sm.marks_obtained}</td>
+                      <td className="px-3 py-2 text-center font-mono">{sm.full_marks} / {sm.pass_marks}</td>
+                      <td className="px-3 py-2 text-center font-mono font-bold text-primary dark:text-primary-light">{sm.grade_name}</td>
+                      <td className="px-3 py-2 text-center font-mono">{Number(sm.grade_point || 0).toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

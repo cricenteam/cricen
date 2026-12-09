@@ -168,7 +168,7 @@ export async function GET(request: any, context: any) {
             }
             const subjectsRes = await queryDb(`SELECT DISTINCT sub.id, sub.name, sub.code
          FROM website_subjects sub
-         JOIN website_academic_subjects was ON was.subject_id = sub.id
+         JOIN website_academic_subject was ON was.subject_id = sub.id
          WHERE sub.website_id = $1
            AND (was.department_id IS NULL OR $2::bigint IS NULL OR was.department_id = $2)
            AND (was.session_id IS NULL OR $3::bigint IS NULL OR was.session_id = $3)
@@ -244,11 +244,12 @@ export async function GET(request: any, context: any) {
         let residenceCard = null;
         try {
             const allocRes = await queryDb(`SELECT a.id, a.allocated_date AS allocation_date, a.fee_monthly AS monthly_fee, a.status,
-                h.name AS hostel_name, h.gender AS hostel_type, h.provost_name AS warden_name, h.contact_number AS warden_phone,
+                h.name AS hostel_name, h.gender AS hostel_type, provost.name AS warden_name, COALESCE(h.contact_number, provost.phone, provost.number) AS warden_phone,
                 r.room_number, r.floor_number,
                 s.seat_number, s.seat_number AS seat_code
          FROM website_hall_seat_allocations a
          JOIN website_halls h ON h.id = a.hall_id
+         LEFT JOIN website_teachers provost ON provost.id = h.provost_teacher_id AND provost.website_id = h.website_id
          JOIN website_hall_rooms r ON r.id = a.room_id
          JOIN website_hall_room_seats s ON s.id = a.seat_id
          WHERE a.website_id = $1 AND a.student_id = $2 AND a.status = 'active'

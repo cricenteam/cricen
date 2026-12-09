@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { verifyAcademicDimensionEnabled } from 'src/lib/modules/academicConfig';
+import { invalidateAcademicHeadsCache } from 'src/lib/redis/redisClient';
 import slugify from 'slugify';
 function createSlug(text: any) {
     if (!text)
@@ -30,7 +31,7 @@ export async function GET(request: any, context: any) {
         const status = searchParams.get('status');
         let query = `
       SELECT d.*,
-             COALESCE((SELECT COUNT(*) FROM website_academic_subjects was WHERE was.department_id = d.id AND was.website_id = d.website_id), 0)::int AS subject_count,
+             COALESCE((SELECT COUNT(*) FROM website_academic_subject was WHERE was.department_id = d.id AND was.website_id = d.website_id), 0)::int AS subject_count,
              COALESCE((SELECT COUNT(*) FROM website_students st WHERE st.department_id = d.id AND st.website_id = d.website_id), 0)::int AS student_count,
              EXISTS(SELECT 1 FROM website_department_information di WHERE di.department_id = d.id) AS has_information,
              (
@@ -38,17 +39,20 @@ export async function GET(request: any, context: any) {
                  'id', ah.id,
                  'teacher_id', t.id,
                  'department_id', ah.department_id,
+                 'session_id', ah.session_id,
+                 'role', COALESCE(ah.role, 'Head of Department'),
+                 'is_active', ah.is_active,
                  'name', t.name,
-                 'designation', COALESCE(des.title, 'Head of Department'),
+                 'designation', COALESCE(des.title, 'Faculty Member'),
                  'image', t.photo_url,
                  'email', t.email,
                  'phone', COALESCE(t.phone, t.number)
                )
                FROM website_academic_head ah
                JOIN website_teachers t ON t.id = ah.teacher_id AND t.website_id = ah.website_id
-               LEFT JOIN website_teacher_designation des ON des.id = t.designation_id
-               WHERE ah.department_id = d.id AND ah.website_id = d.website_id
-               ORDER BY (ah.class_id IS NULL AND ah.section_id IS NULL) DESC, ah.id ASC
+               LEFT JOIN website_teacher_designation des ON des.id = t.designation_id AND des.website_id = t.website_id
+               WHERE ah.department_id = d.id AND ah.website_id = d.website_id AND ah.is_active = TRUE
+               ORDER BY (ah.session_id IS NULL AND ah.class_id IS NULL AND ah.section_id IS NULL) DESC, ah.id ASC
                LIMIT 1
              ) AS dept_head
       FROM website_departments d
@@ -109,6 +113,7 @@ export async function POST(request: any, context: any) {
             staffId,
         ]);
         const savedDept = insertResult.rows[0];
+        await invalidateAcademicHeadsCache(auth.website.id);
         const enrichedResult = await queryDb(`SELECT d.*,
               FALSE AS has_information,
               NULL::json AS dept_head
@@ -170,21 +175,25 @@ export async function PUT(request: any, context: any) {
                   'id', ah.id,
                   'teacher_id', t.id,
                   'department_id', ah.department_id,
+                  'session_id', ah.session_id,
+                  'role', COALESCE(ah.role, 'Head of Department'),
+                  'is_active', ah.is_active,
                   'name', t.name,
-                  'designation', COALESCE(des.title, 'Head of Department'),
+                  'designation', COALESCE(des.title, 'Faculty Member'),
                   'image', t.photo_url,
                   'email', t.email,
                   'phone', COALESCE(t.phone, t.number)
                 )
                 FROM website_academic_head ah
                 JOIN website_teachers t ON t.id = ah.teacher_id AND t.website_id = ah.website_id
-                LEFT JOIN website_teacher_designation des ON des.id = t.designation_id
-                WHERE ah.department_id = d.id AND ah.website_id = d.website_id
-                ORDER BY (ah.class_id IS NULL AND ah.section_id IS NULL) DESC, ah.id ASC
+                LEFT JOIN website_teacher_designation des ON des.id = t.designation_id AND des.website_id = t.website_id
+                WHERE ah.department_id = d.id AND ah.website_id = d.website_id AND ah.is_active = TRUE
+                ORDER BY (ah.session_id IS NULL AND ah.class_id IS NULL AND ah.section_id IS NULL) DESC, ah.id ASC
                 LIMIT 1
               ) AS dept_head
        FROM website_departments d
        WHERE d.id = $1`, [id]);
+        await invalidateAcademicHeadsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Department updated successfully.',
@@ -213,6 +222,7 @@ export async function DELETE(request: any, context: any) {
         if (deleteResult.rowCount === 0) {
             return NextResponse.json({ success: false, error: 'Department not found.' }, { status: 404 });
         }
+        await invalidateAcademicHeadsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: `Department "${deleteResult.rows[0].name}" removed successfully.`,

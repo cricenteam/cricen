@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
+import { invalidateExamsCache } from 'src/lib/redis/redisClient';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyExamAccess(request, context, 'view');
@@ -56,6 +57,12 @@ export async function POST(request: any, context: any) {
         if (!grade_name?.trim() || point_numeric === undefined || mark_from === undefined || mark_to === undefined) {
             return NextResponse.json({ success: false, error: 'Grade name, point numeric, mark from, and mark to are required.' }, { status: 400 });
         }
+        const ptNum = parseFloat(point_numeric);
+        const mFrom = parseFloat(mark_from);
+        const mTo = parseFloat(mark_to);
+        if (Number.isNaN(ptNum) || Number.isNaN(mFrom) || Number.isNaN(mTo) || ptNum < 0 || mFrom < 0 || mFrom > mTo) {
+            return NextResponse.json({ success: false, error: 'Invalid mark range or GPA point values.' }, { status: 400 });
+        }
         const insertRes = await queryDb(`INSERT INTO website_exam_grades (
         website_id, grade_name, point_numeric, mark_from, mark_to, comment, status
       ) VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -75,6 +82,7 @@ export async function POST(request: any, context: any) {
             comment?.trim() || null,
             status
         ]);
+        await invalidateExamsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Grade saved successfully.',
@@ -96,6 +104,9 @@ export async function PUT(request: any, context: any) {
         const { id, grade_name, point_numeric, mark_from, mark_to, comment, status } = body;
         if (!id) {
             return NextResponse.json({ success: false, error: 'Grade ID is required.' }, { status: 400 });
+        }
+        if (mark_from !== undefined && mark_to !== undefined && parseFloat(mark_from) > parseFloat(mark_to)) {
+            return NextResponse.json({ success: false, error: 'Mark From cannot exceed Mark To.' }, { status: 400 });
         }
         const updateRes = await queryDb(`UPDATE website_exam_grades
        SET grade_name = COALESCE($3, grade_name),
@@ -119,6 +130,7 @@ export async function PUT(request: any, context: any) {
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Grade not found or forbidden.' }, { status: 404 });
         }
+        await invalidateExamsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Grade updated successfully.',
@@ -152,6 +164,7 @@ export async function DELETE(request: any, context: any) {
         if (deleteRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Grade not found or already deleted.' }, { status: 404 });
         }
+        await invalidateExamsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Grade deleted successfully.'

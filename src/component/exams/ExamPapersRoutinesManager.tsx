@@ -40,6 +40,7 @@ export default function ExamPapersRoutinesManager({
   const [classes, setClasses] = useState<any[]>([]);
   const [sections, setSections] = useState<any[]>([]);
   const [subjects, setSubjects] = useState<any[]>([]);
+  const [academicSubjects, setAcademicSubjects] = useState<any[]>([]);
   const [teachers, setTeachers] = useState<any[]>([]);
 
   // Paper Creation / Edit Modal
@@ -90,6 +91,7 @@ export default function ExamPapersRoutinesManager({
   // Routine Form (staff)
   const [routineExamId, setRoutineExamId] = useState('');
   const [routineForm, setRoutineForm] = useState<any>({
+    academic_subject_id: '',
     subject_id: '',
     exam_date: new Date().toISOString().split('T')[0],
     start_time: '10:00 AM',
@@ -107,8 +109,9 @@ export default function ExamPapersRoutinesManager({
       const requests: Promise<Response>[] = [fetch(apiBase)];
       if (mode === 'staff') {
         requests.push(fetch(getApiEndpoint('exams/routines')));
+        requests.push(fetch(getApiEndpoint('exams/meta')));
       }
-      const [mainRes, rtRes] = await Promise.all(requests);
+      const [mainRes, rtRes, metaRes] = await Promise.all(requests);
       if (mainRes.ok) {
         const data = await mainRes.json();
         if (data.academic_config) setAcademicConfig(data.academic_config);
@@ -130,6 +133,10 @@ export default function ExamPapersRoutinesManager({
       if (rtRes && rtRes.ok) {
         const rtData = await rtRes.json();
         setRoutines(rtData.routines || []);
+      }
+      if (metaRes && metaRes.ok) {
+        const metaData = await metaRes.json();
+        if (metaData.academic_subjects) setAcademicSubjects(metaData.academic_subjects);
       }
     } catch {
       toast.error('Failed to load exam papers and routines.');
@@ -335,8 +342,8 @@ export default function ExamPapersRoutinesManager({
 
   const handleSaveRoutine = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!routineExamId || !routineForm.subject_id) {
-      toast.error('Select both exam and subject.');
+    if (!routineExamId || (!routineForm.academic_subject_id && !routineForm.subject_id)) {
+      toast.error('Select both exam and academic subject.');
       return;
     }
     const res = await fetch(getApiEndpoint('exams/routines'), {
@@ -399,7 +406,7 @@ export default function ExamPapersRoutinesManager({
           {activeTab === 'papers' && (
             <button
               onClick={openCreatePaper}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer"
             >
               <FiPlus /> New Paper
             </button>
@@ -433,8 +440,8 @@ export default function ExamPapersRoutinesManager({
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                               isPublic
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                : 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300'
+                                ? 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:text-secondary-light'
+                                : 'bg-primary/10 text-primary-dark border border-primary/25 dark:text-primary-light'
                             }`}
                           >
                             {isPublic ? <FiGlobe className="text-[9px]" /> : <FiLock className="text-[9px]" />}
@@ -498,10 +505,10 @@ export default function ExamPapersRoutinesManager({
                         </button>
                       </div>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => openEditPaper(p)} className="p-1.5 text-slate-500 hover:text-blue-600 cursor-pointer">
+                        <button onClick={() => openEditPaper(p)} className="p-1.5 text-slate-500 hover:text-primary cursor-pointer">
                           <FiEdit2 className="text-xs" />
                         </button>
-                        <button onClick={() => handleDeletePaper(p.id)} className="p-1.5 text-rose-500 hover:text-rose-700 cursor-pointer">
+                        <button onClick={() => handleDeletePaper(p.id)} className="p-1.5 text-slate-500 hover:text-primary-dark cursor-pointer">
                           <FiTrash2 className="text-xs" />
                         </button>
                       </div>
@@ -663,7 +670,7 @@ export default function ExamPapersRoutinesManager({
                         </div>
                       )}
 
-                      <button type="submit" className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+                      <button type="submit" className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer">
                         + Save Question
                       </button>
                     </form>
@@ -679,7 +686,7 @@ export default function ExamPapersRoutinesManager({
                               <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
                                 {q.marks}m ({q.question_type})
                               </span>
-                              <button onClick={() => handleDeleteQuestion(q.id)} className="text-rose-500 hover:text-rose-700 cursor-pointer">
+                              <button onClick={() => handleDeleteQuestion(q.id)} className="text-slate-500 hover:text-primary-dark cursor-pointer">
                                 <FiTrash2 className="text-xs" />
                               </button>
                             </div>
@@ -689,7 +696,7 @@ export default function ExamPapersRoutinesManager({
                               {q.options.map((opt: any) => (
                                 <span
                                   key={opt.id}
-                                  className={opt.is_correct ? 'font-semibold text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}
+                                  className={opt.is_correct ? 'font-semibold text-secondary-dark dark:text-secondary-light' : 'text-slate-500'}
                                 >
                                   {opt.is_correct ? '✓ ' : '• '}
                                   {opt.option_text}
@@ -731,14 +738,14 @@ export default function ExamPapersRoutinesManager({
                                     Roll: {att.roll_no || 'N/A'} • Reg: {att.registration_no || 'N/A'}
                                   </div>
                                 </td>
-                                <td className="px-3 py-2 text-center font-mono font-bold text-emerald-600">
+                                <td className="px-3 py-2 text-center font-mono font-bold text-primary dark:text-primary-light">
                                   {att.score_obtained} / {activePaperDetail.total_marks}
                                 </td>
                                 <td className="px-3 py-2 text-center font-mono text-[11px]">
                                   {att.total_correct}✓ / {att.total_wrong}✕
                                 </td>
                                 <td className="px-3 py-2">
-                                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${att.is_evaluated ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${att.is_evaluated ? 'bg-secondary/10 text-secondary-dark dark:text-secondary-light' : 'bg-primary/10 text-primary-dark dark:text-primary-light'}`}>
                                     {att.is_evaluated ? att.status : 'Needs Grading'}
                                   </span>
                                 </td>
@@ -796,14 +803,37 @@ export default function ExamPapersRoutinesManager({
               <form onSubmit={handleSaveRoutine} className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <select
                   required
-                  value={routineForm.subject_id}
-                  onChange={(e) => setRoutineForm({ ...routineForm, subject_id: e.target.value })}
+                  value={routineForm.academic_subject_id || routineForm.subject_id}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    const found = academicSubjects.find((w: any) => String(w.id) === String(val));
+                    if (found) {
+                      setRoutineForm({
+                        ...routineForm,
+                        academic_subject_id: String(found.id),
+                        subject_id: String(found.subject_id),
+                        full_marks: found.full_marks ?? routineForm.full_marks,
+                        pass_marks: found.pass_marks ?? routineForm.pass_marks,
+                      });
+                    } else {
+                      setRoutineForm({ ...routineForm, academic_subject_id: '', subject_id: val });
+                    }
+                  }}
                   className="col-span-2 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                 >
-                  <option value="">Select Subject *</option>
-                  {subjects.map((s: any) => (
-                    <option key={s.id} value={s.id}>{s.name} ({s.code})</option>
-                  ))}
+                  <option value="">Select Academic Subject *</option>
+                  {academicSubjects.length > 0
+                    ? academicSubjects.map((w: any) => {
+                        const sc = [w.department_name, w.class_name, w.section_name].filter(Boolean).join(' • ');
+                        return (
+                          <option key={w.id} value={w.id}>
+                            {w.subject_name} ({w.subject_code}){sc ? ` — ${sc}` : ''}
+                          </option>
+                        );
+                      })
+                    : subjects.map((s: any) => (
+                        <option key={s.id} value={s.id}>{s.name} ({s.code})</option>
+                      ))}
                 </select>
                 <input
                   type="date"
@@ -835,7 +865,7 @@ export default function ExamPapersRoutinesManager({
                   onChange={(e) => setRoutineForm({ ...routineForm, room_number: e.target.value })}
                   className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                 />
-                <button type="submit" className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+                <button type="submit" className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer">
                   + Save Routine
                 </button>
               </form>
@@ -882,7 +912,7 @@ export default function ExamPapersRoutinesManager({
                       <td className="px-4 py-2.5 font-mono">{rt.full_marks} / {rt.pass_marks}</td>
                       {mode === 'staff' && (
                         <td className="px-4 py-2.5 text-right">
-                          <button onClick={() => handleDeleteRoutine(rt.id)} className="text-rose-500 hover:text-rose-700 cursor-pointer">
+                          <button onClick={() => handleDeleteRoutine(rt.id)} className="text-slate-500 hover:text-primary-dark cursor-pointer">
                             <FiTrash2 className="text-xs" />
                           </button>
                         </td>
@@ -1080,7 +1110,7 @@ export default function ExamPapersRoutinesManager({
                 <button type="button" onClick={() => setPaperModalOpen(false)} className="px-4 py-1.5 rounded-lg text-xs border border-slate-300 cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">
+                <button type="submit" className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white hover:bg-primary-dark cursor-pointer">
                   Save Exam Paper
                 </button>
               </div>
@@ -1132,7 +1162,7 @@ export default function ExamPapersRoutinesManager({
             </div>
             <div className="flex justify-end gap-2 px-6 py-3 border-t border-slate-100 dark:border-slate-800">
               <button onClick={() => setGradingAttempt(null)} className="px-4 py-1.5 rounded-lg text-xs border border-slate-300 cursor-pointer">Close</button>
-              <button onClick={handleEvaluateAttempt} className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white cursor-pointer">
+              <button onClick={handleEvaluateAttempt} className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer">
                 <FiCheckCircle /> Save Evaluation &amp; Sync Marks
               </button>
             </div>

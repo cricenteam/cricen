@@ -14,7 +14,7 @@ export default function StaffCategoryTemplatePicker({
     downloadRoute,
     sampleReplacements = {},
 }: any) {
-    const { website, getApiEndpoint } = useTenantWebsite();
+    const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const router = useRouter();
     const [systemTemplates, setSystemTemplates] = useState<any[]>([]);
     const [websiteTemplates, setWebsiteTemplates] = useState<any[]>([]);
@@ -139,7 +139,7 @@ export default function StaffCategoryTemplatePicker({
             if (res.ok && data.success && data.record?.id) {
                 toast.success(data.message || 'Extracted separate editable template!');
                 if (openStudio) {
-                    router.push(`/staff-panel/templates/editor/${encodeURIComponent(category)}/${data.record.id}`);
+                    router.push(tenantUrl(`/staff-panel/templates/editor/${encodeURIComponent(category)}/${data.record.id}`));
                 } else {
                     loadTemplates();
                 }
@@ -175,7 +175,7 @@ export default function StaffCategoryTemplatePicker({
                 setShowCreateForm(false);
                 setCustomName('');
                 setCustomDesc('');
-                router.push(`/staff-panel/templates/editor/${encodeURIComponent(category)}/${data.record.id}`);
+                router.push(tenantUrl(`/staff-panel/templates/editor/${encodeURIComponent(category)}/${data.record.id}`));
             } else {
                 toast.error(data.error || 'Failed to create template');
             }
@@ -249,8 +249,8 @@ export default function StaffCategoryTemplatePicker({
 
                     {downloadRoute && (
                         <Link
-                            href={downloadRoute}
-                            className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 font-medium text-xs transition-colors"
+                            href={tenantUrl(downloadRoute)}
+                            className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium text-xs transition-colors"
                         >
                             Go to Document Generator
                         </Link>
@@ -282,7 +282,7 @@ export default function StaffCategoryTemplatePicker({
                         <button type="button" onClick={() => setShowCreateForm(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">
                             Cancel
                         </button>
-                        <button type="submit" disabled={creating} className="px-4 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer disabled:opacity-50">
+                        <button type="submit" disabled={creating} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50">
                             {creating ? 'Creating...' : 'Create & Open Puck Studio'}
                         </button>
                     </div>
@@ -292,7 +292,7 @@ export default function StaffCategoryTemplatePicker({
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                     <span className="text-slate-500">Saved School Copies:</span>
-                    <span className="font-mono font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+                    <span className="font-mono font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
                         {websiteTemplates.length}
                     </span>
                     <span className="text-slate-300 dark:text-slate-700">|</span>
@@ -302,7 +302,7 @@ export default function StaffCategoryTemplatePicker({
                     </span>
                     <span className="text-slate-300 dark:text-slate-700">|</span>
                     <span className="text-slate-500">Active Default:</span>
-                    <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="font-semibold text-secondary-dark dark:text-secondary-light">
                         {activeTemplate ? activeTemplate.name : 'System Standard'}
                     </span>
                 </div>
@@ -337,7 +337,7 @@ export default function StaffCategoryTemplatePicker({
                                                 }}
                                                 className={`bg-white dark:bg-slate-900 border rounded-xl p-3 cursor-pointer transition-all space-y-2.5 ${
                                                     isSelected
-                                                        ? 'border-sky-600 ring-2 ring-sky-500/20'
+                                                        ? 'border-primary ring-2 ring-primary/20'
                                                         : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
                                                 }`}
                                             >
@@ -346,7 +346,7 @@ export default function StaffCategoryTemplatePicker({
                                                         <div className="flex items-center gap-1.5 flex-wrap">
                                                             <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">{wt.name}</h3>
                                                             {wt.is_default && (
-                                                                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20">
                                                                     Active Default
                                                                 </span>
                                                             )}
@@ -359,8 +359,8 @@ export default function StaffCategoryTemplatePicker({
 
                                                 <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]" onClick={(e) => e.stopPropagation()}>
                                                     <Link
-                                                        href={`/staff-panel/templates/editor/${encodeURIComponent(category)}/${wt.id}`}
-                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold"
+                                                        href={tenantUrl(`/staff-panel/templates/editor/${encodeURIComponent(category)}/${wt.id}`)}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-white font-semibold"
                                                     >
                                                         <FiEdit3 className="w-3 h-3" />
                                                         <span>Edit in Puck</span>
@@ -380,7 +380,7 @@ export default function StaffCategoryTemplatePicker({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleDeleteWebsiteTemplate(wt)}
-                                                            className="p-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                                            className="p-1 rounded border border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 cursor-pointer"
                                                             title="Delete Copy"
                                                         >
                                                             <FiTrash2 className="w-3 h-3" />
@@ -416,7 +416,7 @@ export default function StaffCategoryTemplatePicker({
                                                 }}
                                                 className={`bg-white dark:bg-slate-900 border rounded-xl p-3 cursor-pointer transition-all space-y-2 ${
                                                     isSelected
-                                                        ? 'border-sky-600 ring-2 ring-sky-500/20'
+                                                        ? 'border-primary ring-2 ring-primary/20'
                                                         : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
                                                 }`}
                                             >
@@ -435,7 +435,7 @@ export default function StaffCategoryTemplatePicker({
                                                         type="button"
                                                         disabled={extractingId === tpl.id}
                                                         onClick={() => handleExtractAndEdit(tpl, true)}
-                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold cursor-pointer disabled:opacity-50"
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50"
                                                     >
                                                         <FiCopy className="w-3 h-3" />
                                                         <span>{extractingId === tpl.id ? 'Extracting...' : 'Extract & Edit in Puck'}</span>

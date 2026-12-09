@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
+import { getStudentActionPermissions, verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
+import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { buildStudentPortalUrl, buildStudentSetupUrl } from 'src/lib/student/urls';
+import {
+    fetchStudentVerifyCache,
+    invalidateStudentsCache,
+    invalidateStudentVerifyCache,
+} from 'src/lib/redis/redisClient';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyStudentStaffAccess(request, context, 'view');
@@ -20,38 +26,47 @@ export async function GET(request: any, context: any) {
         const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
         const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50', 10)));
         const offset = (page - 1) * limit;
-        const conditions = ['s.website_id = $1'];
-        const values = [website.id];
-        let pIdx = 2;
-        if (status && status !== 'all') {
-            conditions.push(`i.verification_status = $${pIdx++}`);
-            values.push(status);
-        }
+        const scopeConditions = ['s.website_id = $1'];
+        const scopeValues: any[] = [website.id];
+        let scopeIdx = 2;
         if (departmentId) {
-            conditions.push(`s.department_id = $${pIdx++}`);
-            values.push(departmentId);
+            scopeConditions.push(`s.department_id = $${scopeIdx++}`);
+            scopeValues.push(departmentId);
         }
         if (sessionId) {
-            conditions.push(`s.session_id = $${pIdx++}`);
-            values.push(sessionId);
+            scopeConditions.push(`s.session_id = $${scopeIdx++}`);
+            scopeValues.push(sessionId);
         }
         if (classId) {
-            conditions.push(`s.class_id = $${pIdx++}`);
-            values.push(classId);
+            scopeConditions.push(`s.class_id = $${scopeIdx++}`);
+            scopeValues.push(classId);
         }
         if (sectionId) {
-            conditions.push(`s.section_id = $${pIdx++}`);
-            values.push(sectionId);
+            scopeConditions.push(`s.section_id = $${scopeIdx++}`);
+            scopeValues.push(sectionId);
+        }
+        const scopeWhereClause = scopeConditions.join(' AND ');
+
+        const conditions = [...scopeConditions];
+        const values = [...scopeValues];
+        let pIdx = scopeIdx;
+        if (status && status !== 'all') {
+            conditions.push(`COALESCE(i.verification_status, 'pending_setup') = $${pIdx++}`);
+            values.push(status);
         }
         if (search) {
-            conditions.push(`(COALESCE(i.name, i.data->>'name', '') ILIKE $${pIdx} OR COALESCE(i.email, i.data->>'email', '') ILIKE $${pIdx} OR s.registration_no ILIKE $${pIdx} OR COALESCE(i.student_unique_id, '') ILIKE $${pIdx} OR COALESCE(i.number, i.phone, i.data->>'number', '') ILIKE $${pIdx})`);
+            conditions.push(`(COALESCE(i.name, i.data->>'name', '') ILIKE $${pIdx} OR COALESCE(i.email, i.data->>'email', '') ILIKE $${pIdx} OR s.registration_no ILIKE $${pIdx} OR COALESCE(i.student_unique_id, '') ILIKE $${pIdx} OR COALESCE(s.roll_no, '') ILIKE $${pIdx} OR COALESCE(i.number, i.phone, i.data->>'number', '') ILIKE $${pIdx})`);
             values.push(`%${search}%`);
             pIdx++;
         }
         const whereClause = conditions.join(' AND ');
-        const countRes = await queryDb(`SELECT COUNT(*)::int AS total FROM website_students s LEFT JOIN website_student_info i ON s.id = i.student_id WHERE ${whereClause}`, values);
-        const totalCount = countRes.rows[0]?.total || 0;
-        const query = `
+        const academicConfig = await getWebsiteAcademicConfig(website);
+        const enabledDimensions = getEnabledAcademicDimensions(academicConfig);
+        const cacheKey = JSON.stringify({ status, departmentId, classId, sectionId, sessionId, search, page, limit });
+        const cachedPayload = await fetchStudentVerifyCache(website.id, cacheKey, async () => {
+            const countRes = await queryDb(`SELECT COUNT(*)::int AS total FROM website_students s LEFT JOIN website_student_info i ON s.id = i.student_id WHERE ${whereClause}`, values);
+            const totalCount = countRes.rows[0]?.total || 0;
+            const query = `
       SELECT s.id, s.website_id, s.registration_no, s.roll_no, s.is_completed,
              s.department_id, s.class_id, s.section_id, s.session_id,
              s.created_at, s.updated_at,
@@ -69,6 +84,7 @@ export async function GET(request: any, context: any) {
              COALESCE(i.verification_status, 'pending_setup') AS verification_status,
              i.verification_notes, i.verification_token,
              i.verified_at, i.rejection_reason,
+             dept.name AS department_name,
              c.name AS class_name, c.code AS class_code,
              sec.name AS section_name,
              ses.name AS session_name,
@@ -77,13 +93,18 @@ export async function GET(request: any, context: any) {
              addr.data AS address_data,
              addr.data->>'present_address' AS present_address,
              addr.data->>'permanent_address' AS permanent_address,
+             addr.data->>'city' AS city,
+             addr.data->>'upazila' AS upazila,
              addr.data->>'district' AS district,
+             addr.data->>'postal_code' AS postal_code,
              -- Guardian
              g.data AS guardian_data,
              g.data->>'father_name' AS father_name,
              g.data->>'father_phone' AS father_phone,
              g.data->>'mother_name' AS mother_name,
+             g.data->>'mother_phone' AS mother_phone,
              g.data->>'guardian_name' AS guardian_name,
+             g.data->>'guardian_relation' AS guardian_relation,
              g.data->>'guardian_phone' AS guardian_phone,
              i.data AS info_data,
              -- Pictures & Signature
@@ -91,6 +112,7 @@ export async function GET(request: any, context: any) {
              sig.signature_url
       FROM website_students s
       LEFT JOIN website_student_info i ON s.id = i.student_id
+      LEFT JOIN website_departments dept ON s.department_id = dept.id
       LEFT JOIN website_classes c ON s.class_id = c.id
       LEFT JOIN website_sections sec ON s.section_id = sec.id
       LEFT JOIN website_sessions ses ON s.session_id = ses.id
@@ -105,23 +127,21 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_student_signatures sig ON s.id = sig.student_id
       WHERE ${whereClause}
       ORDER BY
-        CASE WHEN i.verification_status = 'submitted' THEN 1 ELSE 2 END,
+        CASE WHEN COALESCE(i.verification_status, 'pending_setup') = 'submitted' THEN 1 ELSE 2 END,
         s.updated_at DESC
       LIMIT $${pIdx++} OFFSET $${pIdx++}
     `;
-        const res = await queryDb(query, [...values, limit, offset]);
-        const statsRes = await queryDb(`SELECT
+            const res = await queryDb(query, [...values, limit, offset]);
+            const statsRes = await queryDb(`SELECT
          COUNT(*) FILTER (WHERE i.verification_status = 'submitted')::int AS submitted_count,
          COUNT(*) FILTER (WHERE i.verification_status = 'verified')::int AS verified_count,
          COUNT(*) FILTER (WHERE i.verification_status = 'rejected')::int AS rejected_count,
-         COUNT(*) FILTER (WHERE i.verification_status = 'pending_setup')::int AS pending_setup_count,
+         COUNT(*) FILTER (WHERE COALESCE(i.verification_status, 'pending_setup') = 'pending_setup')::int AS pending_setup_count,
          COUNT(*)::int AS total_count
        FROM website_students s
        LEFT JOIN website_student_info i ON s.id = i.student_id
-       WHERE s.website_id = $1`, [website.id]);
-        return NextResponse.json({
-            success: true,
-            payload: {
+       WHERE ${scopeWhereClause}`, scopeValues);
+            return {
                 students: res.rows,
                 pagination: {
                     page,
@@ -130,6 +150,18 @@ export async function GET(request: any, context: any) {
                     totalPages: Math.ceil(totalCount / limit),
                 },
                 stats: statsRes.rows[0] || {},
+            };
+        });
+        return NextResponse.json({
+            success: true,
+            academicConfig,
+            enabledDimensions,
+            permissions: getStudentActionPermissions(auth),
+            payload: {
+                ...cachedPayload,
+                academicConfig,
+                enabledDimensions,
+                permissions: getStudentActionPermissions(auth),
             },
         });
     }
@@ -165,7 +197,7 @@ export async function PUT(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
         }
         const student = checkRes.rows[0];
-        const staffId = staffSession?.staff?.id || staffSession?.id || null;
+        const staffId = auth.isCreator ? null : (Number(auth.staff?.id || staffSession?.staff_id || staffSession?.id) || null);
         if (action === 'approve') {
             const stuUpdate = await queryDb(`INSERT INTO website_student_info (
            website_id, student_id, is_verified, is_active, email, verification_status,
@@ -182,6 +214,10 @@ export async function PUT(request: any, context: any) {
            updated_at = CURRENT_TIMESTAMP
          RETURNING *`, [staffId, notes || null, student_id, website.id, student.email || null]);
             await queryDb(`UPDATE website_students SET is_completed = TRUE, updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND website_id = $2`, [student_id, website.id]);
+            await Promise.all([
+                invalidateStudentVerifyCache(website.id),
+                invalidateStudentsCache(website.id),
+            ]);
             const updatedStudent = stuUpdate.rows[0];
             if (student.email) {
                 try {
@@ -228,17 +264,25 @@ export async function PUT(request: any, context: any) {
             });
         }
         if (action === 'reject') {
-            const stuUpdate = await queryDb(`UPDATE website_student_info
-         SET is_verified = FALSE,
-             is_active = FALSE,
-             verification_status = 'rejected',
-             verified_by_staff_id = $1,
-             verified_at = CURRENT_TIMESTAMP,
-             verification_notes = $2,
-             rejection_reason = $2,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE student_id = $3 AND website_id = $4
-         RETURNING *`, [staffId, notes || 'Profile rejected during staff verification.', student_id, website.id]);
+            const rejectReason = notes || 'Profile rejected during staff verification.';
+            const stuUpdate = await queryDb(`INSERT INTO website_student_info (
+           website_id, student_id, is_verified, is_active, email, verification_status,
+           verified_by_staff_id, verified_at, verification_notes, rejection_reason, updated_at
+         ) VALUES ($4, $3, FALSE, FALSE, $5, 'rejected', $1, CURRENT_TIMESTAMP, $2, $2, CURRENT_TIMESTAMP)
+         ON CONFLICT (student_id) DO UPDATE SET
+           is_verified = FALSE,
+           is_active = FALSE,
+           verification_status = 'rejected',
+           verified_by_staff_id = $1,
+           verified_at = CURRENT_TIMESTAMP,
+           verification_notes = $2,
+           rejection_reason = $2,
+           updated_at = CURRENT_TIMESTAMP
+         RETURNING *`, [staffId, rejectReason, student_id, website.id, student.email || null]);
+            await Promise.all([
+                invalidateStudentVerifyCache(website.id),
+                invalidateStudentsCache(website.id),
+            ]);
             const updatedStudent = stuUpdate.rows[0];
             if (student.email) {
                 try {

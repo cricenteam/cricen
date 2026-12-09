@@ -12,13 +12,13 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
     use_class: true,
     use_section: false,
   });
-  const [meta, setMeta] = useState<any>({ exams: [], departments: [], sessions: [], classes: [], sections: [], subjects: [] });
+  const [meta, setMeta] = useState<any>({ exams: [], departments: [], sessions: [], classes: [], sections: [], subjects: [], academic_subjects: [], exam_subjects: [] });
   const [examId, setExamId] = useState('');
   const [departmentId, setDepartmentId] = useState('all');
   const [sessionId, setSessionId] = useState('all');
   const [classId, setClassId] = useState('all');
   const [sectionId, setSectionId] = useState('all');
-  const [subjectId, setSubjectId] = useState('');
+  const [academicSubjectId, setAcademicSubjectId] = useState('');
   const [fullMarks, setFullMarks] = useState('100');
   const [passMarks, setPassMarks] = useState('33');
   const [students, setStudents] = useState<any[]>([]);
@@ -38,17 +38,33 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
           classes: data.classes || [],
           sections: data.sections || [],
           subjects: data.subjects || [],
+          academic_subjects: data.academic_subjects || [],
+          exam_subjects: data.exam_subjects || [],
         });
         if (data.exams?.[0]) setExamId(String(data.exams[0].id));
-        if (data.subjects?.[0]) setSubjectId(String(data.subjects[0].id));
       }
     }
     loadMeta();
   }, [getApiEndpoint]);
 
+  const availableSubjects = React.useMemo(() => {
+    if (!examId) return meta.academic_subjects || [];
+    const examLinked = (meta.exam_subjects || []).filter((es: any) => String(es.exam_id) === String(examId));
+    if (examLinked.length > 0) return examLinked;
+    const selectedEx = (meta.exams || []).find((ex: any) => String(ex.id) === String(examId));
+    return (meta.academic_subjects || []).filter((was: any) =>
+      (!selectedEx?.department_id || !was.department_id || String(selectedEx.department_id) === String(was.department_id)) &&
+      (!selectedEx?.class_id || !was.class_id || String(selectedEx.class_id) === String(was.class_id))
+    );
+  }, [examId, meta.academic_subjects, meta.exam_subjects, meta.exams]);
+
+  const selectedAcadSubj = availableSubjects.find(
+    (item: any) => String(item.academic_subject_id || item.id) === String(academicSubjectId)
+  );
+
   const loadRoster = useCallback(async () => {
-    if (!examId || !subjectId) {
-      toast.error('Select Examination and Subject.');
+    if (!examId || !academicSubjectId) {
+      toast.error('Select Examination and Academic Subject.');
       return;
     }
     setLoading(true);
@@ -56,24 +72,29 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
       const qs = new URLSearchParams({
         mode: 'roster',
         exam_id: examId,
-        subject_id: subjectId,
+        academic_subject_id: academicSubjectId,
         department_id: departmentId,
         session_id: sessionId,
         class_id: classId,
         section_id: sectionId,
       });
+      if (selectedAcadSubj?.subject_id) {
+        qs.set('subject_id', String(selectedAcadSubj.subject_id));
+      }
       const res = await fetch(`${getApiEndpoint('exams/marks')}?${qs.toString()}`);
       if (res.ok) {
         const data = await res.json();
         setStudents(data.students || []);
+        if (data.subject_defaults?.full_marks !== undefined) setFullMarks(String(data.subject_defaults.full_marks));
+        if (data.subject_defaults?.pass_marks !== undefined) setPassMarks(String(data.subject_defaults.pass_marks));
       }
     } finally {
       setLoading(false);
     }
-  }, [classId, departmentId, examId, getApiEndpoint, sectionId, sessionId, subjectId]);
+  }, [academicSubjectId, classId, departmentId, examId, getApiEndpoint, sectionId, selectedAcadSubj, sessionId]);
 
   const handleSave = async () => {
-    if (!examId || !subjectId || students.length === 0) return;
+    if (!examId || !academicSubjectId || students.length === 0) return;
     setSaving(true);
     try {
       const payloadMarks = students.map((s: any) => ({
@@ -90,7 +111,8 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
         body: JSON.stringify({
           action: 'save_marks',
           exam_id: Number(examId),
-          subject_id: Number(subjectId),
+          academic_subject_id: Number(academicSubjectId),
+          subject_id: selectedAcadSubj?.subject_id ? Number(selectedAcadSubj.subject_id) : undefined,
           full_marks: Number(fullMarks || 100),
           pass_marks: Number(passMarks || 33),
           marks: payloadMarks,
@@ -121,7 +143,7 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
           <button
             onClick={handleSave}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50"
           >
             <FiSave /> {saving ? 'Saving...' : 'Save All Marks'}
           </button>
@@ -131,7 +153,7 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-end gap-3">
         <div>
           <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Examination *</label>
-          <select value={examId} onChange={(e) => setExamId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <select value={examId} onChange={(e) => { setExamId(e.target.value); setAcademicSubjectId(''); setStudents([]); }} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
             <option value="">Select Exam</option>
             {meta.exams.map((ex: any) => (
               <option key={ex.id} value={ex.id}>{ex.name} ({ex.term} • {ex.exam_category || 'offline'})</option>
@@ -140,12 +162,29 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
         </div>
 
         <div>
-          <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Subject *</label>
-          <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-            <option value="">Select Subject</option>
-            {meta.subjects.map((sub: any) => (
-              <option key={sub.id} value={sub.id}>{sub.name} ({sub.code})</option>
-            ))}
+          <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Academic Subject *</label>
+          <select
+            value={academicSubjectId}
+            onChange={(e) => {
+              const val = e.target.value;
+              setAcademicSubjectId(val);
+              const found = availableSubjects.find((item: any) => String(item.academic_subject_id || item.id) === String(val));
+              if (found) {
+                if (found.full_marks !== undefined) setFullMarks(String(Number(found.full_marks)));
+                if (found.pass_marks !== undefined) setPassMarks(String(Number(found.pass_marks)));
+              }
+            }}
+            className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+          >
+            <option value="">Select Academic Subject</option>
+            {availableSubjects.map((sub: any) => {
+              const sc = [sub.department_name, sub.class_name, sub.section_name].filter(Boolean).join(' • ');
+              return (
+                <option key={sub.academic_subject_id || sub.id} value={sub.academic_subject_id || sub.id}>
+                  {sub.subject_name} ({sub.subject_code}){sc ? ` — ${sc}` : ''}
+                </option>
+              );
+            })}
           </select>
         </div>
 
@@ -260,7 +299,7 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
                   </td>
                   <td className="px-3 py-2 font-mono font-bold text-primary">{st.grade_name || '—'}</td>
                   <td className="px-3 py-2">
-                    <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${st.mark_source === 'online' ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-600'}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${st.mark_source === 'online' ? 'bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/25' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
                       {st.mark_source || 'manual'}
                     </span>
                   </td>

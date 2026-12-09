@@ -20,12 +20,13 @@ export async function GET(request: any, context: any) {
         h.code,
         h.gender,
         h.gender AS type,
-        h.provost_name,
-        h.provost_name AS warden_name,
+        h.provost_teacher_id,
+        provost.name AS provost_name,
+        provost.name AS warden_name,
         h.contact_number,
-        h.contact_number AS warden_phone,
+        COALESCE(h.contact_number, provost.phone, provost.number) AS warden_phone,
         h.email,
-        h.email AS warden_email,
+        COALESCE(h.email, provost.email) AS warden_email,
         h.location,
         h.location AS address,
         h.description,
@@ -41,6 +42,7 @@ export async function GET(request: any, context: any) {
         COUNT(DISTINCT CASE WHEN s.status = 'allocated' THEN s.id END)::int AS allocated_seats,
         COUNT(DISTINCT CASE WHEN s.status = 'available' THEN s.id END)::int AS available_seats
       FROM website_halls h
+      LEFT JOIN website_teachers provost ON provost.id = h.provost_teacher_id AND provost.website_id = h.website_id
       LEFT JOIN website_hall_rooms r ON r.hall_id = h.id AND r.website_id = h.website_id AND r.is_active = TRUE
       LEFT JOIN website_hall_room_seats s ON s.hall_id = h.id AND s.website_id = h.website_id AND s.is_active = TRUE
       WHERE h.website_id = $1 AND h.is_active = TRUE
@@ -56,7 +58,7 @@ export async function GET(request: any, context: any) {
       query += ` AND LOWER(h.gender) = $${params.length}`;
     }
 
-    query += ` GROUP BY h.id ORDER BY h.name ASC`;
+    query += ` GROUP BY h.id, provost.name, provost.phone, provost.number, provost.email ORDER BY h.name ASC`;
     const result = await queryDb(query, params);
 
     return NextResponse.json({

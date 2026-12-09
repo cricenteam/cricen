@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import { queryDb } from 'src/lib/database/db';
 import { verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { invalidateStudentsCache, invalidateStudentVerifyCache } from 'src/lib/redis/redisClient';
 export async function POST(request: any, context: any) {
     try {
         const auth = await verifyStudentStaffAccess(request, context, 'create');
@@ -41,8 +42,8 @@ export async function POST(request: any, context: any) {
         const sessionLabel = config.labels?.session || 'Session';
         const [deptsRes, classesRes, sectionsRes, sessionsRes] = await Promise.all([
             queryDb(`SELECT id, name, code FROM website_departments WHERE website_id = $1`, [website.id]),
-            queryDb(`SELECT id, name, code, department_id, session_id FROM website_classes WHERE website_id = $1`, [website.id]),
-            queryDb(`SELECT id, name, class_id FROM website_sections WHERE website_id = $1`, [website.id]),
+            queryDb(`SELECT id, name, code FROM website_classes WHERE website_id = $1`, [website.id]),
+            queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1`, [website.id]),
             queryDb(`SELECT id, name FROM website_sessions WHERE website_id = $1`, [website.id]),
         ]);
         const deptsList = deptsRes.rows;
@@ -78,12 +79,11 @@ export async function POST(request: any, context: any) {
             const found = classesList.find((c: any) => (c.code && c.code.toLowerCase() === str) || c.name.toLowerCase() === str || String(c.id) === str);
             return found ? found.id : null;
         };
-        const findSectionId = (val: any, classId?: any) => {
+        const findSectionId = (val: any) => {
             if (!val)
                 return null;
             const str = String(val).trim().toLowerCase();
-            const byClass = classId ? sectionsList.find((s: any) => String(s.class_id) === String(classId) && (s.name.toLowerCase() === str || String(s.id) === str)) : null;
-            const found = byClass || sectionsList.find((s: any) => s.name.toLowerCase() === str || String(s.id) === str);
+            const found = sectionsList.find((s: any) => s.name.toLowerCase() === str || String(s.id) === str);
             return found ? found.id : null;
         };
         const findSessionId = (val: any) => {
@@ -126,14 +126,13 @@ export async function POST(request: any, context: any) {
                 results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${classLabel} "${classInput}" could not be matched.` });
                 continue;
             }
-            const matchedClass = resolvedClassId ? classesList.find((c: any) => String(c.id) === String(resolvedClassId)) : null;
             const explicitDeptId = config.use_department ? findDepartmentId(deptInput) : null;
             if (config.use_department && deptInput && !explicitDeptId) {
                 results.failed++;
                 results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${deptLabel} "${deptInput}" could not be matched.` });
                 continue;
             }
-            const resolvedDeptId = config.use_department ? (explicitDeptId || matchedClass?.department_id || null) : null;
+            const resolvedDeptId = config.use_department ? explicitDeptId : null;
             if (config.use_department && config.require_department && !resolvedDeptId) {
                 results.failed++;
                 results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${deptLabel} is required.` });
@@ -145,13 +144,13 @@ export async function POST(request: any, context: any) {
                 results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${sessionLabel} "${sessionInput}" could not be matched.` });
                 continue;
             }
-            const resolvedSessionId = config.use_session ? (explicitSessionId || matchedClass?.session_id || null) : null;
+            const resolvedSessionId = config.use_session ? explicitSessionId : null;
             if (config.use_session && config.require_session && !resolvedSessionId) {
                 results.failed++;
                 results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${sessionLabel} is required.` });
                 continue;
             }
-            const resolvedSectionId = config.use_section ? findSectionId(sectionInput, resolvedClassId) : null;
+            const resolvedSectionId = config.use_section ? findSectionId(sectionInput) : null;
             if (config.use_section && sectionInput && !resolvedSectionId) {
                 results.failed++;
                 results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${sectionLabel} "${sectionInput}" could not be matched.` });
@@ -222,9 +221,15 @@ export async function POST(request: any, context: any) {
                 });
             }
         }
+        if (results.successful > 0) {
+            await Promise.all([
+                invalidateStudentsCache(website.id),
+                invalidateStudentVerifyCache(website.id),
+            ]);
+        }
         return NextResponse.json({
             success: true,
-            message: `Batch import complete. Successfully imported ${results.successful} of ${results.total} students into website_students.`,
+            message: `Batch import complete. Successfully imported ${results.successful} of ${results.total} students.`,
             payload: results,
         });
     }

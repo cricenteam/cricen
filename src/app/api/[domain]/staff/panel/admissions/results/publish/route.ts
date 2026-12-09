@@ -1,8 +1,21 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import {
+    getAdmissionActionPermissions,
+    resolveStaffActorId,
+    verifyAdmissionStaffAccess,
+} from 'src/lib/middleware/admission-auth';
 import { hashPassword } from 'src/lib/middleware/students';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import {
+    fetchAdmissionResultsCache,
+    invalidateAdmissionsCache,
+    invalidateStudentExitsCache,
+    invalidateStudentFilterMetadataCache,
+    invalidateStudentIdsCache,
+    invalidateStudentsCache,
+    invalidateStudentVerifyCache,
+} from 'src/lib/redis/redisClient';
 export const dynamic = 'force-dynamic';
 export async function enrollSelectedApplicant({ websiteId, circular, applicant, meritPosition }: any) {
     try {
@@ -212,6 +225,16 @@ export async function autoPublishDueResults(websiteId: any) {
         WHERE id = $1 AND website_id = $2
       `, [circ.id, websiteId]);
         }
+        if (dueRes.rows.length > 0) {
+            await Promise.all([
+                invalidateAdmissionsCache(websiteId),
+                invalidateStudentsCache(websiteId),
+                invalidateStudentVerifyCache(websiteId),
+                invalidateStudentFilterMetadataCache(websiteId),
+                invalidateStudentIdsCache(websiteId),
+                invalidateStudentExitsCache(websiteId),
+            ]).catch(() => {});
+        }
     }
     catch (err: any) {
         console.error('Error auto-publishing due results:', err);
@@ -219,7 +242,7 @@ export async function autoPublishDueResults(websiteId: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -239,7 +262,7 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Admission circular not found.' }, { status: 404 });
         }
         const circular = admCheck.rows[0];
-        const staffId = auth.user?.id || null;
+        const staffId = resolveStaffActorId(auth);
         const selectedRes = await queryDb(`
       SELECT a.id, a.application_no, a.exam_roll, a.applicant_name, a.score,
              a.selection_notes, a.email, a.phone, a.merit_position,
@@ -311,6 +334,14 @@ export async function POST(request: any, context: any) {
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $1 AND website_id = $2
     `, [admId, auth.website.id]);
+        await Promise.all([
+            invalidateAdmissionsCache(auth.website.id),
+            invalidateStudentsCache(auth.website.id),
+            invalidateStudentVerifyCache(auth.website.id),
+            invalidateStudentFilterMetadataCache(auth.website.id),
+            invalidateStudentIdsCache(auth.website.id),
+            invalidateStudentExitsCache(auth.website.id),
+        ]).catch(() => {});
         return NextResponse.json({
             success: true,
             message: `Results published for ${selectedRes.rows.length} candidates. Registered ${enrolledCount} students into website_students.`,
@@ -326,15 +357,18 @@ export async function POST(request: any, context: any) {
 }
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         await autoPublishDueResults(auth.website.id);
         const academicConfig = await getWebsiteAcademicConfig(auth.website);
+        const permissions = getAdmissionActionPermissions(auth);
         const { searchParams } = new URL(request.url);
         const admissionId = searchParams.get('admission_id') || searchParams.get('circular_id');
-        let sql = `
+
+        const payload = await fetchAdmissionResultsCache(auth.website.id, `results:${admissionId || 'all'}`, async () => {
+            let sql = `
       SELECT r.*, a.email, a.phone, a.application_no, a.exam_roll,
              a.status AS applicant_status, a.enrolled_student_id,
              adm.title AS circular_title, adm.is_result_published, adm.result_published_at,
@@ -351,32 +385,39 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_admission_applicant_images img ON img.applicant_id = a.id
       WHERE r.website_id = $1
     `;
-        const params: any[] = [auth.website.id];
-        if (admissionId) {
-            sql += ` AND r.admission_id = $2`;
-            params.push(parseInt(admissionId, 10));
-        }
-        sql += ` ORDER BY r.merit_position ASC NULLS LAST, r.score DESC`;
-        const [res, selectedCountRes] = await Promise.all([
-            queryDb(sql, params),
-            queryDb(
-                `SELECT COUNT(*)::int AS cnt FROM website_admission_applicants
+            const params: any[] = [auth.website.id];
+            if (admissionId) {
+                sql += ` AND r.admission_id = $2`;
+                params.push(parseInt(admissionId, 10));
+            }
+            sql += ` ORDER BY r.merit_position ASC NULLS LAST, r.score DESC`;
+            const [res, selectedCountRes] = await Promise.all([
+                queryDb(sql, params),
+                queryDb(
+                    `SELECT COUNT(*)::int AS cnt FROM website_admission_applicants
                  WHERE website_id = $1 AND status IN ('selected', 'accepted', 'enrolled')${admissionId ? ' AND admission_id = $2' : ''}`,
-                params
-            ),
-        ]);
-        const enrichedResults = res.rows.map((row: any) => ({
-            ...row,
-            merit_rank: row.merit_position ?? null,
-            merit_score: row.score ?? 0,
-            status: row.selection_status || 'selected',
-        }));
+                    params
+                ),
+            ]);
+            const enrichedResults = res.rows.map((row: any) => ({
+                ...row,
+                merit_rank: row.merit_position ?? null,
+                merit_score: row.score ?? 0,
+                status: row.selection_status || 'selected',
+            }));
+            return {
+                results: enrichedResults,
+                total_published: enrichedResults.length,
+                total_selected_available: selectedCountRes.rows[0]?.cnt || 0,
+            };
+        });
+
         return NextResponse.json({
             success: true,
             academic_config: academicConfig,
-            results: enrichedResults,
-            total_published: enrichedResults.length,
-            total_selected_available: selectedCountRes.rows[0]?.cnt || 0,
+            academicConfig,
+            permissions,
+            ...payload,
         });
     }
     catch (error: any) {

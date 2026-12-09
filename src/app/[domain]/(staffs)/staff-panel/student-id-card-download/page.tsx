@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
@@ -8,10 +9,12 @@ import { exportElementAsJpeg, exportElementAsPdf, exportMultipleCardsAsPdf } fro
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiCheckCircle, FiTrash2, FiSearch, FiRefreshCw } from 'react-icons/fi';
 export default function StudentIdCardDownloadPage() {
-    const { website, getApiEndpoint } = useTenantWebsite();
+    const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [activeTab, setActiveTab] = useState<any>('generate');
     const [hasFiltered, setHasFiltered] = useState<any>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
+    const [academicConfig, setAcademicConfig] = useState<any>(null);
+    const [permissions, setPermissions] = useState<any>({ canCreate: true, canDelete: true });
     const [loading, setLoading] = useState<any>(false);
     const [students, setStudents] = useState<any>([]);
     const [selectedIds, setSelectedIds] = useState<any>([]);
@@ -71,6 +74,12 @@ export default function StudentIdCardDownloadPage() {
             const data = await res.json();
             if (res.ok && data.success) {
                 setIssuedCards(data.payload?.id_cards || []);
+                if (data.academicConfig || data.payload?.academicConfig) {
+                    setAcademicConfig(data.academicConfig || data.payload.academicConfig);
+                }
+                if (data.permissions || data.payload?.permissions) {
+                    setPermissions(data.permissions || data.payload.permissions);
+                }
             }
             else {
                 toast.error(data.error || 'Failed to fetch issued ID cards.');
@@ -88,19 +97,28 @@ export default function StudentIdCardDownloadPage() {
             fetchIssuedArchive();
         }
     }, [activeTab, fetchIssuedArchive]);
-    const loadData = async ({ sessionId, classId, sectionId, sessionName, className, sectionName }: any) => {
+    const loadData = async ({ departmentId, sessionId, classId, sectionId, departmentName, sessionName, className, sectionName, academicConfig: barCfg }: any) => {
+        if (barCfg) setAcademicConfig(barCfg);
         setLoading(true);
-        setFilterInfo({ sessionId, classId, sectionId, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, classId, sectionId, departmentName, sessionName, className, sectionName });
         setSelectedIds([]);
         try {
-            const params = new URLSearchParams({ session_id: sessionId, class_id: classId });
-            if (sectionId)
-                params.set('section_id', sectionId);
+            const params = new URLSearchParams();
+            if (departmentId) params.set('department_id', departmentId);
+            if (sessionId) params.set('session_id', sessionId);
+            if (classId) params.set('class_id', classId);
+            if (sectionId) params.set('section_id', sectionId);
             const res = await fetch(getApiEndpoint(`staff/panel/students?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 const list = data.payload?.students || [];
                 setStudents(list);
+                if (data.academicConfig || data.payload?.academicConfig) {
+                    setAcademicConfig(data.academicConfig || data.payload.academicConfig);
+                }
+                if (data.permissions || data.payload?.permissions) {
+                    setPermissions(data.permissions || data.payload.permissions);
+                }
                 setSelectedIds(list.map((s: any) => s.id));
                 setHasFiltered(true);
                 toast.success(`Loaded ${list.length} students ready for ID cards.`);
@@ -339,8 +357,6 @@ export default function StudentIdCardDownloadPage() {
         }
     };
     const handleDeleteIssuedCard = async (cardId: any) => {
-        if (!true)
-            return;
         try {
             const res = await fetch(getApiEndpoint(`staff/panel/student-ids?id=${cardId}`), {
                 method: 'DELETE',
@@ -359,6 +375,15 @@ export default function StudentIdCardDownloadPage() {
         }
     };
     const selectedStudents = students.filter((s: any) => selectedIds.includes(s.id));
+    const labels = academicConfig?.labels || { department: 'Department', session: 'Academic Year', class: 'Class', section: 'Section' };
+    const formatScopeCell = (s: any) => {
+        const parts: string[] = [];
+        if ((academicConfig ? academicConfig.use_department : true) && s.department_name) parts.push(s.department_name);
+        if ((academicConfig ? academicConfig.use_class : true) && s.class_name) parts.push(`${s.class_name}${s.section_name ? ` (${s.section_name})` : ''}`);
+        else if ((academicConfig ? academicConfig.use_section : true) && s.section_name) parts.push(s.section_name);
+        if ((academicConfig ? academicConfig.use_session : true) && s.session_name) parts.push(s.session_name);
+        return parts.length > 0 ? parts.join(' • ') : '—';
+    };
     return (<div className="w-full space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800 print:hidden">
         <div>
@@ -373,20 +398,20 @@ export default function StudentIdCardDownloadPage() {
         <div className="flex items-center gap-2">
           <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 text-xs">
             <button type="button" onClick={() => setActiveTab('generate')} className={`px-3 py-1 rounded font-medium transition cursor-pointer ${activeTab === 'generate'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
+            ? 'bg-primary text-white shadow-2xs'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
               Generate Cards
             </button>
             <button type="button" onClick={() => setActiveTab('archive')} className={`px-3 py-1 rounded font-medium transition cursor-pointer flex items-center gap-1.5 ${activeTab === 'archive'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
+            ? 'bg-primary text-white shadow-2xs'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
               <FiList /> Issued Cards Registry
             </button>
           </div>
 
-          <a href="/staff-panel/student-id-card-templates" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
+          <Link href={tenantUrl('/staff-panel/student-id-card-templates')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
             Change Template
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -396,7 +421,7 @@ export default function StudentIdCardDownloadPage() {
               <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                 Status Filter:
               </span>
-              <select value={archiveStatus} onChange={(e: any) => setArchiveStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+              <select value={archiveStatus} onChange={(e: any) => setArchiveStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 outline-none focus:border-primary">
                 <option value="all">All Statuses</option>
                 <option value="active">Active</option>
                 <option value="expired">Expired</option>
@@ -407,7 +432,7 @@ export default function StudentIdCardDownloadPage() {
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <div className="relative w-full sm:w-64">
-                <input type="text" value={archiveSearch} onChange={(e: any) => setArchiveSearch(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                <input type="text" placeholder="Search card or student..." value={archiveSearch} onChange={(e: any) => setArchiveSearch(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
                 <FiSearch className="absolute left-2.5 top-2.5 text-slate-400 text-xs"/>
               </div>
               <button type="button" onClick={fetchIssuedArchive} className="p-2 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer" title="Refresh Registry">
@@ -417,9 +442,8 @@ export default function StudentIdCardDownloadPage() {
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
-            {loadingArchive ? (<div className="py-16 flex flex-col items-center justify-center gap-2">
+            {loadingArchive ? (<div className="py-16 flex justify-center">
                 <div className="loader loader-sm"/>
-                <span className="text-xs text-slate-400">Loading issued student cards...</span>
               </div>) : issuedCards.length === 0 ? (<div className="p-12 text-center text-xs text-slate-400">
                 No issued ID cards found in the institutional registry.
               </div>) : (<div className="overflow-x-auto">
@@ -428,7 +452,7 @@ export default function StudentIdCardDownloadPage() {
                     <tr>
                       <th className="px-3.5 py-2.5">Card Number</th>
                       <th className="px-3.5 py-2.5">Student Details</th>
-                      <th className="px-3.5 py-2.5">Class / Section</th>
+                      <th className="px-3.5 py-2.5">Academic Scope</th>
                       <th className="px-3.5 py-2.5">Issue &amp; Expiry</th>
                       <th className="px-3.5 py-2.5">Status</th>
                       <th className="px-3.5 py-2.5 text-right">Actions</th>
@@ -444,11 +468,11 @@ export default function StudentIdCardDownloadPage() {
                             {card.student_name}
                           </div>
                           <div className="text-[10px] text-slate-400 font-mono">
-                            Reg: {card.registration_no} | Roll: {card.roll_no || '—'}
+                            Reg: {card.registration_no} {card.roll_no ? `| Roll: ${card.roll_no}` : ''}
                           </div>
                         </td>
                         <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">
-                          {card.class_name || 'Class'} {card.section_name ? `(${card.section_name})` : ''}
+                          {formatScopeCell(card)}
                         </td>
                         <td className="px-3.5 py-2.5 text-[11px] font-mono">
                           <div>Issued: {card.issue_date}</div>
@@ -456,15 +480,15 @@ export default function StudentIdCardDownloadPage() {
                         </td>
                         <td className="px-3.5 py-2.5">
                           <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold ${card.card_status === 'active'
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
-                        : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'}`}>
+                        ? 'bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20'
+                        : 'bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/20'}`}>
                             {card.card_status}
                           </span>
                         </td>
                         <td className="px-3.5 py-2.5 text-right">
-                          <button type="button" onClick={() => handleDeleteIssuedCard(card.id)} className="p-1 rounded text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer" title="Delete Card Record">
+                          {permissions?.canDelete !== false && (<button type="button" onClick={() => handleDeleteIssuedCard(card.id)} className="p-1 rounded text-slate-400 hover:text-primary cursor-pointer" title="Delete Card Record">
                             <FiTrash2 />
-                          </button>
+                          </button>)}
                         </td>
                       </tr>))}
                   </tbody>
@@ -473,24 +497,27 @@ export default function StudentIdCardDownloadPage() {
           </div>
         </div>) : (<>
           <div className="print:hidden">
-            <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} title="Filter Students for ID Cards" description="Select session, class, and section to generate printable cards"/>
+            <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title="Filter Students for ID Cards" description="Select configured hierarchy filters to generate printable cards"/>
           </div>
 
-          {!hasFiltered ? (<StudentFilterEmptyState title="Filter by Session, Class & Section to Generate ID Cards" description="Please select Academic Session, Class, and Section above, then click 'View Data' to load students and generate ID cards."/>) : (<div className="space-y-4">
+          {!hasFiltered ? (<StudentFilterEmptyState title="Select Academic Filters to Generate ID Cards" description="Choose configured academic filters above and click 'View Data' to load students and generate ID cards."/>) : (<div className="space-y-4">
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Queue:
                   </span>
-                  <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                  {academicConfig?.use_department && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
+                    {labels.department}: {filterInfo?.departmentName}
+                  </span>)}
+                  {academicConfig?.use_session && (<span className="px-2 py-0.5 rounded text-[11px] font-mono bg-secondary/10 text-secondary dark:text-secondary-light border border-secondary/20">
                     {filterInfo?.sessionName}
-                  </span>
-                  <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                    Class: {filterInfo?.className}
-                  </span>
-                  <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                    Section: {filterInfo?.sectionName}
-                  </span>
+                  </span>)}
+                  {academicConfig?.use_class && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    {labels.class}: {filterInfo?.className}
+                  </span>)}
+                  {academicConfig?.use_section && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    {labels.section}: {filterInfo?.sectionName}
+                  </span>)}
                   <span className="text-xs text-slate-500 font-medium">
                     ({selectedIds.length} of {students.length} selected)
                   </span>
@@ -499,17 +526,17 @@ export default function StudentIdCardDownloadPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded border border-slate-300 dark:border-slate-700">
                     <button type="button" onClick={() => setCardSideView('both')} className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer ${cardSideView === 'both'
-                    ? 'bg-sky-600 text-white shadow-xs'
+                    ? 'bg-primary text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
                       Both Sides (Paired)
                     </button>
                     <button type="button" onClick={() => setCardSideView('front')} className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer ${cardSideView === 'front'
-                    ? 'bg-sky-600 text-white shadow-xs'
+                    ? 'bg-primary text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
                       Front Only
                     </button>
                     <button type="button" onClick={() => setCardSideView('back')} className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer ${cardSideView === 'back'
-                    ? 'bg-sky-600 text-white shadow-xs'
+                    ? 'bg-primary text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
                       Back Only
                     </button>
@@ -521,10 +548,10 @@ export default function StudentIdCardDownloadPage() {
                   <button type="button" onClick={() => setIsPrintPreview(!isPrintPreview)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
                     {isPrintPreview ? 'Checklist View' : 'Cards Preview'}
                   </button>
-                  <button type="button" onClick={handleIssueAndSave} disabled={selectedIds.length === 0 || isSaving} className="px-3 py-1.5 rounded border border-emerald-500 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 text-xs font-medium shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
+                  {permissions?.canCreate !== false && (<button type="button" onClick={handleIssueAndSave} disabled={selectedIds.length === 0 || isSaving} className="px-3 py-1.5 rounded border border-secondary/30 bg-secondary/10 text-secondary-dark dark:text-secondary-light hover:bg-secondary/20 text-xs font-medium shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
                     <FiSave /> {isSaving ? 'Issuing...' : `Issue & Save in DB (${selectedIds.length})`}
-                  </button>
-                  <button type="button" onClick={handleBatchPdfDownload} disabled={selectedIds.length === 0 || isExporting} className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
+                  </button>)}
+                  <button type="button" onClick={handleBatchPdfDownload} disabled={selectedIds.length === 0 || isExporting} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
                     {isExporting ? 'Generating PDF...' : `Download Batch PDF (${selectedIds.length} - ${cardSideView.toUpperCase()})`}
                   </button>
                 </div>
@@ -541,13 +568,13 @@ export default function StudentIdCardDownloadPage() {
                           <th className="px-3 py-2.5">Reg No</th>
                           <th className="px-3 py-2.5">Roll No</th>
                           <th className="px-3 py-2.5">Student Name</th>
-                          <th className="px-3 py-2.5">Class / Section</th>
+                          <th className="px-3 py-2.5">Academic Scope</th>
                           <th className="px-3 py-2.5 text-right">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                         {students.map((s: any) => (<tr key={s.id} onClick={() => toggleSelect(s.id)} className={`cursor-pointer transition-colors ${selectedIds.includes(s.id)
-                            ? 'bg-slate-100/60 dark:bg-slate-800/60'
+                            ? 'bg-primary/5 dark:bg-primary/10'
                             : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
                             <td className="px-3 py-2" onClick={(e: any) => e.stopPropagation()}>
                               <input type="checkbox" checked={selectedIds.includes(s.id)} onChange={() => toggleSelect(s.id)} className="cursor-pointer"/>
@@ -562,14 +589,14 @@ export default function StudentIdCardDownloadPage() {
                               {s.name || 'Student Name'}
                             </td>
                             <td className="px-3 py-2 text-slate-600 dark:text-slate-400">
-                              {s.class_name} {s.section_name ? `(${s.section_name})` : ''}
+                              {formatScopeCell(s)}
                             </td>
                             <td className="px-3 py-2 text-right" onClick={(e: any) => e.stopPropagation()}>
                               <div className="flex items-center justify-end gap-1.5">
                                 <button type="button" onClick={() => handleDownloadSingleJpeg(s)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                                   JPEG
                                 </button>
-                                <button type="button" onClick={() => handleDownloadSinglePdf(s)} className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90 cursor-pointer">
+                                <button type="button" onClick={() => handleDownloadSinglePdf(s)} className="px-2 py-0.5 rounded text-[10px] font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer">
                                   PDF
                                 </button>
                               </div>
@@ -640,7 +667,7 @@ export default function StudentIdCardDownloadPage() {
                           <button type="button" onClick={() => handleDownloadSingleJpeg(s)} className="px-2 py-1 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as high-res JPEG`}>
                             JPEG
                           </button>
-                          <button type="button" onClick={() => handleDownloadSinglePdf(s)} className="px-2 py-1 rounded text-[11px] font-medium bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as print-grade PDF`}>
+                          <button type="button" onClick={() => handleDownloadSinglePdf(s)} className="px-2 py-1 rounded text-[11px] font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as print-grade PDF`}>
                             PDF
                           </button>
                         </div>

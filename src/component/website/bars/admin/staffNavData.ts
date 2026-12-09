@@ -44,9 +44,9 @@ export const staffNavData = [
                 "path": "/subjects"
             },
             {
-                "title": "Syllabus",
+                "title": "Academic Subjects",
                 "module": "routine",
-                "path": "/class-subject"
+                "path": "/academic-subject"
             },
             {
                 "title": "Routine",

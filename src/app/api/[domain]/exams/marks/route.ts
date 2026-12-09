@@ -2,7 +2,16 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
-import { loadWebsiteGrades, computeGradeFromScale } from 'src/lib/exams/examHelpers';
+import { loadWebsiteGrades, computeGradeFromScale, computeOverallResultFromGrades } from 'src/lib/exams/examHelpers';
+import { invalidateExamsCache } from 'src/lib/redis/redisClient';
+
+function parseNullableId(val: any): number | null {
+  if (val === undefined || val === null || val === '' || val === 'none' || val === 'null' || val === 'all') {
+    return null;
+  }
+  const parsed = parseInt(String(val), 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
 
 export async function GET(request: any, context: any) {
   try {
@@ -14,15 +23,43 @@ export async function GET(request: any, context: any) {
     const academicConfig = await getWebsiteAcademicConfig(auth.website);
     const { searchParams } = new URL(request.url);
     const mode = searchParams.get('mode') || 'roster';
-    const examId = searchParams.get('exam_id');
-    const subjectId = searchParams.get('subject_id');
-    const departmentId = searchParams.get('department_id');
-    const sessionId = searchParams.get('session_id');
-    const classId = searchParams.get('class_id');
-    const sectionId = searchParams.get('section_id');
-    const studentId = searchParams.get('student_id');
+    const examId = parseNullableId(searchParams.get('exam_id'));
+    const academicSubjectId = parseNullableId(searchParams.get('academic_subject_id'));
+    let subjectId = parseNullableId(searchParams.get('subject_id'));
+    const departmentId = parseNullableId(searchParams.get('department_id'));
+    const sessionId = parseNullableId(searchParams.get('session_id'));
+    const classId = parseNullableId(searchParams.get('class_id'));
+    const sectionId = parseNullableId(searchParams.get('section_id'));
+    const studentId = parseNullableId(searchParams.get('student_id'));
 
     if (mode === 'results' || mode === 'mark_sheets') {
+      const qParams: any[] = [websiteId];
+      let sheetWhere = 'WHERE ms.website_id = $1';
+      if (examId) {
+        qParams.push(examId);
+        sheetWhere += ` AND ms.exam_id = $${qParams.length}`;
+      }
+      if (studentId) {
+        qParams.push(studentId);
+        sheetWhere += ` AND ms.student_id = $${qParams.length}`;
+      }
+      if (departmentId) {
+        qParams.push(departmentId);
+        sheetWhere += ` AND COALESCE(ms.department_id, s.department_id) = $${qParams.length}`;
+      }
+      if (sessionId) {
+        qParams.push(sessionId);
+        sheetWhere += ` AND COALESCE(ms.session_id, s.session_id) = $${qParams.length}`;
+      }
+      if (classId) {
+        qParams.push(classId);
+        sheetWhere += ` AND COALESCE(ms.class_id, s.class_id) = $${qParams.length}`;
+      }
+      if (sectionId) {
+        qParams.push(sectionId);
+        sheetWhere += ` AND COALESCE(ms.section_id, s.section_id) = $${qParams.length}`;
+      }
+
       const sheetQuery = `
         SELECT ms.*,
                ms.total_full_marks AS total_marks,
@@ -46,16 +83,14 @@ export async function GET(request: any, context: any) {
         LEFT JOIN website_sessions ses ON ses.id = COALESCE(ms.session_id, s.session_id)
         LEFT JOIN website_classes c ON c.id = COALESCE(ms.class_id, s.class_id)
         LEFT JOIN website_sections sec ON sec.id = COALESCE(ms.section_id, s.section_id)
-        WHERE ms.website_id = $1
-          ${examId && examId !== 'all' ? 'AND ms.exam_id = $2' : ''}
-          ${studentId ? `AND ms.student_id = $${examId && examId !== 'all' ? 3 : 2}` : ''}
+        ${sheetWhere}
         ORDER BY ms.exam_id DESC, ms.position ASC NULLS LAST, ms.total_obtained_marks DESC
       `;
-      const qParams: any[] = [websiteId];
-      if (examId && examId !== 'all') qParams.push(examId);
-      if (studentId) qParams.push(studentId);
 
-      const sheetRes = await queryDb(sheetQuery, qParams);
+      const [sheetRes, grades] = await Promise.all([
+        queryDb(sheetQuery, qParams),
+        loadWebsiteGrades(websiteId),
+      ]);
       const rows = sheetRes.rows || [];
       const flattenedMarks: any[] = [];
       for (const r of rows) {
@@ -69,6 +104,7 @@ export async function GET(request: any, context: any) {
       return NextResponse.json({
         success: true,
         academic_config: academicConfig,
+        grades,
         mark_sheets: rows,
         results: rows,
         marks: flattenedMarks,
@@ -77,6 +113,37 @@ export async function GET(request: any, context: any) {
 
     if (!examId) {
       return NextResponse.json({ success: true, academic_config: academicConfig, students: [], marks: [] });
+    }
+
+    let resolvedAcadSubjDefaults: { full_marks?: number; pass_marks?: number } = {};
+    if (academicSubjectId) {
+      const wesRes = await queryDb(
+        `SELECT wes.subject_id, wes.full_marks, wes.pass_marks, was.department_id, was.session_id, was.class_id, was.section_id
+         FROM website_exam_subjects wes
+         JOIN website_academic_subject was ON was.id = wes.academic_subject_id
+         WHERE wes.website_id = $1 AND wes.exam_id = $2 AND wes.academic_subject_id = $3
+         LIMIT 1`,
+        [websiteId, examId, academicSubjectId]
+      );
+      if (wesRes.rows.length > 0) {
+        subjectId = wesRes.rows[0].subject_id;
+        resolvedAcadSubjDefaults = {
+          full_marks: Number(wesRes.rows[0].full_marks),
+          pass_marks: Number(wesRes.rows[0].pass_marks),
+        };
+      } else {
+        const wasRes = await queryDb(
+          `SELECT subject_id, full_marks, pass_marks FROM website_academic_subject WHERE id = $1 AND website_id = $2 LIMIT 1`,
+          [academicSubjectId, websiteId]
+        );
+        if (wasRes.rows.length > 0) {
+          subjectId = wasRes.rows[0].subject_id;
+          resolvedAcadSubjDefaults = {
+            full_marks: Number(wasRes.rows[0].full_marks),
+            pass_marks: Number(wasRes.rows[0].pass_marks),
+          };
+        }
+      }
     }
 
     const examRes = await queryDb(
@@ -91,10 +158,10 @@ export async function GET(request: any, context: any) {
     }
     const exam = examRes.rows[0];
 
-    const effDept = departmentId && departmentId !== 'all' ? Number(departmentId) : exam.department_id;
-    const effSes = sessionId && sessionId !== 'all' ? Number(sessionId) : exam.session_id;
-    const effCls = classId && classId !== 'all' ? Number(classId) : exam.class_id;
-    const effSec = sectionId && sectionId !== 'all' ? Number(sectionId) : exam.section_id;
+    const effDept = departmentId ? Number(departmentId) : exam.department_id;
+    const effSes = sessionId ? Number(sessionId) : exam.session_id;
+    const effCls = classId ? Number(classId) : exam.class_id;
+    const effSec = sectionId ? Number(sectionId) : exam.section_id;
 
     let stuWhere = `WHERE s.website_id = $1 AND s.status = 'active'`;
     const stuParams: any[] = [websiteId];
@@ -119,7 +186,7 @@ export async function GET(request: any, context: any) {
     stuParams.push(examId);
     const examParamIdx = stuParams.length;
     let subjectParamIdx: number | null = null;
-    if (subjectId && subjectId !== 'all') {
+    if (subjectId) {
       stuParams.push(subjectId);
       subjectParamIdx = stuParams.length;
     }
@@ -151,6 +218,7 @@ export async function GET(request: any, context: any) {
       success: true,
       academic_config: academicConfig,
       exam,
+      subject_defaults: resolvedAcadSubjDefaults,
       students: rosterRes.rows,
     });
   } catch (error: any) {
@@ -182,12 +250,22 @@ export async function POST(request: any, context: any) {
       }
       const exam = examRes.rows[0];
       const marksRes = await queryDb(
-        `SELECT m.*, sub.name AS subject_name, sub.code AS subject_code,
+        `SELECT m.*,
+                sub.name AS subject_name,
+                sub.code AS subject_code,
+                COALESCE(wes.is_optional, was.is_optional, FALSE) AS is_optional,
                 s.department_id AS stu_dept_id, s.session_id AS stu_ses_id,
                 s.class_id AS stu_cls_id, s.section_id AS stu_sec_id
          FROM website_student_exam_marks m
          JOIN website_subjects sub ON sub.id = m.subject_id AND sub.website_id = m.website_id
          JOIN website_students s ON s.id = m.student_id AND s.website_id = m.website_id
+         LEFT JOIN website_exam_subjects wes
+           ON wes.website_id = m.website_id
+          AND wes.exam_id = m.exam_id
+          AND (wes.academic_subject_id = m.academic_subject_id OR wes.subject_id = m.subject_id)
+         LEFT JOIN website_academic_subject was
+           ON was.id = COALESCE(m.academic_subject_id, wes.academic_subject_id)
+          AND was.website_id = m.website_id
          WHERE m.website_id = $1 AND m.exam_id = $2
          ORDER BY sub.name ASC, m.id ASC`,
         [websiteId, exam_id]
@@ -220,49 +298,59 @@ export async function POST(request: any, context: any) {
         let totalMarks = 0;
         let obtainedMarks = 0;
         let totalPoints = 0;
-        let hasFailed = false;
+        let gradedSubjectsCount = 0;
+        let hasFailedMandatory = false;
         const subjectsMarksJson: any[] = [];
+
         for (const m of entry.subjects) {
           const full = parseFloat(m.full_marks) || 100;
           const pass = parseFloat(m.pass_marks) || 33;
           const got = parseFloat(m.marks_obtained) || 0;
+          const isOptional = Boolean(m.is_optional);
           totalMarks += full;
           obtainedMarks += got;
           const gradeObj = computeGradeFromScale(grades, got, full, pass, Boolean(m.is_absent));
-          if (!gradeObj.passed) hasFailed = true;
+          if (!gradeObj.passed && !isOptional) {
+            hasFailedMandatory = true;
+          }
           totalPoints += gradeObj.grade_point;
+          gradedSubjectsCount++;
           subjectsMarksJson.push({
+            academic_subject_id: m.academic_subject_id ? Number(m.academic_subject_id) : null,
             subject_id: Number(m.subject_id),
             subject_name: m.subject_name,
             subject_code: m.subject_code,
+            is_optional: isOptional,
             marks_obtained: Number(got.toFixed(2)),
             full_marks: Number(full.toFixed(2)),
             total_marks: Number(full.toFixed(2)),
             pass_marks: Number(pass.toFixed(2)),
-            grade_name: m.grade_name || gradeObj.grade_name,
-            letter_grade: m.grade_name || gradeObj.grade_name,
-            grade: m.grade_name || gradeObj.grade_name,
-            grade_point: m.grade_point !== null && m.grade_point !== undefined ? parseFloat(m.grade_point) : gradeObj.grade_point,
+            grade_name: gradeObj.grade_name,
+            letter_grade: gradeObj.grade_name,
+            grade: gradeObj.grade_name,
+            grade_point: gradeObj.grade_point,
             is_absent: Boolean(m.is_absent),
             exam_category: m.exam_category || 'offline',
             remarks: m.remarks || null,
           });
         }
-        const avgGpa = hasFailed ? 0 : Number((totalPoints / Math.max(1, entry.subjects.length)).toFixed(2));
+
+        const avgMarks = gradedSubjectsCount > 0 ? Number((obtainedMarks / gradedSubjectsCount).toFixed(2)) : 0;
+        const avgGpa = gradedSubjectsCount > 0 ? Number((totalPoints / gradedSubjectsCount).toFixed(2)) : 0;
         const pct = totalMarks > 0 ? Number(((obtainedMarks / totalMarks) * 100).toFixed(2)) : 0;
-        const overallGrade = hasFailed
-          ? 'F'
-          : computeGradeFromScale(grades, pct, 100, 33, false).grade_name;
+        const overall = computeOverallResultFromGrades(grades, pct, avgGpa, hasFailedMandatory);
+
         computed.push({
           ...entry,
           subjects_marks: subjectsMarksJson,
           total_subjects: subjectsMarksJson.length,
           total_marks: Number(totalMarks.toFixed(2)),
           obtained_marks: Number(obtainedMarks.toFixed(2)),
+          average_marks: avgMarks,
           percentage: pct,
-          gpa: avgGpa,
-          grade_name: overallGrade,
-          result_status: hasFailed ? 'failed' : 'passed',
+          gpa: overall.gpa,
+          grade_name: overall.grade_name,
+          result_status: overall.result_status,
         });
       }
 
@@ -335,21 +423,24 @@ export async function POST(request: any, context: any) {
           `INSERT INTO website_student_exam_results (
              website_id, exam_id, student_id,
              department_id, session_id, class_id, section_id,
-             total_marks, obtained_marks, gpa, grade_name, merit_rank,
+             total_subjects, total_marks, obtained_marks, average_marks, percentage, gpa, grade_name, merit_rank,
              result_status, is_published
-           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
            ON CONFLICT (website_id, exam_id, student_id) DO UPDATE
              SET department_id = EXCLUDED.department_id,
                  session_id = EXCLUDED.session_id,
                  class_id = EXCLUDED.class_id,
                  section_id = EXCLUDED.section_id,
+                 total_subjects = EXCLUDED.total_subjects,
                  total_marks = EXCLUDED.total_marks,
                  obtained_marks = EXCLUDED.obtained_marks,
+                 average_marks = EXCLUDED.average_marks,
+                 percentage = EXCLUDED.percentage,
                  gpa = EXCLUDED.gpa,
                  grade_name = EXCLUDED.grade_name,
                  merit_rank = EXCLUDED.merit_rank,
                  result_status = EXCLUDED.result_status,
-                 is_published = CASE WHEN $14 THEN TRUE ELSE website_student_exam_results.is_published END,
+                 is_published = CASE WHEN $17 THEN TRUE ELSE website_student_exam_results.is_published END,
                  updated_at = CURRENT_TIMESTAMP`,
           [
             websiteId,
@@ -359,8 +450,11 @@ export async function POST(request: any, context: any) {
             c.session_id,
             c.class_id,
             c.section_id,
+            c.total_subjects,
             c.total_marks,
             c.obtained_marks,
+            c.average_marks,
+            c.percentage,
             c.gpa,
             c.grade_name,
             position,
@@ -376,6 +470,7 @@ export async function POST(request: any, context: any) {
           [websiteId, exam_id]
         );
       }
+      await invalidateExamsCache(websiteId);
 
       return NextResponse.json({
         success: true,
@@ -425,6 +520,7 @@ export async function POST(request: any, context: any) {
          WHERE website_id = $1 AND id = $2`,
         [websiteId, exam_id, isPublished]
       );
+      await invalidateExamsCache(websiteId);
       return NextResponse.json({
         success: true,
         message: isPublished
@@ -434,10 +530,21 @@ export async function POST(request: any, context: any) {
     }
 
     // Default: save_marks
-    const { subject_id, marks } = body;
-    if (!exam_id || !subject_id || !Array.isArray(marks) || marks.length === 0) {
+    const academicSubjectId = parseNullableId(body.academic_subject_id);
+    let resolvedSubjectId = parseNullableId(body.subject_id);
+    const { marks } = body;
+
+    if (academicSubjectId && !resolvedSubjectId) {
+      const wasRes = await queryDb(
+        `SELECT subject_id FROM website_academic_subject WHERE id = $1 AND website_id = $2 LIMIT 1`,
+        [academicSubjectId, websiteId]
+      );
+      resolvedSubjectId = wasRes.rows[0]?.subject_id || null;
+    }
+
+    if (!exam_id || !resolvedSubjectId || !Array.isArray(marks) || marks.length === 0) {
       return NextResponse.json(
-        { success: false, error: 'Exam ID, subject ID, and marks array are required.' },
+        { success: false, error: 'Exam ID, Academic Subject / Subject ID, and marks array are required.' },
         { status: 400 }
       );
     }
@@ -470,13 +577,14 @@ export async function POST(request: any, context: any) {
 
       const upRes = await queryDb(
         `INSERT INTO website_student_exam_marks (
-           website_id, exam_id, student_id, subject_id,
+           website_id, exam_id, student_id, academic_subject_id, subject_id,
            department_id, session_id, class_id, section_id,
            marks_obtained, full_marks, pass_marks,
            grade_name, grade_point, is_absent, exam_category, remarks
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
          ON CONFLICT (website_id, exam_id, student_id, subject_id) DO UPDATE
-           SET marks_obtained = EXCLUDED.marks_obtained,
+           SET academic_subject_id = COALESCE(EXCLUDED.academic_subject_id, website_student_exam_marks.academic_subject_id),
+               marks_obtained = EXCLUDED.marks_obtained,
                full_marks = EXCLUDED.full_marks,
                pass_marks = EXCLUDED.pass_marks,
                grade_name = EXCLUDED.grade_name,
@@ -489,7 +597,8 @@ export async function POST(request: any, context: any) {
           websiteId,
           exam_id,
           stuId,
-          subject_id,
+          academicSubjectId,
+          resolvedSubjectId,
           stu.department_id || exam.department_id || null,
           stu.session_id || exam.session_id || null,
           stu.class_id || exam.class_id || null,
@@ -506,6 +615,8 @@ export async function POST(request: any, context: any) {
       );
       saved.push(upRes.rows[0]);
     }
+
+    await invalidateExamsCache(websiteId);
 
     return NextResponse.json({
       success: true,

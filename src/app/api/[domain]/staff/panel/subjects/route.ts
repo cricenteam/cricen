@@ -3,7 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 
-const SUBJECT_MODULES = ['subjects', 'class-subject', 'class-routine', 'routine'];
+const SUBJECT_MODULES = ['subjects', 'academic-subject', 'class-routine', 'routine'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
     return verifyStaffModuleAccess(request, context, SUBJECT_MODULES, action);
 }
@@ -25,7 +25,7 @@ export async function GET(request: any, context: any) {
                         s.description,
                         s.created_at,
                         s.updated_at,
-                        COALESCE((SELECT COUNT(*) FROM website_academic_subjects was WHERE was.subject_id = s.id AND was.website_id = s.website_id), 0)::int AS assignment_count
+                        COALESCE((SELECT COUNT(*) FROM website_academic_subject was WHERE was.subject_id = s.id AND was.website_id = s.website_id), 0)::int AS assignment_count
                  FROM website_subjects s
                  WHERE s.website_id = $1
                  ORDER BY s.name ASC`,
@@ -137,7 +137,7 @@ export async function PUT(request: any, context: any) {
         }
 
         const countRes = await queryDb(
-            `SELECT COUNT(*)::int AS assignment_count FROM website_academic_subjects WHERE subject_id = $1 AND website_id = $2`,
+            `SELECT COUNT(*)::int AS assignment_count FROM website_academic_subject WHERE subject_id = $1 AND website_id = $2`,
             [id, auth.website.id]
         );
 

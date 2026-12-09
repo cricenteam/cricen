@@ -19,13 +19,14 @@ const MarksEntryPage = () => {
     const [classes, setClasses] = useState<any>([]);
     const [sections, setSections] = useState<any>([]);
     const [subjects, setSubjects] = useState<any>([]);
+    const [examSubjects, setExamSubjects] = useState<any>([]);
     const [students, setStudents] = useState<any>([]);
     const [examId, setExamId] = useState<any>('');
     const [departmentId, setDepartmentId] = useState<any>('');
     const [sessionId, setSessionId] = useState<any>('');
     const [classId, setClassId] = useState<any>('');
     const [sectionId, setSectionId] = useState<any>('');
-    const [subjectId, setSubjectId] = useState<any>('');
+    const [academicSubjectId, setAcademicSubjectId] = useState<any>('');
     const [loadingDropdowns, setLoadingDropdowns] = useState<any>(true);
     const [loadingStudents, setLoadingStudents] = useState<any>(false);
     const [saving, setSaving] = useState<any>(false);
@@ -61,7 +62,8 @@ const MarksEntryPage = () => {
                     setSessions(payload.sessions || []);
                     setClasses(payload.classes || []);
                     setSections(payload.sections || []);
-                    setSubjects(payload.subjects || []);
+                    setSubjects(payload.academic_subjects || payload.subjects || []);
+                    setExamSubjects(payload.exam_subjects || []);
                 }
             }
             catch (err: any) {
@@ -73,29 +75,46 @@ const MarksEntryPage = () => {
         };
         fetchResources();
     }, [getApiEndpoint]);
+    const availableSubjects = React.useMemo(() => {
+        if (!examId) return subjects;
+        const forExam = examSubjects.filter((es: any) => String(es.exam_id) === String(examId));
+        if (forExam.length > 0) return forExam;
+        const selectedEx = exams.find((e: any) => String(e.id) === String(examId));
+        if (!selectedEx) return subjects;
+        return subjects.filter((s: any) =>
+            (!selectedEx.department_id || !s.department_id || String(s.department_id) === String(selectedEx.department_id)) &&
+            (!selectedEx.class_id || !s.class_id || String(s.class_id) === String(selectedEx.class_id))
+        );
+    }, [examId, exams, examSubjects, subjects]);
+
+    const selectedSubjectObj = availableSubjects.find(
+        (s: any) => String(s.academic_subject_id || s.id) === String(academicSubjectId)
+    );
+
     const handleLoadStudents = async () => {
-        if (!examId || !subjectId) {
-            toast.error('Exam and Subject are required to load student lists.');
+        if (!examId || !academicSubjectId) {
+            toast.error('Exam and assigned Academic Subject are required to load student lists.');
             return;
         }
         setLoadingStudents(true);
         try {
             const qs = new URLSearchParams({
                 exam_id: String(examId),
-                subject_id: String(subjectId),
+                academic_subject_id: String(academicSubjectId),
             });
+            if (selectedSubjectObj?.subject_id) qs.set('subject_id', String(selectedSubjectObj.subject_id));
             if (departmentId) qs.set('department_id', departmentId);
             if (sessionId) qs.set('session_id', sessionId);
             if (classId) qs.set('class_id', classId);
             if (sectionId) qs.set('section_id', sectionId);
             const res = await fetch(`${getApiEndpoint('teacher/marks')}?${qs.toString()}`);
-            if (res.ok) {
-                const data = await res.json();
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.success) {
                 setStudents(data.students || data.paylod?.students || []);
                 toast.success('Student list loaded.');
             }
             else {
-                toast.error('Failed to load student list.');
+                toast.error(data.error || 'Failed to load student list.');
             }
         }
         catch (err: any) {
@@ -122,7 +141,8 @@ const MarksEntryPage = () => {
             const marksPayload = students.map((s: any) => ({
                 student_id: s.student_id,
                 exam_id: parseInt(examId, 10),
-                subject_id: parseInt(subjectId, 10),
+                academic_subject_id: parseInt(academicSubjectId, 10),
+                subject_id: selectedSubjectObj?.subject_id ? parseInt(selectedSubjectObj.subject_id, 10) : undefined,
                 marks_obtained: s.marks_obtained !== null && s.marks_obtained !== '' ? parseFloat(s.marks_obtained) : 0,
                 total_marks: s.total_marks ? parseFloat(s.total_marks) : 100,
                 remarks: s.remarks || null
@@ -130,7 +150,12 @@ const MarksEntryPage = () => {
             const res = await fetch(getApiEndpoint('teacher/marks'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ exam_id: parseInt(examId, 10), subject_id: parseInt(subjectId, 10), marks: marksPayload })
+                body: JSON.stringify({
+                    exam_id: parseInt(examId, 10),
+                    academic_subject_id: parseInt(academicSubjectId, 10),
+                    subject_id: selectedSubjectObj?.subject_id ? parseInt(selectedSubjectObj.subject_id, 10) : undefined,
+                    marks: marksPayload,
+                })
             });
             if (res.ok) {
                 toast.success('Marks saved successfully!');
@@ -148,7 +173,7 @@ const MarksEntryPage = () => {
         }
     };
     const handleDownloadTemplate = async () => {
-        if (!examId || !subjectId) {
+        if (!examId || !academicSubjectId) {
             toast.error('Please select Exam and Subject to download template.');
             return;
         }
@@ -160,8 +185,9 @@ const MarksEntryPage = () => {
         try {
             const qs = new URLSearchParams({
                 exam_id: String(examId),
-                subject_id: String(subjectId),
+                academic_subject_id: String(academicSubjectId),
             });
+            if (selectedSubjectObj?.subject_id) qs.set('subject_id', String(selectedSubjectObj.subject_id));
             if (departmentId) qs.set('department_id', departmentId);
             if (sessionId) qs.set('session_id', sessionId);
             if (classId) qs.set('class_id', classId);
@@ -169,7 +195,7 @@ const MarksEntryPage = () => {
             const res = await fetch(`${getApiEndpoint('teacher/marks')}?${qs.toString()}`);
             const data = await res.json();
             if (!res.ok) {
-                toast.error('Failed to load student list for template.');
+                toast.error(data.error || 'Failed to load student list for template.');
                 return;
             }
             const roster = data.students || data.paylod?.students || [];
@@ -177,8 +203,7 @@ const MarksEntryPage = () => {
                 toast.error('No students found for the selected class/section.');
                 return;
             }
-            const selectedSub = subjects.find((s: any) => String(s.subject_id || s.id) === String(subjectId));
-            const subCode = selectedSub?.subject_code || selectedSub?.code || 'SUB';
+            const subCode = selectedSubjectObj?.subject_code || selectedSubjectObj?.code || 'SUB';
             const rows = [
                 ['Subject Code', 'Student Registration Number', 'Mark', 'Exam ID', 'Student Name (read-only)']
             ];
@@ -320,28 +345,34 @@ const MarksEntryPage = () => {
         }
     };
     const filteredSections = classId ? sections.filter((s: any) => !s.class_id || String(s.class_id) === String(classId)) : sections;
-    const filteredSubjects = subjects;
+    const filteredSubjects = availableSubjects;
     return (<div className="w-full space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
           <h1 className="text-lg font-bold text-slate-800 flex items-center gap-2">
             <FiAward className="text-primary"/> Student Marks Evaluation
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">Record and update student exam marks via manual roster or Excel spreadsheet upload.</p>
+          <p className="text-xs text-slate-500 mt-0.5">Record and update student marks strictly for your assigned Academic Subjects.</p>
         </div>
 
         <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit">
-          <button onClick={() => setActiveMode('manual')} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${activeMode === 'manual' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+          <button onClick={() => setActiveMode('manual')} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${activeMode === 'manual' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
             <FiEdit3 className="text-xs"/> Manual
           </button>
-          <button onClick={() => setActiveMode('spreadsheet')} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${activeMode === 'spreadsheet' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+          <button onClick={() => setActiveMode('spreadsheet')} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${activeMode === 'spreadsheet' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
             <FiUploadCloud className="text-xs"/> Sheet Upload
           </button>
         </div>
       </div>
 
+      {!loadingDropdowns && subjects.length === 0 && (
+        <div className="p-3.5 rounded-xl border border-primary/25 bg-primary/5 text-xs text-primary-dark">
+          You currently have no Academic Subject assigned in <strong>Teacher Academics</strong>. Ask staff administration to allocate an Academic Subject to your profile before entering exam marks.
+        </div>
+      )}
+
       <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs flex flex-wrap items-center gap-2">
-        <select value={examId} onChange={(e: any) => setExamId(e.target.value)} disabled={loadingDropdowns} className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
+        <select value={examId} onChange={(e: any) => { setExamId(e.target.value); setAcademicSubjectId(''); setStudents([]); }} disabled={loadingDropdowns} className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
           <option value="">— Select Exam —</option>
           {exams.map((e: any) => (<option key={e.id} value={e.id}>{e.name} ({e.term || 'General'} • {e.exam_category || 'offline'})</option>))}
         </select>
@@ -374,14 +405,21 @@ const MarksEntryPage = () => {
           </select>
         )}
 
-        <select value={subjectId} onChange={(e: any) => setSubjectId(e.target.value)} className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
-          <option value="">— Select Subject —</option>
-          {filteredSubjects.map((s: any) => (<option key={s.subject_id || s.id} value={s.subject_id || s.id}>{s.subject_name || s.name}</option>))}
+        <select value={academicSubjectId} onChange={(e: any) => { setAcademicSubjectId(e.target.value); setStudents([]); }} className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
+          <option value="">— Select Assigned Subject —</option>
+          {filteredSubjects.map((s: any) => {
+            const scope = [s.department_name, s.class_name, s.section_name, s.session_name].filter(Boolean).join(' • ');
+            return (
+              <option key={s.academic_subject_id || s.id} value={s.academic_subject_id || s.id}>
+                {s.subject_name || s.name}{s.subject_code || s.code ? ` (${s.subject_code || s.code})` : ''}{scope ? ` — ${scope}` : ''}
+              </option>
+            );
+          })}
         </select>
 
-        {activeMode === 'manual' ? (<button onClick={handleLoadStudents} disabled={!examId || !subjectId || loadingStudents} className="px-3 py-1.5 bg-primary hover:bg-primary-dark disabled:bg-slate-100 text-white disabled:text-slate-400 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+        {activeMode === 'manual' ? (<button onClick={handleLoadStudents} disabled={!examId || !academicSubjectId || loadingStudents} className="px-3 py-1.5 bg-primary hover:bg-primary-dark disabled:bg-slate-100 text-white disabled:text-slate-400 rounded-lg text-xs font-medium transition-colors cursor-pointer">
             {loadingStudents ? 'Loading...' : 'Load Students'}
-          </button>) : (<button onClick={handleDownloadTemplate} disabled={!examId || !subjectId || downloadingTemplate} className="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 inline-flex items-center gap-1 justify-center cursor-pointer">
+          </button>) : (<button onClick={handleDownloadTemplate} disabled={!examId || !academicSubjectId || downloadingTemplate} className="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 inline-flex items-center gap-1 justify-center cursor-pointer">
             <FiDownload className="text-xs text-primary"/>
             {downloadingTemplate ? 'Downloading...' : 'Get Template'}
           </button>)}
@@ -393,7 +431,7 @@ const MarksEntryPage = () => {
             </div>) : (<>
               <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
                 <span className="text-xs font-semibold text-slate-600">{students.length} Students Loaded</span>
-                <button onClick={handleSaveMarks} disabled={saving} className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50 rounded-lg text-xs font-medium transition-colors">
+                <button onClick={handleSaveMarks} disabled={saving} className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white disabled:opacity-50 rounded-lg text-xs font-medium transition-colors cursor-pointer">
                   <FiSave className="text-xs"/>
                   {saving ? 'Saving...' : 'Save Marks'}
                 </button>
@@ -448,7 +486,7 @@ const MarksEntryPage = () => {
               </div>) : parsedRecords.length > 0 ? (<div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                 <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
                   <span className="text-xs font-semibold text-slate-600">{parsedRecords.length} records parsed</span>
-                  <button onClick={handleSaveSpreadsheetMarks} disabled={saving} className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50 rounded-lg text-xs font-medium">
+                  <button onClick={handleSaveSpreadsheetMarks} disabled={saving} className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white disabled:opacity-50 rounded-lg text-xs font-medium cursor-pointer">
                     <FiCheck className="text-xs"/>
                     {saving ? 'Uploading...' : 'Submit Marks'}
                   </button>
@@ -469,7 +507,7 @@ const MarksEntryPage = () => {
                           <td className="px-4 py-2 text-slate-400">{idx + 1}</td>
                           <td className="px-4 py-2 font-mono text-[11px] text-slate-600">{row.subject_code}</td>
                           <td className="px-4 py-2 font-semibold text-slate-800">{row.registration_number}</td>
-                          <td className="px-4 py-2 font-bold text-emerald-600 text-center">{row.mark}</td>
+                          <td className="px-4 py-2 font-bold text-primary text-center">{row.mark}</td>
                           <td className="px-4 py-2 text-slate-500 text-center">{row.exam_id}</td>
                         </tr>))}
                     </tbody>
@@ -477,19 +515,19 @@ const MarksEntryPage = () => {
                 </div>
               </div>) : uploadSummary && (<div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
                 <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <FiCheck className="text-emerald-600"/> Upload Summary
+                  <FiCheck className="text-secondary-dark"/> Upload Summary
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-100 text-center">
-                    <span className="text-[10px] font-semibold text-emerald-700 uppercase block mb-1">Saved</span>
-                    <span className="text-xl font-bold text-emerald-600">{uploadSummary.successCount}</span>
+                  <div className="p-3 bg-secondary/10 rounded-lg border border-secondary/30 text-center">
+                    <span className="text-[10px] font-semibold text-secondary-dark uppercase block mb-1">Saved</span>
+                    <span className="text-xl font-bold text-secondary-dark">{uploadSummary.successCount}</span>
                   </div>
                   <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-center">
                     <span className="text-[10px] font-semibold text-slate-500 uppercase block mb-1">Warnings</span>
-                    <span className={`text-xl font-bold ${uploadSummary.warningCount > 0 ? 'text-amber-500' : 'text-slate-400'}`}>{uploadSummary.warningCount}</span>
+                    <span className={`text-xl font-bold ${uploadSummary.warningCount > 0 ? 'text-primary' : 'text-slate-400'}`}>{uploadSummary.warningCount}</span>
                   </div>
                 </div>
-                {uploadSummary.warnings?.length > 0 && (<div className="p-3 bg-amber-50 border border-amber-100 rounded-lg text-xs text-amber-800 space-y-1 max-h-32 overflow-y-auto">
+                {uploadSummary.warnings?.length > 0 && (<div className="p-3 bg-primary/5 border border-primary/20 rounded-lg text-xs text-primary-dark space-y-1 max-h-32 overflow-y-auto">
                     {uploadSummary.warnings.map((w: any, i: any) => <p key={i}>• {w}</p>)}
                   </div>)}
               </div>)}

@@ -82,13 +82,27 @@ export function buildStudentScopeSql(
 
 export async function loadWebsiteGrades(websiteId: number | string) {
   const res = await queryDb(
-    `SELECT id, grade_name, point_numeric, mark_from, mark_to
+    `SELECT id, grade_name, point_numeric, mark_from, mark_to, comment
      FROM website_exam_grades
      WHERE website_id = $1 AND status = 'active'
-     ORDER BY point_numeric DESC, mark_from DESC`,
+     ORDER BY mark_from DESC, point_numeric DESC, id ASC`,
     [websiteId]
   );
   return res.rows || [];
+}
+
+function findFailingGrade(grades: any[]): { grade_name: string; grade_point: number } {
+  if (Array.isArray(grades) && grades.length > 0) {
+    const zeroBand = grades.find((g: any) => parseFloat(g.point_numeric) <= 0);
+    if (zeroBand) {
+      return { grade_name: zeroBand.grade_name, grade_point: parseFloat(zeroBand.point_numeric) || 0 };
+    }
+    const lowest = [...grades].sort((a, b) => (parseFloat(a.point_numeric) || 0) - (parseFloat(b.point_numeric) || 0))[0];
+    if (lowest && parseFloat(lowest.mark_from) <= 0) {
+      return { grade_name: lowest.grade_name, grade_point: parseFloat(lowest.point_numeric) || 0 };
+    }
+  }
+  return { grade_name: 'F', grade_point: 0 };
 }
 
 export function computeGradeFromScale(
@@ -99,23 +113,29 @@ export function computeGradeFromScale(
   isAbsent = false
 ): { grade_name: string; grade_point: number; passed: boolean } {
   if (isAbsent) {
-    return { grade_name: 'F', grade_point: 0, passed: false };
+    const fail = findFailingGrade(grades);
+    return { ...fail, passed: false };
   }
   const safeFull = fullMarks > 0 ? fullMarks : 100;
   const pct = Math.max(0, Math.min(100, (marksObtained / safeFull) * 100));
   const passed = marksObtained >= passMarks;
   if (!passed) {
-    return { grade_name: 'F', grade_point: 0, passed: false };
+    const fail = findFailingGrade(grades);
+    return { ...fail, passed: false };
   }
   if (Array.isArray(grades) && grades.length > 0) {
-    for (const g of grades) {
+    const sorted = [...grades].sort((a, b) => (parseFloat(b.mark_from) || 0) - (parseFloat(a.mark_from) || 0));
+    for (let i = 0; i < sorted.length; i++) {
+      const g = sorted[i];
       const from = parseFloat(g.mark_from);
       const to = parseFloat(g.mark_to);
-      if (pct >= from && pct <= to) {
+      const upperBound = i === 0 ? Math.max(100, to) : parseFloat(sorted[i - 1].mark_from);
+      if (pct >= from && (pct <= to || pct < upperBound)) {
+        const pt = parseFloat(g.point_numeric) || 0;
         return {
           grade_name: g.grade_name,
-          grade_point: parseFloat(g.point_numeric) || 0,
-          passed: parseFloat(g.point_numeric) > 0,
+          grade_point: pt,
+          passed: pt > 0,
         };
       }
     }
@@ -127,6 +147,79 @@ export function computeGradeFromScale(
   if (pct >= 40) return { grade_name: 'C', grade_point: 2.0, passed: true };
   if (pct >= 33) return { grade_name: 'D', grade_point: 1.0, passed: true };
   return { grade_name: 'F', grade_point: 0.0, passed: false };
+}
+
+export function computeOverallResultFromGrades(
+  grades: any[],
+  averagePercentage: number,
+  averageGpa: number,
+  hasFailedMandatory: boolean
+): { grade_name: string; gpa: number; result_status: 'passed' | 'failed' } {
+  if (hasFailedMandatory) {
+    const fail = findFailingGrade(grades);
+    return { grade_name: fail.grade_name, gpa: 0, result_status: 'failed' };
+  }
+  // Determine average grade directly from the grading system scale using average mark % (or GPA bands when active)
+  const scaled = computeGradeFromScale(grades, averagePercentage, 100, 0, false);
+  const gpaMatched = Array.isArray(grades) && grades.length > 0
+    ? [...grades]
+        .filter((g: any) => (parseFloat(g.point_numeric) || 0) > 0 && (parseFloat(g.point_numeric) || 0) <= averageGpa + 0.001)
+        .sort((a, b) => (parseFloat(b.point_numeric) || 0) - (parseFloat(a.point_numeric) || 0))[0]
+    : null;
+
+  return {
+    grade_name: gpaMatched?.grade_name || scaled.grade_name,
+    gpa: Number(averageGpa.toFixed(2)),
+    result_status: 'passed',
+  };
+}
+
+export async function verifyTeacherAcademicPermission(
+  websiteId: number | string,
+  teacherId: number | string,
+  target: {
+    academic_subject_id?: number | string | null;
+    subject_id?: number | string | null;
+    department_id?: number | string | null;
+    session_id?: number | string | null;
+    class_id?: number | string | null;
+    section_id?: number | string | null;
+  }
+): Promise<boolean> {
+  const acadSubjId = target.academic_subject_id ? Number(target.academic_subject_id) : null;
+  const subjId = target.subject_id ? Number(target.subject_id) : null;
+  if (!acadSubjId && !subjId) return false;
+
+  const res = await queryDb(
+    `SELECT wta.id
+     FROM website_teacher_academics wta
+     WHERE wta.website_id = $1
+       AND wta.teacher_id = $2
+       AND (
+         ($3::bigint IS NOT NULL AND wta.academic_subject_id = $3)
+         OR (
+           wta.academic_subject_id IS NULL
+           AND $4::bigint IS NOT NULL
+           AND wta.subject_id = $4
+           AND (wta.department_id IS NULL OR $5::bigint IS NULL OR wta.department_id = $5)
+           AND (wta.session_id IS NULL OR $6::bigint IS NULL OR wta.session_id = $6)
+           AND (wta.class_id IS NULL OR $7::bigint IS NULL OR wta.class_id = $7)
+           AND (wta.section_id IS NULL OR $8::bigint IS NULL OR wta.section_id = $8)
+         )
+       )
+     LIMIT 1`,
+    [
+      websiteId,
+      teacherId,
+      acadSubjId,
+      subjId,
+      target.department_id ? Number(target.department_id) : null,
+      target.session_id ? Number(target.session_id) : null,
+      target.class_id ? Number(target.class_id) : null,
+      target.section_id ? Number(target.section_id) : null,
+    ]
+  );
+  return res.rows.length > 0;
 }
 
 export function evaluatePaperSubmission(questions: any[], answersMap: Record<string, any>) {
@@ -286,7 +379,7 @@ export function evaluatePaperSubmission(questions: any[], answersMap: Record<str
 export async function syncAttemptScoreToMarks(websiteId: number | string, attemptId: number | string) {
   const attemptRes = await queryDb(
     `SELECT ea.id, ea.exam_id, ea.paper_id, ea.student_id, ea.score_obtained, ea.is_evaluated,
-            ep.exam_id AS paper_exam_id, ep.subject_id, ep.total_marks, ep.pass_marks, ep.teacher_id,
+            ep.exam_id AS paper_exam_id, ep.academic_subject_id, ep.subject_id, ep.total_marks, ep.pass_marks, ep.teacher_id,
             s.department_id, s.session_id, s.class_id, s.section_id
      FROM website_exam_attempts ea
      JOIN website_exam_papers ep ON ep.id = ea.paper_id AND ep.website_id = ea.website_id
@@ -302,6 +395,17 @@ export async function syncAttemptScoreToMarks(websiteId: number | string, attemp
     return null;
   }
 
+  let resolvedAcademicSubjectId = row.academic_subject_id || null;
+  if (!resolvedAcademicSubjectId) {
+    const wesRes = await queryDb(
+      `SELECT academic_subject_id FROM website_exam_subjects
+       WHERE website_id = $1 AND exam_id = $2 AND subject_id = $3
+       LIMIT 1`,
+      [websiteId, targetExamId, row.subject_id]
+    );
+    resolvedAcademicSubjectId = wesRes.rows[0]?.academic_subject_id || null;
+  }
+
   const fullMarks = parseFloat(row.total_marks) || 100;
   const passMarks = parseFloat(row.pass_marks) || 40;
   const obtained = parseFloat(row.score_obtained) || 0;
@@ -310,14 +414,15 @@ export async function syncAttemptScoreToMarks(websiteId: number | string, attemp
 
   const upsertRes = await queryDb(
     `INSERT INTO website_student_exam_marks (
-       website_id, exam_id, student_id, subject_id,
+       website_id, exam_id, student_id, academic_subject_id, subject_id,
        department_id, session_id, class_id, section_id,
        marks_obtained, full_marks, pass_marks,
        grade_name, grade_point, is_absent, exam_category, attempt_id,
        created_by_teacher_id, remarks
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, FALSE, 'online', $14, $15, $16)
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, FALSE, 'online', $15, $16, $17)
      ON CONFLICT (website_id, exam_id, student_id, subject_id) DO UPDATE
-       SET marks_obtained = EXCLUDED.marks_obtained,
+       SET academic_subject_id = COALESCE(EXCLUDED.academic_subject_id, website_student_exam_marks.academic_subject_id),
+           marks_obtained = EXCLUDED.marks_obtained,
            full_marks = EXCLUDED.full_marks,
            pass_marks = EXCLUDED.pass_marks,
            grade_name = EXCLUDED.grade_name,
@@ -336,6 +441,7 @@ export async function syncAttemptScoreToMarks(websiteId: number | string, attemp
       websiteId,
       targetExamId,
       row.student_id,
+      resolvedAcademicSubjectId,
       row.subject_id,
       row.department_id || null,
       row.session_id || null,

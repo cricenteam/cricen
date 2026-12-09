@@ -14,6 +14,8 @@ export default function StudentExitsPage() {
     const { website, getApiEndpoint } = useTenantWebsite();
     const [activeTab, setActiveTab] = useState<any>('all');
     const [exits, setExits] = useState<any>([]);
+    const [academicConfig, setAcademicConfig] = useState<any>(null);
+    const [permissions, setPermissions] = useState<any>({ canCreate: true, canDelete: true });
     const [loading, setLoading] = useState<any>(true);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [pagination, setPagination] = useState<any>({ page: 1, limit: 50, total: 0, totalPages: 1 });
@@ -48,6 +50,12 @@ export default function StudentExitsPage() {
             const data = await res.json();
             if (res.ok && data.success) {
                 setExits(data.payload?.exits || []);
+                if (data.academicConfig || data.payload?.academicConfig) {
+                    setAcademicConfig(data.academicConfig || data.payload.academicConfig);
+                }
+                if (data.permissions || data.payload?.permissions) {
+                    setPermissions(data.permissions || data.payload.permissions);
+                }
                 if (data.payload?.pagination) {
                     setPagination(data.payload.pagination);
                 }
@@ -135,9 +143,6 @@ export default function StudentExitsPage() {
         }
     };
     const handleReactivateStudent = async (exit: any) => {
-        if (!true) {
-            return;
-        }
         try {
             const res = await fetch(getApiEndpoint(`staff/panel/student-exits?id=${exit.id}`), {
                 method: 'DELETE',
@@ -157,23 +162,31 @@ export default function StudentExitsPage() {
             toast.error('Error reactivating student.');
         }
     };
+    const formatScopeCell = (item: any) => {
+        const parts: string[] = [];
+        if ((academicConfig ? academicConfig.use_department : true) && item.department_name) parts.push(item.department_name);
+        if ((academicConfig ? academicConfig.use_class : true) && item.class_name) parts.push(`${item.class_name}${item.section_name ? ` (${item.section_name})` : ''}`);
+        else if ((academicConfig ? academicConfig.use_section : true) && item.section_name) parts.push(item.section_name);
+        if ((academicConfig ? academicConfig.use_session : true) && item.session_name) parts.push(item.session_name);
+        return parts.join(' • ') || '—';
+    };
     const getExitBadge = (type: any) => {
         switch (type) {
             case 'graduated':
-                return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-            ✓ Graduated
+                return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20">
+            Graduated
           </span>);
             case 'transferred':
-                return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400 border border-sky-200 dark:border-sky-800">
-            ⇄ Transferred
+                return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            Transferred
           </span>);
             case 'dropped_out':
-                return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
-            ⚠ Dropped Out
+                return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/20">
+            Dropped Out
           </span>);
             case 'rusticated':
-                return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
-            ⛔ Rusticated
+                return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/20 text-primary-dark dark:text-primary-light border border-primary/30">
+            Rusticated
           </span>);
             default:
                 return (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
@@ -196,9 +209,9 @@ export default function StudentExitsPage() {
           <button type="button" onClick={fetchExits} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5 cursor-pointer">
             <FiRefreshCw className={loading ? 'animate-spin' : ''}/> Refresh
           </button>
-          <button type="button" onClick={handleOpenModal} className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 rounded text-xs font-medium shadow-xs flex items-center gap-1.5 cursor-pointer">
+          {permissions?.canCreate !== false && (<button type="button" onClick={handleOpenModal} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium shadow-xs flex items-center gap-1.5 cursor-pointer">
             <FiPlus /> Record Departure
-          </button>
+          </button>)}
         </div>
       </div>
 
@@ -208,22 +221,21 @@ export default function StudentExitsPage() {
                 setActiveTab(tab.key);
                 setPagination((p: any) => ({ ...p, page: 1 }));
             }} className={`px-3 py-1.5 rounded text-xs font-medium transition cursor-pointer ${activeTab === tab.key
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-2xs'
+                ? 'bg-primary text-white shadow-2xs'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
               {tab.label}
             </button>))}
         </div>
 
         <div className="w-full md:w-72 relative">
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-slate-800 dark:focus:border-slate-400"/>
+          <input type="text" placeholder="Search departed students..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
           <FiSearch className="absolute left-2.5 top-2.5 text-slate-400 text-xs"/>
         </div>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
-        {loading ? (<div className="py-16 flex flex-col items-center justify-center gap-2">
+        {loading ? (<div className="py-16 flex justify-center">
             <div className="loader loader-sm"/>
-            <span className="text-xs text-slate-400">Loading departure records...</span>
           </div>) : exits.length === 0 ? (<div className="p-12 text-center text-xs text-slate-400">
             No departure records found matching the active criteria.
           </div>) : (<div className="overflow-x-auto">
@@ -248,7 +260,7 @@ export default function StudentExitsPage() {
                         Reg: {item.registration_no} {item.roll_no ? `| Roll: ${item.roll_no}` : ''}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {item.class_name} {item.section_name ? `(${item.section_name})` : ''}
+                        {formatScopeCell(item)}
                       </div>
                     </td>
                     <td className="px-3.5 py-2.5">{getExitBadge(item.exit_type)}</td>
@@ -269,15 +281,15 @@ export default function StudentExitsPage() {
                     <td className="px-3.5 py-2.5">
                       <div className="flex flex-col gap-0.5 text-[10px]">
                         <span className="flex items-center gap-1">
-                          {item.financial_clearance ? (<FiCheckCircle className="text-emerald-500"/>) : (<FiXCircle className="text-rose-500"/>)}
+                          {item.financial_clearance ? (<FiCheckCircle className="text-secondary dark:text-secondary-light"/>) : (<FiXCircle className="text-primary dark:text-primary-light"/>)}
                           Finance Cleared
                         </span>
                         <span className="flex items-center gap-1">
-                          {item.library_clearance ? (<FiCheckCircle className="text-emerald-500"/>) : (<FiXCircle className="text-rose-500"/>)}
+                          {item.library_clearance ? (<FiCheckCircle className="text-secondary dark:text-secondary-light"/>) : (<FiXCircle className="text-primary dark:text-primary-light"/>)}
                           Library Cleared
                         </span>
                         <span className="flex items-center gap-1">
-                          {item.hall_clearance ? (<FiCheckCircle className="text-emerald-500"/>) : (<FiXCircle className="text-rose-500"/>)}
+                          {item.hall_clearance ? (<FiCheckCircle className="text-secondary dark:text-secondary-light"/>) : (<FiXCircle className="text-primary dark:text-primary-light"/>)}
                           Hall Cleared
                         </span>
                       </div>
@@ -287,9 +299,9 @@ export default function StudentExitsPage() {
                         <button type="button" onClick={() => setDetailExit(item)} className="px-2 py-1 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                           Dossier
                         </button>
-                        <button type="button" onClick={() => handleReactivateStudent(item)} className="px-2 py-1 rounded text-[11px] font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer" title="Re-admit & Cancel Exit Record">
+                        {permissions?.canDelete !== false && (<button type="button" onClick={() => handleReactivateStudent(item)} className="px-2 py-1 rounded text-[11px] font-medium border border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 cursor-pointer" title="Re-admit & Cancel Exit Record">
                           Re-Admit
-                        </button>
+                        </button>)}
                       </div>
                     </td>
                   </tr>))}
@@ -312,9 +324,9 @@ export default function StudentExitsPage() {
             <form onSubmit={handleSubmitExit} className="space-y-4 text-xs">
               <div className="space-y-1.5">
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                  Select Departing Student <span className="text-rose-500">*</span>
+                  Select Departing Student <span className="text-primary">*</span>
                 </label>
-                <input type="text" value={studentSearch} onChange={(e: any) => {
+                <input type="text" placeholder="Search by name or registration no..." value={studentSearch} onChange={(e: any) => {
                 setStudentSearch(e.target.value);
                 fetchActiveStudents(e.target.value);
             }} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
@@ -328,10 +340,10 @@ export default function StudentExitsPage() {
                           Reg: {s.registration_no} | Roll: {s.roll_no || '—'}
                         </p>
                       </div>
-                      <span className="text-[10px] text-slate-500">{s.class_name}</span>
+                      <span className="text-[10px] text-slate-500">{formatScopeCell(s)}</span>
                     </div>))}
                 </div>
-                {selectedStudent && (<div className="p-2 rounded bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 font-medium flex items-center justify-between">
+                {selectedStudent && (<div className="p-2 rounded bg-secondary/10 border border-secondary/20 text-secondary-dark dark:text-secondary-light font-medium flex items-center justify-between">
                     <span>
                       Selected: {selectedStudent.name} ({selectedStudent.registration_no})
                     </span>
@@ -344,7 +356,7 @@ export default function StudentExitsPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Exit Classification <span className="text-rose-500">*</span>
+                    Exit Classification <span className="text-primary">*</span>
                   </label>
                   <select value={exitForm.exit_type} onChange={(e: any) => setExitForm({ ...exitForm, exit_type: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
                     <option value="graduated">Graduated (Completed Studies)</option>
@@ -355,7 +367,7 @@ export default function StudentExitsPage() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Date of Departure <span className="text-rose-500">*</span>
+                    Date of Departure <span className="text-primary">*</span>
                   </label>
                   <input type="date" value={exitForm.exit_date} onChange={(e: any) => setExitForm({ ...exitForm, exit_date: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
@@ -370,7 +382,7 @@ export default function StudentExitsPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Departure Reason / Academic Remarks <span className="text-rose-500">*</span>
+                  Departure Reason / Academic Remarks <span className="text-primary">*</span>
                 </label>
                 <textarea rows={2} value={exitForm.reason} onChange={(e: any) => setExitForm({ ...exitForm, reason: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
               </div>
@@ -399,7 +411,7 @@ export default function StudentExitsPage() {
                 <button type="button" onClick={() => setShowModal(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90 font-medium cursor-pointer disabled:opacity-50">
+                <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium cursor-pointer disabled:opacity-50">
                   {submitting ? 'Recording...' : 'Confirm Departure'}
                 </button>
               </div>
@@ -428,7 +440,7 @@ export default function StudentExitsPage() {
                     Reg No: {detailExit.registration_no} | Roll: {detailExit.roll_no || '—'}
                   </p>
                   <p className="text-slate-500">
-                    Class: {detailExit.class_name} ({detailExit.section_name})
+                    {formatScopeCell(detailExit)}
                   </p>
                 </div>
                 <div>{getExitBadge(detailExit.exit_type)}</div>
@@ -454,13 +466,13 @@ export default function StudentExitsPage() {
                 <span className="block text-[10px] uppercase font-semibold text-slate-400">Institutional Clearances</span>
                 <div className="flex items-center gap-4">
                   <span className="flex items-center gap-1">
-                    {detailExit.financial_clearance ? <FiCheckCircle className="text-emerald-500"/> : <FiXCircle className="text-rose-500"/>} Finance
+                    {detailExit.financial_clearance ? <FiCheckCircle className="text-secondary dark:text-secondary-light"/> : <FiXCircle className="text-primary dark:text-primary-light"/>} Finance
                   </span>
                   <span className="flex items-center gap-1">
-                    {detailExit.library_clearance ? <FiCheckCircle className="text-emerald-500"/> : <FiXCircle className="text-rose-500"/>} Library
+                    {detailExit.library_clearance ? <FiCheckCircle className="text-secondary dark:text-secondary-light"/> : <FiXCircle className="text-primary dark:text-primary-light"/>} Library
                   </span>
                   <span className="flex items-center gap-1">
-                    {detailExit.hall_clearance ? <FiCheckCircle className="text-emerald-500"/> : <FiXCircle className="text-rose-500"/>} Hall
+                    {detailExit.hall_clearance ? <FiCheckCircle className="text-secondary dark:text-secondary-light"/> : <FiXCircle className="text-primary dark:text-primary-light"/>} Hall
                   </span>
                 </div>
                 {detailExit.clearance_notes && (<p className="text-[11px] text-slate-500 italic mt-1">{detailExit.clearance_notes}</p>)}
@@ -473,10 +485,10 @@ export default function StudentExitsPage() {
             </div>
 
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <button type="button" onClick={() => handleReactivateStudent(detailExit)} className="px-3 py-1.5 rounded text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer">
+              {permissions?.canDelete !== false ? (<button type="button" onClick={() => handleReactivateStudent(detailExit)} className="px-3 py-1.5 rounded text-xs font-semibold text-primary dark:text-primary-light hover:bg-primary/10 cursor-pointer">
                 Re-Admit Student
-              </button>
-              <button type="button" onClick={() => setDetailExit(null)} className="px-3 py-1.5 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-xs font-medium cursor-pointer">
+              </button>) : <span />}
+              <button type="button" onClick={() => setDetailExit(null)} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer">
                 Close
               </button>
             </div>

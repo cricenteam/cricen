@@ -1,56 +1,33 @@
-import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
-import { getStaffSession, hasStaffModulePermission } from './staff';
+import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from './staff';
+
+export const STUDENT_SECTION_MODULES = [
+  'sis',
+  'student-management',
+  'student',
+  'student-data',
+  'student-registration',
+  'student-verify',
+  'student-basic-info',
+  'student-academic-info',
+  'student-address-info',
+  'student-guardian-data',
+  'student-images',
+  'student-general-migration',
+  'student-merit-migration',
+  'student-delete',
+  'student-drop-out',
+  'student-exits',
+  'student-id-card-templates',
+  'student-id-card-download',
+  'search-single-student',
+  'search-filtered-students',
+];
 
 export async function verifyStudentStaffAccess(request: any, context?: any, action = 'view'): Promise<any> {
-  const website = await resolveWebsiteFromRequest(request, context);
-  if (!website) {
-    return { error: 'Educational institution portal not found.', status: 404, code: 'WEBSITE_NOT_FOUND' };
-  }
+  const normalizedAction = action === 'update' ? 'edit' : action;
+  return verifyStaffModuleAccess(request, context, STUDENT_SECTION_MODULES, normalizedAction);
+}
 
-  const hasAllowance = await hasTenantModuleAllowance(website, 'sis');
-  if (!hasAllowance) {
-    return {
-      error: "The 'sis' (Student Information System) module is not included in this institution's subscription plan.",
-      status: 403,
-      code: 'MODULE_NOT_SUBSCRIBED',
-      website,
-    };
-  }
-
-  const staffSession = await getStaffSession(request);
-  if (!staffSession) {
-    return { error: 'Unauthorized: Staff access required.', status: 401, code: 'UNAUTHORIZED' };
-  }
-
-  const staffWebsiteId =
-    staffSession?.website_id ||
-    staffSession?.websiteId ||
-    staffSession?.staff?.websiteId ||
-    staffSession?.staff?.website_id;
-
-  if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
-    return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
-  }
-
-  const hasStudentPerm =
-    hasStaffModulePermission(staffSession, 'sis', action) ||
-    hasStaffModulePermission(staffSession, 'student-management', action) ||
-    hasStaffModulePermission(staffSession, 'student', action);
-
-  if (!hasStudentPerm) {
-    return {
-      error: `Forbidden: Insufficient privileges to ${action} student records.`,
-      status: 403,
-      code: 'PERMISSION_DENIED',
-      website,
-      staffSession,
-    };
-  }
-
-  return {
-    website,
-    staffSession,
-    staff: staffSession.staff || staffSession.user,
-    allowed: true,
-  };
+export function getStudentActionPermissions(auth: any) {
+  return getStaffModuleActionPermissions(auth, STUDENT_SECTION_MODULES);
 }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { verifyAcademicDimensionEnabled } from 'src/lib/modules/academicConfig';
+import { invalidateAcademicHeadsCache } from 'src/lib/redis/redisClient';
 const CLASS_MODULES = ['class-setup', 'classes', 'routine'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
     const auth = await verifyStaffModuleAccess(request, context, CLASS_MODULES, action);
@@ -66,6 +67,7 @@ export async function POST(request: any, context: any) {
             description ? String(description).trim() : null
         ]);
         const savedClass = insertRes.rows[0];
+        await invalidateAcademicHeadsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             classItem: { ...savedClass, subject_count: 0, has_information: false },
@@ -115,10 +117,11 @@ export async function PUT(request: any, context: any) {
             auth.website.id
         ]);
         const enrichedRes = await queryDb(`SELECT c.*,
-              COALESCE((SELECT COUNT(*) FROM website_academic_subjects was WHERE was.class_id = c.id AND was.website_id = c.website_id), 0)::int AS subject_count,
+              COALESCE((SELECT COUNT(*) FROM website_academic_subject was WHERE was.class_id = c.id AND was.website_id = c.website_id), 0)::int AS subject_count,
               EXISTS(SELECT 1 FROM website_class_information ci WHERE ci.class_id = c.id AND ci.website_id = c.website_id) AS has_information
        FROM website_classes c
        WHERE c.id = $1`, [id]);
+        await invalidateAcademicHeadsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             classItem: enrichedRes.rows[0] || updateRes.rows[0],
@@ -151,6 +154,7 @@ export async function DELETE(request: any, context: any) {
         if (delRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Class not found.' }, { status: 404 });
         }
+        await invalidateAcademicHeadsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: `Class "${delRes.rows[0].name}" deleted successfully.`,

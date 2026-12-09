@@ -8,30 +8,37 @@ export default function SearchSingleStudentPage() {
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<any>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
+    const [academicConfig, setAcademicConfig] = useState<any>(null);
     const [loading, setLoading] = useState<any>(false);
     const [students, setStudents] = useState<any>([]);
     const [selectedStudent, setSelectedStudent] = useState<any>(null);
     const [fullDetail, setFullDetail] = useState<any>(null);
     const [detailLoading, setDetailLoading] = useState<any>(false);
-    const loadData = async ({ sessionId, classId, sectionId, sessionName, className, sectionName }: any) => {
+    const loadData = async ({ departmentId, sessionId, classId, sectionId, departmentName, sessionName, className, sectionName, academicConfig: barCfg }: any) => {
+        if (barCfg) setAcademicConfig(barCfg);
         setLoading(true);
-        setFilterInfo({ sessionId, classId, sectionId, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, classId, sectionId, departmentName, sessionName, className, sectionName });
         setSelectedStudent(null);
         setFullDetail(null);
         try {
-            const params = new URLSearchParams({ session_id: sessionId, class_id: classId });
-            if (sectionId)
-                params.set('section_id', sectionId);
+            const params = new URLSearchParams();
+            if (departmentId) params.set('department_id', departmentId);
+            if (sessionId) params.set('session_id', sessionId);
+            if (classId) params.set('class_id', classId);
+            if (sectionId) params.set('section_id', sectionId);
             const res = await fetch(getApiEndpoint(`staff/panel/students?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 const list = data.payload?.students || [];
                 setStudents(list);
+                if (data.academicConfig || data.payload?.academicConfig) {
+                    setAcademicConfig(data.academicConfig || data.payload.academicConfig);
+                }
                 setHasFiltered(true);
                 if (list[0]) {
                     inspectStudent(list[0]);
                 }
-                toast.success(`Found ${list.length} students in this class/section.`);
+                toast.success(`Found ${list.length} students.`);
             }
             else {
                 toast.error(data.error || 'Failed to search students.');
@@ -67,26 +74,40 @@ export default function SearchSingleStudentPage() {
         setSelectedStudent(null);
         setFullDetail(null);
     };
+    const activeFilterLabel = [
+        academicConfig?.use_department ? filterInfo?.departmentName : null,
+        academicConfig?.use_session ? filterInfo?.sessionName : null,
+        academicConfig?.use_class ? filterInfo?.className : null,
+        academicConfig?.use_section ? filterInfo?.sectionName : null,
+    ].filter(Boolean).join(' • ') || 'Filtered';
+    const formatScopeCell = (s: any) => {
+        const parts: string[] = [];
+        if (academicConfig?.use_department && s.department_name) parts.push(s.department_name);
+        if (academicConfig?.use_class && s.class_name) parts.push(`${s.class_name}${s.section_name ? ` (${s.section_name})` : ''}`);
+        else if (academicConfig?.use_section && s.section_name) parts.push(s.section_name);
+        if (academicConfig?.use_session && s.session_name) parts.push(s.session_name);
+        return parts.length > 0 ? parts.join(' • ') : '—';
+    };
     return (<div className="w-full space-y-4">
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
           Single Student Inspection &amp; Profile Lookup
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Filter by session, class, and section to locate and inspect complete student dossiers.
+          Filter by configured academic hierarchy to locate and inspect complete student dossiers.
         </p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} title="Filter Roster for Single Student Lookup" description="Select session, class, and section to inspect individual profiles"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title="Filter Roster for Single Student Lookup" description="Select configured hierarchy filters to inspect individual profiles"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState icon="🔎" title="Filter by Session, Class & Section to Inspect a Student" description="Please select Academic Session, Class, and Section above, then click 'View Data' to look up student profiles."/>) : (<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 shadow-2xs space-y-2">
-            <div className="pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+      {!hasFiltered ? (<StudentFilterEmptyState title="Select Academic Filters to Inspect a Student" description="Choose configured academic filters above and click 'View Data' to look up student profiles."/>) : (<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs space-y-2">
+            <div className="pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 shrink-0">
                 Students ({students.length})
               </span>
-              <span className="text-[10px] text-slate-400 font-mono">
-                {filterInfo?.className}
+              <span className="text-[10px] text-slate-400 font-mono truncate">
+                {activeFilterLabel}
               </span>
             </div>
 
@@ -125,7 +146,9 @@ export default function SearchSingleStudentPage() {
                       <h2 className="text-base font-bold text-slate-900 dark:text-white truncate">
                         {selectedStudent.name || 'Unnamed Student'}
                       </h2>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${selectedStudent.is_active
+                        ? 'bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20'
+                        : 'bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/20'}`}>
                         {selectedStudent.is_active ? 'Active' : 'Dropped Out'}
                       </span>
                     </div>
@@ -134,7 +157,7 @@ export default function SearchSingleStudentPage() {
                       Registration: <strong className="text-slate-800 dark:text-slate-200">{selectedStudent.registration_no}</strong> • Roll: <strong className="text-slate-800 dark:text-slate-200">{selectedStudent.roll_no || '—'}</strong>
                     </p>
                     <p className="text-[11px] text-slate-500">
-                      Class: <strong className="text-slate-800 dark:text-slate-200">{selectedStudent.class_name}</strong> {selectedStudent.section_name ? `(${selectedStudent.section_name})` : ''} • Session: <strong className="text-slate-800 dark:text-slate-200">{selectedStudent.session_name || '—'}</strong>
+                      Academic Scope: <strong className="text-slate-800 dark:text-slate-200">{formatScopeCell(selectedStudent)}</strong>
                     </p>
                     <p className="text-[10px] text-slate-400 font-mono">
                       UID: {selectedStudent.student_unique_id}

@@ -1,7 +1,10 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiAward, FiCheckCircle, FiAlertCircle, FiX } from 'react-icons/fi';
+import { useParams } from 'next/navigation';
+import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiCheckCircle, FiAlertCircle, FiX } from 'react-icons/fi';
 export default function ExamGradePage() {
+    const params: any = useParams();
+    const domain = params?.domain || '';
     const [grades, setGrades] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [searchTerm, setSearchTerm] = useState<any>('');
@@ -9,6 +12,8 @@ export default function ExamGradePage() {
     const [pagination, setPagination] = useState<any>({ page: 1, limit: 10, total: 0, totalPages: 1 });
     const [isModalOpen, setIsModalOpen] = useState<any>(false);
     const [editingGrade, setEditingGrade] = useState<any>(null);
+    const [deleteTarget, setDeleteTarget] = useState<any>(null);
+    const [deleting, setDeleting] = useState<boolean>(false);
     const [submitting, setSubmitting] = useState<any>(false);
     const [feedback, setFeedback] = useState<any>(null);
     const [formData, setFormData] = useState<any>({
@@ -20,17 +25,18 @@ export default function ExamGradePage() {
         status: 'active'
     });
     const fetchGrades = useCallback(async (page: any = 1) => {
+        if (!domain) return;
         setLoading(true);
         try {
-            const params = new URLSearchParams({
+            const qParams = new URLSearchParams({
                 page: page.toString(),
-                limit: '10'
+                limit: '25'
             });
             if (searchTerm)
-                params.append('search', searchTerm as any);
+                qParams.append('search', searchTerm as any);
             if (selectedStatus !== 'all')
-                params.append('status', selectedStatus as any);
-            const res = await fetch(`/api/exams/grades?${params.toString()}`);
+                qParams.append('status', selectedStatus as any);
+            const res = await fetch(`/api/${domain}/exams/grades?${qParams.toString()}`);
             if (res.ok) {
                 const data = await res.json();
                 setGrades(data.grades || []);
@@ -45,7 +51,7 @@ export default function ExamGradePage() {
         finally {
             setLoading(false);
         }
-    }, [searchTerm, selectedStatus]);
+    }, [domain, searchTerm, selectedStatus]);
     useEffect(() => {
         const timer = setTimeout(() => {
             fetchGrades(1);
@@ -81,7 +87,7 @@ export default function ExamGradePage() {
         setSubmitting(true);
         setFeedback(null);
         try {
-            const url = '/api/exams/grades';
+            const url = `/api/${domain}/exams/grades`;
             const method = editingGrade ? 'PUT' : 'POST';
             const payload = editingGrade ? { ...formData, id: editingGrade.id } : formData;
             const res = await fetch(url, {
@@ -99,7 +105,7 @@ export default function ExamGradePage() {
                     setIsModalOpen(false);
                     setFeedback(null);
                     fetchGrades(pagination.page);
-                }, 800);
+                }, 600);
             }
         }
         catch (err: any) {
@@ -109,39 +115,44 @@ export default function ExamGradePage() {
             setSubmitting(false);
         }
     };
-    const handleDelete = async (id: any, name: any) => {
-        if (!true) {
-            return;
-        }
+    const handleConfirmDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
         try {
-            const res = await fetch(`/api/exams/grades?id=${id}`, { method: 'DELETE' });
+            const res = await fetch(`/api/${domain}/exams/grades?id=${deleteTarget.id}`, { method: 'DELETE' });
             const resData = await res.json();
             if (res.ok && resData.success) {
+                setDeleteTarget(null);
                 fetchGrades(pagination.page);
             }
-            else {
-                console.warn(resData.error || 'Failed to delete grade.');
-            }
         }
-        catch (err: any) {
-            console.warn('Error deleting grade.');
+        finally {
+            setDeleting(false);
         }
     };
+    const activeGrades = grades.filter((g: any) => g.status === 'active');
+    const passingGrades = activeGrades.filter((g: any) => parseFloat(g.point_numeric) > 0);
+    const minPassPct = passingGrades.length > 0
+        ? Math.min(...passingGrades.map((g: any) => parseFloat(g.mark_from) || 0))
+        : 33;
+    const maxPoint = activeGrades.length > 0
+        ? Math.max(...activeGrades.map((g: any) => parseFloat(g.point_numeric) || 0))
+        : 5;
     return (<div className="w-full space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Configured Grades</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{pagination.total}</span>
-            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Standard Scales</span>
+            <span className="text-[11px] font-semibold text-secondary-dark dark:text-secondary-light">Standard Scales</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Top Scale</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-indigo-600 dark:text-indigo-400 font-mono">
-              {grades[0]?.grade_name || 'A+'} ({grades[0]?.point_numeric || '5.00'})
+            <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">
+              {activeGrades[0]?.grade_name || 'A+'} ({maxPoint.toFixed(2)})
             </span>
             <span className="text-[11px] font-medium text-slate-500">Max GPA Point</span>
           </div>
@@ -150,16 +161,16 @@ export default function ExamGradePage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Passing Threshold</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-amber-600 dark:text-amber-400 font-mono">33.00%</span>
-            <span className="text-[11px] font-medium text-amber-600/80">Standard Pass</span>
+            <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{minPassPct.toFixed(1)}%</span>
+            <span className="text-[11px] font-medium text-slate-500">Min Pass Band</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">System Rule</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Active Scales</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">GPA-5</span>
-            <span className="text-[11px] font-medium text-emerald-600/80">Active Framework</span>
+            <span className="text-xl font-bold text-secondary-dark dark:text-secondary-light font-mono">{activeGrades.length}</span>
+            <span className="text-[11px] font-medium text-secondary-dark/80 dark:text-secondary-light/80">In Evaluation</span>
           </div>
         </div>
       </div>
@@ -169,7 +180,7 @@ export default function ExamGradePage() {
           <div className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative w-full">
               <FiSearch className="absolute left-3 top-2.5 text-slate-400 text-xs"/>
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search grade..." className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-primary transition"/>
             </div>
 
             <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
@@ -180,7 +191,7 @@ export default function ExamGradePage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button onClick={handleOpenCreate} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer shadow-xs">
+            <button onClick={handleOpenCreate} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition-colors cursor-pointer shadow-xs">
               <FiPlus className="text-sm"/> Add Grade Scale
             </button>
           </div>
@@ -215,7 +226,7 @@ export default function ExamGradePage() {
                         {row.grade_name}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                    <td className="px-3 py-2.5 font-mono font-bold text-primary dark:text-primary-light">
                       {parseFloat(row.point_numeric).toFixed(2)}
                     </td>
                     <td className="px-3 py-2.5 font-mono text-[11px] text-slate-700 dark:text-slate-300">
@@ -226,16 +237,16 @@ export default function ExamGradePage() {
                     </td>
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${row.status === 'active'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:text-secondary-light'
                 : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
                         {row.status}
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-                      <button onClick={() => handleOpenEdit(row)} title="Edit Grade" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 transition cursor-pointer">
+                      <button onClick={() => handleOpenEdit(row)} title="Edit Grade" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
                         <FiEdit2 className="text-xs"/>
                       </button>
-                      <button onClick={() => handleDelete(row.id, row.grade_name)} title="Delete Grade" className="p-1 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer">
+                      <button onClick={() => setDeleteTarget(row)} title="Delete Grade" className="p-1 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 transition cursor-pointer">
                         <FiTrash2 className="text-xs"/>
                       </button>
                     </td>
@@ -276,8 +287,8 @@ export default function ExamGradePage() {
 
             <form onSubmit={handleSaveGrade} className="p-6 space-y-4">
               {feedback && (<div className={`p-3 rounded-lg text-xs font-medium flex items-center gap-2 ${feedback.type === 'error'
-                    ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'}`}>
+                    ? 'bg-primary/5 text-primary-dark border border-primary/25 dark:text-primary-light'
+                    : 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:text-secondary-light'}`}>
                   {feedback.type === 'error' ? <FiAlertCircle /> : <FiCheckCircle />}
                   <span>{feedback.text}</span>
                 </div>)}
@@ -333,11 +344,28 @@ export default function ExamGradePage() {
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer disabled:opacity-50 min-w-[100px] flex items-center justify-center">
+                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50 min-w-[100px] flex items-center justify-center">
                   {submitting ? (<div className="loader loader-sm loader-white"/>) : editingGrade ? ('Update Grade') : ('Save Grade')}
                 </button>
               </div>
             </form>
+          </div>
+        </div>)}
+
+      {deleteTarget && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-sm p-5 space-y-3 shadow-xl">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Delete Grade Scale</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Remove grade scale <strong>{deleteTarget.grade_name}</strong> ({deleteTarget.mark_from}% - {deleteTarget.mark_to}%)?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setDeleteTarget(null)} className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">
+                Cancel
+              </button>
+              <button type="button" onClick={handleConfirmDelete} disabled={deleting} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer">
+                {deleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
           </div>
         </div>)}
     </div>);

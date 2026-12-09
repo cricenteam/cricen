@@ -1,12 +1,50 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
+import { getStudentActionPermissions, verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
 import { hashPassword } from 'src/lib/middleware/students';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { buildStudentSetupUrl } from 'src/lib/student/urls';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
-import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import {
+    fetchStudentFilterMetadataCache,
+    fetchStudentsListCache,
+    invalidateStudentExitsCache,
+    invalidateStudentFilterMetadataCache,
+    invalidateStudentIdsCache,
+    invalidateStudentsCache,
+    invalidateStudentVerifyCache,
+} from 'src/lib/redis/redisClient';
+
+async function validateScopeOwnership(websiteId: number, scopes: {
+    department_id?: number | null;
+    session_id?: number | null;
+    class_id?: number | null;
+    section_id?: number | null;
+}) {
+    const [dRes, sRes, cRes, secRes] = await Promise.all([
+        scopes.department_id ? queryDb(`SELECT id FROM website_departments WHERE id = $1 AND website_id = $2`, [scopes.department_id, websiteId]) : Promise.resolve({ rowCount: 1 }),
+        scopes.session_id ? queryDb(`SELECT id FROM website_sessions WHERE id = $1 AND website_id = $2`, [scopes.session_id, websiteId]) : Promise.resolve({ rowCount: 1 }),
+        scopes.class_id ? queryDb(`SELECT id FROM website_classes WHERE id = $1 AND website_id = $2`, [scopes.class_id, websiteId]) : Promise.resolve({ rowCount: 1 }),
+        scopes.section_id ? queryDb(`SELECT id FROM website_sections WHERE id = $1 AND website_id = $2`, [scopes.section_id, websiteId]) : Promise.resolve({ rowCount: 1 }),
+    ]);
+    if (dRes.rowCount === 0) return 'Selected department not found.';
+    if (sRes.rowCount === 0) return 'Selected academic year/session not found.';
+    if (cRes.rowCount === 0) return 'Selected class not found.';
+    if (secRes.rowCount === 0) return 'Selected section not found.';
+    return null;
+}
+
+async function invalidateAllStudentCaches(websiteId: number | string) {
+    await Promise.all([
+        invalidateStudentsCache(websiteId),
+        invalidateStudentVerifyCache(websiteId),
+        invalidateStudentIdsCache(websiteId),
+        invalidateStudentExitsCache(websiteId),
+        invalidateStudentFilterMetadataCache(websiteId),
+    ]);
+}
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyStudentStaffAccess(request, context, 'view');
@@ -54,8 +92,54 @@ export async function GET(request: any, context: any) {
         const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
         const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50', 10)));
         const offset = (page - 1) * limit;
+        const academicConfig = await getWebsiteAcademicConfig(website);
+        const enabledDimensions = getEnabledAcademicDimensions(academicConfig);
+        const permissions = getStudentActionPermissions(auth);
+        if (searchParams.get('metadata') === '1' || searchParams.get('filters_only') === '1') {
+            const configSig = [
+                academicConfig.use_department ? 'd1' : 'd0',
+                academicConfig.use_session ? 'y1' : 'y0',
+                academicConfig.use_class ? 'c1' : 'c0',
+                academicConfig.use_section ? 's1' : 's0',
+            ].join(':');
+            const metadata = await fetchStudentFilterMetadataCache(website.id, configSig, async () => {
+                const [deptRes, sesRes, clsRes, secRes] = await Promise.all([
+                    academicConfig.use_department
+                        ? queryDb(`SELECT id, name, code, slug, order_no FROM website_departments WHERE website_id = $1 AND is_active = TRUE ORDER BY order_no ASC, id ASC`, [website.id])
+                        : Promise.resolve({ rows: [] }),
+                    academicConfig.use_session
+                        ? queryDb(`SELECT id, name, status FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, name DESC, id DESC`, [website.id])
+                        : Promise.resolve({ rows: [] }),
+                    academicConfig.use_class
+                        ? queryDb(`SELECT id, name, code, max_seats FROM website_classes WHERE website_id = $1 ORDER BY name ASC, id ASC`, [website.id])
+                        : Promise.resolve({ rows: [] }),
+                    academicConfig.use_section
+                        ? queryDb(`SELECT id, name, capacity, room_number FROM website_sections WHERE website_id = $1 ORDER BY name ASC, id ASC`, [website.id])
+                        : Promise.resolve({ rows: [] }),
+                ]);
+                return {
+                    departments: deptRes.rows || [],
+                    sessions: sesRes.rows || [],
+                    classes: clsRes.rows || [],
+                    sections: secRes.rows || [],
+                };
+            });
+            return NextResponse.json({
+                success: true,
+                academicConfig,
+                enabledDimensions,
+                permissions,
+                payload: {
+                    ...metadata,
+                    academicConfig,
+                    enabledDimensions,
+                    permissions,
+                },
+            });
+        }
         if (id) {
-            const singleRes = await queryDb(`SELECT s.id, s.website_id, s.registration_no, s.roll_no,
+            const detailPayload = await fetchStudentsListCache(website.id, `detail:${id}`, async () => {
+                const singleRes = await queryDb(`SELECT s.id, s.website_id, s.registration_no, s.roll_no,
                 s.department_id, s.class_id, s.section_id, s.session_id, s.is_completed,
                 s.created_at, s.updated_at,
                 i.student_unique_id, COALESCE(i.is_active, FALSE) AS is_active,
@@ -87,27 +171,39 @@ export async function GET(request: any, context: any) {
          LEFT JOIN website_staffs st ON i.verified_by_staff_id = st.id
          WHERE s.website_id = $1 AND s.id = $2
          LIMIT 1`, [website.id, id]);
-            if (singleRes.rows.length === 0) {
-                return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
-            }
-            const student = singleRes.rows[0];
-            const [addrRes, guardRes, picsRes, sigRes] = await Promise.all([
-                queryDb(`SELECT * FROM website_student_addresses WHERE student_id = $1 LIMIT 1`, [student.id]),
-                queryDb(`SELECT * FROM website_student_guardians WHERE student_id = $1 LIMIT 1`, [student.id]),
-                queryDb(`SELECT * FROM website_student_pictures WHERE student_id = $1 ORDER BY is_primary DESC, id DESC`, [student.id]),
-                queryDb(`SELECT * FROM website_student_signatures WHERE student_id = $1 LIMIT 1`, [student.id]),
-            ]);
-            return NextResponse.json({
-                success: true,
-                payload: {
+                if (singleRes.rows.length === 0) return null;
+                const student = singleRes.rows[0];
+                const [addrRes, guardRes, picsRes, sigRes] = await Promise.all([
+                    queryDb(`SELECT * FROM website_student_addresses WHERE student_id = $1 LIMIT 1`, [student.id]),
+                    queryDb(`SELECT * FROM website_student_guardians WHERE student_id = $1 LIMIT 1`, [student.id]),
+                    queryDb(`SELECT * FROM website_student_pictures WHERE student_id = $1 ORDER BY is_primary DESC, id DESC`, [student.id]),
+                    queryDb(`SELECT * FROM website_student_signatures WHERE student_id = $1 LIMIT 1`, [student.id]),
+                ]);
+                return {
                     student: {
                         ...student,
-                        ...(student.info_data || {})
+                        ...(student.info_data || {}),
+                        primary_photo_url: picsRes.rows[0]?.image_url || null,
                     },
                     address: addrRes.rows[0] ? { ...addrRes.rows[0], ...(addrRes.rows[0].data || {}) } : null,
                     guardian: guardRes.rows[0] ? { ...guardRes.rows[0], ...(guardRes.rows[0].data || {}) } : null,
                     pictures: picsRes.rows,
                     signature: sigRes.rows[0] || null,
+                };
+            });
+            if (!detailPayload) {
+                return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
+            }
+            return NextResponse.json({
+                success: true,
+                academicConfig,
+                enabledDimensions,
+                permissions,
+                payload: {
+                    ...detailPayload,
+                    academicConfig,
+                    enabledDimensions,
+                    permissions,
                 },
             });
         }
@@ -140,9 +236,11 @@ export async function GET(request: any, context: any) {
             pIdx++;
         }
         const whereClause = conditions.join(' AND ');
-        const countRes = await queryDb(`SELECT COUNT(*)::int AS total FROM website_students s LEFT JOIN website_student_info i ON s.id = i.student_id WHERE ${whereClause}`, values);
-        const totalCount = countRes.rows[0]?.total || 0;
-        const rosterQuery = `
+        const listCacheKey = JSON.stringify({ departmentId, classId, sectionId, sessionId, status, search, page, limit });
+        const listData = await fetchStudentsListCache(website.id, listCacheKey, async () => {
+            const countRes = await queryDb(`SELECT COUNT(*)::int AS total FROM website_students s LEFT JOIN website_student_info i ON s.id = i.student_id WHERE ${whereClause}`, values);
+            const totalCount = countRes.rows[0]?.total || 0;
+            const rosterQuery = `
       SELECT s.id, s.website_id, s.registration_no, s.roll_no,
              s.department_id, s.class_id, s.section_id, s.session_id, s.is_completed,
              s.created_at, s.updated_at,
@@ -193,8 +291,8 @@ export async function GET(request: any, context: any) {
       ORDER BY s.id DESC
       LIMIT $${pIdx++} OFFSET $${pIdx++}
     `;
-        const rosterRes = await queryDb(rosterQuery, [...values, limit, offset]);
-        const statsRes = await queryDb(`SELECT
+            const rosterRes = await queryDb(rosterQuery, [...values, limit, offset]);
+            const statsRes = await queryDb(`SELECT
          COUNT(*)::int AS total,
          COUNT(*) FILTER (WHERE COALESCE(s.is_completed, FALSE) = TRUE)::int AS completed_count,
          COUNT(*) FILTER (WHERE COALESCE(i.verification_status, 'pending_setup') = 'pending_setup')::int AS pending_setup,
@@ -205,9 +303,7 @@ export async function GET(request: any, context: any) {
        FROM website_students s
        LEFT JOIN website_student_info i ON s.id = i.student_id
        WHERE s.website_id = $1`, [website.id]);
-        return NextResponse.json({
-            success: true,
-            payload: {
+            return {
                 students: rosterRes.rows,
                 pagination: {
                     page,
@@ -216,6 +312,18 @@ export async function GET(request: any, context: any) {
                     totalPages: Math.ceil(totalCount / limit),
                 },
                 stats: statsRes.rows[0] || {},
+            };
+        });
+        return NextResponse.json({
+            success: true,
+            academicConfig,
+            enabledDimensions,
+            permissions,
+            payload: {
+                ...listData,
+                academicConfig,
+                enabledDimensions,
+                permissions,
             },
         });
     }
@@ -286,6 +394,15 @@ export async function POST(request: any, context: any) {
         const finalSessionId = academicConfig.use_session && session_id ? parseInt(session_id, 10) : null;
         const finalClassId = academicConfig.use_class && class_id ? parseInt(class_id, 10) : null;
         const finalSectionId = academicConfig.use_section && section_id ? parseInt(section_id, 10) : null;
+        const scopeErr = await validateScopeOwnership(website.id, {
+            department_id: finalDeptId,
+            session_id: finalSessionId,
+            class_id: finalClassId,
+            section_id: finalSectionId,
+        });
+        if (scopeErr) {
+            return NextResponse.json({ success: false, error: scopeErr }, { status: 404 });
+        }
         const insertRes = await queryDb(`INSERT INTO website_students (
           website_id, department_id, session_id, class_id, section_id,
           registration_no, roll_no, is_completed
@@ -423,11 +540,12 @@ export async function POST(request: any, context: any) {
                 console.warn('Mail dispatch warning on registration:', mailErr.message);
             }
         }
+        await invalidateAllStudentCaches(website.id);
         return NextResponse.json({
             success: true,
             message: cleanEmail
                 ? 'Student registered successfully. Account setup email sent.'
-                : 'Student registered successfully in website_students table. Student can now complete setup at Student Setup.',
+                : 'Student registered successfully. Student can now complete setup at Student Setup.',
             payload: {
                 student: newStudent,
                 setupUrl,
@@ -450,30 +568,79 @@ export async function PUT(request: any, context: any) {
         }
         const { website } = auth;
         const body = await request.json();
+        const academicConfig = await getWebsiteAcademicConfig(website);
         if (body.action === 'migrate' && Array.isArray(body.student_ids) && body.student_ids.length > 0) {
-            const { student_ids, target_session_id, target_class_id, target_section_id } = body;
-            const updateParams = [website.id, student_ids];
-            const updates: any[] = [];
+            const { student_ids, target_department_id, target_session_id, target_class_id, target_section_id } = body;
+            const parsedDeptId = academicConfig.use_department && target_department_id ? parseInt(String(target_department_id), 10) : null;
+            const parsedSessionId = academicConfig.use_session && target_session_id ? parseInt(String(target_session_id), 10) : null;
+            const parsedClassId = academicConfig.use_class && target_class_id ? parseInt(String(target_class_id), 10) : null;
+            const parsedSectionId = academicConfig.use_section && target_section_id ? parseInt(String(target_section_id), 10) : null;
+            const scopeErr = await validateScopeOwnership(website.id, {
+                department_id: parsedDeptId,
+                session_id: parsedSessionId,
+                class_id: parsedClassId,
+                section_id: parsedSectionId,
+            });
+            if (scopeErr) {
+                return NextResponse.json({ success: false, error: scopeErr }, { status: 404 });
+            }
+            const updateParams: any[] = [website.id, student_ids];
+            const updates: string[] = [];
             let pIdx = 3;
-            if (target_session_id) {
+            if (academicConfig.use_department && target_department_id) {
+                updates.push(`department_id = $${pIdx++}`);
+                updateParams.push(parsedDeptId);
+            }
+            if (academicConfig.use_session && target_session_id) {
                 updates.push(`session_id = $${pIdx++}`);
-                updateParams.push(target_session_id);
+                updateParams.push(parsedSessionId);
             }
-            if (target_class_id) {
+            if (academicConfig.use_class && target_class_id) {
                 updates.push(`class_id = $${pIdx++}`);
-                updateParams.push(target_class_id);
+                updateParams.push(parsedClassId);
             }
-            if (target_section_id !== undefined) {
+            if (academicConfig.use_section && target_section_id !== undefined) {
                 updates.push(`section_id = $${pIdx++}`);
-                updateParams.push(target_section_id || null);
+                updateParams.push(parsedSectionId);
             }
+            if (updates.length === 0) {
+                return NextResponse.json({ success: false, error: 'Please select at least one target placement field to migrate.' }, { status: 400 });
+            }
+            const existingRes = await queryDb(
+                `SELECT id, department_id, session_id, class_id, section_id, roll_no
+                 FROM website_students
+                 WHERE website_id = $1 AND id = ANY($2::bigint[])`,
+                [website.id, student_ids]
+            );
             updates.push(`updated_at = CURRENT_TIMESTAMP`);
             await queryDb(`UPDATE website_students
          SET ${updates.join(', ')}
          WHERE website_id = $1 AND id = ANY($2::bigint[])`, updateParams);
+            for (const prev of existingRes.rows) {
+                await queryDb(
+                    `INSERT INTO website_student_promotions (
+                        website_id, student_id, from_session_id, to_session_id,
+                        from_class_id, to_class_id, from_section_id, to_section_id,
+                        previous_roll, new_roll, promotion_status, remarks
+                    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, 'promoted', $10)`,
+                    [
+                        website.id,
+                        prev.id,
+                        prev.session_id || null,
+                        parsedSessionId || prev.session_id || null,
+                        prev.class_id || null,
+                        parsedClassId || prev.class_id || null,
+                        prev.section_id || null,
+                        target_section_id !== undefined ? parsedSectionId : (prev.section_id || null),
+                        prev.roll_no || null,
+                        body.remarks || 'Batch student migration',
+                    ]
+                );
+            }
+            await invalidateAllStudentCaches(website.id);
             return NextResponse.json({
                 success: true,
-                message: `Successfully migrated ${student_ids.length} students.`,
+                message: `Successfully migrated ${existingRes.rowCount} students.`,
             });
         }
         if (body.action === 'toggle_dropout' || body.action === 'toggle_active') {
@@ -489,7 +656,7 @@ export async function PUT(request: any, context: any) {
             if (!is_active) {
                 const stuInfo = await queryDb(`SELECT class_id, section_id, session_id FROM website_students WHERE website_id = $1 AND id = $2`, [website.id, student_id]);
                 const sRow = stuInfo.rows[0];
-                const staffId = auth.staffSession?.id || auth.staffSession?.staff?.id || null;
+                const staffId = auth.isCreator ? null : (Number(auth.staff?.id || auth.staffSession?.staff_id || auth.staffSession?.id) || null);
                 await queryDb(`INSERT INTO website_student_exits (
              website_id, student_id, exit_type, exit_date, reason,
              last_class_id, last_section_id, last_session_id, recorded_by_staff_id
@@ -507,6 +674,7 @@ export async function PUT(request: any, context: any) {
             else {
                 await queryDb(`DELETE FROM website_student_exits WHERE website_id = $1 AND student_id = $2 AND exit_type = 'dropped_out'`, [website.id, student_id]);
             }
+            await invalidateAllStudentCaches(website.id);
             return NextResponse.json({
                 success: true,
                 message: `Student status updated to ${is_active ? 'Active' : 'Dropped Out'}.`,
@@ -516,7 +684,20 @@ export async function PUT(request: any, context: any) {
         if (!studentId) {
             return NextResponse.json({ success: false, error: 'Student ID is required.' }, { status: 400 });
         }
-        const sFields: any[] = [];
+        const studentCheck = await queryDb(`SELECT id FROM website_students WHERE website_id = $1 AND id = $2 LIMIT 1`, [website.id, studentId]);
+        if (studentCheck.rowCount === 0) {
+            return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
+        }
+        const scopeUpdateErr = await validateScopeOwnership(website.id, {
+            department_id: body.department_id ? parseInt(String(body.department_id), 10) : null,
+            session_id: body.session_id ? parseInt(String(body.session_id), 10) : null,
+            class_id: body.class_id ? parseInt(String(body.class_id), 10) : null,
+            section_id: body.section_id ? parseInt(String(body.section_id), 10) : null,
+        });
+        if (scopeUpdateErr) {
+            return NextResponse.json({ success: false, error: scopeUpdateErr }, { status: 404 });
+        }
+        const sFields: string[] = [];
         const sValues = [website.id, studentId];
         let sIdx = 3;
         if (body.registration_no !== undefined) {
@@ -696,6 +877,7 @@ export async function PUT(request: any, context: any) {
             ]);
         }
         if (body.image_url !== undefined && body.image_url?.trim()) {
+            await queryDb(`UPDATE website_student_pictures SET is_primary = FALSE WHERE website_id = $1 AND student_id = $2 AND is_primary = TRUE`, [website.id, studentId]);
             await queryDb(`INSERT INTO website_student_pictures (website_id, student_id, image_url, is_primary)
          VALUES ($1, $2, $3, TRUE)`, [website.id, studentId, body.image_url.trim()]);
         }
@@ -705,6 +887,7 @@ export async function PUT(request: any, context: any) {
          ON CONFLICT (student_id)
          DO UPDATE SET signature_url = EXCLUDED.signature_url, updated_at = CURRENT_TIMESTAMP`, [website.id, studentId, body.signature_url.trim()]);
         }
+        await invalidateAllStudentCaches(website.id);
         return NextResponse.json({
             success: true,
             message: 'Student record updated successfully.',
@@ -763,6 +946,7 @@ export async function DELETE(request: any, context: any) {
         }
         await queryDb(`DELETE FROM website_students
        WHERE website_id = $1 AND id = ANY($2::bigint[])`, [website.id, studentIds]);
+        await invalidateAllStudentCaches(website.id);
         return NextResponse.json({
             success: true,
             message: `Successfully deleted ${studentIds.length} student record(s).`,

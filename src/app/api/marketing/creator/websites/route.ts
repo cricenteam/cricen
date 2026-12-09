@@ -1190,7 +1190,7 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
 
         if (deptId || sessId || classId || secId) {
           let wasRes = await client.query(
-            `SELECT id FROM website_academic_subjects
+            `SELECT id FROM website_academic_subject
              WHERE website_id = $1
                AND subject_id = $2
                AND COALESCE(department_id, 0) = $3
@@ -1202,7 +1202,7 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
           );
           if (wasRes.rows.length === 0) {
             wasRes = await client.query(
-              `INSERT INTO website_academic_subjects (
+              `INSERT INTO website_academic_subject (
                  website_id, subject_id, department_id, session_id, class_id, section_id, full_marks, pass_marks, is_optional
                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                RETURNING id`,

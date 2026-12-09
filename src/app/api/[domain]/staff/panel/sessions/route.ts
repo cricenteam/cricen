@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { verifyAcademicDimensionEnabled } from 'src/lib/modules/academicConfig';
+import { invalidateAcademicHeadsCache } from 'src/lib/redis/redisClient';
 const SESSION_MODULES = ['academic-year', 'routine', 'class-setup'];
 const VALID_SESSION_STATUSES = ['active', 'inactive', 'archived', 'upcoming'];
 async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
@@ -68,6 +69,7 @@ export async function POST(request: any, context: any) {
             safeStatus
         ]);
         const savedRow = insertRes.rows[0];
+        await invalidateAcademicHeadsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             session: { ...savedRow, student_count: 0 },
@@ -107,6 +109,7 @@ export async function PUT(request: any, context: any) {
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Session not found.' }, { status: 404 });
         }
+        await invalidateAcademicHeadsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             session: updateRes.rows[0],
@@ -135,6 +138,7 @@ export async function DELETE(request: any, context: any) {
         if (delRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Session not found.' }, { status: 404 });
         }
+        await invalidateAcademicHeadsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: `Academic session "${delRes.rows[0].name}" deleted successfully.`

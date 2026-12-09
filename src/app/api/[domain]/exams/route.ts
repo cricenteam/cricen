@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { invalidateExamsCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
     try {
@@ -64,6 +65,7 @@ export async function GET(request: any, context: any) {
              COALESCE(fees.fee_count, 0)::int AS fee_count,
              COALESCE(fees.total_fees_amount, 0)::numeric AS total_fees_amount,
              COALESCE(rt.routine_count, 0)::int AS routine_count,
+             COALESCE(es.exam_subject_count, 0)::int AS exam_subject_count,
              COALESCE(ep.paper_count, 0)::int AS paper_count
       FROM website_exams e
       LEFT JOIN website_departments d ON d.id = e.department_id AND d.website_id = e.website_id
@@ -88,6 +90,12 @@ export async function GET(request: any, context: any) {
         WHERE website_id = $1
         GROUP BY exam_id
       ) rt ON rt.exam_id = e.id
+      LEFT JOIN (
+        SELECT exam_id, COUNT(*)::int AS exam_subject_count
+        FROM website_exam_subjects
+        WHERE website_id = $1
+        GROUP BY exam_id
+      ) es ON es.exam_id = e.id
       LEFT JOIN (
         SELECT exam_id, COUNT(*)::int AS paper_count
         FROM website_exam_papers
@@ -144,6 +152,9 @@ export async function POST(request: any, context: any) {
         if (!name?.trim() || !term?.trim() || !start_date || !end_date) {
             return NextResponse.json({ success: false, error: 'Exam name, term, start date, and end date are required.' }, { status: 400 });
         }
+        if (new Date(end_date) < new Date(start_date)) {
+            return NextResponse.json({ success: false, error: 'End date cannot be earlier than start date.' }, { status: 400 });
+        }
         const resolvedDeptId = academicConfig.use_department && department_id ? Number(department_id) : null;
         const resolvedSessionId = academicConfig.use_session && session_id ? Number(session_id) : null;
         const resolvedClassId = academicConfig.use_class && class_id ? Number(class_id) : null;
@@ -172,6 +183,7 @@ export async function POST(request: any, context: any) {
             Boolean(is_published),
             description?.trim() || null
         ]);
+        await invalidateExamsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Examination created successfully.',
@@ -210,6 +222,9 @@ export async function PUT(request: any, context: any) {
         } = body;
         if (!id) {
             return NextResponse.json({ success: false, error: 'Exam ID is required.' }, { status: 400 });
+        }
+        if (start_date && end_date && new Date(end_date) < new Date(start_date)) {
+            return NextResponse.json({ success: false, error: 'End date cannot be earlier than start date.' }, { status: 400 });
         }
         const resolvedDeptId = academicConfig.use_department ? (department_id ? Number(department_id) : null) : null;
         const resolvedSessionId = academicConfig.use_session ? (session_id ? Number(session_id) : null) : null;
@@ -254,6 +269,7 @@ export async function PUT(request: any, context: any) {
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Exam not found or forbidden.' }, { status: 404 });
         }
+        await invalidateExamsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Examination updated successfully.',
@@ -287,6 +303,7 @@ export async function DELETE(request: any, context: any) {
         if (deleteRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Exam not found or already deleted.' }, { status: 404 });
         }
+        await invalidateExamsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Examination deleted successfully.'

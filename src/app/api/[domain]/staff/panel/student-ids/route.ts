@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
+import { getStudentActionPermissions, verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
+import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import {
+    fetchStudentIdsCache,
+    invalidateStudentIdsCache,
+} from 'src/lib/redis/redisClient';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyStudentStaffAccess(request, context, 'view');
@@ -33,6 +38,7 @@ export async function GET(request: any, context: any) {
              COALESCE(i.email, i.data->>'email') AS student_email,
              COALESCE(g.data->>'guardian_phone', g.data->>'father_phone', i.number, i.phone) AS emergency_contact,
              g.data->>'father_name' AS father_name, g.data->>'mother_name' AS mother_name,
+             dept.name AS department_name,
              c.name AS class_name, c.code AS class_code,
              sec.name AS section_name,
              ses.name AS session_name,
@@ -43,6 +49,7 @@ export async function GET(request: any, context: any) {
       JOIN website_students s ON sid.student_id = s.id
       LEFT JOIN website_student_info i ON s.id = i.student_id
       LEFT JOIN website_student_guardians g ON s.id = g.student_id
+      LEFT JOIN website_departments dept ON s.department_id = dept.id
       LEFT JOIN website_classes c ON sid.class_id = c.id OR (sid.class_id IS NULL AND s.class_id = c.id)
       LEFT JOIN website_sections sec ON sid.section_id = sec.id OR (sid.section_id IS NULL AND s.section_id = sec.id)
       LEFT JOIN website_sessions ses ON sid.session_id = ses.id OR (sid.session_id IS NULL AND s.session_id = ses.id)
@@ -50,12 +57,21 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_staffs st ON sid.issued_by_staff_id = st.id
       LEFT JOIN website_student_id_templates tpl ON sid.template_id = tpl.id
     `;
+        const academicConfig = await getWebsiteAcademicConfig(website);
+        const enabledDimensions = getEnabledAcademicDimensions(academicConfig);
+        const permissions = getStudentActionPermissions(auth);
         if (id) {
             const res = await queryDb(`${baseSelect} WHERE sid.website_id = $1 AND sid.id = $2 LIMIT 1`, [website.id, id]);
             if (res.rows.length === 0) {
                 return NextResponse.json({ success: false, error: 'Issued ID Card not found.' }, { status: 404 });
             }
-            return NextResponse.json({ success: true, payload: { id_card: res.rows[0] } });
+            return NextResponse.json({
+                success: true,
+                academicConfig,
+                enabledDimensions,
+                permissions,
+                payload: { id_card: res.rows[0], academicConfig, enabledDimensions, permissions },
+            });
         }
         const conditions = ['sid.website_id = $1'];
         const values = [website.id];
@@ -94,21 +110,21 @@ export async function GET(request: any, context: any) {
             pIdx++;
         }
         const whereClause = `WHERE ${conditions.join(' AND ')}`;
-        const [countRes, listRes] = await Promise.all([
-            queryDb(`SELECT COUNT(*) AS total
+        const cacheKey = JSON.stringify({ studentId, classId, sectionId, sessionId, status, search, page, limit });
+        const idsData = await fetchStudentIdsCache(website.id, cacheKey, async () => {
+            const [countRes, listRes] = await Promise.all([
+                queryDb(`SELECT COUNT(*) AS total
          FROM website_student_ids sid
          JOIN website_students s ON sid.student_id = s.id
          LEFT JOIN website_student_info i ON s.id = i.student_id
          ${whereClause}`, values),
-            queryDb(`${baseSelect}
+                queryDb(`${baseSelect}
          ${whereClause}
          ORDER BY sid.id DESC
          LIMIT $${pIdx++} OFFSET $${pIdx++}`, [...values, limit, offset]),
-        ]);
-        const total = parseInt(countRes.rows[0]?.total || '0', 10);
-        return NextResponse.json({
-            success: true,
-            payload: {
+            ]);
+            const total = parseInt(countRes.rows[0]?.total || '0', 10);
+            return {
                 id_cards: listRes.rows,
                 pagination: {
                     page,
@@ -116,6 +132,18 @@ export async function GET(request: any, context: any) {
                     total,
                     totalPages: Math.ceil(total / limit),
                 },
+            };
+        });
+        return NextResponse.json({
+            success: true,
+            academicConfig,
+            enabledDimensions,
+            permissions,
+            payload: {
+                ...idsData,
+                academicConfig,
+                enabledDimensions,
+                permissions,
             },
         });
     }
@@ -132,7 +160,7 @@ export async function POST(request: any, context: any) {
         }
         const { website, staffSession } = auth;
         const body = await request.json();
-        const staffId = staffSession?.id || staffSession?.staff?.id || null;
+        const staffId = auth.isCreator ? null : (Number(auth.staff?.id || staffSession?.staff_id || staffSession?.id) || null);
         const { student_id, student_ids, template_id, valid_upto = 'Dec 2027', expiry_date, issue_date = new Date().toISOString().split('T')[0], card_status = 'active', custom_data = {}, } = body;
         const targetStudentIds = Array.isArray(student_ids) && student_ids.length > 0
             ? student_ids
@@ -198,6 +226,7 @@ export async function POST(request: any, context: any) {
             ]);
             issuedCards.push(insertRes.rows[0]);
         }
+        await invalidateStudentIdsCache(website.id);
         return NextResponse.json({
             success: true,
             message: `Successfully issued ${issuedCards.length} Student ID Card(s).`,
@@ -211,7 +240,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStudentStaffAccess(request, context, 'update');
+        const auth = await verifyStudentStaffAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -232,6 +261,7 @@ export async function PUT(request: any, context: any) {
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Card record not found.' }, { status: 404 });
         }
+        await invalidateStudentIdsCache(website.id);
         return NextResponse.json({
             success: true,
             message: 'ID Card updated successfully.',
@@ -259,6 +289,7 @@ export async function DELETE(request: any, context: any) {
         if (deleteRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Card record not found.' }, { status: 404 });
         }
+        await invalidateStudentIdsCache(website.id);
         return NextResponse.json({ success: true, message: 'ID Card record deleted successfully.' });
     }
     catch (err: any) {

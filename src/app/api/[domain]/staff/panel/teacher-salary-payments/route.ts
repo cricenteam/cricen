@@ -67,6 +67,12 @@ export async function GET(request: any, context: any) {
       ORDER BY tsp.created_at DESC
     `;
         const result = await queryDb(query, params);
+        const summaryParams: any[] = [website.id];
+        let summaryWhere = `WHERE website_id = $1`;
+        if (month && month !== 'all') {
+            summaryParams.push(month);
+            summaryWhere += ` AND month = $2`;
+        }
         const summaryRes = await queryDb(`SELECT 
         COUNT(*)::int AS total_slips,
         COUNT(CASE WHEN payment_status = 'Paid' THEN 1 END)::int AS paid_count,
@@ -75,7 +81,7 @@ export async function GET(request: any, context: any) {
         COALESCE(SUM(CASE WHEN payment_status = 'Paid' THEN amount_paid ELSE 0 END), 0)::numeric AS paid_amount,
         COALESCE(SUM(CASE WHEN payment_status = 'Pending' THEN amount_paid ELSE 0 END), 0)::numeric AS pending_amount
        FROM website_teacher_salary_payments
-       WHERE website_id = $1 ${month && month !== 'all' ? `AND month = '${month}'` : ''}`, [website.id]);
+       ${summaryWhere}`, summaryParams);
         return NextResponse.json({
             success: true,
             payments: result.rows,

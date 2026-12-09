@@ -22,8 +22,8 @@ const ClassDetailsPage = () => {
                 const [classesRes, teachersRes, classSubjectsRes, classSubjectTeachersRes] = await Promise.all([
                     fetch(getApiEndpoint('classes')).catch(() => null),
                     fetch(getApiEndpoint('teachers')).catch(() => null),
-                    fetch(getApiEndpoint('class-subjects')).catch(() => null),
-                    fetch(getApiEndpoint('class-subject-teachers')).catch(() => null)
+                    fetch(getApiEndpoint('academic-subject')).catch(() => null),
+                    fetch(getApiEndpoint('academic-subject-teachers')).catch(() => null)
                 ]);
                 let resolvedClass = null;
                 if (classesRes && classesRes.ok) {

@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import slugify from 'slugify';
 import { queryDb } from 'src/lib/database/db';
 import { verifyPayrollStaffAccess } from 'src/lib/middleware/payroll_auth';
+import {
+    fetchTeacherPayrollsCache,
+    invalidateTeacherPayrollsCache,
+    invalidateTeachersCache,
+} from 'src/lib/redis/redisClient';
 function generateGradeCode(text: any) {
     if (!text)
         return null;
@@ -55,10 +60,13 @@ export async function GET(request: any, context: any) {
       GROUP BY tp.id
       ORDER BY tp.basic_salary DESC, tp.title ASC
     `;
-        const result = await queryDb(query, params);
+        const payrolls = await fetchTeacherPayrollsCache(website.id, search || 'all', async () => {
+            const result = await queryDb(query, params);
+            return result.rows;
+        });
         return NextResponse.json({
             success: true,
-            payrolls: result.rows,
+            payrolls,
         });
     }
     catch (error: any) {
@@ -102,6 +110,7 @@ export async function POST(request: any, context: any) {
             website.id, title, gradeCode, basicSalary, houseRent, medicalAllowance, transportAllowance,
             otherAllowance, providentFund, taxDeduction, otherDeductions, notes, isActive
         ]);
+        await Promise.all([invalidateTeacherPayrollsCache(website.id), invalidateTeachersCache(website.id)]);
         return NextResponse.json({
             success: true,
             message: 'Teacher payroll scale created successfully.',
@@ -167,6 +176,7 @@ export async function PUT(request: any, context: any) {
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, message: 'Teacher payroll scale not found.' }, { status: 404 });
         }
+        await Promise.all([invalidateTeacherPayrollsCache(website.id), invalidateTeachersCache(website.id)]);
         return NextResponse.json({
             success: true,
             message: 'Teacher payroll scale updated successfully.',
@@ -201,6 +211,7 @@ export async function DELETE(request: any, context: any) {
         if (deleteRes.rows.length === 0) {
             return NextResponse.json({ success: false, message: 'Teacher payroll scale not found.' }, { status: 404 });
         }
+        await Promise.all([invalidateTeacherPayrollsCache(website.id), invalidateTeachersCache(website.id)]);
         return NextResponse.json({
             success: true,
             message: `Teacher payroll scale "${deleteRes.rows[0].title}" deleted successfully.`,

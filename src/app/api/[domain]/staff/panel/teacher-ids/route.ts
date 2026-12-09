@@ -1,13 +1,31 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyTeacherStaffAccess } from 'src/lib/middleware/teacher-auth';
+import { getTeacherActionPermissions, verifyTeacherStaffAccess } from 'src/lib/middleware/teacher-auth';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { fetchTeacherSettingsCache } from 'src/lib/redis/redisClient';
+
+const TEACHER_ID_MODULES = ['teacher-id-card-download', 'teacher-id-card-templates', 'teacher-id-card'];
+
+async function getIdCardPrefix(websiteId: number | string) {
+    const cached = await fetchTeacherSettingsCache(websiteId, async () => {
+        const res = await queryDb(`SELECT id_card_prefix FROM website_teacher_settings WHERE website_id = $1 LIMIT 1`, [websiteId]);
+        return { settings: res.rows[0] || { id_card_prefix: 'FAC-' }, stats: null };
+    }).catch(() => null);
+    return String(cached?.settings?.id_card_prefix || 'FAC-').trim() || 'FAC-';
+}
+
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyTeacherStaffAccess(request, context, 'view');
+        const auth = await verifyTeacherStaffAccess(request, context, 'view', TEACHER_ID_MODULES);
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const { website } = auth;
+        const [academicConfig, idPrefix] = await Promise.all([
+            getWebsiteAcademicConfig(website),
+            getIdCardPrefix(website.id),
+        ]);
+        const permissions = getTeacherActionPermissions(auth, TEACHER_ID_MODULES);
         const { searchParams } = new URL(request.url);
         const id = searchParams.get('id');
         const teacherId = searchParams.get('teacher_id');
@@ -25,7 +43,7 @@ export async function GET(request: any, context: any) {
              tid.card_status, tid.issued_by_staff_id, tid.custom_data,
              tid.created_at, tid.updated_at,
              t.name AS teacher_name,
-             CONCAT('FAC-', t.id) AS employee_id,
+             CONCAT($1::text, t.id) AS employee_id,
              COALESCE(t.phone, t.number) AS phone,
              t.email, t.blood_group,
              t.photo_url AS teacher_photo_url,
@@ -36,20 +54,26 @@ export async function GET(request: any, context: any) {
       FROM website_teacher_ids tid
       JOIN website_teachers t ON tid.teacher_id = t.id
       LEFT JOIN website_departments dept ON tid.department_id = dept.id
-      LEFT JOIN website_teacher_designation desig ON tid.designation_id = desig.id OR (tid.designation_id IS NULL AND t.designation_id = desig.id)
+      LEFT JOIN website_teacher_designation desig ON desig.id = COALESCE(tid.designation_id, t.designation_id)
       LEFT JOIN website_staffs st ON tid.issued_by_staff_id = st.id
       LEFT JOIN website_teacher_id_templates tpl ON tid.template_id = tpl.id
     `;
         if (id) {
-            const res = await queryDb(`${baseSelect} WHERE tid.website_id = $1 AND tid.id = $2 LIMIT 1`, [website.id, id]);
+            const res = await queryDb(`${baseSelect} WHERE tid.website_id = $2 AND tid.id = $3 LIMIT 1`, [idPrefix, website.id, id]);
             if (res.rows.length === 0) {
                 return NextResponse.json({ success: false, error: 'Issued Faculty ID Card not found.' }, { status: 404 });
             }
-            return NextResponse.json({ success: true, payload: { id_card: res.rows[0] } });
+            return NextResponse.json({
+                success: true,
+                academicConfig,
+                settings: { id_card_prefix: idPrefix },
+                permissions,
+                payload: { id_card: res.rows[0] },
+            });
         }
-        const conditions = ['tid.website_id = $1'];
-        const values = [website.id];
-        let pIdx = 2;
+        const conditions = ['tid.website_id = $2'];
+        const values: any[] = [idPrefix, website.id];
+        let pIdx = 3;
         if (teacherId) {
             conditions.push(`tid.teacher_id = $${pIdx++}`);
             values.push(teacherId);
@@ -60,9 +84,8 @@ export async function GET(request: any, context: any) {
             pIdx++;
         }
         if (designationId) {
-            conditions.push(`(tid.designation_id = $${pIdx} OR (tid.designation_id IS NULL AND t.designation_id = $${pIdx}))`);
+            conditions.push(`COALESCE(tid.designation_id, t.designation_id) = $${pIdx++}`);
             values.push(designationId);
-            pIdx++;
         }
         if (status && status !== 'all') {
             conditions.push(`tid.card_status = $${pIdx++}`);
@@ -78,11 +101,13 @@ export async function GET(request: any, context: any) {
             pIdx++;
         }
         const whereClause = `WHERE ${conditions.join(' AND ')}`;
+        const countConditions = conditions.map((c, idx) => idx === 0 ? 'tid.website_id = $1' : c.replace(/\$(\d+)/g, (_, n) => `$${Number(n) - 1}`));
+        const countValues = values.slice(1);
         const [countRes, listRes] = await Promise.all([
             queryDb(`SELECT COUNT(*) AS total
          FROM website_teacher_ids tid
          JOIN website_teachers t ON tid.teacher_id = t.id
-         ${whereClause}`, values),
+         WHERE ${countConditions.join(' AND ')}`, countValues),
             queryDb(`${baseSelect}
          ${whereClause}
          ORDER BY tid.id DESC
@@ -91,13 +116,16 @@ export async function GET(request: any, context: any) {
         const total = parseInt(countRes.rows[0]?.total || '0', 10);
         return NextResponse.json({
             success: true,
+            academicConfig,
+            settings: { id_card_prefix: idPrefix },
+            permissions,
             payload: {
                 id_cards: listRes.rows,
                 pagination: {
                     page,
                     limit,
                     total,
-                    totalPages: Math.ceil(total / limit),
+                    totalPages: Math.ceil(total / limit) || 1,
                 },
             },
         });
@@ -141,9 +169,13 @@ export async function POST(request: any, context: any) {
             exp.setFullYear(exp.getFullYear() + 2);
             return exp.toISOString().split('T')[0];
         })();
+        const [academicConfig, idPrefix] = await Promise.all([
+            getWebsiteAcademicConfig(website),
+            getIdCardPrefix(website.id),
+        ]);
         const issuedCards: any[] = [];
         for (const t of teachersRes.rows) {
-            const cardNumber = `FAC-${t.id}`;
+            const cardNumber = `${idPrefix}${t.id}`;
             const barcodeData = cardNumber;
             const insertRes = await queryDb(`INSERT INTO website_teacher_ids (
             website_id, teacher_id, card_number, template_id,
@@ -170,7 +202,7 @@ export async function POST(request: any, context: any) {
                 t.id,
                 cardNumber,
                 template_id || null,
-                t.department_id || null,
+                academicConfig.use_department ? (t.department_id || null) : null,
                 t.designation_id || null,
                 issue_date,
                 defaultExpiry,
@@ -195,7 +227,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyTeacherStaffAccess(request, context, 'update');
+        const auth = await verifyTeacherStaffAccess(request, context, 'edit', TEACHER_ID_MODULES);
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }

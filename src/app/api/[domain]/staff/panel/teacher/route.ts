@@ -1,35 +1,86 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { queryDb } from 'src/lib/database/db';
-import { verifyTeacherStaffAccess } from 'src/lib/middleware/teacher-auth';
+import { getTeacherActionPermissions, verifyTeacherStaffAccess } from 'src/lib/middleware/teacher-auth';
 import { hashPassword } from 'src/lib/middleware/staff';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
 import { getWebsiteUrl } from 'src/lib/database/secret';
+import { getWebsiteAcademicConfig, getEnabledAcademicDimensions } from 'src/lib/modules/academicConfig';
+import {
+    fetchTeacherSettingsCache,
+    fetchTeachersListCache,
+    invalidateAcademicHeadsCache,
+    invalidateTeacherAssignCache,
+    invalidateTeacherDesignationsCache,
+    invalidateTeacherQualificationsCache,
+    invalidateTeacherSettingsCache,
+    invalidateTeachersCache,
+} from 'src/lib/redis/redisClient';
+
+const TEACHER_MODULES = ['teacher-list', 'teacher-registration', 'teacher-update'];
+
+async function getCachedTeacherSettings(websiteId: number | string) {
+    return fetchTeacherSettingsCache(websiteId, async () => {
+        const res = await queryDb(`SELECT * FROM website_teacher_settings WHERE website_id = $1 LIMIT 1`, [websiteId]);
+        return {
+            settings: res.rows[0] || {
+                require_verification: true,
+                enable_two_factor: false,
+                allow_password_recovery: true,
+                max_daily_periods: 6,
+                check_in_grace_minutes: 15,
+                default_probation_months: 6,
+                id_card_prefix: 'FAC-',
+            },
+            stats: null,
+        };
+    }).then((d) => d?.settings || { require_verification: true, id_card_prefix: 'FAC-' });
+}
+
+async function invalidateTeacherDependents(websiteId: number | string, teacherId?: number | string) {
+    await Promise.all([
+        invalidateTeachersCache(websiteId),
+        invalidateTeacherDesignationsCache(websiteId),
+        invalidateTeacherSettingsCache(websiteId),
+        invalidateAcademicHeadsCache(websiteId),
+        invalidateTeacherAssignCache(websiteId),
+        ...(teacherId ? [invalidateTeacherQualificationsCache(websiteId, teacherId)] : []),
+    ]);
+}
+
 export function buildTeacherVerificationUrl(website: any, token: any, request: any) {
     const origin = getWebsiteUrl(website, request);
     return `${origin}/auth/access/teacher/verify?token=${encodeURIComponent(token)}`;
 }
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyTeacherStaffAccess(request, context, 'view');
+        const auth = await verifyTeacherStaffAccess(request, context, 'view', TEACHER_MODULES);
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const { website } = auth;
+        const [academicConfig, settings] = await Promise.all([
+            getWebsiteAcademicConfig(website),
+            getCachedTeacherSettings(website.id),
+        ]);
+        const enabledDimensions = getEnabledAcademicDimensions(academicConfig);
+        const permissions = getTeacherActionPermissions(auth, TEACHER_MODULES);
+
         const { searchParams } = new URL(request.url);
         const id = searchParams.get('id');
         const email = searchParams.get('email');
-        const search = searchParams.get('search')?.trim();
-        const designationId = searchParams.get('designation_id');
-        const status = searchParams.get('status');
+        const search = searchParams.get('search')?.trim() || '';
+        const designationId = searchParams.get('designation_id') || '';
+        const departmentId = searchParams.get('department_id') || '';
+        const status = searchParams.get('status') || '';
         const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
         const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50', 10)));
         const offset = (page - 1) * limit;
         if (id || email) {
             let queryStr = `
-        SELECT wt.id, wt.website_id, wt.designation_id, wt.name, wt.email, wt.number,
+        SELECT wt.id, wt.website_id, wt.designation_id, wt.name, wt.email, wt.number, COALESCE(wt.phone, wt.number) AS phone,
                wt.emergency_contact, wt.gender, wt.blood_group, wt.date_of_birth, wt.religion,
                wt.address, wt.permanent_address, wt.joining_date, wt.salary, wt.photo_url,
                wt.photo_id, wt.is_active, wt.is_registered, wt.created_at, wt.updated_at,
@@ -42,7 +93,7 @@ export async function GET(request: any, context: any) {
                ((COALESCE(tp.basic_salary, 0) + COALESCE(tp.house_rent, 0) + COALESCE(tp.medical_allowance, 0) + COALESCE(tp.transport_allowance, 0) + COALESCE(tp.other_allowance, 0)) - 
                 (COALESCE(tp.provident_fund, 0) + COALESCE(tp.tax_deduction, 0) + COALESCE(tp.other_deductions, 0))) AS payroll_net_salary
         FROM website_teachers wt
-        LEFT JOIN website_teacher_designation wd ON wd.id = wt.designation_id
+        LEFT JOIN website_teacher_designation wd ON wd.id = wt.designation_id AND wd.website_id = wt.website_id
         LEFT JOIN website_teacher_salaries ts ON ts.teacher_id = wt.id AND ts.website_id = wt.website_id
         LEFT JOIN website_teacher_payrolls tp ON tp.id = ts.payroll_id AND tp.website_id = wt.website_id
         WHERE wt.website_id = $1
@@ -61,139 +112,184 @@ export async function GET(request: any, context: any) {
                 return NextResponse.json({ success: false, error: 'Teacher not found.' }, { status: 404 });
             }
             const teacher = res.rows[0];
-            const qualRes = await queryDb(`SELECT id, degree, institute, board, passing_year, result, certificate_url, certificate_id, created_at
-         FROM website_teacher_qualifications
-         WHERE website_id = $1 AND teacher_id = $2
-         ORDER BY passing_year DESC NULLS LAST, id DESC`, [website.id, teacher.id]);
+            const [qualRes, subjRes, periodsRes, headRes] = await Promise.all([
+                queryDb(`SELECT id, degree, institute, board, passing_year, result, certificate_url, certificate_id, created_at
+                         FROM website_teacher_qualifications
+                         WHERE website_id = $1 AND teacher_id = $2
+                         ORDER BY passing_year DESC NULLS LAST, id DESC`, [website.id, teacher.id]),
+                queryDb(`SELECT wta.id, wta.subject_id, wta.class_id, wta.session_id, wta.department_id, wta.section_id, wta.role, wta.is_primary,
+                                ws.name AS subject_name, ws.code AS subject_code,
+                                wc.name AS class_name,
+                                wses.name AS session_name,
+                                wdp.name AS department_name,
+                                wsec.name AS section_name
+                         FROM website_teacher_academics wta
+                         LEFT JOIN website_subjects ws ON ws.id = wta.subject_id
+                         LEFT JOIN website_classes wc ON wc.id = wta.class_id
+                         LEFT JOIN website_sessions wses ON wses.id = wta.session_id
+                         LEFT JOIN website_departments wdp ON wdp.id = wta.department_id
+                         LEFT JOIN website_sections wsec ON wsec.id = wta.section_id
+                         WHERE wta.website_id = $1 AND wta.teacher_id = $2
+                         ORDER BY wta.is_primary DESC, ws.name ASC NULLS LAST`, [website.id, teacher.id]),
+                queryDb(`SELECT wr.id, wr.period_id, was.class_id, was.session_id, was.department_id, was.section_id, wr.day_id,
+                                wr.room_number,
+                                wp.name AS period_name, wp.start_time, wp.end_time,
+                                wd.name AS day_name,
+                                ws.name AS subject_name,
+                                wc.name AS class_name,
+                                wses.name AS session_name,
+                                wdp.name AS department_name,
+                                wsec.name AS section_name
+                         FROM website_routines wr
+                         JOIN website_academic_subject was ON was.id = wr.academic_subject_id
+                         JOIN website_subjects ws ON ws.id = was.subject_id
+                         JOIN website_periods wp ON wp.id = wr.period_id
+                         LEFT JOIN website_days wd ON wd.id = wr.day_id
+                         LEFT JOIN website_classes wc ON wc.id = was.class_id
+                         LEFT JOIN website_sessions wses ON wses.id = was.session_id
+                         LEFT JOIN website_departments wdp ON wdp.id = was.department_id
+                         LEFT JOIN website_sections wsec ON wsec.id = was.section_id
+                         WHERE wr.website_id = $1 AND (
+                           wr.teacher_id = $2 OR (
+                             wr.teacher_id IS NULL AND EXISTS (
+                               SELECT 1 FROM website_teacher_academics wta
+                               WHERE wta.website_id = wr.website_id
+                                 AND wta.teacher_id = $2
+                                 AND wta.subject_id = was.subject_id
+                                 AND (wta.department_id IS NULL OR was.department_id IS NULL OR wta.department_id = was.department_id)
+                                 AND (wta.session_id IS NULL OR was.session_id IS NULL OR wta.session_id = was.session_id)
+                                 AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id)
+                                 AND (wta.section_id IS NULL OR was.section_id IS NULL OR wta.section_id = was.section_id)
+                             )
+                           )
+                         )
+                         ORDER BY wd.day_order ASC, wp.start_time ASC`, [website.id, teacher.id]),
+                queryDb(`SELECT ah.id, ah.department_id, ah.session_id, ah.class_id, ah.section_id, ah.role, ah.is_active,
+                                wd.name AS department_name, ws.name AS session_name, wc.name AS class_name, wsec.name AS section_name
+                         FROM website_academic_head ah
+                         LEFT JOIN website_departments wd ON wd.id = ah.department_id
+                         LEFT JOIN website_sessions ws ON ws.id = ah.session_id
+                         LEFT JOIN website_classes wc ON wc.id = ah.class_id
+                         LEFT JOIN website_sections wsec ON wsec.id = ah.section_id
+                         WHERE ah.website_id = $1 AND ah.teacher_id = $2 AND ah.is_active = TRUE
+                         ORDER BY ah.id ASC`, [website.id, teacher.id]),
+            ]);
             teacher.qualifications = qualRes.rows;
-            const subjRes = await queryDb(`SELECT wta.id, wta.subject_id, wta.class_id, wta.session_id, wta.department_id, wta.section_id, wta.role, wta.is_primary,
-                ws.name AS subject_name, ws.code AS subject_code,
-                wc.name AS class_name,
-                wses.name AS session_name,
-                wdp.name AS department_name,
-                wsec.name AS section_name
-         FROM website_teacher_academics wta
-         LEFT JOIN website_subjects ws ON ws.id = wta.subject_id
-         LEFT JOIN website_classes wc ON wc.id = wta.class_id
-         LEFT JOIN website_sessions wses ON wses.id = wta.session_id
-         LEFT JOIN website_departments wdp ON wdp.id = wta.department_id
-         LEFT JOIN website_sections wsec ON wsec.id = wta.section_id
-         WHERE wta.website_id = $1 AND wta.teacher_id = $2
-         ORDER BY wta.is_primary DESC, ws.name ASC NULLS LAST`, [website.id, teacher.id]);
             teacher.subjects = subjRes.rows;
             teacher.academics = subjRes.rows;
-            const periodsRes = await queryDb(`SELECT wr.id, wr.period_id, was.class_id, was.session_id, was.department_id, was.section_id, wr.day_id,
-                wr.room_number,
-                wp.name AS period_name, wp.start_time, wp.end_time,
-                wd.name AS day_name,
-                ws.name AS subject_name,
-                wc.name AS class_name,
-                wses.name AS session_name,
-                wdp.name AS department_name,
-                wsec.name AS section_name
-         FROM website_routines wr
-         JOIN website_academic_subjects was ON was.id = wr.academic_subject_id
-         JOIN website_subjects ws ON ws.id = was.subject_id
-         JOIN website_periods wp ON wp.id = wr.period_id
-         LEFT JOIN website_days wd ON wd.id = wr.day_id
-         LEFT JOIN website_classes wc ON wc.id = was.class_id
-         LEFT JOIN website_sessions wses ON wses.id = was.session_id
-         LEFT JOIN website_departments wdp ON wdp.id = was.department_id
-         LEFT JOIN website_sections wsec ON wsec.id = was.section_id
-         WHERE wr.website_id = $1 AND (
-           wr.teacher_id = $2 OR (
-             wr.teacher_id IS NULL AND EXISTS (
-               SELECT 1 FROM website_teacher_academics wta
-               WHERE wta.website_id = wr.website_id
-                 AND wta.teacher_id = $2
-                 AND wta.subject_id = was.subject_id
-                 AND (wta.department_id IS NULL OR was.department_id IS NULL OR wta.department_id = was.department_id)
-                 AND (wta.session_id IS NULL OR was.session_id IS NULL OR wta.session_id = was.session_id)
-                 AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id)
-                 AND (wta.section_id IS NULL OR was.section_id IS NULL OR wta.section_id = was.section_id)
-             )
-           )
-         )
-         ORDER BY wd.day_order ASC, wp.start_time ASC`, [website.id, teacher.id]);
             teacher.class_periods = periodsRes.rows;
-            return NextResponse.json({ success: true, teacher });
+            teacher.head_roles = headRes.rows;
+            return NextResponse.json({
+                success: true,
+                teacher,
+                academicConfig,
+                enabledDimensions,
+                settings,
+                permissions,
+            });
         }
-        let whereClauses = ['wt.website_id = $1'];
-        let params = [website.id];
-        let paramIndex = 2;
-        if (search) {
-            whereClauses.push(`(wt.name ILIKE $${paramIndex} OR wt.email ILIKE $${paramIndex} OR wt.number ILIKE $${paramIndex})`);
-            params.push(`%${search}%`);
-            paramIndex++;
-        }
-        if (designationId && designationId !== 'all') {
-            whereClauses.push(`wt.designation_id = $${paramIndex}`);
-            params.push(designationId);
-            paramIndex++;
-        }
-        const departmentId = searchParams.get('department_id');
-        if (departmentId && departmentId !== 'all') {
-            whereClauses.push(`EXISTS (SELECT 1 FROM website_teacher_academics wta WHERE wta.website_id = wt.website_id AND wta.teacher_id = wt.id AND wta.department_id = $${paramIndex})`);
-            params.push(departmentId);
-            paramIndex++;
-        }
-        if (status === 'active') {
-            whereClauses.push(`wt.is_active = TRUE`);
-        }
-        else if (status === 'inactive') {
-            whereClauses.push(`wt.is_active = FALSE`);
-        }
-        const whereStr = whereClauses.join(' AND ');
-        const countRes = await queryDb(`SELECT COUNT(*)::int AS count FROM website_teachers wt WHERE ${whereStr}`, params);
-        const total = countRes.rows[0]?.count || 0;
-        const statsRes = await queryDb(`SELECT 
-         COUNT(*)::int AS total_teachers,
-         COUNT(*) FILTER (WHERE is_active = TRUE)::int AS active_teachers,
-         COUNT(*) FILTER (WHERE is_active = FALSE)::int AS inactive_teachers,
-         COUNT(DISTINCT designation_id)::int AS total_designations,
-         (SELECT COUNT(DISTINCT department_id)::int FROM website_teacher_academics WHERE website_id = $1 AND department_id IS NOT NULL) AS total_departments
-       FROM website_teachers
-       WHERE website_id = $1`, [website.id]);
-        const stats = statsRes.rows[0] || {
-            total_teachers: 0,
-            active_teachers: 0,
-            inactive_teachers: 0,
-            total_designations: 0,
-            total_departments: 0,
-        };
-        const listQuery = `
-      SELECT wt.id, wt.website_id, wt.designation_id, wt.name, wt.email, wt.number,
-             wt.emergency_contact, wt.gender, wt.blood_group, wt.date_of_birth, wt.religion,
-             wt.address, wt.permanent_address, wt.joining_date, wt.salary, wt.photo_url,
-             wt.photo_id, wt.is_active, wt.is_registered, wt.created_at, wt.updated_at,
-             wd.title AS designation_title,
-             ts.payroll_id,
-             tp.title AS payroll_title,
-             tp.grade_code AS payroll_grade_code,
-             tp.basic_salary AS payroll_basic_salary,
-             (SELECT COUNT(*)::int FROM website_teacher_qualifications wtq WHERE wtq.teacher_id = wt.id) AS qualification_count,
-             (SELECT COUNT(*)::int FROM website_teacher_academics wta WHERE wta.teacher_id = wt.id AND wta.subject_id IS NOT NULL) AS subject_count,
-             (SELECT COUNT(*)::int FROM website_teacher_academics wta WHERE wta.teacher_id = wt.id) AS academic_count
-      FROM website_teachers wt
-      LEFT JOIN website_teacher_designation wd ON wd.id = wt.designation_id
-      LEFT JOIN website_teacher_salaries ts ON ts.teacher_id = wt.id AND ts.website_id = wt.website_id
-      LEFT JOIN website_teacher_payrolls tp ON tp.id = ts.payroll_id AND tp.website_id = wt.website_id
-      WHERE ${whereStr}
-      ORDER BY wt.is_active DESC, wd.display_order ASC NULLS LAST, wt.name ASC
-      LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
-    `;
-        params.push(limit, offset);
-        const listRes = await queryDb(listQuery, params);
+
+        const cacheKey = JSON.stringify({
+            search,
+            designationId,
+            departmentId: academicConfig.use_department ? departmentId : '',
+            status,
+            page,
+            limit,
+            use_department: academicConfig.use_department,
+        });
+
+        const listData = await fetchTeachersListCache(website.id, cacheKey, async () => {
+            const whereClauses = ['wt.website_id = $1'];
+            const params: any[] = [website.id];
+            let paramIndex = 2;
+            if (search) {
+                whereClauses.push(`(wt.name ILIKE $${paramIndex} OR wt.email ILIKE $${paramIndex} OR wt.number ILIKE $${paramIndex})`);
+                params.push(`%${search}%`);
+                paramIndex++;
+            }
+            if (designationId && designationId !== 'all') {
+                whereClauses.push(`wt.designation_id = $${paramIndex}`);
+                params.push(designationId);
+                paramIndex++;
+            }
+            if (academicConfig.use_department && departmentId && departmentId !== 'all') {
+                whereClauses.push(`(
+                    EXISTS (SELECT 1 FROM website_teacher_academics wta WHERE wta.website_id = wt.website_id AND wta.teacher_id = wt.id AND wta.department_id = $${paramIndex})
+                    OR EXISTS (SELECT 1 FROM website_academic_head wah WHERE wah.website_id = wt.website_id AND wah.teacher_id = wt.id AND wah.department_id = $${paramIndex})
+                )`);
+                params.push(departmentId);
+                paramIndex++;
+            }
+            if (status === 'active') {
+                whereClauses.push(`wt.is_active = TRUE`);
+            }
+            else if (status === 'inactive') {
+                whereClauses.push(`wt.is_active = FALSE`);
+            }
+            const whereStr = whereClauses.join(' AND ');
+            const countRes = await queryDb(`SELECT COUNT(*)::int AS count FROM website_teachers wt WHERE ${whereStr}`, params);
+            const total = countRes.rows[0]?.count || 0;
+            const statsRes = await queryDb(`SELECT
+             COUNT(*)::int AS total_teachers,
+             COUNT(*) FILTER (WHERE is_active = TRUE)::int AS active_teachers,
+             COUNT(*) FILTER (WHERE is_active = FALSE)::int AS inactive_teachers,
+             COUNT(DISTINCT designation_id)::int AS total_designations,
+             ${academicConfig.use_department
+                    ? `(SELECT COUNT(*)::int FROM website_departments WHERE website_id = $1 AND is_active = TRUE)`
+                    : `0::int`} AS total_departments
+           FROM website_teachers
+           WHERE website_id = $1`, [website.id]);
+            const stats = statsRes.rows[0] || {
+                total_teachers: 0,
+                active_teachers: 0,
+                inactive_teachers: 0,
+                total_designations: 0,
+                total_departments: 0,
+            };
+            const listQuery = `
+          SELECT wt.id, wt.website_id, wt.designation_id, wt.name, wt.email, wt.number, COALESCE(wt.phone, wt.number) AS phone,
+                 wt.emergency_contact, wt.gender, wt.blood_group, wt.date_of_birth, wt.religion,
+                 wt.address, wt.permanent_address, wt.joining_date, wt.salary, wt.photo_url,
+                 wt.photo_id, wt.is_active, wt.is_registered, wt.created_at, wt.updated_at,
+                 wd.title AS designation_title,
+                 ts.payroll_id,
+                 tp.title AS payroll_title,
+                 tp.grade_code AS payroll_grade_code,
+                 tp.basic_salary AS payroll_basic_salary,
+                 (SELECT COUNT(*)::int FROM website_teacher_qualifications wtq WHERE wtq.teacher_id = wt.id) AS qualification_count,
+                 (SELECT COUNT(*)::int FROM website_teacher_academics wta WHERE wta.teacher_id = wt.id AND wta.subject_id IS NOT NULL) AS subject_count,
+                 (SELECT COUNT(*)::int FROM website_teacher_academics wta WHERE wta.teacher_id = wt.id) AS academic_count,
+                 (SELECT COUNT(*)::int FROM website_academic_head wah WHERE wah.teacher_id = wt.id AND wah.website_id = wt.website_id AND wah.is_active = TRUE) AS head_count
+          FROM website_teachers wt
+          LEFT JOIN website_teacher_designation wd ON wd.id = wt.designation_id AND wd.website_id = wt.website_id
+          LEFT JOIN website_teacher_salaries ts ON ts.teacher_id = wt.id AND ts.website_id = wt.website_id
+          LEFT JOIN website_teacher_payrolls tp ON tp.id = ts.payroll_id AND tp.website_id = wt.website_id
+          WHERE ${whereStr}
+          ORDER BY wt.is_active DESC, wd.display_order ASC NULLS LAST, wt.name ASC
+          LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
+        `;
+            params.push(limit, offset);
+            const listRes = await queryDb(listQuery, params);
+            return {
+                teachers: listRes.rows,
+                pagination: {
+                    page,
+                    limit,
+                    total,
+                    totalPages: Math.ceil(total / limit) || 1,
+                },
+                stats,
+            };
+        });
+
         return NextResponse.json({
             success: true,
-            teachers: listRes.rows,
-            pagination: {
-                page,
-                limit,
-                total,
-                totalPages: Math.ceil(total / limit) || 1,
-            },
-            stats,
+            ...listData,
+            academicConfig,
+            enabledDimensions,
+            settings,
+            permissions,
         });
     }
     catch (error: any) {
@@ -233,13 +329,13 @@ async function parseTeacherRequest(request: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyTeacherStaffAccess(request, context, 'create');
+        const auth = await verifyTeacherStaffAccess(request, context, 'create', ['teacher-registration', 'teacher-list']);
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const { website } = auth;
         const { body, imageFile } = await parseTeacherRequest(request);
-        const { name, email, number, emergency_contact = null, gender = 'male', blood_group = null, date_of_birth = null, religion = null, address = null, permanent_address = null, joining_date = null, salary = 0.00, payroll_id = null, designation_id = null, photo_url = null, photo_id = null, password = null, is_active = true, qualifications = [], } = body;
+        const { name, email, number, emergency_contact = null, gender = 'male', blood_group = null, date_of_birth = null, religion = null, address = null, permanent_address = null, joining_date = null, salary = 0.00, payroll_id = null, designation_id = null, photo_url = null, photo_id = null, password = null, is_active, qualifications = [], } = body;
         const cleanName = (name || '').trim();
         const cleanEmail = (email || '').trim().toLowerCase();
         const cleanNumber = (number || body.phone || '').trim();
@@ -252,21 +348,27 @@ export async function POST(request: any, context: any) {
         if (!cleanNumber) {
             return NextResponse.json({ success: false, error: 'Teacher contact number is required.' }, { status: 400 });
         }
+        if (password && String(password).trim() && String(password).trim().length < 6) {
+            return NextResponse.json({ success: false, error: 'Password must be at least 6 characters.' }, { status: 400 });
+        }
         const cleanDesignationId = designation_id ? Number(designation_id) : null;
         if (!cleanDesignationId) {
             return NextResponse.json({ success: false, error: 'Teacher designation is required. Every teacher must have an assigned designation.' }, { status: 400 });
         }
-        const emailAvail = await checkInstitutionEmailAvailability(website.id, cleanEmail);
+        const [emailAvail, phoneAvail, desRes, teacherSettings] = await Promise.all([
+            checkInstitutionEmailAvailability(website.id, cleanEmail),
+            checkInstitutionPhoneAvailability(website.id, cleanNumber),
+            queryDb(`SELECT id, title FROM website_teacher_designation WHERE id = $1 AND website_id = $2 LIMIT 1`, [cleanDesignationId, website.id]),
+            getCachedTeacherSettings(website.id),
+        ]);
         if (!emailAvail.available) {
             return NextResponse.json({ success: false, error: emailAvail.message }, { status: 409 });
         }
-        const phoneAvail = await checkInstitutionPhoneAvailability(website.id, cleanNumber);
         if (!phoneAvail.available) {
             return NextResponse.json({ success: false, error: phoneAvail.message }, { status: 409 });
         }
         const trimmedEmail = cleanEmail;
         const trimmedNumber = cleanNumber;
-        const desRes = await queryDb(`SELECT id FROM website_teacher_designation WHERE id = $1 AND website_id = $2 LIMIT 1`, [cleanDesignationId, website.id]);
         if (desRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Selected designation does not exist in this institution.' }, { status: 400 });
         }
@@ -274,26 +376,29 @@ export async function POST(request: any, context: any) {
         let finalSalary = Number(salary) || 0.00;
         let selectedPayroll = null;
         const targetPayrollId = payroll_id || body.payrollId || null;
-        if (targetPayrollId) {
+        if (targetPayrollId && String(targetPayrollId).trim() !== '' && String(targetPayrollId) !== '0') {
             const payrollCheck = await queryDb(`SELECT id, title, grade_code, basic_salary, house_rent, medical_allowance, transport_allowance, other_allowance,
                 provident_fund, tax_deduction, other_deductions
          FROM website_teacher_payrolls WHERE id = $1 AND website_id = $2 LIMIT 1`, [Number(targetPayrollId), website.id]);
-            if (payrollCheck.rows.length > 0) {
-                selectedPayroll = payrollCheck.rows[0];
-                const gross = Number(selectedPayroll.basic_salary) + Number(selectedPayroll.house_rent) + Number(selectedPayroll.medical_allowance) + Number(selectedPayroll.transport_allowance) + Number(selectedPayroll.other_allowance);
-                const deductions = Number(selectedPayroll.provident_fund) + Number(selectedPayroll.tax_deduction) + Number(selectedPayroll.other_deductions);
-                finalSalary = Math.max(0, gross - deductions);
+            if (payrollCheck.rows.length === 0) {
+                return NextResponse.json({ success: false, error: 'Selected payroll scale not found in this institution.' }, { status: 400 });
             }
+            selectedPayroll = payrollCheck.rows[0];
+            const gross = Number(selectedPayroll.basic_salary) + Number(selectedPayroll.house_rent) + Number(selectedPayroll.medical_allowance) + Number(selectedPayroll.transport_allowance) + Number(selectedPayroll.other_allowance);
+            const deductions = Number(selectedPayroll.provident_fund) + Number(selectedPayroll.tax_deduction) + Number(selectedPayroll.other_deductions);
+            finalSalary = Math.max(0, gross - deductions);
         }
-        const demoPassword = password && password.trim()
-            ? password.trim()
+        const demoPassword = password && String(password).trim()
+            ? String(password).trim()
             : `Teacher@${Math.floor(100000 + Math.random() * 900000)}`;
         const hashedPassword = await hashPassword(demoPassword);
         const verificationToken = crypto.randomBytes(32).toString('hex');
         const cleanDateOfBirth = date_of_birth && String(date_of_birth).trim() ? String(date_of_birth).trim() : null;
         const cleanJoiningDate = joining_date && String(joining_date).trim() ? String(joining_date).trim() : null;
         const cleanPhotoUrl = photo_url && !String(photo_url).startsWith('blob:') ? String(photo_url).trim() : null;
-        const shouldBeActive = is_active === true || is_active === 'true';
+        const shouldBeActive = is_active === undefined || is_active === null || is_active === ''
+            ? !Boolean(teacherSettings?.require_verification)
+            : (is_active === true || is_active === 'true');
         const insertRes = await queryDb(`INSERT INTO website_teachers (
          website_id, designation_id, name, email, number, phone, emergency_contact,
          gender, blood_group, date_of_birth, religion, address, permanent_address,
@@ -410,19 +515,25 @@ export async function POST(request: any, context: any) {
             console.warn('[Staff Teacher Create] Verification email dispatch note:', mailErr.message);
         }
         if (createdTeacher) {
+            createdTeacher.designation_title = desRes.rows[0]?.title || null;
             delete createdTeacher.password;
             delete createdTeacher.two_factor_code;
             delete createdTeacher.two_factor_expires;
         }
+        await invalidateTeacherDependents(website.id, createdTeacher?.id);
         return NextResponse.json({
             success: true,
             teacher: createdTeacher,
             verificationUrl,
             emailSent,
             emailError: emailSent ? null : emailError,
-            message: emailSent
-                ? 'Teacher registered successfully with status inactive (pending verification). Verification link dispatched to email.'
-                : 'Teacher registered successfully (inactive pending verification). Verification link generated.',
+            message: shouldBeActive
+                ? (emailSent
+                    ? 'Teacher registered and activated successfully. Welcome notification sent to email.'
+                    : 'Teacher registered and activated successfully.')
+                : (emailSent
+                    ? 'Teacher registered with status inactive (pending verification). Verification link dispatched to email.'
+                    : 'Teacher registered (inactive pending verification). Verification link generated.'),
         }, { status: 201 });
     }
     catch (error: any) {
@@ -554,6 +665,25 @@ export async function PUT(request: any, context: any) {
             : salary !== undefined && salary !== null && salary !== ''
                 ? Number(salary)
                 : null;
+
+        let finalPhotoUrl = currentTeacher.photo_url;
+        let finalPhotoId = currentTeacher.photo_id;
+        if (!imageFile && photo_url !== undefined) {
+            const cleanIncomingPhoto = String(photo_url || '').trim();
+            if (!cleanIncomingPhoto) {
+                if (currentTeacher.photo_id) {
+                    deleteImage(currentTeacher.photo_id).catch(() => { });
+                }
+                finalPhotoUrl = null;
+                finalPhotoId = null;
+            } else if (!cleanIncomingPhoto.startsWith('blob:')) {
+                finalPhotoUrl = cleanIncomingPhoto;
+                if (photo_id !== undefined) {
+                    finalPhotoId = photo_id?.trim() || null;
+                }
+            }
+        }
+
         const updateRes = await queryDb(`UPDATE website_teachers
        SET name = COALESCE($1, name),
            email = COALESCE($2, email),
@@ -569,8 +699,8 @@ export async function PUT(request: any, context: any) {
            joining_date = COALESCE($11::date, joining_date),
            salary = COALESCE($12, salary),
            designation_id = $13,
-           photo_url = COALESCE($14, photo_url),
-           photo_id = COALESCE($15, photo_id),
+           photo_url = $14,
+           photo_id = $15,
            password = $16,
            is_active = COALESCE($17, is_active),
            updated_at = CURRENT_TIMESTAMP
@@ -589,10 +719,10 @@ export async function PUT(request: any, context: any) {
             finalJoiningDate,
             finalSalaryToUpdate,
             verifiedDesignationId,
-            photo_url !== undefined ? (photo_url?.trim() || null) : null,
-            photo_id !== undefined ? (photo_id?.trim() || null) : null,
+            finalPhotoUrl,
+            finalPhotoId,
             passwordHash,
-            is_active !== undefined ? Boolean(is_active) : null,
+            is_active !== undefined ? (is_active === true || is_active === 'true') : null,
             id,
             website.id,
         ]);
@@ -630,9 +760,10 @@ export async function PUT(request: any, context: any) {
                     if (currentTeacher.photo_id) {
                         deleteImage(currentTeacher.photo_id).catch(() => { });
                     }
-                    const photoUpdateRes = await queryDb(`UPDATE website_teachers SET photo_url = $1, photo_id = $2 WHERE id = $3 AND website_id = $4 RETURNING *`, [uploadRes.secure_url, uploadRes.publicId, id, website.id]);
+                    const photoUpdateRes = await queryDb(`UPDATE website_teachers SET photo_url = $1, photo_id = $2 WHERE id = $3 AND website_id = $4 RETURNING photo_url, photo_id`, [uploadRes.secure_url, uploadRes.publicId, id, website.id]);
                     if (photoUpdateRes.rows[0]) {
-                        updatedTeacher = photoUpdateRes.rows[0];
+                        updatedTeacher.photo_url = photoUpdateRes.rows[0].photo_url;
+                        updatedTeacher.photo_id = photoUpdateRes.rows[0].photo_id;
                     }
                 }
             }
@@ -645,6 +776,7 @@ export async function PUT(request: any, context: any) {
             delete updatedTeacher.two_factor_code;
             delete updatedTeacher.two_factor_expires;
         }
+        await invalidateTeacherDependents(website.id, id);
         return NextResponse.json({
             success: true,
             teacher: updatedTeacher,
@@ -675,6 +807,7 @@ export async function DELETE(request: any, context: any) {
         if (delRes.rows[0].photo_id) {
             deleteImage(delRes.rows[0].photo_id).catch(() => { });
         }
+        await invalidateTeacherDependents(website.id, id);
         return NextResponse.json({
             success: true,
             message: `Teacher ${delRes.rows[0].name} deleted successfully.`,

@@ -23,7 +23,7 @@ const ExamCreateForm = ({ examId, onSuccess, onCancel }: any) => {
                 const [classesRes, subjectsRes, classSubjectsRes] = await Promise.all([
                     axios.get('/api/classes'),
                     axios.get('/api/subjects'),
-                    axios.get('/api/class-subjects'),
+                    axios.get('/api/academic-subject'),
                 ]);
                 setClasses(classesRes.data.paylod.classes || []);
                 setSubjects(subjectsRes.data.paylod.subjects || []);

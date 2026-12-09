@@ -8,24 +8,35 @@ export default function StudentDeletePage() {
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<any>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
+    const [academicConfig, setAcademicConfig] = useState<any>(null);
+    const [permissions, setPermissions] = useState<any>({ canDelete: true });
     const [loading, setLoading] = useState<any>(false);
     const [students, setStudents] = useState<any>([]);
     const [selectedIds, setSelectedIds] = useState<any>([]);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [confirmModal, setConfirmModal] = useState<any>(null);
     const [deleting, setDeleting] = useState<any>(false);
-    const loadData = async ({ sessionId, classId, sectionId, sessionName, className, sectionName }: any) => {
+    const loadData = async ({ departmentId, sessionId, classId, sectionId, departmentName, sessionName, className, sectionName, academicConfig: barCfg }: any) => {
+        if (barCfg) setAcademicConfig(barCfg);
         setLoading(true);
-        setFilterInfo({ sessionId, classId, sectionId, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, classId, sectionId, departmentName, sessionName, className, sectionName });
         setSelectedIds([]);
         try {
-            const params = new URLSearchParams({ session_id: sessionId, class_id: classId });
-            if (sectionId)
-                params.set('section_id', sectionId);
+            const params = new URLSearchParams();
+            if (departmentId) params.set('department_id', departmentId);
+            if (sessionId) params.set('session_id', sessionId);
+            if (classId) params.set('class_id', classId);
+            if (sectionId) params.set('section_id', sectionId);
             const res = await fetch(getApiEndpoint(`staff/panel/students?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setStudents(data.payload?.students || []);
+                if (data.academicConfig || data.payload?.academicConfig) {
+                    setAcademicConfig(data.academicConfig || data.payload.academicConfig);
+                }
+                if (data.permissions || data.payload?.permissions) {
+                    setPermissions(data.permissions || data.payload.permissions);
+                }
                 setHasFiltered(true);
                 toast.success(`Loaded ${(data.payload?.students || []).length} students.`);
             }
@@ -92,45 +103,56 @@ export default function StudentDeletePage() {
             s.roll_no?.toLowerCase().includes(term) ||
             s.name?.toLowerCase().includes(term));
     });
+    const labels = academicConfig?.labels || { department: 'Department', session: 'Academic Year', class: 'Class', section: 'Section' };
+    const formatScopeCell = (s: any) => {
+        const parts: string[] = [];
+        if (academicConfig?.use_department && s.department_name) parts.push(s.department_name);
+        if (academicConfig?.use_class && s.class_name) parts.push(`${s.class_name}${s.section_name ? ` (${s.section_name})` : ''}`);
+        else if (academicConfig?.use_section && s.section_name) parts.push(s.section_name);
+        if (academicConfig?.use_session && s.session_name) parts.push(s.session_name);
+        return parts.length > 0 ? parts.join(' • ') : '—';
+    };
     return (<div className="w-full space-y-4">
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
           Student Record Deletion
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Filter by session, class, and section to securely remove duplicate, test, or purged student enrollments.
+          Filter by configured academic hierarchy to securely remove duplicate, test, or purged student enrollments.
         </p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} title="Filter Students for Removal" description="Select session, class, and section to view records"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title="Filter Students for Removal" description="Select configured hierarchy filters to view records"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState icon="🗑️" title="Filter by Session, Class & Section to Manage Deletion" description="Please select Academic Session, Class, and Section above, then click 'View Data' to review and safely delete student records."/>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState title="Select Academic Filters to Manage Deletion" description="Choose active filters above and click 'View Data' to review and safely delete student records."/>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                 Active Filter:
               </span>
-              <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-primary/10 text-primary border border-primary/20">
+              {academicConfig?.use_department && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
+                {labels.department}: {filterInfo?.departmentName}
+              </span>)}
+              {academicConfig?.use_session && (<span className="px-2 py-0.5 rounded text-[11px] font-mono bg-secondary/10 text-secondary dark:text-secondary-light border border-secondary/20">
                 {filterInfo?.sessionName}
-              </span>
-              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                Class: {filterInfo?.className}
-              </span>
-              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                Section: {filterInfo?.sectionName}
-              </span>
+              </span>)}
+              {academicConfig?.use_class && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                {labels.class}: {filterInfo?.className}
+              </span>)}
+              {academicConfig?.use_section && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                {labels.section}: {filterInfo?.sectionName}
+              </span>)}
               <span className="text-xs text-slate-400">({filtered.length} students)</span>
             </div>
 
             <div className="flex items-center gap-2">
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+              <input type="text" placeholder="Search reg no, roll, name..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
 
-              {selectedIds.length > 0 && (<button type="button" onClick={() => confirmModal?.ids?.length === selectedIds.length && !confirmModal.student
+              {permissions?.canDelete !== false && selectedIds.length > 0 && (<button type="button" onClick={() => confirmModal?.ids?.length === selectedIds.length && !confirmModal.student
                     ? setConfirmModal(null)
                     : setConfirmModal({ count: selectedIds.length, ids: selectedIds })} className={`px-3 py-1.5 rounded text-xs font-semibold shadow-2xs cursor-pointer flex items-center gap-1.5 transition ${confirmModal?.ids?.length === selectedIds.length && !confirmModal.student
                     ? 'bg-slate-700 hover:bg-slate-800 text-white'
-                    : 'bg-rose-600 hover:bg-rose-700 text-white'}`}>
-                  <span>🗑️</span>{' '}
+                    : 'bg-primary hover:bg-primary-dark text-white'}`}>
                   {confirmModal?.ids?.length === selectedIds.length && !confirmModal.student
                     ? 'Cancel Selection'
                     : `Delete Selected (${selectedIds.length})`}
@@ -138,38 +160,35 @@ export default function StudentDeletePage() {
             </div>
           </div>
 
-          {confirmModal && (<div className="bg-rose-50/70 dark:bg-rose-950/40 border-2 border-rose-300 dark:border-rose-800 rounded-xl p-5 space-y-3 shadow-sm mb-4 animate-in fade-in slide-in-from-top-2 duration-150">
-              <div className="flex items-center justify-between border-b border-rose-200 dark:border-rose-800/80 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg">⚠️</span>
-                  <h3 className="text-sm font-bold text-rose-900 dark:text-rose-200">
-                    Confirm Record Deletion
-                  </h3>
-                </div>
-                <button type="button" onClick={() => setConfirmModal(null)} className="px-2.5 py-1 text-xs rounded border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 cursor-pointer">
-                  ✕ Cancel
+          {confirmModal && (<div className="bg-primary/5 border border-primary/30 rounded p-4 space-y-3 shadow-2xs mb-4">
+              <div className="flex items-center justify-between border-b border-primary/20 pb-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-primary-dark dark:text-primary-light">
+                  Confirm Record Deletion
+                </h3>
+                <button type="button" onClick={() => setConfirmModal(null)} className="px-2.5 py-1 text-xs rounded border border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 cursor-pointer">
+                  Cancel
                 </button>
               </div>
 
-              <p className="text-xs text-rose-800 dark:text-rose-300">
+              <p className="text-xs text-slate-700 dark:text-slate-300">
                 Are you sure you want to delete {confirmModal.count} student record(s)
                 {confirmModal.student ? ` for "${confirmModal.student.name || 'Student'}" (Reg: ${confirmModal.student.registration_no})` : ''}?
-                This will also permanently remove their address, guardian, and attendance entries.
+                This will permanently remove their profile, address, guardian, and attendance entries.
               </p>
 
-              <div className="pt-2 flex justify-end gap-2 border-t border-rose-200 dark:border-rose-800/80">
+              <div className="pt-2 flex justify-end gap-2 border-t border-primary/20">
                 <button type="button" onClick={() => setConfirmModal(null)} className="px-3.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-50">
                   Cancel
                 </button>
-                <button type="button" onClick={handleDeleteConfirmed} disabled={deleting} className="px-4 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50 transition">
+                <button type="button" onClick={handleDeleteConfirmed} disabled={deleting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50 transition">
                   {deleting ? 'Deleting...' : 'Yes, Permanently Delete'}
                 </button>
               </div>
             </div>)}
 
           {filtered.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400">
-              No students found for this session, class, and section.
-            </div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+              No students found for the active filter criteria.
+            </div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
               <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
                   <tr>
@@ -180,13 +199,13 @@ export default function StudentDeletePage() {
                     <th className="px-3 py-2.5">Roll No</th>
                     <th className="px-3 py-2.5">Student Unique ID</th>
                     <th className="px-3 py-2.5">Student Name</th>
-                    <th className="px-3 py-2.5">Class / Section</th>
+                    <th className="px-3 py-2.5">Academic Scope</th>
                     <th className="px-3 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {filtered.map((s: any) => (<tr key={s.id} className={`transition-colors ${selectedIds.includes(s.id)
-                        ? 'bg-rose-50/40 dark:bg-rose-950/20'
+                        ? 'bg-primary/5 dark:bg-primary/10'
                         : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
                       <td className="px-3 py-2">
                         <input type="checkbox" checked={selectedIds.includes(s.id)} onChange={() => toggleSelect(s.id)} className="cursor-pointer"/>
@@ -204,16 +223,16 @@ export default function StudentDeletePage() {
                         {s.name || <span className="text-slate-400 italic">Not set</span>}
                       </td>
                       <td className="px-3 py-2 text-slate-600 dark:text-slate-400">
-                        {s.class_name} {s.section_name ? `(${s.section_name})` : ''}
+                        {formatScopeCell(s)}
                       </td>
                       <td className="px-3 py-2 text-right">
-                        <button type="button" onClick={() => confirmModal?.student?.id === s.id
+                        {permissions?.canDelete !== false && (<button type="button" onClick={() => confirmModal?.student?.id === s.id
                         ? setConfirmModal(null)
                         : setConfirmModal({ count: 1, ids: [s.id], student: s })} className={`px-2.5 py-1 text-[11px] font-medium rounded border cursor-pointer transition ${confirmModal?.student?.id === s.id
                         ? 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                        : 'border-rose-200 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400'}`}>
-                          {confirmModal?.student?.id === s.id ? '✕ Cancel' : 'Delete'}
-                        </button>
+                        : 'border-primary/30 hover:bg-primary/10 text-primary dark:text-primary-light'}`}>
+                          {confirmModal?.student?.id === s.id ? 'Cancel' : 'Delete'}
+                        </button>)}
                       </td>
                     </tr>))}
                 </tbody>

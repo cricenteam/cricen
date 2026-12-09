@@ -166,14 +166,14 @@ export default function PaymentExamListPage() {
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Total Invoices</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{pagination.total}</span>
-            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">All Ledger</span>
+            <span className="text-[11px] font-semibold text-secondary-dark dark:text-secondary-light">All Ledger</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Total Collected</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">৳{totalPaid.toFixed(2)}</span>
+            <span className="text-xl font-bold text-secondary-dark dark:text-secondary-light font-mono">৳{totalPaid.toFixed(2)}</span>
             <span className="text-[11px] font-medium text-slate-500">{paidCount} Paid</span>
           </div>
         </div>
@@ -181,19 +181,19 @@ export default function PaymentExamListPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Pending Dues</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-rose-600 dark:text-rose-400 font-mono">৳{totalPending.toFixed(2)}</span>
-            <span className="text-[11px] font-medium text-rose-600/80">Outstanding</span>
+            <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">৳{totalPending.toFixed(2)}</span>
+            <span className="text-[11px] font-medium text-primary/80 dark:text-primary-light/80">Outstanding</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Quick Filters</p>
           <div className="flex items-center gap-2 mt-1">
-            <Link href="/staff-panel/payment-exam-paid" className="text-xs font-semibold text-emerald-600 hover:underline">
+            <Link href={`/${domain}/staff-panel/payment-exam-paid`} className="text-xs font-semibold text-secondary-dark dark:text-secondary-light hover:underline">
               Paid Only &rarr;
             </Link>
             <span className="text-slate-300">|</span>
-            <Link href="/staff-panel/payment-exam-unpaid" className="text-xs font-semibold text-rose-600 hover:underline">
+            <Link href={`/${domain}/staff-panel/payment-exam-unpaid`} className="text-xs font-semibold text-primary dark:text-primary-light hover:underline">
               Unpaid Only &rarr;
             </Link>
           </div>

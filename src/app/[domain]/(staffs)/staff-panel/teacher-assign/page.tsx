@@ -18,10 +18,13 @@ function TeacherAssignContent() {
     const searchParams = useSearchParams();
     const domain = params?.domain || '';
     const initialTeacherId = searchParams.get('teacher_id') || '';
+    const initialAcademicSubjectId = searchParams.get('academic_subject_id') || '';
 
     const [teachers, setTeachers] = useState<any[]>([]);
     const [selectedTeacherId, setSelectedTeacherId] = useState<string>(initialTeacherId);
+    const [selectedAcademicSubjectId, setSelectedAcademicSubjectId] = useState<string>(initialAcademicSubjectId);
     const [assignments, setAssignments] = useState<any[]>([]);
+    const [academicSubjects, setAcademicSubjects] = useState<any[]>([]);
     const [subjects, setSubjects] = useState<any[]>([]);
     const [departments, setDepartments] = useState<any[]>([]);
     const [sessions, setSessions] = useState<any[]>([]);
@@ -29,6 +32,8 @@ function TeacherAssignContent() {
     const [sections, setSections] = useState<any[]>([]);
     const [academicConfig, setAcademicConfig] = useState<any>(null);
     const [enabledDimensions, setEnabledDimensions] = useState<string[]>([]);
+    const [permissions, setPermissions] = useState<any>({ canCreate: true, canEdit: true, canDelete: true });
+    const [hasFetched, setHasFetched] = useState(false);
     const [loading, setLoading] = useState(true);
     const [teacherSearch, setTeacherSearch] = useState('');
 
@@ -36,6 +41,7 @@ function TeacherAssignContent() {
     const [editingItem, setEditingItem] = useState<any>(null);
     const [formData, setFormData] = useState({
         teacher_id: '',
+        academic_subject_id: initialAcademicSubjectId || '',
         department_id: '',
         session_id: '',
         class_id: '',
@@ -61,10 +67,10 @@ function TeacherAssignContent() {
         }
     }, []);
 
-    const loadData = useCallback(async () => {
+    const loadData = useCallback(async (silent = false) => {
         if (!domain) return;
         try {
-            setLoading(true);
+            if (!silent) setLoading(true);
             const [teachersRes, assignRes] = await Promise.all([
                 fetch(`/api/${domain}/staff/panel/teacher?limit=100`),
                 fetch(`/api/${domain}/staff/panel/teacher/assign`),
@@ -75,10 +81,13 @@ function TeacherAssignContent() {
             ]);
             if (teachersData.success && Array.isArray(teachersData.teachers)) {
                 setTeachers(teachersData.teachers);
-                setSelectedTeacherId((prev) => prev || (teachersData.teachers[0]?.id ? String(teachersData.teachers[0].id) : ''));
+                if (!initialAcademicSubjectId) {
+                    setSelectedTeacherId((prev) => prev || (teachersData.teachers[0]?.id ? String(teachersData.teachers[0].id) : ''));
+                }
             }
             if (assignData.success) {
                 setAssignments(assignData.assignments || []);
+                setAcademicSubjects(assignData.academicSubjects || []);
                 setSubjects(assignData.subjects || []);
                 setDepartments(assignData.departments || []);
                 setSessions(assignData.sessions || []);
@@ -86,13 +95,15 @@ function TeacherAssignContent() {
                 setSections(assignData.sections || []);
                 setAcademicConfig(assignData.academicConfig || null);
                 setEnabledDimensions(assignData.enabledDimensions || []);
+                if (assignData.permissions) setPermissions(assignData.permissions);
             }
         } catch {
             showToast('Failed to load teacher academic assignments.', true);
         } finally {
+            setHasFetched(true);
             setLoading(false);
         }
-    }, [domain, showToast]);
+    }, [domain, initialAcademicSubjectId, showToast]);
 
     useEffect(() => {
         loadData();
@@ -121,19 +132,55 @@ function TeacherAssignContent() {
     );
 
     const displayedAssignments = useMemo(() => {
-        if (!selectedTeacherId) return assignments;
-        return assignments.filter((a: any) => String(a.teacher_id) === String(selectedTeacherId));
-    }, [assignments, selectedTeacherId]);
+        return assignments.filter((a: any) => {
+            if (selectedTeacherId && String(a.teacher_id) !== String(selectedTeacherId)) return false;
+            if (selectedAcademicSubjectId && String(a.academic_subject_id || '') !== String(selectedAcademicSubjectId)) return false;
+            return true;
+        });
+    }, [assignments, selectedTeacherId, selectedAcademicSubjectId]);
+
+    const formatAcademicSubjectOption = useCallback((was: any) => {
+        const scope = formatScopeParts(was, labels).join(' • ');
+        const sub = `${was.subject_name}${was.subject_code ? ` (${was.subject_code})` : ''}`;
+        return scope ? `${sub} — ${scope}` : sub;
+    }, [labels]);
+
+    const handleAcademicSubjectChange = (wasId: string) => {
+        if (!wasId) {
+            setFormData((prev) => ({
+                ...prev,
+                academic_subject_id: '',
+            }));
+            return;
+        }
+        const found = academicSubjects.find((item: any) => String(item.id) === String(wasId));
+        if (found) {
+            setFormData((prev) => ({
+                ...prev,
+                academic_subject_id: String(found.id),
+                subject_id: found.subject_id ? String(found.subject_id) : '',
+                department_id: found.department_id ? String(found.department_id) : '',
+                session_id: found.session_id ? String(found.session_id) : '',
+                class_id: found.class_id ? String(found.class_id) : '',
+                section_id: found.section_id ? String(found.section_id) : '',
+                role: prev.role || 'Subject Teacher',
+            }));
+        }
+    };
 
     const openAssignModal = () => {
         setEditingItem(null);
+        const preselectedWas = selectedAcademicSubjectId
+            ? academicSubjects.find((item: any) => String(item.id) === String(selectedAcademicSubjectId))
+            : null;
         setFormData({
             teacher_id: selectedTeacherId || (teachers[0]?.id ? String(teachers[0].id) : ''),
-            department_id: '',
-            session_id: '',
-            class_id: '',
-            section_id: '',
-            subject_id: '',
+            academic_subject_id: preselectedWas ? String(preselectedWas.id) : '',
+            department_id: preselectedWas?.department_id ? String(preselectedWas.department_id) : '',
+            session_id: preselectedWas?.session_id ? String(preselectedWas.session_id) : '',
+            class_id: preselectedWas?.class_id ? String(preselectedWas.class_id) : '',
+            section_id: preselectedWas?.section_id ? String(preselectedWas.section_id) : '',
+            subject_id: preselectedWas?.subject_id ? String(preselectedWas.subject_id) : '',
             role: 'Subject Teacher',
             is_primary: true,
             remarks: '',
@@ -145,6 +192,7 @@ function TeacherAssignContent() {
         setEditingItem(item);
         setFormData({
             teacher_id: String(item.teacher_id || ''),
+            academic_subject_id: item.academic_subject_id ? String(item.academic_subject_id) : '',
             department_id: item.department_id ? String(item.department_id) : '',
             session_id: item.session_id ? String(item.session_id) : '',
             class_id: item.class_id ? String(item.class_id) : '',
@@ -163,8 +211,8 @@ function TeacherAssignContent() {
             showToast('Select a teacher.', true);
             return;
         }
-        if (!formData.department_id && !formData.session_id && !formData.class_id && !formData.section_id && !formData.subject_id) {
-            showToast('Select at least one academic scope or subject.', true);
+        if (!formData.academic_subject_id && !formData.department_id && !formData.session_id && !formData.class_id && !formData.section_id && !formData.subject_id) {
+            showToast('Select an academic subject or at least one academic scope.', true);
             return;
         }
         try {
@@ -182,7 +230,7 @@ function TeacherAssignContent() {
             }
             showToast(data.message || 'Assignment saved.');
             setIsModalOpen(false);
-            await loadData();
+            await loadData(true);
         } catch {
             showToast('Network error saving assignment.', true);
         } finally {
@@ -204,7 +252,7 @@ function TeacherAssignContent() {
             }
             setAssignmentToDelete(null);
             showToast(data.message || 'Assignment removed.');
-            await loadData();
+            await loadData(true);
         } catch {
             showToast('Network error removing assignment.', true);
         } finally {
@@ -219,78 +267,96 @@ function TeacherAssignContent() {
         return sections;
     };
 
+    if (loading && !hasFetched) {
+        return (
+            <div className="w-full min-h-[50vh] flex items-center justify-center">
+                <div className="loader loader-sm" />
+            </div>
+        );
+    }
+
     return (
-        <div className="p-6 max-w-7xl mx-auto space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="w-full space-y-4">
+            <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div>
-                    <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mb-1">
-                        <Link href={`/${domain}/staff-panel/teacher-list`} className="inline-flex items-center gap-1 hover:text-indigo-600">
+                    <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-0.5">
+                        <Link href={`/${domain}/staff-panel/teacher-list`} className="inline-flex items-center gap-1 hover:text-primary">
                             <FiArrowLeft className="w-3.5 h-3.5" />
                             <span>Teachers Directory</span>
                         </Link>
                     </div>
-                    <h1 className="text-2xl font-semibold text-gray-900 dark:text-white flex items-center gap-2.5">
-                        <FiUsers className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                    <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                        <FiUsers className="w-4 h-4 text-primary dark:text-primary-light" />
                         <span>Teacher Academic Assignment</span>
                     </h1>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        Assign faculty to active departments, sessions, classes, sections, and subjects in one unified desk.
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Assign faculty to active scopes and subjects in one unified desk.
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
+                    <Link
+                        href={`/${domain}/staff-panel/academic-subject`}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-primary/40 hover:text-primary"
+                    >
+                        <FiBookOpen className="w-3.5 h-3.5" />
+                        <span>Academic Subjects</span>
+                    </Link>
                     <button
                         type="button"
-                        onClick={loadData}
-                        className="p-2 rounded-lg border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-600 dark:text-gray-300 hover:bg-gray-50"
+                        onClick={() => loadData(false)}
+                        className="p-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                         aria-label="Refresh assignments"
                     >
-                        <FiRefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                        <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                     </button>
-                    <button
-                        type="button"
-                        onClick={openAssignModal}
-                        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
-                    >
-                        <FiPlus className="w-4 h-4" />
-                        <span>Assign Academic Scope</span>
-                    </button>
+                    {permissions.canCreate && (
+                        <button
+                            type="button"
+                            onClick={openAssignModal}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white cursor-pointer"
+                        >
+                            <FiPlus className="w-3.5 h-3.5" />
+                            <span>Assign Teacher</span>
+                        </button>
+                    )}
                 </div>
             </div>
 
             {toastMessage && (
-                <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-sm flex items-center justify-between">
+                <div className="p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary-dark dark:text-secondary-light text-xs flex items-center justify-between">
                     <span>{toastMessage}</span>
-                    <button type="button" onClick={() => setToastMessage(null)}><FiX className="w-4 h-4" /></button>
+                    <button type="button" onClick={() => setToastMessage(null)} className="cursor-pointer"><FiX className="w-4 h-4" /></button>
                 </div>
             )}
 
             {toastError && (
-                <div className="p-3.5 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm flex items-center justify-between">
+                <div className="p-3 rounded bg-primary/5 border border-primary/25 text-primary-dark dark:text-primary-light text-xs flex items-center justify-between">
                     <span>{toastError}</span>
-                    <button type="button" onClick={() => setToastError(null)}><FiX className="w-4 h-4" /></button>
+                    <button type="button" onClick={() => setToastError(null)} className="cursor-pointer"><FiX className="w-4 h-4" /></button>
                 </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-4 bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-4 space-y-3 h-fit">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div className="lg:col-span-4 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-3.5 space-y-3 h-fit">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Faculty Members</h2>
+                        <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">Faculty Members</h2>
                         <button
                             type="button"
                             onClick={() => setSelectedTeacherId('')}
-                            className={`text-xs font-medium ${selectedTeacherId === '' ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-500 hover:text-gray-700'}`}
+                            className={`text-xs font-medium cursor-pointer ${selectedTeacherId === '' ? 'text-primary dark:text-primary-light' : 'text-slate-500 hover:text-slate-700'}`}
                         >
                             View All ({assignments.length})
                         </button>
                     </div>
                     <div className="relative">
-                        <FiSearch className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <FiSearch className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                         <input
                             type="text"
+                            placeholder="Filter teachers..."
                             value={teacherSearch}
                             onChange={(e) => setTeacherSearch(e.target.value)}
                             aria-label="Filter teachers"
-                            className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-800 text-gray-900 dark:text-white"
+                            className="w-full pl-8 pr-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
                         />
                     </div>
                     <div className="space-y-1.5 max-h-[460px] overflow-y-auto pr-1">
@@ -302,124 +368,165 @@ function TeacherAssignContent() {
                                     key={teacher.id}
                                     type="button"
                                     onClick={() => setSelectedTeacherId(String(teacher.id))}
-                                    className={`w-full text-left p-3 rounded-lg border transition-colors flex items-center justify-between gap-2 ${
+                                    className={`w-full text-left p-2.5 rounded border transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                                         active
-                                            ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-white'
-                                            : 'border-transparent hover:bg-gray-50 dark:hover:bg-zinc-800/60 text-gray-700 dark:text-gray-300'
+                                            ? 'bg-primary/10 border-primary/30 text-primary-dark dark:text-white'
+                                            : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'
                                     }`}
                                 >
                                     <div className="min-w-0">
-                                        <div className="text-sm font-medium truncate">{teacher.name}</div>
-                                        <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                        <div className="text-xs font-medium truncate">{teacher.name}</div>
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                                             {teacher.designation_title || teacher.email}
                                         </div>
                                     </div>
-                                    <span className="shrink-0 px-2 py-0.5 text-xs rounded-full bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300">
+                                    <span className="shrink-0 px-2 py-0.5 text-[10px] font-mono rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                                         {count}
                                     </span>
                                 </button>
                             );
                         })}
                         {filteredTeachers.length === 0 && (
-                            <p className="text-xs text-gray-500 text-center py-6">No teachers found.</p>
+                            <p className="text-xs text-slate-500 text-center py-6">No teachers found.</p>
                         )}
                     </div>
                 </div>
 
-                <div className="lg:col-span-8 bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 overflow-hidden">
-                    <div className="px-5 py-4 border-b border-gray-200 dark:border-zinc-800 flex items-center justify-between">
-                        <h2 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                            <FiBookOpen className="w-4 h-4 text-indigo-500" />
+                <div className="lg:col-span-8 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    {academicSubjects.length > 0 && (
+                        <div className="px-4 py-2.5 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center gap-2">
+                            <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 shrink-0">
+                                Academic Subject Filter:
+                            </span>
+                            <select
+                                value={selectedAcademicSubjectId}
+                                onChange={(e) => setSelectedAcademicSubjectId(e.target.value)}
+                                aria-label="Filter by academic subject"
+                                className="flex-1 px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                            >
+                                <option value="">All Academic Subjects &amp; Scopes</option>
+                                {academicSubjects.map((was: any) => (
+                                    <option key={was.id} value={String(was.id)}>
+                                        {formatAcademicSubjectOption(was)}
+                                    </option>
+                                ))}
+                            </select>
+                            {selectedAcademicSubjectId && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedAcademicSubjectId('')}
+                                    className="text-xs text-primary dark:text-primary-light hover:underline shrink-0 cursor-pointer"
+                                >
+                                    Clear
+                                </button>
+                            )}
+                        </div>
+                    )}
+
+                    <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <h2 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                            <FiBookOpen className="w-3.5 h-3.5 text-primary dark:text-primary-light" />
                             <span>{selectedTeacher ? `Academic Assignments — ${selectedTeacher.name}` : 'All Teacher Academic Assignments'}</span>
                         </h2>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                             {displayedAssignments.length} record{displayedAssignments.length === 1 ? '' : 's'}
                         </span>
                     </div>
 
                     {loading ? (
-                        <div className="p-12 text-center text-sm text-gray-500">Loading assignments...</div>
+                        <div className="p-10 flex justify-center"><div className="loader loader-sm" /></div>
                     ) : displayedAssignments.length === 0 ? (
-                        <div className="p-12 text-center space-y-3">
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                        <div className="p-10 text-center space-y-3">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                 No academic assignments recorded yet.
                             </p>
-                            <button
-                                type="button"
-                                onClick={openAssignModal}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
-                            >
-                                <FiPlus className="w-4 h-4" />
-                                <span>Assign Academic Scope</span>
-                            </button>
+                            {permissions.canCreate && (
+                                <button
+                                    type="button"
+                                    onClick={openAssignModal}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-primary text-white hover:bg-primary-dark cursor-pointer"
+                                >
+                                    <FiPlus className="w-3.5 h-3.5" />
+                                    <span>Assign Academic Scope</span>
+                                </button>
+                            )}
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
+                            <table className="w-full text-left border-collapse text-xs">
                                 <thead>
-                                    <tr className="border-b border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-800/50 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                        {!selectedTeacher && <th className="py-3 px-4">Teacher</th>}
-                                        <th className="py-3 px-4">Subject / Role</th>
-                                        <th className="py-3 px-4">Academic Scope</th>
-                                        <th className="py-3 px-4">Priority</th>
-                                        <th className="py-3 px-4 text-right">Actions</th>
+                                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        {!selectedTeacher && <th className="py-2.5 px-3">Teacher</th>}
+                                        <th className="py-2.5 px-3">Subject / Role</th>
+                                        <th className="py-2.5 px-3">Academic Scope</th>
+                                        <th className="py-2.5 px-3">Priority</th>
+                                        <th className="py-2.5 px-3 text-right">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100 dark:divide-zinc-800 text-sm">
+                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                     {displayedAssignments.map((item: any) => {
                                         const scopeParts = formatScopeParts(item, labels);
                                         return (
-                                            <tr key={item.id} className="hover:bg-gray-50/70 dark:hover:bg-zinc-800/40">
+                                            <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                                                 {!selectedTeacher && (
-                                                    <td className="py-3.5 px-4">
-                                                        <div className="font-medium text-gray-900 dark:text-white">{item.teacher_name}</div>
-                                                        <div className="text-xs text-gray-500">{item.designation_title || item.teacher_email}</div>
+                                                    <td className="py-2.5 px-3">
+                                                        <div className="font-medium text-slate-900 dark:text-white">{item.teacher_name}</div>
+                                                        <div className="text-[11px] text-slate-500">{item.designation_title || item.teacher_email}</div>
                                                     </td>
                                                 )}
-                                                <td className="py-3.5 px-4">
-                                                    <div className="font-medium text-gray-900 dark:text-white">
-                                                        {item.subject_name ? `${item.subject_name}${item.subject_code ? ` (${item.subject_code})` : ''}` : (item.role || 'Coordinator')}
+                                                <td className="py-2.5 px-3">
+                                                    <div className="font-medium text-slate-900 dark:text-white flex flex-wrap items-center gap-1.5">
+                                                        <span>{item.subject_name ? `${item.subject_name}${item.subject_code ? ` (${item.subject_code})` : ''}` : (item.role || 'Coordinator')}</span>
+                                                        {item.academic_subject_id && (
+                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/20">
+                                                                Academic Subject
+                                                            </span>
+                                                        )}
                                                     </div>
-                                                    <div className="text-xs text-gray-500">{item.role || 'Subject Teacher'}</div>
+                                                    <div className="text-[11px] text-slate-500">{item.role || 'Subject Teacher'}</div>
                                                 </td>
-                                                <td className="py-3.5 px-4">
+                                                <td className="py-2.5 px-3">
                                                     <div className="flex flex-wrap gap-1.5">
                                                         {scopeParts.length > 0 ? scopeParts.map((part) => (
-                                                            <span key={part} className="px-2 py-0.5 rounded-md text-xs bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-gray-300">
+                                                            <span key={part} className="px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                                                                 {part}
                                                             </span>
                                                         )) : (
-                                                            <span className="text-xs text-gray-400">All Scopes</span>
+                                                            <span className="text-[11px] text-slate-400">All Scopes</span>
                                                         )}
                                                     </div>
                                                 </td>
-                                                <td className="py-3.5 px-4">
-                                                    <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
+                                                <td className="py-2.5 px-3">
+                                                    <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-medium border ${
                                                         item.is_primary
-                                                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
-                                                            : 'bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300'
+                                                            ? 'bg-secondary/10 border-secondary/30 text-secondary-dark dark:text-secondary-light'
+                                                            : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                                                     }`}>
                                                         {item.is_primary ? 'Primary' : 'Support'}
                                                     </span>
                                                 </td>
-                                                <td className="py-3.5 px-4 text-right">
+                                                <td className="py-2.5 px-3 text-right">
                                                     <div className="inline-flex items-center gap-1">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openEditModal(item)}
-                                                            className="p-1.5 rounded-lg text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
-                                                            aria-label="Edit assignment"
-                                                        >
-                                                            <FiEdit2 className="w-4 h-4" />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setAssignmentToDelete(item)}
-                                                            className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
-                                                            aria-label="Remove assignment"
-                                                        >
-                                                            <FiTrash2 className="w-4 h-4" />
-                                                        </button>
+                                                        {permissions.canEdit && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openEditModal(item)}
+                                                                className="p-1.5 rounded text-slate-500 hover:text-primary hover:bg-primary/10 cursor-pointer"
+                                                                aria-label="Edit assignment"
+                                                            >
+                                                                <FiEdit2 className="w-3.5 h-3.5" />
+                                                            </button>
+                                                        )}
+                                                        {permissions.canDelete && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setAssignmentToDelete(item)}
+                                                                className="p-1.5 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 cursor-pointer"
+                                                                aria-label="Remove assignment"
+                                                            >
+                                                                <FiTrash2 className="w-3.5 h-3.5" />
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 </td>
                                             </tr>
@@ -434,29 +541,52 @@ function TeacherAssignContent() {
 
             {isModalOpen && (
                 <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 w-full max-w-lg shadow-xl overflow-hidden">
-                        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-zinc-800">
-                            <h2 className="text-base font-semibold text-gray-900 dark:text-white">
+                    <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-xl overflow-hidden">
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                                 {editingItem ? 'Edit Teacher Academic Assignment' : 'Assign Teacher Academic Scope'}
                             </h2>
-                            <button type="button" onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
-                                <FiX className="w-5 h-5" />
+                            <button type="button" onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+                                <FiX className="w-4 h-4" />
                             </button>
                         </div>
-                        <form onSubmit={handleAssignSubmit} className="p-5 space-y-4">
+                        <form onSubmit={handleAssignSubmit} className="p-4 space-y-3.5">
                             <div>
-                                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Teacher</label>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Teacher</label>
                                 <select
                                     required
                                     value={formData.teacher_id}
                                     onChange={(e) => setFormData({ ...formData, teacher_id: e.target.value })}
-                                    className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-800 text-gray-900 dark:text-white"
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
                                 >
                                     <option value="">Select Teacher</option>
                                     {teachers.map((t: any) => (
-                                        <option key={t.id} value={String(t.id)}>{t.name}</option>
+                                        <option key={t.id} value={String(t.id)}>{t.name}{t.designation_title ? ` (${t.designation_title})` : ''}</option>
                                     ))}
                                 </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    Academic Subject (Recommended)
+                                </label>
+                                <select
+                                    value={formData.academic_subject_id}
+                                    onChange={(e) => handleAcademicSubjectChange(e.target.value)}
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                >
+                                    <option value="">Custom Scope / Coordinator (No specific Academic Subject)</option>
+                                    {academicSubjects.map((was: any) => (
+                                        <option key={was.id} value={String(was.id)}>
+                                            {formatAcademicSubjectOption(was)}
+                                        </option>
+                                    ))}
+                                </select>
+                                {formData.academic_subject_id && (
+                                    <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                                        Academic scope and subject are automatically synced from the selected Academic Subject mapping.
+                                    </p>
+                                )}
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -465,13 +595,14 @@ function TeacherAssignContent() {
                                     const options = getDimensionOptions(dim);
                                     return (
                                         <div key={dim}>
-                                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                            <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
                                                 {labels[dim] || dim} (Optional)
                                             </label>
                                             <select
+                                                disabled={Boolean(formData.academic_subject_id)}
                                                 value={String(formData[key] || '')}
                                                 onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
-                                                className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-800 text-gray-900 dark:text-white"
+                                                className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary disabled:opacity-60"
                                             >
                                                 <option value="">Any / Not Scoped</option>
                                                 {options.map((opt: any) => (
@@ -485,11 +616,12 @@ function TeacherAssignContent() {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Subject (Optional)</label>
+                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Subject (Optional)</label>
                                     <select
+                                        disabled={Boolean(formData.academic_subject_id)}
                                         value={formData.subject_id}
                                         onChange={(e) => setFormData({ ...formData, subject_id: e.target.value })}
-                                        className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-800 text-gray-900 dark:text-white"
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary disabled:opacity-60"
                                     >
                                         <option value="">General / Class Coordinator</option>
                                         {subjects.map((sub: any) => (
@@ -500,11 +632,11 @@ function TeacherAssignContent() {
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Role Title</label>
+                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Role Title</label>
                                     <select
                                         value={formData.role}
                                         onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                                        className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-800 text-gray-900 dark:text-white"
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
                                     >
                                         <option value="Subject Teacher">Subject Teacher</option>
                                         <option value="Class Teacher">Class Teacher</option>
@@ -516,21 +648,21 @@ function TeacherAssignContent() {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Remarks</label>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Remarks</label>
                                 <input
                                     type="text"
                                     value={formData.remarks}
                                     onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
-                                    className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-800 text-gray-900 dark:text-white"
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
                                 />
                             </div>
 
-                            <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                            <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={formData.is_primary}
                                     onChange={(e) => setFormData({ ...formData, is_primary: e.target.checked })}
-                                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                    className="rounded accent-primary cursor-pointer"
                                 />
                                 <span>Primary instructor / lead</span>
                             </label>
@@ -539,16 +671,16 @@ function TeacherAssignContent() {
                                 <button
                                     type="button"
                                     onClick={() => setIsModalOpen(false)}
-                                    className="px-4 py-2 text-sm rounded-lg border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-gray-300"
+                                    className="px-3.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50"
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
                                 >
-                                    <FiCheck className="w-4 h-4" />
+                                    <FiCheck className="w-3.5 h-3.5" />
                                     <span>{saving ? 'Saving...' : 'Save Assignment'}</span>
                                 </button>
                             </div>
@@ -559,16 +691,16 @@ function TeacherAssignContent() {
 
             {assignmentToDelete && (
                 <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 w-full max-w-sm p-5 space-y-4 shadow-xl">
-                        <h3 className="text-base font-semibold text-gray-900 dark:text-white">Remove Teacher Assignment</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                    <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full max-w-sm p-4 space-y-3 shadow-xl">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Remove Teacher Assignment</h3>
+                        <p className="text-xs text-slate-600 dark:text-slate-400">
                             Remove {assignmentToDelete.teacher_name} from {assignmentToDelete.subject_name || assignmentToDelete.role || 'this academic scope'}?
                         </p>
                         <div className="flex justify-end gap-2">
                             <button
                                 type="button"
                                 onClick={() => setAssignmentToDelete(null)}
-                                className="px-3.5 py-2 text-sm rounded-lg border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-gray-300"
+                                className="px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                             >
                                 Cancel
                             </button>
@@ -576,7 +708,7 @@ function TeacherAssignContent() {
                                 type="button"
                                 onClick={handleConfirmDelete}
                                 disabled={deletingAssignment}
-                                className="px-3.5 py-2 text-sm font-medium rounded-lg bg-red-600 hover:bg-red-700 text-white disabled:opacity-50"
+                                className="px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
                             >
                                 {deletingAssignment ? 'Removing...' : 'Remove'}
                             </button>
@@ -590,7 +722,7 @@ function TeacherAssignContent() {
 
 export default function TeacherAssignPage() {
     return (
-        <Suspense fallback={<div className="p-6 text-sm text-gray-500">Loading...</div>}>
+        <Suspense fallback={<div className="w-full min-h-[50vh] flex items-center justify-center"><div className="loader loader-sm" /></div>}>
             <TeacherAssignContent />
         </Suspense>
     );

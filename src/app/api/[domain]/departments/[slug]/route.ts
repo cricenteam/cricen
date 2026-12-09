@@ -33,11 +33,13 @@ export async function GET(request: any, context: any) {
               ah.website_id,
               ah.teacher_id,
               ah.department_id,
+              ah.session_id,
               ah.class_id,
               ah.section_id,
+              COALESCE(ah.role, 'Head of Department') AS role,
               t.name,
               t.photo_url AS image,
-              COALESCE(des.title, 'Head of Department') AS designation,
+              COALESCE(des.title, 'Faculty Member') AS designation,
               t.email,
               t.email AS teacher_account_email,
               COALESCE(t.phone, t.number) AS phone,
@@ -45,8 +47,8 @@ export async function GET(request: any, context: any) {
               COALESCE(split_part(t.email, '@', 1), t.id::text) AS username
        FROM website_academic_head ah
        JOIN website_teachers t ON t.id = ah.teacher_id AND t.website_id = ah.website_id
-       LEFT JOIN website_teacher_designation des ON des.id = t.designation_id
-       WHERE ah.website_id = $1 AND ah.department_id = $2 AND t.is_active = true
+       LEFT JOIN website_teacher_designation des ON des.id = t.designation_id AND des.website_id = t.website_id
+       WHERE ah.website_id = $1 AND ah.department_id = $2 AND ah.is_active = true AND t.is_active = true
        ORDER BY (ah.class_id IS NULL AND ah.section_id IS NULL) DESC, ah.id ASC
        LIMIT 1`, [website.id, dept.id]);
         const deptHead = headRes.rows[0] || null;

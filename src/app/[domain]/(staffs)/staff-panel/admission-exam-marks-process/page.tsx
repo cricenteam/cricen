@@ -1,10 +1,20 @@
 'use client';
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-export default function AdmissionExamMarksProcessPage() {
+const DEFAULT_ACADEMIC_CONFIG = {
+    use_department: false,
+    use_session: true,
+    use_class: true,
+    labels: {
+        department: 'Department',
+        session: 'Academic Year',
+        class: 'Class',
+    },
+};
+function ExamMarksProcessContent() {
     const params: any = useParams();
     const searchParams = useSearchParams();
     const { tenantUrl } = useTenantWebsite();
@@ -12,6 +22,8 @@ export default function AdmissionExamMarksProcessPage() {
     const apiBase = domain ? `/api/${domain}` : '/api';
     const initialAdmissionId = searchParams.get('admission_id') || '';
     const [circulars, setCirculars] = useState<any>([]);
+    const [academicConfig, setAcademicConfig] = useState<any>(DEFAULT_ACADEMIC_CONFIG);
+    const [permissions, setPermissions] = useState<any>({ canView: true, canCreate: true, canEdit: true, canDelete: true });
     const [selectedAdmissionId, setSelectedAdmissionId] = useState<any>(initialAdmissionId);
     const [loadingCirculars, setLoadingCirculars] = useState<any>(true);
     const [examData, setExamData] = useState<any>(null);
@@ -28,10 +40,20 @@ export default function AdmissionExamMarksProcessPage() {
                 if (!res.ok)
                     throw new Error(`Server returned ${res.status}`);
                 const data = await res.json();
-                if (data.success && data.circulars) {
-                    setCirculars(data.circulars);
-                    if (!selectedAdmissionId && data.circulars.length > 0) {
-                        setSelectedAdmissionId(String(data.circulars[0].id));
+                if (data.success) {
+                    if (data.academic_config) {
+                        setAcademicConfig({
+                            ...DEFAULT_ACADEMIC_CONFIG,
+                            ...data.academic_config,
+                            labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
+                        });
+                    }
+                    if (data.permissions) {
+                        setPermissions(data.permissions);
+                    }
+                    if (data.circulars) {
+                        setCirculars(data.circulars);
+                        setSelectedAdmissionId((prev: any) => prev || (data.circulars.length > 0 ? String(data.circulars[0].id) : ''));
                     }
                 }
             }
@@ -44,7 +66,7 @@ export default function AdmissionExamMarksProcessPage() {
             }
         };
         fetchCirculars();
-    }, [apiBase, selectedAdmissionId]);
+    }, [apiBase]);
     const fetchExamData = useCallback(async (silent: any = false) => {
         if (!selectedAdmissionId)
             return;
@@ -57,6 +79,16 @@ export default function AdmissionExamMarksProcessPage() {
             const data = await res.json();
             if (data.success) {
                 setExamData(data);
+                if (data.academic_config) {
+                    setAcademicConfig({
+                        ...DEFAULT_ACADEMIC_CONFIG,
+                        ...data.academic_config,
+                        labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
+                    });
+                }
+                if (data.permissions) {
+                    setPermissions(data.permissions);
+                }
             }
             else {
                 toast.error(data.error || 'Failed to load exam data.');
@@ -188,12 +220,25 @@ export default function AdmissionExamMarksProcessPage() {
     const selectedCount = useMemo(() => {
         return (examData?.applicants || []).filter((a: any) => a.status === 'selected' || a.status === 'accepted').length;
     }, [examData]);
+    const labels = academicConfig.labels || DEFAULT_ACADEMIC_CONFIG.labels;
+    const formatTargetSummary = (item: any) => {
+        const parts: string[] = [];
+        if (academicConfig.use_department && item?.department_name) parts.push(`${labels.department || 'Department'}: ${item.department_name}`);
+        if (academicConfig.use_class && item?.class_name) parts.push(`${labels.class || 'Class'}: ${item.class_name}`);
+        if (academicConfig.use_session && item?.session_name) parts.push(`${labels.session || 'Academic Year'}: ${item.session_name}`);
+        return parts.join(' • ') || item?.class_name || item?.department_name || 'Circular';
+    };
+    if (loadingCirculars) {
+        return <div className="py-20 flex justify-center items-center">
+          <div className="loader loader-md"/>
+        </div>;
+    }
     return <div className="w-full space-y-4">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-2xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-300 px-2.5 py-0.5 rounded uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-primary dark:text-primary-light bg-primary/10 dark:bg-primary/20 px-2.5 py-0.5 rounded uppercase tracking-wider">
                 Exam Workstation &bull; Step 2
               </span>
               <Link href={tenantUrl(`/staff-panel/admission-exam-marks-upload${selectedAdmissionId ? `?admission_id=${selectedAdmissionId}` : ''}`)} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1">
@@ -208,27 +253,25 @@ export default function AdmissionExamMarksProcessPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button onClick={handleAutoSelect} disabled={processing || !examData} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition disabled:opacity-50 cursor-pointer">
-              {processing ? <>
-                  <div className="loader loader-xs loader-white"/>
-                  <span>Calculating &amp; Selecting...</span>
-                </> : <>
-                  
-                  <span>Auto-Select Top {seatCapacity} Seats</span>
-                </>}
-            </button>
+          {permissions.canEdit && (<div className="flex flex-wrap items-center gap-2">
+              <button onClick={handleAutoSelect} disabled={processing || !examData} className="px-4 py-2 bg-secondary hover:bg-secondary-dark text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition disabled:opacity-50 cursor-pointer">
+                {processing ? <>
+                    <div className="loader loader-xs loader-white"/>
+                    <span>Calculating &amp; Selecting...</span>
+                  </> : <>
+                    <span>Auto-Select Top {seatCapacity} Seats</span>
+                  </>}
+              </button>
 
-            <button onClick={handlePublishResults} disabled={publishing || selectedCount === 0} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition disabled:opacity-50 cursor-pointer" title="Publishes accepted candidates to results and deletes rejected applicants">
-              {publishing ? <>
-                  <div className="loader loader-xs loader-white"/>
-                  <span>Publishing Results...</span>
-                </> : <>
-                  
-                  <span>Publish Results Now ({selectedCount})</span>
-                </>}
-            </button>
-          </div>
+              <button onClick={handlePublishResults} disabled={publishing || selectedCount === 0} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition disabled:opacity-50 cursor-pointer" title="Publishes accepted candidates to results and deletes rejected applicants">
+                {publishing ? <>
+                    <div className="loader loader-xs loader-white"/>
+                    <span>Publishing Results...</span>
+                  </> : <>
+                    <span>Publish Results Now ({selectedCount})</span>
+                  </>}
+              </button>
+            </div>)}
         </div>
 
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -237,15 +280,16 @@ export default function AdmissionExamMarksProcessPage() {
               Select Circular:
             </label>
             <select value={selectedAdmissionId} onChange={(e: any) => setSelectedAdmissionId(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium cursor-pointer">
+              {circulars.length === 0 && <option value="">No Exam Circulars Found</option>}
               {circulars.map((c: any) => <option key={c.id} value={c.id}>
-                  {c.title} ({[c.department_name, c.class_name, c.session_name].filter(Boolean).join(' • ') || 'Circular'}) &bull; Seats: {c.capacity}
+                  {c.title} ({formatTargetSummary(c)}) &bull; Seats: {c.capacity}
                 </option>)}
             </select>
           </div>
 
           <div className="flex items-center gap-2">
             <span className="text-[11px] text-slate-500">Unselected Policy:</span>
-            <select value={unselectedPolicy} onChange={(e: any) => setUnselectedPolicy(e.target.value)} className="text-xs px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer">
+            <select disabled={!permissions.canEdit} value={unselectedPolicy} onChange={(e: any) => setUnselectedPolicy(e.target.value)} className="text-xs px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer disabled:opacity-60">
               <option value="rejected">Mark as Rejected (will be deleted on publish)</option>
               <option value="waiting">Mark as Waiting List (pending)</option>
             </select>
@@ -265,41 +309,40 @@ export default function AdmissionExamMarksProcessPage() {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
             <span className="text-[10px] uppercase font-semibold text-slate-400">Total Exam Candidates</span>
             <div className="flex items-baseline justify-between mt-1">
-              <span className="text-xl font-bold text-blue-600 dark:text-blue-400 font-mono">
+              <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">
                 {examData.applicants?.length || 0}
               </span>
-              <span className="text-[10px] text-blue-500">Submissions</span>
+              <span className="text-[10px] text-primary dark:text-primary-light">Submissions</span>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
             <span className="text-[10px] uppercase font-semibold text-slate-400">Currently Selected</span>
             <div className="flex items-baseline justify-between mt-1">
-              <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+              <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">
                 {selectedCount}
               </span>
-              <span className="text-[10px] text-emerald-600">/ {seatCapacity} Seats</span>
+              <span className="text-[10px] text-primary dark:text-primary-light">/ {seatCapacity} Seats</span>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
             <span className="text-[10px] uppercase font-semibold text-slate-400">Predicted Cut-off Score</span>
             <div className="flex items-baseline justify-between mt-1">
-              <span className="text-xl font-bold text-purple-600 dark:text-purple-400 font-mono">
+              <span className="text-xl font-bold text-secondary dark:text-secondary-light font-mono">
                 {sortedApplicants[seatCapacity - 1]?.score !== undefined ? `${parseFloat(sortedApplicants[seatCapacity - 1].score).toFixed(1)} pts` : 'N/A'}
               </span>
-              <span className="text-[10px] text-purple-500">Seat #{seatCapacity}</span>
+              <span className="text-[10px] text-secondary dark:text-secondary-light">Seat #{seatCapacity}</span>
             </div>
           </div>
         </div>}
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2.5 shadow-2xs flex items-center justify-between gap-3">
         <div className="relative w-full max-w-sm">
-          
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
+          <input type="text" placeholder="Search candidate name, app no, roll..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
         </div>
 
-        <button onClick={() => fetchExamData(false)} title="Refresh merit list" className="p-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+        <button onClick={() => fetchExamData(false)} title="Refresh merit list" className="p-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
           Refresh
         </button>
       </div>
@@ -313,26 +356,24 @@ export default function AdmissionExamMarksProcessPage() {
                 <th className="py-2.5 px-3">App No &amp; Roll</th>
                 <th className="py-2.5 px-3">Candidate Name</th>
                 <th className="py-2.5 px-3">Photo</th>
-                {examData?.subjects.map((sub: any) => <th key={sub.id} className="py-2.5 px-3 text-purple-900 dark:text-purple-300 bg-purple-50/30 dark:bg-purple-950/20">
+                {examData?.subjects.map((sub: any) => <th key={sub.id} className="py-2.5 px-3 text-primary dark:text-primary-light bg-primary/5 dark:bg-primary/10">
                     {sub.title} ({sub.mark})
                   </th>)}
                 <th className="py-2.5 px-3">Total Exam Score</th>
                 <th className="py-2.5 px-3">Seat Quota Status</th>
-                <th className="py-2.5 px-3 text-right">Manual Override</th>
+                {permissions.canEdit && <th className="py-2.5 px-3 text-right">Manual Override</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {loadingData ? <tr>
-                  <td colSpan={4 + (examData?.subjects?.length || 0) + 3} className="py-12 text-center text-slate-400">
-                    <div className="flex flex-col items-center justify-center gap-2">
+                  <td colSpan={4 + (examData?.subjects?.length || 0) + (permissions.canEdit ? 3 : 2)} className="py-12 text-center">
+                    <div className="flex justify-center items-center">
                       <div className="loader loader-sm"/>
-                      <span className="text-xs">Loading merit calculation data...</span>
                     </div>
                   </td>
                 </tr> : filteredApplicants.length === 0 ? <tr>
-                  <td colSpan={4 + (examData?.subjects?.length || 0) + 3} className="py-12 text-center text-slate-400">
+                  <td colSpan={4 + (examData?.subjects?.length || 0) + (permissions.canEdit ? 3 : 2)} className="py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center gap-1">
-                      
                       <span className="text-xs font-medium text-slate-600 dark:text-slate-400">No applicants found</span>
                     </div>
                   </td>
@@ -340,16 +381,16 @@ export default function AdmissionExamMarksProcessPage() {
             const rankNumber = index + 1;
             const isWithinSeats = rankNumber <= seatCapacity;
             const subjects = examData?.subjects || [];
-            return <tr key={app.id} className={`transition-colors ${isWithinSeats ? 'bg-emerald-50/20 dark:bg-emerald-950/10 hover:bg-emerald-50/40' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'}`}>
+            return <tr key={app.id} className={`transition-colors ${isWithinSeats ? 'bg-primary/5 dark:bg-primary/10 hover:bg-primary/10' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'}`}>
                       <td className="py-2.5 px-3 font-mono font-bold">
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] ${rankNumber === 1 ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 border border-amber-300 font-extrabold' : rankNumber === 2 ? 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border border-slate-300 font-bold' : rankNumber === 3 ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 font-bold' : isWithinSeats ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] ${rankNumber === 1 ? 'bg-secondary text-white font-extrabold' : rankNumber <= 3 ? 'bg-secondary/15 text-secondary-dark dark:text-secondary-light border border-secondary/30 font-bold' : isWithinSeats ? 'bg-primary/15 text-primary dark:bg-primary/25 dark:text-primary-light' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>
                           #{rankNumber}
                         </span>
                       </td>
 
                       <td className="py-2.5 px-3">
                         <div className="flex flex-col">
-                          <span className="font-mono font-bold text-sky-600 dark:text-sky-400 text-xs">
+                          <span className="font-mono font-bold text-primary dark:text-primary-light text-xs">
                             {app.application_no}
                           </span>
                           <span className="text-[10px] text-slate-400 font-mono">{app.roll_no || 'No Roll'}</span>
@@ -369,7 +410,7 @@ export default function AdmissionExamMarksProcessPage() {
                       {subjects.map((sub: any) => {
                     const breakdown = app.marks_breakdown?.find((b: any) => b.subject_id === sub.id);
                     const markVal = breakdown?.marks_obtained;
-                    return <td key={sub.id} className="py-2 px-3 font-mono text-[11px] bg-purple-50/10 dark:bg-purple-950/5">
+                    return <td key={sub.id} className="py-2 px-3 font-mono text-[11px] bg-primary/5 dark:bg-primary/5">
                             {markVal !== null && markVal !== undefined ? <span className="font-semibold text-slate-800 dark:text-slate-200">
                                 {parseFloat(markVal).toFixed(1)}
                               </span> : <span className="text-slate-400 italic">0.0</span>}
@@ -381,25 +422,25 @@ export default function AdmissionExamMarksProcessPage() {
                       </td>
 
                       <td className="py-2.5 px-3">
-                        {app.status === 'selected' || app.status === 'accepted' ? <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
+                        {app.status === 'selected' || app.status === 'accepted' ? <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary text-white border border-primary">
                             Selected (Seat #{rankNumber})
-                          </span> : isWithinSeats ? <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200">
+                          </span> : isWithinSeats ? <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light border border-primary/30">
                             Eligible (Within Cutoff)
                           </span> : <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                             Outside Cutoff
                           </span>}
                       </td>
 
-                      <td className="py-2.5 px-3 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button onClick={() => handleManualStatus(app.id, 'selected')} disabled={app.status === 'selected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-40 transition cursor-pointer" title="Force Accept Candidate">
-                            Accept
-                          </button>
-                          <button onClick={() => handleManualStatus(app.id, 'rejected')} disabled={app.status === 'rejected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-40 transition cursor-pointer" title="Reject Candidate">
-                            Reject
-                          </button>
-                        </div>
-                      </td>
+                      {permissions.canEdit && (<td className="py-2.5 px-3 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button onClick={() => handleManualStatus(app.id, 'selected')} disabled={app.status === 'selected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white disabled:opacity-40 transition cursor-pointer" title="Force Accept Candidate">
+                              Accept
+                            </button>
+                            <button onClick={() => handleManualStatus(app.id, 'rejected')} disabled={app.status === 'rejected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-secondary hover:bg-secondary-dark text-white disabled:opacity-40 transition cursor-pointer" title="Reject Candidate">
+                              Reject
+                            </button>
+                          </div>
+                        </td>)}
                     </tr>;
         })}
             </tbody>
@@ -407,4 +448,11 @@ export default function AdmissionExamMarksProcessPage() {
         </div>
       </div>
     </div>;
+}
+export default function AdmissionExamMarksProcessPage() {
+    return <Suspense fallback={<div className="p-12 flex justify-center items-center">
+          <div className="loader loader-md"/>
+        </div>}>
+      <ExamMarksProcessContent />
+    </Suspense>;
 }

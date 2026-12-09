@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
 import { queryDb, pool } from 'src/lib/database/db';
-import { verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
+import { getStudentActionPermissions, verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
+import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import {
+    fetchStudentExitsCache,
+    invalidateStudentExitsCache,
+    invalidateStudentsCache,
+} from 'src/lib/redis/redisClient';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyStudentStaffAccess(request, context, 'view');
@@ -31,6 +37,7 @@ export async function GET(request: any, context: any) {
              COALESCE(i.blood_group, i.data->>'blood_group') AS blood_group,
              COALESCE(i.number, i.phone, i.data->>'number') AS student_phone,
              g.data->>'father_name' AS father_name, g.data->>'guardian_phone' AS guardian_phone,
+             dept.name AS department_name,
              c.name AS class_name,
              sec.name AS section_name,
              ses.name AS session_name,
@@ -40,18 +47,28 @@ export async function GET(request: any, context: any) {
       JOIN website_students s ON e.student_id = s.id
       LEFT JOIN website_student_info i ON s.id = i.student_id
       LEFT JOIN website_student_guardians g ON s.id = g.student_id
+      LEFT JOIN website_departments dept ON s.department_id = dept.id
       LEFT JOIN website_classes c ON e.last_class_id = c.id OR (e.last_class_id IS NULL AND s.class_id = c.id)
       LEFT JOIN website_sections sec ON e.last_section_id = sec.id OR (e.last_section_id IS NULL AND s.section_id = sec.id)
       LEFT JOIN website_sessions ses ON e.last_session_id = ses.id OR (e.last_session_id IS NULL AND s.session_id = ses.id)
       LEFT JOIN website_staffs st ON e.recorded_by_staff_id = st.id
       LEFT JOIN website_student_tcs tc ON e.tc_id = tc.id
     `;
+        const academicConfig = await getWebsiteAcademicConfig(website);
+        const enabledDimensions = getEnabledAcademicDimensions(academicConfig);
+        const permissions = getStudentActionPermissions(auth);
         if (id) {
             const res = await queryDb(`${baseSelect} WHERE e.website_id = $1 AND e.id = $2 LIMIT 1`, [website.id, id]);
             if (res.rows.length === 0) {
                 return NextResponse.json({ success: false, error: 'Student exit record not found.' }, { status: 404 });
             }
-            return NextResponse.json({ success: true, payload: { exit: res.rows[0] } });
+            return NextResponse.json({
+                success: true,
+                academicConfig,
+                enabledDimensions,
+                permissions,
+                payload: { exit: res.rows[0], academicConfig, enabledDimensions, permissions },
+            });
         }
         const conditions = ['e.website_id = $1'];
         const values = [website.id];
@@ -86,21 +103,21 @@ export async function GET(request: any, context: any) {
             pIdx++;
         }
         const whereClause = `WHERE ${conditions.join(' AND ')}`;
-        const [countRes, listRes] = await Promise.all([
-            queryDb(`SELECT COUNT(*) AS total
+        const cacheKey = JSON.stringify({ studentId, exitType, classId, sessionId, search, page, limit });
+        const exitData = await fetchStudentExitsCache(website.id, cacheKey, async () => {
+            const [countRes, listRes] = await Promise.all([
+                queryDb(`SELECT COUNT(*) AS total
          FROM website_student_exits e
          JOIN website_students s ON e.student_id = s.id
          LEFT JOIN website_student_info i ON s.id = i.student_id
          ${whereClause}`, values),
-            queryDb(`${baseSelect}
+                queryDb(`${baseSelect}
          ${whereClause}
          ORDER BY e.exit_date DESC, e.id DESC
          LIMIT $${pIdx++} OFFSET $${pIdx++}`, [...values, limit, offset]),
-        ]);
-        const total = parseInt(countRes.rows[0]?.total || '0', 10);
-        return NextResponse.json({
-            success: true,
-            payload: {
+            ]);
+            const total = parseInt(countRes.rows[0]?.total || '0', 10);
+            return {
                 exits: listRes.rows,
                 pagination: {
                     page,
@@ -108,6 +125,18 @@ export async function GET(request: any, context: any) {
                     total,
                     totalPages: Math.ceil(total / limit),
                 },
+            };
+        });
+        return NextResponse.json({
+            success: true,
+            academicConfig,
+            enabledDimensions,
+            permissions,
+            payload: {
+                ...exitData,
+                academicConfig,
+                enabledDimensions,
+                permissions,
             },
         });
     }
@@ -125,7 +154,7 @@ export async function POST(request: any, context: any) {
         }
         const { website, staffSession } = auth;
         const body = await request.json();
-        const staffId = staffSession?.id || staffSession?.staff?.id || null;
+        const staffId = auth.isCreator ? null : (Number(auth.staff?.id || staffSession?.staff_id || staffSession?.id) || null);
         const { student_id, exit_type, exit_date = new Date().toISOString().split('T')[0], reason = '', destination_institution = '', destination_address = '', last_class_id, last_section_id, last_session_id, tc_id, financial_clearance = true, library_clearance = true, hall_clearance = true, clearance_notes = '', } = body;
         const validExitTypes = ['graduated', 'transferred', 'dropped_out', 'rusticated'];
         if (!validExitTypes.includes(exit_type)) {
@@ -177,6 +206,10 @@ export async function POST(request: any, context: any) {
        VALUES ($1, $2, FALSE, CURRENT_TIMESTAMP)
        ON CONFLICT (student_id) DO UPDATE SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP`, [website.id, student_id]);
         await client.query('COMMIT');
+        await Promise.all([
+            invalidateStudentExitsCache(website.id),
+            invalidateStudentsCache(website.id),
+        ]);
         return NextResponse.json({
             success: true,
             message: `Student departure marked as '${exit_type}' successfully.`,
@@ -232,6 +265,7 @@ export async function PUT(request: any, context: any) {
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Exit record not found.' }, { status: 404 });
         }
+        await invalidateStudentExitsCache(website.id);
         return NextResponse.json({
             success: true,
             message: 'Student exit record updated successfully.',
@@ -267,6 +301,10 @@ export async function DELETE(request: any, context: any) {
        VALUES ($1, $2, TRUE, CURRENT_TIMESTAMP)
        ON CONFLICT (student_id) DO UPDATE SET is_active = TRUE, updated_at = CURRENT_TIMESTAMP`, [website.id, studentId]);
         await client.query('COMMIT');
+        await Promise.all([
+            invalidateStudentExitsCache(website.id),
+            invalidateStudentsCache(website.id),
+        ]);
         return NextResponse.json({
             success: true,
             message: 'Exit record cancelled and student reactivated successfully.',

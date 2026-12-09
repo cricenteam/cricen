@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import { verifyAdmissionStaffAccess } from 'src/lib/middleware/admission-auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }

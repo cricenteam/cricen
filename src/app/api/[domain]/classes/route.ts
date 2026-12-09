@@ -19,7 +19,7 @@ export async function GET(request: any, context: any) {
               ci.summary AS summary,
               COALESCE(ci.description, c.description) AS detailed_description,
               COALESCE(ci.expected_cost, 0.00) AS expected_cost,
-              COALESCE((SELECT COUNT(*) FROM website_academic_subjects was WHERE was.class_id = c.id AND was.website_id = c.website_id), 0)::int AS subject_count
+              COALESCE((SELECT COUNT(*) FROM website_academic_subject was WHERE was.class_id = c.id AND was.website_id = c.website_id), 0)::int AS subject_count
        FROM website_classes c
        LEFT JOIN website_class_information ci ON ci.class_id = c.id AND ci.website_id = c.website_id
        WHERE c.website_id = $1

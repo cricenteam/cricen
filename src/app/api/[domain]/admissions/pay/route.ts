@@ -4,6 +4,7 @@ import { resolveWebsiteFromRequest, getCreatorSession } from 'src/lib/middleware
 import { getStaffSession } from 'src/lib/middleware/staff';
 import { processSecureAdmissionFeePayment } from 'src/lib/database/paymentGateways';
 import { notifyStaffAllowed } from 'src/lib/notifications/service';
+import { invalidateAdmissionsCache } from 'src/lib/redis/redisClient';
 export async function POST(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -112,6 +113,7 @@ export async function POST(request: any, context: any) {
                 referenceType: 'website_payment',
                 referenceId: txnId,
             });
+            await invalidateAdmissionsCache(website.id);
             return NextResponse.json({
                 success: true,
                 message: 'Admission fee recorded as PAID via Cash Counter.',
@@ -143,6 +145,7 @@ export async function POST(request: any, context: any) {
             referenceType: 'website_payment',
             referenceId: payResult.transaction_id || appId,
         });
+        await invalidateAdmissionsCache(website.id);
         return NextResponse.json({
             success: true,
             message: payResult.message,

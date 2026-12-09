@@ -30,7 +30,7 @@ export default function StudentRegistrationPage() {
     const [classes, setClasses] = useState<any>([]);
     const [sections, setSections] = useState<any>([]);
     const [sessions, setSessions] = useState<any>([]);
-    const [loadingMetadata, setLoadingMetadata] = useState<any>(false);
+    const [loadingMetadata, setLoadingMetadata] = useState<any>(true);
 
     const createManualRow = (seed: string | number = `${Date.now()}-${Math.random()}`) => ({
         key: String(seed),
@@ -102,39 +102,31 @@ export default function StudentRegistrationPage() {
     const fileInputRef = useRef<any>(null);
 
     useEffect(() => {
+        let isMounted = true;
         const fetchAcademicData = async () => {
             setLoadingMetadata(true);
             try {
-                const [cfgRes, dRes, cRes, sRes, sesRes] = await Promise.all([
-                    fetch(getApiEndpoint('staff/panel/academic-config')).then((r: any) => r.json()).catch(() => ({})),
-                    fetch(getApiEndpoint('staff/panel/departments')).then((r: any) => r.json()).catch(() => ({})),
-                    fetch(getApiEndpoint('staff/panel/classes')).then((r: any) => r.json()).catch(() => ({})),
-                    fetch(getApiEndpoint('staff/panel/sections')).then((r: any) => r.json()).catch(() => ({})),
-                    fetch(getApiEndpoint('staff/panel/sessions')).then((r: any) => r.json()).catch(() => ({})),
-                ]);
-                if (cfgRes?.config) {
-                    setAcademicConfig({
-                        ...DEFAULT_CONFIG,
-                        ...cfgRes.config,
-                        labels: { ...DEFAULT_CONFIG.labels, ...(cfgRes.config.labels || {}) },
-                    });
-                }
-                const depts = dRes?.payload?.departments || dRes?.payload || dRes?.departments || [];
-                if (Array.isArray(depts)) {
-                    setDepartments(depts);
-                }
-                const cls = cRes?.payload?.classes || cRes?.payload || cRes?.classes || [];
-                if (Array.isArray(cls)) {
-                    setClasses(cls);
-                }
-                const secs = sRes?.payload?.sections || sRes?.payload || sRes?.sections || [];
-                if (Array.isArray(secs)) {
-                    setSections(secs);
-                }
-                const ses = sesRes?.payload?.sessions || sesRes?.payload || sesRes?.sessions || [];
-                if (Array.isArray(ses)) {
-                    setSessions(ses);
-                    const currentSes = ses.find((s: any) => s.is_current) || ses[0];
+                const resJson = await fetch(getApiEndpoint('staff/panel/students?metadata=1')).then((r: any) => r.json()).catch(() => ({}));
+                if (!isMounted) return;
+                const rawCfg = resJson?.academicConfig || resJson?.payload?.academicConfig;
+                const mergedCfg = rawCfg ? {
+                    ...DEFAULT_CONFIG,
+                    ...rawCfg,
+                    labels: { ...DEFAULT_CONFIG.labels, ...(rawCfg.labels || {}) },
+                } : DEFAULT_CONFIG;
+                setAcademicConfig(mergedCfg);
+                const payload = resJson?.payload || resJson || {};
+                const depts = mergedCfg.use_department ? (payload.departments || []) : [];
+                const cls = mergedCfg.use_class ? (payload.classes || []) : [];
+                const secs = mergedCfg.use_section ? (payload.sections || []) : [];
+                const ses = mergedCfg.use_session ? (payload.sessions || []) : [];
+
+                setDepartments(Array.isArray(depts) ? depts : []);
+                setClasses(Array.isArray(cls) ? cls : []);
+                setSections(Array.isArray(secs) ? secs : []);
+                setSessions(Array.isArray(ses) ? ses : []);
+                if (mergedCfg.use_session && Array.isArray(ses) && ses.length > 0) {
+                    const currentSes = ses.find((s: any) => s.status === 'active') || ses[0];
                     if (currentSes) {
                         setSingleSessionId(String(currentSes.id));
                     }
@@ -144,10 +136,11 @@ export default function StudentRegistrationPage() {
                 console.error('Failed to load academic metadata:', err);
             }
             finally {
-                setLoadingMetadata(false);
+                if (isMounted) setLoadingMetadata(false);
             }
         };
         fetchAcademicData();
+        return () => { isMounted = false; };
     }, [getApiEndpoint]);
 
     const labels = academicConfig.labels || DEFAULT_CONFIG.labels;
@@ -156,26 +149,8 @@ export default function StudentRegistrationPage() {
     const classLabel = labels.class || 'Class';
     const sectionLabel = labels.section || 'Section';
 
-    const availableClasses = useMemo(() => {
-        return classes.filter((c: any) => {
-            if (academicConfig.use_department && singleDepartmentId && c.department_id && String(c.department_id) !== String(singleDepartmentId)) {
-                return false;
-            }
-            if (academicConfig.use_session && singleSessionId && c.session_id && String(c.session_id) !== String(singleSessionId)) {
-                return false;
-            }
-            return true;
-        });
-    }, [classes, academicConfig.use_department, academicConfig.use_session, singleDepartmentId, singleSessionId]);
-
-    const availableSections = useMemo(() => {
-        return sections.filter((sec: any) => {
-            if (academicConfig.use_class && singleClassId && sec.class_id && String(sec.class_id) !== String(singleClassId)) {
-                return false;
-            }
-            return true;
-        });
-    }, [sections, academicConfig.use_class, singleClassId]);
+    const availableClasses = classes;
+    const availableSections = sections;
 
     const handleAddManualRow = () => {
         setManualStudents((prev: any[]) => [...prev, createManualRow()]);
@@ -506,11 +481,11 @@ export default function StudentRegistrationPage() {
     return (<div className="w-full space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
             Student Registration Workstation
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Register enrollment records into <code>website_students</code> manually or via Excel sheet. Students will complete their personal info and password at Setup.
+            Register student enrollment records manually or via Excel sheet. Students complete personal info and password at Student Setup.
           </p>
         </div>
 
@@ -532,8 +507,9 @@ export default function StudentRegistrationPage() {
           </button>))}
       </div>
 
-      {loadingMetadata && (<div className="text-xs text-slate-500 py-2">Loading institution academic configuration...</div>)}
-
+      {loadingMetadata ? (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-12 flex justify-center">
+          <div className="loader loader-sm"/>
+        </div>) : (<>
       {activeTab === 'single' && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-2xs space-y-5">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -544,51 +520,51 @@ export default function StudentRegistrationPage() {
             </p>
           </div>
 
-          {singleSuccessResult && (<div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200 space-y-2.5">
+          {singleSuccessResult && (<div className="p-4 rounded bg-secondary/10 border border-secondary/30 text-xs text-slate-900 dark:text-white space-y-2.5">
               <div className="flex items-center justify-between font-bold">
-                <span className="flex items-center gap-1.5">
-                  <FiCheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400"/>
+                <span className="flex items-center gap-1.5 text-secondary-dark dark:text-secondary-light">
+                  <FiCheckCircle className="w-4 h-4 text-secondary dark:text-secondary-light"/>
                   {(singleSuccessResult.students?.length || 1) > 1
-                    ? `${singleSuccessResult.students.length} Students Registered in website_students!`
-                    : 'Student Registered in website_students!'}
+                    ? `${singleSuccessResult.students.length} Students Registered Successfully`
+                    : 'Student Registered Successfully'}
                 </span>
                 <button type="button" onClick={() => setSingleSuccessResult(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                   x
                 </button>
               </div>
-              <p className="text-[11px] text-emerald-800 dark:text-emerald-300">
-                Academic enrollment records created with <code>is_completed = FALSE</code>. Students can verify their registration details and complete their profile at the Student Setup page.
+              <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                Academic enrollment records created as pending setup. Students can verify their registration details and complete their profile at the Student Setup page.
               </p>
               <div className="space-y-1.5 max-h-40 overflow-y-auto pt-1">
-                {(singleSuccessResult.students || (singleSuccessResult.student ? [singleSuccessResult.student] : [])).map((st: any, idx: number) => (<div key={st.id || st.registration_no || idx} className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[11px] px-2.5 py-1.5 rounded bg-white/70 dark:bg-slate-900/60 border border-emerald-200/80 dark:border-emerald-800/60">
+                {(singleSuccessResult.students || (singleSuccessResult.student ? [singleSuccessResult.student] : [])).map((st: any, idx: number) => (<div key={st.id || st.registration_no || idx} className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[11px] px-2.5 py-1.5 rounded bg-white dark:bg-slate-900 border border-secondary/20">
                     <div>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-sans">Reg No:</span> {st.registration_no}
+                      <span className="text-secondary dark:text-secondary-light font-sans">Reg No:</span> {st.registration_no}
                     </div>
                     <div>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-sans">Roll No:</span> {st.roll_no || 'N/A'}
+                      <span className="text-secondary dark:text-secondary-light font-sans">Roll No:</span> {st.roll_no || 'N/A'}
                     </div>
                     <div>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-sans">Status:</span> Pending Setup
+                      <span className="text-secondary dark:text-secondary-light font-sans">Status:</span> Pending Setup
                     </div>
                   </div>))}
               </div>
               <div className="pt-1 flex items-center gap-2">
-                <span className="font-semibold text-emerald-800 dark:text-emerald-300 font-sans">Setup Page:</span>
-                <input type="text" readOnly value={setupPortalUrl} className="flex-1 px-2 py-1 text-[10px] font-mono bg-white dark:bg-slate-900 rounded border border-emerald-300 dark:border-emerald-700"/>
-                <button type="button" onClick={() => copyToClipboard(setupPortalUrl)} className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-semibold cursor-pointer inline-flex items-center gap-1">
+                <span className="font-semibold text-secondary-dark dark:text-secondary-light font-sans">Setup Page:</span>
+                <input type="text" readOnly value={setupPortalUrl} className="flex-1 px-2 py-1 text-[10px] font-mono bg-white dark:bg-slate-900 rounded border border-secondary/30"/>
+                <button type="button" onClick={() => copyToClipboard(setupPortalUrl)} className="px-2.5 py-1 bg-secondary hover:bg-secondary-dark text-white rounded text-[10px] font-semibold cursor-pointer inline-flex items-center gap-1">
                   <FiCopy className="w-3 h-3"/>
                   <span>Copy URL</span>
                 </button>
               </div>
             </div>)}
 
-          {manualBatchErrors.length > 0 && (<div className="p-3.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 text-xs text-rose-900 dark:text-rose-200 space-y-1.5">
-              <div className="flex items-center justify-between font-semibold">
+          {manualBatchErrors.length > 0 && (<div className="p-3.5 rounded bg-primary/10 border border-primary/30 text-xs text-slate-900 dark:text-white space-y-1.5">
+              <div className="flex items-center justify-between font-semibold text-primary-dark dark:text-primary-light">
                 <span className="flex items-center gap-1.5">
-                  <FiAlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400"/>
+                  <FiAlertCircle className="w-4 h-4 text-primary dark:text-primary-light"/>
                   Some students could not be registered:
                 </span>
-                <button type="button" onClick={() => setManualBatchErrors([])} className="text-rose-400 hover:text-rose-600 cursor-pointer">
+                <button type="button" onClick={() => setManualBatchErrors([])} className="text-primary hover:text-primary-dark cursor-pointer">
                   x
                 </button>
               </div>
@@ -631,7 +607,7 @@ export default function StudentRegistrationPage() {
                       <select required={Boolean(academicConfig.require_session)} value={singleSessionId} onChange={(e: any) => setSingleSessionId(e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
                         <option value="">Select {sessionLabel}</option>
                         {sessions.map((s: any) => (<option key={s.id} value={s.id}>
-                            {s.name} {s.is_current ? '(Current)' : ''}
+                            {s.name} {s.status === 'active' ? '(Active)' : ''}
                           </option>))}
                       </select>
                     </div>)}
@@ -690,15 +666,15 @@ export default function StudentRegistrationPage() {
                           ? 'Registration number already exists in this institution.'
                           : '';
                   const displayError = row.error || inlineDuplicateMsg;
-                  return (<div key={row.key} className={`p-3 rounded-lg border transition-colors ${displayError
-                    ? 'border-rose-300 dark:border-rose-800 bg-rose-50/40 dark:bg-rose-950/20'
+                  return (<div key={row.key} className={`p-3 rounded border transition-colors ${displayError
+                    ? 'border-primary/40 bg-primary/5'
                     : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40'}`}>
                     <div className="flex flex-col sm:flex-row sm:items-end gap-3">
                       <div className="flex items-center justify-between sm:pb-2 sm:w-8 shrink-0">
                         <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-200/80 dark:bg-slate-800 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-300">
                           {idx + 1}
                         </span>
-                        {manualStudents.length > 1 && (<button type="button" onClick={() => handleRemoveManualRow(row.key)} title="Remove student row" aria-label="Remove student row" className="sm:hidden p-1.5 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer">
+                        {manualStudents.length > 1 && (<button type="button" onClick={() => handleRemoveManualRow(row.key)} title="Remove student row" aria-label="Remove student row" className="sm:hidden p-1.5 rounded text-primary hover:bg-primary/10 transition-colors cursor-pointer">
                             <FiTrash2 className="w-3.5 h-3.5"/>
                           </button>)}
                       </div>
@@ -707,7 +683,7 @@ export default function StudentRegistrationPage() {
                         <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                           Registration Number * (Unique)
                         </label>
-                        <input type="text" required value={row.registration_no} onChange={(e: any) => handleUpdateManualRow(row.key, 'registration_no', e.target.value)} placeholder="e.g. 2026001" className={`w-full px-3 py-2 bg-white dark:bg-slate-900 border rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary font-mono ${displayError ? 'border-rose-400 dark:border-rose-700' : 'border-slate-200 dark:border-slate-800'}`}/>
+                        <input type="text" required value={row.registration_no} onChange={(e: any) => handleUpdateManualRow(row.key, 'registration_no', e.target.value)} placeholder="e.g. 2026001" className={`w-full px-3 py-2 bg-white dark:bg-slate-900 border rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary font-mono ${displayError ? 'border-primary' : 'border-slate-200 dark:border-slate-800'}`}/>
                       </div>
 
                       <div className="flex-1">
@@ -721,12 +697,12 @@ export default function StudentRegistrationPage() {
                         {idx === manualStudents.length - 1 && (<button type="button" onClick={handleAddManualRow} title="Add another student" aria-label="Add another student" className="p-2 rounded border border-primary/40 bg-primary/10 hover:bg-primary hover:text-white text-primary transition-colors cursor-pointer">
                             <FiPlus className="w-4 h-4"/>
                           </button>)}
-                        {manualStudents.length > 1 && (<button type="button" onClick={() => handleRemoveManualRow(row.key)} title="Remove student row" aria-label="Remove student row" className="p-2 rounded border border-slate-200 dark:border-slate-700 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer">
+                        {manualStudents.length > 1 && (<button type="button" onClick={() => handleRemoveManualRow(row.key)} title="Remove student row" aria-label="Remove student row" className="p-2 rounded border border-slate-200 dark:border-slate-700 text-primary hover:bg-primary/10 transition-colors cursor-pointer">
                             <FiTrash2 className="w-4 h-4"/>
                           </button>)}
                       </div>
                     </div>
-                    {displayError && (<p className="mt-1.5 text-[11px] text-rose-600 dark:text-rose-400 font-medium sm:pl-11">
+                    {displayError && (<p className="mt-1.5 text-[11px] text-primary dark:text-primary-light font-medium sm:pl-11">
                         {displayError}
                       </p>)}
                   </div>);
@@ -776,7 +752,7 @@ export default function StudentRegistrationPage() {
                 <span className="font-semibold text-slate-800 dark:text-slate-200">
                   Spreadsheet Preview ({bulkRows.length} rows loaded)
                 </span>
-                <span className="text-[11px] text-emerald-600 font-medium">
+                <span className="text-[11px] text-secondary dark:text-secondary-light font-medium">
                   {bulkRows.filter((r: any) => r.isValid).length} ready for import
                 </span>
               </div>
@@ -799,7 +775,7 @@ export default function StudentRegistrationPage() {
                     {bulkRows.slice(0, 50).map((row: any) => (<tr key={row.rowIdx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                         <td className="px-3 py-1.5 font-mono text-[10px] text-slate-400">{row.rowIdx}</td>
                         <td className="px-3 py-1.5 font-mono font-medium text-slate-900 dark:text-white">
-                          {row.regNo || <span className="text-rose-500 font-sans italic">Missing</span>}
+                          {row.regNo || <span className="text-primary font-sans italic">Missing</span>}
                         </td>
                         {academicConfig.use_department && (<td className="px-3 py-1.5 text-slate-700 dark:text-slate-300">{row.deptName || '—'}</td>)}
                         {academicConfig.use_session && (<td className="px-3 py-1.5 text-slate-500">{row.sessionName || '—'}</td>)}
@@ -807,9 +783,9 @@ export default function StudentRegistrationPage() {
                         {academicConfig.use_section && (<td className="px-3 py-1.5 text-slate-500">{row.sectionName || '—'}</td>)}
                         <td className="px-3 py-1.5 font-mono text-[11px]">{row.rollNo || '—'}</td>
                         <td className="px-3 py-1.5">
-                          {row.isValid ? (<span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          {row.isValid ? (<span className="text-[10px] font-semibold text-secondary dark:text-secondary-light">
                               Valid
-                            </span>) : (<span className="text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                            </span>) : (<span className="text-[10px] font-semibold text-primary dark:text-primary-light">
                               {row.errors.join(', ')}
                             </span>)}
                         </td>
@@ -831,19 +807,20 @@ export default function StudentRegistrationPage() {
                 <span className="text-slate-600 dark:text-slate-400">
                   Total Processed: <strong className="text-slate-900 dark:text-white">{bulkResults.total || 0}</strong>
                 </span>
-                <span className="text-emerald-600 dark:text-emerald-400">
+                <span className="text-secondary dark:text-secondary-light">
                   Successfully Registered: <strong>{bulkResults.successful || 0}</strong>
                 </span>
-                <span className="text-rose-600 dark:text-rose-400">
+                <span className="text-primary dark:text-primary-light">
                   Failed: <strong>{bulkResults.failed || 0}</strong>
                 </span>
               </div>
-              {bulkResults.errors && bulkResults.errors.length > 0 && (<div className="mt-2 text-[11px] text-rose-600 dark:text-rose-400 max-h-32 overflow-y-auto space-y-1">
+              {bulkResults.errors && bulkResults.errors.length > 0 && (<div className="mt-2 text-[11px] text-primary dark:text-primary-light max-h-32 overflow-y-auto space-y-1">
                   {bulkResults.errors.map((err: any, i: any) => (<div key={i}>
                       Row {err.row}: {err.error} ({err.registration_no || ''})
                     </div>))}
                 </div>)}
             </div>)}
         </div>)}
+      </>)}
     </div>);
 }

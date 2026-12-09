@@ -68,7 +68,7 @@ export default function ManagementHallPage() {
       </div>
 
       {error && (
-        <div className="p-3 rounded text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300">
+        <div className="p-3 rounded text-xs bg-secondary/10 border border-secondary/30 text-secondary-dark dark:text-secondary-light">
           {error}
         </div>
       )}
@@ -81,32 +81,32 @@ export default function ManagementHallPage() {
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-indigo-600 tracking-wider">Occupied Seats</p>
-          <div className="text-lg font-bold font-mono text-indigo-600 mt-1">{kpi.occupied_seats ?? 0}</div>
+          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">Occupied Seats</p>
+          <div className="text-lg font-bold font-mono text-secondary dark:text-secondary-light mt-1">{kpi.occupied_seats ?? 0}</div>
           <span className="text-[10px] text-slate-500">of {kpi.total_capacity ?? 0} capacity</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-emerald-600 tracking-wider">Vacant Seats</p>
-          <div className="text-lg font-bold font-mono text-emerald-600 mt-1">{kpi.vacant_seats ?? 0}</div>
-          <span className="text-[10px] text-emerald-600">Ready to assign</span>
+          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">Vacant Seats</p>
+          <div className="text-lg font-bold font-mono text-primary dark:text-primary-light mt-1">{kpi.vacant_seats ?? 0}</div>
+          <span className="text-[10px] text-primary dark:text-primary-light">Ready to assign</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-amber-600 tracking-wider">Pending Requests</p>
-          <div className="text-lg font-bold font-mono text-amber-600 mt-1">{appStats.pending ?? 0}</div>
+          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">Pending Requests</p>
+          <div className="text-lg font-bold font-mono text-secondary dark:text-secondary-light mt-1">{appStats.pending ?? 0}</div>
           <span className="text-[10px] text-slate-500">{appStats.approved ?? 0} approved</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-emerald-600 tracking-wider">Fees Collected</p>
-          <div className="text-lg font-bold font-mono text-emerald-600 mt-1">{currency} {Number(feeMetrics.total_collected ?? 0).toLocaleString()}</div>
+          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">Fees Collected</p>
+          <div className="text-lg font-bold font-mono text-primary dark:text-primary-light mt-1">{currency} {Number(feeMetrics.total_collected ?? 0).toLocaleString()}</div>
           <span className="text-[10px] text-slate-500">{feeMetrics.paid_count ?? 0} invoices paid</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-rose-600 tracking-wider">Pending Dues</p>
-          <div className="text-lg font-bold font-mono text-rose-600 mt-1">{currency} {Number(feeMetrics.total_due ?? 0).toLocaleString()}</div>
+          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">Pending Dues</p>
+          <div className="text-lg font-bold font-mono text-secondary dark:text-secondary-light mt-1">{currency} {Number(feeMetrics.total_due ?? 0).toLocaleString()}</div>
           <span className="text-[10px] text-slate-500">{feeMetrics.unpaid_count ?? 0} unpaid bills</span>
         </div>
       </div>
@@ -168,7 +168,7 @@ export default function ManagementHallPage() {
                     <td className="px-3 py-2 capitalize">{h.gender || 'male'}</td>
                     <td className="px-3 py-2 text-center font-mono">{h.total_rooms ?? 0}</td>
                     <td className="px-3 py-2 text-center font-mono">
-                      <span className="text-indigo-600 font-semibold">{h.occupied_seats ?? 0}</span> / {h.total_seats ?? 0}
+                      <span className="text-primary dark:text-primary-light font-semibold">{h.occupied_seats ?? 0}</span> / {h.total_seats ?? 0}
                     </td>
                     <td className="px-3 py-2 text-right font-mono font-semibold">{h.occupancy_rate ?? 0}%</td>
                   </tr>

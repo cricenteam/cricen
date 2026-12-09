@@ -1,247 +1,242 @@
-import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
-import { getStaffSession, hasStaffModulePermission } from './staff';
-import { getCreatorSession } from './creator';
-import { getOfficerSession } from './officer';
+import { queryDb } from 'src/lib/database/db';
+import { resolveWebsiteFromRequest } from './websiteResolver';
+import { verifyStaffModuleAccess } from './staff';
 import { getTeacherSession } from './teacher';
-import { getStudentSession } from './students';
-import { query } from '../database/db';
+import { getStudentSession } from './student';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { isStudentMatchingAcademicScope, verifyTeacherAcademicPermission } from 'src/lib/exams/examHelpers';
 
-export async function verifyStaffClassroomAccess(request: any, context?: any, action = 'view'): Promise<any> {
+export const CLASSROOM_SECTION_MODULES = [
+  'classroom',
+  'classrooms',
+  'academic-classroom',
+  'teacher-classroom',
+  'subjects',
+  'academic-subject',
+];
+
+const CLASSROOM_JOINED_SELECT = `
+  SELECT c.*,
+         ws.name AS subject_name,
+         ws.code AS subject_code,
+         ws.type AS subject_type,
+         was.full_marks,
+         was.pass_marks,
+         was.is_optional,
+         wd.name AS department_name,
+         wd.code AS department_code,
+         wses.name AS session_name,
+         wc.name AS class_name,
+         wc.code AS class_code,
+         wsec.name AS section_name
+  FROM website_classrooms c
+  LEFT JOIN website_academic_subject was ON was.id = c.academic_subject_id
+  LEFT JOIN website_subjects ws ON ws.id = COALESCE(c.subject_id, was.subject_id)
+  LEFT JOIN website_departments wd ON wd.id = COALESCE(c.department_id, was.department_id)
+  LEFT JOIN website_sessions wses ON wses.id = COALESCE(c.session_id, was.session_id)
+  LEFT JOIN website_classes wc ON wc.id = COALESCE(c.class_id, was.class_id)
+  LEFT JOIN website_sections wsec ON wsec.id = COALESCE(c.section_id, was.section_id)
+`;
+
+export async function verifyStaffClassroomAccess(request: any, context?: any, action: string = 'view') {
+  return verifyStaffModuleAccess(request, context, CLASSROOM_SECTION_MODULES, action);
+}
+
+export async function verifyTeacherClassroomAccess(
+  request: any,
+  context?: any,
+  _action: string = 'view',
+  classroomId: any = null
+): Promise<any> {
   const website = await resolveWebsiteFromRequest(request, context);
   if (!website) {
     return { error: 'Educational institution portal not found.', status: 404, code: 'WEBSITE_NOT_FOUND' };
   }
 
-  const creatorSession = await getCreatorSession(request);
-  if (creatorSession && (String(creatorSession.id) === String(website.creator_id) || creatorSession.isDeveloper)) {
-    return {
-      website,
-      isCreator: true,
-      actor: {
-        type: 'creator',
-        id: creatorSession.id,
-        name: creatorSession.name || 'Administrator',
-        email: creatorSession.email || null,
-        role: 'creator',
-      },
-      allowed: true,
-    };
-  }
-
-  const hasAllowance =
-    (await hasTenantModuleAllowance(website, 'lms')) ||
-    (await hasTenantModuleAllowance(website, 'routine')) ||
-    (await hasTenantModuleAllowance(website, 'sis'));
-  if (!hasAllowance) {
-    return {
-      error: "The 'lms' / 'routine' / 'sis' module is not included in this institution's subscription plan.",
-      status: 403,
-      code: 'MODULE_NOT_SUBSCRIBED',
-      website,
-    };
-  }
-
-  const staffSession = await getStaffSession(request);
-  if (staffSession) {
-    const staffWebsiteId =
-      staffSession?.website_id ||
-      staffSession?.websiteId ||
-      staffSession?.staff?.websiteId ||
-      staffSession?.staff?.website_id;
-
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
-      return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
-    }
-
-    const hasClassroomPerm =
-      hasStaffModulePermission(staffSession, 'lms', action) ||
-      hasStaffModulePermission(staffSession, 'routine', action) ||
-      hasStaffModulePermission(staffSession, 'classrooms', action) ||
-      hasStaffModulePermission(staffSession, 'classroom', action) ||
-      hasStaffModulePermission(staffSession, 'classes', action) ||
-      hasStaffModulePermission(staffSession, 'sis', action);
-
-    if (hasClassroomPerm) {
-      const staffUser = staffSession.staff || staffSession.user || staffSession;
-      return {
-        website,
-        actor: {
-          type: 'staff',
-          id: staffUser?.id || staffSession?.id,
-          name: staffUser?.name || 'Staff Member',
-          email: staffUser?.email || null,
-          role: staffSession?.role || 'staff'
-        },
-        staffSession,
-        allowed: true
-      };
-    }
-  }
-
-  const officerSession = await getOfficerSession(request);
-  if (officerSession && officerSession.officer) {
-    const officer = officerSession.officer;
-    if (officer.website_id && String(officer.website_id) !== String(website.id)) {
-      return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
-    }
-
-    const dept = (officer.department || '').toLowerCase();
-    const isAcademicOrAdmin =
-      dept.includes('academic') ||
-      dept.includes('admin') ||
-      dept.includes('general') ||
-      dept.includes('principal');
-
-    if (isAcademicOrAdmin) {
-      return {
-        website,
-        actor: {
-          type: 'officer',
-          id: officer.id,
-          name: officer.name || 'Officer',
-          email: officer.email,
-          designation: officer.designation,
-          department: officer.department
-        },
-        officerSession,
-        allowed: true
-      };
-    }
-  }
-
-  return {
-    error: `Forbidden: Insufficient privileges to ${action} classrooms. Staff or officer role required.`,
-    status: staffSession || officerSession ? 403 : 401
-  };
-}
-
-export async function verifyTeacherClassroomAccess(request: any, context?: any, action = 'view', classroomId: any = null): Promise<any> {
-  const website = await resolveWebsiteFromRequest(request, context);
-  if (!website) {
-    return { error: 'Educational institution portal not found.', status: 404 };
-  }
-
   const teacherSession = await getTeacherSession(request);
-  if (!teacherSession || !teacherSession.teacher) {
-    return { error: 'Unauthorized: Teacher session required.', status: 401 };
+  if (!teacherSession) {
+    return { error: 'Unauthorized: Please sign in to the Teacher Portal.', status: 401, code: 'UNAUTHORIZED' };
   }
 
-  const teacher = teacherSession.teacher;
-  if (teacher.website_id && String(teacher.website_id) !== String(website.id)) {
-    return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
+  const teacherWebsiteId =
+    teacherSession.website_id ||
+    teacherSession.websiteId ||
+    teacherSession.teacher?.website_id ||
+    teacherSession.teacher?.websiteId;
+
+  if (teacherWebsiteId && String(teacherWebsiteId) !== String(website.id)) {
+    return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
   }
 
-  if (classroomId) {
-    const crRes = await query(
-      `SELECT c.*, cls.name AS class_name, sess.name AS session_name
-       FROM website_classrooms c
-       LEFT JOIN website_classes cls ON cls.id = c.class_id
-       LEFT JOIN website_sessions sess ON sess.id = c.session_id
-       WHERE c.id = $1 AND c.website_id = $2
+  const teacherId = teacherSession.id || teacherSession.teacherId || teacherSession.teacher?.id;
+  if (!teacherId) {
+    return { error: 'Unauthorized: Invalid teacher session.', status: 401, code: 'INVALID_SESSION' };
+  }
+
+  const teacherRes = await queryDb(
+    `SELECT id, website_id, name, email, employee_id, designation_id, is_active
+     FROM website_teachers
+     WHERE id = $1 AND website_id = $2
+     LIMIT 1`,
+    [teacherId, website.id]
+  );
+
+  if (teacherRes.rows.length === 0) {
+    return { error: 'Forbidden: Teacher profile not found for this institution.', status: 403, code: 'TEACHER_NOT_FOUND' };
+  }
+
+  const teacher = teacherRes.rows[0];
+  if (!teacher.is_active) {
+    return { error: 'Forbidden: Your teacher account is currently inactive.', status: 403, code: 'TEACHER_INACTIVE' };
+  }
+
+  if (!classroomId) {
+    return { website, teacher, teacherSession, allowed: true };
+  }
+
+  const parsedClassroomId = parseInt(String(classroomId), 10);
+  if (!Number.isFinite(parsedClassroomId) || parsedClassroomId <= 0) {
+    return { error: 'Invalid classroom identifier.', status: 400, code: 'INVALID_CLASSROOM_ID' };
+  }
+
+  const crRes = await queryDb(
+    `${CLASSROOM_JOINED_SELECT} WHERE c.id = $1 AND c.website_id = $2 LIMIT 1`,
+    [parsedClassroomId, website.id]
+  );
+
+  if (crRes.rows.length === 0) {
+    return { error: 'Classroom not found.', status: 404, code: 'CLASSROOM_NOT_FOUND' };
+  }
+
+  const classroom = crRes.rows[0];
+  let hasAccess = false;
+
+  if (classroom.academic_subject_id || classroom.subject_id) {
+    hasAccess = await verifyTeacherAcademicPermission(website.id, teacher.id, {
+      academic_subject_id: classroom.academic_subject_id,
+      subject_id: classroom.subject_id,
+      department_id: classroom.department_id,
+      session_id: classroom.session_id,
+      class_id: classroom.class_id,
+      section_id: classroom.section_id,
+    });
+  } else {
+    const scopeCheck = await queryDb(
+      `SELECT id FROM website_teacher_academics
+       WHERE website_id = $1
+         AND teacher_id = $2
+         AND ($3::bigint IS NULL OR department_id IS NULL OR department_id = $3)
+         AND ($4::bigint IS NULL OR session_id IS NULL OR session_id = $4)
+         AND ($5::bigint IS NULL OR class_id IS NULL OR class_id = $5)
+         AND ($6::bigint IS NULL OR section_id IS NULL OR section_id = $6)
        LIMIT 1`,
-      [classroomId, website.id]
+      [
+        website.id,
+        teacher.id,
+        classroom.department_id || null,
+        classroom.session_id || null,
+        classroom.class_id || null,
+        classroom.section_id || null,
+      ]
     );
+    hasAccess = scopeCheck.rows.length > 0;
+  }
 
-    if (crRes.rows.length === 0) {
-      return { error: 'Classroom not found.', status: 404 };
-    }
-
-    const classroom = crRes.rows[0];
-
-    const assignmentCheck = await query(
-      `SELECT 
-         (SELECT COUNT(*) FROM website_teacher_academics WHERE website_id = $1 AND teacher_id = $2) AS total_subjects_assigned,
-         (SELECT COUNT(*) FROM website_teacher_academics wta
-          WHERE wta.website_id = $1 AND wta.teacher_id = $2
-            AND (($3::bigint IS NOT NULL AND wta.class_id = $3) OR ($4::bigint IS NOT NULL AND wta.session_id = $4))) AS matching_subjects,
-         (SELECT COUNT(*) FROM website_routines wr
-          JOIN website_academic_subjects was ON was.id = wr.academic_subject_id
-          WHERE wr.website_id = $1 AND wr.teacher_id = $2
-            AND (($3::bigint IS NOT NULL AND was.class_id = $3) OR ($4::bigint IS NOT NULL AND was.session_id = $4))) AS matching_periods`,
-      [website.id, teacher.id, classroom.class_id || null, classroom.session_id || null]
-    );
-
-    const row = assignmentCheck.rows[0];
-    const totalAssigned = parseInt(row.total_subjects_assigned || '0', 10);
-    const matchingSubjects = parseInt(row.matching_subjects || '0', 10);
-    const matchingPeriods = parseInt(row.matching_periods || '0', 10);
-
-    if (totalAssigned > 0 && matchingSubjects === 0 && matchingPeriods === 0) {
-      return {
-        error: `Forbidden: You are not assigned to teach ${classroom.class_name || 'this class'}.`,
-        status: 403
-      };
-    }
-
+  if (!hasAccess) {
     return {
-      website,
-      teacher,
-      classroom,
-      allowed: true
+      error: 'Forbidden: You are not assigned to teach in this classroom.',
+      status: 403,
+      code: 'TEACHER_NOT_ASSIGNED',
     };
   }
 
-  return {
-    website,
-    teacher,
-    allowed: true
-  };
+  return { website, teacher, teacherSession, classroom, allowed: true };
 }
 
-export async function verifyStudentClassroomAccess(request: any, context?: any, classroomId: any = null): Promise<any> {
+export async function verifyStudentClassroomAccess(
+  request: any,
+  context?: any,
+  classroomId: any = null
+): Promise<any> {
   const website = await resolveWebsiteFromRequest(request, context);
   if (!website) {
-    return { error: 'Educational institution portal not found.', status: 404 };
+    return { error: 'Educational institution portal not found.', status: 404, code: 'WEBSITE_NOT_FOUND' };
   }
 
   const studentSession = await getStudentSession(request);
   if (!studentSession) {
-    return { error: 'Unauthorized: Student session required.', status: 401 };
+    return { error: 'Unauthorized: Please sign in to the Student Portal.', status: 401, code: 'UNAUTHORIZED' };
   }
 
-  const student = studentSession.student || studentSession;
-  if (student.website_id && String(student.website_id) !== String(website.id)) {
-    return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
+  const studentWebsiteId =
+    studentSession.website_id ||
+    studentSession.websiteId ||
+    studentSession.student?.website_id ||
+    studentSession.student?.websiteId;
+
+  if (studentWebsiteId && String(studentWebsiteId) !== String(website.id)) {
+    return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
   }
 
-  if (classroomId) {
-    const crRes = await query(
-      `SELECT c.*, cls.name AS class_name, sess.name AS session_name
-       FROM website_classrooms c
-       LEFT JOIN website_classes cls ON cls.id = c.class_id
-       LEFT JOIN website_sessions sess ON sess.id = c.session_id
-       WHERE c.id = $1 AND c.website_id = $2
-       LIMIT 1`,
-      [classroomId, website.id]
-    );
+  const studentId = studentSession.id || studentSession.studentId || studentSession.student?.id;
+  if (!studentId) {
+    return { error: 'Unauthorized: Invalid student session.', status: 401, code: 'INVALID_SESSION' };
+  }
 
-    if (crRes.rows.length === 0) {
-      return { error: 'Classroom not found.', status: 404 };
-    }
+  const stuRes = await queryDb(
+    `SELECT s.id, s.website_id, s.department_id, s.session_id, s.class_id, s.section_id,
+            s.registration_no, s.roll_no, s.status,
+            COALESCE(info.name, info.data->>'name', s.registration_no) AS student_name
+     FROM website_students s
+     LEFT JOIN website_student_info info ON info.student_id = s.id
+     WHERE s.id = $1 AND s.website_id = $2
+     LIMIT 1`,
+    [studentId, website.id]
+  );
 
-    const classroom = crRes.rows[0];
+  if (stuRes.rows.length === 0) {
+    return { error: 'Forbidden: Student profile not found for this institution.', status: 403, code: 'STUDENT_NOT_FOUND' };
+  }
 
-    if (
-      String(classroom.class_id) !== String(student.class_id) ||
-      (classroom.session_id && student.session_id && String(classroom.session_id) !== String(student.session_id))
-    ) {
-      return {
-        error: 'Forbidden: You can only view classrooms belonging to your own enrolled class and session.',
-        status: 403
-      };
-    }
+  const student = stuRes.rows[0];
+  const stuStatus = String(student.status || '').toLowerCase();
+  if (['suspended', 'expelled', 'rejected', 'dropped', 'inactive'].includes(stuStatus)) {
+    return { error: 'Forbidden: Student account is not active.', status: 403, code: 'STUDENT_INACTIVE' };
+  }
 
+  const academicConfig = await getWebsiteAcademicConfig(website.id);
+
+  if (!classroomId) {
+    return { website, student, studentSession, academicConfig, allowed: true };
+  }
+
+  const parsedClassroomId = parseInt(String(classroomId), 10);
+  if (!Number.isFinite(parsedClassroomId) || parsedClassroomId <= 0) {
+    return { error: 'Invalid classroom identifier.', status: 400, code: 'INVALID_CLASSROOM_ID' };
+  }
+
+  const crRes = await queryDb(
+    `${CLASSROOM_JOINED_SELECT} WHERE c.id = $1 AND c.website_id = $2 LIMIT 1`,
+    [parsedClassroomId, website.id]
+  );
+
+  if (crRes.rows.length === 0) {
+    return { error: 'Classroom not found.', status: 404, code: 'CLASSROOM_NOT_FOUND' };
+  }
+
+  const classroom = crRes.rows[0];
+  if (!classroom.is_active) {
+    return { error: 'This classroom is currently inactive.', status: 403, code: 'CLASSROOM_INACTIVE' };
+  }
+
+  const matchesScope = isStudentMatchingAcademicScope(classroom, student, academicConfig);
+  if (!matchesScope) {
     return {
-      website,
-      student,
-      classroom,
-      allowed: true
+      error: 'Forbidden: You are not enrolled in this academic subject classroom.',
+      status: 403,
+      code: 'STUDENT_NOT_ENROLLED',
     };
   }
 
-  return {
-    website,
-    student,
-    allowed: true
-  };
+  return { website, student, studentSession, academicConfig, classroom, allowed: true };
 }

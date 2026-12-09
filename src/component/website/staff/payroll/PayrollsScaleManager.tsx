@@ -218,7 +218,7 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {!isFormOpen ? (<button onClick={openCreateForm} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 rounded transition-colors shadow-2xs cursor-pointer">
+          {!isFormOpen ? (<button onClick={openCreateForm} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded transition-colors shadow-2xs cursor-pointer">
               <span>＋</span>
               <span>New Payroll Scale</span>
             </button>) : (<button onClick={cancelForm} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer">
@@ -229,8 +229,8 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
       </div>
 
       {feedback && (<div className={`p-3 text-xs rounded border ${feedback.type === 'success'
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-300'
-                : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/30 dark:border-rose-800 dark:text-rose-300'}`}>
+                ? 'bg-secondary/10 border-secondary/30 text-secondary'
+                : 'bg-primary/10 border-primary/30 text-primary'}`}>
           <div className="flex justify-between items-center">
             <span>{feedback.message}</span>
             <button onClick={() => setFeedback(null)} className="font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 ml-2 cursor-pointer">
@@ -248,7 +248,7 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Active Scales</p>
-          <p className="text-lg font-semibold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
+          <p className="text-lg font-semibold font-mono text-secondary mt-1">
             {metrics.active}
           </p>
         </div>
@@ -256,7 +256,7 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
           <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">
             {isTeacher ? 'Assigned Teachers' : 'Assigned Staff'}
           </p>
-          <p className="text-lg font-semibold font-mono text-blue-600 dark:text-blue-400 mt-1">
+          <p className="text-lg font-semibold font-mono text-primary mt-1">
             {metrics.totalAssigned}
           </p>
         </div>
@@ -317,7 +317,7 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                   Allowances
                 </p>
-                <span className="text-[11px] font-mono text-blue-600 dark:text-blue-400 font-semibold">
+                <span className="text-[11px] font-mono text-secondary font-semibold">
                   +৳{(calculatedValues.gross - calculatedValues.basic).toLocaleString()} Total
                 </span>
               </div>
@@ -343,10 +343,10 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
 
             <div className="border border-slate-200 dark:border-slate-800 rounded p-3.5 bg-slate-50/40 dark:bg-slate-800/20 space-y-2.5">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
                   Deductions
                 </p>
-                <span className="text-[11px] font-mono text-rose-600 dark:text-rose-400 font-semibold">
+                <span className="text-[11px] font-mono text-primary font-semibold">
                   -৳{calculatedValues.deductions.toLocaleString()} Total
                 </span>
               </div>
@@ -376,14 +376,14 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
                 </span>
               </div>
               <div className="p-1 border-x border-slate-200 dark:border-slate-700">
-                <span className="block text-[10px] text-rose-500 uppercase font-semibold">Total Deductions</span>
-                <span className="text-sm font-bold text-rose-600 dark:text-rose-400">
+                <span className="block text-[10px] text-primary uppercase font-semibold">Total Deductions</span>
+                <span className="text-sm font-bold text-primary">
                   -৳{calculatedValues.deductions.toLocaleString()}
                 </span>
               </div>
               <div className="p-1">
-                <span className="block text-[10px] text-emerald-600 uppercase font-bold">Net Payable</span>
-                <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                <span className="block text-[10px] text-secondary uppercase font-bold">Net Payable</span>
+                <span className="text-sm font-extrabold text-secondary">
                   ৳{calculatedValues.net.toLocaleString()}
                 </span>
               </div>
@@ -409,7 +409,7 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
               <button type="button" onClick={cancelForm} className="px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded border border-slate-300 dark:border-slate-700 transition cursor-pointer">
                 Cancel
               </button>
-              <button type="submit" disabled={saving} className="px-4 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 rounded transition-colors disabled:opacity-50 min-w-[110px] flex items-center justify-center cursor-pointer shadow-xs">
+              <button type="submit" disabled={saving} className="px-4 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded transition-colors disabled:opacity-50 min-w-[110px] flex items-center justify-center cursor-pointer shadow-xs">
                 {saving ? (<div className="loader loader-sm loader-white"/>) : editingPayroll ? ('Update Scale') : ('Create Scale')}
               </button>
             </div>
@@ -424,7 +424,7 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
             </button>)}
         </div>
         <div className="flex items-center gap-2">
-          {!isFormOpen && (<button onClick={openCreateForm} className="px-2.5 py-1 text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded cursor-pointer">
+          {!isFormOpen && (<button onClick={openCreateForm} className="px-2.5 py-1 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded cursor-pointer">
               ＋ Add Scale
             </button>)}
           <span className="text-[11px] text-slate-500 font-mono whitespace-nowrap">
@@ -461,7 +461,7 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
                   <p className="text-slate-400">
                     No payroll scales found matching your criteria.
                   </p>
-                  <button onClick={openCreateForm} className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+                  <button onClick={openCreateForm} className="text-xs text-primary hover:underline cursor-pointer">
                     Click here to create your first payroll scale
                   </button>
                 </td>
@@ -473,7 +473,7 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
             const assignedCount = parseInt(p.assigned_teachers_count || p.assigned_officers_count || 0, 10);
             const isConfirmingDelete = deleteConfirmId === p.id;
             return (<tr key={p.id} className={`transition-colors ${editingPayroll?.id === p.id
-                    ? 'bg-blue-50/50 dark:bg-blue-950/20'
+                    ? 'bg-primary/5'
                     : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
                     <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">
                       <div>{p.title}</div>
@@ -495,10 +495,10 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
                     <td className="py-2.5 px-3 font-mono text-right font-medium text-slate-900 dark:text-white">
                       ৳{Number(p.gross_salary).toLocaleString()}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-right text-rose-600 dark:text-rose-400">
+                    <td className="py-2.5 px-3 font-mono text-right text-primary">
                       -৳{Number(p.total_deductions).toLocaleString()}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-right font-bold text-emerald-600 dark:text-emerald-400">
+                    <td className="py-2.5 px-3 font-mono text-right font-bold text-secondary">
                       ৳{Number(p.net_salary).toLocaleString()}
                     </td>
                     <td className="py-2.5 px-3 text-center">
@@ -508,15 +508,15 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
                     </td>
                     <td className="py-2.5 px-3 text-center">
                       <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-medium ${p.is_active
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                    ? 'bg-secondary/10 text-secondary border border-secondary/20'
                     : 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
                         {p.is_active ? 'Active' : 'Inactive'}
                       </span>
                     </td>
                     <td className="py-2.5 px-3 text-right">
                       {isConfirmingDelete ? (<div className="flex items-center justify-end gap-1">
-                          <span className="text-[10px] text-rose-600 font-semibold mr-1">Confirm?</span>
-                          <button onClick={() => handleDelete(p.id)} disabled={deletingId === p.id} className="px-2 py-0.5 text-[10px] font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded transition cursor-pointer disabled:opacity-50">
+                          <span className="text-[10px] text-primary font-semibold mr-1">Confirm?</span>
+                          <button onClick={() => handleDelete(p.id)} disabled={deletingId === p.id} className="px-2 py-0.5 text-[10px] font-semibold text-white bg-primary hover:bg-primary/90 rounded transition cursor-pointer disabled:opacity-50">
                             {deletingId === p.id ? 'Deleting...' : 'Yes, Delete'}
                           </button>
                           <button onClick={() => setDeleteConfirmId(null)} className="px-1.5 py-0.5 text-[10px] text-slate-500 hover:text-slate-700 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">
@@ -526,7 +526,7 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
                           <button onClick={() => openEditForm(p)} className="px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition cursor-pointer">
                             Edit
                           </button>
-                          <button onClick={() => setDeleteConfirmId(p.id)} className="px-2 py-1 text-[11px] font-medium text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded transition cursor-pointer">
+                          <button onClick={() => setDeleteConfirmId(p.id)} className="px-2 py-1 text-[11px] font-medium text-primary hover:bg-primary/10 rounded transition cursor-pointer">
                             Delete
                           </button>
                         </div>)}

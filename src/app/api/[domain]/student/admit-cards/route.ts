@@ -85,7 +85,7 @@ export async function GET(request: any, context: any) {
 
             const subjectsRes = await queryDb(`SELECT DISTINCT sub.id, sub.name, sub.code
          FROM website_subjects sub
-         JOIN website_academic_subjects was ON was.subject_id = sub.id
+         JOIN website_academic_subject was ON was.subject_id = sub.id
          WHERE sub.website_id = $1
            AND (was.department_id IS NULL OR $2::bigint IS NULL OR was.department_id = $2)
            AND (was.session_id IS NULL OR $3::bigint IS NULL OR was.session_id = $3)

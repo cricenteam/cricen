@@ -1,38 +1,57 @@
 import { NextResponse } from 'next/server';
-import { query } from 'src/lib/database/db';
+import { queryDb } from 'src/lib/database/db';
 import { verifyTeacherClassroomAccess } from 'src/lib/middleware/classroom_auth';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+
 export async function GET(request: any, context: any) {
-    try {
-        const { params } = context;
-        const resolvedParams = await params;
-        const classroomId = resolvedParams?.id;
-        const auth = await verifyTeacherClassroomAccess(request, context, 'view', classroomId);
-        if (auth.error) {
-            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
-        }
-        const classroom = auth.classroom;
-        const subjectsRes = await query(`SELECT DISTINCT ws.id, ws.name, ws.code, ws.type
-       FROM website_subjects ws
-       JOIN website_academic_subjects was ON was.subject_id = ws.id
-       WHERE ws.website_id = $1
-         AND (
-             ($2::bigint IS NOT NULL AND was.class_id = $2)
-             OR ($3::bigint IS NOT NULL AND was.session_id = $3)
-         )
-       ORDER BY ws.name ASC`, [auth.website.id, classroom.class_id || null, classroom.session_id || null]);
-        let subjects = subjectsRes.rows;
-        if (subjects.length === 0) {
-            const allSubjRes = await query(`SELECT id, name, code, type FROM website_subjects WHERE website_id = $1 ORDER BY name ASC`, [auth.website.id]);
-            subjects = allSubjRes.rows;
-        }
-        return NextResponse.json({
-            success: true,
-            classroom,
-            subjects
-        });
+  try {
+    const resolvedParams = await context.params;
+    const classroomId = resolvedParams?.id;
+    const auth = await verifyTeacherClassroomAccess(request, context, 'view', classroomId);
+    if (auth.error) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
-    catch (error: any) {
-        console.error('Error fetching teacher classroom details:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+
+    const classroom = auth.classroom;
+    const academicConfig = await getWebsiteAcademicConfig(auth.website.id);
+
+    let subjects: any[] = [];
+    if (classroom.subject_id) {
+      const subRes = await queryDb(
+        `SELECT id, name, code, type FROM website_subjects WHERE id = $1 AND website_id = $2`,
+        [classroom.subject_id, auth.website.id]
+      );
+      subjects = subRes.rows;
+    } else {
+      const subRes = await queryDb(
+        `SELECT DISTINCT s.id, s.name, s.code, s.type
+         FROM website_academic_subject was
+         JOIN website_subjects s ON s.id = was.subject_id
+         WHERE was.website_id = $1
+           AND ($2::bigint IS NULL OR was.department_id IS NULL OR was.department_id = $2)
+           AND ($3::bigint IS NULL OR was.session_id IS NULL OR was.session_id = $3)
+           AND ($4::bigint IS NULL OR was.class_id IS NULL OR was.class_id = $4)
+           AND ($5::bigint IS NULL OR was.section_id IS NULL OR was.section_id = $5)
+         ORDER BY s.name ASC`,
+        [
+          auth.website.id,
+          classroom.department_id || null,
+          classroom.session_id || null,
+          classroom.class_id || null,
+          classroom.section_id || null,
+        ]
+      );
+      subjects = subRes.rows;
     }
+
+    return NextResponse.json({
+      success: true,
+      classroom,
+      subjects,
+      academicConfig,
+    });
+  } catch (error: any) {
+    console.error('Error fetching classroom workspace metadata:', error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
 }

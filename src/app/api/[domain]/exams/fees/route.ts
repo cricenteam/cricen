@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
+import { invalidateExamsCache } from 'src/lib/redis/redisClient';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyExamAccess(request, context, 'view');
@@ -97,6 +98,9 @@ export async function POST(request: any, context: any) {
         if (!exam_id || !fee_title?.trim() || amount === undefined) {
             return NextResponse.json({ success: false, error: 'Exam ID, fee title, and fee amount are required.' }, { status: 400 });
         }
+        if (parseFloat(amount) < 0 || parseFloat(late_fee || 0) < 0) {
+            return NextResponse.json({ success: false, error: 'Fee amount and late fee cannot be negative.' }, { status: 400 });
+        }
         const examCheck = await queryDb(`SELECT id FROM website_exams WHERE id = $1 AND website_id = $2`, [exam_id, auth.website.id]);
         if (examCheck.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Examination not found.' }, { status: 404 });
@@ -114,6 +118,7 @@ export async function POST(request: any, context: any) {
             description?.trim() || null,
             status
         ]);
+        await invalidateExamsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Exam fee created successfully.',
@@ -160,6 +165,7 @@ export async function PUT(request: any, context: any) {
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Fee not found or forbidden.' }, { status: 404 });
         }
+        await invalidateExamsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Exam fee updated successfully.',
@@ -193,6 +199,7 @@ export async function DELETE(request: any, context: any) {
         if (deleteRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Fee not found or already deleted.' }, { status: 404 });
         }
+        await invalidateExamsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Exam fee deleted successfully.'

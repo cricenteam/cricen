@@ -1,15 +1,29 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import {
+    getAdmissionActionPermissions,
+    resolveStaffActorId,
+    verifyAdmissionStaffAccess,
+} from 'src/lib/middleware/admission-auth';
 import { hashPassword } from 'src/lib/middleware/students';
 import { checkInstitutionEmailAvailability } from 'src/lib/database/emailUniqueness';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { buildStudentSetupUrl } from 'src/lib/student/urls';
+import {
+    fetchAdmissionApplicantsCache,
+    invalidateAdmissionsCache,
+    invalidateStudentExitsCache,
+    invalidateStudentFilterMetadataCache,
+    invalidateStudentIdsCache,
+    invalidateStudentsCache,
+    invalidateStudentVerifyCache,
+} from 'src/lib/redis/redisClient';
+
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -17,15 +31,19 @@ export async function GET(request: any, context: any) {
         const { searchParams } = new URL(request.url);
         const circularId = searchParams.get('circular_id') || searchParams.get('admission_id');
         const academicConfig = await getWebsiteAcademicConfig(auth.website);
+        const permissions = getAdmissionActionPermissions(auth);
 
-        const candidateParams: any[] = [websiteId];
-        let circularFilterSql = '';
-        if (circularId) {
-            circularFilterSql = ` AND a.admission_id = $2`;
-            candidateParams.push(parseInt(circularId, 10));
-        }
+        const cacheKey = `enrollment:${circularId || 'all'}:${academicConfig.use_department ? 1 : 0}${academicConfig.use_session ? 1 : 0}${academicConfig.use_class ? 1 : 0}${academicConfig.use_section ? 1 : 0}`;
+        const payload = await fetchAdmissionApplicantsCache(websiteId, cacheKey, async () => {
+            const candidateParams: any[] = [websiteId];
+            let circularFilterSql = '';
+            if (circularId) {
+                circularFilterSql = ` AND a.admission_id = $2`;
+                candidateParams.push(parseInt(circularId, 10));
+            }
 
-        const candidatesRes = await queryDb(`
+            const [candidatesRes, enrolledRes, departmentsRes, classesRes, sessionsRes, sectionsRes] = await Promise.all([
+                queryDb(`
       SELECT a.*,
              adm.title AS circular_title,
              adm.department_id AS circular_department_id,
@@ -56,17 +74,8 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_admission_applicant_images img ON img.applicant_id = a.id
       WHERE a.website_id = $1 AND a.status IN ('selected', 'accepted')${circularFilterSql}
       ORDER BY a.merit_position ASC NULLS LAST, a.created_at ASC
-    `, candidateParams);
-        const enrichedCandidates = candidatesRes.rows.map((row: any) => ({
-            ...row,
-            ...(row.info_data || {}),
-            ...(row.guardian_data || {}),
-            ...(row.address_data || {}),
-            roll_no: row.exam_roll || row.info_data?.roll_no || null,
-            merit_rank: row.merit_position ?? null,
-            merit_score: row.score ?? 0
-        }));
-        const enrolledRes = await queryDb(`
+    `, candidateParams),
+                queryDb(`
       SELECT a.id, a.application_no, a.applicant_name, a.email, a.phone,
              a.enrolled_at, a.enrolled_student_id,
              s.registration_no, s.roll_no AS student_roll_no,
@@ -80,23 +89,46 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_sessions ses ON ses.id = s.session_id
       WHERE a.website_id = $1 AND a.status = 'enrolled'
       ORDER BY a.enrolled_at DESC LIMIT 20
-    `, [websiteId]);
-        const [departmentsRes, classesRes, sessionsRes, sectionsRes] = await Promise.all([
-            queryDb(`SELECT id, name, code FROM website_departments WHERE website_id = $1 ORDER BY order_no ASC, name ASC`, [websiteId]),
-            queryDb(`SELECT id, name FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
-            queryDb(`SELECT id, name, (status = 'active') AS is_current FROM website_sessions WHERE website_id = $1 ORDER BY id DESC`, [websiteId]),
-            queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
-        ]);
+    `, [websiteId]),
+                academicConfig.use_department
+                    ? queryDb(`SELECT id, name, code FROM website_departments WHERE website_id = $1 AND is_active = TRUE ORDER BY order_no ASC, name ASC`, [websiteId])
+                    : Promise.resolve({ rows: [] }),
+                academicConfig.use_class
+                    ? queryDb(`SELECT id, name, code FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId])
+                    : Promise.resolve({ rows: [] }),
+                academicConfig.use_session
+                    ? queryDb(`SELECT id, name, status, (status = 'active') AS is_current FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, name DESC, id DESC`, [websiteId])
+                    : Promise.resolve({ rows: [] }),
+                academicConfig.use_section
+                    ? queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [websiteId])
+                    : Promise.resolve({ rows: [] }),
+            ]);
+
+            const enrichedCandidates = candidatesRes.rows.map((row: any) => ({
+                ...row,
+                ...(row.info_data || {}),
+                ...(row.guardian_data || {}),
+                ...(row.address_data || {}),
+                roll_no: row.exam_roll || row.info_data?.roll_no || null,
+                merit_rank: row.merit_position ?? null,
+                merit_score: row.score ?? 0
+            }));
+            return {
+                candidates: enrichedCandidates,
+                ready_candidates: enrichedCandidates,
+                recently_enrolled: enrolledRes.rows,
+                departments: departmentsRes.rows,
+                classes: classesRes.rows,
+                sections: sectionsRes.rows,
+                sessions: sessionsRes.rows,
+            };
+        });
         return NextResponse.json({
             success: true,
             academic_config: academicConfig,
-            candidates: enrichedCandidates,
-            ready_candidates: enrichedCandidates,
-            recently_enrolled: enrolledRes.rows,
-            departments: departmentsRes.rows,
-            classes: classesRes.rows,
-            sections: sectionsRes.rows,
-            sessions: sessionsRes.rows
+            academicConfig,
+            permissions,
+            ...payload,
         });
     }
     catch (error: any) {
@@ -106,7 +138,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'create');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -211,7 +243,7 @@ export async function POST(request: any, context: any) {
         }
         const setupToken = crypto.randomBytes(32).toString('hex');
         const setupTokenExpires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-        const staffId = auth.user?.id || null;
+        const staffId = resolveStaffActorId(auth);
         const enrollResult = await queryDb(`SELECT fn_enroll_admission_applicant($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) AS new_student_id`, [
             auth.website.id,
             appId,
@@ -230,6 +262,14 @@ export async function POST(request: any, context: any) {
         if (!newStudentId) {
             throw new Error('Enrollment RPC failed to return a student ID.');
         }
+        await Promise.all([
+            invalidateAdmissionsCache(auth.website.id),
+            invalidateStudentsCache(auth.website.id),
+            invalidateStudentVerifyCache(auth.website.id),
+            invalidateStudentFilterMetadataCache(auth.website.id),
+            invalidateStudentIdsCache(auth.website.id),
+            invalidateStudentExitsCache(auth.website.id),
+        ]).catch(() => {});
         const student = {
             id: newStudentId,
             registration_no: finalRegNo,

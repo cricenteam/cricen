@@ -29,10 +29,12 @@ function ApplicantsContent() {
     const [applicants, setApplicants] = useState<any>([]);
     const [circulars, setCirculars] = useState<any>([]);
     const [academicConfig, setAcademicConfig] = useState<any>(DEFAULT_ACADEMIC_CONFIG);
+    const [permissions, setPermissions] = useState<any>({ canView: true, canCreate: true, canEdit: true, canDelete: true });
     const [loading, setLoading] = useState<any>(true);
     const [statusFilter, setStatusFilter] = useState<any>('all');
     const [selectedCircularId, setSelectedCircularId] = useState<any>(initialCircularId);
     const [searchTerm, setSearchTerm] = useState<any>('');
+    const [appliedSearch, setAppliedSearch] = useState<any>('');
     const [statusCounts, setStatusCounts] = useState<any>({
         all: 0,
         incomplete: 0,
@@ -60,6 +62,16 @@ function ApplicantsContent() {
             .then((data: any) => {
             if (data?.success) {
                 setCirculars(data.circulars || []);
+                if (data.academic_config) {
+                    setAcademicConfig({
+                        ...DEFAULT_ACADEMIC_CONFIG,
+                        ...data.academic_config,
+                        labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
+                    });
+                }
+                if (data.permissions) {
+                    setPermissions(data.permissions);
+                }
             }
         })
             .catch((err: any) => console.error('Error fetching circulars:', err));
@@ -67,16 +79,17 @@ function ApplicantsContent() {
     const selectedCircular = useMemo(() => {
         return circulars.find((c: any) => String(c.id) === String(selectedCircularId)) || null;
     }, [circulars, selectedCircularId]);
-    const fetchApplicants = useCallback(async (showLoader: any = false) => {
+    const fetchApplicants = useCallback(async (showLoader: any = false, searchOverride?: string) => {
         if (showLoader)
             setLoading(true);
         try {
+            const activeSearch = searchOverride !== undefined ? searchOverride : appliedSearch;
             let url = `${apiBase}/staff/panel/admissions/applicants?status=${statusFilter}&sort_by=${sortBy}`;
             if (selectedCircularId) {
                 url += `&admission_id=${selectedCircularId}`;
             }
-            if (searchTerm.trim()) {
-                url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+            if (activeSearch.trim()) {
+                url += `&search=${encodeURIComponent(activeSearch.trim())}`;
             }
             const res = await fetch(url);
             if (!res.ok) {
@@ -91,6 +104,9 @@ function ApplicantsContent() {
                         ...data.academic_config,
                         labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
                     });
+                }
+                if (data.permissions) {
+                    setPermissions(data.permissions);
                 }
                 if (data.status_counts) {
                     setStatusCounts({
@@ -116,60 +132,18 @@ function ApplicantsContent() {
         finally {
             setLoading(false);
         }
-    }, [apiBase, statusFilter, selectedCircularId, searchTerm, sortBy]);
+    }, [apiBase, statusFilter, selectedCircularId, appliedSearch, sortBy]);
     useEffect(() => {
-        let isMounted = true;
-        (async () => {
-            try {
-                let url = `${apiBase}/staff/panel/admissions/applicants?status=${statusFilter}&sort_by=${sortBy}`;
-                if (selectedCircularId) {
-                    url += `&admission_id=${selectedCircularId}`;
-                }
-                if (searchTerm.trim()) {
-                    url += `&search=${encodeURIComponent(searchTerm.trim())}`;
-                }
-                const res = await fetch(url);
-                if (!res.ok)
-                    return;
-                const data = await res.json();
-                if (isMounted && data.success) {
-                    setApplicants(data.applicants || []);
-                    if (data.academic_config) {
-                        setAcademicConfig({
-                            ...DEFAULT_ACADEMIC_CONFIG,
-                            ...data.academic_config,
-                            labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
-                        });
-                    }
-                    if (data.status_counts) {
-                        setStatusCounts({
-                            all: data.status_counts.all || 0,
-                            incomplete: data.status_counts.incomplete || 0,
-                            unpaid: data.status_counts.unpaid || 0,
-                            paid: data.status_counts.paid || 0,
-                            completed: data.status_counts.completed || 0,
-                            selected: data.status_counts.selected || 0,
-                            rejected: data.status_counts.rejected || 0,
-                            enrolled: data.status_counts.enrolled || 0
-                        });
-                    }
-                }
-            }
-            catch (err: any) {
-                console.error(err);
-            }
-            finally {
-                if (isMounted)
-                    setLoading(false);
-            }
-        })();
-        return () => {
-            isMounted = false;
-        };
-    }, [apiBase, statusFilter, selectedCircularId, searchTerm, sortBy]);
+        fetchApplicants(true);
+    }, [fetchApplicants]);
     const handleSearchSubmit = (e: any) => {
         e.preventDefault();
-        fetchApplicants(true);
+        const trimmed = searchTerm.trim();
+        if (trimmed === appliedSearch) {
+            fetchApplicants(true, trimmed);
+        } else {
+            setAppliedSearch(trimmed);
+        }
     };
     const handleEvaluate = async (applicantId: any, newStatus: any) => {
         setActionLoadingId(applicantId);
@@ -403,42 +377,42 @@ function ApplicantsContent() {
     }, [applicants, statusFilter]);
     return (<div className="w-full space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        <Link href={tenantUrl('/staff-panel/admission-incomplete')} className="flex items-center justify-between p-3 rounded-lg border border-amber-200 dark:border-amber-800/80 bg-amber-50/70 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 transition shadow-2xs group">
+        <Link href={tenantUrl('/staff-panel/admission-incomplete')} className="flex items-center justify-between p-3 rounded-lg border border-secondary/30 dark:border-secondary/40 bg-secondary/5 dark:bg-secondary/10 text-secondary-dark dark:text-secondary-light hover:bg-secondary/10 transition shadow-2xs group">
           <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"/>
+            <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"/>
             <div>
               <p className="text-xs font-bold flex items-center gap-1.5">
                 Incomplete Submissions
-                <span className="px-1.5 py-0.2 bg-amber-200 dark:bg-amber-900/60 rounded text-[10px] font-mono">
+                <span className="px-1.5 py-0.2 bg-secondary/15 dark:bg-secondary/25 rounded text-[10px] font-mono">
                   {statusCounts.incomplete}
                 </span>
               </p>
-              <p className="text-[11px] text-amber-700/80 dark:text-amber-400">
+              <p className="text-[11px] text-secondary/80 dark:text-secondary-light/80">
                 Step 1 draft drop-offs isolated strictly in /admission-incomplete
               </p>
             </div>
           </div>
-          <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 group-hover:translate-x-0.5 transition-transform">
+          <span className="text-xs font-semibold text-secondary dark:text-secondary-light group-hover:translate-x-0.5 transition-transform">
             Manage &rarr;
           </span>
         </Link>
 
-        <Link href={tenantUrl('/staff-panel/admission-spam')} className="flex items-center justify-between p-3 rounded-lg border border-rose-200 dark:border-rose-800/80 bg-rose-50/70 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 hover:bg-rose-100/70 transition shadow-2xs group">
+        <Link href={tenantUrl('/staff-panel/admission-spams')} className="flex items-center justify-between p-3 rounded-lg border border-primary/30 dark:border-primary/40 bg-primary/5 dark:bg-primary/10 text-primary-dark dark:text-primary-light hover:bg-primary/10 transition shadow-2xs group">
           <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"/>
+            <span className="w-2 h-2 rounded-full bg-primary animate-pulse"/>
             <div>
               <p className="text-xs font-bold flex items-center gap-1.5">
                 Unpaid Applications (Spam)
-                <span className="px-1.5 py-0.2 bg-rose-200 dark:bg-rose-900/60 rounded text-[10px] font-mono">
+                <span className="px-1.5 py-0.2 bg-primary/15 dark:bg-primary/25 rounded text-[10px] font-mono">
                   {statusCounts.unpaid}
                 </span>
               </p>
-              <p className="text-[11px] text-rose-700/80 dark:text-rose-400">
-                Unpaid submissions isolated strictly in /admission-spam
+              <p className="text-[11px] text-primary/80 dark:text-primary-light/80">
+                Unpaid submissions isolated strictly in /admission-spams
               </p>
             </div>
           </div>
-          <span className="text-xs font-semibold text-rose-700 dark:text-rose-300 group-hover:translate-x-0.5 transition-transform">
+          <span className="text-xs font-semibold text-primary dark:text-primary-light group-hover:translate-x-0.5 transition-transform">
             Review Spams &rarr;
           </span>
         </Link>
@@ -453,38 +427,47 @@ function ApplicantsContent() {
         </button>
 
         <button onClick={() => setStatusFilter('completed')} className={`p-2.5 rounded border text-left transition cursor-pointer ${statusFilter === 'completed'
-            ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700 ring-1 ring-blue-400'
+            ? 'bg-primary/10 dark:bg-primary/20 border-primary/40 ring-1 ring-primary/40'
             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50'}`}>
-          <span className="text-[10px] text-blue-600 uppercase font-bold block">Completed</span>
-          <span className="text-base font-bold text-blue-600 dark:text-blue-400 font-mono">{statusCounts.completed}</span>
+          <span className="text-[10px] text-primary dark:text-primary-light uppercase font-bold block">Completed</span>
+          <span className="text-base font-bold text-primary dark:text-primary-light font-mono">{statusCounts.completed}</span>
         </button>
 
         <button onClick={() => setStatusFilter('selected')} className={`p-2.5 rounded border text-left transition cursor-pointer ${statusFilter === 'selected'
-            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 ring-1 ring-emerald-400'
+            ? 'bg-primary/15 dark:bg-primary/25 border-primary/50 ring-1 ring-primary'
             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50'}`}>
-          <span className="text-[10px] text-emerald-600 uppercase font-bold block">Selected</span>
-          <span className="text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono">{statusCounts.selected}</span>
+          <span className="text-[10px] text-primary-dark dark:text-primary-light uppercase font-bold block">Selected</span>
+          <span className="text-base font-bold text-primary-dark dark:text-primary-light font-mono">{statusCounts.selected}</span>
         </button>
 
         <button onClick={() => setStatusFilter('rejected')} className={`p-2.5 rounded border text-left transition cursor-pointer ${statusFilter === 'rejected'
-            ? 'bg-slate-100 dark:bg-slate-800 border-rose-300 dark:border-rose-700 ring-1 ring-rose-400'
+            ? 'bg-secondary/10 dark:bg-secondary/20 border-secondary/40 ring-1 ring-secondary/50'
             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50'}`}>
-          <span className="text-[10px] text-rose-500 uppercase font-bold block">Rejected</span>
-          <span className="text-base font-bold text-rose-500 font-mono">{statusCounts.rejected}</span>
+          <span className="text-[10px] text-secondary dark:text-secondary-light uppercase font-bold block">Rejected</span>
+          <span className="text-base font-bold text-secondary dark:text-secondary-light font-mono">{statusCounts.rejected}</span>
         </button>
 
         <button onClick={() => setStatusFilter('enrolled')} className={`p-2.5 rounded border text-left transition cursor-pointer ${statusFilter === 'enrolled'
-            ? 'bg-teal-50 dark:bg-teal-950/40 border-teal-300 dark:border-teal-700 ring-1 ring-teal-400'
+            ? 'bg-primary/10 dark:bg-primary/20 border-primary/40 ring-1 ring-primary/40'
             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50'}`}>
-          <span className="text-[10px] text-teal-600 uppercase font-bold block">Enrolled</span>
-          <span className="text-base font-bold text-teal-600 dark:text-teal-400 font-mono">{statusCounts.enrolled}</span>
+          <span className="text-[10px] text-primary dark:text-primary-light uppercase font-bold block">Enrolled</span>
+          <span className="text-base font-bold text-primary dark:text-primary-light font-mono">{statusCounts.enrolled}</span>
         </button>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
         <form onSubmit={handleSearchSubmit} className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-          <div className="relative flex-1 sm:w-64">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none"/>
+          <div className="flex items-center gap-1.5 flex-1 sm:w-72">
+            <input type="text" placeholder="Search name, app no, phone..." value={searchTerm} onChange={(e: any) => {
+                const val = e.target.value;
+                setSearchTerm(val);
+                if (!val.trim() && appliedSearch) {
+                    setAppliedSearch('');
+                }
+            }} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-primary"/>
+            <button type="submit" className="px-2.5 py-1.5 rounded text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+              Search
+            </button>
           </div>
 
           <select value={selectedCircularId} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none cursor-pointer">
@@ -502,36 +485,36 @@ function ApplicantsContent() {
         </form>
 
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
-          {selectedCircular?.selection_method === 'exam' && (<button onClick={handleIssueBulkAdmitCards} disabled={issuingAdmitCards} className="px-3 py-1.5 rounded text-xs font-semibold bg-purple-600 hover:bg-purple-700 text-white transition shadow-2xs cursor-pointer disabled:opacity-50" title="Issue admit cards to all completed applicants">
+          {permissions.canEdit && selectedCircular?.selection_method === 'exam' && (<button onClick={handleIssueBulkAdmitCards} disabled={issuingAdmitCards} className="px-3 py-1.5 rounded text-xs font-semibold bg-secondary hover:bg-secondary-dark text-white transition shadow-2xs cursor-pointer disabled:opacity-50" title="Issue admit cards to all completed applicants">
               {issuingAdmitCards ? 'Issuing...' : 'Issue Admit Cards (All Completed)'}
             </button>)}
 
-          <button onClick={() => fetchApplicants(false)} title="Refresh list" className="p-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer">
+          <button onClick={() => fetchApplicants(true)} title="Refresh list" className="p-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer">
             Refresh
           </button>
 
-          <button onClick={handleDownloadExcel} className="px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-2xs cursor-pointer" title="Download full applicants data as Excel sheet (.xlsx)">
+          <button onClick={handleDownloadExcel} className="px-3 py-1.5 rounded text-xs font-semibold border border-primary/40 bg-primary/10 text-primary dark:text-primary-light hover:bg-primary/20 transition shadow-2xs cursor-pointer" title="Download full applicants data as Excel sheet (.xlsx)">
             Download Excel Sheet
           </button>
 
-          <button onClick={handlePublishResults} disabled={publishing} className="px-3.5 py-1.5 rounded text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition shadow-2xs cursor-pointer disabled:opacity-50" title="Publish results and register selected students into student portal">
-            {publishing ? 'Publishing & Enrolling...' : 'Publish Results'}
-          </button>
+          {permissions.canEdit && (<button onClick={handlePublishResults} disabled={publishing} className="px-3.5 py-1.5 rounded text-xs font-bold bg-primary hover:bg-primary-dark text-white transition shadow-2xs cursor-pointer disabled:opacity-50" title="Publish results and register selected students into student portal">
+              {publishing ? 'Publishing & Enrolling...' : 'Publish Results'}
+            </button>)}
         </div>
       </div>
 
-      {selectedCircular?.selection_method === 'exam' && (<div className="p-3 bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/60 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="text-purple-900 dark:text-purple-200">
+      {selectedCircular?.selection_method === 'exam' && (<div className="p-3 bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/40 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="text-slate-800 dark:text-slate-200">
             <strong>Exam-based intake active</strong> for &apos;{selectedCircular.title}&apos;. Class Capacity: <strong>{selectedCircular.capacity}</strong>.
-            {selectedCircular.admission_exam_date && (<span className="ml-2 font-mono text-[11px]">
+            {selectedCircular.admission_exam_date && (<span className="ml-2 font-mono text-[11px] text-secondary dark:text-secondary-light">
                 Exam Date: {new Date(selectedCircular.admission_exam_date).toLocaleDateString()}
               </span>)}
           </div>
           <div className="flex items-center gap-2">
-            <Link href={tenantUrl(`/staff-panel/admission-exam-marks-upload?admission_id=${selectedCircularId}`)} className="px-2.5 py-1 bg-white dark:bg-slate-800 border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300 rounded font-semibold hover:bg-purple-50 transition">
+            <Link href={tenantUrl(`/staff-panel/admission-exam-marks-upload?admission_id=${selectedCircularId}`)} className="px-2.5 py-1 bg-white dark:bg-slate-800 border border-secondary/40 text-secondary dark:text-secondary-light rounded font-semibold hover:bg-secondary/10 transition">
               Upload Exam Marks (.xlsx)
             </Link>
-            <Link href={tenantUrl(`/staff-panel/admission-exam-marks-process?admission_id=${selectedCircularId}`)} className="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded font-semibold transition">
+            <Link href={tenantUrl(`/staff-panel/admission-exam-marks-process?admission_id=${selectedCircularId}`)} className="px-2.5 py-1 bg-secondary hover:bg-secondary-dark text-white rounded font-semibold transition">
               Process &amp; Auto-Select by Seats
             </Link>
           </div>
@@ -562,10 +545,9 @@ function ApplicantsContent() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {loading ? (<tr>
-                  <td colSpan={14} className="py-12 text-center text-slate-400">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <div className="w-5 h-5 border-2 border-slate-400 border-t-transparent rounded-full animate-spin"/>
-                      <span className="text-xs">Loading applicants...</span>
+                  <td colSpan={14} className="py-12 text-center">
+                    <div className="flex justify-center items-center">
+                      <div className="loader loader-sm"/>
                     </div>
                   </td>
                 </tr>) : filteredApplicants.length === 0 ? (<tr>
@@ -575,11 +557,11 @@ function ApplicantsContent() {
                     </span>
                   </td>
                 </tr>) : (filteredApplicants.map((app: any) => (<tr key={app.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                    <td className="py-2.5 px-3 font-mono font-bold text-sky-600 dark:text-sky-400">
+                    <td className="py-2.5 px-3 font-mono font-bold text-primary dark:text-primary-light">
                       {app.application_no}
                     </td>
 
-                    <td className="py-2.5 px-3 font-mono font-bold text-purple-700 dark:text-purple-300">
+                    <td className="py-2.5 px-3 font-mono font-bold text-secondary dark:text-secondary-light">
                       {app.exam_roll || app.roll_no || '-'}
                     </td>
 
@@ -623,72 +605,76 @@ function ApplicantsContent() {
 
                     <td className="py-2.5 px-3">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${app.payment_status === 'paid'
-                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50'
-                : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50'}`}>
+                ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light border border-primary/30'
+                : 'bg-secondary/10 text-secondary dark:bg-secondary/20 dark:text-secondary-light border border-secondary/30'}`}>
                         {app.payment_status || 'UNPAID'}
                       </span>
                     </td>
 
                     <td className="py-2.5 px-3">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${app.status === 'completed'
-                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200'
+                ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light border border-primary/30'
                 : app.status === 'selected' || app.status === 'accepted'
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200'
+                    ? 'bg-primary text-white border border-primary'
                     : app.status === 'enrolled'
-                        ? 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200'
+                        ? 'bg-primary/15 text-primary-dark dark:bg-primary/25 dark:text-primary-light border border-primary/40'
                         : app.status === 'rejected'
-                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200'
+                            ? 'bg-secondary/10 text-secondary-dark dark:bg-secondary/20 dark:text-secondary-light border border-secondary/30'
                             : app.status === 'paid'
-                                ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200'
-                                : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200'}`}>
+                                ? 'bg-secondary/15 text-secondary dark:bg-secondary/25 dark:text-secondary-light border border-secondary/40'
+                                : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}`}>
                         {app.status || 'incomplete'}
                       </span>
                     </td>
 
                     <td className="py-2.5 px-3">
-                      {app.selection_method === 'exam' ? (app.is_admit_card_issued ? (<span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      {app.selection_method === 'exam' ? (app.is_admit_card_issued ? (<span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light">
                             Issued
-                          </span>) : app.status === 'completed' ? (<button onClick={() => handleIssueSingleAdmitCard(app.id)} disabled={actionLoadingId === app.id} className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer">
+                          </span>) : app.status === 'completed' ? (permissions.canEdit ? (<button onClick={() => handleIssueSingleAdmitCard(app.id)} disabled={actionLoadingId === app.id} className="px-2 py-0.5 rounded text-[10px] font-bold bg-secondary hover:bg-secondary-dark text-white cursor-pointer">
                             Issue Card
-                          </button>) : (<span className="text-[10px] text-slate-400">Needs Completion</span>)) : (<span className="text-[10px] text-slate-400">N/A (Non-Exam)</span>)}
+                          </button>) : (<span className="text-[10px] text-slate-400">Pending Issue</span>)) : (<span className="text-[10px] text-slate-400">Needs Completion</span>)) : (<span className="text-[10px] text-slate-400">N/A (Non-Exam)</span>)}
                     </td>
 
                     <td className="py-2.5 px-3 font-mono text-[11px]">
-                      {editingScoreId === app.id ? (<div className="flex items-center gap-1">
+                      {editingScoreId === app.id && permissions.canEdit ? (<div className="flex items-center gap-1">
                           <input type="number" step="0.1" value={scoreInput} onChange={(e: any) => setScoreInput(e.target.value)} className="w-14 px-1 py-0.5 border border-slate-300 dark:border-slate-700 rounded text-xs"/>
                           <input type="number" value={rankInput} onChange={(e: any) => setRankInput(e.target.value)} className="w-12 px-1 py-0.5 border border-slate-300 dark:border-slate-700 rounded text-xs"/>
-                          <button onClick={() => handleSaveScore(app.id)} className="px-1.5 py-0.5 text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded cursor-pointer font-medium">
+                          <button onClick={() => handleSaveScore(app.id)} className="px-1.5 py-0.5 text-xs text-primary bg-primary/10 hover:bg-primary/20 rounded cursor-pointer font-medium">
                             Save
                           </button>
                           <button onClick={() => setEditingScoreId(null)} className="px-1.5 py-0.5 text-xs text-slate-600 hover:bg-slate-100 rounded cursor-pointer font-medium">
                             X
                           </button>
                         </div>) : (<div onClick={() => {
+                    if (!permissions.canEdit)
+                        return;
                     setEditingScoreId(app.id);
                     setScoreInput(app.score !== null ? String(app.score) : '');
                     setRankInput(app.merit_position !== null ? String(app.merit_position) : '');
-                }} className="cursor-pointer hover:underline text-slate-700 dark:text-slate-300 flex items-center gap-1.5" title="Click to edit Score / Rank">
+                }} className={`${permissions.canEdit ? 'cursor-pointer hover:underline' : ''} text-slate-700 dark:text-slate-300 flex items-center gap-1.5`} title={permissions.canEdit ? 'Click to edit Score / Rank' : 'Merit score'}>
                           <span>{app.score !== null ? `${parseFloat(app.score).toFixed(2)} pts` : '-'}</span>
-                          {app.merit_position && (<span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300">
+                          {app.merit_position && (<span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-secondary/15 text-secondary dark:bg-secondary/25 dark:text-secondary-light">
                               #{app.merit_position}
                             </span>)}
-                          <FiEdit2 className="w-3 h-3 text-slate-400"/>
+                          {permissions.canEdit && <FiEdit2 className="w-3 h-3 text-slate-400"/>}
                         </div>)}
                     </td>
 
                     <td className="py-2.5 px-3 text-right sticky right-0 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-700 shadow-xs">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button onClick={() => handleEvaluate(app.id, 'selected')} disabled={actionLoadingId === app.id || app.status === 'selected' || app.status === 'enrolled'} className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-semibold transition cursor-pointer disabled:opacity-40" title="Select candidate">
-                          Select
-                        </button>
+                        {permissions.canEdit && (<>
+                            <button onClick={() => handleEvaluate(app.id, 'selected')} disabled={actionLoadingId === app.id || app.status === 'selected' || app.status === 'enrolled'} className="px-2.5 py-1 bg-primary hover:bg-primary-dark text-white rounded text-[11px] font-semibold transition cursor-pointer disabled:opacity-40" title="Select candidate">
+                              Select
+                            </button>
 
-                        <button onClick={() => handleEvaluate(app.id, 'rejected')} disabled={actionLoadingId === app.id || app.status === 'rejected'} className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded text-[11px] font-semibold transition cursor-pointer disabled:opacity-40" title="Reject candidate">
-                          Reject
-                        </button>
+                            <button onClick={() => handleEvaluate(app.id, 'rejected')} disabled={actionLoadingId === app.id || app.status === 'rejected'} className="px-2.5 py-1 bg-secondary hover:bg-secondary-dark text-white rounded text-[11px] font-semibold transition cursor-pointer disabled:opacity-40" title="Reject candidate">
+                              Reject
+                            </button>
+                          </>)}
 
-                        <button onClick={() => handleDeleteApplicant(app.id)} disabled={actionLoadingId === app.id} className="p-1 text-slate-400 hover:text-rose-600 transition cursor-pointer" title="Delete applicant record">
-                          <FiTrash2 className="w-3.5 h-3.5"/>
-                        </button>
+                        {permissions.canDelete && (<button onClick={() => handleDeleteApplicant(app.id)} disabled={actionLoadingId === app.id} className="p-1 text-slate-400 hover:text-secondary transition cursor-pointer" title="Delete applicant record">
+                            <FiTrash2 className="w-3.5 h-3.5"/>
+                          </button>)}
                       </div>
                     </td>
                   </tr>)))}
@@ -700,7 +686,7 @@ function ApplicantsContent() {
 }
 export default function AdmissionApplicantsPage() {
     return (<Suspense fallback={<div className="p-12 flex justify-center items-center">
-          <div className="w-6 h-6 border-2 border-slate-400 border-t-transparent rounded-full animate-spin"/>
+          <div className="loader loader-md"/>
         </div>}>
       <ApplicantsContent />
     </Suspense>);

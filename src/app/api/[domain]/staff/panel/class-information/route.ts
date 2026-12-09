@@ -24,7 +24,7 @@ export async function GET(request: any, context: any) {
         const classId = searchParams.get('class_id')?.trim();
         const id = searchParams.get('id')?.trim();
         const classesResult = await queryDb(`SELECT c.id, c.name, c.code, c.max_seats,
-              COALESCE((SELECT COUNT(*) FROM website_academic_subjects was WHERE was.class_id = c.id AND was.website_id = c.website_id), 0)::int AS subject_count
+              COALESCE((SELECT COUNT(*) FROM website_academic_subject was WHERE was.class_id = c.id AND was.website_id = c.website_id), 0)::int AS subject_count
        FROM website_classes c
        WHERE c.website_id = $1
        ORDER BY c.name ASC`, [auth.website.id]);

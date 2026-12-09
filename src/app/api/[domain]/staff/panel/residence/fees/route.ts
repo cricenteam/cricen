@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { pool, queryDb } from 'src/lib/database/db';
-import { verifyResidenceStaffAccess } from 'src/lib/middleware/residence-auth';
+import { getResidenceActionPermissions, verifyResidenceStaffAccess } from 'src/lib/middleware/residence-auth';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { fetchResidenceFeesCache, invalidateResidenceCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
   try {
@@ -15,79 +17,101 @@ export async function GET(request: any, context: any) {
     const monthName = searchParams.get('month_name') || '';
     const search = (searchParams.get('search') || '').trim();
 
-    const conditions = ['p.website_id = $1'];
-    const params: any[] = [website.id];
-    let pIdx = 2;
+    const academicConfig = await getWebsiteAcademicConfig(website.id);
+    const permissions = getResidenceActionPermissions(auth);
+    const currency = website.currency || 'BDT';
 
-    if (status && status !== 'all') {
-      if (status === 'unpaid') {
-        conditions.push(`p.payment_status IN ('unpaid', 'partially_paid', 'failed')`);
-      } else {
-        conditions.push(`p.payment_status = $${pIdx++}`);
-        params.push(status);
+    const cacheKey = `list:st=${status}:h=${hallId || 'all'}:m=${monthName.toLowerCase()}:q=${search.toLowerCase()}`;
+    const data = await fetchResidenceFeesCache(website.id, cacheKey, async () => {
+      const conditions = ['p.website_id = $1'];
+      const params: any[] = [website.id];
+      let pIdx = 2;
+
+      if (status && status !== 'all') {
+        if (status === 'unpaid') {
+          conditions.push(`p.payment_status IN ('unpaid', 'partially_paid', 'failed')`);
+        } else {
+          conditions.push(`p.payment_status = $${pIdx++}`);
+          params.push(status);
+        }
       }
-    }
-    if (hallId) {
-      conditions.push(`p.hall_id = $${pIdx++}`);
-      params.push(hallId);
-    }
-    if (monthName) {
-      conditions.push(`p.month_name ILIKE $${pIdx++}`);
-      params.push(`%${monthName}%`);
-    }
-    if (search) {
-      conditions.push(
-        `(p.invoice_no ILIKE $${pIdx} OR p.title ILIKE $${pIdx} OR COALESCE(p.transaction_id, '') ILIKE $${pIdx} OR stu.registration_no ILIKE $${pIdx} OR stu.roll_no ILIKE $${pIdx} OR COALESCE(info.name, info.data->>'name', '') ILIKE $${pIdx})`
-      );
-      params.push(`%${search}%`);
-      pIdx++;
-    }
+      if (hallId) {
+        conditions.push(`p.hall_id = $${pIdx++}`);
+        params.push(hallId);
+      }
+      if (monthName) {
+        conditions.push(`p.month_name ILIKE $${pIdx++}`);
+        params.push(`%${monthName}%`);
+      }
+      if (search) {
+        conditions.push(
+          `(p.invoice_no ILIKE $${pIdx} OR p.title ILIKE $${pIdx} OR COALESCE(p.transaction_id, '') ILIKE $${pIdx} OR stu.registration_no ILIKE $${pIdx} OR COALESCE(stu.roll_no, '') ILIKE $${pIdx} OR COALESCE(info.name, info.data->>'name', '') ILIKE $${pIdx})`
+        );
+        params.push(`%${search}%`);
+        pIdx++;
+      }
 
-    const [paymentsRes, metricsRes] = await Promise.all([
-      queryDb(
-        `SELECT p.*,
-                h.name AS hall_name,
-                r.room_number,
-                s.seat_number,
-                stu.registration_no,
-                stu.roll_no,
-                COALESCE(info.name, info.data->>'name', 'Student') AS student_name,
-                COALESCE(info.email, info.data->>'email') AS student_email,
-                COALESCE(info.number, info.phone, info.data->>'number') AS student_number,
-                cls.name AS class_name,
-                GREATEST(p.amount + p.fine_amount - p.paid_amount, 0)::numeric(10,2) AS net_due
-         FROM website_hall_fee_payments p
-         JOIN website_students stu ON stu.id = p.student_id
-         LEFT JOIN website_student_info info ON info.student_id = stu.id
-         LEFT JOIN website_classes cls ON cls.id = stu.class_id AND cls.website_id = stu.website_id
-         LEFT JOIN website_halls h ON h.id = p.hall_id
-         LEFT JOIN website_hall_rooms r ON r.id = p.room_id
-         LEFT JOIN website_hall_room_seats s ON s.id = p.seat_id
-         WHERE ${conditions.join(' AND ')}
-         ORDER BY p.created_at DESC, p.id DESC`,
-        params
-      ),
-      queryDb(
-        `SELECT
-           COUNT(*)::int AS total_invoices,
-           COUNT(CASE WHEN payment_status = 'paid' THEN 1 END)::int AS paid_count,
-           COUNT(CASE WHEN payment_status IN ('unpaid', 'partially_paid', 'failed') THEN 1 END)::int AS unpaid_count,
-           COUNT(CASE WHEN payment_status = 'waived' THEN 1 END)::int AS waived_count,
-           COALESCE(SUM(amount + fine_amount), 0)::numeric(12,2) AS total_billed,
-           COALESCE(SUM(paid_amount), 0)::numeric(12,2) AS total_collected,
-           COALESCE(SUM(CASE WHEN payment_status IN ('unpaid', 'partially_paid', 'failed') THEN GREATEST(amount + fine_amount - paid_amount, 0) ELSE 0 END), 0)::numeric(12,2) AS total_due
-         FROM website_hall_fee_payments
-         WHERE website_id = $1`,
-        [website.id]
-      ),
-    ]);
+      const [paymentsRes, metricsRes] = await Promise.all([
+        queryDb(
+          `SELECT p.*,
+                  h.name AS hall_name,
+                  r.room_number,
+                  s.seat_number,
+                  stu.registration_no,
+                  stu.roll_no,
+                  COALESCE(info.name, info.data->>'name', 'Student') AS student_name,
+                  COALESCE(info.email, info.data->>'email') AS student_email,
+                  COALESCE(info.number, info.phone, info.data->>'number') AS student_number,
+                  dept.name AS department_name,
+                  cls.name AS class_name,
+                  sec.name AS section_name,
+                  ses.name AS session_name,
+                  GREATEST(p.amount + p.fine_amount - p.paid_amount, 0)::numeric(10,2) AS net_due
+           FROM website_hall_fee_payments p
+           JOIN website_students stu ON stu.id = p.student_id
+           LEFT JOIN website_student_info info ON info.student_id = stu.id
+           LEFT JOIN website_departments dept ON dept.id = stu.department_id AND dept.website_id = stu.website_id
+           LEFT JOIN website_classes cls ON cls.id = stu.class_id AND cls.website_id = stu.website_id
+           LEFT JOIN website_sections sec ON sec.id = stu.section_id AND sec.website_id = stu.website_id
+           LEFT JOIN website_sessions ses ON ses.id = stu.session_id AND ses.website_id = stu.website_id
+           LEFT JOIN website_halls h ON h.id = p.hall_id
+           LEFT JOIN website_hall_rooms r ON r.id = p.room_id
+           LEFT JOIN website_hall_room_seats s ON s.id = p.seat_id
+           WHERE ${conditions.join(' AND ')}
+           ORDER BY p.created_at DESC, p.id DESC`,
+          params
+        ),
+        queryDb(
+          `SELECT
+             COUNT(*)::int AS total_invoices,
+             COUNT(CASE WHEN payment_status = 'paid' THEN 1 END)::int AS paid_count,
+             COUNT(CASE WHEN payment_status IN ('unpaid', 'partially_paid', 'failed') THEN 1 END)::int AS unpaid_count,
+             COUNT(CASE WHEN payment_status = 'waived' THEN 1 END)::int AS waived_count,
+             COALESCE(SUM(amount + fine_amount), 0)::numeric(12,2) AS total_billed,
+             COALESCE(SUM(paid_amount), 0)::numeric(12,2) AS total_collected,
+             COALESCE(SUM(CASE WHEN payment_status IN ('unpaid', 'partially_paid', 'failed') THEN GREATEST(amount + fine_amount - paid_amount, 0) ELSE 0 END), 0)::numeric(12,2) AS total_due
+           FROM website_hall_fee_payments
+           WHERE website_id = $1`,
+          [website.id]
+        ),
+      ]);
+
+      return {
+        payments: paymentsRes.rows,
+        metrics: metricsRes.rows[0] || {},
+      };
+    });
 
     return NextResponse.json({
       success: true,
-      currency: website.currency || 'BDT',
+      currency,
+      academicConfig,
+      permissions,
       payload: {
-        payments: paymentsRes.rows,
-        metrics: metricsRes.rows[0] || {},
+        ...data,
+        currency,
+        academicConfig,
+        permissions,
       },
     });
   } catch (error: any) {
@@ -196,6 +220,7 @@ export async function POST(request: any, context: any) {
       }
 
       await client.query('COMMIT');
+      await invalidateResidenceCache(website.id);
       return NextResponse.json({
         success: true,
         message: `Generated ${createdCount} hall fee invoice(s)${skippedCount > 0 ? `, skipped ${skippedCount} already billed` : ''}.`,
@@ -228,10 +253,15 @@ export async function POST(request: any, context: any) {
       const inv = invRes.rows[0];
       const totalRequired = parseFloat(inv.amount) + parseFloat(inv.fine_amount || 0);
       const currentPaid = parseFloat(inv.paid_amount || 0);
-      const payNow =
+      const rawPay =
         paid_amount !== undefined && paid_amount !== ''
-          ? Math.max(0, parseFloat(paid_amount))
+          ? parseFloat(paid_amount)
           : Math.max(0, totalRequired - currentPaid);
+      if (isNaN(rawPay) || rawPay <= 0) {
+        await client.query('ROLLBACK');
+        return NextResponse.json({ success: false, error: 'Collected amount must be greater than zero.' }, { status: 400 });
+      }
+      const payNow = Math.min(Math.max(0, totalRequired - currentPaid), rawPay);
       const newPaidTotal = Math.min(totalRequired, currentPaid + payNow);
       const newStatus = newPaidTotal >= totalRequired ? 'paid' : newPaidTotal > 0 ? 'partially_paid' : 'unpaid';
       const txnId = `CASH-HALL-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
@@ -285,6 +315,7 @@ export async function POST(request: any, context: any) {
       }
 
       await client.query('COMMIT');
+      await invalidateResidenceCache(website.id);
       return NextResponse.json({
         success: true,
         message: `Payment of ${inv.currency || currency} ${payNow.toFixed(2)} recorded for ${inv.invoice_no}.`,
@@ -313,6 +344,7 @@ export async function POST(request: any, context: any) {
         return NextResponse.json({ success: false, error: 'Invoice not found.' }, { status: 404 });
       }
       await client.query('COMMIT');
+      await invalidateResidenceCache(website.id);
       return NextResponse.json({
         success: true,
         message: 'Invoice waived.',
@@ -356,6 +388,7 @@ export async function DELETE(request: any, context: any) {
     }
 
     await queryDb(`DELETE FROM website_hall_fee_payments WHERE id = $1 AND website_id = $2`, [id, website.id]);
+    await invalidateResidenceCache(website.id);
     return NextResponse.json({ success: true, message: 'Invoice removed.' });
   } catch (error: any) {
     console.error('Error deleting residence fee invoice:', error);

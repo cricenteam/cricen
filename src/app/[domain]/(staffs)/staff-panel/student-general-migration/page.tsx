@@ -8,39 +8,61 @@ export default function StudentGeneralMigrationPage() {
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<any>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
+    const [academicConfig, setAcademicConfig] = useState<any>(null);
+    const [permissions, setPermissions] = useState<any>({ canEdit: true });
     const [loading, setLoading] = useState<any>(false);
     const [students, setStudents] = useState<any>([]);
     const [selectedIds, setSelectedIds] = useState<any>([]);
+    const [targetDepartmentId, setTargetDepartmentId] = useState<any>('');
     const [targetSessionId, setTargetSessionId] = useState<any>('');
     const [targetClassId, setTargetClassId] = useState<any>('');
     const [targetSectionId, setTargetSectionId] = useState<any>('');
     const [migrating, setMigrating] = useState<any>(false);
+    const [allDepartments, setAllDepartments] = useState<any>([]);
     const [allClasses, setAllClasses] = useState<any>([]);
     const [allSections, setAllSections] = useState<any>([]);
     const [allSessions, setAllSessions] = useState<any>([]);
     useEffect(() => {
-        Promise.all([
-            fetch(getApiEndpoint('staff/panel/classes')).then((r: any) => r.json()).catch(() => ({})),
-            fetch(getApiEndpoint('staff/panel/sections')).then((r: any) => r.json()).catch(() => ({})),
-            fetch(getApiEndpoint('staff/panel/sessions')).then((r: any) => r.json()).catch(() => ({})),
-        ]).then(([c, s, ses]: any) => {
-            setAllClasses(c?.payload?.classes || c?.payload || []);
-            setAllSections(s?.payload?.sections || s?.payload || []);
-            setAllSessions(ses?.payload?.sessions || ses?.payload || []);
-        });
+        let isMounted = true;
+        fetch(getApiEndpoint('staff/panel/students?metadata=1'))
+            .then((r: any) => r.json())
+            .then((resJson: any) => {
+                if (!isMounted) return;
+                const cfg = resJson?.academicConfig || resJson?.payload?.academicConfig || null;
+                if (cfg) setAcademicConfig(cfg);
+                if (resJson?.permissions || resJson?.payload?.permissions) {
+                    setPermissions(resJson.permissions || resJson.payload.permissions);
+                }
+                const payload = resJson?.payload || resJson || {};
+                setAllDepartments(Array.isArray(payload.departments) ? payload.departments : []);
+                setAllClasses(Array.isArray(payload.classes) ? payload.classes : []);
+                setAllSections(Array.isArray(payload.sections) ? payload.sections : []);
+                setAllSessions(Array.isArray(payload.sessions) ? payload.sessions : []);
+            })
+            .catch(() => {});
+        return () => { isMounted = false; };
     }, [getApiEndpoint]);
-    const loadData = async ({ sessionId, classId, sectionId, sessionName, className, sectionName }: any) => {
+    const loadData = async ({ departmentId, sessionId, classId, sectionId, departmentName, sessionName, className, sectionName, academicConfig: barCfg }: any) => {
+        if (barCfg) setAcademicConfig(barCfg);
         setLoading(true);
-        setFilterInfo({ sessionId, classId, sectionId, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, classId, sectionId, departmentName, sessionName, className, sectionName });
         setSelectedIds([]);
         try {
-            const params = new URLSearchParams({ session_id: sessionId, class_id: classId });
-            if (sectionId)
-                params.set('section_id', sectionId);
+            const params = new URLSearchParams();
+            if (departmentId) params.set('department_id', departmentId);
+            if (sessionId) params.set('session_id', sessionId);
+            if (classId) params.set('class_id', classId);
+            if (sectionId) params.set('section_id', sectionId);
             const res = await fetch(getApiEndpoint(`staff/panel/students?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setStudents(data.payload?.students || []);
+                if (data.academicConfig || data.payload?.academicConfig) {
+                    setAcademicConfig(data.academicConfig || data.payload.academicConfig);
+                }
+                if (data.permissions || data.payload?.permissions) {
+                    setPermissions(data.permissions || data.payload.permissions);
+                }
                 setHasFiltered(true);
                 toast.success(`Loaded ${(data.payload?.students || []).length} students.`);
             }
@@ -72,14 +94,15 @@ export default function StudentGeneralMigrationPage() {
     const toggleSelect = (id: any) => {
         setSelectedIds((prev: any) => prev.includes(id) ? prev.filter((item: any) => item !== id) : [...prev, id]);
     };
+    const labels = academicConfig?.labels || { department: 'Department', session: 'Academic Year', class: 'Class', section: 'Section' };
     const handleMigrate = async (e: any) => {
         e.preventDefault();
         if (selectedIds.length === 0) {
             toast.error('Please select at least one student to migrate.');
             return;
         }
-        if (!targetClassId) {
-            toast.error('Please select a Target Class.');
+        if (!targetDepartmentId && !targetSessionId && !targetClassId && !targetSectionId) {
+            toast.error('Please select at least one destination academic target.');
             return;
         }
         setMigrating(true);
@@ -90,8 +113,9 @@ export default function StudentGeneralMigrationPage() {
                 body: JSON.stringify({
                     action: 'migrate',
                     student_ids: selectedIds,
+                    target_department_id: targetDepartmentId || null,
                     target_session_id: targetSessionId || null,
-                    target_class_id: targetClassId,
+                    target_class_id: targetClassId || null,
                     target_section_id: targetSectionId || null,
                 }),
             });
@@ -111,82 +135,96 @@ export default function StudentGeneralMigrationPage() {
             setMigrating(false);
         }
     };
-    const targetAvailableSections = allSections.filter((s: any) => !targetClassId || String(s.class_id) === String(targetClassId));
+    const activeRosterLabel = [
+        academicConfig?.use_department ? filterInfo?.departmentName : null,
+        academicConfig?.use_session ? filterInfo?.sessionName : null,
+        academicConfig?.use_class ? filterInfo?.className : null,
+        academicConfig?.use_section ? filterInfo?.sectionName : null,
+    ].filter(Boolean).join(' • ') || 'Current Filter';
     return (<div className="w-full space-y-4">
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
           General Student Migration &amp; Promotion
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Filter by current academic session, class, and section to promote or transfer students to the next term in batch.
+          Filter students by configured academic hierarchy to promote or transfer batches.
         </p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} title="Source Roster Filter" description="Select current session, class, and section to view eligible students"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title="Source Roster Filter" description="Select configured source hierarchy filters to view eligible students"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState icon="🚀" title="Filter by Session, Class & Section to Promote Students" description="Please select the current Academic Session, Class, and Section above, then click 'View Data' to select students for promotion or transfer."/>) : (<div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-3">
+      {!hasFiltered ? (<StudentFilterEmptyState title="Select Source Filters to Promote Students" description="Choose active academic filters above and click 'View Data' to select students for promotion or transfer."/>) : (<div className="space-y-4">
+          {permissions?.canEdit !== false && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                <span>🎯</span> Destination Standard (Target Migration)
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                Destination Standard (Target Migration)
               </h3>
               <p className="text-[11px] text-slate-500">
-                Specify the destination session, class, and section for selected students
+                Specify destination fields to update for selected students
               </p>
             </div>
 
-            <form onSubmit={handleMigrate} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-end">
-              <div>
+            <form onSubmit={handleMigrate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              {academicConfig?.use_department && (<div>
                 <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                  Target Session
+                  Target {labels.department}
                 </label>
-                <select value={targetSessionId} onChange={(e: any) => setTargetSessionId(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                  <option value="">Keep Current Session</option>
-                  {allSessions.map((ses: any) => (<option key={ses.id} value={ses.id}>
-                      {ses.name} {ses.is_current ? '(Current)' : ''}
+                <select value={targetDepartmentId} onChange={(e: any) => setTargetDepartmentId(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                  <option value="">Keep Current {labels.department}</option>
+                  {allDepartments.map((d: any) => (<option key={d.id} value={d.id}>
+                      {d.name} {d.code ? `(${d.code})` : ''}
                     </option>))}
                 </select>
-              </div>
+              </div>)}
 
-              <div>
+              {academicConfig?.use_session && (<div>
                 <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                  Target Class *
+                  Target {labels.session}
                 </label>
-                <select required value={targetClassId} onChange={(e: any) => {
-                setTargetClassId(e.target.value);
-                setTargetSectionId('');
-            }} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                  <option value="">Select Destination Class</option>
+                <select value={targetSessionId} onChange={(e: any) => setTargetSessionId(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                  <option value="">Keep Current {labels.session}</option>
+                  {allSessions.map((ses: any) => (<option key={ses.id} value={ses.id}>
+                      {ses.name} {ses.status === 'active' ? '(Active)' : ''}
+                    </option>))}
+                </select>
+              </div>)}
+
+              {academicConfig?.use_class && (<div>
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  Target {labels.class}
+                </label>
+                <select value={targetClassId} onChange={(e: any) => setTargetClassId(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                  <option value="">Keep Current {labels.class}</option>
                   {allClasses.map((cls: any) => (<option key={cls.id} value={cls.id}>
                       {cls.name} {cls.code ? `(${cls.code})` : ''}
                     </option>))}
                 </select>
-              </div>
+              </div>)}
 
-              <div>
+              {academicConfig?.use_section && (<div>
                 <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                  Target Section
+                  Target {labels.section}
                 </label>
                 <select value={targetSectionId} onChange={(e: any) => setTargetSectionId(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                  <option value="">Unassigned Section</option>
-                  {targetAvailableSections.map((sec: any) => (<option key={sec.id} value={sec.id}>
+                  <option value="">Keep / Unassigned {labels.section}</option>
+                  {allSections.map((sec: any) => (<option key={sec.id} value={sec.id}>
                       {sec.name}
                     </option>))}
                 </select>
-              </div>
+              </div>)}
 
               <div>
-                <button type="submit" disabled={migrating || selectedIds.length === 0} className="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold shadow-2xs transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5">
-                  {migrating ? 'Migrating...' : `🚀 Promote Selected (${selectedIds.length})`}
+                <button type="submit" disabled={migrating || selectedIds.length === 0} className="w-full py-2 px-3 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold shadow-2xs transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5">
+                  {migrating ? 'Migrating...' : `Promote Selected (${selectedIds.length})`}
                 </button>
               </div>
             </form>
-          </div>
+          </div>)}
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-3">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3">
             <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-100 dark:border-slate-800">
               <span className="font-semibold text-slate-800 dark:text-slate-200">
-                Source Students ({students.length} found in {filterInfo?.className})
+                Source Students ({students.length} found in {activeRosterLabel})
               </span>
               <button type="button" onClick={toggleSelectAll} className="text-xs text-primary font-medium hover:underline cursor-pointer">
                 {selectedIds.length === students.length ? 'Deselect All' : 'Select All'}
@@ -195,7 +233,7 @@ export default function StudentGeneralMigrationPage() {
 
             {students.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400">
                 No students found in source filter.
-              </div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+              </div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
                 <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                   <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
                     <tr>
@@ -205,9 +243,10 @@ export default function StudentGeneralMigrationPage() {
                       <th className="px-3 py-2.5">Reg No</th>
                       <th className="px-3 py-2.5">Roll No</th>
                       <th className="px-3 py-2.5">Full Name</th>
-                      <th className="px-3 py-2.5">Current Class</th>
-                      <th className="px-3 py-2.5">Current Section</th>
-                      <th className="px-3 py-2.5">Current Session</th>
+                      {academicConfig?.use_department && <th className="px-3 py-2.5">{labels.department}</th>}
+                      {academicConfig?.use_class && <th className="px-3 py-2.5">{labels.class}</th>}
+                      {academicConfig?.use_section && <th className="px-3 py-2.5">{labels.section}</th>}
+                      {academicConfig?.use_session && <th className="px-3 py-2.5">{labels.session}</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -226,11 +265,12 @@ export default function StudentGeneralMigrationPage() {
                         <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
                           {s.name || <span className="text-slate-400 italic">Not set</span>}
                         </td>
-                        <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{s.class_name}</td>
-                        <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{s.section_name || '—'}</td>
-                        <td className="px-3 py-2 text-slate-600 dark:text-slate-400 font-mono text-[11px]">
+                        {academicConfig?.use_department && <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{s.department_name || '—'}</td>}
+                        {academicConfig?.use_class && <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{s.class_name || '—'}</td>}
+                        {academicConfig?.use_section && <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{s.section_name || '—'}</td>}
+                        {academicConfig?.use_session && (<td className="px-3 py-2 text-slate-600 dark:text-slate-400 font-mono text-[11px]">
                           {s.session_name || '—'}
-                        </td>
+                        </td>)}
                       </tr>))}
                   </tbody>
                 </table>

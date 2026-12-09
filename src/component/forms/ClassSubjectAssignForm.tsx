@@ -14,7 +14,7 @@ const ClassSubjectAssignForm = ({ classes, teachers, onSuccess, onCancel }: any)
     useEffect(() => {
         const fetchClassSubjects = async () => {
             try {
-                const res = await fetch('/api/class-subjects');
+                const res = await fetch('/api/academic-subject');
                 const data = await res.json();
                 setAllClassSubjects(data.paylod?.assignments || []);
             }
@@ -59,10 +59,11 @@ const ClassSubjectAssignForm = ({ classes, teachers, onSuccess, onCancel }: any)
         }
         setSubmitting(true);
         try {
-            const response = await fetch('/api/class-subject-teachers', {
+            const response = await fetch('/api/academic-subject-teachers', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
+                    academic_subject_id: classSubjectId,
                     class_subject_id: classSubjectId,
                     section_id: sectionId || null,
                     teacher_id: teacherId,

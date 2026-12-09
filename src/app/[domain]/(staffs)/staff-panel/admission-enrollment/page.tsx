@@ -28,6 +28,7 @@ function EnrollmentContent() {
     const [candidates, setCandidates] = useState<any>([]);
     const [circulars, setCirculars] = useState<any>([]);
     const [academicConfig, setAcademicConfig] = useState<any>(DEFAULT_ACADEMIC_CONFIG);
+    const [permissions, setPermissions] = useState<any>({ canView: true, canCreate: true, canEdit: true, canDelete: true });
     const [departments, setDepartments] = useState<any>([]);
     const [classes, setClasses] = useState<any>([]);
     const [sessions, setSessions] = useState<any>([]);
@@ -54,8 +55,20 @@ function EnrollmentContent() {
                 };
             return res.json();
         }).then((data: any) => {
-            if (data?.success && data?.circulars) {
-                setCirculars(data.circulars);
+            if (data?.success) {
+                if (data.academic_config) {
+                    setAcademicConfig({
+                        ...DEFAULT_ACADEMIC_CONFIG,
+                        ...data.academic_config,
+                        labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
+                    });
+                }
+                if (data.permissions) {
+                    setPermissions(data.permissions);
+                }
+                if (data?.circulars) {
+                    setCirculars(data.circulars);
+                }
             }
         }).catch((err: any) => console.error(err));
     }, [apiBase]);
@@ -76,6 +89,9 @@ function EnrollmentContent() {
                         ...data.academic_config,
                         labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
                     });
+                }
+                if (data.permissions) {
+                    setPermissions(data.permissions);
                 }
                 setDepartments(data.departments || []);
                 setClasses(data.classes || []);
@@ -108,10 +124,10 @@ function EnrollmentContent() {
         setEnrollForm({
             registration_no: `${new Date().getFullYear()}-${randSuffix}`,
             roll_no: cand.exam_roll || cand.roll_no || String(cand.merit_position || randSuffix),
-            department_id: cand.circular_department_id ? String(cand.circular_department_id) : '',
-            class_id: cand.circular_class_id ? String(cand.circular_class_id) : '',
+            department_id: academicConfig.use_department && cand.circular_department_id ? String(cand.circular_department_id) : '',
+            class_id: academicConfig.use_class && cand.circular_class_id ? String(cand.circular_class_id) : '',
             section_id: '',
-            session_id: cand.circular_session_id ? String(cand.circular_session_id) : ''
+            session_id: academicConfig.use_session && cand.circular_session_id ? String(cand.circular_session_id) : ''
         });
     };
     const handleEnrollSubmit = async (e: any) => {
@@ -218,25 +234,23 @@ function EnrollmentContent() {
             <span className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
               {candidates.length}
             </span>
-            <span className="text-xs text-indigo-600 dark:text-indigo-400">Selected candidates</span>
+            <span className="text-xs text-primary dark:text-primary-light">Selected candidates</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1">
             <span className="text-[10px] uppercase font-bold tracking-wider">Email Requirement</span>
-            
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold text-slate-900 dark:text-white">Strict Email Match</span>
-            <span className="text-xs text-emerald-600 font-medium">OTP Verified</span>
+            <span className="text-xs text-primary dark:text-primary-light font-medium">OTP Verified</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1">
             <span className="text-[10px] uppercase font-bold tracking-wider">Security State</span>
-            
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold text-slate-900 dark:text-white">Pending Setup</span>
@@ -247,8 +261,7 @@ function EnrollmentContent() {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-indigo-500"/>
+          <input type="text" placeholder="Search name, app no, email, phone..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
         </div>
 
         <div className="flex items-center gap-2">
@@ -288,7 +301,7 @@ function EnrollmentContent() {
                 </tr> : filteredCandidates.map((cand: any) => <tr key={cand.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
-                        {cand.photo_url ? <img src={cand.photo_url} alt={cand.applicant_name} className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"/> : <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold flex items-center justify-center text-xs">
+                        {cand.photo_url ? <img src={cand.photo_url} alt={cand.applicant_name} className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"/> : <div className="w-8 h-8 rounded-full bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary-light font-bold flex items-center justify-center text-xs">
                             {cand.applicant_name?.charAt(0)}
                           </div>}
                         <div>
@@ -303,29 +316,30 @@ function EnrollmentContent() {
                       <div className="font-bold text-slate-900 dark:text-white">
                         {cand.application_no}
                       </div>
-                      <div className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">
+                      <div className="text-[10px] text-secondary dark:text-secondary-light font-semibold">
                         Merit Rank #{cand.merit_position || cand.merit_rank || 'N/A'} ({cand.score ?? cand.merit_score ?? 0} pts)
                       </div>
                     </td>
                     <td className="py-3 px-4">
-                      {academicConfig.use_department && <div className="font-medium text-slate-800 dark:text-slate-200">{cand.department_name || '—'}</div>}
-                      {academicConfig.use_class && <div className="font-medium text-slate-800 dark:text-slate-200">{cand.class_name || '—'}</div>}
-                      {academicConfig.use_session && <div className="text-[10px] text-slate-400">{cand.session_name || '—'}</div>}
+                      {academicConfig.use_department && cand.department_name && <div className="font-medium text-slate-800 dark:text-slate-200">{deptLabel}: {cand.department_name}</div>}
+                      {academicConfig.use_class && cand.class_name && <div className="font-medium text-slate-800 dark:text-slate-200">{classLabel}: {cand.class_name}</div>}
+                      {academicConfig.use_session && cand.session_name && <div className="text-[10px] text-slate-400">{sessionLabel}: {cand.session_name}</div>}
+                      {(!academicConfig.use_department || !cand.department_name) && (!academicConfig.use_class || !cand.class_name) && (!academicConfig.use_session || !cand.session_name) && <span className="text-slate-400">—</span>}
                     </td>
                     <td className="py-3 px-4 font-mono">
                       {cand.email ? <span className="font-semibold text-slate-900 dark:text-white flex items-center gap-1">
                           {cand.email}
-                        </span> : <span className="text-rose-500 italic">No email provided in application</span>}
+                        </span> : <span className="text-secondary italic">No email provided in application</span>}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light">
                         PAID
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right">
-                      <button onClick={() => openEnrollModal(cand)} className="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded text-xs shadow-2xs transition">
-                        Register to Portal
-                      </button>
+                      {permissions.canCreate ? (<button onClick={() => openEnrollModal(cand)} className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded text-xs shadow-2xs transition cursor-pointer">
+                          Register to Portal
+                        </button>) : (<span className="text-[11px] text-slate-400">Read-only</span>)}
                     </td>
                   </tr>)}
             </tbody>
@@ -348,7 +362,7 @@ function EnrollmentContent() {
             <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded border border-slate-200 dark:border-slate-700 space-y-1">
               <div><strong>Candidate:</strong> {enrollingCandidate.applicant_name}</div>
               <div><strong>Application No:</strong> {enrollingCandidate.application_no}</div>
-              <div><strong>Registered Email:</strong> <span className="font-mono text-indigo-600 dark:text-indigo-400">{enrollingCandidate.email}</span></div>
+              <div><strong>Registered Email:</strong> <span className="font-mono text-primary dark:text-primary-light">{enrollingCandidate.email}</span></div>
             </div>
 
             <form onSubmit={handleEnrollSubmit} className="space-y-3">
@@ -414,15 +428,15 @@ function EnrollmentContent() {
                 </div>)}
               </div>
 
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300">
+              <div className="p-3 bg-secondary/5 dark:bg-secondary/10 rounded border border-secondary/30 text-[11px] text-secondary-dark dark:text-secondary-light">
                 <strong>Notice:</strong> An official student identity record will be created in <code>website_students</code> with this email. When the candidate accesses the setup portal, their email will be strictly verified via the institutional email service before they can set a password.
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                <button type="button" onClick={() => setEnrollingCandidate(null)} className="px-3 py-2 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300">
+                <button type="button" onClick={() => setEnrollingCandidate(null)} className="px-3 py-2 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={enrolling} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded disabled:opacity-50">
+                <button type="submit" disabled={enrolling} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-semibold rounded disabled:opacity-50 cursor-pointer">
                   {enrolling ? 'Enrolling...' : 'Confirm Registration'}
                 </button>
               </div>
@@ -433,8 +447,8 @@ function EnrollmentContent() {
       {enrolledSuccessData && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-lg w-full p-5 shadow-xl text-xs space-y-4">
             <div className="text-center space-y-1">
-              <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto text-xl">
-                
+              <div className="w-12 h-12 bg-primary/15 dark:bg-primary/25 text-primary dark:text-primary-light rounded-full flex items-center justify-center mx-auto text-xl font-bold">
+                ✓
               </div>
               <h3 className="font-bold text-base text-slate-900 dark:text-white">
                 Student Enrolled Successfully!
@@ -455,7 +469,7 @@ function EnrollmentContent() {
               </div>
               <div className="flex justify-between">
                 <span>Registration No:</span>
-                <strong className="font-mono text-indigo-600">{enrolledSuccessData.registration_no}</strong>
+                <strong className="font-mono text-primary dark:text-primary-light">{enrolledSuccessData.registration_no}</strong>
               </div>
               <div className="flex justify-between">
                 <span>Roll No:</span>
@@ -463,13 +477,13 @@ function EnrollmentContent() {
               </div>
             </div>
 
-            <div className="p-3 bg-indigo-50 dark:bg-indigo-950/30 rounded border border-indigo-200 dark:border-indigo-800 space-y-2">
-              <span className="font-semibold text-indigo-900 dark:text-indigo-200 block text-[11px]">
+            <div className="p-3 bg-primary/5 dark:bg-primary/10 rounded border border-primary/30 space-y-2">
+              <span className="font-semibold text-primary-dark dark:text-primary-light block text-[11px]">
                 Student Setup Portal Link:
               </span>
               <div className="flex items-center gap-2">
                 <input type="text" readOnly value={enrolledSuccessData.setup_url} className="flex-1 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-slate-800 dark:text-slate-200 font-mono text-[10px]"/>
-                <button onClick={() => copyToClipboard(enrolledSuccessData.setup_url, 'Setup Link')} className="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded font-medium text-[11px] flex items-center gap-1">
+                <button onClick={() => copyToClipboard(enrolledSuccessData.setup_url, 'Setup Link')} className="px-2.5 py-1.5 bg-primary hover:bg-primary-dark text-white rounded font-medium text-[11px] flex items-center gap-1 cursor-pointer">
                   Copy
                 </button>
               </div>
@@ -479,7 +493,7 @@ function EnrollmentContent() {
             </div>
 
             <div className="flex justify-end pt-2">
-              <button onClick={() => setEnrolledSuccessData(null)} className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded text-xs">
+              <button onClick={() => setEnrolledSuccessData(null)} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-semibold rounded text-xs cursor-pointer">
                 Done
               </button>
             </div>

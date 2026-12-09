@@ -1,15 +1,33 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
-import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import {
+    getAdmissionActionPermissions,
+    resolveStaffActorId,
+    verifyAdmissionStaffAccess,
+} from 'src/lib/middleware/admission-auth';
+import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { fetchAdmissionsListCache, invalidateAdmissionsCache } from 'src/lib/redis/redisClient';
+
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const websiteId = auth.website.id;
-        const circularsRes = await queryDb(`
+        const academicConfig = await getWebsiteAcademicConfig(auth.website);
+        const enabledDimensions = getEnabledAcademicDimensions(academicConfig);
+        const permissions = getAdmissionActionPermissions(auth);
+
+        const cacheKey = [
+            academicConfig.use_department ? 'd1' : 'd0',
+            academicConfig.use_session ? 'y1' : 'y0',
+            academicConfig.use_class ? 'c1' : 'c0',
+        ].join(':');
+
+        const payload = await fetchAdmissionsListCache(websiteId, `list:${cacheKey}`, async () => {
+            const [circularsRes, examSubjectsRes, departmentsRes, classesRes, sessionsRes] = await Promise.all([
+                queryDb(`
       SELECT a.*,
              d.name AS department_name,
              d.code AS department_code,
@@ -38,7 +56,7 @@ export async function GET(request: any, context: any) {
         SELECT admission_id,
                COUNT(*)::int AS total_applicants,
                COUNT(CASE WHEN status = 'pending' THEN 1 END)::int AS pending_applicants,
-               COUNT(CASE WHEN status = 'selected' THEN 1 END)::int AS selected_applicants,
+               COUNT(CASE WHEN status IN ('selected', 'accepted') THEN 1 END)::int AS selected_applicants,
                COUNT(CASE WHEN status = 'rejected' THEN 1 END)::int AS rejected_applicants,
                COUNT(CASE WHEN status = 'enrolled' THEN 1 END)::int AS enrolled_applicants,
                COUNT(CASE WHEN status = 'completed' THEN 1 END)::int AS completed_applicants
@@ -48,37 +66,50 @@ export async function GET(request: any, context: any) {
       ) st ON st.admission_id = a.id
       WHERE a.website_id = $1
       ORDER BY a.created_at DESC
-    `, [websiteId]);
-        const examSubjectsRes = await queryDb(`
+    `, [websiteId]),
+                queryDb(`
       SELECT id, admission_id, admission_exam_id, title, mark, time
       FROM website_admission_exam_subjects
       WHERE website_id = $1
       ORDER BY id ASC
-    `, [websiteId]);
-        const subjectsByAdmission: any = {};
-        for (const sub of examSubjectsRes.rows) {
-            if (!subjectsByAdmission[sub.admission_id]) {
-                subjectsByAdmission[sub.admission_id] = [];
+    `, [websiteId]),
+                academicConfig.use_department
+                    ? queryDb(`SELECT id, name, code FROM website_departments WHERE website_id = $1 AND is_active = TRUE ORDER BY order_no ASC, name ASC`, [websiteId])
+                    : Promise.resolve({ rows: [] }),
+                academicConfig.use_class
+                    ? queryDb(`SELECT id, name, code, max_seats FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId])
+                    : Promise.resolve({ rows: [] }),
+                academicConfig.use_session
+                    ? queryDb(`SELECT id, name, status, (status = 'active') AS is_current FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, name DESC, id DESC`, [websiteId])
+                    : Promise.resolve({ rows: [] }),
+            ]);
+
+            const subjectsByAdmission: any = {};
+            for (const sub of examSubjectsRes.rows) {
+                if (!subjectsByAdmission[sub.admission_id]) {
+                    subjectsByAdmission[sub.admission_id] = [];
+                }
+                subjectsByAdmission[sub.admission_id].push(sub);
             }
-            subjectsByAdmission[sub.admission_id].push(sub);
-        }
-        const circularsWithSubjects = circularsRes.rows.map((circ: any) => ({
-            ...circ,
-            exam_subjects: subjectsByAdmission[circ.id] || []
-        }));
-        const [academicConfig, departmentsRes, classesRes, sessionsRes] = await Promise.all([
-            getWebsiteAcademicConfig(auth.website),
-            queryDb(`SELECT id, name, code FROM website_departments WHERE website_id = $1 ORDER BY order_no ASC, name ASC`, [websiteId]),
-            queryDb(`SELECT id, name, max_seats FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
-            queryDb(`SELECT id, name, (status = 'active') AS is_current FROM website_sessions WHERE website_id = $1 ORDER BY id DESC`, [websiteId])
-        ]);
+            const circularsWithSubjects = circularsRes.rows.map((circ: any) => ({
+                ...circ,
+                exam_subjects: subjectsByAdmission[circ.id] || [],
+            }));
+            return {
+                circulars: circularsWithSubjects,
+                departments: departmentsRes.rows,
+                classes: classesRes.rows,
+                sessions: sessionsRes.rows,
+            };
+        });
+
         return NextResponse.json({
             success: true,
             academic_config: academicConfig,
-            circulars: circularsWithSubjects,
-            departments: departmentsRes.rows,
-            classes: classesRes.rows,
-            sessions: sessionsRes.rows
+            academicConfig,
+            enabledDimensions,
+            permissions,
+            ...payload,
         });
     }
     catch (error: any) {
@@ -88,7 +119,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'create');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -135,7 +166,7 @@ export async function POST(request: any, context: any) {
             }
         }
         const validSelectionMethod = ['exam', 'merit', 'manual'].includes(selection_method) ? selection_method : 'manual';
-        const staffId = auth.user?.id || null;
+        const staffId = resolveStaffActorId(auth);
         const insertRes = await queryDb(`
       INSERT INTO website_admissions (
         website_id, department_id, session_id, class_id, title, description,
@@ -229,6 +260,7 @@ export async function POST(request: any, context: any) {
                 }
             }
         }
+        await invalidateAdmissionsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: `Admission circular '${createdAdm.title}' created successfully.`,
@@ -247,7 +279,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -427,6 +459,7 @@ export async function PUT(request: any, context: any) {
                 }
             }
         }
+        await invalidateAdmissionsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Admission circular updated successfully.',
@@ -440,7 +473,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'delete');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -449,7 +482,11 @@ export async function DELETE(request: any, context: any) {
         if (!id) {
             return NextResponse.json({ success: false, error: 'Circular ID is required.' }, { status: 400 });
         }
-        await queryDb(`DELETE FROM website_admissions WHERE id = $1 AND website_id = $2`, [id, auth.website.id]);
+        const delRes = await queryDb(`DELETE FROM website_admissions WHERE id = $1 AND website_id = $2 RETURNING id`, [id, auth.website.id]);
+        if (delRes.rowCount === 0) {
+            return NextResponse.json({ success: false, error: 'Admission circular not found.' }, { status: 404 });
+        }
+        await invalidateAdmissionsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Admission circular deleted successfully.'

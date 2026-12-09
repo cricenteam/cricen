@@ -67,6 +67,8 @@ export default function AdmissionCircularsPage() {
     const apiBase = domain ? `/api/${domain}` : '/api';
     const [circulars, setCirculars] = useState<any>([]);
     const [academicConfig, setAcademicConfig] = useState<any>(DEFAULT_ACADEMIC_CONFIG);
+    const [configLoaded, setConfigLoaded] = useState<any>(false);
+    const [permissions, setPermissions] = useState<any>({ canCreate: true, canEdit: true, canDelete: true });
     const [departments, setDepartments] = useState<any>([]);
     const [sessions, setSessions] = useState<any>([]);
     const [classes, setClasses] = useState<any>([]);
@@ -100,6 +102,10 @@ export default function AdmissionCircularsPage() {
                         labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
                     });
                 }
+                if (data.permissions) {
+                    setPermissions(data.permissions);
+                }
+                setConfigLoaded(true);
                 setDepartments(data.departments || []);
                 setSessions(data.sessions || []);
                 setClasses(data.classes || []);
@@ -133,6 +139,10 @@ export default function AdmissionCircularsPage() {
                             labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
                         });
                     }
+                    if (data.permissions) {
+                        setPermissions(data.permissions);
+                    }
+                    setConfigLoaded(true);
                     setDepartments(data.departments || []);
                     setSessions(data.sessions || []);
                     setClasses(data.classes || []);
@@ -390,6 +400,11 @@ export default function AdmissionCircularsPage() {
             return matchesSearch && matchesStatus && matchesDept && matchesMethod;
         });
     }, [circulars, searchTerm, statusFilter, departmentFilter, selectionMethodFilter]);
+    if (loading && !configLoaded) {
+        return (<div className="w-full p-16 flex justify-center items-center">
+            <div className="loader loader-md"/>
+          </div>);
+    }
     return <div className="w-full space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
@@ -403,41 +418,41 @@ export default function AdmissionCircularsPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Open Circulars</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-xl font-bold text-secondary dark:text-secondary-light font-mono">
               {circulars.filter((c: any) => c.status === 'open').length}
             </span>
-            <span className="text-[10px] font-medium text-emerald-600">Active Intake</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Active Intake</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Applicants</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">
               {circulars.reduce((acc: any, c: any) => acc + (parseInt(c.total_applicants, 10) || 0), 0)}
             </span>
-            <span className="text-[10px] font-medium text-blue-500">Submissions</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Submissions</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Exam Based</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-purple-600 dark:text-purple-400 font-mono">
+            <span className="text-xl font-bold text-secondary-dark dark:text-secondary-light font-mono">
               {circulars.filter((c: any) => c.selection_method === 'exam').length}
             </span>
-            <span className="text-[10px] font-medium text-purple-500">Scheduled Exams</span>
+            <span className="text-[10px] font-medium text-secondary-dark dark:text-secondary-light">Scheduled Exams</span>
           </div>
         </div>
       </div>
 
-      {deleteConfirmId && <div className="p-4 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-slate-900 dark:text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in">
+      {deleteConfirmId && <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 text-slate-900 dark:text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in">
           <div className="flex items-start gap-2.5">
             <div>
-              <p className="text-xs font-bold text-rose-900 dark:text-rose-200">
+              <p className="text-xs font-bold text-primary-dark dark:text-primary-light">
                 Confirm Deleting Admission Circular: {circulars.find((c: any) => c.id === deleteConfirmId)?.title || `#${deleteConfirmId}`}?
               </p>
-              <p className="text-[11px] text-rose-700 dark:text-rose-300/80 mt-0.5">
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                 This will delete the circular configuration, fee structure, and associated exam schedules.
               </p>
             </div>
@@ -446,7 +461,7 @@ export default function AdmissionCircularsPage() {
             <button onClick={() => setDeleteConfirmId(null)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 cursor-pointer">
               Cancel
             </button>
-            <button onClick={() => handleDelete(deleteConfirmId)} disabled={deletingId === deleteConfirmId} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
+            <button onClick={() => handleDelete(deleteConfirmId)} disabled={deletingId === deleteConfirmId} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
               {deletingId === deleteConfirmId ? <>
                   <div className="loader loader-xs loader-white"/>
                   <span>Deleting...</span>
@@ -460,7 +475,7 @@ export default function AdmissionCircularsPage() {
       {isFormOpen && <div ref={formSectionRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm space-y-4 animate-fade-in">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-600"/>
+              <span className="w-2.5 h-2.5 rounded-full bg-primary"/>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 {editingCircular ? `Edit Admission Circular: ${editingCircular.title}` : 'Create New Admission Circular'}
               </h3>
@@ -474,22 +489,22 @@ export default function AdmissionCircularsPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               <div className="md:col-span-2">
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Circular Title <span className="text-rose-500">*</span>
+                  Circular Title <span className="text-primary">*</span>
                 </label>
                 <input type="text" value={form.title} onChange={(e: any) => setForm({
                 ...form,
                 title: e.target.value
-            })} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-medium"/>
+            })} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-medium"/>
               </div>
 
               {academicConfig.use_department && (<div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Target {deptLabel} {academicConfig.require_department ? <span className="text-rose-500">*</span> : '(Optional)'}
+                  Target {deptLabel} {academicConfig.require_department ? <span className="text-primary">*</span> : '(Optional)'}
                 </label>
                 <select value={form.department_id} onChange={(e: any) => setForm({
                 ...form,
                 department_id: e.target.value
-            })} required={Boolean(academicConfig.require_department)} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer">
+            })} required={Boolean(academicConfig.require_department)} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
                   <option value="">Select {deptLabel}...</option>
                   {departments.map((d: any) => <option key={d.id} value={d.id}>
                       {d.name} {d.code ? `(${d.code})` : ''}
@@ -499,12 +514,12 @@ export default function AdmissionCircularsPage() {
 
               {academicConfig.use_session && (<div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  {sessionLabel} {academicConfig.require_session ? <span className="text-rose-500">*</span> : '(Optional)'}
+                  {sessionLabel} {academicConfig.require_session ? <span className="text-primary">*</span> : '(Optional)'}
                 </label>
                 <select value={form.session_id} onChange={(e: any) => setForm({
                 ...form,
                 session_id: e.target.value
-            })} required={Boolean(academicConfig.require_session)} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer">
+            })} required={Boolean(academicConfig.require_session)} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
                   <option value="">Select {sessionLabel}...</option>
                   {sessions.map((s: any) => <option key={s.id} value={s.id}>
                       {s.name} {s.is_current ? '(Current)' : ''}
@@ -516,43 +531,43 @@ export default function AdmissionCircularsPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               {academicConfig.use_class && (<div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Target {classLabel} {academicConfig.require_class ? <span className="text-rose-500">*</span> : '(Optional)'}
+                  Target {classLabel} {academicConfig.require_class ? <span className="text-primary">*</span> : '(Optional)'}
                 </label>
                 <select value={form.class_id} onChange={(e: any) => setForm({
                 ...form,
                 class_id: e.target.value
-            })} required={Boolean(academicConfig.require_class)} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer">
+            })} required={Boolean(academicConfig.require_class)} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
                   <option value="">Select Target {classLabel}...</option>
                   {availableClassesForForm.map((c: any) => <option key={c.id} value={c.id}>
                       {c.name} {c.max_seats ? `(Max: ${c.max_seats} seats)` : ''}
                     </option>)}
                 </select>
                 {selectedClass && <p className="text-[10px] text-slate-500 mt-1 font-mono">
-                    {classLabel} seat ceiling: <strong className="text-blue-600">{selectedClass.max_seats || 'Not set'} seats</strong>
+                    {classLabel} seat ceiling: <strong className="text-primary">{selectedClass.max_seats || 'Not set'} seats</strong>
                   </p>}
               </div>)}
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Intake Capacity (Seats) <span className="text-rose-500">*</span>
+                  Intake Capacity (Seats) <span className="text-primary">*</span>
                 </label>
                 <input type="number" value={form.capacity} onChange={(e: any) => setForm({
                 ...form,
                 capacity: e.target.value
-            })} className={`w-full text-xs px-3 py-2 rounded border font-mono ${isCapacityExceeded ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 text-rose-900 dark:text-rose-200' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white'}`}/>
-                {isCapacityExceeded && <p className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold mt-1">
+            })} className={`w-full text-xs px-3 py-2 rounded border font-mono ${isCapacityExceeded ? 'border-primary bg-primary/5 text-primary-dark dark:text-primary-light' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white'}`}/>
+                {isCapacityExceeded && <p className="text-[10px] text-primary dark:text-primary-light font-semibold mt-1">
                     Exceeds class maximum seats ({selectedClass?.max_seats})!
                   </p>}
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Selection Method <span className="text-rose-500">*</span>
+                  Selection Method <span className="text-primary">*</span>
                 </label>
                 <select value={form.selection_method} onChange={(e: any) => setForm({
                 ...form,
                 selection_method: e.target.value
-            })} className="w-full text-xs px-3 py-2 rounded border border-blue-300 dark:border-blue-700 bg-blue-50/30 dark:bg-blue-950/30 text-blue-900 dark:text-blue-200 font-semibold focus:outline-hidden cursor-pointer">
+            })} className="w-full text-xs px-3 py-2 rounded border border-primary/30 bg-primary/5 text-primary-dark dark:text-primary-light font-semibold focus:outline-hidden focus:border-primary cursor-pointer">
                   <option value="exam">Exam Based Admission</option>
                   <option value="merit">Merit Based (Last Class Grade / GPA)</option>
                   <option value="manual">Manual Selection (Direct Staff Review)</option>
@@ -573,7 +588,7 @@ export default function AdmissionCircularsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Start Date <span className="text-rose-500">*</span>
+                  Start Date <span className="text-primary">*</span>
                 </label>
                 <input type="date" value={form.start_date} onChange={(e: any) => setForm({
                 ...form,
@@ -583,7 +598,7 @@ export default function AdmissionCircularsPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Application Deadline <span className="text-rose-500">*</span>
+                  Application Deadline <span className="text-primary">*</span>
                 </label>
                 <input type="date" value={form.end_date} onChange={(e: any) => setForm({
                 ...form,
@@ -602,33 +617,33 @@ export default function AdmissionCircularsPage() {
               </div>
             </div>
 
-            {form.selection_method === 'merit' && (<div className="p-3 bg-amber-50/40 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 rounded-md space-y-2 animate-fade-in">
-                <div className="flex items-center justify-between border-b border-amber-100 dark:border-amber-900/40 pb-1.5">
-                  <span className="text-[11px] font-semibold text-amber-900 dark:text-amber-200 uppercase tracking-wider">
+            {form.selection_method === 'merit' && (<div className="p-3 bg-secondary/5 border border-secondary/20 rounded-md space-y-2 animate-fade-in">
+                <div className="flex items-center justify-between border-b border-secondary/20 pb-1.5">
+                  <span className="text-[11px] font-semibold text-secondary-dark dark:text-secondary-light uppercase tracking-wider">
                     Applicant Past Academic Requirements (Required for Merit Evaluation)
                   </span>
-                  <span className="text-[10px] text-amber-600 dark:text-amber-300 font-mono">
+                  <span className="text-[10px] text-secondary dark:text-secondary-light font-mono">
                     Merit Selection Mode
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Previous Class Required <span className="text-rose-500">*</span>
+                      Previous Class Required <span className="text-primary">*</span>
                     </label>
-                    <input type="text" value={form.last_class} onChange={(e: any) => setForm({ ...form, last_class: e.target.value })} required={form.selection_method === 'merit'} className="w-full text-xs px-2.5 py-1.5 rounded border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                    <input type="text" value={form.last_class} onChange={(e: any) => setForm({ ...form, last_class: e.target.value })} required={form.selection_method === 'merit'} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                   <div>
                     <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Minimum GPA / Grade Required
                     </label>
-                    <input type="number" step="0.01" value={form.last_class_grade} onChange={(e: any) => setForm({ ...form, last_class_grade: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                    <input type="number" step="0.01" value={form.last_class_grade} onChange={(e: any) => setForm({ ...form, last_class_grade: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                   </div>
                   <div>
                     <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Previous Institution (or N/A)
                     </label>
-                    <input type="text" value={form.last_institution} onChange={(e: any) => setForm({ ...form, last_institution: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                    <input type="text" value={form.last_institution} onChange={(e: any) => setForm({ ...form, last_institution: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                 </div>
               </div>)}
@@ -639,57 +654,56 @@ export default function AdmissionCircularsPage() {
                 </p>
               </div>)}
 
-            {form.selection_method === 'exam' && <div className="p-4 bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-800/50 rounded-lg space-y-3 animate-fade-in">
-                <div className="flex items-center justify-between border-b border-purple-100 dark:border-purple-900/40 pb-2">
+            {form.selection_method === 'exam' && <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg space-y-3 animate-fade-in">
+                <div className="flex items-center justify-between border-b border-primary/20 pb-2">
                   <div className="flex items-center gap-2">
-                    
-                    <span className="text-xs font-bold text-purple-900 dark:text-purple-200">
-                      Admission Exam Schedule & Subject Marks Breakdown
+                    <span className="text-xs font-bold text-primary-dark dark:text-primary-light">
+                      Admission Exam Schedule &amp; Subject Marks Breakdown
                     </span>
                   </div>
-                  <span className="text-[10px] text-purple-600 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2 py-0.5 rounded font-mono">
+                  <span className="text-[10px] text-primary dark:text-primary-light bg-primary/10 px-2 py-0.5 rounded font-mono">
                     Exam-based Intake
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-semibold text-purple-900 dark:text-purple-300 mb-1">
-                      Exam Date & Time <span className="text-rose-500">*</span>
+                    <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Exam Date &amp; Time <span className="text-primary">*</span>
                     </label>
                     <input type="date" value={form.exam_date} onChange={(e: any) => setForm({
                     ...form,
                     exam_date: e.target.value
-                })} required={form.selection_method === 'exam'} className="w-full text-xs px-2.5 py-1.5 rounded border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                })} required={form.selection_method === 'exam'} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-semibold text-purple-900 dark:text-purple-300 mb-1">
+                    <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Admit Card Publish Date
                     </label>
                     <input type="date" value={form.admit_publish_date} onChange={(e: any) => setForm({
                     ...form,
                     admit_publish_date: e.target.value
-                })} className="w-full text-xs px-2.5 py-1.5 rounded border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                })} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-semibold text-purple-900 dark:text-purple-300 mb-1">
+                    <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Exam Venue
                     </label>
                     <input type="text" value={form.exam_venue} onChange={(e: any) => setForm({
                     ...form,
                     exam_venue: e.target.value
-                })} className="w-full text-xs px-2.5 py-1.5 rounded border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                })} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-semibold text-purple-900 dark:text-purple-300">
+                    <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                       Exam Subjects (Title, Mark, Time)
                     </span>
-                    <button type="button" onClick={addSubjectRow} className="text-[11px] font-medium text-purple-600 hover:text-purple-700 dark:text-purple-400 flex items-center gap-1 cursor-pointer">
+                    <button type="button" onClick={addSubjectRow} className="text-[11px] font-medium text-primary hover:underline flex items-center gap-1 cursor-pointer">
                       Add Subject
                     </button>
                   </div>
@@ -699,7 +713,7 @@ export default function AdmissionCircularsPage() {
                         <input type="text" value={sub.title} onChange={(e: any) => updateSubjectRow(idx, 'title', e.target.value)} className="flex-2 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium"/>
                         <input type="number" value={sub.mark} onChange={(e: any) => updateSubjectRow(idx, 'mark', e.target.value)} className="w-24 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                         <input type="text" value={sub.time} onChange={(e: any) => updateSubjectRow(idx, 'time', e.target.value)} className="w-28 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
-                        {form.exam_subjects.length > 1 && <button type="button" onClick={() => removeSubjectRow(idx)} className="p-1.5 text-slate-400 hover:text-rose-600 rounded transition cursor-pointer" title="Remove subject">
+                        {form.exam_subjects.length > 1 && <button type="button" onClick={() => removeSubjectRow(idx)} className="p-1.5 text-slate-400 hover:text-primary rounded transition cursor-pointer" title="Remove subject">
                             Delete
                           </button>}
                       </div>)}
@@ -747,7 +761,7 @@ export default function AdmissionCircularsPage() {
                   <input type="checkbox" id="is_published_checkbox" checked={form.is_published} onChange={(e: any) => setForm({
                 ...form,
                 is_published: e.target.checked
-            })} className="w-4 h-4 rounded text-blue-600"/>
+            })} className="w-4 h-4 rounded accent-primary"/>
                   <label htmlFor="is_published_checkbox" className="text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                     Display in website admission circulars list
                   </label>
@@ -769,15 +783,13 @@ export default function AdmissionCircularsPage() {
               <button type="button" onClick={closeForm} className="px-3.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button type="submit" disabled={saving || isCapacityExceeded} className="px-4 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer disabled:opacity-50 min-w-[120px] flex items-center justify-center gap-1.5">
+              <button type="submit" disabled={saving || isCapacityExceeded} className="px-4 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50 min-w-[120px] flex items-center justify-center gap-1.5">
                 {saving ? <>
                     <div className="loader loader-xs loader-white"/>
                     <span>Saving...</span>
                   </> : editingCircular ? <>
-                    
                     <span>Update Circular</span>
                   </> : <>
-                    
                     <span>Create Circular</span>
                   </>}
               </button>
@@ -788,8 +800,7 @@ export default function AdmissionCircularsPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           <div className="relative flex-1 sm:w-64">
-            
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
+            <input type="text" placeholder="Search circulars..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
           </div>
 
           {academicConfig.use_department && (<select value={departmentFilter} onChange={(e: any) => setDepartmentFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer">
@@ -820,8 +831,7 @@ export default function AdmissionCircularsPage() {
             Refresh
           </button>
 
-          {!isFormOpen && <button onClick={openNewForm} className="px-3 py-1.5 rounded text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white transition flex items-center gap-1.5 shadow-2xs cursor-pointer">
-              
+          {!isFormOpen && permissions?.canCreate !== false && <button onClick={openNewForm} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition flex items-center gap-1.5 shadow-2xs cursor-pointer">
               <span>Create Circular</span>
             </button>}
         </div>
@@ -849,17 +859,15 @@ export default function AdmissionCircularsPage() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {loading ? <tr>
                   <td colSpan={10} className="py-12 text-center text-slate-400">
-                    <div className="flex flex-col items-center justify-center gap-2">
+                    <div className="flex justify-center">
                       <div className="loader loader-sm"/>
-                      <span className="text-xs">Loading admission circulars...</span>
                     </div>
                   </td>
                 </tr> : filteredCirculars.length === 0 ? <tr>
                   <td colSpan={10} className="py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center gap-1">
-                      
                       <span className="text-xs font-medium text-slate-600 dark:text-slate-400">No admission circulars found</span>
-                      <span className="text-[11px] text-slate-400">Create an admission circular for a department and class</span>
+                      <span className="text-[11px] text-slate-400">Create an admission circular matching your academic configuration</span>
                     </div>
                   </td>
                 </tr> : filteredCirculars.map((circ: any) => <tr key={circ.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
@@ -867,7 +875,7 @@ export default function AdmissionCircularsPage() {
                       <div className="flex flex-col">
                         <span className="font-semibold text-slate-900 dark:text-white text-xs">{circ.title}</span>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className={`inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-semibold uppercase ${circ.selection_method === 'exam' ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800' : circ.selection_method === 'merit' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}`}>
+                          <span className={`inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-semibold uppercase ${circ.selection_method === 'exam' ? 'bg-primary/10 text-primary dark:text-primary-light border border-primary/20' : circ.selection_method === 'merit' ? 'bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}`}>
                             {circ.selection_method === 'exam' ? 'Exam Based' : circ.selection_method === 'merit' ? 'Merit Based' : 'Manual Select'}
                           </span>
                           <span className="text-[10px] text-slate-400 font-mono">#{circ.id}</span>
@@ -887,7 +895,7 @@ export default function AdmissionCircularsPage() {
                             {circ.session_name || 'N/A'}
                           </span>)}
                         {academicConfig.use_session && academicConfig.use_class && <span className="text-slate-400">&bull;</span>}
-                        {academicConfig.use_class && (<span className="font-semibold text-blue-600 dark:text-blue-400">
+                        {academicConfig.use_class && (<span className="font-semibold text-primary dark:text-primary-light">
                             {circ.class_name || 'N/A'}
                           </span>)}
                       </div>
@@ -908,18 +916,18 @@ export default function AdmissionCircularsPage() {
 
                     <td className="py-2.5 px-3 font-mono text-[11px]">
                       {circ.selection_method === 'exam' && circ.admission_exam_date ? <div className="flex flex-col">
-                          <span className="text-purple-600 dark:text-purple-400 font-semibold">
+                          <span className="text-primary dark:text-primary-light font-semibold">
                             Exam: {new Date(circ.admission_exam_date).toLocaleDateString()}
                           </span>
                           <span className="text-[10px] text-slate-400">
                             Res: {circ.result_date ? new Date(circ.result_date).toLocaleDateString() : 'TBD'}
                           </span>
-                        </div> : <span className="text-purple-600 dark:text-purple-400 font-medium">
+                        </div> : <span className="text-secondary dark:text-secondary-light font-medium">
                           {circ.result_date ? new Date(circ.result_date).toLocaleDateString() : 'Pending'}
                         </span>}
                     </td>
 
-                    <td className="py-2.5 px-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                    <td className="py-2.5 px-3 font-mono font-semibold text-secondary dark:text-secondary-light">
                       {parseFloat(circ.fee_amount || 0).toFixed(2)} {circ.fee_currency || 'BDT'}
                     </td>
 
@@ -929,19 +937,19 @@ export default function AdmissionCircularsPage() {
                     </td>
 
                     <td className="py-2.5 px-3">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${circ.status === 'open' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50' : circ.status === 'upcoming' ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700'}`}>
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${circ.status === 'open' ? 'bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20' : circ.status === 'upcoming' ? 'bg-primary/10 text-primary dark:text-primary-light border border-primary/20' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700'}`}>
                         {circ.status || 'open'}
                       </span>
                     </td>
 
                     <td className="py-2.5 px-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button onClick={() => openEditForm(circ)} title="Edit Circular" className="px-2 py-1 rounded text-xs text-slate-600 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-800 transition cursor-pointer font-medium">
+                        {permissions?.canEdit !== false && (<button onClick={() => openEditForm(circ)} title="Edit Circular" className="px-2 py-1 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-primary/10 transition cursor-pointer font-medium">
                           Edit
-                        </button>
-                        <button onClick={() => setDeleteConfirmId(circ.id)} title="Delete Circular" className="px-2 py-1 rounded text-xs text-slate-600 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 transition cursor-pointer font-medium">
+                        </button>)}
+                        {permissions?.canDelete !== false && (<button onClick={() => setDeleteConfirmId(circ.id)} title="Delete Circular" className="px-2 py-1 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-primary/10 transition cursor-pointer font-medium">
                           Delete
-                        </button>
+                        </button>)}
                       </div>
                     </td>
                   </tr>)}

@@ -27,18 +27,23 @@ export async function GET(request: any, context: any) {
             queryDb(
                 `SELECT COUNT(*)::int AS periods_count
                  FROM website_routines wr
-                 JOIN website_academic_subjects was ON was.id = wr.academic_subject_id
+                 JOIN website_academic_subject was ON was.id = wr.academic_subject_id
                  WHERE wr.website_id = $1 AND (
                    wr.teacher_id = $2 OR (
                      wr.teacher_id IS NULL AND EXISTS (
                        SELECT 1 FROM website_teacher_academics wta
                        WHERE wta.website_id = wr.website_id
                          AND wta.teacher_id = $2
-                         AND wta.subject_id = was.subject_id
-                         AND (wta.department_id IS NULL OR was.department_id IS NULL OR wta.department_id = was.department_id)
-                         AND (wta.session_id IS NULL OR was.session_id IS NULL OR wta.session_id = was.session_id)
-                         AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id)
-                         AND (wta.section_id IS NULL OR was.section_id IS NULL OR wta.section_id = was.section_id)
+                         AND (
+                           wta.academic_subject_id = was.id
+                           OR (
+                             wta.subject_id = was.subject_id
+                             AND (wta.department_id IS NULL OR was.department_id IS NULL OR wta.department_id = was.department_id)
+                             AND (wta.session_id IS NULL OR was.session_id IS NULL OR wta.session_id = was.session_id)
+                             AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id)
+                             AND (wta.section_id IS NULL OR was.section_id IS NULL OR wta.section_id = was.section_id)
+                           )
+                         )
                      )
                    )
                  )`,

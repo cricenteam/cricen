@@ -42,19 +42,24 @@ export async function GET(request: any, context: any) {
                 SELECT COUNT(*) FROM website_classroom_lectures cl 
                 WHERE cl.website_id = $1 AND cl.subject_id = s.id
               ), 0)::int AS lectures_count
-       FROM website_academic_subjects was
+       FROM website_academic_subject was
        JOIN website_subjects s ON s.id = was.subject_id
        LEFT JOIN LATERAL (
            SELECT wt.name, wt.email
            FROM website_teacher_academics wta
            JOIN website_teachers wt ON wt.id = wta.teacher_id
            WHERE wta.website_id = was.website_id
-             AND wta.subject_id = was.subject_id
-             AND (wta.department_id IS NULL OR was.department_id IS NULL OR wta.department_id = was.department_id)
-             AND (wta.session_id IS NULL OR was.session_id IS NULL OR wta.session_id = was.session_id)
-             AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id)
-             AND (wta.section_id IS NULL OR was.section_id IS NULL OR wta.section_id = was.section_id)
-           ORDER BY wta.is_primary DESC, wta.id ASC
+             AND (
+               wta.academic_subject_id = was.id
+               OR (
+                 wta.subject_id = was.subject_id
+                 AND (wta.department_id IS NULL OR was.department_id IS NULL OR wta.department_id = was.department_id)
+                 AND (wta.session_id IS NULL OR was.session_id IS NULL OR wta.session_id = was.session_id)
+                 AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id)
+                 AND (wta.section_id IS NULL OR was.section_id IS NULL OR wta.section_id = was.section_id)
+               )
+             )
+           ORDER BY (wta.academic_subject_id = was.id) DESC, wta.is_primary DESC, wta.id ASC
            LIMIT 1
        ) t ON TRUE
        WHERE was.website_id = $1

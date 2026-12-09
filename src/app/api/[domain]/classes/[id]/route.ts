@@ -40,7 +40,7 @@ export async function GET(request: any, context: any) {
               s.name AS subject_name,
               s.code AS subject_code,
               s.description AS subject_description
-       FROM website_academic_subjects was
+       FROM website_academic_subject was
        JOIN website_subjects s ON s.id = was.subject_id AND s.website_id = was.website_id
        WHERE was.website_id = $1 AND was.class_id = $2
        ORDER BY s.name ASC`, [website.id, classData.id]);
@@ -64,14 +64,15 @@ export async function GET(request: any, context: any) {
               ah.section_id,
               t.name,
               t.photo_url AS image,
-              COALESCE(des.title, 'Class Head') AS designation,
+              COALESCE(des.title, 'Faculty Member') AS designation,
+              COALESCE(ah.role, 'Class Head') AS role,
               t.email,
               COALESCE(t.phone, t.number) AS phone,
               COALESCE(split_part(t.email, '@', 1), t.id::text) AS username
        FROM website_academic_head ah
        JOIN website_teachers t ON t.id = ah.teacher_id AND t.website_id = ah.website_id
-       LEFT JOIN website_teacher_designation des ON des.id = t.designation_id
-       WHERE ah.website_id = $1 AND ah.class_id = $2 AND t.is_active = true
+       LEFT JOIN website_teacher_designation des ON des.id = t.designation_id AND des.website_id = t.website_id
+       WHERE ah.website_id = $1 AND ah.class_id = $2 AND ah.is_active = true AND t.is_active = true
        ORDER BY (ah.section_id IS NULL) DESC, ah.id ASC
        LIMIT 1`, [website.id, classData.id]);
         const fullClass = {

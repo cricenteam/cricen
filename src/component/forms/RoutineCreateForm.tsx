@@ -21,7 +21,7 @@ const RoutineCreateForm = ({ initialClassId = '', initialSectionId = '', onSucce
             try {
                 const [classesRes, classSubjectsRes, daysRes] = await Promise.all([
                     fetch('/api/classes').catch(() => null),
-                    fetch('/api/class-subjects').catch(() => null),
+                    fetch('/api/academic-subject').catch(() => null),
                     fetch('/api/days').catch(() => null),
                 ]);
                 if (classesRes && classesRes.ok) {

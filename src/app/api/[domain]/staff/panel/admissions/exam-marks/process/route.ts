@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import { resolveStaffActorId, verifyAdmissionStaffAccess } from 'src/lib/middleware/admission-auth';
+import { invalidateAdmissionsCache } from 'src/lib/redis/redisClient';
+
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -68,7 +70,7 @@ export async function POST(request: any, context: any) {
         if (allApplicants.length === 0) {
             return NextResponse.json({ success: false, error: 'No completed/qualified applicants found for this admission circular.' }, { status: 400 });
         }
-        const staffId = auth.user?.id || null;
+        const staffId = resolveStaffActorId(auth);
         let rank = 1;
         let selectedCount = 0;
         let rejectedCount = 0;
@@ -144,6 +146,7 @@ export async function POST(request: any, context: any) {
                 rejectedCount++;
             }
         }
+        await invalidateAdmissionsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: `Exam calculation complete! Top ${selectedCount} candidates selected according to class seat capacity of ${effectiveSeats}. ${rejectedCount} candidates marked as ${mark_unselected_as}.`,

@@ -1,18 +1,22 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import { getAdmissionActionPermissions, verifyAdmissionStaffAccess } from 'src/lib/middleware/admission-auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { fetchAdmissionApplicantsCache, invalidateAdmissionsCache } from 'src/lib/redis/redisClient';
+
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const { searchParams } = new URL(request.url);
         const admissionId = searchParams.get('admission_id');
         const academicConfig = await getWebsiteAcademicConfig(auth.website);
+        const permissions = getAdmissionActionPermissions(auth);
         if (!admissionId) {
-            const circularsRes = await queryDb(`
+            const circulars = await fetchAdmissionApplicantsCache(auth.website.id, 'exam-circulars', async () => {
+                const circularsRes = await queryDb(`
         SELECT a.id, a.title, a.start_date, a.end_date, a.capacity,
                d.name AS department_name,
                c.name AS class_name, c.max_seats AS class_max_seats,
@@ -26,14 +30,20 @@ export async function GET(request: any, context: any) {
         WHERE a.website_id = $1 AND a.selection_method = 'exam'
         ORDER BY a.created_at DESC
       `, [auth.website.id]);
+                return circularsRes.rows;
+            });
             return NextResponse.json({
                 success: true,
                 academic_config: academicConfig,
-                circulars: circularsRes.rows
+                academicConfig,
+                permissions,
+                circulars,
             });
         }
         const admId = parseInt(admissionId, 10);
-        const circularRes = await queryDb(`
+        const statusParam = searchParams.get('status') || '';
+        const payload = await fetchAdmissionApplicantsCache(auth.website.id, `exam-marks:${admId}:${statusParam || 'eligible'}`, async () => {
+            const circularRes = await queryDb(`
       SELECT a.id, a.title, a.capacity, a.selection_method, a.result_date,
              a.department_id, a.class_id, a.session_id,
              d.name AS department_name,
@@ -47,19 +57,27 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_admission_exams ex ON ex.admission_id = a.id
       WHERE a.id = $1 AND a.website_id = $2
     `, [admId, auth.website.id]);
-        if (circularRes.rows.length === 0) {
-            return NextResponse.json({ success: false, error: 'Admission circular not found.' }, { status: 404 });
-        }
-        const circular = circularRes.rows[0];
-        const subjectsRes = await queryDb(`
+            if (circularRes.rows.length === 0) {
+                return null;
+            }
+            const circular = circularRes.rows[0];
+            const subjectsRes = await queryDb(`
       SELECT id, title, mark, time
       FROM website_admission_exam_subjects
       WHERE admission_id = $1 AND website_id = $2
       ORDER BY id ASC
     `, [admId, auth.website.id]);
-        const subjects = subjectsRes.rows;
-        const statusParam = searchParams.get('status') || 'completed';
-        const applicantsRes = await queryDb(`
+            const subjects = subjectsRes.rows;
+            const appValues: any[] = [admId, auth.website.id];
+            let statusFilterSql = `AND a.status IN ('completed', 'selected', 'accepted', 'rejected')`;
+            if (statusParam === 'all') {
+                statusFilterSql = '';
+            }
+            else if (statusParam) {
+                appValues.push(statusParam);
+                statusFilterSql = `AND a.status = $3`;
+            }
+            const applicantsRes = await queryDb(`
       SELECT a.id, a.application_no, a.exam_roll,
              COALESCE(a.exam_roll, 'ROL-' || a.id) AS roll_no,
              a.applicant_name, a.email, a.phone,
@@ -74,57 +92,66 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_admission_applicant_images img ON img.applicant_id = a.id
       LEFT JOIN website_admission_applicant_info inf ON inf.applicant_id = a.id
       WHERE a.admission_id = $1 AND a.website_id = $2
-        AND a.status = $3
+        ${statusFilterSql}
       ORDER BY a.score DESC NULLS LAST, a.created_at ASC
-    `, [admId, auth.website.id, statusParam]);
-        const marksRes = await queryDb(`
+    `, appValues);
+            const marksRes = await queryDb(`
       SELECT m.id, m.subject_id, m.applicant_id, m.marks_obtained, m.remarks
       FROM website_admission_exam_marks m
       WHERE m.admission_id = $1 AND m.website_id = $2
     `, [admId, auth.website.id]);
-        const marksByApplicant: any = {};
-        for (const m of marksRes.rows) {
-            if (!marksByApplicant[m.applicant_id]) {
-                marksByApplicant[m.applicant_id] = {};
-            }
-            marksByApplicant[m.applicant_id][m.subject_id] = {
-                marks_obtained: parseFloat(m.marks_obtained) || 0,
-                remarks: m.remarks || ''
-            };
-        }
-        const applicantsWithMarks = applicantsRes.rows.map((app: any) => {
-            const appMarks = marksByApplicant[app.id] || {};
-            let totalMarksObtained = 0;
-            let totalMaxMarks = 0;
-            const marksBreakdown = subjects.map((sub: any) => {
-                const markEntry = appMarks[sub.id];
-                const obtained = markEntry ? markEntry.marks_obtained : null;
-                if (obtained !== null) {
-                    totalMarksObtained += obtained;
+            const marksByApplicant: any = {};
+            for (const m of marksRes.rows) {
+                if (!marksByApplicant[m.applicant_id]) {
+                    marksByApplicant[m.applicant_id] = {};
                 }
-                totalMaxMarks += parseFloat(sub.mark) || 0;
+                marksByApplicant[m.applicant_id][m.subject_id] = {
+                    marks_obtained: parseFloat(m.marks_obtained) || 0,
+                    remarks: m.remarks || ''
+                };
+            }
+            const applicantsWithMarks = applicantsRes.rows.map((app: any) => {
+                const appMarks = marksByApplicant[app.id] || {};
+                let totalMarksObtained = 0;
+                let totalMaxMarks = 0;
+                const marksBreakdown = subjects.map((sub: any) => {
+                    const markEntry = appMarks[sub.id];
+                    const obtained = markEntry ? markEntry.marks_obtained : null;
+                    if (obtained !== null) {
+                        totalMarksObtained += obtained;
+                    }
+                    totalMaxMarks += parseFloat(sub.mark) || 0;
+                    return {
+                        subject_id: sub.id,
+                        subject_title: sub.title,
+                        max_mark: parseFloat(sub.mark) || 0,
+                        marks_obtained: obtained,
+                        remarks: markEntry?.remarks || ''
+                    };
+                });
                 return {
-                    subject_id: sub.id,
-                    subject_title: sub.title,
-                    max_mark: parseFloat(sub.mark) || 0,
-                    marks_obtained: obtained,
-                    remarks: markEntry?.remarks || ''
+                    ...app,
+                    marks_breakdown: marksBreakdown,
+                    total_marks_obtained: totalMarksObtained,
+                    total_max_marks: totalMaxMarks,
+                    marks_percentage: totalMaxMarks > 0 ? ((totalMarksObtained / totalMaxMarks) * 100).toFixed(2) : 0
                 };
             });
             return {
-                ...app,
-                marks_breakdown: marksBreakdown,
-                total_marks_obtained: totalMarksObtained,
-                total_max_marks: totalMaxMarks,
-                marks_percentage: totalMaxMarks > 0 ? ((totalMarksObtained / totalMaxMarks) * 100).toFixed(2) : 0
+                circular,
+                subjects,
+                applicants: applicantsWithMarks,
             };
         });
+        if (!payload) {
+            return NextResponse.json({ success: false, error: 'Admission circular not found.' }, { status: 404 });
+        }
         return NextResponse.json({
             success: true,
             academic_config: academicConfig,
-            circular,
-            subjects,
-            applicants: applicantsWithMarks
+            academicConfig,
+            permissions,
+            ...payload,
         });
     }
     catch (error: any) {
@@ -134,7 +161,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context);
+        const auth = await verifyAdmissionStaffAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -188,6 +215,7 @@ export async function POST(request: any, context: any) {
       updated_at = CURRENT_TIMESTAMP
       WHERE a.admission_id = $1 AND a.website_id = $2
     `, [admId, auth.website.id]);
+        await invalidateAdmissionsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: `Successfully saved ${updatedCount} subject marks entries. Total scores recalculated.`,

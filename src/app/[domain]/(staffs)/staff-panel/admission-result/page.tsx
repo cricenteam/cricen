@@ -22,6 +22,7 @@ function ResultsContent() {
     const [results, setResults] = useState<any>([]);
     const [circulars, setCirculars] = useState<any>([]);
     const [academicConfig, setAcademicConfig] = useState<any>(DEFAULT_ACADEMIC_CONFIG);
+    const [permissions, setPermissions] = useState<any>({ canView: true, canCreate: true, canEdit: true, canDelete: true });
     const [selectedCircularId, setSelectedCircularId] = useState<any>('');
     const [loading, setLoading] = useState<any>(true);
     const [publishing, setPublishing] = useState<any>(false);
@@ -37,10 +38,22 @@ function ResultsContent() {
                 };
             return res.json();
         }).then((data: any) => {
-            if (data?.success && data?.circulars) {
-                setCirculars(data.circulars);
-                if (data.circulars.length > 0 && !selectedCircularId) {
-                    setSelectedCircularId(String(data.circulars[0].id));
+            if (data?.success) {
+                if (data.academic_config) {
+                    setAcademicConfig({
+                        ...DEFAULT_ACADEMIC_CONFIG,
+                        ...data.academic_config,
+                        labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
+                    });
+                }
+                if (data.permissions) {
+                    setPermissions(data.permissions);
+                }
+                if (data?.circulars) {
+                    setCirculars(data.circulars);
+                    if (data.circulars.length > 0 && !selectedCircularId) {
+                        setSelectedCircularId(String(data.circulars[0].id));
+                    }
                 }
             }
         }).catch((err: any) => console.error(err));
@@ -62,6 +75,9 @@ function ResultsContent() {
                         ...data.academic_config,
                         labels: { ...DEFAULT_ACADEMIC_CONFIG.labels, ...(data.academic_config.labels || {}) },
                     });
+                }
+                if (data.permissions) {
+                    setPermissions(data.permissions);
                 }
                 setMeta({
                     total_published: data.total_published ?? (data.results?.length || 0),
@@ -90,9 +106,6 @@ function ResultsContent() {
     const handleAutoPublish = async () => {
         if (!selectedCircularId) {
             toast.error('Please select an admission circular first.');
-            return;
-        }
-        if (!true) {
             return;
         }
         setPublishing(true);
@@ -144,10 +157,9 @@ function ResultsContent() {
             Public View ↗
           </Link>
 
-          <button onClick={handleAutoPublish} disabled={publishing || loading} className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded shadow-sm transition disabled:opacity-50">
-            
+          {permissions.canEdit && (<button onClick={handleAutoPublish} disabled={publishing || loading} className="flex items-center gap-1.5 px-3.5 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded shadow-sm transition disabled:opacity-50 cursor-pointer">
             {publishing ? 'Publishing...' : 'Auto-Publish Selected Results'}
-          </button>
+          </button>)}
         </div>
       </div>
 
@@ -155,35 +167,32 @@ function ResultsContent() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1">
             <span className="text-[10px] uppercase font-bold tracking-wider">Published Merit Records</span>
-            
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
               {meta.total_published}
             </span>
-            <span className="text-xs text-emerald-600">Strictly Selected</span>
+            <span className="text-xs text-primary dark:text-primary-light">Strictly Selected</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1">
             <span className="text-[10px] uppercase font-bold tracking-wider">Eligible Selected Pool</span>
-            
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
               {meta.total_selected_available}
             </span>
-            <span className="text-xs text-sky-600">Approved by staff</span>
+            <span className="text-xs text-secondary dark:text-secondary-light">Approved by staff</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1">
             <span className="text-[10px] uppercase font-bold tracking-wider">Next Operational Step</span>
-            
           </div>
-          <Link href={tenantUrl('/staff-panel/admission-enrollment')} className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline mt-1">
+          <Link href={tenantUrl('/staff-panel/admission-enrollment')} className="inline-flex items-center gap-1 text-xs font-semibold text-primary dark:text-primary-light hover:underline mt-1">
             Register to Student Portal →
           </Link>
         </div>
@@ -231,7 +240,7 @@ function ResultsContent() {
                     No results published yet for this circular. Click &quot;Auto-Publish Selected Results&quot; above to publish all approved candidates.
                   </td>
                 </tr> : results.map((resItem: any, idx: any) => <tr key={resItem.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                    <td className="py-3 px-4 font-mono font-bold text-amber-600 dark:text-amber-400 text-sm">
+                    <td className="py-3 px-4 font-mono font-bold text-secondary dark:text-secondary-light text-sm">
                       #{resItem.merit_position || resItem.merit_rank || idx + 1}
                     </td>
                     <td className="py-3 px-4">
@@ -252,20 +261,21 @@ function ResultsContent() {
                       </div>
                     </td>
                     <td className="py-3 px-4">
-                      {academicConfig.use_department && <div className="font-medium text-slate-800 dark:text-slate-200">{resItem.department_name || '—'}</div>}
-                      {academicConfig.use_class && <div className="font-medium text-slate-800 dark:text-slate-200">{resItem.class_name || '—'}</div>}
-                      {academicConfig.use_session && <div className="text-[10px] text-slate-400">{resItem.session_name || '—'}</div>}
+                      {academicConfig.use_department && resItem.department_name && <div className="font-medium text-slate-800 dark:text-slate-200">{deptLabel}: {resItem.department_name}</div>}
+                      {academicConfig.use_class && resItem.class_name && <div className="font-medium text-slate-800 dark:text-slate-200">{classLabel}: {resItem.class_name}</div>}
+                      {academicConfig.use_session && resItem.session_name && <div className="text-[10px] text-slate-400">{sessionLabel}: {resItem.session_name}</div>}
+                      {(!academicConfig.use_department || !resItem.department_name) && (!academicConfig.use_class || !resItem.class_name) && (!academicConfig.use_session || !resItem.session_name) && <span className="text-slate-400">—</span>}
                     </td>
-                    <td className="py-3 px-4 font-mono font-bold text-sky-600 dark:text-sky-400">
+                    <td className="py-3 px-4 font-mono font-bold text-primary dark:text-primary-light">
                       {resItem.score !== null && resItem.score !== undefined ? `${resItem.score} pts` : (resItem.merit_score !== null && resItem.merit_score !== undefined ? `${resItem.merit_score} pts` : 'Qualified')}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400 ring-1 ring-emerald-300">
+                      <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light ring-1 ring-primary/30">
                         {resItem.selection_status || resItem.status || 'SELECTED'}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-sky-100 text-sky-800 dark:bg-sky-950/40 dark:text-sky-400">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-secondary/10 text-secondary dark:bg-secondary/20 dark:text-secondary-light">
                         Published
                       </span>
                     </td>

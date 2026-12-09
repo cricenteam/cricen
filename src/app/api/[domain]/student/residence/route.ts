@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from 'src/lib/middleware/websiteResolver';
 import { getStudentSession } from 'src/lib/middleware/students';
 import { notifyStaffAllowed } from 'src/lib/notifications/service';
+import { invalidateResidenceCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
   try {
@@ -51,29 +52,32 @@ export async function GET(request: any, context: any) {
         `SELECT h.id, h.name, h.code,
                 h.gender AS type,
                 h.gender,
-                h.provost_name AS warden_name,
-                h.contact_number AS warden_phone,
+                h.provost_teacher_id,
+                provost.name AS warden_name,
+                COALESCE(h.contact_number, provost.phone, provost.number) AS warden_phone,
                 h.location,
                 h.monthly_fee,
                 COUNT(DISTINCT r.id)::int AS total_rooms,
                 GREATEST(COUNT(DISTINCT s.id)::int, h.capacity)::int AS capacity,
                 COUNT(DISTINCT CASE WHEN s.status = 'available' THEN s.id END)::int AS available_seats
          FROM website_halls h
+         LEFT JOIN website_teachers provost ON provost.id = h.provost_teacher_id AND provost.website_id = h.website_id
          LEFT JOIN website_hall_rooms r ON r.hall_id = h.id AND r.website_id = h.website_id AND r.is_active = TRUE
          LEFT JOIN website_hall_room_seats s ON s.hall_id = h.id AND s.website_id = h.website_id AND s.is_active = TRUE
          WHERE h.website_id = $1 AND h.is_active = TRUE
-         GROUP BY h.id
+         GROUP BY h.id, provost.name, provost.phone, provost.number
          ORDER BY h.name ASC`,
         [website.id]
       ),
       queryDb(
         `SELECT a.id, a.allocated_date AS allocation_date, a.fee_monthly AS monthly_fee, a.status,
                 h.id AS hall_id, h.name AS hostel_name, h.gender AS hostel_type,
-                h.provost_name AS warden_name, h.contact_number AS warden_phone,
+                provost.name AS warden_name, COALESCE(h.contact_number, provost.phone, provost.number) AS warden_phone,
                 r.room_number, r.floor_number,
                 s.seat_number, s.seat_number AS seat_code
          FROM website_hall_seat_allocations a
          JOIN website_halls h ON h.id = a.hall_id
+         LEFT JOIN website_teachers provost ON provost.id = h.provost_teacher_id AND provost.website_id = h.website_id
          JOIN website_hall_rooms r ON r.id = a.room_id
          JOIN website_hall_room_seats s ON s.id = a.seat_id
          WHERE a.website_id = $1 AND a.student_id = $2 AND a.status = 'active'
@@ -198,6 +202,8 @@ export async function POST(request: any, context: any) {
        RETURNING *`,
       [website.id, session.id, sanitizedHallId, sanitizedReason]
     );
+
+    await invalidateResidenceCache(website.id);
 
     await notifyStaffAllowed({
       websiteId: website.id,

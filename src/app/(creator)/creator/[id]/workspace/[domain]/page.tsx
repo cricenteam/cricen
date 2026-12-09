@@ -3948,7 +3948,7 @@ export default function WebsiteManagePage() {
                     </div>)}
 
                   {academicSubjects.length > 0 && (<div className="border-t border-slate-200 pt-4 space-y-3">
-                      <div className="text-xs font-semibold text-slate-900">Academic Subject Scope Mapping (website_academic_subjects)</div>
+                      <div className="text-xs font-semibold text-slate-900">Academic Subject Scope Mapping (website_academic_subject)</div>
                       <form onSubmit={handleSaveClassSubject} className="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-slate-50 border border-slate-200 rounded p-3 items-end">
                         <div>
                           <label className="block text-[10px] text-slate-600 mb-1">Subject *</label>

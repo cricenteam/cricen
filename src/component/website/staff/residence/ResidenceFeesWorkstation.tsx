@@ -19,6 +19,7 @@ export default function ResidenceFeesWorkstation({
   const [metrics, setMetrics] = useState<any>({});
   const [currency, setCurrency] = useState('BDT');
   const [halls, setHalls] = useState<any[]>([]);
+  const [permissions, setPermissions] = useState({ canView: true, canCreate: true, canEdit: true, canDelete: true });
 
   const [statusFilter, setStatusFilter] = useState(
     mode === 'paid' ? 'paid' : mode === 'unpaid' ? 'unpaid' : 'all'
@@ -68,6 +69,9 @@ export default function ResidenceFeesWorkstation({
       setCurrency(json.currency || 'BDT');
       setPayments(json.payload?.payments || []);
       setMetrics(json.payload?.metrics || {});
+      if (json.permissions || json.payload?.permissions) {
+        setPermissions(json.permissions || json.payload.permissions);
+      }
     } catch (err: any) {
       toast.error(err.message || 'Failed to load residence fee invoices.');
     } finally {
@@ -190,12 +194,14 @@ export default function ResidenceFeesWorkstation({
           >
             Refresh
           </button>
-          <button
-            onClick={() => setGenOpen(true)}
-            className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-semibold cursor-pointer shadow-2xs"
-          >
-            + Generate Monthly Bills
-          </button>
+          {permissions.canCreate && (
+            <button
+              onClick={() => setGenOpen(true)}
+              className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer shadow-2xs"
+            >
+              + Generate Monthly Bills
+            </button>
+          )}
         </div>
       </div>
 
@@ -209,18 +215,18 @@ export default function ResidenceFeesWorkstation({
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-emerald-600 tracking-wider">Collected</p>
+          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">Collected</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-bold font-mono text-emerald-600">{currency} {Number(metrics.total_collected ?? 0).toLocaleString()}</span>
-            <span className="text-[10px] text-emerald-600">{metrics.paid_count ?? 0} paid</span>
+            <span className="text-lg font-bold font-mono text-primary dark:text-primary-light">{currency} {Number(metrics.total_collected ?? 0).toLocaleString()}</span>
+            <span className="text-[10px] text-primary dark:text-primary-light">{metrics.paid_count ?? 0} paid</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-rose-600 tracking-wider">Outstanding Due</p>
+          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">Outstanding Due</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-bold font-mono text-rose-600">{currency} {Number(metrics.total_due ?? 0).toLocaleString()}</span>
-            <span className="text-[10px] text-rose-600">{metrics.unpaid_count ?? 0} unpaid</span>
+            <span className="text-lg font-bold font-mono text-secondary dark:text-secondary-light">{currency} {Number(metrics.total_due ?? 0).toLocaleString()}</span>
+            <span className="text-[10px] text-secondary dark:text-secondary-light">{metrics.unpaid_count ?? 0} unpaid</span>
           </div>
         </div>
 
@@ -306,27 +312,27 @@ export default function ResidenceFeesWorkstation({
                     </td>
                     <td className="px-3 py-2.5 font-mono">
                       <div>{p.currency || currency} {(Number(p.amount) + Number(p.fine_amount || 0)).toFixed(2)}</div>
-                      <div className="text-[10px] text-emerald-600">Paid: {Number(p.paid_amount || 0).toFixed(2)}</div>
+                      <div className="text-[10px] text-primary dark:text-primary-light">Paid: {Number(p.paid_amount || 0).toFixed(2)}</div>
                     </td>
                     <td className="px-3 py-2.5">
                       <span
                         className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase border ${
                           p.payment_status === 'paid'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                            ? 'bg-primary/10 text-primary border-primary/30 dark:bg-primary/20 dark:text-primary-light'
                             : p.payment_status === 'waived'
                               ? 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
-                              : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
+                              : 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/20 dark:text-secondary-light'
                         }`}
                       >
                         {p.payment_status}
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-right space-x-1 whitespace-nowrap">
-                      {p.payment_status !== 'paid' && p.payment_status !== 'waived' && (
+                      {permissions.canEdit && p.payment_status !== 'paid' && p.payment_status !== 'waived' && (
                         <>
                           <button
                             onClick={() => openCollectModal(p)}
-                            className="px-2 py-1 rounded text-[10px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+                            className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer"
                           >
                             Collect
                           </button>
@@ -338,10 +344,10 @@ export default function ResidenceFeesWorkstation({
                           </button>
                         </>
                       )}
-                      {p.payment_status !== 'paid' && (
+                      {permissions.canDelete && p.payment_status !== 'paid' && (
                         <button
                           onClick={() => handleDeleteInvoice(p)}
-                          className="px-2 py-1 rounded text-[10px] font-medium border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                          className="px-2 py-1 rounded text-[10px] font-medium border border-secondary/30 text-secondary dark:text-secondary-light hover:bg-secondary/10 cursor-pointer"
                         >
                           Delete
                         </button>
@@ -407,7 +413,7 @@ export default function ResidenceFeesWorkstation({
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setGenOpen(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs cursor-pointer">Cancel</button>
-                <button type="submit" disabled={genSubmitting} className="px-3.5 py-1.5 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-xs font-semibold cursor-pointer">
+                <button type="submit" disabled={genSubmitting} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer">
                   {genSubmitting ? 'Generating...' : 'Generate Invoices'}
                 </button>
               </div>
@@ -463,7 +469,7 @@ export default function ResidenceFeesWorkstation({
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setCollectTarget(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs cursor-pointer">Cancel</button>
-                <button type="submit" disabled={collectSubmitting} className="px-3.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                <button type="submit" disabled={collectSubmitting} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer">
                   {collectSubmitting ? 'Recording...' : 'Confirm Payment'}
                 </button>
               </div>

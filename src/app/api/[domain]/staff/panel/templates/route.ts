@@ -167,7 +167,7 @@ export async function GET(request: any, context: any) {
         if (task.category === 'student_id_card') {
             try {
                 const classRes = await queryDb(
-                    `SELECT c.id AS class_id, c.name AS class_name, c.numeric_value,
+                    `SELECT c.id AS class_id, c.name AS class_name, c.code AS class_code,
                             ct.system_template_id,
                             st.name AS system_template_name,
                             st.dimension_width, st.dimension_height, st.dimension_unit
@@ -175,7 +175,7 @@ export async function GET(request: any, context: any) {
                      LEFT JOIN website_class_student_id_templates ct ON ct.class_id = c.id AND ct.website_id = c.website_id
                      LEFT JOIN system_student_id_templates st ON st.id = ct.system_template_id
                      WHERE c.website_id = $1
-                     ORDER BY c.numeric_value ASC, c.name ASC`,
+                     ORDER BY c.name ASC, c.id ASC`,
                     [website.id]
                 );
                 classAssignments = classRes.rows;

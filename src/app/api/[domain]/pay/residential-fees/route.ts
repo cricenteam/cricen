@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb, pool } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { fetchAssignedGatewaysForPurpose } from 'src/lib/database/paymentGateways';
+import { invalidateResidenceCache } from 'src/lib/redis/redisClient';
 export const dynamic = 'force-dynamic';
 export async function GET(request: any, context: any) {
     try {
@@ -290,6 +291,7 @@ export async function POST(request: any, context: any) {
             `Paid hall seat rent for ${inv.hall_name || 'Hostel'} Seat`
         ]);
         await client.query('COMMIT');
+        await invalidateResidenceCache(website.id);
         return NextResponse.json({
             success: true,
             message: 'Hall seat rent payment settled successfully!',

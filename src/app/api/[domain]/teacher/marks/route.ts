@@ -3,7 +3,20 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getTeacherSession } from 'src/lib/middleware/teacher';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
-import { loadWebsiteGrades, computeGradeFromScale } from 'src/lib/exams/examHelpers';
+import {
+  loadWebsiteGrades,
+  computeGradeFromScale,
+  verifyTeacherAcademicPermission,
+} from 'src/lib/exams/examHelpers';
+import { invalidateExamsCache } from 'src/lib/redis/redisClient';
+
+function parseNullableId(val: any): number | null {
+  if (val === undefined || val === null || val === '' || val === 'none' || val === 'null' || val === 'all') {
+    return null;
+  }
+  const parsed = parseInt(String(val), 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
 
 export async function GET(request: any, context: any) {
   try {
@@ -16,14 +29,15 @@ export async function GET(request: any, context: any) {
     const websiteId = website.id;
     const academicConfig = await getWebsiteAcademicConfig(website);
     const { searchParams } = new URL(request.url);
-    const examId = searchParams.get('exam_id');
-    const subjectId = searchParams.get('subject_id');
-    const departmentId = searchParams.get('department_id');
-    const sessionId = searchParams.get('session_id');
-    const classId = searchParams.get('class_id');
-    const sectionId = searchParams.get('section_id');
+    const examId = parseNullableId(searchParams.get('exam_id'));
+    const academicSubjectIdParam = parseNullableId(searchParams.get('academic_subject_id'));
+    const subjectIdParam = parseNullableId(searchParams.get('subject_id'));
+    const departmentId = parseNullableId(searchParams.get('department_id'));
+    const sessionId = parseNullableId(searchParams.get('session_id'));
+    const classId = parseNullableId(searchParams.get('class_id'));
+    const sectionId = parseNullableId(searchParams.get('section_id'));
 
-    if (examId && subjectId) {
+    if (examId && (academicSubjectIdParam || subjectIdParam)) {
       const examRes = await queryDb(
         `SELECT id, name, term, exam_category, department_id, session_id, class_id, section_id
          FROM website_exams WHERE id = $1 AND website_id = $2 LIMIT 1`,
@@ -33,39 +47,105 @@ export async function GET(request: any, context: any) {
         return NextResponse.json({ success: false, error: 'Examination not found.' }, { status: 404 });
       }
       const exam = examRes.rows[0];
-      const effDept = departmentId && departmentId !== 'all' ? Number(departmentId) : exam.department_id;
-      const effSes = sessionId && sessionId !== 'all' ? Number(sessionId) : exam.session_id;
-      const effCls = classId && classId !== 'all' ? Number(classId) : exam.class_id;
-      const effSec = sectionId && sectionId !== 'all' ? Number(sectionId) : exam.section_id;
+
+      let resolvedAcademicSubjectId = academicSubjectIdParam;
+      let resolvedSubjectId = subjectIdParam;
+      let scopeDept = departmentId || exam.department_id;
+      let scopeSes = sessionId || exam.session_id;
+      let scopeCls = classId || exam.class_id;
+      let scopeSec = sectionId || exam.section_id;
+      let subjectDefaults = { full_marks: 100, pass_marks: 33 };
+
+      if (resolvedAcademicSubjectId) {
+        const wasRes = await queryDb(
+          `SELECT was.id, was.subject_id, was.department_id, was.session_id, was.class_id, was.section_id,
+                  COALESCE(wes.full_marks, was.full_marks, 100) AS full_marks,
+                  COALESCE(wes.pass_marks, was.pass_marks, 33) AS pass_marks
+           FROM website_academic_subject was
+           LEFT JOIN website_exam_subjects wes
+             ON wes.academic_subject_id = was.id AND wes.exam_id = $2 AND wes.website_id = was.website_id
+           WHERE was.id = $1 AND was.website_id = $3
+           LIMIT 1`,
+          [resolvedAcademicSubjectId, examId, websiteId]
+        );
+        if (wasRes.rows.length > 0) {
+          const wasRow = wasRes.rows[0];
+          resolvedSubjectId = Number(wasRow.subject_id);
+          scopeDept = departmentId || wasRow.department_id || exam.department_id;
+          scopeSes = sessionId || wasRow.session_id || exam.session_id;
+          scopeCls = classId || wasRow.class_id || exam.class_id;
+          scopeSec = sectionId || wasRow.section_id || exam.section_id;
+          subjectDefaults = {
+            full_marks: Number(wasRow.full_marks || 100),
+            pass_marks: Number(wasRow.pass_marks || 33),
+          };
+        }
+      } else if (resolvedSubjectId) {
+        const wesRes = await queryDb(
+          `SELECT wes.academic_subject_id, wes.full_marks, wes.pass_marks,
+                  was.department_id, was.session_id, was.class_id, was.section_id
+           FROM website_exam_subjects wes
+           JOIN website_academic_subject was ON was.id = wes.academic_subject_id
+           WHERE wes.website_id = $1 AND wes.exam_id = $2 AND wes.subject_id = $3
+           LIMIT 1`,
+          [websiteId, examId, resolvedSubjectId]
+        );
+        if (wesRes.rows.length > 0) {
+          resolvedAcademicSubjectId = Number(wesRes.rows[0].academic_subject_id);
+          subjectDefaults = {
+            full_marks: Number(wesRes.rows[0].full_marks || 100),
+            pass_marks: Number(wesRes.rows[0].pass_marks || 33),
+          };
+        }
+      }
+
+      const isAllowed = await verifyTeacherAcademicPermission(websiteId, session.id, {
+        academic_subject_id: resolvedAcademicSubjectId,
+        subject_id: resolvedSubjectId,
+        department_id: scopeDept,
+        session_id: scopeSes,
+        class_id: scopeCls,
+        section_id: scopeSec,
+      });
+
+      if (!isAllowed) {
+        return NextResponse.json(
+          { success: false, error: 'You are not assigned to this academic subject in teacher academics.' },
+          { status: 403 }
+        );
+      }
 
       let stuWhere = `WHERE s.website_id = $1 AND s.status = 'active'`;
       const stuParams: any[] = [websiteId];
-      if (academicConfig.use_department && effDept) {
-        stuParams.push(effDept);
+      if (academicConfig.use_department && scopeDept) {
+        stuParams.push(scopeDept);
         stuWhere += ` AND s.department_id = $${stuParams.length}`;
       }
-      if (academicConfig.use_session && effSes) {
-        stuParams.push(effSes);
+      if (academicConfig.use_session && scopeSes) {
+        stuParams.push(scopeSes);
         stuWhere += ` AND s.session_id = $${stuParams.length}`;
       }
-      if (academicConfig.use_class && effCls) {
-        stuParams.push(effCls);
+      if (academicConfig.use_class && scopeCls) {
+        stuParams.push(scopeCls);
         stuWhere += ` AND s.class_id = $${stuParams.length}`;
       }
-      if (academicConfig.use_section && effSec) {
-        stuParams.push(effSec);
+      if (academicConfig.use_section && scopeSec) {
+        stuParams.push(scopeSec);
         stuWhere += ` AND s.section_id = $${stuParams.length}`;
       }
 
-      stuParams.push(Number(examId), Number(subjectId));
+      stuParams.push(examId, Number(resolvedSubjectId));
       const exIdx = stuParams.length - 1;
       const subIdx = stuParams.length;
 
       const rosterRes = await queryDb(
         `SELECT s.id AS student_id, s.roll_no, s.registration_no, s.registration_no AS registration_number,
                 COALESCE(info.name, info.data->>'name', 'Student') AS name,
-                m.id AS mark_id, m.marks_obtained, m.full_marks, m.full_marks AS total_marks,
-                m.pass_marks, m.grade_name, m.is_absent, m.exam_category AS mark_source, m.remarks
+                m.id AS mark_id, m.marks_obtained,
+                COALESCE(m.full_marks, $${subIdx + 1}::numeric) AS full_marks,
+                COALESCE(m.full_marks, $${subIdx + 1}::numeric) AS total_marks,
+                COALESCE(m.pass_marks, $${subIdx + 2}::numeric) AS pass_marks,
+                m.grade_name, m.is_absent, m.exam_category AS mark_source, m.remarks
          FROM website_students s
          LEFT JOIN website_student_info info ON info.student_id = s.id AND info.website_id = s.website_id
          LEFT JOIN website_student_exam_marks m
@@ -73,41 +153,134 @@ export async function GET(request: any, context: any) {
           AND m.exam_id = $${exIdx} AND m.subject_id = $${subIdx}
          ${stuWhere}
          ORDER BY s.roll_no ASC NULLS LAST, s.id ASC`,
-        stuParams
+        [...stuParams, subjectDefaults.full_marks, subjectDefaults.pass_marks]
       );
 
       return NextResponse.json({
         success: true,
         academic_config: academicConfig,
+        subject_defaults: subjectDefaults,
+        academic_subject_id: resolvedAcademicSubjectId,
+        subject_id: resolvedSubjectId,
         students: rosterRes.rows || [],
-        payload: { students: rosterRes.rows || [], academic_config: academicConfig },
+        payload: { students: rosterRes.rows || [], academic_config: academicConfig, subject_defaults: subjectDefaults },
         paylod: { students: rosterRes.rows || [] },
       });
     }
 
-    const [examsRes, departmentsRes, sessionsRes, classesRes, sectionsRes, teacherSubsRes, allSubsRes] = await Promise.all([
+    const [examsRes, departmentsRes, sessionsRes, classesRes, sectionsRes, assignedAcadSubjsRes, assignedExamSubjsRes] = await Promise.all([
       queryDb(
-        `SELECT e.id, e.name, e.term, e.exam_category, e.department_id, e.session_id, e.class_id, e.section_id, e.status
-         FROM website_exams e WHERE e.website_id = $1 ORDER BY e.start_date DESC, e.id DESC`,
+        `SELECT e.id, e.name, e.term, e.exam_category, e.department_id, e.session_id, e.class_id, e.section_id, e.status,
+                d.name AS department_name, ses.name AS session_name, c.name AS class_name, sec.name AS section_name
+         FROM website_exams e
+         LEFT JOIN website_departments d ON d.id = e.department_id
+         LEFT JOIN website_sessions ses ON ses.id = e.session_id
+         LEFT JOIN website_classes c ON c.id = e.class_id
+         LEFT JOIN website_sections sec ON sec.id = e.section_id
+         WHERE e.website_id = $1
+         ORDER BY e.start_date DESC, e.id DESC`,
         [websiteId]
       ),
-      queryDb(`SELECT id, name FROM website_departments WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
-      queryDb(`SELECT id, name FROM website_sessions WHERE website_id = $1 ORDER BY id DESC`, [websiteId]),
-      queryDb(`SELECT id, name, code FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
-      queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
+      academicConfig.use_department
+        ? queryDb(`SELECT id, name FROM website_departments WHERE website_id = $1 ORDER BY order_no ASC, name ASC`, [websiteId])
+        : Promise.resolve({ rows: [] }),
+      academicConfig.use_session
+        ? queryDb(`SELECT id, name FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, id DESC`, [websiteId])
+        : Promise.resolve({ rows: [] }),
+      academicConfig.use_class
+        ? queryDb(`SELECT id, name, code FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId])
+        : Promise.resolve({ rows: [] }),
+      academicConfig.use_section
+        ? queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [websiteId])
+        : Promise.resolve({ rows: [] }),
       queryDb(
-        `SELECT wta.subject_id, wta.class_id, wta.department_id, wta.session_id, wta.section_id,
-                ws.id, ws.name, ws.name AS subject_name, ws.code, ws.code AS subject_code
-         FROM website_teacher_academics wta
-         JOIN website_subjects ws ON ws.id = wta.subject_id
-         WHERE wta.website_id = $1 AND wta.teacher_id = $2
-         ORDER BY ws.name ASC`,
+        `SELECT DISTINCT
+                was.id AS academic_subject_id,
+                was.subject_id,
+                was.department_id,
+                was.session_id,
+                was.class_id,
+                was.section_id,
+                was.full_marks,
+                was.pass_marks,
+                ws.id,
+                ws.name,
+                ws.name AS subject_name,
+                ws.code,
+                ws.code AS subject_code,
+                wd.name AS department_name,
+                wses.name AS session_name,
+                wc.name AS class_name,
+                wsec.name AS section_name
+         FROM website_academic_subject was
+         JOIN website_subjects ws ON ws.id = was.subject_id AND ws.website_id = was.website_id
+         LEFT JOIN website_departments wd ON wd.id = was.department_id
+         LEFT JOIN website_sessions wses ON wses.id = was.session_id
+         LEFT JOIN website_classes wc ON wc.id = was.class_id
+         LEFT JOIN website_sections wsec ON wsec.id = was.section_id
+         JOIN website_teacher_academics wta
+           ON wta.website_id = was.website_id
+          AND wta.teacher_id = $2
+          AND (
+            wta.academic_subject_id = was.id
+            OR (
+              wta.academic_subject_id IS NULL
+              AND wta.subject_id = was.subject_id
+              AND (wta.department_id IS NULL OR was.department_id IS NULL OR wta.department_id = was.department_id)
+              AND (wta.session_id IS NULL OR was.session_id IS NULL OR wta.session_id = was.session_id)
+              AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id)
+              AND (wta.section_id IS NULL OR was.section_id IS NULL OR wta.section_id = was.section_id)
+            )
+          )
+         WHERE was.website_id = $1
+         ORDER BY wc.name ASC NULLS FIRST, ws.name ASC`,
         [websiteId, session.id]
       ),
-      queryDb(`SELECT id, id AS subject_id, name, name AS subject_name, code, code AS subject_code FROM website_subjects WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
+      queryDb(
+        `SELECT DISTINCT
+                wes.id,
+                wes.exam_id,
+                wes.academic_subject_id,
+                wes.subject_id,
+                wes.full_marks,
+                wes.pass_marks,
+                wes.is_optional,
+                ws.name AS subject_name,
+                ws.code AS subject_code,
+                was.department_id,
+                was.session_id,
+                was.class_id,
+                was.section_id,
+                wd.name AS department_name,
+                wses.name AS session_name,
+                wc.name AS class_name,
+                wsec.name AS section_name
+         FROM website_exam_subjects wes
+         JOIN website_academic_subject was ON was.id = wes.academic_subject_id AND was.website_id = wes.website_id
+         JOIN website_subjects ws ON ws.id = wes.subject_id AND ws.website_id = wes.website_id
+         LEFT JOIN website_departments wd ON wd.id = was.department_id
+         LEFT JOIN website_sessions wses ON wses.id = was.session_id
+         LEFT JOIN website_classes wc ON wc.id = was.class_id
+         LEFT JOIN website_sections wsec ON wsec.id = was.section_id
+         JOIN website_teacher_academics wta
+           ON wta.website_id = wes.website_id
+          AND wta.teacher_id = $2
+          AND (
+            wta.academic_subject_id = wes.academic_subject_id
+            OR (
+              wta.academic_subject_id IS NULL
+              AND wta.subject_id = wes.subject_id
+              AND (wta.department_id IS NULL OR was.department_id IS NULL OR wta.department_id = was.department_id)
+              AND (wta.session_id IS NULL OR was.session_id IS NULL OR wta.session_id = was.session_id)
+              AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id)
+              AND (wta.section_id IS NULL OR was.section_id IS NULL OR wta.section_id = was.section_id)
+            )
+          )
+         WHERE wes.website_id = $1
+         ORDER BY wes.exam_id DESC, ws.name ASC`,
+        [websiteId, session.id]
+      ),
     ]);
-
-    const subjects = teacherSubsRes.rows.length > 0 ? teacherSubsRes.rows : allSubsRes.rows;
 
     const payload = {
       academic_config: academicConfig,
@@ -116,8 +289,9 @@ export async function GET(request: any, context: any) {
       sessions: sessionsRes.rows || [],
       classes: classesRes.rows || [],
       sections: sectionsRes.rows || [],
-      subjects,
-      all_subjects: allSubsRes.rows || [],
+      academic_subjects: assignedAcadSubjsRes.rows || [],
+      exam_subjects: assignedExamSubjsRes.rows || [],
+      subjects: assignedAcadSubjsRes.rows || [],
     };
     return NextResponse.json({ success: true, ...payload, payload, paylod: payload });
   } catch (error: any) {
@@ -148,13 +322,14 @@ export async function POST(request: any, context: any) {
         const rec = body.records[i];
         const regNo = String(rec.registration_number || rec.registration_no || '').trim();
         const subCode = String(rec.subject_code || '').trim();
-        const examId = Number(rec.exam_id || body.exam_id);
+        const examId = parseNullableId(rec.exam_id || body.exam_id);
         const markNum = parseFloat(rec.mark ?? rec.marks_obtained);
         if (!regNo || !subCode || !examId || Number.isNaN(markNum)) {
           warningCount++;
           warnings.push(`Row ${i + 2}: Invalid or incomplete data.`);
           continue;
         }
+
         const [stuRes, subRes, examRes] = await Promise.all([
           queryDb(
             `SELECT id, department_id, session_id, class_id, section_id FROM website_students
@@ -165,7 +340,7 @@ export async function POST(request: any, context: any) {
             `SELECT id FROM website_subjects WHERE website_id = $1 AND (UPPER(code) = UPPER($2) OR UPPER(name) = UPPER($2)) LIMIT 1`,
             [websiteId, subCode]
           ),
-          queryDb(`SELECT id, exam_category FROM website_exams WHERE id = $1 AND website_id = $2 LIMIT 1`, [examId, websiteId]),
+          queryDb(`SELECT id, exam_category, department_id, session_id, class_id, section_id FROM website_exams WHERE id = $1 AND website_id = $2 LIMIT 1`, [examId, websiteId]),
         ]);
         if (stuRes.rows.length === 0 || subRes.rows.length === 0 || examRes.rows.length === 0) {
           warningCount++;
@@ -174,20 +349,47 @@ export async function POST(request: any, context: any) {
         }
         const stu = stuRes.rows[0];
         const subId = subRes.rows[0].id;
-        const fullMarks = parseFloat(rec.total_marks || rec.full_marks || 100) || 100;
-        const passMarks = parseFloat(rec.pass_marks || 33) || 33;
+        const ex = examRes.rows[0];
+
+        const wesRes = await queryDb(
+          `SELECT academic_subject_id, full_marks, pass_marks
+           FROM website_exam_subjects
+           WHERE website_id = $1 AND exam_id = $2 AND subject_id = $3
+           LIMIT 1`,
+          [websiteId, examId, subId]
+        );
+        const acadSubjId = wesRes.rows[0]?.academic_subject_id || parseNullableId(rec.academic_subject_id || body.academic_subject_id);
+
+        const isAllowed = await verifyTeacherAcademicPermission(websiteId, session.id, {
+          academic_subject_id: acadSubjId,
+          subject_id: subId,
+          department_id: stu.department_id || ex.department_id,
+          session_id: stu.session_id || ex.session_id,
+          class_id: stu.class_id || ex.class_id,
+          section_id: stu.section_id || ex.section_id,
+        });
+        if (!isAllowed) {
+          warningCount++;
+          warnings.push(`Row ${i + 2}: Forbidden - you are not assigned to subject "${subCode}" in teacher academics.`);
+          continue;
+        }
+
+        const fullMarks = parseFloat(rec.total_marks || rec.full_marks || wesRes.rows[0]?.full_marks || 100) || 100;
+        const passMarks = parseFloat(rec.pass_marks || wesRes.rows[0]?.pass_marks || 33) || 33;
         const { grade_name, grade_point } = computeGradeFromScale(grades, markNum, fullMarks, passMarks, false);
 
         await queryDb(
           `INSERT INTO website_student_exam_marks (
-             website_id, exam_id, student_id, subject_id,
+             website_id, exam_id, student_id, academic_subject_id, subject_id,
              department_id, session_id, class_id, section_id,
              marks_obtained, full_marks, pass_marks, grade_name, grade_point,
              is_absent, exam_category, created_by_teacher_id, remarks
-           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, FALSE, $14, $15, $16)
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, FALSE, $15, $16, $17)
            ON CONFLICT (website_id, exam_id, student_id, subject_id) DO UPDATE
-             SET marks_obtained = EXCLUDED.marks_obtained,
+             SET academic_subject_id = COALESCE(EXCLUDED.academic_subject_id, website_student_exam_marks.academic_subject_id),
+                 marks_obtained = EXCLUDED.marks_obtained,
                  full_marks = EXCLUDED.full_marks,
+                 pass_marks = EXCLUDED.pass_marks,
                  grade_name = EXCLUDED.grade_name,
                  grade_point = EXCLUDED.grade_point,
                  created_by_teacher_id = EXCLUDED.created_by_teacher_id,
@@ -196,6 +398,7 @@ export async function POST(request: any, context: any) {
             websiteId,
             examId,
             stu.id,
+            acadSubjId,
             subId,
             stu.department_id || null,
             stu.session_id || null,
@@ -206,7 +409,7 @@ export async function POST(request: any, context: any) {
             passMarks,
             grade_name,
             grade_point,
-            examRes.rows[0].exam_category || 'offline',
+            ex.exam_category || 'offline',
             session.id,
             rec.remarks || null,
           ]
@@ -214,6 +417,7 @@ export async function POST(request: any, context: any) {
         successCount++;
       }
 
+      if (successCount > 0) await invalidateExamsCache(websiteId);
       const payload = { successCount, warningCount, warnings };
       return NextResponse.json({
         success: true,
@@ -229,34 +433,75 @@ export async function POST(request: any, context: any) {
       return NextResponse.json({ success: false, error: 'Marks array is required.' }, { status: 400 });
     }
 
+    const defaultExamId = parseNullableId(body.exam_id);
+    let defaultAcadSubjId = parseNullableId(body.academic_subject_id);
+    let defaultSubjId = parseNullableId(body.subject_id);
+
+    if (defaultAcadSubjId && !defaultSubjId) {
+      const wasRes = await queryDb(
+        `SELECT subject_id FROM website_academic_subject WHERE id = $1 AND website_id = $2 LIMIT 1`,
+        [defaultAcadSubjId, websiteId]
+      );
+      defaultSubjId = wasRes.rows[0]?.subject_id || null;
+    }
+
     let saved = 0;
     for (const item of marksList) {
-      const stuId = Number(item.student_id);
-      const examId = Number(item.exam_id || body.exam_id);
-      const subjectId = Number(item.subject_id || body.subject_id);
-      if (!stuId || !examId || !subjectId) continue;
-      const isAbsent = Boolean(item.is_absent);
-      const obtained = isAbsent ? 0 : Math.max(0, parseFloat(item.marks_obtained ?? 0) || 0);
-      const fullMarks = Math.max(1, parseFloat(item.total_marks ?? item.full_marks ?? 100) || 100);
-      const passMarks = Math.max(0, parseFloat(item.pass_marks ?? 33) || 33);
-      const { grade_name, grade_point } = computeGradeFromScale(grades, obtained, fullMarks, passMarks, isAbsent);
+      const stuId = parseNullableId(item.student_id);
+      const examId = parseNullableId(item.exam_id) || defaultExamId;
+      let acadSubjId = parseNullableId(item.academic_subject_id) || defaultAcadSubjId;
+      let subjectId = parseNullableId(item.subject_id) || defaultSubjId;
+      if (!stuId || !examId || (!subjectId && !acadSubjId)) continue;
 
-      const [stuRes, examRes] = await Promise.all([
+      if (acadSubjId && !subjectId) {
+        const wasRes = await queryDb(
+          `SELECT subject_id FROM website_academic_subject WHERE id = $1 AND website_id = $2 LIMIT 1`,
+          [acadSubjId, websiteId]
+        );
+        subjectId = wasRes.rows[0]?.subject_id || null;
+      }
+      if (!subjectId) continue;
+
+      const [stuRes, examRes, wesRes] = await Promise.all([
         queryDb(`SELECT department_id, session_id, class_id, section_id FROM website_students WHERE id = $1 AND website_id = $2`, [stuId, websiteId]),
-        queryDb(`SELECT exam_category FROM website_exams WHERE id = $1 AND website_id = $2`, [examId, websiteId]),
+        queryDb(`SELECT exam_category, department_id, session_id, class_id, section_id FROM website_exams WHERE id = $1 AND website_id = $2`, [examId, websiteId]),
+        queryDb(`SELECT academic_subject_id, full_marks, pass_marks FROM website_exam_subjects WHERE website_id = $1 AND exam_id = $2 AND subject_id = $3 LIMIT 1`, [websiteId, examId, subjectId]),
       ]);
       const stu = stuRes.rows[0] || {};
-      const exCat = examRes.rows[0]?.exam_category || 'offline';
+      const ex = examRes.rows[0] || {};
+      acadSubjId = acadSubjId || wesRes.rows[0]?.academic_subject_id || null;
+
+      const isAllowed = await verifyTeacherAcademicPermission(websiteId, session.id, {
+        academic_subject_id: acadSubjId,
+        subject_id: subjectId,
+        department_id: stu.department_id || ex.department_id,
+        session_id: stu.session_id || ex.session_id,
+        class_id: stu.class_id || ex.class_id,
+        section_id: stu.section_id || ex.section_id,
+      });
+      if (!isAllowed) {
+        return NextResponse.json(
+          { success: false, error: 'Forbidden: You are not assigned to enter marks for this subject/scope in teacher academics.' },
+          { status: 403 }
+        );
+      }
+
+      const isAbsent = Boolean(item.is_absent);
+      const obtained = isAbsent ? 0 : Math.max(0, parseFloat(item.marks_obtained ?? 0) || 0);
+      const fullMarks = Math.max(1, parseFloat(item.total_marks ?? item.full_marks ?? wesRes.rows[0]?.full_marks ?? 100) || 100);
+      const passMarks = Math.max(0, parseFloat(item.pass_marks ?? wesRes.rows[0]?.pass_marks ?? 33) || 33);
+      const { grade_name, grade_point } = computeGradeFromScale(grades, obtained, fullMarks, passMarks, isAbsent);
 
       await queryDb(
         `INSERT INTO website_student_exam_marks (
-           website_id, exam_id, student_id, subject_id,
+           website_id, exam_id, student_id, academic_subject_id, subject_id,
            department_id, session_id, class_id, section_id,
            marks_obtained, full_marks, pass_marks, grade_name, grade_point,
            is_absent, exam_category, created_by_teacher_id, remarks
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
          ON CONFLICT (website_id, exam_id, student_id, subject_id) DO UPDATE
-           SET marks_obtained = EXCLUDED.marks_obtained,
+           SET academic_subject_id = COALESCE(EXCLUDED.academic_subject_id, website_student_exam_marks.academic_subject_id),
+               marks_obtained = EXCLUDED.marks_obtained,
                full_marks = EXCLUDED.full_marks,
                pass_marks = EXCLUDED.pass_marks,
                grade_name = EXCLUDED.grade_name,
@@ -269,6 +514,7 @@ export async function POST(request: any, context: any) {
           websiteId,
           examId,
           stuId,
+          acadSubjId,
           subjectId,
           stu.department_id || null,
           stu.session_id || null,
@@ -280,7 +526,7 @@ export async function POST(request: any, context: any) {
           grade_name,
           grade_point,
           isAbsent,
-          exCat,
+          ex.exam_category || 'offline',
           session.id,
           item.remarks || null,
         ]
@@ -288,6 +534,7 @@ export async function POST(request: any, context: any) {
       saved++;
     }
 
+    if (saved > 0) await invalidateExamsCache(websiteId);
     return NextResponse.json({ success: true, message: `Saved marks for ${saved} students.`, saved_count: saved });
   } catch (error: any) {
     console.error('Error in POST /teacher/marks:', error);

@@ -124,8 +124,8 @@ export async function purgeWebsite(
         IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'website_teacher_academics') THEN
           DELETE FROM website_teacher_academics WHERE website_id = target_site_id;
         END IF;
-        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'website_academic_subjects') THEN
-          DELETE FROM website_academic_subjects WHERE website_id = target_site_id;
+        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'website_academic_subject') THEN
+          DELETE FROM website_academic_subject WHERE website_id = target_site_id;
         END IF;
         IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'website_teacher_attendance') THEN
           DELETE FROM website_teacher_attendance WHERE website_id = target_site_id;
