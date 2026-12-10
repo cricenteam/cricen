@@ -1,14 +1,33 @@
 import { queryDb } from '../database/db';
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
 import { getStaffSession, hasStaffModulePermission } from './staff';
+import { getOfficerSession, hasOfficerModulePermission } from './officer';
+import { getCreatorSession } from './creator';
 import { getTeacherSession } from './teacher';
 import { getStudentSession } from './students';
 import { getLearnerSession } from './learners';
+
+const COURSE_MODULE_SLUGS = ['lms', 'courses', 'lms-courses', 'fees-courses', 'course-payments', 'course-transactions', 'finance-counter', 'fees', 'course-chat', 'classrooms', 'routine'];
 
 export async function verifyCourseStaffAccess(request: any, context?: any, action = 'view'): Promise<any> {
   const website = await resolveWebsiteFromRequest(request, context);
   if (!website) {
     return { error: 'Educational institution portal not found.', status: 404 };
+  }
+
+  const creatorSession = await getCreatorSession(request);
+  if (creatorSession && (String(creatorSession.id) === String(website.creator_id) || creatorSession.isDeveloper)) {
+    return {
+      website,
+      staffSession: null,
+      isCreator: true,
+      actor: {
+        type: 'staff' as const,
+        id: Number(creatorSession.id || 0),
+        name: creatorSession.name || creatorSession.email || 'Creator',
+      },
+      allowed: true,
+    };
   }
 
   const hasAllowance =
@@ -26,44 +45,65 @@ export async function verifyCourseStaffAccess(request: any, context?: any, actio
   }
 
   const staffSession = await getStaffSession(request);
-  if (!staffSession) {
-    return { error: 'Unauthorized: Staff access required.', status: 401 };
+  if (staffSession) {
+    const staffWebsiteId =
+      staffSession?.website_id ||
+      staffSession?.websiteId ||
+      staffSession?.staff?.websiteId ||
+      staffSession?.staff?.website_id;
+
+    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
+      return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
+    }
+
+    const permAction = action === 'update' ? 'edit' : action;
+    const hasPerm = COURSE_MODULE_SLUGS.some((slug) => hasStaffModulePermission(staffSession, slug, permAction));
+
+    if (!hasPerm) {
+      return { error: `Forbidden: Insufficient privileges to ${action} courses.`, status: 403 };
+    }
+
+    const staffUser = staffSession.staff || staffSession.user || staffSession;
+    return {
+      website,
+      staffSession,
+      actor: {
+        type: 'staff' as const,
+        id: staffUser?.id || staffSession?.id || null,
+        name: staffUser?.name || staffUser?.full_name || 'Staff Member',
+      },
+      allowed: true,
+    };
   }
 
-  const staffWebsiteId =
-    staffSession?.website_id ||
-    staffSession?.websiteId ||
-    staffSession?.staff?.websiteId ||
-    staffSession?.staff?.website_id;
-
-  if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
-    return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
+  const officerSession = await getOfficerSession(request);
+  if (officerSession) {
+    const officer = officerSession.officer || officerSession;
+    const offWebsiteId = officer?.website_id || officerSession?.website_id || officerSession?.websiteId;
+    if (offWebsiteId && String(offWebsiteId) !== String(website.id)) {
+      return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
+    }
+    const permAction = action === 'update' ? 'edit' : action;
+    const isAccountsDept = String(officer?.department || '').toLowerCase().includes('account') || String(officer?.department || '').toLowerCase().includes('finance');
+    const hasOffPerm =
+      COURSE_MODULE_SLUGS.some((slug) => hasOfficerModulePermission(officerSession, slug, permAction)) ||
+      isAccountsDept;
+    if (!hasOffPerm) {
+      return { error: `Forbidden: Officer lacks privileges to ${action} courses.`, status: 403 };
+    }
+    return {
+      website,
+      officerSession,
+      actor: {
+        type: 'officer' as const,
+        id: officer?.id || null,
+        name: officer?.name || officer?.email || 'Officer',
+      },
+      allowed: true,
+    };
   }
 
-  const permAction = action === 'update' ? 'edit' : action;
-  const hasPerm =
-    hasStaffModulePermission(staffSession, 'lms', permAction) ||
-    hasStaffModulePermission(staffSession, 'courses', permAction) ||
-    hasStaffModulePermission(staffSession, 'lms-courses', permAction) ||
-    hasStaffModulePermission(staffSession, 'course-chat', permAction) ||
-    hasStaffModulePermission(staffSession, 'classrooms', permAction) ||
-    hasStaffModulePermission(staffSession, 'routine', permAction);
-
-  if (!hasPerm) {
-    return { error: `Forbidden: Insufficient privileges to ${action} courses.`, status: 403 };
-  }
-
-  const staffUser = staffSession.staff || staffSession.user || staffSession;
-  return {
-    website,
-    staffSession,
-    actor: {
-      type: 'staff' as const,
-      id: staffUser?.id || staffSession?.id || null,
-      name: staffUser?.name || staffUser?.full_name || 'Staff Member',
-    },
-    allowed: true,
-  };
+  return { error: 'Unauthorized: Staff or officer access required.', status: 401 };
 }
 
 export async function isTeacherAssignedToCourse(websiteId: any, teacherId: any, courseId: any): Promise<boolean> {
@@ -90,10 +130,33 @@ export async function resolveCourseChatActor(request: any, context?: any, course
     return { error: 'Educational institution portal not found.', status: 404 };
   }
 
+  const creatorSession = await getCreatorSession(request);
+  if (creatorSession && (String(creatorSession.id) === String(website.creator_id) || creatorSession.isDeveloper)) {
+    return {
+      website,
+      actor: {
+        type: 'staff' as const,
+        id: Number(creatorSession.id || 0),
+        name: creatorSession.name || creatorSession.email || 'Creator',
+        canModerate: true,
+      },
+    };
+  }
+
   const staffSession = await getStaffSession(request);
   if (staffSession) {
-    const staffWebsiteId = staffSession?.website_id || staffSession?.websiteId || staffSession?.staff?.websiteId;
-    if (!staffWebsiteId || String(staffWebsiteId) === String(website.id)) {
+    const staffWebsiteId =
+      staffSession?.website_id ||
+      staffSession?.websiteId ||
+      staffSession?.staff?.websiteId ||
+      staffSession?.staff?.website_id;
+    const hasAllowance =
+      (await hasTenantModuleAllowance(website, 'lms')) ||
+      (await hasTenantModuleAllowance(website, 'courses')) ||
+      (await hasTenantModuleAllowance(website, 'routine')) ||
+      (await hasTenantModuleAllowance(website, 'sis'));
+    const hasPerm = COURSE_MODULE_SLUGS.some((slug) => hasStaffModulePermission(staffSession, slug, 'view'));
+    if ((!staffWebsiteId || String(staffWebsiteId) === String(website.id)) && hasAllowance && hasPerm) {
       const staffUser = staffSession.staff || staffSession.user || staffSession;
       return {
         website,

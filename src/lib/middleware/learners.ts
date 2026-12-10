@@ -5,7 +5,13 @@ import { queryDb } from '../database/db';
 import { JWT_SECRET, getLearnerToken, getWebsiteUrl } from '../database/secret';
 import { getCookieStore, resolveTenantCookieName } from './tenantCookie';
 import { sendEmail, buildStyledEmail } from '../database/mailer';
-import { extractClientIp } from '../security/shield';
+import { checkRateLimit, extractClientIp } from '../security/shield';
+import {
+  fetchPanelSession,
+  invalidatePanelSessionByToken,
+  invalidatePanelSessionsByTag,
+  shouldTouchSessionActivity,
+} from '../redis/redisClient';
 
 const DEFAULT_JWT_SECRET: string = JWT_SECRET || 'learner_jwt_secret_key_2026';
 export const getLearnerCookieName = getLearnerToken;
@@ -109,23 +115,22 @@ export async function clearLearnerSessionCookie(
 }
 
 export async function createLearnerLoginSession(learnerId: any, websiteId: any, token: string, request?: any): Promise<void> {
-  try {
-    const ip = extractClientIp(request);
-    const ua = request?.headers?.get?.('user-agent') || 'Unknown';
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    await queryDb(
-      `INSERT INTO website_course_learner_sessions (website_id, learner_id, token, ip_address, user_agent, is_active, expires_at)
-       VALUES ($1, $2, $3, $4, $5, TRUE, $6)
-       ON CONFLICT (token) DO UPDATE SET is_active = TRUE, last_active_at = CURRENT_TIMESTAMP`,
-      [websiteId, learnerId, token, ip, ua, expiresAt]
-    );
-  } catch {}
+  const ip = extractClientIp(request);
+  const ua = request?.headers?.get?.('user-agent') || 'Unknown';
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  await queryDb(
+    `INSERT INTO website_course_learner_sessions (website_id, learner_id, token, ip_address, user_agent, is_active, expires_at)
+     VALUES ($1, $2, $3, $4, $5, TRUE, $6)
+     ON CONFLICT (token) DO UPDATE SET is_active = TRUE, expires_at = EXCLUDED.expires_at, last_active_at = CURRENT_TIMESTAMP`,
+    [websiteId, learnerId, token, ip, ua, expiresAt]
+  );
 }
 
 export async function revokeLearnerSession(token: string): Promise<void> {
   try {
     if (!token) return;
     await queryDb(`UPDATE website_course_learner_sessions SET is_active = FALSE WHERE token = $1`, [token]);
+    await invalidatePanelSessionByToken('learner', token);
   } catch {}
 }
 
@@ -135,6 +140,7 @@ export async function revokeAllLearnerSessions(websiteId: any, learnerId: any): 
       `UPDATE website_course_learner_sessions SET is_active = FALSE WHERE website_id = $1 AND learner_id = $2`,
       [websiteId, learnerId]
     );
+    await invalidatePanelSessionsByTag('learner', `learner:${learnerId}`);
   } catch {}
 }
 
@@ -148,6 +154,21 @@ export async function authenticateLearner({
   const cleanPassword = String(password || '');
   if (!cleanId || !cleanPassword) {
     throw new Error('Enrollment ID or email address and password are required.');
+  }
+
+  const ip = extractClientIp(request);
+  const rateCheck = await checkRateLimit({
+    ip,
+    identifier: cleanId.toLowerCase(),
+    action: 'learner_auth',
+    maxAttempts: 15,
+    windowSeconds: 60,
+  });
+  if (!rateCheck.allowed) {
+    const err: any = new Error('Too many login attempts. Please wait a minute before trying again.');
+    err.status = 429;
+    err.locked = true;
+    throw err;
   }
 
   const res = await queryDb(
@@ -264,32 +285,34 @@ export async function getLearnerSession(request?: any): Promise<any> {
     const decoded = verifyLearnerJWT(token);
     if (!decoded || !decoded.id) return null;
 
-    const sessRes = await queryDb(
-      `SELECT l.id, l.website_id, l.student_id, l.enrollment_uid, l.name, l.email, l.phone,
-              l.is_active, l.is_verified, l.last_login_at,
-              s.id AS session_id
-       FROM website_course_learner_sessions s
-       JOIN website_course_learners l ON l.id = s.learner_id
-       WHERE s.token = $1 AND s.is_active = TRUE AND s.expires_at > CURRENT_TIMESTAMP AND l.is_active = TRUE
-       LIMIT 1`,
-      [token]
+    const cached = await fetchPanelSession<any>(
+      'learner',
+      token,
+      [`learner:${decoded.id}`, `website:${decoded.website_id || 'global'}`],
+      async () => {
+        const sessRes = await queryDb(
+          `SELECT l.id, l.website_id, l.student_id, l.enrollment_uid, l.name, l.email, l.phone,
+                  l.is_active, l.is_verified, l.last_login_at,
+                  s.id AS session_id
+           FROM website_course_learner_sessions s
+           JOIN website_course_learners l ON l.id = s.learner_id
+           WHERE s.token = $1 AND s.is_active = TRUE AND s.expires_at > CURRENT_TIMESTAMP AND l.is_active = TRUE
+           LIMIT 1`,
+          [token]
+        );
+        return sessRes.rows[0] || null;
+      },
+      120
     );
 
-    if (sessRes.rows.length > 0) {
-      const row = sessRes.rows[0];
-      queryDb(`UPDATE website_course_learner_sessions SET last_active_at = CURRENT_TIMESTAMP WHERE id = $1`, [row.session_id]).catch(() => {});
-      return row;
+    if (!cached) {
+      return null;
     }
 
-    // Fallback: verify directly if token signature valid and active learner exists
-    const lRes = await queryDb(
-      `SELECT id, website_id, student_id, enrollment_uid, name, email, phone, is_active, is_verified, last_login_at
-       FROM website_course_learners
-       WHERE id = $1 AND is_active = TRUE
-       LIMIT 1`,
-      [decoded.id]
-    );
-    return lRes.rows[0] || null;
+    if (cached.session_id && (await shouldTouchSessionActivity('learner', token, 300))) {
+      queryDb(`UPDATE website_course_learner_sessions SET last_active_at = CURRENT_TIMESTAMP WHERE id = $1`, [cached.session_id]).catch(() => {});
+    }
+    return cached;
   } catch {
     return null;
   }

@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { FiTrash2 } from 'react-icons/fi';
+import Loader from 'src/component/common/Loader';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
   ssr: false,
   loading: () => (<div className="w-full h-44 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-md flex items-center justify-center text-xs text-slate-400">
@@ -148,15 +149,18 @@ export default function UpdateNewsPage() {
           is_cover: img.id === imgId,
         })));
         showToast('Designated as article cover photo');
+      } else {
+        showToast(data.error || 'Failed to set cover photo', true);
       }
     }
     catch (err: any) {
       console.error('Set cover error:', err);
+      showToast('Network error updating cover photo', true);
     }
   };
   const handleUpdateCaption = async (imgId: any, newCaption: any) => {
     try {
-      await fetch(`/api/${domain}/staff/panel/news/images`, {
+      const res = await fetch(`/api/${domain}/staff/panel/news/images`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -164,10 +168,16 @@ export default function UpdateNewsPage() {
           caption: newCaption,
         }),
       });
-      setImages((prev: any) => prev.map((img: any) => (img.id === imgId ? { ...img, caption: newCaption } : img)));
+      const data = await res.json();
+      if (data.success) {
+        setImages((prev: any) => prev.map((img: any) => (img.id === imgId ? { ...img, caption: newCaption } : img)));
+      } else {
+        showToast(data.error || 'Failed to update caption', true);
+      }
     }
     catch (err: any) {
       console.error('Update caption error:', err);
+      showToast('Network error updating caption', true);
     }
   };
   const handleRemovePhoto = async (imgId: any) => {
@@ -179,10 +189,13 @@ export default function UpdateNewsPage() {
       if (data.success) {
         setImages((prev: any) => prev.filter((img: any) => img.id !== imgId));
         showToast('Photo removed from article gallery');
+      } else {
+        showToast(data.error || 'Failed to remove photo', true);
       }
     }
     catch (err: any) {
       console.error('Delete photo error:', err);
+      showToast('Network error removing photo', true);
     }
   };
   const handleSave = async (e: any) => {
@@ -258,14 +271,14 @@ export default function UpdateNewsPage() {
   };
   if (loading) {
     return (<div className="w-full py-24 flex justify-center items-center">
-      <div className="loader loader-md" />
+      <Loader size="md" />
     </div>);
   }
   return (<div className="w-full space-y-4">
-    {toastMessage && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium animate-fade-in">
+    {toastMessage && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium animate-fade-in">
       <span>{toastMessage}</span>
     </div>)}
-    {toastError && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-rose-600 text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium animate-fade-in">
+    {toastError && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-secondary text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium animate-fade-in">
       <span>{toastError}</span>
     </div>)}
 
@@ -274,7 +287,7 @@ export default function UpdateNewsPage() {
         <span>← Back to News Articles</span>
       </Link>
 
-      <button type="button" onClick={() => setDeleteConfirmOpen(true)} className="px-3 py-1.5 rounded-md text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 transition cursor-pointer flex items-center gap-1.5">
+      <button type="button" onClick={() => setDeleteConfirmOpen(true)} className="px-3 py-1.5 rounded-md text-xs font-medium text-secondary hover:bg-secondary/10 border border-secondary/30 transition cursor-pointer flex items-center gap-1.5">
         <FiTrash2 className="text-xs" />
         <span>Delete Article</span>
       </button>
@@ -295,7 +308,7 @@ export default function UpdateNewsPage() {
           <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
             Headline Title <span className="text-secondary">*</span>
           </label>
-          <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition" />
+          <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} placeholder="Enter news article headline..." className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition" />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -344,7 +357,7 @@ export default function UpdateNewsPage() {
               : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800'}`}>
               <div className="relative h-28 rounded overflow-hidden bg-slate-900/10">
                 <img src={img.image_url} alt={img.caption || 'Photo'} className="w-full h-full object-cover" />
-                <button type="button" onClick={() => handleRemovePhoto(img.id)} className="absolute top-1.5 right-1.5 p-1 rounded bg-slate-900/70 hover:bg-rose-600 text-white text-xs transition cursor-pointer" title="Remove photo">
+                <button type="button" onClick={() => handleRemovePhoto(img.id)} className="absolute top-1.5 right-1.5 p-1 rounded bg-slate-900/70 hover:bg-secondary text-white text-xs transition cursor-pointer" title="Remove photo">
                   <FiTrash2 className="text-xs" />
                 </button>
 
@@ -356,7 +369,7 @@ export default function UpdateNewsPage() {
               </div>
 
               <div className="mt-1.5">
-                <input type="text" defaultValue={img.caption || ''} onBlur={(e: any) => handleUpdateCaption(img.id, e.target.value)} className="w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary" />
+                <input type="text" defaultValue={img.caption || ''} onBlur={(e: any) => handleUpdateCaption(img.id, e.target.value)} placeholder="Photo caption..." className="w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-hidden focus:border-primary" />
               </div>
             </div>))}
           </div>) : (<div className="border border-dashed border-slate-300 dark:border-slate-700 rounded-md p-6 text-center bg-slate-50/50 dark:bg-slate-800/20">
@@ -395,8 +408,8 @@ export default function UpdateNewsPage() {
           <Link href={`/${domain}/staff-panel/news-list`} className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             Cancel
           </Link>
-          <button type="submit" disabled={saving || uploading} className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
-            {saving ? (<div className="loader loader-sm loader-white" />) : (<span>Save Changes</span>)}
+          <button type="submit" disabled={saving || uploading} className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[110px]">
+            {saving ? (<Loader size="sm" variant="white" />) : (<span>Save Changes</span>)}
           </button>
         </div>
       </form>
@@ -404,7 +417,7 @@ export default function UpdateNewsPage() {
 
     {deleteConfirmOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md w-full max-w-md shadow-2xl p-5 space-y-4 animate-scale-up">
-        <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
+        <div className="flex items-center gap-2 text-secondary">
           <FiTrash2 className="text-lg" />
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete News Article</h3>
         </div>
@@ -415,8 +428,8 @@ export default function UpdateNewsPage() {
           <button type="button" onClick={() => setDeleteConfirmOpen(false)} className="px-3 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">
             Cancel
           </button>
-          <button type="button" disabled={deleting} onClick={handleDelete} className="px-3 py-1.5 rounded-md text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
-            {deleting ? (<div className="loader loader-sm loader-white" />) : (<span>Delete Permanently</span>)}
+          <button type="button" disabled={deleting} onClick={handleDelete} className="px-3 py-1.5 rounded-md text-xs font-medium bg-secondary hover:bg-secondary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[130px]">
+            {deleting ? (<Loader size="sm" variant="white" />) : (<span>Delete Permanently</span>)}
           </button>
         </div>
       </div>

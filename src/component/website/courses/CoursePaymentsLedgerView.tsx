@@ -79,7 +79,9 @@ export default function CoursePaymentsLedgerView({ portalLabel, backHref }: Cour
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-xs text-slate-500">Loading payment records...</div>
+        <div className="py-12 flex justify-center">
+          <div className="loader loader-md" />
+        </div>
       ) : tab === 'payments' ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
           {payments.length === 0 ? (
@@ -105,7 +107,7 @@ export default function CoursePaymentsLedgerView({ portalLabel, backHref }: Cour
                     <td className="py-2.5 pr-3">
                       {p.currency_code} {Number(p.gross_amount || 0).toFixed(2)}
                     </td>
-                    <td className="py-2.5 pr-3 text-emerald-600">
+                    <td className="py-2.5 pr-3 text-primary font-medium">
                       {Number(p.discount_amount || 0) > 0
                         ? `-${p.currency_code} ${Number(p.discount_amount).toFixed(2)}${p.discount_code ? ` (${p.discount_code})` : ''}`
                         : '—'}

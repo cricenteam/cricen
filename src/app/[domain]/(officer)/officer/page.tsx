@@ -34,7 +34,7 @@ export default function OfficerDashboardPage() {
           <div className="flex items-center gap-2 mb-1">
 
             <span className="text-[10px] text-slate-400 font-mono">
-              Status: Verified & Active
+              {officer ? ((officer.isActive ?? officer.is_active) ? 'Status: Verified & Active' : 'Status: Inactive') : 'Checking status...'}
             </span>
           </div>
           <h1 className="text-lg md:text-xl font-semibold text-slate-900 dark:text-white">
@@ -49,7 +49,7 @@ export default function OfficerDashboardPage() {
           <Link href={tenantUrl('/officer/profile')} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
             Manage Security
           </Link>
-          <Link href={tenantUrl('/officer/settings')} className="px-3 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition">
+          <Link href={tenantUrl('/officer/settings')} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition">
             Preferences
           </Link>
         </div>
@@ -88,7 +88,7 @@ export default function OfficerDashboardPage() {
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">
               {allowedCount}
             </span>
-            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 ml-2">Access Granted</span>
+            <span className="text-[10px] text-primary ml-2">Access Granted</span>
           </div>
         </div>
 
@@ -134,6 +134,12 @@ export default function OfficerDashboardPage() {
                 else if (slug.includes('club')) {
                     destination = '/officer/club';
                 }
+                else if (slug.includes('event')) {
+                    destination = '/officer/events';
+                }
+                else if (slug.includes('notice')) {
+                    destination = '/officer/notices';
+                }
                 return (<div key={slug} className="p-3.5 border border-slate-200 dark:border-slate-800 rounded bg-slate-50 dark:bg-slate-800/30 flex flex-col justify-between space-y-3">
                     <div>
                       <div className="flex items-center justify-between mb-1">
@@ -151,9 +157,9 @@ export default function OfficerDashboardPage() {
 
                     <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-slate-700/60 text-[10px]">
                       <div className="space-x-1.5 text-slate-500">
-                        {perm.can_create && <span className="text-emerald-600 font-medium">+Create</span>}
-                        {perm.can_edit && <span className="text-blue-600 font-medium">Edit</span>}
-                        {perm.can_delete && <span className="text-rose-600 font-medium">Delete</span>}
+                        {perm.can_create && <span className="text-primary font-medium">+Create</span>}
+                        {perm.can_edit && <span className="text-secondary font-medium">Edit</span>}
+                        {perm.can_delete && <span className="text-secondary-dark dark:text-secondary-light font-medium">Delete</span>}
                       </div>
 
                       <Link href={tenantUrl(destination)} className="font-medium text-slate-900 dark:text-white hover:underline">

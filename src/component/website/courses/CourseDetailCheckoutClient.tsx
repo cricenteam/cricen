@@ -90,6 +90,12 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
 
   const handleEnroll = async (paymentMode: 'gateway' | 'free' | 'offline_invoice') => {
     if (!course) return;
+    if (!viewer.isStudent && !viewer.isLearner) {
+      if (!name.trim() || !email.trim()) {
+        toast.error('Please enter your full name and email address.');
+        return;
+      }
+    }
     setSubmitting(true);
     try {
       const res = await fetch(getApiEndpoint('courses/enroll'), {
@@ -97,9 +103,9 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           course_id: course.id,
-          name,
-          email,
-          phone,
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
           promo_code: discountResult?.valid ? discountResult.code : promoCode.trim(),
           payment_mode: paymentMode,
           preferred_gateway: selectedGateway || null,
@@ -114,6 +120,10 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
         return;
       }
 
+      if (data.requiresPayment && !data.offlineInvoice && !data.checkoutUrl) {
+        throw new Error('Could not obtain checkout URL from payment gateway.');
+      }
+
       setEnrollConfirmation(data);
       toast.success(data.message || 'Enrollment processed!');
       await loadCourse();
@@ -125,7 +135,11 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
   };
 
   if (loading) {
-    return <div className="max-w-5xl mx-auto p-8 text-center text-xs text-slate-500">Loading course details...</div>;
+    return (
+      <div className="max-w-5xl mx-auto p-10 flex justify-center items-center">
+        <div className="loader loader-md" />
+      </div>
+    );
   }
 
   if (!course) {
@@ -143,6 +157,16 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
   const netPrice = discountResult?.valid ? Number(discountResult.netAmount) : grossPrice;
   const currencyLabel = course.currency_symbol || course.currency_code || '';
   const alreadyActive = existingEnrollment && ['active', 'completed'].includes(existingEnrollment.status);
+  const isSeatsFull = course.seat_limit !== null && course.seat_limit !== undefined && Number(course.seats_remaining ?? 0) <= 0;
+
+  const portalCourseHref = viewer.isStudent
+    ? `/student/courses/${course.id}`
+    : viewer.isLearner
+    ? `/learner/courses/${course.id}`
+    : '/auth/learner/login';
+
+  const inputCls =
+    'w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary';
 
   return (
     <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -151,28 +175,27 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
       </Link>
 
       {paymentStatusParam === 'success' && (
-        <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm text-emerald-800 dark:text-emerald-200 space-y-1">
-          <p className="font-bold">Payment Completed &amp; Course Unlocked!</p>
+        <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-xs sm:text-sm text-slate-900 dark:text-white space-y-1">
+          <p className="font-bold text-primary">Payment Completed &amp; Course Unlocked!</p>
           <p>
             Enrollment ID: <strong className="font-mono">{enrollmentParam || existingEnrollment?.enrollment_code}</strong>.
-            Your portal login credentials have been emailed to your registered inbox.
+            Your learner portal login details have been emailed to your registered inbox.
           </p>
           <div className="pt-1 flex gap-3">
-            <Link href={tenantUrl(viewer.isStudent ? '/student/courses' : '/auth/learner/login')} className="font-semibold underline">
-              Open Portal Now →
+            <Link href={tenantUrl(portalCourseHref)} className="font-semibold text-primary underline">
+              Open Course Classroom Now →
             </Link>
           </div>
         </div>
       )}
 
       {paymentStatusParam === 'cancelled' && (
-        <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200">
+        <div className="p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-xs text-secondary-dark dark:text-secondary-light">
           Payment was cancelled before completion. You can retry checkout below.
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Overview, Syllabus, Curriculum */}
         <div className="lg:col-span-7 space-y-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
             {course.thumbnail_url && (
@@ -242,9 +265,16 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                     className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex items-center justify-between gap-2"
                   >
                     <div>
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                        {idx + 1}. {item.title}
-                      </p>
+                      <div className="flex items-center gap-2">
+                        <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                          {idx + 1}. {item.title}
+                        </p>
+                        {item.is_preview && (
+                          <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-semibold">
+                            Preview Topic
+                          </span>
+                        )}
+                      </div>
                       {item.syllabus_topic && (
                         <p className="text-[11px] text-slate-500">{item.syllabus_topic}</p>
                       )}
@@ -259,14 +289,13 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
           </div>
         </div>
 
-        {/* Right: Enrollment & Checkout Card */}
         <div className="lg:col-span-5">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4 sticky top-20">
             <div className="flex items-baseline justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
                 <p className="text-[11px] uppercase font-bold text-slate-400">Course Fee</p>
                 {grossPrice <= 0 ? (
-                  <p className="text-2xl font-extrabold text-emerald-600">Free</p>
+                  <p className="text-2xl font-extrabold text-primary">Free</p>
                 ) : (
                   <div className="flex items-baseline gap-2">
                     <p className="text-2xl font-extrabold text-slate-900 dark:text-white">
@@ -280,15 +309,22 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                   </div>
                 )}
               </div>
-              <span className="text-xs text-slate-500">{course.enrolled_count || 0} Learners</span>
+              <div className="text-right text-xs">
+                <p className="text-slate-500">{course.enrolled_count || 0} Learners</p>
+                {course.seat_limit !== null && course.seat_limit !== undefined && (
+                  <p className={`font-semibold ${isSeatsFull ? 'text-secondary' : 'text-primary'}`}>
+                    {isSeatsFull ? 'Seats Full' : `${course.seats_remaining} of ${course.seat_limit} seats left`}
+                  </p>
+                )}
+              </div>
             </div>
 
             {enrollConfirmation ? (
-              <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2 text-xs">
-                <p className="font-bold text-emerald-800 dark:text-emerald-200 text-sm">
+              <div className="p-4 rounded-xl bg-primary/10 border border-primary/25 space-y-2 text-xs text-slate-800 dark:text-slate-200">
+                <p className="font-bold text-primary text-sm">
                   {enrollConfirmation.offlineInvoice ? 'Invoice Generated' : 'Enrollment Confirmed!'}
                 </p>
-                <p className="text-emerald-700 dark:text-emerald-300">{enrollConfirmation.message}</p>
+                <p>{enrollConfirmation.message}</p>
                 {enrollConfirmation.enrollment?.enrollment_code && (
                   <p>
                     Enrollment ID:{' '}
@@ -308,27 +344,38 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                 )}
                 {!enrollConfirmation.offlineInvoice && (
                   <Link
-                    href={tenantUrl(viewer.isStudent ? `/student/courses/${course.id}` : '/auth/learner/login')}
-                    className="inline-block mt-2 px-4 py-2 rounded-lg bg-emerald-600 text-white font-semibold"
+                    href={tenantUrl(portalCourseHref)}
+                    className="inline-block mt-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold"
                   >
-                    {viewer.isStudent ? 'Start Learning in Student Portal →' : 'Sign In to Learner Portal →'}
+                    {viewer.isStudent ? 'Open in Student Portal →' : viewer.isLearner ? 'Open Course Classroom →' : 'Sign In to Learner Portal →'}
                   </Link>
                 )}
               </div>
             ) : alreadyActive ? (
-              <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-3 text-xs">
-                <p className="font-bold text-emerald-800 dark:text-emerald-200">
+              <div className="p-4 rounded-xl bg-primary/10 border border-primary/25 space-y-3 text-xs">
+                <p className="font-bold text-primary">
                   You are actively enrolled ({existingEnrollment.enrollment_code})
                 </p>
                 <Link
                   href={tenantUrl(viewer.isStudent ? `/student/courses/${course.id}` : `/learner/courses/${course.id}`)}
-                  className="block w-full py-2.5 text-center rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                  className="block w-full py-2.5 text-center rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold"
                 >
                   Open Course Classroom →
                 </Link>
               </div>
+            ) : isSeatsFull ? (
+              <div className="p-4 rounded-xl bg-secondary/10 border border-secondary/30 text-xs text-secondary-dark dark:text-secondary-light space-y-1">
+                <p className="font-bold">Enrollment Closed — Seats Full</p>
+                <p>All {course.seat_limit} allocated seats for this course have been filled.</p>
+              </div>
             ) : (
-              <div className="space-y-3">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleEnroll(netPrice <= 0 ? 'free' : gateways.length > 0 ? 'gateway' : 'offline_invoice');
+                }}
+                className="space-y-3"
+              >
                 {viewer.isStudent ? (
                   <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-xs text-slate-700 dark:text-slate-300">
                     Enrolling as Student: <strong>{viewer.student.name}</strong> ({viewer.student.email})
@@ -348,20 +395,20 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Your full name"
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs"
+                        className={inputCls}
                         required
                       />
                     </div>
                     <div className="space-y-1">
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                        Email Address (Credentials sent here) *
+                        Email Address (Existing learner account reused or new account emailed) *
                       </label>
                       <input
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs"
+                        className={inputCls}
                         required
                       />
                     </div>
@@ -374,7 +421,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+880..."
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs"
+                        className={inputCls}
                       />
                     </div>
                   </>
@@ -392,28 +439,28 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                           value={promoCode}
                           onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
                           placeholder="PROMO2026"
-                          className="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs font-mono"
+                          className={`${inputCls} flex-1 font-mono`}
                         />
                         <button
                           type="button"
                           onClick={handleApplyPromo}
                           disabled={checkingPromo || !promoCode.trim()}
-                          className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                          className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                         >
                           {checkingPromo ? '...' : 'Apply'}
                         </button>
                       </div>
                       {discountResult && !discountResult.valid && (
-                        <p className="text-[11px] text-rose-500">{discountResult.error}</p>
+                        <p className="text-[11px] text-secondary">{discountResult.error}</p>
                       )}
                       {discountResult?.valid && (
-                        <p className="text-[11px] text-emerald-600">
+                        <p className="text-[11px] text-primary">
                           Saved {currencyLabel} {Number(discountResult.discountAmount).toFixed(2)}!
                         </p>
                       )}
                     </div>
 
-                    {netPrice > 0 && gateways.length > 0 && (
+                    {netPrice > 0 && gateways.length > 0 ? (
                       <div className="space-y-1">
                         <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
                           Payment Gateway
@@ -433,45 +480,45 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                               setSelectedGatewayAccountId('');
                             }
                           }}
-                          className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs"
+                          className={inputCls}
                         >
                           {gateways.map((gw: any, idx: number) => {
                             const val = String(gw.gateway_account_id || gw.account_id || gw.id || gw.gateway_code);
                             return (
                               <option key={`${val}-${idx}`} value={val}>
                                 {gw.account_name || gw.gateway_code.toUpperCase()} ({gw.gateway_code})
-                                {gw.is_primary ? ' • Primary' : ''}
+                                {gw.is_course_allocated ? ' • Course Gateway' : gw.is_primary ? ' • Primary' : ''}
                               </option>
                             );
                           })}
                         </select>
                       </div>
-                    )}
+                    ) : netPrice > 0 ? (
+                      <div className="p-2.5 rounded-lg bg-secondary/10 border border-secondary/20 text-[11px] text-secondary-dark dark:text-secondary-light font-semibold">
+                        No gateway found. Contact the counter. You can generate an office invoice below.
+                      </div>
+                    ) : null}
                   </>
                 )}
 
                 <div className="pt-2 space-y-2">
                   {netPrice <= 0 ? (
                     <button
-                      type="button"
+                      type="submit"
                       disabled={submitting}
-                      onClick={() => handleEnroll('free')}
-                      className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                      className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer flex items-center justify-center"
                     >
-                      {submitting ? 'Enrolling...' : 'Complete Free Enrollment'}
+                      {submitting ? <div className="loader loader-sm loader-white" /> : 'Complete Free Enrollment'}
                     </button>
                   ) : (
                     <>
                       {gateways.length > 0 && (
                         <button
-                          type="button"
+                          type="submit"
                           disabled={submitting}
-                          onClick={() => handleEnroll('gateway')}
-                          className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                          className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer flex items-center justify-center"
                         >
-                          {submitting
-                            ? 'Redirecting to Checkout...'
-                            : `Pay ${currencyLabel} ${netPrice.toFixed(2)} & Enroll`}
+                          {submitting ? <div className="loader loader-sm loader-white" /> : `Pay ${currencyLabel} ${netPrice.toFixed(2)} & Enroll`}
                         </button>
                       )}
                       <button
@@ -485,7 +532,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                     </>
                   )}
                 </div>
-              </div>
+              </form>
             )}
           </div>
         </div>

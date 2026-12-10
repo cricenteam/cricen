@@ -93,6 +93,7 @@ export async function GET(request: any, context: any) {
          t.gross_amount, t.gateway_processing_fee, t.platform_commission_amount,
          t.merchant_net_amount, t.currency, t.charge_model_applied,
          t.status, t.validation_status, t.split_status,
+         t.collected_by_type, t.collected_by_name, t.collection_channel, t.counter_receipt_no,
          t.paid_at, t.verified_at, t.validated_at, t.created_at, t.receipt_url,
          ga.account_name AS merchant_account_name, ga.account_number AS merchant_account_number
        FROM website_payment_transactions t

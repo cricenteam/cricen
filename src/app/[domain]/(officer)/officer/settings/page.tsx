@@ -1,6 +1,7 @@
 'use client';
 import React, { useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
+import TenantLoader from 'src/component/tenant/TenantLoader';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 
 export default function OfficerSettingsPage() {
@@ -69,7 +70,7 @@ export default function OfficerSettingsPage() {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs max-w-2xl space-y-5">
         {loading ? (
-          <div className="text-xs text-slate-500 py-6">Loading preferences...</div>
+          <TenantLoader fullScreen={false} />
         ) : (
           <form onSubmit={handleSave} className="space-y-4">
             <div className="space-y-1">
@@ -116,9 +117,9 @@ export default function OfficerSettingsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition disabled:opacity-50 cursor-pointer"
+                className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition disabled:opacity-50 cursor-pointer min-w-[120px] flex items-center justify-center"
               >
-                {saving ? 'Saving...' : 'Save Settings'}
+                {saving ? <div className="loader loader-sm loader-white" /> : 'Save Settings'}
               </button>
             </div>
           </form>

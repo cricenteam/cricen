@@ -26,12 +26,14 @@ export default function CourseContentStudio({
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [loadingBundle, setLoadingBundle] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deletingKey, setDeletingKey] = useState<string | null>(null);
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
 
   const [courseList, setCourseList] = useState<any[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string>(fixedCourseId || '');
   const [course, setCourse] = useState<any>(null);
   const [contents, setContents] = useState<any[]>([]);
+  const [playlists, setPlaylists] = useState<any[]>([]);
   const [videos, setVideos] = useState<any[]>([]);
   const [files, setFiles] = useState<any[]>([]);
   const [enrollments, setEnrollments] = useState<any[]>([]);
@@ -51,18 +53,30 @@ export default function CourseContentStudio({
     is_published: true,
   });
 
+  const [playlistForm, setPlaylistForm] = useState({
+    id: null as number | null,
+    title: '',
+    description: '',
+    order_no: '1',
+    is_published: true,
+  });
+
   const [videoMode, setVideoMode] = useState<'url' | 'upload'>('url');
   const [videoForm, setVideoForm] = useState({
+    id: null as number | null,
     title: '',
     content_id: '',
+    playlist_id: '',
     video_provider: 'youtube',
     video_url: '',
+    is_private: true,
     order_no: '1',
   });
   const [videoFile, setVideoFile] = useState<File | null>(null);
 
   const [fileMode, setFileMode] = useState<'upload' | 'url'>('upload');
   const [fileForm, setFileForm] = useState({
+    id: null as number | null,
     title: '',
     content_id: '',
     file_url: '',
@@ -96,6 +110,26 @@ export default function CourseContentStudio({
     loadList();
   }, [apiBasePath, fixedCourseId, getApiEndpoint]);
 
+  const resetForms = () => {
+    setConfirmDeleteKey(null);
+    setContentForm({
+      id: null,
+      title: '',
+      syllabus_topic: '',
+      description: '',
+      content_type: 'mixed',
+      body: '',
+      order_no: '1',
+      is_preview: false,
+      is_published: true,
+    });
+    setPlaylistForm({ id: null, title: '', description: '', order_no: '1', is_published: true });
+    setVideoForm({ id: null, title: '', content_id: '', playlist_id: '', video_provider: 'youtube', video_url: '', is_private: true, order_no: '1' });
+    setVideoFile(null);
+    setFileForm({ id: null, title: '', content_id: '', file_url: '', order_no: '1' });
+    setDocFile(null);
+  };
+
   const loadStudio = async (cid: string) => {
     if (!cid) return;
     try {
@@ -108,6 +142,7 @@ export default function CourseContentStudio({
       setSyllabusText(data.course?.syllabus || '');
       setDescriptionText(data.course?.description || '');
       setContents(data.contents || []);
+      setPlaylists(data.playlists || []);
       setVideos(data.videos || []);
       setFiles(data.files || []);
       setEnrollments(data.enrollments || []);
@@ -119,6 +154,7 @@ export default function CourseContentStudio({
   };
 
   useEffect(() => {
+    resetForms();
     if (selectedCourseId) loadStudio(selectedCourseId);
   }, [selectedCourseId, apiBasePath, getApiEndpoint]);
 
@@ -160,17 +196,66 @@ export default function CourseContentStudio({
     }
   };
 
-  const handleAddVideo = async (e: React.FormEvent) => {
+  const handleSavePlaylist = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedCourseId || !playlistForm.title.trim()) return;
+    setSaving(true);
+    try {
+      const isEdit = Boolean(playlistForm.id);
+      const res = await fetch(getApiEndpoint(apiBasePath), {
+        method: isEdit ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: isEdit ? 'update_playlist' : 'create_playlist',
+          course_id: Number(selectedCourseId),
+          ...playlistForm,
+          order_no: Number(playlistForm.order_no || 0),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to save playlist');
+      toast.success(isEdit ? 'Playlist updated.' : 'Playlist created.');
+      setPlaylistForm({ id: null, title: '', description: '', order_no: String((playlists.length || 0) + 2), is_published: true });
+      await loadStudio(selectedCourseId);
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveVideo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCourseId) return;
     setSaving(true);
     try {
-      if (videoMode === 'upload') {
+      if (videoForm.id) {
+        const res = await fetch(getApiEndpoint(apiBasePath), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'update_video',
+            course_id: Number(selectedCourseId),
+            id: videoForm.id,
+            title: videoForm.title,
+            content_id: videoForm.content_id || null,
+            playlist_id: videoForm.playlist_id || null,
+            video_provider: videoForm.video_provider,
+            video_url: videoForm.video_url,
+            is_private: videoForm.is_private,
+            order_no: Number(videoForm.order_no || 0),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to update video');
+      } else if (videoMode === 'upload') {
         if (!videoFile) throw new Error('Please choose a video file to upload.');
         const fd = new FormData();
         fd.append('action', 'upload_video');
         fd.append('course_id', selectedCourseId);
         if (videoForm.content_id) fd.append('content_id', videoForm.content_id);
+        if (videoForm.playlist_id) fd.append('playlist_id', videoForm.playlist_id);
+        fd.append('is_private', String(videoForm.is_private));
         fd.append('title', videoForm.title);
         fd.append('order_no', videoForm.order_no || '1');
         fd.append('file', videoFile);
@@ -186,14 +271,15 @@ export default function CourseContentStudio({
             course_id: Number(selectedCourseId),
             ...videoForm,
             content_id: videoForm.content_id || null,
+            playlist_id: videoForm.playlist_id || null,
             order_no: Number(videoForm.order_no || 0),
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to add video');
       }
-      toast.success('Video saved!');
-      setVideoForm({ title: '', content_id: '', video_provider: 'youtube', video_url: '', order_no: '1' });
+      toast.success(videoForm.id ? 'Video updated!' : 'Video saved!');
+      setVideoForm({ id: null, title: '', content_id: '', playlist_id: '', video_provider: 'youtube', video_url: '', is_private: true, order_no: '1' });
       setVideoFile(null);
       await loadStudio(selectedCourseId);
     } catch (err: any) {
@@ -203,12 +289,28 @@ export default function CourseContentStudio({
     }
   };
 
-  const handleAddFile = async (e: React.FormEvent) => {
+  const handleSaveFile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCourseId) return;
     setSaving(true);
     try {
-      if (fileMode === 'upload') {
+      if (fileForm.id) {
+        const res = await fetch(getApiEndpoint(apiBasePath), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'update_file',
+            course_id: Number(selectedCourseId),
+            id: fileForm.id,
+            title: fileForm.title,
+            content_id: fileForm.content_id || null,
+            file_url: fileForm.file_url,
+            order_no: Number(fileForm.order_no || 0),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to update file');
+      } else if (fileMode === 'upload') {
         if (!docFile) throw new Error('Please choose a file to upload.');
         const fd = new FormData();
         fd.append('action', 'upload_file');
@@ -235,8 +337,8 @@ export default function CourseContentStudio({
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to attach file');
       }
-      toast.success('Material saved!');
-      setFileForm({ title: '', content_id: '', file_url: '', order_no: '1' });
+      toast.success(fileForm.id ? 'Material updated!' : 'Material saved!');
+      setFileForm({ id: null, title: '', content_id: '', file_url: '', order_no: '1' });
       setDocFile(null);
       await loadStudio(selectedCourseId);
     } catch (err: any) {
@@ -272,8 +374,10 @@ export default function CourseContentStudio({
     }
   };
 
-  const handleDeleteItem = async (type: 'content' | 'video' | 'file', id: number) => {
+  const handleDeleteItem = async (type: 'content' | 'playlist' | 'video' | 'file', id: number) => {
     if (!selectedCourseId) return;
+    const key = `${type}:${id}`;
+    setDeletingKey(key);
     try {
       const res = await fetch(getApiEndpoint(`${apiBasePath}?type=${type}&id=${id}&courseId=${selectedCourseId}`), {
         method: 'DELETE',
@@ -284,8 +388,13 @@ export default function CourseContentStudio({
       await loadStudio(selectedCourseId);
     } catch (err: any) {
       toast.error(err.message);
+    } finally {
+      setDeletingKey(null);
     }
   };
+
+  const inputCls =
+    'w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary';
 
   return (
     <div className="space-y-5">
@@ -302,7 +411,7 @@ export default function CourseContentStudio({
           </div>
           {course && (
             <p className="text-xs text-slate-500 mt-0.5">
-              {contents.length} Lessons • {videos.length} Videos • {files.length} Files • {enrollments.length} Learners
+              {contents.length} Lessons • {playlists.length} Playlists • {videos.length} Videos • {files.length} Files • {enrollments.length} Learners
             </p>
           )}
         </div>
@@ -312,7 +421,7 @@ export default function CourseContentStudio({
             <select
               value={selectedCourseId}
               onChange={(e) => setSelectedCourseId(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
+              className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-white"
             >
               {courseList.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -322,8 +431,8 @@ export default function CourseContentStudio({
             </select>
           )}
           <Link
-            href={tenantUrl(chatHref)}
-            className="px-3.5 py-2 rounded-lg bg-primary text-white text-xs font-semibold"
+            href={tenantUrl(`${chatHref}${selectedCourseId ? `?courseId=${selectedCourseId}` : ''}`)}
+            className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
           >
             Course Chat
           </Link>
@@ -331,17 +440,19 @@ export default function CourseContentStudio({
       </div>
 
       {loadingCourses || loadingBundle ? (
-        <div className="py-12 text-center text-xs text-slate-500">Loading course studio...</div>
+        <div className="py-12 flex justify-center items-center">
+          <div className="loader loader-md" />
+        </div>
       ) : !selectedCourseId || !course ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
-          No courses available yet. Create or assign a course first to upload lessons, videos, and files.
+          No courses available yet. Create or assign a course first to upload lessons, video playlists, and study materials.
         </div>
       ) : (
         <>
           <div className="flex flex-wrap gap-2">
             {[
               { key: 'contents', label: `Lessons (${contents.length})` },
-              { key: 'videos', label: `Videos (${videos.length})` },
+              { key: 'videos', label: `Playlists & Videos (${videos.length})` },
               { key: 'files', label: `Files (${files.length})` },
               { key: 'syllabus', label: 'Syllabus & Info' },
               { key: 'learners', label: `Enrolled Learners (${enrollments.length})` },
@@ -375,23 +486,34 @@ export default function CourseContentStudio({
                   placeholder="Lesson Title *"
                   value={contentForm.title}
                   onChange={(e) => setContentForm({ ...contentForm, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                  className={inputCls}
                   required
                 />
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <input
                     type="text"
-                    placeholder="Syllabus Topic (optional)"
+                    placeholder="Syllabus Topic"
                     value={contentForm.syllabus_topic}
                     onChange={(e) => setContentForm({ ...contentForm, syllabus_topic: e.target.value })}
-                    className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    className={inputCls}
                   />
+                  <select
+                    value={contentForm.content_type}
+                    onChange={(e) => setContentForm({ ...contentForm, content_type: e.target.value })}
+                    className={inputCls}
+                  >
+                    <option value="mixed">Mixed</option>
+                    <option value="video">Video</option>
+                    <option value="lesson">Reading</option>
+                    <option value="file">Document</option>
+                  </select>
                   <input
                     type="number"
+                    min="0"
                     placeholder="Order #"
                     value={contentForm.order_no}
                     onChange={(e) => setContentForm({ ...contentForm, order_no: e.target.value })}
-                    className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    className={inputCls}
                   />
                 </div>
                 <input
@@ -399,21 +521,22 @@ export default function CourseContentStudio({
                   placeholder="Short summary"
                   value={contentForm.description}
                   onChange={(e) => setContentForm({ ...contentForm, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                  className={inputCls}
                 />
                 <textarea
                   rows={5}
                   placeholder="Full lesson notes / lecture instructions..."
                   value={contentForm.body}
                   onChange={(e) => setContentForm({ ...contentForm, body: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                  className={inputCls}
                 />
-                <div className="flex gap-4">
+                <div className="flex gap-4 text-slate-700 dark:text-slate-300">
                   <label className="flex items-center gap-1.5 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={contentForm.is_published}
                       onChange={(e) => setContentForm({ ...contentForm, is_published: e.target.checked })}
+                      className="accent-primary"
                     />
                     <span>Published</span>
                   </label>
@@ -422,17 +545,18 @@ export default function CourseContentStudio({
                       type="checkbox"
                       checked={contentForm.is_preview}
                       onChange={(e) => setContentForm({ ...contentForm, is_preview: e.target.checked })}
+                      className="accent-primary"
                     />
-                    <span>Free Preview</span>
+                    <span>Public Outline Highlight</span>
                   </label>
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="submit"
                     disabled={saving}
-                    className="flex-1 py-2.5 rounded-lg bg-primary text-white font-semibold cursor-pointer"
+                    className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
                   >
-                    {saving ? 'Saving...' : contentForm.id ? 'Update Lesson' : 'Create Lesson'}
+                    {saving ? <div className="loader loader-sm loader-white" /> : contentForm.id ? 'Update Lesson' : 'Create Lesson'}
                   </button>
                   {contentForm.id && (
                     <button
@@ -495,8 +619,9 @@ export default function CourseContentStudio({
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
+                            disabled={deletingKey === `content:${c.id}`}
                             onClick={() => handleDeleteItem('content', c.id)}
-                            className="px-2 py-0.5 rounded bg-rose-600 text-white text-[11px] font-semibold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
                           >
                             Confirm
                           </button>
@@ -512,7 +637,7 @@ export default function CourseContentStudio({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteKey(`content:${c.id}`)}
-                          className="text-rose-600 hover:underline cursor-pointer"
+                          className="text-secondary hover:underline cursor-pointer"
                         >
                           Delete
                         </button>
@@ -530,132 +655,321 @@ export default function CourseContentStudio({
           )}
 
           {tab === 'videos' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <form
-                onSubmit={handleAddVideo}
-                className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 h-fit text-xs"
-              >
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">Add / Upload Video</h2>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setVideoMode('url')}
-                    className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
-                      videoMode === 'url' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    YouTube / Video URL
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setVideoMode('upload')}
-                    className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
-                      videoMode === 'upload' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    Upload Video File
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  placeholder="Video Title *"
-                  value={videoForm.title}
-                  onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                  required
-                />
-                <select
-                  value={videoForm.content_id}
-                  onChange={(e) => setVideoForm({ ...videoForm, content_id: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+            <div className="space-y-6">
+              {/* Video Playlists Builder */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <form
+                  onSubmit={handleSavePlaylist}
+                  className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 h-fit text-xs"
                 >
-                  <option value="">Standalone Course Video (All Lessons)</option>
-                  {contents.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      Attach to: {c.title}
-                    </option>
-                  ))}
-                </select>
-
-                {videoMode === 'url' ? (
-                  <>
-                    <select
-                      value={videoForm.video_provider}
-                      onChange={(e) => setVideoForm({ ...videoForm, video_provider: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                    >
-                      <option value="youtube">YouTube</option>
-                      <option value="vimeo">Vimeo</option>
-                      <option value="url">Direct MP4 / URL</option>
-                    </select>
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                    {playlistForm.id ? 'Edit Video Playlist' : 'Create Video Playlist'}
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Group private YouTube lectures and course recordings into structured playlists for enrolled learners.
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
                     <input
-                      type="url"
-                      placeholder="https://youtube.com/watch?v=... or MP4 URL *"
-                      value={videoForm.video_url}
-                      onChange={(e) => setVideoForm({ ...videoForm, video_url: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                      type="text"
+                      placeholder="Playlist Title *"
+                      value={playlistForm.title}
+                      onChange={(e) => setPlaylistForm({ ...playlistForm, title: e.target.value })}
+                      className={`${inputCls} col-span-2`}
                       required
                     />
-                  </>
-                ) : (
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Order #"
+                      value={playlistForm.order_no}
+                      onChange={(e) => setPlaylistForm({ ...playlistForm, order_no: e.target.value })}
+                      className={inputCls}
+                    />
+                  </div>
                   <input
-                    type="file"
-                    accept="video/*"
-                    onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs"
-                    required
+                    type="text"
+                    placeholder="Playlist description (optional)"
+                    value={playlistForm.description}
+                    onChange={(e) => setPlaylistForm({ ...playlistForm, description: e.target.value })}
+                    className={inputCls}
                   />
-                )}
-
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="w-full py-2.5 rounded-lg bg-primary text-white font-semibold cursor-pointer"
-                >
-                  {saving ? 'Saving...' : 'Save Video'}
-                </button>
-              </form>
-
-              <div className="lg:col-span-7 space-y-2.5">
-                {videos.map((v) => (
-                  <div
-                    key={v.id}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{v.title}</p>
-                      <p className="text-[11px] text-slate-500 truncate">
-                        {v.video_provider.toUpperCase()} • {v.video_url}
-                      </p>
-                    </div>
-                    {confirmDeleteKey === `video:${v.id}` ? (
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteItem('video', v.id)}
-                          className="px-2 py-0.5 rounded bg-rose-600 text-white text-[11px] font-semibold cursor-pointer"
-                        >
-                          Confirm
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteKey(null)}
-                          className="text-xs text-slate-500 cursor-pointer"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    ) : (
+                  <div className="flex gap-2">
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="flex-1 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
+                    >
+                      {saving ? <div className="loader loader-sm loader-white" /> : playlistForm.id ? 'Update Playlist' : 'Create Playlist'}
+                    </button>
+                    {playlistForm.id && (
                       <button
                         type="button"
-                        onClick={() => setConfirmDeleteKey(`video:${v.id}`)}
-                        className="text-xs text-rose-600 hover:underline shrink-0 cursor-pointer"
+                        onClick={() => setPlaylistForm({ id: null, title: '', description: '', order_no: String(playlists.length + 1), is_published: true })}
+                        className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
                       >
-                        Delete
+                        Cancel
                       </button>
                     )}
                   </div>
-                ))}
+                </form>
+
+                <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Course Video Playlists ({playlists.length})</h3>
+                  {playlists.length === 0 ? (
+                    <p className="text-xs text-slate-500 py-4 text-center">No playlists created yet. Create a playlist on the left to organize videos.</p>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {playlists.map((pl) => (
+                        <div key={pl.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex items-start justify-between gap-2 text-xs">
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-900 dark:text-white truncate">#{pl.order_no ?? 1} • {pl.title}</p>
+                            {pl.description && <p className="text-[11px] text-slate-500 truncate">{pl.description}</p>}
+                          </div>
+                          <div className="flex gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setPlaylistForm({ id: pl.id, title: pl.title, description: pl.description || '', order_no: String(pl.order_no ?? 1), is_published: Boolean(pl.is_published) })}
+                              className="text-primary hover:underline cursor-pointer"
+                            >
+                              Edit
+                            </button>
+                            {confirmDeleteKey === `playlist:${pl.id}` ? (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  disabled={deletingKey === `playlist:${pl.id}`}
+                                  onClick={() => handleDeleteItem('playlist', pl.id)}
+                                  className="px-1.5 py-0.5 rounded bg-secondary text-white text-[10px] font-semibold cursor-pointer"
+                                >
+                                  Confirm
+                                </button>
+                                <button type="button" onClick={() => setConfirmDeleteKey(null)} className="text-slate-500 cursor-pointer">✕</button>
+                              </div>
+                            ) : (
+                              <button type="button" onClick={() => setConfirmDeleteKey(`playlist:${pl.id}`)} className="text-secondary hover:underline cursor-pointer">Delete</button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Video Items */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <form
+                  onSubmit={handleSaveVideo}
+                  className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 h-fit text-xs"
+                >
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                    {videoForm.id ? 'Edit Course Video' : 'Add Private YouTube / Upload Video'}
+                  </h2>
+                  {!videoForm.id && (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setVideoMode('url')}
+                        className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
+                          videoMode === 'url' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        Private YouTube / URL
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setVideoMode('upload')}
+                        className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
+                          videoMode === 'upload' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        Upload Video File
+                      </button>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      placeholder="Video Title *"
+                      value={videoForm.title}
+                      onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })}
+                      className={`${inputCls} col-span-2`}
+                      required
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Order #"
+                      value={videoForm.order_no}
+                      onChange={(e) => setVideoForm({ ...videoForm, order_no: e.target.value })}
+                      className={inputCls}
+                    />
+                  </div>
+                  <select
+                    value={videoForm.playlist_id}
+                    onChange={(e) => setVideoForm({ ...videoForm, playlist_id: e.target.value })}
+                    className={inputCls}
+                  >
+                    <option value="">No Playlist (General Video)</option>
+                    {playlists.map((pl) => (
+                      <option key={pl.id} value={pl.id}>
+                        Playlist: {pl.title}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={videoForm.content_id}
+                    onChange={(e) => setVideoForm({ ...videoForm, content_id: e.target.value })}
+                    className={inputCls}
+                  >
+                    <option value="">Standalone Course Video (All Lessons)</option>
+                    {contents.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        Attach to Lesson: {c.title}
+                      </option>
+                    ))}
+                  </select>
+
+                  {videoMode === 'url' || videoForm.id ? (
+                    <>
+                      <select
+                        value={videoForm.video_provider}
+                        onChange={(e) => setVideoForm({ ...videoForm, video_provider: e.target.value })}
+                        className={inputCls}
+                      >
+                        <option value="youtube">YouTube (Private / Unlisted Link)</option>
+                        <option value="youtube_playlist">YouTube Playlist URL</option>
+                        <option value="vimeo">Vimeo</option>
+                        <option value="url">Direct MP4 / HLS Stream</option>
+                      </select>
+                      <input
+                        type="url"
+                        placeholder="https://youtube.com/watch?v=... or https://youtu.be/... *"
+                        value={videoForm.video_url}
+                        onChange={(e) => setVideoForm({ ...videoForm, video_url: e.target.value })}
+                        className={inputCls}
+                        required
+                      />
+                    </>
+                  ) : (
+                    <input
+                      type="file"
+                      accept="video/*"
+                      onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
+                      className="w-full text-xs text-slate-700 dark:text-slate-300"
+                      required
+                    />
+                  )}
+
+                  <label className="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                    <input
+                      type="checkbox"
+                      checked={videoForm.is_private}
+                      onChange={(e) => setVideoForm({ ...videoForm, is_private: e.target.checked })}
+                      className="accent-primary"
+                    />
+                    <span>Secured Private Link (Enrolled learners only, hide raw URL)</span>
+                  </label>
+
+                  <div className="flex gap-2">
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
+                    >
+                      {saving ? <div className="loader loader-sm loader-white" /> : videoForm.id ? 'Update Video' : 'Save Video'}
+                    </button>
+                    {videoForm.id && (
+                      <button
+                        type="button"
+                        onClick={() => setVideoForm({ id: null, title: '', content_id: '', playlist_id: '', video_provider: 'youtube', video_url: '', is_private: true, order_no: '1' })}
+                        className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                </form>
+
+                <div className="lg:col-span-7 space-y-2.5">
+                  {videos.map((v) => (
+                    <div
+                      key={v.id}
+                      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">#{v.order_no ?? 1} • {v.title}</p>
+                          {v.playlist_title && (
+                            <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-semibold">
+                              {v.playlist_title}
+                            </span>
+                          )}
+                          {v.is_private !== false && (
+                            <span className="px-1.5 py-0.5 rounded bg-secondary/10 text-secondary text-[10px] font-semibold">
+                              Secured
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                          {v.video_provider.toUpperCase()} • {v.video_url}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0 text-xs">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setVideoForm({
+                              id: v.id,
+                              title: v.title || '',
+                              content_id: v.content_id ? String(v.content_id) : '',
+                              playlist_id: v.playlist_id ? String(v.playlist_id) : '',
+                              video_provider: v.video_provider || 'youtube',
+                              video_url: v.video_url || '',
+                              is_private: v.is_private !== false,
+                              order_no: String(v.order_no ?? 1),
+                            })
+                          }
+                          className="text-primary hover:underline cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        {confirmDeleteKey === `video:${v.id}` ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={deletingKey === `video:${v.id}`}
+                              onClick={() => handleDeleteItem('video', v.id)}
+                              className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteKey(null)}
+                              className="text-xs text-slate-500 cursor-pointer"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteKey(`video:${v.id}`)}
+                            className="text-xs text-secondary hover:underline cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                  {videos.length === 0 && (
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
+                      No videos uploaded yet.
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
@@ -663,42 +977,56 @@ export default function CourseContentStudio({
           {tab === 'files' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <form
-                onSubmit={handleAddFile}
+                onSubmit={handleSaveFile}
                 className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 h-fit text-xs"
               >
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">Upload / Attach Study Material</h2>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setFileMode('upload')}
-                    className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
-                      fileMode === 'upload' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    Upload File
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFileMode('url')}
-                    className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
-                      fileMode === 'url' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    External File URL
-                  </button>
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                  {fileForm.id ? 'Edit Study Material' : 'Upload / Attach Study Material'}
+                </h2>
+                {!fileForm.id && (
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setFileMode('upload')}
+                      className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
+                        fileMode === 'upload' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      Upload File
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFileMode('url')}
+                      className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
+                        fileMode === 'url' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      External File URL
+                    </button>
+                  </div>
+                )}
+                <div className="grid grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Document / Slide Title *"
+                    value={fileForm.title}
+                    onChange={(e) => setFileForm({ ...fileForm, title: e.target.value })}
+                    className={`${inputCls} col-span-2`}
+                    required
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Order #"
+                    value={fileForm.order_no}
+                    onChange={(e) => setFileForm({ ...fileForm, order_no: e.target.value })}
+                    className={inputCls}
+                  />
                 </div>
-                <input
-                  type="text"
-                  placeholder="Document / Slide Title *"
-                  value={fileForm.title}
-                  onChange={(e) => setFileForm({ ...fileForm, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                  required
-                />
                 <select
                   value={fileForm.content_id}
                   onChange={(e) => setFileForm({ ...fileForm, content_id: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                  className={inputCls}
                 >
                   <option value="">General Course Material</option>
                   {contents.map((c) => (
@@ -707,11 +1035,11 @@ export default function CourseContentStudio({
                     </option>
                   ))}
                 </select>
-                {fileMode === 'upload' ? (
+                {fileMode === 'upload' && !fileForm.id ? (
                   <input
                     type="file"
                     onChange={(e) => setDocFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs"
+                    className="w-full text-xs text-slate-700 dark:text-slate-300"
                     required
                   />
                 ) : (
@@ -720,17 +1048,28 @@ export default function CourseContentStudio({
                     placeholder="https://... *"
                     value={fileForm.file_url}
                     onChange={(e) => setFileForm({ ...fileForm, file_url: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    className={inputCls}
                     required
                   />
                 )}
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="w-full py-2.5 rounded-lg bg-primary text-white font-semibold cursor-pointer"
-                >
-                  {saving ? 'Uploading...' : 'Save File'}
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
+                  >
+                    {saving ? <div className="loader loader-sm loader-white" /> : fileForm.id ? 'Update File' : 'Save File'}
+                  </button>
+                  {fileForm.id && (
+                    <button
+                      type="button"
+                      onClick={() => setFileForm({ id: null, title: '', content_id: '', file_url: '', order_no: '1' })}
+                      className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
               </form>
 
               <div className="lg:col-span-7 space-y-2.5">
@@ -752,32 +1091,42 @@ export default function CourseContentStudio({
                         {f.file_name} ({f.file_type})
                       </p>
                     </div>
-                    {confirmDeleteKey === `file:${f.id}` ? (
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteItem('file', f.id)}
-                          className="px-2 py-0.5 rounded bg-rose-600 text-white text-[11px] font-semibold cursor-pointer"
-                        >
-                          Confirm
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteKey(null)}
-                          className="text-xs text-slate-500 cursor-pointer"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    ) : (
+                    <div className="flex items-center gap-2 shrink-0 text-xs">
                       <button
                         type="button"
-                        onClick={() => setConfirmDeleteKey(`file:${f.id}`)}
-                        className="text-xs text-rose-600 hover:underline shrink-0 cursor-pointer"
+                        onClick={() => setFileForm({ id: f.id, title: f.title || '', content_id: f.content_id ? String(f.content_id) : '', file_url: f.file_url || '', order_no: String(f.order_no ?? 1) })}
+                        className="text-primary hover:underline cursor-pointer"
                       >
-                        Delete
+                        Edit
                       </button>
-                    )}
+                      {confirmDeleteKey === `file:${f.id}` ? (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={deletingKey === `file:${f.id}`}
+                            onClick={() => handleDeleteItem('file', f.id)}
+                            className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteKey(null)}
+                            className="text-xs text-slate-500 cursor-pointer"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteKey(`file:${f.id}`)}
+                          className="text-xs text-secondary hover:underline cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -790,29 +1139,31 @@ export default function CourseContentStudio({
               className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4 max-w-3xl text-xs"
             >
               <div>
-                <label className="font-bold block mb-1">Course Description</label>
+                <label className="font-bold block mb-1 text-slate-700 dark:text-slate-300">Course Description</label>
                 <textarea
                   rows={3}
+                  placeholder="Write a clear course overview for prospective learners..."
                   value={descriptionText}
                   onChange={(e) => setDescriptionText(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                  className={inputCls}
                 />
               </div>
               <div>
-                <label className="font-bold block mb-1">Course Syllabus</label>
+                <label className="font-bold block mb-1 text-slate-700 dark:text-slate-300">Course Syllabus</label>
                 <textarea
                   rows={8}
+                  placeholder="Outline weekly modules, objectives, and expected projects..."
                   value={syllabusText}
                   onChange={(e) => setSyllabusText(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                  className={inputCls}
                 />
               </div>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2.5 rounded-lg bg-primary text-white font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 min-w-[160px] flex items-center justify-center"
               >
-                {saving ? 'Saving...' : 'Update Syllabus & Overview'}
+                {saving ? <div className="loader loader-sm loader-white" /> : 'Update Syllabus & Overview'}
               </button>
             </form>
           )}
@@ -834,7 +1185,7 @@ export default function CourseContentStudio({
                     <tr key={e.id}>
                       <td className="py-2 pr-3 font-mono">{e.enrollment_code}</td>
                       <td className="py-2 pr-3 font-medium">
-                        {e.name} <span className="text-slate-400">({e.email})</span>
+                        {e.name} {e.email ? <span className="text-slate-400">({e.email})</span> : null}
                       </td>
                       <td className="py-2 pr-3">{e.student_code ? `Student (${e.student_code})` : 'External Learner'}</td>
                       <td className="py-2 pr-3 capitalize">{e.status}</td>

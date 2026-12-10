@@ -5,15 +5,22 @@ import { resolveCourseChatActor } from '@/lib/middleware/course_auth';
 export async function GET(request: any, context: any) {
   try {
     const { searchParams } = new URL(request.url);
-    const courseId = searchParams.get('courseId');
+    const courseIdRaw = searchParams.get('courseId');
+    let courseId: number | undefined;
+    if (courseIdRaw !== null && courseIdRaw !== '') {
+      const parsed = Number(courseIdRaw);
+      if (!Number.isInteger(parsed) || parsed <= 0) {
+        return NextResponse.json({ error: 'Invalid courseId parameter.' }, { status: 400 });
+      }
+      courseId = parsed;
+    }
 
-    const auth = await resolveCourseChatActor(request, context, courseId ? Number(courseId) : undefined);
+    const auth = await resolveCourseChatActor(request, context, courseId);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status || 401 });
     }
     const { website, actor } = auth as any;
 
-    // Fetch courses available to this actor for discussion
     let coursesQuery = '';
     let coursesParams: any[] = [];
 
@@ -64,7 +71,7 @@ export async function GET(request: any, context: any) {
     }
 
     const coursesRes = await queryDb(coursesQuery, coursesParams);
-    const activeCourseId = courseId ? Number(courseId) : coursesRes.rows[0]?.id || null;
+    const activeCourseId = courseId || coursesRes.rows[0]?.id || null;
 
     let messages: any[] = [];
     if (activeCourseId) {
@@ -94,30 +101,38 @@ export async function POST(request: any, context: any) {
   try {
     const body = await request.json();
     const { course_id, parent_id = null, message } = body;
-    if (!course_id || !message || !String(message).trim()) {
-      return NextResponse.json({ error: 'Course ID and message text are required.' }, { status: 400 });
+    const cid = Number(course_id);
+    if (!Number.isInteger(cid) || cid <= 0 || !message || !String(message).trim()) {
+      return NextResponse.json({ error: 'Valid Course ID and message text are required.' }, { status: 400 });
     }
 
-    const auth = await resolveCourseChatActor(request, context, Number(course_id));
+    const auth = await resolveCourseChatActor(request, context, cid);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status || 401 });
     }
     const { website, actor } = auth as any;
+
+    let parentIdNum: number | null = null;
+    if (parent_id !== null && parent_id !== undefined && parent_id !== '') {
+      parentIdNum = Number(parent_id);
+      if (!Number.isInteger(parentIdNum) || parentIdNum <= 0) {
+        return NextResponse.json({ error: 'Invalid parent_id.' }, { status: 400 });
+      }
+      const pChk = await queryDb(
+        `SELECT id FROM website_course_discussions WHERE id = $1 AND course_id = $2 AND website_id = $3 LIMIT 1`,
+        [parentIdNum, cid, website.id]
+      );
+      if (pChk.rows.length === 0) {
+        return NextResponse.json({ error: 'Parent message does not belong to this course.' }, { status: 400 });
+      }
+    }
 
     const ins = await queryDb(
       `INSERT INTO website_course_discussions (
          website_id, course_id, parent_id, sender_type, sender_id, sender_name, message
        ) VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
-      [
-        website.id,
-        Number(course_id),
-        parent_id ? Number(parent_id) : null,
-        actor.type,
-        actor.id,
-        actor.name,
-        String(message).trim(),
-      ]
+      [website.id, cid, parentIdNum, actor.type, actor.id, actor.name, String(message).trim()]
     );
 
     return NextResponse.json({ success: true, message: ins.rows[0] }, { status: 201 });
@@ -131,11 +146,13 @@ export async function PUT(request: any, context: any) {
   try {
     const body = await request.json();
     const { id, course_id, action = 'moderate', is_pinned, is_resolved, message } = body;
-    if (!id || !course_id) {
-      return NextResponse.json({ error: 'Message ID and course ID are required.' }, { status: 400 });
+    const msgId = Number(id);
+    const cid = Number(course_id);
+    if (!Number.isInteger(msgId) || msgId <= 0 || !Number.isInteger(cid) || cid <= 0) {
+      return NextResponse.json({ error: 'Valid Message ID and course ID are required.' }, { status: 400 });
     }
 
-    const auth = await resolveCourseChatActor(request, context, Number(course_id));
+    const auth = await resolveCourseChatActor(request, context, cid);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status || 401 });
     }
@@ -155,18 +172,22 @@ export async function PUT(request: any, context: any) {
         [
           is_pinned !== undefined ? Boolean(is_pinned) : null,
           is_resolved !== undefined ? Boolean(is_resolved) : null,
-          Number(id),
-          Number(course_id),
+          msgId,
+          cid,
           website.id,
         ]
       );
+      if (upd.rows.length === 0) return NextResponse.json({ error: 'Message not found.' }, { status: 404 });
       return NextResponse.json({ success: true, message: upd.rows[0] });
     }
 
-    if (action === 'edit' && message && String(message).trim()) {
+    if (action === 'edit') {
+      if (!message || !String(message).trim()) {
+        return NextResponse.json({ error: 'Updated message text cannot be empty.' }, { status: 400 });
+      }
       const existing = await queryDb(
         `SELECT * FROM website_course_discussions WHERE id = $1 AND course_id = $2 AND website_id = $3`,
-        [Number(id), Number(course_id), website.id]
+        [msgId, cid, website.id]
       );
       if (existing.rows.length === 0) {
         return NextResponse.json({ error: 'Message not found.' }, { status: 404 });
@@ -177,8 +198,10 @@ export async function PUT(request: any, context: any) {
         return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
       }
       const upd = await queryDb(
-        `UPDATE website_course_discussions SET message = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
-        [String(message).trim(), Number(id)]
+        `UPDATE website_course_discussions SET message = $1, updated_at = NOW()
+         WHERE id = $2 AND website_id = $3 AND course_id = $4
+         RETURNING *`,
+        [String(message).trim(), msgId, website.id, cid]
       );
       return NextResponse.json({ success: true, message: upd.rows[0] });
     }
@@ -193,13 +216,13 @@ export async function PUT(request: any, context: any) {
 export async function DELETE(request: any, context: any) {
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-    const courseId = searchParams.get('courseId');
-    if (!id || !courseId) {
-      return NextResponse.json({ error: 'Message ID and course ID are required.' }, { status: 400 });
+    const id = Number(searchParams.get('id'));
+    const courseId = Number(searchParams.get('courseId'));
+    if (!Number.isInteger(id) || id <= 0 || !Number.isInteger(courseId) || courseId <= 0) {
+      return NextResponse.json({ error: 'Valid Message ID and course ID are required.' }, { status: 400 });
     }
 
-    const auth = await resolveCourseChatActor(request, context, Number(courseId));
+    const auth = await resolveCourseChatActor(request, context, courseId);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status || 401 });
     }
@@ -207,7 +230,7 @@ export async function DELETE(request: any, context: any) {
 
     const existing = await queryDb(
       `SELECT * FROM website_course_discussions WHERE id = $1 AND course_id = $2 AND website_id = $3`,
-      [Number(id), Number(courseId), website.id]
+      [id, courseId, website.id]
     );
     if (existing.rows.length === 0) {
       return NextResponse.json({ error: 'Message not found.' }, { status: 404 });
@@ -218,7 +241,11 @@ export async function DELETE(request: any, context: any) {
       return NextResponse.json({ error: 'Forbidden: Only moderators or the author can delete this post.' }, { status: 403 });
     }
 
-    await queryDb(`DELETE FROM website_course_discussions WHERE id = $1 AND website_id = $2`, [Number(id), website.id]);
+    await queryDb(`DELETE FROM website_course_discussions WHERE id = $1 AND course_id = $2 AND website_id = $3`, [
+      id,
+      courseId,
+      website.id,
+    ]);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     console.error('Course chat DELETE error:', err);

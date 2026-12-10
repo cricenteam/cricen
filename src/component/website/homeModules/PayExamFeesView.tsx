@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSafeHomeRouteParams as useParams } from 'src/component/themes/TenantRouteParamsContext';
 import { toast } from 'react-hot-toast';
-import TenantGatewayModal from 'src/component/payment/TenantGatewayModal';
 export default function ExamFeesPayPage() {
     const params: any = useParams();
     const domain = params?.domain || '';
@@ -13,6 +12,13 @@ export default function ExamFeesPayPage() {
     const [hasSearched, setHasSearched] = useState<any>(false);
     const [activeInvoice, setActiveInvoice] = useState<any>(null);
     const [checkoutOpen, setCheckoutOpen] = useState<any>(false);
+    const [selectedGatewayKey, setSelectedGatewayKey] = useState<string>('');
+    const [payerName, setPayerName] = useState<string>('');
+    const [payerPhone, setPayerPhone] = useState<string>('');
+    const [payerEmail, setPayerEmail] = useState<string>('');
+    const [paying, setPaying] = useState<boolean>(false);
+    const [simSession, setSimSession] = useState<any>(null);
+    const [checkoutError, setCheckoutError] = useState<string>('');
     const handleSearch = async (e: any) => {
         if (e)
             e.preventDefault();
@@ -43,8 +49,92 @@ export default function ExamFeesPayPage() {
         }
     };
     const openPay = (inv: any) => {
+        const gws = data?.available_gateways || [];
+        const firstGw = gws[0];
         setActiveInvoice(inv);
+        setSelectedGatewayKey(firstGw ? `${firstGw.gateway_type || firstGw.code}::${firstGw.id || ''}` : '');
+        setPayerName(data?.student?.name || '');
+        setPayerPhone(data?.student?.phone || '');
+        setPayerEmail(data?.student?.email || '');
+        setSimSession(null);
+        setCheckoutError('');
         setCheckoutOpen(true);
+    };
+    const handleInitiatePayment = async (e: any) => {
+        e.preventDefault();
+        if (!activeInvoice) return;
+        const gws = data?.available_gateways || [];
+        if (gws.length === 0) {
+            setCheckoutError('No gateway found. Contact the counter.');
+            return;
+        }
+        const chosen = gws.find((g: any) => `${g.gateway_type || g.code}::${g.id || ''}` === selectedGatewayKey) || gws[0];
+        setPaying(true);
+        setCheckoutError('');
+        try {
+            const createUrl = domain ? `/api/${domain}/pay/create` : '/api/pay/create';
+            const res = await fetch(createUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    purpose: 'exam_fees',
+                    invoiceRef: activeInvoice.invoice_no || String(activeInvoice.id),
+                    studentId: data?.student?.id || activeInvoice.student_id,
+                    amount: parseFloat(activeInvoice.net_due || activeInvoice.amount || 0),
+                    currency: activeInvoice.currency || 'BDT',
+                    payerName: payerName.trim() || data?.student?.name || 'Student',
+                    payerEmail: payerEmail.trim() || undefined,
+                    payerPhone: payerPhone.trim() || undefined,
+                    preferredGateway: chosen.gateway_type || chosen.code,
+                    gatewayAccountId: chosen.id || undefined,
+                }),
+            });
+            const resJson = await res.json();
+            if (!res.ok || !resJson.success) {
+                throw new Error(resJson.error || 'No gateway found. Contact the counter.');
+            }
+            if (resJson.checkoutUrl && !resJson.isSimulated) {
+                window.location.href = resJson.checkoutUrl;
+                return;
+            }
+            setSimSession(resJson);
+            toast.success('Sandbox checkout initialized. Confirm below to complete.');
+        } catch (err: any) {
+            setCheckoutError(err.message || 'Payment initiation failed.');
+            toast.error(err.message || 'Payment initiation failed.');
+        } finally {
+            setPaying(false);
+        }
+    };
+    const handleConfirmSandbox = async () => {
+        if (!simSession?.transactionRecordId) return;
+        setPaying(true);
+        setCheckoutError('');
+        try {
+            const verifyUrl = domain ? `/api/${domain}/pay/verify` : '/api/pay/verify';
+            const res = await fetch(verifyUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    txId: simSession.transactionRecordId,
+                    gatewayQuery: { status: 'simulated', tran_id: simSession.invoiceRef },
+                }),
+            });
+            const resJson = await res.json();
+            if (!res.ok || !resJson.success) {
+                throw new Error(resJson.error || 'Verification failed.');
+            }
+            toast.success('Exam fee settled! Admit card is now unlocked.');
+            setCheckoutOpen(false);
+            setActiveInvoice(null);
+            setSimSession(null);
+            handleSearch(null);
+        } catch (err: any) {
+            setCheckoutError(err.message || 'Verification failed.');
+            toast.error(err.message || 'Verification failed.');
+        } finally {
+            setPaying(false);
+        }
     };
     return (<div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors">
       <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
@@ -68,7 +158,7 @@ export default function ExamFeesPayPage() {
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
                 Admit Issuance
               </span>
-              <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+              <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
                 Auto-Enabled on Paid
               </div>
             </div>
@@ -141,7 +231,7 @@ export default function ExamFeesPayPage() {
                             <td className="py-3.5 px-2 font-medium text-slate-800 dark:text-slate-200">
                               {inv.title || 'Semester Examination Fee'}
                             </td>
-                            <td className="py-3.5 px-2 text-xs text-rose-600 dark:text-rose-400 font-medium">
+                            <td className="py-3.5 px-2 text-xs text-secondary font-medium">
                               Locked until payment
                             </td>
                             <td className="py-3.5 px-2 font-mono font-medium text-slate-900 dark:text-white">
@@ -171,8 +261,69 @@ export default function ExamFeesPayPage() {
                 </p>
               </div>) : null}
           </div>)}
+        {checkoutOpen && activeInvoice && (<div className="w-full bg-white/95 dark:bg-slate-900/95 border border-primary/30 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block mb-1">Inline Payment Checkout</span>
+                <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
+                  {activeInvoice.title || 'Examination Fee'} (#{activeInvoice.invoice_no})
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Payable Amount: <strong className="font-mono text-secondary">৳{parseFloat(activeInvoice.net_due || activeInvoice.amount || 0).toFixed(2)} {activeInvoice.currency || 'BDT'}</strong>
+                </p>
+              </div>
+              <button type="button" onClick={() => { setCheckoutOpen(false); setSimSession(null); }} className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer self-start sm:self-auto">
+                Close Checkout
+              </button>
+            </div>
+            {checkoutError && (<div className="p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-medium">{checkoutError}</div>)}
+            {(!data?.available_gateways || data.available_gateways.length === 0) ? (<div className="p-5 rounded-2xl border border-secondary/30 bg-secondary/5 text-center space-y-1">
+                <div className="text-sm font-semibold text-secondary">No gateway found. Contact the counter.</div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Online payment is not enabled for Exam Fees on this site.</p>
+              </div>) : simSession ? (<div className="p-5 rounded-2xl border border-primary/25 bg-primary/5 space-y-4">
+                <div className="text-sm font-semibold text-slate-900 dark:text-white">Sandbox Checkout Ready ({simSession.accountName || simSession.gateway})</div>
+                <div className="text-xs text-slate-600 dark:text-slate-300 font-mono">Reference: {simSession.gatewayReference || simSession.invoiceRef} &bull; Amount: {simSession.amount} {simSession.currency}</div>
+                <div className="flex flex-wrap gap-3">
+                  <button type="button" disabled={paying} onClick={handleConfirmSandbox} className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[160px]">
+                    {paying ? <div className="loader loader-sm loader-white" /> : 'Confirm & Settle Fee'}
+                  </button>
+                  <button type="button" onClick={() => setSimSession(null)} className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Change Gateway</button>
+                </div>
+              </div>) : (<form onSubmit={handleInitiatePayment} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Payer Name</label>
+                    <input type="text" value={payerName} onChange={(e) => setPayerName(e.target.value)} required className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Phone Number</label>
+                    <input type="text" value={payerPhone} onChange={(e) => setPayerPhone(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Email (Optional)</label>
+                    <input type="email" value={payerEmail} onChange={(e) => setPayerEmail(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-2">Select Assigned Gateway</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {data.available_gateways.map((gw: any) => {
+                      const key = `${gw.gateway_type || gw.code}::${gw.id || ''}`;
+                      const active = selectedGatewayKey === key;
+                      return (<button key={key} type="button" onClick={() => setSelectedGatewayKey(key)} className={`p-3 rounded-xl border text-left transition cursor-pointer ${active ? 'border-primary bg-primary/10 text-primary' : 'border-slate-200 dark:border-slate-700 hover:border-primary/40 text-slate-700 dark:text-slate-300'}`}>
+                          <div className="text-xs font-bold uppercase">{gw.label || gw.account_name || gw.gateway_type || gw.code}</div>
+                          <div className="text-[10px] text-slate-500 mt-0.5">{gw.environment || 'sandbox'} &bull; {gw.currency || 'BDT'}</div>
+                        </button>);
+                    })}
+                  </div>
+                </div>
+                <div className="flex justify-end pt-2">
+                  <button type="submit" disabled={paying} className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[160px]">
+                    {paying ? <div className="loader loader-sm loader-white" /> : `Proceed to Pay ৳${parseFloat(activeInvoice.net_due || activeInvoice.amount || 0).toFixed(2)}`}
+                  </button>
+                </div>
+              </form>)}
+          </div>)}
       </div>
-
-      <TenantGatewayModal isOpen={checkoutOpen} onClose={() => setCheckoutOpen(false)} invoice={activeInvoice} availableGateways={data?.available_gateways || []} domain={domain} purpose="exam_fees" onPaymentSuccess={handleSearch}/>
     </div>);
 }

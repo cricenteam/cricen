@@ -242,10 +242,10 @@ export async function GET(request: any, context: any) {
            ORDER BY n.is_pinned DESC, n.published_date DESC, n.id DESC`,
           params
         ),
-        queryDb(`SELECT id, name FROM website_departments WHERE website_id = $1 AND is_active = TRUE ORDER BY display_order ASC, name ASC`, [websiteId]),
-        queryDb(`SELECT id, name, is_current FROM website_sessions WHERE website_id = $1 ORDER BY is_current DESC, id DESC`, [websiteId]),
-        queryDb(`SELECT id, name FROM website_classes WHERE website_id = $1 AND is_active = TRUE ORDER BY display_order ASC, name ASC`, [websiteId]),
-        queryDb(`SELECT id, name, class_id FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
+        queryDb(`SELECT id, name FROM website_departments WHERE website_id = $1 AND is_active = TRUE ORDER BY order_no ASC, name ASC`, [websiteId]),
+        queryDb(`SELECT id, name, (status = 'active') AS is_current FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, id DESC`, [websiteId]),
+        queryDb(`SELECT id, name FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
+        queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
       ]);
 
       return {

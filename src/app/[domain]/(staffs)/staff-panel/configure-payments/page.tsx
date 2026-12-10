@@ -18,24 +18,28 @@ import {
 
 const GATEWAY_NAMES: Record<string, string> = {
   bkash: 'bKash Tokenized Checkout',
+  nagad: 'Nagad Merchant Checkout',
   eps: 'Easy Payment System (EPS)',
   sslcommerz: 'SSLCommerz Payment Gateway',
   surjopay: 'shurjoPay Merchant Gateway',
   sonali_gateway: 'Sonali Bank e-Payment Gateway',
+  pubali_bank: 'Pubali Bank E-Payment & Bangla QR',
   stripe: 'Stripe Connect & Card Processing',
   paypal: 'PayPal Commerce Platform',
   paddle: 'Paddle Billing (Global Cards & Multi-Currency)',
 };
 
 const GATEWAY_BADGES: Record<string, string> = {
-  bkash: 'bg-pink-50 text-pink-700 border-pink-200',
-  eps: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  sslcommerz: 'bg-blue-50 text-blue-700 border-blue-200',
-  surjopay: 'bg-orange-50 text-orange-700 border-orange-200',
-  sonali_gateway: 'bg-amber-50 text-amber-700 border-amber-200',
-  stripe: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  paypal: 'bg-sky-50 text-sky-700 border-sky-200',
-  paddle: 'bg-teal-50 text-teal-700 border-teal-200',
+  bkash: 'bg-primary/10 text-primary border-primary/20',
+  nagad: 'bg-secondary/10 text-secondary-dark border-secondary/20',
+  eps: 'bg-primary/10 text-primary border-primary/20',
+  sslcommerz: 'bg-primary/10 text-primary border-primary/20',
+  surjopay: 'bg-secondary/10 text-secondary-dark border-secondary/20',
+  sonali_gateway: 'bg-primary/10 text-primary border-primary/20',
+  pubali_bank: 'bg-secondary/10 text-secondary-dark border-secondary/20',
+  stripe: 'bg-primary/10 text-primary border-primary/20',
+  paypal: 'bg-primary/10 text-primary border-primary/20',
+  paddle: 'bg-secondary/10 text-secondary-dark border-secondary/20',
 };
 
 export default function ConfigurePaymentsPage() {
@@ -621,7 +625,7 @@ export default function ConfigurePaymentsPage() {
       {toast && (
         <div
           className={`fixed top-16 right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold ${
-            toast.type === 'success' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+            toast.type === 'success' ? 'bg-primary text-white' : 'bg-secondary text-white'
           }`}
         >
           {toast.type === 'success' ? <FiCheckCircle className="text-sm" /> : <FiAlertCircle className="text-sm" />}
@@ -653,19 +657,19 @@ export default function ConfigurePaymentsPage() {
         </div>
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">Active</span>
-          <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">{metrics.activeAccounts || 0}</span>
+          <span className="text-xl font-bold text-primary font-mono">{metrics.activeAccounts || 0}</span>
         </div>
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">Live Mode</span>
-          <span className="text-xl font-bold text-blue-600 dark:text-blue-400 font-mono">{metrics.liveAccounts || 0}</span>
+          <span className="text-xl font-bold text-primary font-mono">{metrics.liveAccounts || 0}</span>
         </div>
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">Sandbox</span>
-          <span className="text-xl font-bold text-amber-600 dark:text-amber-400 font-mono">{metrics.sandboxAccounts || 0}</span>
+          <span className="text-xl font-bold text-secondary font-mono">{metrics.sandboxAccounts || 0}</span>
         </div>
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">Covered Purposes</span>
-          <span className="text-xl font-bold text-indigo-600 dark:text-indigo-400 font-mono">{metrics.assignedRoutes || 0}</span>
+          <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{metrics.assignedRoutes || 0}</span>
         </div>
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">Base Currency</span>
@@ -829,7 +833,7 @@ export default function ConfigurePaymentsPage() {
                           key={fp.code}
                           className={`flex items-start gap-2 p-2.5 rounded-lg border text-xs cursor-pointer transition ${
                             checked
-                              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold'
+                              ? 'bg-primary/10 border-primary text-primary font-semibold'
                               : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                           }`}
                         >
@@ -837,7 +841,7 @@ export default function ConfigurePaymentsPage() {
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleFormPurpose(fp.code)}
-                            className="mt-0.5 rounded text-emerald-600"
+                            className="mt-0.5 rounded text-primary"
                           />
                           <span>
                             <span className="block">{fp.label}</span>
@@ -852,7 +856,7 @@ export default function ConfigurePaymentsPage() {
                 <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Merchant API Credentials</h4>
-                    <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                       AES-256-GCM
                     </span>
                   </div>
@@ -866,7 +870,7 @@ export default function ConfigurePaymentsPage() {
                           <div key={field.key}>
                             <div className="flex justify-between items-center mb-1">
                               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300" htmlFor={`field_${field.key}`}>
-                                {field.label} {field.required && <span className="text-rose-500">*</span>}
+                                {field.label} {field.required && <span className="text-secondary">*</span>}
                               </label>
                               {isSecret && (
                                 <button
@@ -898,7 +902,7 @@ export default function ConfigurePaymentsPage() {
                     type="checkbox"
                     checked={Boolean(formData.is_default)}
                     onChange={(e) => handleFormChange('is_default', e.target.checked)}
-                    className="rounded text-emerald-600"
+                    className="rounded text-primary"
                   />
                   <span>Set as Institution Default Fallback Gateway</span>
                 </label>
@@ -907,8 +911,8 @@ export default function ConfigurePaymentsPage() {
                   <div
                     className={`p-3 rounded-lg text-xs font-medium ${
                       testResult.success
-                        ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                        : 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+                        ? 'bg-primary/10 text-primary border border-primary/30'
+                        : 'bg-secondary/10 text-secondary border border-secondary/30'
                     }`}
                   >
                     {testResult.message || testResult.error}
@@ -935,7 +939,7 @@ export default function ConfigurePaymentsPage() {
                     <button
                       type="submit"
                       disabled={actionLoading}
-                      className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow-md disabled:opacity-50 cursor-pointer"
+                      className="px-5 py-2 bg-primary hover:bg-primary-dark text-white font-bold rounded-lg text-xs shadow-md disabled:opacity-50 cursor-pointer"
                     >
                       {actionLoading ? 'Saving Account...' : 'Save Account'}
                     </button>
@@ -985,7 +989,7 @@ export default function ConfigurePaymentsPage() {
             <div className="bg-white dark:bg-slate-900 rounded-xl p-10 text-center border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white">No Merchant Gateway Accounts Configured</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                Connect your institutional merchant accounts for bKash, EPS, SSLCommerz, shurjoPay, Sonali Bank, Stripe, PayPal, or Paddle.
+                Connect your institutional merchant accounts for bKash, Nagad, EPS, SSLCommerz, shurjoPay, Sonali Bank, Pubali Bank, Stripe, PayPal, or Paddle.
               </p>
               <button
                 type="button"
@@ -1015,8 +1019,8 @@ export default function ConfigurePaymentsPage() {
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
                             acc.environment === 'live'
-                              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+                              ? 'bg-primary/15 text-primary'
+                              : 'bg-secondary/15 text-secondary'
                           }`}
                         >
                           {acc.environment}
@@ -1031,7 +1035,7 @@ export default function ConfigurePaymentsPage() {
                           acc.purposes.map((p: string) => (
                             <span
                               key={p}
-                              className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800 font-mono"
+                              className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20 font-mono"
                             >
                               {p}
                             </span>
@@ -1048,7 +1052,7 @@ export default function ConfigurePaymentsPage() {
                         </div>
                         <div>
                           <span className="text-slate-400 block">Status</span>
-                          <span className={`font-bold ${acc.is_active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
+                          <span className={`font-bold ${acc.is_active ? 'text-primary' : 'text-slate-400'}`}>
                             {acc.is_active ? 'Enabled' : 'Disabled'}
                           </span>
                         </div>
@@ -1067,14 +1071,14 @@ export default function ConfigurePaymentsPage() {
                       )}
 
                       {isConfirmDelete && (
-                        <div className="mt-3 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-2">
-                          <p className="text-xs font-semibold text-rose-800 dark:text-rose-300">Remove this merchant account and its route bindings?</p>
+                        <div className="mt-3 p-3 rounded-lg bg-secondary/10 border border-secondary/30 space-y-2">
+                          <p className="text-xs font-semibold text-secondary">Remove this merchant account and its route bindings?</p>
                           <div className="flex gap-2">
                             <button
                               type="button"
                               onClick={() => executeDeleteAccount(acc.id)}
                               disabled={actionLoading}
-                              className="px-3 py-1 bg-rose-600 text-white text-xs font-bold rounded-lg"
+                              className="px-3 py-1 bg-secondary text-white text-xs font-bold rounded-lg"
                             >
                               Confirm Delete
                             </button>
@@ -1113,7 +1117,7 @@ export default function ConfigurePaymentsPage() {
                         <button
                           type="button"
                           onClick={() => handleToggleAccountActive(acc)}
-                          className={`text-xs font-semibold ${acc.is_active ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}
+                          className={`text-xs font-semibold ${acc.is_active ? 'text-secondary' : 'text-primary'}`}
                         >
                           {acc.is_active ? 'Deactivate' : 'Activate'}
                         </button>
@@ -1129,7 +1133,7 @@ export default function ConfigurePaymentsPage() {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(isConfirmDelete ? null : acc.id)}
-                            className="p-1.5 text-rose-500 hover:text-rose-700 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                            className="p-1.5 text-secondary hover:text-secondary-dark rounded-lg hover:bg-secondary/10"
                             aria-label="Delete Account"
                           >
                             <FiTrash2 />
@@ -1178,9 +1182,9 @@ export default function ConfigurePaymentsPage() {
             </div>
 
             {routingMode === 'universal' && (
-              <div className="bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-xl p-4 space-y-3">
+              <div className="bg-primary/5 border border-primary/25 rounded-xl p-4 space-y-3">
                 <div className="flex items-center gap-2">
-                  <FiShield className="text-emerald-600 text-base" />
+                  <FiShield className="text-primary text-base" />
                   <h4 className="font-bold text-slate-900 dark:text-white text-xs">Universal Gateway Route (all_fees)</h4>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1222,7 +1226,7 @@ export default function ConfigurePaymentsPage() {
                           setUniversalFallbackId('');
                         }
                       }}
-                      className="px-4 py-1.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 text-rose-700 dark:text-rose-300 font-semibold text-xs rounded-lg cursor-pointer"
+                      className="px-4 py-1.5 bg-secondary/10 border border-secondary/30 hover:bg-secondary/20 text-secondary font-semibold text-xs rounded-lg cursor-pointer"
                     >
                       Clear Universal Route
                     </button>
@@ -1276,7 +1280,7 @@ export default function ConfigurePaymentsPage() {
                               <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                                 <span>{route.primary_account_name || `Account #${route.gateway_account_id}`}</span>
                                 {route.is_primary && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/15 text-primary">
                                     Primary
                                   </span>
                                 )}
@@ -1300,7 +1304,7 @@ export default function ConfigurePaymentsPage() {
                                 type="button"
                                 disabled={isSaving}
                                 onClick={() => handleRemovePurposeRoute(route.id, fp.code)}
-                                className="px-2.5 py-1 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 font-semibold text-rose-700 dark:text-rose-300"
+                                className="px-2.5 py-1 rounded bg-secondary/10 border border-secondary/30 hover:bg-secondary/20 font-semibold text-secondary"
                               >
                                 Remove
                               </button>
@@ -1443,7 +1447,7 @@ export default function ConfigurePaymentsPage() {
           {simResult && (
             <div
               className={`p-4 rounded-xl border text-xs space-y-3 ${
-                simResult.success ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800'
+                simResult.success ? 'bg-primary/10 border-primary/30' : 'bg-secondary/10 border-secondary/30'
               }`}
             >
               <div className="flex justify-between items-center">
@@ -1511,7 +1515,7 @@ export default function ConfigurePaymentsPage() {
               <div>
                 <div className="flex justify-between items-start">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">{gw.code}</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/15 text-primary">
                     Active Driver
                   </span>
                 </div>
@@ -1549,7 +1553,7 @@ export default function ConfigurePaymentsPage() {
                   key={c.code}
                   className={`p-4 rounded-xl border flex flex-col justify-between gap-3 ${
                     c.is_base_currency
-                      ? 'border-purple-300 dark:border-purple-700 bg-purple-50/50 dark:bg-purple-950/20'
+                      ? 'border-primary/40 bg-primary/5'
                       : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950'
                   }`}
                 >
@@ -1559,7 +1563,7 @@ export default function ConfigurePaymentsPage() {
                         <span className="font-bold text-sm text-slate-900 dark:text-white">{c.code}</span>
                         <span className="text-xs font-bold text-slate-400">({c.symbol})</span>
                         {c.is_base_currency && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 dark:bg-purple-950/40 dark:text-purple-300">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/15 text-primary">
                             Primary Base
                           </span>
                         )}
@@ -1584,7 +1588,7 @@ export default function ConfigurePaymentsPage() {
                           type="button"
                           disabled={actionLoading}
                           onClick={() => handleSetBaseCurrency(c)}
-                          className="px-2.5 py-1 bg-purple-600 text-white font-bold rounded"
+                          className="px-2.5 py-1 bg-primary text-white font-bold rounded"
                         >
                           Yes
                         </button>

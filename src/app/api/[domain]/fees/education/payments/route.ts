@@ -46,7 +46,7 @@ export async function GET(request: any, context: any) {
             whereClauses.push(`(
         p.invoice_no ILIKE $${idx} OR
         p.title ILIKE $${idx} OR
-        COALESCE(s.name, i.data->>'name', '') ILIKE $${idx} OR
+        COALESCE(i.name, i.data->>'name', '') ILIKE $${idx} OR
         s.registration_no ILIKE $${idx} OR
         s.roll_no ILIKE $${idx} OR
         p.transaction_id ILIKE $${idx}
@@ -127,7 +127,7 @@ export async function POST(request: any, context: any) {
         }
         const { website, actor } = auth;
         const body = await request.json().catch(() => ({}));
-        const { payment_id, paid_amount, payment_method = 'cash', transaction_id = '', notes = '', } = body;
+        const { payment_id, paid_amount, payment_method = 'cash', collection_channel = 'counter_cash', counter_receipt_no = '', transaction_id = '', notes = '' } = body;
         if (!payment_id) {
             return NextResponse.json({ success: false, error: 'payment_id is required.' }, { status: 400 });
         }
@@ -146,6 +146,7 @@ export async function POST(request: any, context: any) {
         const newPaidAmount = parseFloat(record.paid_amount || 0) + payingAmount;
         const newStatus = newPaidAmount >= totalRequired ? 'paid' : 'partially_paid';
         const txnId = transaction_id ? String(transaction_id).trim() : `REC-${Date.now().toString().slice(-6)}`;
+        const receiptNo = counter_receipt_no ? String(counter_receipt_no).trim() : `CNT-${Date.now().toString().slice(-6)}`;
         const updateRes = await queryDb(`UPDATE website_education_fee_payments
        SET paid_amount = $1,
            payment_status = $2,
@@ -154,8 +155,13 @@ export async function POST(request: any, context: any) {
            paid_date = CURRENT_TIMESTAMP,
            received_by = $5,
            notes = COALESCE(NULLIF($6, ''), notes),
+           collection_channel = COALESCE(NULLIF($7, ''), collection_channel, 'counter_cash'),
+           collected_by_type = $8,
+           collected_by_id = $9,
+           collected_by_name = $5,
+           counter_receipt_no = COALESCE(NULLIF($10, ''), counter_receipt_no),
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $7 AND website_id = $8
+       WHERE id = $11 AND website_id = $12
        RETURNING *`, [
             newPaidAmount,
             newStatus,
@@ -163,6 +169,10 @@ export async function POST(request: any, context: any) {
             txnId,
             actor?.name || 'Staff Desk',
             notes ? String(notes).trim() : null,
+            collection_channel || 'counter_cash',
+            actor?.type || 'staff',
+            actor?.id || null,
+            receiptNo,
             payment_id,
             website.id,
         ]);

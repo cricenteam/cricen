@@ -25,6 +25,13 @@ const GATEWAY_INTEGRATIONS = [
     desc: 'Supports full tokenized grant negotiation, hosted wallet authorization, immediate payment execution, and live payment status queries across both Sandbox testing and Live production.',
   },
   {
+    name: 'Nagad Merchant Checkout',
+    category: 'Mobile Banking',
+    currencies: ['BDT'],
+    setupNeeds: 'Merchant ID, Merchant RSA Public Key, Merchant Private Key & Nagad PGW Public Key',
+    desc: 'Direct Nagad MFS checkout integration utilizing RSA-SHA256 encrypted handshakes, UAT/Live base URL configuration, and settlement verification upon merchant onboarding.',
+  },
+  {
     name: 'Easy Payment System (EPS)',
     category: 'Banking Portal',
     currencies: ['BDT'],
@@ -51,6 +58,13 @@ const GATEWAY_INTEGRATIONS = [
     currencies: ['BDT'],
     setupNeeds: 'Portal ID, Secret Key, Institution Merchant Code & Optional Service ID',
     desc: 'Official national treasury and public institutional e-payment gateway supporting automated challan handshakes, treasury redirects, and status polling.',
+  },
+  {
+    name: 'Pubali Bank E-Payment & Bangla QR',
+    category: 'Banking Portal / Bangla QR',
+    currencies: ['BDT'],
+    setupNeeds: 'Merchant ID, Store / Terminal ID, API Client ID, Signing Secret Key & Optional Bangla QR Service ID',
+    desc: 'Connects institutional collections to Pubali Bank e-Payment, Bangla QR merchant solutions, and PI Internet Banking channels with signed checksum validation.',
   },
   {
     name: 'Stripe Connect & Card Processing',
@@ -126,22 +140,22 @@ const FEE_PURPOSES = [
 
 const FRONTEND_EXPERIENCES = [
   {
-    title: 'Staff Gateway & Routing Studio',
-    sub: 'Institutional Finance Configuration',
+    title: 'Unified 3-Category Finance Portal (Staff & Officer)',
+    sub: 'Fee Adjustments, Payments & Withdraws',
     points: [
-      'Merchant Account Manager for connecting unlimited sandbox and live accounts per gateway with masked secret previews and instant ping connection testing',
-      'Purpose Routing Matrix supporting quick switching between Universal mode and Modular per-purpose routing with primary and fallback selection',
-      'Built-in End-to-End Simulator enabling staff to test session creation, live status polling, and verification before accepting student payments',
-      'Multi-Currency Manager synchronized directly with the institution’s primary accounting currency and exchange rates',
+      'Category 1 (Fee Adjustments): Dedicated Fee Adjust workstations for Education, Admission, Exam, Course, Residence, and Other institutional fees',
+      'Category 2 (View Payments & Gateways): Unified Paid/Unpaid ledgers, Multi-Gateway Configuration, Purpose Routing Matrix, and Counter Payment Desk',
+      'Category 3 (Balance & Withdraws): Real-time per-gateway balance tracking, institutional withdrawal requests, approval workflow, and payout ledger audit',
+      'Mirrored seamlessly in both Staff Panel and Officer Panel with per-module RBAC and collector tracking across manual settlements',
     ],
   },
   {
-    title: 'Multi-Account Payment Launcher',
+    title: 'Multi-Account Payment Launcher & Counter Fallback',
     sub: 'Purpose-Aware Student & Public Checkout',
     points: [
-      'Automatically filters displayed payment choices to the active merchant accounts configured for that specific fee purpose',
-      'Clearly surfaces live vs test environment indicators and primary default accounts',
-      'Collects optional payer contact info, launches secure checkout sessions cleanly, and handles upstream redirects smoothly',
+      'Automatically filters displayed payment choices strictly to the active merchant accounts assigned for that specific fee purpose',
+      'When no active gateway is configured or assigned for a fee category, clearly shows "No gateway found. Contact the counter." and halts online submission',
+      'Supports direct Counter Payment collection by allowed Staff and Officers with cash, bank deposit, or manual MFS audit logging',
     ],
   },
   {
@@ -276,7 +290,7 @@ export default function PaymentHandlersPage() {
 
       <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
 
-      {/* All 8 Supported Payment Gateway Integrations Shown Sequentially One After Another */}
+      {/* All 10 Supported Payment Gateway Integrations Shown Sequentially One After Another */}
       <section className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40">
         <div className="mx-auto grid md:grid-cols-[1fr_2fr] gap-20 items-start">
           <motion.div
@@ -290,13 +304,13 @@ export default function PaymentHandlersPage() {
               Gateway Adapter Drivers
             </span>
             <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white leading-tight mb-6">
-              8 Supported Payment
+              10 Supported Payment
               <br />
               Gateway Integrations
             </h2>
             <p className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed">
-              Each provider runs through a standardized driver adapter supporting connection testing, checkout creation,
-              live status polling, and verification—allowing institutions to run multiple gateways in parallel.
+              Each provider runs through a dedicated adapter file supporting connection testing, checkout creation,
+              live status polling, and cryptographic verification—allowing institutions to run multiple gateways in parallel.
             </p>
           </motion.div>
 
@@ -374,7 +388,7 @@ export default function PaymentHandlersPage() {
           {FEE_PURPOSES.map((fp) => (
             <div
               key={fp.title}
-              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all space-y-2.5"
+              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-primary/40 transition-all space-y-2.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <FiCreditCard className="text-primary" />

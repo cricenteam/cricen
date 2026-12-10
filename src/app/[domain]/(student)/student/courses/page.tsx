@@ -18,9 +18,8 @@ export default function StudentCoursesPage() {
         setLoading(true);
         const res = await fetch(getApiEndpoint('learner/courses'));
         const data = await res.json();
-        if (res.ok) {
-          setEnrollments(data.enrollments || []);
-        }
+        if (!res.ok) throw new Error(data.error || 'Failed to load student courses.');
+        setEnrollments(data.enrollments || []);
       } catch (err: any) {
         toast.error(err.message || 'Failed to load student courses.');
       } finally {
@@ -74,7 +73,9 @@ export default function StudentCoursesPage() {
       {tab === 'catalog' ? (
         <CourseCatalogClient scope="student" />
       ) : loading ? (
-        <div className="py-12 text-center text-xs text-slate-500">Loading your enrolled courses...</div>
+        <div className="py-12 flex justify-center">
+          <div className="loader loader-md" />
+        </div>
       ) : enrollments.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center space-y-3">
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
@@ -103,8 +104,8 @@ export default function StudentCoursesPage() {
                     <span
                       className={`px-2 py-0.5 rounded ${
                         unlocked
-                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                          : 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                          ? 'bg-primary/15 text-primary dark:text-primary-light'
+                          : 'bg-secondary/15 text-secondary-dark dark:text-secondary-light'
                       }`}
                     >
                       {enr.status}
@@ -133,12 +134,19 @@ export default function StudentCoursesPage() {
                   >
                     Open Course →
                   </Link>
-                ) : (
+                ) : enr.slug ? (
                   <Link
                     href={tenantUrl(`/courses/${enr.slug}`)}
-                    className="block w-full py-2 text-center rounded-lg bg-amber-600 text-white text-xs font-semibold"
+                    className="block w-full py-2 text-center rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
                   >
                     Complete Payment
+                  </Link>
+                ) : (
+                  <Link
+                    href={tenantUrl('/student/course-payments')}
+                    className="block w-full py-2 text-center rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
+                  >
+                    View Invoice
                   </Link>
                 )}
               </div>

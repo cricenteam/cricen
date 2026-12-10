@@ -1,25 +1,18 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { getStaffSession } from 'src/lib/middleware/staff';
+import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
-async function verifyStaffAccess(request: any, context: any) {
-    const website = await resolveWebsiteFromRequest(request, context);
-    if (!website) {
-        return { error: 'Educational institution portal not found.', status: 404 };
-    }
-    const staffSession = await getStaffSession(request);
-    if (!staffSession) {
-        return { error: 'Unauthorized: Staff access required.', status: 401 };
-    }
-    const staffWebsiteId = staffSession?.website_id ||
-        staffSession?.websiteId ||
-        staffSession?.staff?.websiteId ||
-        staffSession?.staff?.website_id;
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
-        return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
-    }
-    return { website, staffSession };
+import { fetchNewsCache, invalidateNewsCache } from 'src/lib/redis/redisClient';
+
+const NEWS_MODULES = ['website-builder', 'news', 'news-list', 'news-create'];
+
+async function verifyStaffAccess(request: any, context: any, action: string = 'view') {
+    return verifyStaffModuleAccess(request, context, NEWS_MODULES, action);
+}
+
+function parsePositiveInt(val: any): number | null {
+    const n = Number(val);
+    return Number.isInteger(n) && n > 0 ? n : null;
 }
 async function parseNewsImageRequest(request: any) {
     const contentType = request.headers.get('content-type') || '';
@@ -40,41 +33,35 @@ async function parseNewsImageRequest(request: any) {
 }
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'view');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const { searchParams } = new URL(request.url);
-        const newsId = searchParams.get('news_id');
-        let query = `
-      SELECT 
-        ni.id,
-        ni.news_id,
-        ni.image_url,
-        ni.image_id,
-        ni.caption,
-        ni.is_cover,
-        ni.display_order,
-        ni.created_at,
-        ni.updated_at,
-        n.title as news_title,
-        n.slug as news_slug,
-        n.category as news_category
-      FROM website_news_images ni
-      JOIN website_news n ON n.id = ni.news_id AND n.website_id = ni.website_id
-      WHERE ni.website_id = $1
-    `;
-        const params = [auth.website.id];
-        if (newsId) {
-            params.push(parseInt(newsId, 10));
-            query += ` AND ni.news_id = $${params.length}`;
+        const rawNewsId = searchParams.get('news_id');
+        const parsedNewsId = rawNewsId ? parsePositiveInt(rawNewsId) : null;
+        if (rawNewsId && !parsedNewsId) {
+            return NextResponse.json({ success: false, error: 'Valid numeric news_id is required.' }, { status: 400 });
         }
-        query += ` ORDER BY ni.news_id DESC, ni.is_cover DESC, ni.display_order ASC, ni.id ASC`;
-        const result = await queryDb(query, params);
-        return NextResponse.json({
-            success: true,
-            images: result.rows,
-            total: result.rowCount
-        });
+        const data = await fetchNewsCache(auth.website.id, `images:${parsedNewsId || 'all'}`, async () => {
+            let query = `
+          SELECT 
+            ni.id, ni.news_id, ni.image_url, ni.image_id, ni.caption, ni.is_cover,
+            ni.display_order, ni.created_at, ni.updated_at,
+            n.title as news_title, n.slug as news_slug, n.category as news_category
+          FROM website_news_images ni
+          JOIN website_news n ON n.id = ni.news_id AND n.website_id = ni.website_id
+          WHERE ni.website_id = $1
+        `;
+            const params: any[] = [auth.website.id];
+            if (parsedNewsId) {
+                params.push(parsedNewsId);
+                query += ` AND ni.news_id = $${params.length}`;
+            }
+            query += ` ORDER BY ni.news_id DESC, ni.is_cover DESC, ni.display_order ASC, ni.id ASC`;
+            const result = await queryDb(query, params);
+            return { images: result.rows, total: result.rowCount };
+        }, 90);
+        return NextResponse.json({ success: true, ...data });
     }
     catch (error: any) {
         console.error('Error fetching news images:', error);
@@ -83,15 +70,16 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'create');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await parseNewsImageRequest(request);
         const { news_id, image_url, image_id, caption, is_cover, display_order, file } = body;
-        if (!news_id) {
-            return NextResponse.json({ success: false, error: 'News article ID is required.' }, { status: 400 });
+        const parsedNewsId = parsePositiveInt(news_id);
+        if (!parsedNewsId) {
+            return NextResponse.json({ success: false, error: 'Valid numeric News article ID is required.' }, { status: 400 });
         }
-        const newsCheck = await queryDb(`SELECT id, title FROM website_news WHERE id = $1 AND website_id = $2`, [news_id, auth.website.id]);
+        const newsCheck = await queryDb(`SELECT id, title FROM website_news WHERE id = $1 AND website_id = $2`, [parsedNewsId, auth.website.id]);
         if (newsCheck.rowCount === 0) {
             return NextResponse.json({ success: false, error: 'News article not found or unauthorized.' }, { status: 404 });
         }
@@ -127,6 +115,7 @@ export async function POST(request: any, context: any) {
             isCoverBool,
             parseInt(display_order, 10) || 0
         ]);
+        await invalidateNewsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: `Image added to "${newsCheck.rows[0].title}".`,
@@ -140,15 +129,16 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'edit');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await parseNewsImageRequest(request);
         const { id, caption, is_cover, display_order } = body;
-        if (!id) {
-            return NextResponse.json({ success: false, error: 'Image ID is required for update.' }, { status: 400 });
+        const parsedId = parsePositiveInt(id);
+        if (!parsedId) {
+            return NextResponse.json({ success: false, error: 'Valid numeric Image ID is required for update.' }, { status: 400 });
         }
-        const imgCheck = await queryDb(`SELECT * FROM website_news_images WHERE id = $1 AND website_id = $2`, [id, auth.website.id]);
+        const imgCheck = await queryDb(`SELECT * FROM website_news_images WHERE id = $1 AND website_id = $2`, [parsedId, auth.website.id]);
         if (imgCheck.rowCount === 0) {
             return NextResponse.json({ success: false, error: 'News image not found.' }, { status: 404 });
         }
@@ -157,6 +147,7 @@ export async function PUT(request: any, context: any) {
         if (isCoverBool === true) {
             await queryDb(`UPDATE website_news_images SET is_cover = FALSE WHERE news_id = $1 AND website_id = $2`, [currentImg.news_id, auth.website.id]);
         }
+        const ordParsed = display_order !== undefined && display_order !== '' ? Number(display_order) : null;
         const updateResult = await queryDb(`UPDATE website_news_images
        SET caption = COALESCE($1, caption),
            is_cover = COALESCE($2, is_cover),
@@ -166,10 +157,11 @@ export async function PUT(request: any, context: any) {
        RETURNING *`, [
             caption !== undefined ? caption : null,
             isCoverBool !== undefined ? isCoverBool : null,
-            display_order !== undefined ? parseInt(display_order, 10) : null,
-            id,
+            ordParsed !== null && Number.isInteger(ordParsed) ? ordParsed : null,
+            parsedId,
             auth.website.id
         ]);
+        await invalidateNewsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'News image updated successfully.',
@@ -183,24 +175,38 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'delete');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const { searchParams } = new URL(request.url);
         const queryId = searchParams.get('id');
         const body = await request.json().catch(() => ({}));
-        const id = queryId || body.id;
-        if (!id) {
-            return NextResponse.json({ success: false, error: 'Image ID is required for deletion.' }, { status: 400 });
+        const parsedId = parsePositiveInt(queryId || body.id);
+        if (!parsedId) {
+            return NextResponse.json({ success: false, error: 'Valid numeric Image ID is required for deletion.' }, { status: 400 });
         }
-        const deleteResult = await queryDb(`DELETE FROM website_news_images WHERE id = $1 AND website_id = $2 RETURNING id, news_id, image_id`, [id, auth.website.id]);
+        const deleteResult = await queryDb(`DELETE FROM website_news_images WHERE id = $1 AND website_id = $2 RETURNING id, news_id, image_id, is_cover`, [parsedId, auth.website.id]);
         if (deleteResult.rowCount === 0) {
             return NextResponse.json({ success: false, error: 'News image not found or already deleted.' }, { status: 404 });
         }
         const deletedRecord = deleteResult.rows[0];
+        if (deletedRecord.is_cover) {
+            await queryDb(
+                `UPDATE website_news_images
+                 SET is_cover = TRUE
+                 WHERE id = (
+                   SELECT id FROM website_news_images
+                   WHERE news_id = $1 AND website_id = $2
+                   ORDER BY display_order ASC, id ASC
+                   LIMIT 1
+                 )`,
+                [deletedRecord.news_id, auth.website.id]
+            );
+        }
         if (deletedRecord.image_id) {
             await deleteImage(deletedRecord.image_id).catch(() => { });
         }
+        await invalidateNewsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'News image deleted successfully.'

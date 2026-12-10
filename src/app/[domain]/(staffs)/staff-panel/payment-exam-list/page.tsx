@@ -1,11 +1,13 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { FiSearch, FiCheckCircle, FiDollarSign, FiCreditCard, FiClock, FiEdit2, FiTrash2, FiAlertCircle, FiX } from 'react-icons/fi';
 export default function PaymentExamListPage() {
     const params: any = useParams();
+    const pathname = usePathname();
     const domain = params?.domain || '';
+    const basePanel = pathname?.includes('/officer') ? '/officer' : '/staff-panel';
     const [payments, setPayments] = useState<any>([]);
     const [meta, setMeta] = useState<any>({ exams: [] });
     const [loading, setLoading] = useState<any>(true);
@@ -189,11 +191,11 @@ export default function PaymentExamListPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Quick Filters</p>
           <div className="flex items-center gap-2 mt-1">
-            <Link href={`/${domain}/staff-panel/payment-exam-paid`} className="text-xs font-semibold text-secondary-dark dark:text-secondary-light hover:underline">
+            <Link href={`/${domain}${basePanel}/payment-exam-paid`} className="text-xs font-semibold text-secondary-dark dark:text-secondary-light hover:underline">
               Paid Only &rarr;
             </Link>
             <span className="text-slate-300">|</span>
-            <Link href={`/${domain}/staff-panel/payment-exam-unpaid`} className="text-xs font-semibold text-primary dark:text-primary-light hover:underline">
+            <Link href={`/${domain}${basePanel}/payment-exam-unpaid`} className="text-xs font-semibold text-primary dark:text-primary-light hover:underline">
               Unpaid Only &rarr;
             </Link>
           </div>
@@ -266,7 +268,7 @@ export default function PaymentExamListPage() {
                     <td className="px-3 py-2.5 text-right font-mono font-bold text-slate-900 dark:text-white">
                       ৳{parseFloat(row.amount).toFixed(2)}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                    <td className="px-3 py-2.5 text-right font-mono font-bold text-primary dark:text-primary-light">
                       ৳{parseFloat(row.paid_amount || 0).toFixed(2)}
                     </td>
                     <td className="px-3 py-2.5">
@@ -277,23 +279,23 @@ export default function PaymentExamListPage() {
                     </td>
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${row.payment_status === 'paid'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                ? 'bg-primary/10 text-primary border-primary/30 dark:text-primary-light'
                 : row.payment_status === 'partially_paid'
-                    ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
+                    ? 'bg-secondary/15 text-secondary-dark border-secondary/30 dark:text-secondary-light'
                     : row.payment_status === 'waived'
-                        ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800'
-                        : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'}`}>
+                        ? 'bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                        : 'bg-secondary/10 text-secondary border-secondary/30 dark:text-secondary-light'}`}>
                         {row.payment_status.replace('_', ' ')}
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-                      {row.payment_status !== 'paid' && (<button onClick={() => handleQuickMarkPaid(row.id)} title="Mark Paid" className="px-2 py-1 rounded text-[10px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+                      {row.payment_status !== 'paid' && (<button onClick={() => handleQuickMarkPaid(row.id)} title="Mark Paid" className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer">
                           Mark Paid
                         </button>)}
-                      <button onClick={() => handleOpenEdit(row)} title="Edit / Collect" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 transition cursor-pointer">
+                      <button onClick={() => handleOpenEdit(row)} title="Edit / Collect" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
                         <FiEdit2 className="text-xs"/>
                       </button>
-                      <button onClick={() => handleDelete(row.id, row.invoice_no)} title="Delete Payment" className="p-1 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer">
+                      <button onClick={() => handleDelete(row.id, row.invoice_no)} title="Delete Payment" className="p-1 rounded text-secondary hover:bg-secondary/10 transition cursor-pointer">
                         <FiTrash2 className="text-xs"/>
                       </button>
                     </td>
@@ -321,51 +323,43 @@ export default function PaymentExamListPage() {
         </div>
       </div>
 
-      {isModalOpen && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+      {isModalOpen && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 p-5 shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white text-base">
-                Collect & Update Exam Fee Payment
+                Collect &amp; Update Exam Fee Payment
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg cursor-pointer">
                 <FiX className="text-lg"/>
               </button>
             </div>
 
-            <form onSubmit={handleSaveModal} className="p-6 space-y-4">
+            <form onSubmit={handleSaveModal} className="space-y-4">
               {feedback && (<div className={`p-3 rounded-lg text-xs font-medium flex items-center gap-2 ${feedback.type === 'error'
-                    ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'}`}>
+                    ? 'bg-secondary/10 text-secondary border border-secondary/30'
+                    : 'bg-primary/10 text-primary border border-primary/30'}`}>
                   {feedback.type === 'error' ? <FiAlertCircle /> : <FiCheckCircle />}
                   <span>{feedback.text}</span>
                 </div>)}
 
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl space-y-1">
-                <div className="text-xs font-bold text-slate-900 dark:text-white">
-                  {editingPayment?.student_name}
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Exam: <strong className="text-slate-700 dark:text-slate-300">{editingPayment?.exam_name}</strong>
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Fee Title: {editingPayment?.fee_title} | Total Payable: ৳{parseFloat(editingPayment?.amount || 0).toFixed(2)}
-                </div>
+              <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold text-slate-900 dark:text-white">{editingPayment?.student_name}</span>
+                <span className="text-slate-500 dark:text-slate-400">Exam: <strong>{editingPayment?.exam_name}</strong> &bull; {editingPayment?.fee_title} &bull; ৳{parseFloat(editingPayment?.amount || 0).toFixed(2)}</span>
               </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Payment Status *
-                </label>
-                <select value={formData.payment_status} onChange={(e: any) => setFormData({ ...formData, payment_status: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                  <option value="paid">Paid (Fully Cleared)</option>
-                  <option value="pending">Pending</option>
-                  <option value="partially_paid">Partially Paid</option>
-                  <option value="waived">Waived</option>
-                  <option value="failed">Failed</option>
-                </select>
-              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Payment Status *
+                  </label>
+                  <select value={formData.payment_status} onChange={(e: any) => setFormData({ ...formData, payment_status: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="paid">Paid (Fully Cleared)</option>
+                    <option value="pending">Pending</option>
+                    <option value="partially_paid">Partially Paid</option>
+                    <option value="waived">Waived</option>
+                    <option value="failed">Failed</option>
+                  </select>
+                </div>
 
-              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Amount Paid (BDT) *
@@ -379,9 +373,7 @@ export default function PaymentExamListPage() {
                   </label>
                   <input type="number" step="0.01" value={formData.fine_amount} onChange={(e: any) => setFormData({ ...formData, fine_amount: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Payment Method
@@ -401,25 +393,24 @@ export default function PaymentExamListPage() {
                   </label>
                   <input type="text" value={formData.transaction_id} onChange={(e: any) => setFormData({ ...formData, transaction_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Collection Notes
-                </label>
-                <textarea rows={2} value={formData.notes} onChange={(e: any) => setFormData({ ...formData, notes: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Collection Notes
+                  </label>
+                  <input type="text" value={formData.notes} onChange={(e: any) => setFormData({ ...formData, notes: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer disabled:opacity-50">
+                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                   {submitting ? 'Saving...' : 'Update Payment Record'}
                 </button>
               </div>
             </form>
-          </div>
         </div>)}
     </div>);
 }

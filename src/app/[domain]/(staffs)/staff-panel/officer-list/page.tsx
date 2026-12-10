@@ -2,7 +2,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { FiUsers, FiUserPlus, FiDollarSign, FiSearch, FiEdit2, FiTrash2, FiEye, FiRefreshCw, FiCheck, FiX, FiMail, FiPhone, FiCalendar, FiBriefcase, FiCreditCard, FiShield, FiAlertCircle } from 'react-icons/fi';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import { FiUsers, FiUserPlus, FiDollarSign, FiSearch, FiEdit2, FiTrash2, FiEye, FiRefreshCw, FiCheck, FiX, FiMail, FiPhone, FiCreditCard, FiAlertCircle } from 'react-icons/fi';
 const DEPARTMENTS = [
     'All',
     'Administration',
@@ -17,7 +18,9 @@ const DEPARTMENTS = [
 export default function OfficerListPage() {
     const params: any = useParams();
     const router = useRouter();
+    const { website } = useTenantWebsite();
     const domain = params?.domain || '';
+    const currency = website?.currency_symbol || (website?.currency ? `${website.currency} ` : 'BDT ');
     const [officers, setOfficers] = useState<any>([]);
     const [stats, setStats] = useState<any>({
         total: 0,
@@ -28,9 +31,16 @@ export default function OfficerListPage() {
     });
     const [loading, setLoading] = useState<any>(true);
     const [searchTerm, setSearchTerm] = useState<any>('');
+    const [debouncedSearch, setDebouncedSearch] = useState<any>('');
     const [selectedDepartment, setSelectedDepartment] = useState<any>('All');
     const [selectedStatus, setSelectedStatus] = useState<any>('all');
     const [page, setPage] = useState<any>(1);
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchTerm);
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
     const [pagination, setPagination] = useState<any>({ page: 1, limit: 50, total: 0, totalPages: 1 });
     const [inlineDeleteId, setInlineDeleteId] = useState<any>(null);
     const [deletingId, setDeletingId] = useState<any>(null);
@@ -55,8 +65,8 @@ export default function OfficerListPage() {
         try {
             setLoading(true);
             const queryParams = new URLSearchParams();
-            if (searchTerm)
-                queryParams.set('search', searchTerm);
+            if (debouncedSearch)
+                queryParams.set('search', debouncedSearch);
             if (selectedDepartment && selectedDepartment !== 'All') {
                 queryParams.set('department', selectedDepartment);
             }
@@ -85,7 +95,7 @@ export default function OfficerListPage() {
         finally {
             setLoading(false);
         }
-    }, [domain, searchTerm, selectedDepartment, selectedStatus, page, showToast]);
+    }, [domain, debouncedSearch, selectedDepartment, selectedStatus, page, showToast]);
     useEffect(() => {
         fetchOfficers();
     }, [fetchOfficers]);
@@ -146,11 +156,11 @@ export default function OfficerListPage() {
         setViewDrawerOpen(true);
     };
     return (<div className="w-full space-y-6 pb-16">
-      {toastMessage && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-emerald-600 text-white text-sm font-medium rounded-lg shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
+      {toastMessage && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-primary text-white text-sm font-medium rounded-lg shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
           <FiCheck className="w-4 h-4 shrink-0"/>
           <span>{toastMessage}</span>
         </div>)}
-      {toastError && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-rose-600 text-white text-sm font-medium rounded-lg shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
+      {toastError && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-secondary text-white text-sm font-medium rounded-lg shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
           <FiX className="w-4 h-4 shrink-0"/>
           <span>{toastError}</span>
         </div>)}
@@ -158,14 +168,14 @@ export default function OfficerListPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
-            <Link href={`/${domain}/staff-panel`} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+            <Link href={`/${domain}/staff-panel`} className="hover:text-primary transition-colors">
               Staff Portal
             </Link>
             <span>/</span>
             <span className="text-slate-800 dark:text-slate-200 font-medium">Officers Roster</span>
           </div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <FiUsers className="text-indigo-600 dark:text-indigo-400 w-6 h-6"/>
+            <FiUsers className="text-primary w-6 h-6"/>
             Administrative Officers Directory
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
@@ -175,11 +185,11 @@ export default function OfficerListPage() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link href={`/${domain}/staff-panel/officer-payroll`} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium shadow-xs transition">
-            <FiDollarSign className="w-4 h-4 text-emerald-600"/>
+            <FiDollarSign className="w-4 h-4 text-primary"/>
             Officer Payroll Scales
           </Link>
 
-          <Link href={`/${domain}/staff-panel/officer-registration`} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+          <Link href={`/${domain}/staff-panel/officer-registration`} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-xs transition cursor-pointer">
             <FiUserPlus className="w-4 h-4"/>
             Register New Officer
           </Link>
@@ -193,9 +203,9 @@ export default function OfficerListPage() {
           </p>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl font-bold font-mono text-slate-900 dark:text-white">
-              {stats.total || officers.length}
+              {stats.total ?? officers.length}
             </span>
-            <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+            <span className="text-xs font-medium text-primary">
               Enrolled
             </span>
           </div>
@@ -206,10 +216,10 @@ export default function OfficerListPage() {
             Active On-Duty
           </p>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
+            <span className="text-2xl font-bold font-mono text-primary">
               {stats.active || 0}
             </span>
-            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-medium text-primary">
               Verified
             </span>
           </div>
@@ -220,10 +230,10 @@ export default function OfficerListPage() {
             Pending Setup
           </p>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400">
+            <span className="text-2xl font-bold font-mono text-secondary">
               {stats.pending || 0}
             </span>
-            <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
+            <span className="text-xs font-medium text-secondary">
               Invitation Sent
             </span>
           </div>
@@ -235,7 +245,7 @@ export default function OfficerListPage() {
           </p>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl font-bold font-mono text-slate-900 dark:text-white">
-              {stats.departments || DEPARTMENTS.length - 1}
+              {stats.departments || 8}
             </span>
             <span className="text-xs font-medium text-slate-500">
               Operational
@@ -248,17 +258,17 @@ export default function OfficerListPage() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <FiSearch className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none"/>
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => { setSearchTerm(e.target.value); setPage(1); }} placeholder="Search by name, email, phone, or designation..." className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <select value={selectedDepartment} onChange={(e: any) => setSelectedDepartment(e.target.value)} className="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500">
+            <select value={selectedDepartment} onChange={(e: any) => { setSelectedDepartment(e.target.value); setPage(1); }} className="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-primary">
               {DEPARTMENTS.map((dept: any) => (<option key={dept} value={dept}>
                   {dept === 'All' ? 'All Departments' : dept}
                 </option>))}
             </select>
 
-            <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500">
+            <select value={selectedStatus} onChange={(e: any) => { setSelectedStatus(e.target.value); setPage(1); }} className="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-primary">
               <option value="all">All Statuses</option>
               <option value="active">Active (Verified)</option>
               <option value="pending">Pending Verification</option>
@@ -287,10 +297,9 @@ export default function OfficerListPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
               {loading ? (<tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400">
-                    <div className="inline-flex items-center gap-2 text-xs">
-                      <div className="w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"/>
-                      Loading officers directory...
+                  <td colSpan={6} className="py-12 text-center">
+                    <div className="flex justify-center items-center">
+                      <div className="loader loader-sm"/>
                     </div>
                   </td>
                 </tr>) : officers.length === 0 ? (<tr>
@@ -309,11 +318,11 @@ export default function OfficerListPage() {
                     <tr className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          {officer.photo_url ? (<img src={officer.photo_url} alt={officer.name} className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700"/>) : (<div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold flex items-center justify-center text-sm border border-indigo-200 dark:border-indigo-800">
+                          {officer.photo_url ? (<img src={officer.photo_url} alt={officer.name} className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700"/>) : (<div className="w-10 h-10 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-sm border border-primary/20">
                               {officer.name.charAt(0).toUpperCase()}
                             </div>)}
                           <div>
-                            <span className="font-semibold text-slate-900 dark:text-white block hover:text-indigo-600 cursor-pointer" onClick={() => handleOpenDrawer(officer)}>
+                            <span className="font-semibold text-slate-900 dark:text-white block hover:text-primary cursor-pointer" onClick={() => handleOpenDrawer(officer)}>
                               {officer.name}
                             </span>
                             <span className="text-[11px] text-slate-400 font-mono">
@@ -350,15 +359,15 @@ export default function OfficerListPage() {
                       <td className="py-3 px-4">
                         {officer.payroll_id ? (<div className="space-y-0.5">
                             <div className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
-                              <span className="text-indigo-600 dark:text-indigo-400">
+                              <span className="text-primary">
                                 {officer.payroll_title || 'Payroll Scale'}
                               </span>
-                              {officer.payroll_grade_code && (<span className="text-[10px] px-1.5 py-0.2 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-mono">
+                              {officer.payroll_grade_code && (<span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20 font-mono">
                                   {officer.payroll_grade_code}
                                 </span>)}
                             </div>
-                            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono font-medium">
-                              Net: {Number(officer.payroll_net_salary || officer.salary || 0).toLocaleString()} ৳ /mo
+                            <div className="text-[11px] text-primary-dark dark:text-primary-light font-mono font-medium">
+                              Net: {currency}{Number(officer.payroll_net_salary || officer.salary || 0).toLocaleString()} /mo
                             </div>
                           </div>) : (<span className="text-slate-400 text-xs italic">
                             No payroll assigned
@@ -366,11 +375,11 @@ export default function OfficerListPage() {
                       </td>
 
                       <td className="py-3 px-4 text-center">
-                        {officer.is_active && officer.is_registered ? (<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"/>
+                        {officer.is_active && officer.is_registered ? (<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary"/>
                             Active
-                          </span>) : !officer.is_registered ? (<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500"/>
+                          </span>) : !officer.is_registered ? (<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-secondary/10 text-secondary border border-secondary/20">
+                            <span className="w-1.5 h-1.5 rounded-full bg-secondary"/>
                             Pending Setup
                           </span>) : (<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
                             Inactive
@@ -379,34 +388,34 @@ export default function OfficerListPage() {
 
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          <button type="button" onClick={() => handleOpenDrawer(officer)} className="p-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Quick View Officer">
+                          <button type="button" onClick={() => handleOpenDrawer(officer)} className="p-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Quick View Officer">
                             <FiEye className="w-3.5 h-3.5"/>
                           </button>
 
-                          <Link href={`/${domain}/staff-panel/officer-update?id=${officer.id}`} className="p-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Edit Officer & Payroll">
+                          <Link href={`/${domain}/staff-panel/officer-update?id=${officer.id}`} className="p-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Edit Officer & Payroll">
                             <FiEdit2 className="w-3.5 h-3.5"/>
                           </Link>
 
-                          <Link href={`/${domain}/staff-panel/officer-id-card`} className="p-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Officer ID Card">
+                          <Link href={`/${domain}/staff-panel/officer-id-card?officer_id=${officer.id}`} className="p-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Officer ID Card">
                             <FiCreditCard className="w-3.5 h-3.5"/>
                           </Link>
 
-                          {!officer.is_registered && (<button type="button" onClick={() => handleResendInvite(officer.id)} disabled={resendingId === officer.id} className="p-1.5 rounded-md text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition cursor-pointer disabled:opacity-50" title="Resend Activation Invite">
+                          {!officer.is_registered && (<button type="button" onClick={() => handleResendInvite(officer.id)} disabled={resendingId === officer.id} className="p-1.5 rounded-md text-secondary hover:bg-secondary/10 transition cursor-pointer disabled:opacity-50" title="Resend Activation Invite">
                               <FiMail className={`w-3.5 h-3.5 ${resendingId === officer.id ? 'animate-pulse' : ''}`}/>
                             </button>)}
 
-                          <button type="button" onClick={() => setInlineDeleteId(inlineDeleteId === officer.id ? null : officer.id)} className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer" title="Delete Officer">
+                          <button type="button" onClick={() => setInlineDeleteId(inlineDeleteId === officer.id ? null : officer.id)} className="p-1.5 rounded-md text-slate-400 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title="Delete Officer">
                             <FiTrash2 className="w-3.5 h-3.5"/>
                           </button>
                         </div>
                       </td>
                     </tr>
 
-                    {inlineDeleteId === officer.id && (<tr className="bg-rose-50/90 dark:bg-rose-950/40 border-b border-rose-200 dark:border-rose-900/60 animate-in fade-in duration-150">
+                    {inlineDeleteId === officer.id && (<tr className="bg-secondary/10 border-b border-secondary/20 animate-in fade-in duration-150">
                         <td colSpan={6} className="py-3 px-4">
                           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                            <div className="flex items-center gap-2 text-rose-800 dark:text-rose-200">
-                              <FiAlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0"/>
+                            <div className="flex items-center gap-2 text-secondary-dark dark:text-secondary-light">
+                              <FiAlertCircle className="w-4 h-4 text-secondary shrink-0"/>
                               <span className="text-xs font-semibold">
                                 Delete officer {officer.name}? This will remove all associated salary records and login sessions permanently.
                               </span>
@@ -416,8 +425,8 @@ export default function OfficerListPage() {
                               <button type="button" onClick={() => setInlineDeleteId(null)} className="px-3 py-1 rounded-md text-xs font-medium border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
                                 Cancel
                               </button>
-                              <button type="button" onClick={() => handleDeleteOfficer(officer.id, officer.name)} disabled={deletingId === officer.id} className="px-3.5 py-1 rounded-md text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition shadow-2xs cursor-pointer disabled:opacity-50">
-                                {deletingId === officer.id ? 'Deleting...' : 'Confirm Delete'}
+                              <button type="button" onClick={() => handleDeleteOfficer(officer.id, officer.name)} disabled={deletingId === officer.id} className="px-3.5 py-1 rounded-md text-xs font-semibold bg-secondary hover:bg-secondary-dark text-white transition shadow-2xs cursor-pointer disabled:opacity-50 min-w-[100px] flex items-center justify-center">
+                                {deletingId === officer.id ? (<div className="loader loader-sm loader-white"/>) : ('Confirm Delete')}
                               </button>
                             </div>
                           </div>
@@ -450,14 +459,14 @@ export default function OfficerListPage() {
           <div className="w-full max-w-md h-full bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 p-6 overflow-y-auto space-y-6 shadow-2xl">
             <div className="flex items-start justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-3">
-                {selectedOfficer.photo_url ? (<img src={selectedOfficer.photo_url} alt={selectedOfficer.name} className="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shadow-2xs"/>) : (<div className="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold flex items-center justify-center text-lg">
+                {selectedOfficer.photo_url ? (<img src={selectedOfficer.photo_url} alt={selectedOfficer.name} className="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shadow-2xs"/>) : (<div className="w-12 h-12 rounded-xl bg-primary/10 text-primary font-bold flex items-center justify-center text-lg">
                     {selectedOfficer.name.charAt(0).toUpperCase()}
                   </div>)}
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     {selectedOfficer.name}
                   </h3>
-                  <p className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                  <p className="text-xs text-primary font-medium">
                     {selectedOfficer.designation} — {selectedOfficer.department}
                   </p>
                 </div>
@@ -468,12 +477,12 @@ export default function OfficerListPage() {
               </button>
             </div>
 
-            <div className="p-4 rounded-xl border border-indigo-100 dark:border-indigo-950 bg-indigo-50/50 dark:bg-indigo-950/20 space-y-2">
+            <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   Assigned Payroll Scale:
                 </span>
-                <span className="font-mono text-indigo-600 dark:text-indigo-400 font-bold">
+                <span className="font-mono text-primary font-bold">
                   {selectedOfficer.payroll_title || 'None'}
                 </span>
               </div>
@@ -483,10 +492,10 @@ export default function OfficerListPage() {
                     {selectedOfficer.payroll_grade_code}
                   </span>
                 </div>)}
-              <div className="flex items-center justify-between text-xs pt-1 border-t border-indigo-200/50 dark:border-indigo-900/50 font-bold text-emerald-700 dark:text-emerald-400">
+              <div className="flex items-center justify-between text-xs pt-1 border-t border-primary/15 font-bold text-primary">
                 <span>Net Monthly Salary:</span>
                 <span className="font-mono text-sm">
-                  {Number(selectedOfficer.payroll_net_salary || selectedOfficer.salary || 0).toLocaleString()} ৳
+                  {currency}{Number(selectedOfficer.payroll_net_salary || selectedOfficer.salary || 0).toLocaleString()}
                 </span>
               </div>
             </div>
@@ -527,7 +536,7 @@ export default function OfficerListPage() {
             </div>
 
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-              <Link href={`/${domain}/staff-panel/officer-update?id=${selectedOfficer.id}`} className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition">
+              <Link href={`/${domain}/staff-panel/officer-update?id=${selectedOfficer.id}`} className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-xs transition">
                 <FiEdit2 className="w-3.5 h-3.5"/>
                 Edit Full Profile
               </Link>

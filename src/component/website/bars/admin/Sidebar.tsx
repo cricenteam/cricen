@@ -74,7 +74,6 @@ const TOP_SECTION_ICONS: Record<string, any> = {
     Residence: FiHome,
     Notices: FiBell,
     Clubs: FiShare2,
-    Posters: FiImage,
     News: FiRss,
     Awards: FiAward,
     Events: FiCalendar,
@@ -82,6 +81,7 @@ const TOP_SECTION_ICONS: Record<string, any> = {
     Institution: FiGlobe,
     Officers: FiBriefcase,
     Messages: FiMessageSquare,
+    Finance: FiDollarSign,
     Salaries: FiCreditCard,
     Fees: FiDollarSign,
     Payments: FiCheckCircle,
@@ -194,7 +194,7 @@ const hasActiveChild = (item: any, pathname: any) => {
 function AccessBadge({ accessLevel }: { accessLevel: string }) {
     const styles: Record<string, string> = {
         Owner: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700',
-        Edit: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+        Edit: 'bg-primary/10 text-primary dark:text-primary-light border-primary/20',
         View: 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700',
     };
     const cls = styles[accessLevel];

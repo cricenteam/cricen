@@ -1,4 +1,5 @@
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
+import { getCreatorSession } from './creator';
 import { getStaffSession, hasStaffModulePermission } from './staff';
 import { getOfficerSession, hasOfficerModulePermission } from './officer';
 
@@ -8,8 +9,22 @@ export async function verifyExamAccess(request: any, context?: any, action = 'vi
     return { error: 'Educational institution portal not found.', status: 404 };
   }
 
+  const creatorSession: any = await getCreatorSession(request);
+  if (creatorSession && (String(creatorSession.id || creatorSession.creator?.id) === String(website.creator_id) || creatorSession.is_admin || creatorSession.isDeveloper)) {
+    return {
+      website,
+      actor: {
+        type: 'creator',
+        id: Number(creatorSession.id || creatorSession.creator?.id || 0) || null,
+        name: creatorSession.name || creatorSession.creator?.name || 'Administrator',
+      },
+      allowed: true,
+    };
+  }
+
   const hasAllowance =
     (await hasTenantModuleAllowance(website, 'exams')) ||
+    (await hasTenantModuleAllowance(website, 'fees')) ||
     (await hasTenantModuleAllowance(website, 'documents'));
   if (!hasAllowance) {
     return {
@@ -35,6 +50,12 @@ export async function verifyExamAccess(request: any, context?: any, action = 'vi
       hasStaffModulePermission(staffSession, 'exams', action) ||
       hasStaffModulePermission(staffSession, 'exam', action) ||
       hasStaffModulePermission(staffSession, 'examination', action) ||
+      hasStaffModulePermission(staffSession, 'fees-exam', action) ||
+      hasStaffModulePermission(staffSession, 'payment-exam-list', action) ||
+      hasStaffModulePermission(staffSession, 'payment-exam-paid', action) ||
+      hasStaffModulePermission(staffSession, 'payment-exam-unpaid', action) ||
+      hasStaffModulePermission(staffSession, 'fees', action) ||
+      hasStaffModulePermission(staffSession, 'finance-counter', action) ||
       hasStaffModulePermission(staffSession, 'documents', action);
 
     if (hasExamPerm) {
@@ -73,10 +94,20 @@ export async function verifyExamAccess(request: any, context?: any, action = 'vi
 
     const officer = officerSession.officer || officerSession.user || officerSession;
     const dept = (officer?.department || officer?.designation || '').toLowerCase();
-    const isExamDept = dept.includes('exam') || dept.includes('academic') || dept.includes('controller') || dept.includes('registrar');
+    const isExamDept =
+      dept.includes('exam') ||
+      dept.includes('academic') ||
+      dept.includes('controller') ||
+      dept.includes('registrar') ||
+      dept.includes('account') ||
+      dept.includes('finance');
     const hasOfficerPerm =
       hasOfficerModulePermission(officerSession, 'exams', action) ||
       hasOfficerModulePermission(officerSession, 'exam', action) ||
+      hasOfficerModulePermission(officerSession, 'fees-exam', action) ||
+      hasOfficerModulePermission(officerSession, 'payment-exam-list', action) ||
+      hasOfficerModulePermission(officerSession, 'fees', action) ||
+      hasOfficerModulePermission(officerSession, 'finance-counter', action) ||
       isExamDept;
 
     if (hasOfficerPerm) {

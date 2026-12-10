@@ -80,16 +80,6 @@ export const staffNavData = [
                 "path": "/course-contents"
             },
             {
-                "title": "Payments",
-                "module": "lms",
-                "path": "/course-payments"
-            },
-            {
-                "title": "Transactions",
-                "module": "lms",
-                "path": "/course-transactions"
-            },
-            {
                 "title": "Discussions",
                 "module": "lms",
                 "path": "/course-chat"
@@ -800,27 +790,6 @@ export const staffNavData = [
         ]
     },
     {
-        "title": "Posters",
-        "module": "posters,poster-templates",
-        "children": [
-            {
-                "title": "Hub",
-                "module": "posters",
-                "path": "/posters"
-            },
-            {
-                "title": "Studio",
-                "module": "posters",
-                "path": "/posters/studio/new"
-            },
-            {
-                "title": "Templates",
-                "module": "poster-templates",
-                "path": "/poster-templates"
-            }
-        ]
-    },
-    {
         "title": "News",
         "module": "website-builder",
         "children": [
@@ -1043,118 +1012,206 @@ export const staffNavData = [
         ]
     },
     {
-        "title": "Fees",
+        "title": "Finance",
         "module": "fees",
         "children": [
             {
-                "title": "Education",
+                "title": "Fee Adjustments",
                 "module": "fees",
                 "children": [
                     {
-                        "title": "Configure",
+                        "title": "Education Configure",
                         "module": "fees",
                         "path": "/fees-education-configure"
                     },
                     {
-                        "title": "Make",
+                        "title": "Education Dues",
                         "module": "fees",
                         "path": "/fees-education-make"
+                    },
+                    {
+                        "title": "Admission Fee",
+                        "module": "fees",
+                        "path": "/fees-admissions"
+                    },
+                    {
+                        "title": "Course Fee",
+                        "module": "fees",
+                        "path": "/fees-courses"
+                    },
+                    {
+                        "title": "Exam Fee",
+                        "module": "fees",
+                        "path": "/fees-exam"
+                    },
+                    {
+                        "title": "Residence Fee",
+                        "module": "fees",
+                        "path": "/fees-residence"
+                    },
+                    {
+                        "title": "Other Fees",
+                        "module": "fees",
+                        "path": "/fees-others"
+                    },
+                    {
+                        "title": "Fee Heads & Waivers",
+                        "module": "fees",
+                        "path": "/fee-accounting"
                     }
                 ]
             },
             {
-                "title": "Exam",
-                "module": "fees",
-                "path": "/fees-exam"
-            },
-            {
-                "title": "Admission",
-                "module": "fees",
-                "path": "/fees-admissions"
-            },
-            {
-                "title": "Residence",
-                "module": "fees",
-                "path": "/fees-residence"
-            },
-            {
-                "title": "Others",
-                "module": "fees",
-                "path": "/fees-others"
-            }
-        ]
-    },
-    {
-        "title": "Payments",
-        "module": "fees",
-        "children": [
-            {
-                "title": "Education",
+                "title": "View Payments",
                 "module": "fees",
                 "children": [
                     {
-                        "title": "List",
+                        "title": "Counter Payment Desk",
                         "module": "fees",
-                        "path": "/payment-education-list"
+                        "path": "/finance-counter"
                     },
                     {
-                        "title": "Paid",
+                        "title": "Education",
                         "module": "fees",
-                        "path": "/payment-education-paid"
+                        "children": [
+                            {
+                                "title": "List",
+                                "module": "fees",
+                                "path": "/payment-education-list"
+                            },
+                            {
+                                "title": "Paid",
+                                "module": "fees",
+                                "path": "/payment-education-paid"
+                            },
+                            {
+                                "title": "Unpaid",
+                                "module": "fees",
+                                "path": "/payment-education-unpaid"
+                            }
+                        ]
                     },
                     {
-                        "title": "Unpaid",
+                        "title": "Admission",
                         "module": "fees",
-                        "path": "/payment-education-unpaid"
+                        "children": [
+                            {
+                                "title": "List",
+                                "module": "fees",
+                                "path": "/payment-admission-list"
+                            },
+                            {
+                                "title": "Paid",
+                                "module": "fees",
+                                "path": "/payment-admission-paid"
+                            },
+                            {
+                                "title": "Unpaid",
+                                "module": "fees",
+                                "path": "/payment-admission-unpaid"
+                            }
+                        ]
+                    },
+                    {
+                        "title": "Exam",
+                        "module": "fees",
+                        "children": [
+                            {
+                                "title": "List",
+                                "module": "fees",
+                                "path": "/payment-exam-list"
+                            },
+                            {
+                                "title": "Paid",
+                                "module": "fees",
+                                "path": "/payment-exam-paid"
+                            },
+                            {
+                                "title": "Unpaid",
+                                "module": "fees",
+                                "path": "/payment-exam-unpaid"
+                            }
+                        ]
+                    },
+                    {
+                        "title": "Residence",
+                        "module": "fees",
+                        "children": [
+                            {
+                                "title": "List",
+                                "module": "fees",
+                                "path": "/payment-residence-list"
+                            },
+                            {
+                                "title": "Paid",
+                                "module": "fees",
+                                "path": "/payment-residence-paid"
+                            },
+                            {
+                                "title": "Unpaid",
+                                "module": "fees",
+                                "path": "/payment-residence-unpaid"
+                            }
+                        ]
+                    },
+                    {
+                        "title": "Course Payments",
+                        "module": "lms",
+                        "path": "/course-payments"
+                    },
+                    {
+                        "title": "Other Fees",
+                        "module": "fees",
+                        "children": [
+                            {
+                                "title": "List",
+                                "module": "fees",
+                                "path": "/payment-other-list"
+                            },
+                            {
+                                "title": "Paid",
+                                "module": "fees",
+                                "path": "/payment-other-paid"
+                            },
+                            {
+                                "title": "Unpaid",
+                                "module": "fees",
+                                "path": "/payment-other-unpaid"
+                            }
+                        ]
+                    },
+                    {
+                        "title": "All Transactions",
+                        "module": "fees",
+                        "path": "/transactions"
+                    },
+                    {
+                        "title": "Course Transactions",
+                        "module": "lms",
+                        "path": "/course-transactions"
+                    },
+                    {
+                        "title": "Payment Gateways",
+                        "module": "configure-payments",
+                        "path": "/configure-payments"
                     }
                 ]
             },
             {
-                "title": "Exam",
+                "title": "Balance & Withdraws",
                 "module": "fees",
                 "children": [
                     {
-                        "title": "List",
+                        "title": "Balance Withdraw",
                         "module": "fees",
-                        "path": "/payment-exam-list"
+                        "path": "/finance-withdraw"
                     },
                     {
-                        "title": "Paid",
+                        "title": "Withdraw Transactions",
                         "module": "fees",
-                        "path": "/payment-exam-paid"
-                    },
-                    {
-                        "title": "Unpaid",
-                        "module": "fees",
-                        "path": "/payment-exam-unpaid"
+                        "path": "/finance-withdraw-transactions"
                     }
                 ]
-            },
-            {
-                "title": "Residence",
-                "module": "fees",
-                "children": [
-                    {
-                        "title": "List",
-                        "module": "fees",
-                        "path": "/payment-residence-list"
-                    },
-                    {
-                        "title": "Paid",
-                        "module": "fees",
-                        "path": "/payment-residence-paid"
-                    },
-                    {
-                        "title": "Unpaid",
-                        "module": "fees",
-                        "path": "/payment-residence-unpaid"
-                    }
-                ]
-            },
-            {
-                "title": "Transactions",
-                "module": "fees",
-                "path": "/transactions"
             }
         ]
     },
@@ -1214,11 +1271,6 @@ export const staffNavData = [
                 "title": "Architecture",
                 "module": "system",
                 "path": "/system"
-            },
-            {
-                "title": "Payments",
-                "module": "configure-payments",
-                "path": "/configure-payments"
             },
             {
                 "title": "Meta",

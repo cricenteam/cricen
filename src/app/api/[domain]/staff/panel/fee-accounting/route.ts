@@ -1,24 +1,13 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { getStaffSession } from 'src/lib/middleware/staff';
-async function verifyStaffAccess(request: any, context: any) {
-    const website = await resolveWebsiteFromRequest(request, context);
-    if (!website) {
-        return { error: 'Educational institution portal not found.', status: 404 };
+import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+
+async function verifyStaffAccess(request: any, context: any, action = 'view') {
+    const auth = await verifyStaffPaymentAccess(request, context, 'fee-accounting', action);
+    if (!auth.allowed) {
+        return { error: auth.error, status: auth.status || 401 };
     }
-    const staffSession = await getStaffSession(request);
-    if (!staffSession) {
-        return { error: 'Unauthorized: Staff access required.', status: 401 };
-    }
-    const staffWebsiteId = staffSession?.website_id ||
-        staffSession?.websiteId ||
-        staffSession?.staff?.websiteId ||
-        staffSession?.staff?.website_id;
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
-        return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
-    }
-    return { website, staffSession };
+    return { website: auth.website, staffSession: auth.staffSession || auth.user, actor: auth.actor };
 }
 export async function GET(request: any, context: any) {
     try {

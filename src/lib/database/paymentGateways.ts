@@ -4,13 +4,15 @@ import { decryptCredentials } from '../tenant-gateways/crypto';
 
 export const SUPPORTED_GATEWAYS = [
   'bkash',
+  'nagad',
   'eps',
   'sslcommerz',
   'surjopay',
   'sonali_gateway',
+  'pubali_bank',
   'stripe',
   'paypal',
-  'paddle'
+  'paddle',
 ];
 
 export const FEE_PURPOSES = [
@@ -110,13 +112,14 @@ export const DEFAULT_CURRENCY_LIST = [
 export const GATEWAY_CURRENCY_SUPPORT: Record<string, string[]> = {
   bkash: ['BDT'],
   nagad: ['BDT'],
+  eps: ['BDT'],
+  sslcommerz: ['BDT', 'USD', 'EUR', 'GBP'],
+  surjopay: ['BDT', 'USD'],
+  sonali_gateway: ['BDT'],
+  pubali_bank: ['BDT'],
   stripe: ['USD', 'EUR', 'BDT', 'GBP', 'CAD', 'AUD', 'SGD'],
   paypal: ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'SGD'],
-  sslcommerz: ['BDT', 'USD', 'EUR', 'GBP'],
-  paddle: ['USD', 'EUR', 'GBP'],
-  sonali_gateway: ['BDT'],
-  surjopay: ['BDT'],
-  razorpay: ['INR', 'USD', 'EUR', 'GBP', 'BDT', 'AED', 'SGD']
+  paddle: ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'SGD'],
 };
 
 export async function ensureWebsiteCurrencies(websiteId: string | number, baseCurrency: string = 'BDT'): Promise<any[]> {
@@ -223,6 +226,7 @@ export async function verifyStaffPaymentAccess(
   const { resolveWebsiteFromRequest, hasTenantModuleAllowance } = await import('../middleware/websiteResolver');
   const { getCreatorSession } = await import('../middleware/creator');
   const { getStaffSession, hasStaffModulePermission } = await import('../middleware/staff');
+  const { getOfficerSession, hasOfficerModulePermission } = await import('../middleware/officer');
 
   const website = await resolveWebsiteFromRequest(request, context);
   if (!website) {
@@ -236,7 +240,7 @@ export async function verifyStaffPaymentAccess(
       targetModule = 'admissions';
     } else if (url.includes('/configure/payments')) {
       targetModule = 'configure-payments';
-    } else if (url.includes('/payments') || url.includes('/fees')) {
+    } else if (url.includes('/payments') || url.includes('/fees') || url.includes('/finance')) {
       targetModule = 'fees';
     }
   }
@@ -244,8 +248,10 @@ export async function verifyStaffPaymentAccess(
   if (targetModule) {
     const hasAllowance =
       (await hasTenantModuleAllowance(website, targetModule)) ||
-      (targetModule === 'configure-payments' || targetModule === 'settings' ? true : false) ||
-      (targetModule === 'fees' ? await hasTenantModuleAllowance(website, 'accounting') : false);
+      targetModule === 'configure-payments' ||
+      targetModule === 'settings' ||
+      (targetModule === 'fees' ? await hasTenantModuleAllowance(website, 'accounting') : false) ||
+      (targetModule.startsWith('finance-') ? await hasTenantModuleAllowance(website, 'fees') : false);
 
     if (!hasAllowance) {
       return {
@@ -268,6 +274,8 @@ export async function verifyStaffPaymentAccess(
       const hasPerm =
         hasStaffModulePermission(staffSession, targetModule, action) ||
         (targetModule === 'fees' && hasStaffModulePermission(staffSession, 'accounting', action)) ||
+        (targetModule.startsWith('finance-') && hasStaffModulePermission(staffSession, 'fees', action)) ||
+        (targetModule.startsWith('payment-') && hasStaffModulePermission(staffSession, 'fees', action)) ||
         ((targetModule === 'configure-payments' || targetModule === 'settings') &&
           (hasStaffModulePermission(staffSession, 'configure-payments', action) ||
            hasStaffModulePermission(staffSession, 'settings', action) ||
@@ -284,7 +292,60 @@ export async function verifyStaffPaymentAccess(
       }
     }
 
-    return { website, user: staffSession, staffSession, role: 'staff', allowed: true };
+    const staffName = staffSession?.name || staffSession?.staff?.name || staffSession?.email || 'Authorized Staff';
+    const staffId = staffSession?.id || staffSession?.staffId || staffSession?.staff?.id || null;
+    return {
+      website,
+      user: staffSession,
+      staffSession,
+      role: 'staff',
+      actor: { type: 'staff', id: staffId ? Number(staffId) : null, name: staffName },
+      allowed: true,
+    };
+  }
+
+  const officerSession = await getOfficerSession(request);
+  if (officerSession) {
+    const offWebsiteId = officerSession?.website_id || officerSession?.websiteId;
+    if (offWebsiteId && String(offWebsiteId) !== String(website.id)) {
+      return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
+    }
+
+    const isAccountsDept = String(officerSession?.department || '').toLowerCase() === 'accounts';
+    if (targetModule) {
+      const hasPerm =
+        hasOfficerModulePermission(officerSession, targetModule, action) ||
+        (targetModule === 'fees' && (hasOfficerModulePermission(officerSession, 'accounting', action) || hasOfficerModulePermission(officerSession, 'finance-counter', action))) ||
+        (targetModule.startsWith('finance-') && (hasOfficerModulePermission(officerSession, 'fees', action) || hasOfficerModulePermission(officerSession, 'finance-counter', action))) ||
+        (targetModule.startsWith('payment-') && (hasOfficerModulePermission(officerSession, 'fees', action) || hasOfficerModulePermission(officerSession, 'finance-counter', action))) ||
+        ((targetModule === 'configure-payments' || targetModule === 'settings') &&
+          (hasOfficerModulePermission(officerSession, 'configure-payments', action) ||
+           hasOfficerModulePermission(officerSession, 'fees', action))) ||
+        (isAccountsDept && (action === 'view' || targetModule === 'finance-counter' || targetModule === 'fees' || targetModule.startsWith('payment-')));
+
+      if (!hasPerm) {
+        return {
+          error: `Forbidden: Officer lacks permission to ${action} ${targetModule}.`,
+          status: 403,
+          code: 'PERMISSION_DENIED',
+          website,
+          officerSession,
+        };
+      }
+    }
+
+    return {
+      website,
+      user: officerSession,
+      officerSession,
+      role: 'officer',
+      actor: {
+        type: 'officer',
+        id: Number(officerSession.id),
+        name: officerSession.name || officerSession.email || 'Authorized Officer',
+      },
+      allowed: true,
+    };
   }
 
   const creatorSession: any = await getCreatorSession(request);
@@ -293,12 +354,22 @@ export async function verifyStaffPaymentAccess(
     const isOwner = website.creator_id && String(website.creator_id) === String(creatorId);
     const isAdmin = Boolean(creatorSession.is_admin || creatorSession.is_superadmin || creatorSession.creator?.is_admin);
     if (isOwner || isAdmin) {
-      return { website, user: creatorSession, role: 'creator', allowed: true };
+      return {
+        website,
+        user: creatorSession,
+        role: 'creator',
+        actor: {
+          type: 'creator',
+          id: creatorId ? Number(creatorId) : null,
+          name: creatorSession?.name || creatorSession?.creator?.name || 'Administrator',
+        },
+        allowed: true,
+      };
     }
     return { error: 'Forbidden: Tenant ownership mismatch.', status: 403, code: 'FORBIDDEN_TENANT_MISMATCH' };
   }
 
-  return { error: 'Unauthorized: Staff or administrator access required.', status: 401, code: 'UNAUTHORIZED' };
+  return { error: 'Unauthorized: Staff, officer, or administrator access required.', status: 401, code: 'UNAUTHORIZED' };
 }
 
 export interface TestGatewayAccountParams {
@@ -455,16 +526,30 @@ export async function testGatewayAccountConnection({
       };
     }
 
-    case 'razorpay': {
-      const { key_id, key_secret } = credentials || {};
-      if (!key_id || !key_secret) {
-        return { success: false, message: 'Missing Razorpay Key ID or Key Secret.' };
+    case 'eps': {
+      const { merchant_id, username, password, hash_secret } = credentials || {};
+      if (!merchant_id || !username || !password || !hash_secret) {
+        return { success: false, message: 'Missing EPS Merchant ID, Username, Password, or Hash Secret.' };
       }
       return {
         success: true,
-        gateway: 'Razorpay',
+        gateway: 'EPS',
         environment,
-        message: `Razorpay API keys validated (${isLive ? 'Live API Production' : 'Razorpay Test Sandbox'}). Standard checkout ready.`,
+        message: `EPS gateway credentials validated (${isLive ? 'Live API' : 'Sandbox API'}).`,
+      };
+    }
+
+    case 'pubali_bank':
+    case 'pubali': {
+      const { merchant_id, store_id, client_id, secret_key } = credentials || {};
+      if (!merchant_id || !store_id || !client_id || !secret_key) {
+        return { success: false, message: 'Missing Pubali Bank Merchant ID, Store ID, Client ID, or Signing Secret Key.' };
+      }
+      return {
+        success: true,
+        gateway: 'Pubali Bank',
+        environment,
+        message: `Pubali Bank E-Payment & Bangla QR credentials validated (${isLive ? 'Live PG' : 'UAT Sandbox'}).`,
       };
     }
 
@@ -746,17 +831,16 @@ export async function fetchAssignedGatewaysForPurpose(websiteId: string | number
     ? 'AND pa.allow_student_portal = TRUE'
     : (isPublicCheckout ? 'AND pa.allow_public_checkout = TRUE' : '');
 
-  const assignRes = await queryDb(`
+    const assignRes = await queryDb(`
     SELECT pa.gateway_account_id, pa.fallback_gateway_account_id,
            pa.purpose AS matched_purpose,
            COALESCE(pa.is_primary, FALSE) AS is_primary,
            COALESCE(pa.priority, 0) AS priority
     FROM website_payment_purpose_assignments pa
-    JOIN website_payment_gateway_accounts ga ON ga.id = pa.gateway_account_id
+    LEFT JOIN website_payment_gateway_accounts ga ON ga.id = pa.gateway_account_id
     WHERE pa.website_id = $1
       AND pa.purpose IN ($2, 'all_fees')
       AND pa.is_active = TRUE
-      AND ga.is_active = TRUE
       AND ($3::bigint IS NULL OR pa.hostel_id = $3 OR pa.hostel_id IS NULL)
       ${visibilityClause}
     ORDER BY
@@ -833,31 +917,7 @@ export async function fetchAssignedGatewaysForPurpose(websiteId: string | number
     }
   }
 
-  const fallbackGwRes = await queryDb(`
-    SELECT ga.id, ga.gateway_code AS code, ga.account_name, ga.account_number,
-           ga.environment, ga.currency, ga.is_default,
-           gw.name AS label, gw.category, gw.logo_icon
-    FROM website_payment_gateway_accounts ga
-    JOIN website_payment_gateways gw ON gw.code = ga.gateway_code
-    WHERE ga.website_id = $1 AND ga.is_active = TRUE
-    ORDER BY ga.is_default DESC, ga.id ASC
-  `, [websiteId]);
-
-  return fallbackGwRes.rows.map((gw: any, idx: number) => ({
-    id: gw.id,
-    gateway_account_id: gw.id,
-    code: gw.code,
-    gateway_code: gw.code,
-    label: gw.label || gw.code.toUpperCase(),
-    account_name: gw.account_name,
-    environment: gw.environment,
-    currency: gw.currency,
-    category: gw.category,
-    logo_icon: gw.logo_icon,
-    is_default: gw.is_default,
-    is_primary: idx === 0,
-    is_fallback: false,
-  }));
+  return [];
 }
 
 export function checkLuhn(cardNumber: string | number): boolean {
@@ -992,9 +1052,7 @@ export async function processSecureAdmissionFeePayment({
     };
   }
 
-  const credentials = typeof account.credentials === 'string'
-    ? JSON.parse(account.credentials || '{}')
-    : (account.credentials || {});
+  const credentials = decryptCredentials(account.credentials || {});
 
   const connTest = await testGatewayAccountConnection({
     gateway_code: gw,

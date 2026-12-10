@@ -1,11 +1,26 @@
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
+import { getCreatorSession } from './creator';
 import { getStaffSession, hasStaffModulePermission } from './staff';
-import { getOfficerSession } from './officer';
+import { getOfficerSession, hasOfficerModulePermission } from './officer';
 
 export async function verifyEducationFeeAccess(request: any, context?: any, action = 'view'): Promise<any> {
   const website = await resolveWebsiteFromRequest(request, context);
   if (!website) {
     return { error: 'Educational institution portal not found.', status: 404, code: 'WEBSITE_NOT_FOUND' };
+  }
+
+  const creatorSession: any = await getCreatorSession(request);
+  if (creatorSession && (String(creatorSession.id || creatorSession.creator?.id) === String(website.creator_id) || creatorSession.is_admin || creatorSession.isDeveloper)) {
+    return {
+      website,
+      actor: {
+        type: 'creator',
+        id: Number(creatorSession.id || creatorSession.creator?.id || 0) || null,
+        name: creatorSession.name || creatorSession.creator?.name || 'Administrator',
+        role: 'creator',
+      },
+      allowed: true,
+    };
   }
 
   const hasAllowance = (await hasTenantModuleAllowance(website, 'fees')) || (await hasTenantModuleAllowance(website, 'accounting'));
@@ -17,6 +32,8 @@ export async function verifyEducationFeeAccess(request: any, context?: any, acti
       website,
     };
   }
+
+  const normalizedAction = action === 'update' ? 'edit' : action;
 
   const staffSession = await getStaffSession(request);
   if (staffSession) {
@@ -31,12 +48,14 @@ export async function verifyEducationFeeAccess(request: any, context?: any, acti
     }
 
     const hasFeePerm =
-      hasStaffModulePermission(staffSession, 'fees', action) ||
-      hasStaffModulePermission(staffSession, 'fee', action) ||
-      hasStaffModulePermission(staffSession, 'education-fee', action) ||
-      hasStaffModulePermission(staffSession, 'fees-education', action) ||
-      hasStaffModulePermission(staffSession, 'accounts', action) ||
-      hasStaffModulePermission(staffSession, 'accounting', action);
+      hasStaffModulePermission(staffSession, 'fees', normalizedAction) ||
+      hasStaffModulePermission(staffSession, 'fee', normalizedAction) ||
+      hasStaffModulePermission(staffSession, 'education-fee', normalizedAction) ||
+      hasStaffModulePermission(staffSession, 'fees-education', normalizedAction) ||
+      hasStaffModulePermission(staffSession, 'payment-education-list', normalizedAction) ||
+      hasStaffModulePermission(staffSession, 'finance-counter', normalizedAction) ||
+      hasStaffModulePermission(staffSession, 'accounts', normalizedAction) ||
+      hasStaffModulePermission(staffSession, 'accounting', normalizedAction);
 
     if (hasFeePerm) {
       const staffUser = staffSession.staff || staffSession.user || staffSession;
@@ -47,10 +66,10 @@ export async function verifyEducationFeeAccess(request: any, context?: any, acti
           id: staffUser?.id || staffSession?.id,
           name: staffUser?.name || 'Staff Member',
           email: staffUser?.email || null,
-          role: staffSession?.role || 'staff'
+          role: staffSession?.role || 'staff',
         },
         staffSession,
-        allowed: true
+        allowed: true,
       };
     }
   }
@@ -70,7 +89,12 @@ export async function verifyEducationFeeAccess(request: any, context?: any, acti
       dept.includes('academic') ||
       dept.includes('general');
 
-    if (isAccountsOrAdmin) {
+    const hasOfficerPerm =
+      ['fees', 'fees-education-configure', 'fees-education-make', 'payment-education-list', 'payment-education-paid', 'payment-education-unpaid', 'finance-counter', 'accounting'].some((slug) =>
+        hasOfficerModulePermission(officerSession, slug, normalizedAction)
+      ) || isAccountsOrAdmin;
+
+    if (hasOfficerPerm) {
       return {
         website,
         actor: {
@@ -79,16 +103,16 @@ export async function verifyEducationFeeAccess(request: any, context?: any, acti
           name: officer.name || 'Officer',
           email: officer.email,
           designation: officer.designation,
-          department: officer.department
+          department: officer.department,
         },
         officerSession,
-        allowed: true
+        allowed: true,
       };
     }
   }
 
   return {
     error: `Forbidden: Insufficient privileges to ${action} education fees or payments. Staff or officer role required.`,
-    status: staffSession || officerSession ? 403 : 401
+    status: staffSession || officerSession ? 403 : 401,
   };
 }

@@ -11,6 +11,7 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
   const pathname = usePathname();
   const { website, tenantUrl, getApiEndpoint, isDark, toggleTheme } = useContext<any>(TenantWebsiteContext);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [learner, setLearner] = useState<any>(null);
 
   useEffect(() => {
@@ -27,14 +28,20 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
   }, [getApiEndpoint]);
 
   const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       const res = await fetch(getApiEndpoint('learner/logout'), { method: 'POST' });
       if (res.ok) {
         toast.success('Signed out.');
         router.push(tenantUrl('/auth/learner/login'));
+      } else {
+        toast.error('Logout error occurred.');
       }
     } catch {
       toast.error('Logout error occurred.');
+    } finally {
+      setLoggingOut(false);
     }
   };
 
@@ -78,9 +85,10 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
           <button
             type="button"
             onClick={handleLogout}
-            className="px-2.5 py-1 rounded border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-medium cursor-pointer"
+            disabled={loggingOut}
+            className="px-2.5 py-1 min-w-[68px] flex items-center justify-center rounded border border-secondary/30 bg-secondary/10 text-secondary-dark dark:text-secondary-light text-xs font-medium cursor-pointer disabled:opacity-50"
           >
-            Sign Out
+            {loggingOut ? <div className="loader loader-sm" /> : 'Sign Out'}
           </button>
         </div>
       </nav>
@@ -104,7 +112,10 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
             <nav className="flex flex-col space-y-0.5">
               {links.map((l) => {
                 const target = tenantUrl(l.href);
-                const active = pathname === target || pathname === l.href;
+                const isRoot = l.href === '/learner';
+                const active = isRoot
+                  ? pathname === target || pathname === l.href || pathname.startsWith(`${target}/courses/`)
+                  : pathname === target || pathname === l.href || pathname.startsWith(`${target}/`);
                 return (
                   <Link
                     key={l.href}

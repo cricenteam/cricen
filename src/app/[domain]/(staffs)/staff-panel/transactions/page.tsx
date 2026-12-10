@@ -219,8 +219,8 @@ export default function TenantTransactionsAndAccountsPage() {
         <div
           className={`rounded-lg border px-4 py-2.5 text-xs font-semibold ${
             actionBanner.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
+              ? "border-primary/30 bg-primary/10 text-primary"
+              : "border-secondary/30 bg-secondary/10 text-secondary-dark dark:text-secondary-light"
           }`}
         >
           {actionBanner.text}
@@ -233,29 +233,29 @@ export default function TenantTransactionsAndAccountsPage() {
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white font-mono">
             {cur} {Number(data.summary?.total_gross_collected || 0).toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-emerald-600 dark:text-emerald-400">{data.summary?.successful_tx_count || 0} completed</p>
+          <p className="mt-0.5 text-[11px] text-primary">{data.summary?.successful_tx_count || 0} completed</p>
         </div>
         <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800">
           <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Gateway Fees</p>
-          <p className="mt-1 text-lg font-bold text-amber-600 dark:text-amber-400 font-mono">
+          <p className="mt-1 text-lg font-bold text-secondary font-mono">
             - {cur} {Number(data.summary?.total_gateway_fees || 0).toLocaleString()}
           </p>
         </div>
         <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800">
           <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Transaction Splits</p>
-          <p className="mt-1 text-lg font-bold text-rose-600 dark:text-rose-400 font-mono">
+          <p className="mt-1 text-lg font-bold text-secondary font-mono">
             - {cur} {Number(data.summary?.total_tx_commissions || 0).toLocaleString()}
           </p>
         </div>
         <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800">
           <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Student Deductions</p>
-          <p className="mt-1 text-lg font-bold text-purple-600 dark:text-purple-400 font-mono">
+          <p className="mt-1 text-lg font-bold text-secondary font-mono">
             - {cur} {Number(data.summary?.total_student_headcount_deductions || 0).toLocaleString()}
           </p>
         </div>
-        <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-emerald-200 dark:border-emerald-800">
-          <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">Net Credited</p>
-          <p className="mt-1 text-lg font-bold text-emerald-700 dark:text-emerald-300 font-mono">
+        <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-primary/30">
+          <p className="text-[11px] font-medium text-primary">Net Credited</p>
+          <p className="mt-1 text-lg font-bold text-primary font-mono">
             {cur} {Number(data.summary?.total_merchant_net || 0).toLocaleString()}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{data.merchantAccounts.length} active account(s)</p>
@@ -313,13 +313,16 @@ export default function TenantTransactionsAndAccountsPage() {
             >
               <option value="all">All Gateways</option>
               <option value="bkash">bKash</option>
+              <option value="nagad">Nagad</option>
               <option value="eps">EPS</option>
               <option value="sslcommerz">SSLCommerz</option>
               <option value="surjopay">shurjoPay</option>
               <option value="sonali_gateway">Sonali Bank</option>
+              <option value="pubali_bank">Pubali Bank</option>
               <option value="stripe">Stripe</option>
               <option value="paypal">PayPal</option>
               <option value="paddle">Paddle</option>
+              <option value="cash">Counter Cash</option>
             </select>
             <select
               value={statusFilter}
@@ -335,8 +338,8 @@ export default function TenantTransactionsAndAccountsPage() {
           </div>
 
           {liveStatusInspect && (
-            <div className="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/30 p-4 text-xs space-y-1">
-              <div className="flex justify-between items-center font-bold text-indigo-900 dark:text-indigo-200">
+            <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-xs space-y-1">
+              <div className="flex justify-between items-center font-bold text-primary">
                 <span>Live Gateway Check — Transaction #{liveStatusInspect.txId}</span>
                 <button type="button" onClick={() => setLiveStatusInspect(null)} className="underline">
                   Dismiss
@@ -398,23 +401,27 @@ export default function TenantTransactionsAndAccountsPage() {
                           <span className="inline-block rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                             {tx.purpose}
                           </span>
-                          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{tx.merchant_account_name || "Default Account"}</div>
+                          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                            {tx.collected_by_name
+                              ? `Counter: ${tx.collected_by_name} (${tx.collected_by_type || 'staff'})`
+                              : tx.merchant_account_name || 'Default Account'}
+                          </div>
                         </td>
                         <td className="p-3 uppercase font-bold text-slate-700 dark:text-slate-300">{tx.gateway_code}</td>
                         <td className="p-3 text-right font-semibold font-mono">
                           {tx.currency} {Number(tx.gross_amount || 0).toFixed(2)}
                         </td>
-                        <td className="p-3 text-right font-bold text-emerald-700 dark:text-emerald-400 font-mono">
+                        <td className="p-3 text-right font-bold text-primary font-mono">
                           {tx.currency} {Number(tx.merchant_net_amount || tx.gross_amount || 0).toFixed(2)}
                         </td>
                         <td className="p-3 text-center space-y-1">
                           <span
                             className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                               isDone
-                                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                ? "bg-primary/15 text-primary"
                                 : tx.status === "failed" || tx.status === "cancelled"
-                                  ? "bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
-                                  : "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+                                  ? "bg-secondary/15 text-secondary-dark dark:text-secondary-light"
+                                  : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                             }`}
                           >
                             {tx.status}
@@ -476,7 +483,7 @@ export default function TenantTransactionsAndAccountsPage() {
                   <td className="p-3 text-slate-600 dark:text-slate-400">
                     {d.active_student_count > 0 ? `${d.active_student_count} × ${d.fee_per_student} ${d.currency}` : "Transaction Split"}
                   </td>
-                  <td className="p-3 text-right font-bold text-rose-600 dark:text-rose-400 font-mono">
+                  <td className="p-3 text-right font-bold text-secondary font-mono">
                     -{d.currency} {Number(d.total_deducted_amount).toFixed(2)}
                   </td>
                   <td className="p-3 text-slate-500 dark:text-slate-400">{d.notes}</td>
@@ -511,15 +518,15 @@ export default function TenantTransactionsAndAccountsPage() {
                     <span
                       className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
                         row.entry_type === "credit"
-                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                          : "bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
+                          ? "bg-primary/15 text-primary"
+                          : "bg-secondary/15 text-secondary-dark dark:text-secondary-light"
                       }`}
                     >
                       {row.entry_type}
                     </span>
                   </td>
                   <td className="p-3 font-mono text-slate-600 dark:text-slate-400">{row.category}</td>
-                  <td className={`p-3 text-right font-bold font-mono ${row.entry_type === "credit" ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                  <td className={`p-3 text-right font-bold font-mono ${row.entry_type === "credit" ? "text-primary" : "text-secondary"}`}>
                     {row.entry_type === "credit" ? "+" : "-"}
                     {row.currency} {Number(row.amount).toFixed(2)}
                   </td>
@@ -548,6 +555,10 @@ export default function TenantTransactionsAndAccountsPage() {
                 <option value="paypal">PayPal</option>
                 <option value="paddle">Paddle</option>
                 <option value="bkash">bKash</option>
+                <option value="nagad">Nagad</option>
+                <option value="eps">EPS</option>
+                <option value="sonali_gateway">Sonali Bank</option>
+                <option value="pubali_bank">Pubali Bank</option>
                 <option value="sslcommerz">SSLCommerz</option>
                 <option value="stripe">Stripe</option>
               </select>
@@ -618,7 +629,7 @@ export default function TenantTransactionsAndAccountsPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-[10px] text-slate-400">Available Balance</p>
-                  <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400 font-mono">
+                  <p className="text-sm font-bold text-primary font-mono">
                     {acc.currency} {Number(acc.available_balance || 0).toFixed(2)}
                   </p>
                 </div>

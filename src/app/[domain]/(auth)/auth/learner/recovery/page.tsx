@@ -15,10 +15,16 @@ function RecoveryForm() {
   const [identifier, setIdentifier] = useState('');
   const [token, setToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const tokenParam = searchParams.get('token');
+    const idParam = searchParams.get('identifier') || searchParams.get('email');
+    if (idParam) {
+      setIdentifier(idParam);
+    }
     if (tokenParam) {
       setToken(tokenParam);
       setStep('reset');
@@ -51,8 +57,16 @@ function RecoveryForm() {
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!identifier.trim()) {
+      toast.error('Please enter your Email or Enrollment ID.');
+      return;
+    }
     if (!token.trim() || newPassword.length < 6) {
       toast.error('Enter the 6-digit recovery code and a new password (min 6 characters).');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error('New password and confirmation do not match.');
       return;
     }
     setLoading(true);
@@ -61,6 +75,7 @@ function RecoveryForm() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          identifier: identifier.trim(),
           recovery_token: token.trim(),
           new_password: newPassword,
         }),
@@ -80,7 +95,18 @@ function RecoveryForm() {
     <div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 sm:p-8 shadow-xs space-y-6">
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
-
+          {website?.logo && (
+            <img
+              src={website.logo}
+              alt={website.name || 'Campus Logo'}
+              className="h-10 w-auto mx-auto object-contain mb-2"
+            />
+          )}
+          {website?.name && (
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+              {website.name}
+            </p>
+          )}
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">
             Learner Account Recovery
           </h1>
@@ -109,9 +135,9 @@ function RecoveryForm() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+              className="w-full py-2.5 min-h-[38px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
             >
-              {loading ? 'Sending Code...' : 'Send Recovery Code'}
+              {loading ? <div className="loader loader-sm loader-white" /> : 'Send Recovery Code'}
             </button>
             <button
               type="button"
@@ -123,6 +149,19 @@ function RecoveryForm() {
           </form>
         ) : (
           <form onSubmit={handleResetPassword} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                Registered Email or Enrollment ID
+              </label>
+              <input
+                type="text"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="you@example.com or LRN-2026-XXXXXX"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white"
+                required
+              />
+            </div>
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
                 6-Digit Recovery Code
@@ -137,11 +176,20 @@ function RecoveryForm() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                New Password (min 6 characters)
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                  New Password (min 6 characters)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Enter new password"
@@ -149,12 +197,25 @@ function RecoveryForm() {
                 required
               />
             </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                Confirm New Password
+              </label>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter new password"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white"
+                required
+              />
+            </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+              className="w-full py-2.5 min-h-[38px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
             >
-              {loading ? 'Updating Password...' : 'Reset Password'}
+              {loading ? <div className="loader loader-sm loader-white" /> : 'Reset Password'}
             </button>
             <button
               type="button"
@@ -178,7 +239,13 @@ function RecoveryForm() {
 
 export default function LearnerRecoveryPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-500">Loading recovery desk...</div>}>
+    <Suspense
+      fallback={
+        <div className="p-8 flex justify-center">
+          <div className="loader loader-md" />
+        </div>
+      }
+    >
       <RecoveryForm />
     </Suspense>
   );

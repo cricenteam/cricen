@@ -110,7 +110,7 @@ export default function OfficerProfilePage() {
 
       {loading ? (<div className="py-16 flex justify-center items-center">
           <div className="loader loader-md"/>
-        </div>) : !officer ? (<div className="p-4 bg-rose-50 text-rose-700 border border-rose-200 rounded text-xs">
+        </div>) : !officer ? (<div className="p-4 bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 rounded text-xs">
           Unable to load officer profile records.
         </div>) : (<div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div className="lg:col-span-1 space-y-4">
@@ -142,8 +142,8 @@ export default function OfficerProfilePage() {
 
                 <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                   <span className="text-slate-500">Account Status</span>
-                  <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                    Verified & Active
+                  <span className={`font-medium ${officer.isActive === false ? 'text-secondary' : 'text-primary'}`}>
+                    {officer.isActive === false ? 'Inactive' : 'Verified & Active'}
                   </span>
                 </div>
 
@@ -188,14 +188,14 @@ export default function OfficerProfilePage() {
                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                       Contact Phone Number
                     </label>
-                    <input type="text" value={phone} onChange={(e: any) => setPhone(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                    <input type="text" value={phone} onChange={(e: any) => setPhone(e.target.value)} placeholder="+880 1XXX-XXXXXX" className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
 
                   <div>
                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                       Official / Campus Address
                     </label>
-                    <input type="text" value={address} onChange={(e: any) => setAddress(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                    <input type="text" value={address} onChange={(e: any) => setAddress(e.target.value)} placeholder="Campus office or residential address" className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                 </div>
 
@@ -203,11 +203,11 @@ export default function OfficerProfilePage() {
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                     Officer Biographical Note
                   </label>
-                  <textarea rows={3} value={bio} onChange={(e: any) => setBio(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                  <textarea rows={3} value={bio} onChange={(e: any) => setBio(e.target.value)} placeholder="Administrative role and responsibilities..." className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
 
                 <div className="flex justify-end pt-2">
-                  <button type="submit" disabled={savingProfile} className="px-4 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition disabled:opacity-50 min-w-[130px] flex items-center justify-center">
+                  <button type="submit" disabled={savingProfile} className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition disabled:opacity-50 min-w-[140px] flex items-center justify-center">
                     {savingProfile ? (<div className="loader loader-sm loader-white"/>) : ('Save Profile Details')}
                   </button>
                 </div>
@@ -224,19 +224,19 @@ export default function OfficerProfilePage() {
               <form onSubmit={handlePasswordSubmit} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Current Password</label>
-                  <input type="password" value={oldPassword} onChange={(e: any) => setOldPassword(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                  <input type="password" value={oldPassword} onChange={(e: any) => setOldPassword(e.target.value)} placeholder="Current password" className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">New Password</label>
-                  <input type="password" value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                  <input type="password" value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} placeholder="New password" className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Confirm Password</label>
-                  <input type="password" value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                  <input type="password" value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} placeholder="Confirm new password" className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
                 <div className="sm:col-span-3 flex justify-end pt-1">
-                  <button type="submit" disabled={savingPassword} className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition disabled:opacity-50">
-                    {savingPassword ? 'Updating...' : 'Update Password'}
+                  <button type="submit" disabled={savingPassword} className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition disabled:opacity-50 min-w-[140px] flex items-center justify-center">
+                    {savingPassword ? (<div className="loader loader-sm loader-white"/>) : ('Update Password')}
                   </button>
                 </div>
               </form>

@@ -1,11 +1,14 @@
 'use client';
 
-import React, { useEffect, useState, useContext, useMemo } from 'react';
+import React, { useEffect, useState, useContext, useMemo, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 
 export default function StaffCourseTransactionsPage() {
+  const pathname = usePathname();
+  const basePanel = pathname?.includes('/officer') ? '/officer' : '/staff-panel';
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [courses, setCourses] = useState<any[]>([]);
@@ -14,23 +17,24 @@ export default function StaffCourseTransactionsPage() {
   const [gatewayFilter, setGatewayFilter] = useState('');
   const [search, setSearch] = useState('');
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        setLoading(true);
-        const res = await fetch(getApiEndpoint('staff/panel/courses'));
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to load transactions');
-        setCourses(data.courses || []);
-        setTransactions(data.transactions || []);
-      } catch (err: any) {
-        toast.error(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
+  const loadTransactions = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(getApiEndpoint('staff/panel/courses'));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load transactions');
+      setCourses(data.courses || []);
+      setTransactions(data.transactions || []);
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
   }, [getApiEndpoint]);
+
+  useEffect(() => {
+    loadTransactions();
+  }, [loadTransactions]);
 
   const gateways = useMemo(() => {
     return Array.from(new Set(transactions.map((t) => String(t.gateway_code || '').toLowerCase()).filter(Boolean)));
@@ -52,10 +56,18 @@ export default function StaffCourseTransactionsPage() {
     });
   }, [transactions, courseFilter, gatewayFilter, search]);
 
-  const totalSettled = useMemo(
-    () => filtered.reduce((acc, t) => acc + (t.status === 'completed' ? Number(t.amount || 0) : 0), 0),
-    [filtered]
-  );
+  const settledSummary = useMemo(() => {
+    const totals: Record<string, number> = {};
+    for (const t of filtered) {
+      if (t.status === 'completed') {
+        const curr = String(t.currency || 'BDT').toUpperCase();
+        totals[curr] = (totals[curr] || 0) + Number(t.amount || 0);
+      }
+    }
+    return Object.entries(totals)
+      .map(([curr, amt]) => `${curr} ${amt.toFixed(2)}`)
+      .join(' • ') || '0.00';
+  }, [filtered]);
 
   return (
     <div className="space-y-5">
@@ -67,17 +79,25 @@ export default function StaffCourseTransactionsPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={loadTransactions}
+            disabled={loading}
+            className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-50"
+          >
+            Refresh
+          </button>
           <Link
-            href={tenantUrl('/staff-panel/course-payments')}
+            href={tenantUrl(`${basePanel}/course-payments`)}
             className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
           >
             Payments
           </Link>
           <Link
-            href={tenantUrl('/staff-panel/courses')}
+            href={tenantUrl(`${basePanel}/fees-courses`)}
             className="px-3.5 py-2 rounded-lg bg-primary text-white text-xs font-semibold"
           >
-            Manage Courses
+            Course Fee Adjust
           </Link>
         </div>
       </div>
@@ -89,7 +109,7 @@ export default function StaffCourseTransactionsPage() {
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
           <p className="text-[11px] uppercase font-semibold text-slate-400">Total Completed Amount</p>
-          <p className="text-xl font-bold text-emerald-600 mt-1">{totalSettled.toFixed(2)}</p>
+          <p className="text-xl font-bold text-primary mt-1">{settledSummary}</p>
         </div>
       </div>
 
@@ -99,12 +119,12 @@ export default function StaffCourseTransactionsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search Txn ID, invoice, learner..."
-          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         />
         <select
           value={courseFilter}
           onChange={(e) => setCourseFilter(e.target.value)}
-          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         >
           <option value="">All Courses</option>
           {courses.map((c) => (
@@ -116,7 +136,7 @@ export default function StaffCourseTransactionsPage() {
         <select
           value={gatewayFilter}
           onChange={(e) => setGatewayFilter(e.target.value)}
-          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         >
           <option value="">All Gateways / Methods</option>
           {gateways.map((g) => (
@@ -129,7 +149,9 @@ export default function StaffCourseTransactionsPage() {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
         {loading ? (
-          <p className="py-10 text-center text-xs text-slate-500">Loading course transactions...</p>
+          <div className="py-10 flex justify-center">
+            <div className="loader loader-md" />
+          </div>
         ) : filtered.length === 0 ? (
           <p className="py-10 text-center text-xs text-slate-500">No course transactions found.</p>
         ) : (

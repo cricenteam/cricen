@@ -32,8 +32,6 @@ const TEMPLATE_MODULES = [
     'testimonial-templates',
     'certificate-templates',
     'payment-receipt-templates',
-    'poster-templates',
-    'posters',
     'tc',
     'testimonials',
     'certificates',

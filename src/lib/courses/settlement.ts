@@ -5,6 +5,7 @@ import {
   sendLearnerCredentialsEmail,
 } from '@/lib/middleware/learners';
 import { notifyStaffAllowed } from '@/lib/notifications/service';
+import { invalidateCoursesCache } from '@/lib/redis/redisClient';
 
 export function calculateDiscountAmount(discount: any, grossAmount: number) {
   const gross = Math.max(0, Number(grossAmount || 0));
@@ -200,12 +201,12 @@ export async function finalizeCourseEnrollmentSettlement(
       !row.lrn_student_id &&
       !row.last_login_at
     ) {
-      const activeCountRes = await client.query(
+      const priorCountRes = await client.query(
         `SELECT COUNT(*)::int AS cnt FROM website_course_enrollments
-         WHERE website_id = $1 AND learner_id = $2 AND status IN ('active', 'completed') AND id <> $3`,
+         WHERE website_id = $1 AND learner_id = $2 AND id <> $3`,
         [websiteId, row.learner_id, row.enrollment_id]
       );
-      if ((activeCountRes.rows[0]?.cnt || 0) === 0) {
+      if ((priorCountRes.rows[0]?.cnt || 0) === 0) {
         const tempPass = generateRandomPassword(10);
         const hashed = await hashLearnerPassword(tempPass);
         await client.query(
@@ -246,6 +247,7 @@ export async function dispatchCourseSettlementNotifications(
 ) {
   if (!settlement || settlement.wasAlreadyPaid) return;
   try {
+    await invalidateCoursesCache(websiteId).catch(() => {});
     const webRes = await pool.query(
       `SELECT w.*, (SELECT domain FROM website_domains WHERE website_id = w.id LIMIT 1) AS custom_domain
        FROM websites w WHERE w.id = $1 LIMIT 1`,

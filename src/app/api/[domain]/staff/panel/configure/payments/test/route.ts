@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess, mergeCredentials, testGatewayAccountConnection } from 'src/lib/database/paymentGateways';
+import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import { decryptCredentials, mergeCredentials } from 'src/lib/tenant-gateways/crypto';
+import { testGatewayAccount } from 'src/lib/tenant-gateways/dispatcher';
+
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context, null, 'view');
+        const auth = await verifyStaffPaymentAccess(request, context, 'configure-payments', 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -11,8 +14,7 @@ export async function POST(request: any, context: any) {
         const { id, gateway_code, environment, credentials, currency } = body;
         let targetGatewayCode = gateway_code;
         let targetEnv = environment || 'sandbox';
-        let targetCreds = credentials;
-        let targetCurrency = currency || auth.website.currency || 'BDT';
+        let targetCreds = credentials || {};
         if (id) {
             const accRes = await queryDb(`
         SELECT gateway_code, environment, credentials, account_name, currency
@@ -25,23 +27,18 @@ export async function POST(request: any, context: any) {
             const acc = accRes.rows[0];
             targetGatewayCode = acc.gateway_code;
             targetEnv = environment || acc.environment;
-            targetCreds = credentials ? mergeCredentials(acc.credentials, credentials) : acc.credentials;
-            targetCurrency = currency || acc.currency || auth.website.currency || 'BDT';
+            const existingPlain = decryptCredentials(acc.credentials);
+            targetCreds = credentials ? mergeCredentials(existingPlain, credentials) : existingPlain;
         }
         if (!targetGatewayCode) {
             return NextResponse.json({ success: false, error: 'gateway_code is required for testing.' }, { status: 400 });
         }
-        const result = await testGatewayAccountConnection({
-            gateway_code: targetGatewayCode,
-            environment: targetEnv,
-            credentials: targetCreds,
-            currency: targetCurrency,
-            website_currency: auth.website.currency || 'BDT'
-        });
+        const result = await testGatewayAccount(targetGatewayCode, targetCreds, targetEnv);
         return NextResponse.json({
             success: result.success,
             gateway: targetGatewayCode,
             environment: targetEnv,
+            currency: currency || auth.website.currency || 'BDT',
             message: result.message,
             data: result
         });

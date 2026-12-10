@@ -2,7 +2,12 @@ import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteRe
 import { getStaffSession, hasStaffModulePermission } from './staff';
 import { getCreatorSession } from './creator';
 
-export async function verifyPayrollStaffAccess(request: any, context?: any, action = 'view'): Promise<any> {
+export async function verifyPayrollStaffAccess(
+  request: any,
+  context?: any,
+  action = 'view',
+  roleScope: 'all' | 'teacher' | 'officer' = 'all'
+): Promise<any> {
   const website = await resolveWebsiteFromRequest(request, context);
   if (!website) {
     return { error: 'Educational institution portal not found.', status: 404, code: 'WEBSITE_NOT_FOUND' };
@@ -17,11 +22,20 @@ export async function verifyPayrollStaffAccess(request: any, context?: any, acti
     };
   }
 
-  const hasAllowance =
-    (await hasTenantModuleAllowance(website, 'staff-payroll')) ||
-    (await hasTenantModuleAllowance(website, 'teachers')) ||
-    (await hasTenantModuleAllowance(website, 'teacher-management')) ||
-    (await hasTenantModuleAllowance(website, 'all'));
+  const allowanceSlugs =
+    roleScope === 'officer'
+      ? ['officers', 'officer-payroll', 'salary-officers', 'salary-officer-payments', 'staff-payroll', 'management-payrolls', 'all']
+      : roleScope === 'teacher'
+      ? ['staff-payroll', 'teachers', 'teacher-management', 'teacher-payroll', 'salary-teacher', 'salary-teacher-payments', 'all']
+      : ['staff-payroll', 'teachers', 'teacher-management', 'officers', 'officer-payroll', 'all'];
+
+  let hasAllowance = false;
+  for (const slug of allowanceSlugs) {
+    if (await hasTenantModuleAllowance(website, slug)) {
+      hasAllowance = true;
+      break;
+    }
+  }
 
   if (!hasAllowance) {
     return {
@@ -47,20 +61,47 @@ export async function verifyPayrollStaffAccess(request: any, context?: any, acti
     return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
   }
 
-  const hasStaffPayroll =
-    hasStaffModulePermission(staffSession, 'staff-payroll', action) ||
-    hasStaffModulePermission(staffSession, 'teachers', action) ||
-    hasStaffModulePermission(staffSession, 'teacher-management', action) ||
-    hasStaffModulePermission(staffSession, 'all', action);
+  const officerSlugs = [
+    'officers',
+    'officer-payroll',
+    'officer-list',
+    'salary-officers',
+    'salary-officer-payments',
+    'salary-payrolls',
+    'management-payrolls',
+    'staff-payroll',
+    'all',
+  ];
+  const teacherSlugs = [
+    'staff-payroll',
+    'teachers',
+    'teacher-management',
+    'teacher-payroll',
+    'salary-teacher',
+    'salary-teacher-payments',
+    'salary-payrolls',
+    'management-payrolls',
+    'all',
+  ];
 
-  const hasTeacherManagement = action === 'view' && (
-    hasStaffModulePermission(staffSession, 'teacher-management', 'view') ||
-    hasStaffModulePermission(staffSession, 'teacher-management', 'create') ||
-    hasStaffModulePermission(staffSession, 'teacher-management', 'edit') ||
-    hasStaffModulePermission(staffSession, 'teachers', 'view')
-  );
+  const candidateSlugs =
+    roleScope === 'officer'
+      ? officerSlugs
+      : roleScope === 'teacher'
+      ? teacherSlugs
+      : Array.from(new Set([...teacherSlugs, ...officerSlugs]));
 
-  if (!hasStaffPayroll && !hasTeacherManagement) {
+  const hasPerm = candidateSlugs.some((slug) => hasStaffModulePermission(staffSession, slug, action));
+  const hasViewFallback =
+    action === 'view' &&
+    candidateSlugs.some(
+      (slug) =>
+        hasStaffModulePermission(staffSession, slug, 'view') ||
+        hasStaffModulePermission(staffSession, slug, 'create') ||
+        hasStaffModulePermission(staffSession, slug, 'edit')
+    );
+
+  if (!hasPerm && !hasViewFallback) {
     return {
       error: `Forbidden: Insufficient privileges to ${action} payroll and salary records.`,
       status: 403,

@@ -36,16 +36,26 @@ export default function TeacherCoursesPage() {
             Manage lesson contents, upload videos and study files, and engage learners in course chat.
           </p>
         </div>
-        <Link
-          href={tenantUrl('/teacher/course-chat')}
-          className="self-start px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
-        >
-          Discussions →
-        </Link>
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          <Link
+            href={tenantUrl('/teacher/course-contents')}
+            className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
+          >
+            Content Studio
+          </Link>
+          <Link
+            href={tenantUrl('/teacher/course-chat')}
+            className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
+          >
+            Discussions →
+          </Link>
+        </div>
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-xs text-slate-500">Loading assigned courses...</div>
+        <div className="py-12 flex justify-center">
+          <div className="loader loader-md" />
+        </div>
       ) : courses.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
           You have not been assigned to any courses yet. Contact campus staff to assign you as an instructor.
@@ -65,8 +75,8 @@ export default function TeacherCoursesPage() {
                   <span
                     className={`px-2 py-0.5 rounded ${
                       c.is_published
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                        : 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                        ? 'bg-primary/15 text-primary dark:text-primary-light'
+                        : 'bg-secondary/15 text-secondary-dark dark:text-secondary-light'
                     }`}
                   >
                     {c.is_published ? 'Published' : 'Draft'}

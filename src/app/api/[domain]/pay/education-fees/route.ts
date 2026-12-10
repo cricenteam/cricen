@@ -117,101 +117,70 @@ export async function GET(request: any, context: any) {
     }
 }
 export async function POST(request: any, context: any) {
-    const client = await pool.connect();
     try {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
             return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
         }
-        const body = await request.json();
+        const resolvedParams = context?.params
+            ? (typeof context.params.then === 'function' ? await context.params : context.params)
+            : {};
+        const tenantDomain = resolvedParams?.domain || website.domain || website.slug;
+        const body = await request.json().catch(() => ({}));
         const { invoice_id, gateway_code, gateway_account_id, payment_details = {} } = body;
         if (!invoice_id) {
             return NextResponse.json({ success: false, error: 'Missing invoice ID.' }, { status: 400 });
         }
         if (!gateway_code) {
-            return NextResponse.json({ success: false, error: 'Please choose a payment gateway.' }, { status: 400 });
+            return NextResponse.json({ success: false, error: 'No gateway found. Contact the counter.' }, { status: 400 });
         }
-        const gw = gateway_code.toLowerCase();
-        await client.query('BEGIN');
-        const invRes = await client.query(`
-      SELECT p.*, i.student_unique_id, COALESCE(i.name, i.data->>'name') AS full_name,
-             COALESCE(i.email, i.data->>'email') AS email,
-             COALESCE(i.phone, i.number, i.data->>'number') AS mobile_number
-      FROM website_education_fee_payments p
-      JOIN website_students s ON s.id = p.student_id
-      LEFT JOIN website_student_info i ON i.student_id = s.id
-      WHERE p.id = $1 AND p.website_id = $2
-      FOR UPDATE OF p
-    `, [invoice_id, website.id]);
+        const gw = String(gateway_code).toLowerCase().trim();
+        if (['cash', 'manual', 'offline', 'bank_deposit', 'cheque'].includes(gw)) {
+            return NextResponse.json({
+                success: false,
+                error: 'Counter settlements must be recorded from the Staff/Officer Counter Desk.'
+            }, { status: 403 });
+        }
+        const invRes = await queryDb(`
+          SELECT p.*, COALESCE(i.name, i.data->>'name', 'Student') AS full_name,
+                 COALESCE(i.email, i.data->>'email') AS email,
+                 COALESCE(i.phone, i.number, i.data->>'number') AS mobile_number
+          FROM website_education_fee_payments p
+          JOIN website_students s ON s.id = p.student_id
+          LEFT JOIN website_student_info i ON i.student_id = s.id
+          WHERE p.id = $1 AND p.website_id = $2
+          LIMIT 1
+        `, [invoice_id, website.id]);
         if (invRes.rows.length === 0) {
-            await client.query('ROLLBACK');
             return NextResponse.json({ success: false, error: 'Education fee invoice not found.' }, { status: 404 });
         }
         const inv = invRes.rows[0];
         if (inv.payment_status === 'paid') {
-            await client.query('ROLLBACK');
             return NextResponse.json({ success: false, error: 'This invoice has already been settled.' }, { status: 400 });
         }
         const dueAmount = parseFloat(inv.amount) + parseFloat(inv.fine_amount || 0) - parseFloat(inv.paid_amount || 0);
-        const txnId = `TXN-${gw.toUpperCase()}-${Date.now()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
-        const payerPhone = payment_details.account_number || payment_details.phone || inv.mobile_number;
-        let finalAccountId = gateway_account_id || null;
-        if (!finalAccountId) {
-            const assigned = await fetchAssignedGatewaysForPurpose(website.id, 'education_fees');
-            const match = assigned.find((g: any) => g.code === gw);
-            if (match)
-                finalAccountId = match.id;
-        }
-        await client.query(`
-      UPDATE website_education_fee_payments
-      SET payment_status = 'paid',
-          paid_amount = amount + fine_amount,
-          payment_method = 'online',
-          gateway_code = $1,
-          transaction_id = $2,
-          paid_date = CURRENT_TIMESTAMP,
-          updated_at = CURRENT_TIMESTAMP
-      WHERE id = $3
-    `, [gw, txnId, inv.id]);
-        await client.query(`
-      INSERT INTO website_payment_transactions (
-        website_id, gateway_account_id, gateway_code, purpose, invoice_ref,
-        student_id, payer_name, payer_email, payer_phone, amount,
-        currency, status, transaction_id, gateway_reference, notes
-      ) VALUES (
-        $1, $2, $3, 'education_fees', $4,
-        $5, $6, $7, $8, $9,
-        $10, 'completed', $11, $12, $13
-      )
-    `, [
-            website.id, finalAccountId, gw, inv.invoice_no,
-            inv.student_id, inv.full_name, inv.email, payerPhone, dueAmount,
-            inv.currency || 'BDT', txnId, `ONLINE-GATEWAY-${gw.toUpperCase()}`,
-            `Paid tuition fee for ${inv.title || inv.month_name}`
-        ]);
-        await client.query('COMMIT');
-        return NextResponse.json({
-            success: true,
-            message: 'Education fee settled successfully!',
-            transaction_id: txnId,
-            receipt: {
-                invoice_no: inv.invoice_no,
-                title: inv.title || 'Tuition Fee',
-                payer_name: inv.full_name,
-                student_id: inv.student_unique_id,
-                amount: dueAmount,
-                currency: inv.currency || 'BDT',
-                transaction_id: txnId,
-                payment_date: new Date().toISOString()
-            }
+        const { initiatePayment } = await import('@/lib/tenant-gateways/dispatcher');
+        const origin = new URL(request.url).origin;
+        const result = await initiatePayment({
+            websiteId: website.id,
+            domain: tenantDomain,
+            purpose: 'education_fees',
+            invoiceRef: inv.invoice_no,
+            studentId: inv.student_id,
+            amount: dueAmount,
+            currency: inv.currency || website.currency || 'BDT',
+            payerName: inv.full_name,
+            payerEmail: inv.email,
+            payerPhone: payment_details.phone || inv.mobile_number,
+            preferredGateway: gw,
+            gatewayAccountId: gateway_account_id ? Number(gateway_account_id) : null,
+            callbackUrl: `${origin}/api/${tenantDomain}/pay/callback`,
+            cancelUrl: `${origin}/${tenantDomain}/pay?payment=cancelled`,
         });
+        return NextResponse.json(result);
     }
     catch (error: any) {
-        await client.query('ROLLBACK');
         console.error('Error in POST /pay/education-fees:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
-    }
-    finally {
-        client.release();
+        return NextResponse.json({ success: false, error: error.message }, { status: 400 });
     }
 }

@@ -10,10 +10,12 @@ export const metadata: any = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function LearnerLayout({ children }: { children: React.ReactNode }) {
+export default async function LearnerLayout({ children, params }: { children: React.ReactNode; params?: any }) {
+  const resolvedParams = params ? await params : null;
+  const domain = resolvedParams?.domain;
   const authenticated = await isLearner();
   if (!authenticated) {
-    redirect('/auth/learner/login');
+    redirect(domain ? `/${domain}/auth/learner/login` : '/auth/learner/login');
   }
 
   return <LearnerShell>{children}</LearnerShell>;

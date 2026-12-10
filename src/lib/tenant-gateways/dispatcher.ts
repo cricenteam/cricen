@@ -2,10 +2,12 @@ import pool from '@/lib/database/db';
 import { decryptCredentials } from './crypto';
 import { appendQueryParams } from './urlHelper';
 import * as bkashGateway from './bkash';
+import * as nagadGateway from './nagad';
 import * as epsGateway from './eps';
 import * as sslcommerzGateway from './sslcommerz';
 import * as surjopayGateway from './surjopay';
 import * as sonaliGateway from './sonali';
+import * as pubaliGateway from './pubali';
 import * as stripeGateway from './stripe';
 import * as paypalGateway from './paypal';
 import * as paddleGateway from './paddle';
@@ -17,11 +19,14 @@ import {
 
 export const GATEWAY_DRIVERS: Record<string, any> = {
   bkash: bkashGateway,
+  nagad: nagadGateway,
   eps: epsGateway,
   sslcommerz: sslcommerzGateway,
   surjopay: surjopayGateway,
   sonali_gateway: sonaliGateway,
   sonali_payment: sonaliGateway,
+  pubali_bank: pubaliGateway,
+  pubali: pubaliGateway,
   stripe: stripeGateway,
   stripe_connect: stripeGateway,
   paypal: paypalGateway,
@@ -36,12 +41,18 @@ export async function resolveTenantGatewayForTask(
     hostelId = null,
     preferredGateway = null,
     gatewayAccountId = null,
+    isStudentPortal = false,
+    isPublicCheckout = false,
+    allowUnassignedDefault = false,
   }: {
     websiteId: any;
     purpose?: string;
     hostelId?: any;
     preferredGateway?: any;
     gatewayAccountId?: any;
+    isStudentPortal?: boolean;
+    isPublicCheckout?: boolean;
+    allowUnassignedDefault?: boolean;
   }
 ): Promise<any> {
   const db = client || pool;
@@ -61,29 +72,37 @@ export async function resolveTenantGatewayForTask(
     }
   }
 
+  const visibilityClause = isStudentPortal
+    ? 'AND pa.allow_student_portal = TRUE'
+    : (isPublicCheckout ? 'AND pa.allow_public_checkout = TRUE' : '');
+
   const routeRes = await db.query(
     `SELECT
        pa.id AS assignment_id,
        pa.purpose,
-       pa.gateway_account_id,
-       pa.fallback_gateway_account_id,
-       ga.id AS account_id,
-       ga.gateway_code,
-       ga.account_name,
-       ga.account_number,
-       ga.environment,
-       ga.currency AS account_currency,
-       ga.credentials,
-       ga.payout_details,
-       ga.is_active
+       CASE WHEN ga.is_active = TRUE THEN ga.id ELSE fga.id END AS gateway_account_id,
+       CASE WHEN ga.is_active = TRUE THEN ga.id ELSE fga.id END AS account_id,
+       CASE WHEN ga.is_active = TRUE THEN ga.gateway_code ELSE fga.gateway_code END AS gateway_code,
+       CASE WHEN ga.is_active = TRUE THEN ga.account_name ELSE fga.account_name END AS account_name,
+       CASE WHEN ga.is_active = TRUE THEN ga.account_number ELSE fga.account_number END AS account_number,
+       CASE WHEN ga.is_active = TRUE THEN ga.environment ELSE fga.environment END AS environment,
+       CASE WHEN ga.is_active = TRUE THEN ga.currency ELSE fga.currency END AS account_currency,
+       CASE WHEN ga.is_active = TRUE THEN ga.credentials ELSE fga.credentials END AS credentials,
+       CASE WHEN ga.is_active = TRUE THEN ga.payout_details ELSE fga.payout_details END AS payout_details,
+       TRUE AS is_active
      FROM website_payment_purpose_assignments pa
-     JOIN website_payment_gateway_accounts ga ON ga.id = pa.gateway_account_id
+     LEFT JOIN website_payment_gateway_accounts ga ON ga.id = pa.gateway_account_id
+     LEFT JOIN website_payment_gateway_accounts fga ON fga.id = pa.fallback_gateway_account_id
      WHERE pa.website_id = $1
        AND pa.is_active = TRUE
-       AND ga.is_active = TRUE
+       AND (ga.is_active = TRUE OR fga.is_active = TRUE)
        AND pa.purpose IN ($2, 'all_fees')
        AND ($3::bigint IS NULL OR pa.hostel_id = $3 OR pa.hostel_id IS NULL)
-       AND ($4::varchar IS NULL OR ga.gateway_code = $4)
+       ${visibilityClause}
+       AND (
+         $4::varchar IS NULL
+         OR (CASE WHEN ga.is_active = TRUE THEN ga.gateway_code ELSE fga.gateway_code END) = $4
+       )
      ORDER BY
        CASE WHEN pa.purpose = $2 THEN 1 ELSE 2 END,
        CASE WHEN pa.hostel_id = $3 THEN 1 ELSE 2 END,
@@ -102,36 +121,37 @@ export async function resolveTenantGatewayForTask(
     };
   }
 
-  const fallbackRes = await db.query(
-    `SELECT
-       id AS gateway_account_id,
-       id AS account_id,
-       gateway_code,
-       account_name,
-       account_number,
-       environment,
-       currency AS account_currency,
-       credentials,
-       payout_details,
-       is_active
-     FROM website_payment_gateway_accounts
-     WHERE website_id = $1
-       AND is_active = TRUE
-       AND ($2::varchar IS NULL OR gateway_code = $2)
-     ORDER BY is_default DESC, id ASC
-     LIMIT 1`,
-    [websiteId, preferredGateway || null]
-  );
-
-  if (fallbackRes.rows.length === 0) {
-    throw new Error('No active payment gateway account configured for this institution.');
+  if (allowUnassignedDefault) {
+    const fallbackRes = await db.query(
+      `SELECT
+         id AS gateway_account_id,
+         id AS account_id,
+         gateway_code,
+         account_name,
+         account_number,
+         environment,
+         currency AS account_currency,
+         credentials,
+         payout_details,
+         is_active
+       FROM website_payment_gateway_accounts
+       WHERE website_id = $1
+         AND is_active = TRUE
+         AND ($2::varchar IS NULL OR gateway_code = $2)
+       ORDER BY is_default DESC, id ASC
+       LIMIT 1`,
+      [websiteId, preferredGateway || null]
+    );
+    if (fallbackRes.rows.length > 0) {
+      const row = fallbackRes.rows[0];
+      return {
+        ...row,
+        credentials: decryptCredentials(row.credentials),
+      };
+    }
   }
 
-  const row = fallbackRes.rows[0];
-  return {
-    ...row,
-    credentials: decryptCredentials(row.credentials),
-  };
+  throw new Error('No gateway found. Contact the counter.');
 }
 
 export async function testGatewayAccount(gatewayCode: string, credentials: any, environment = 'sandbox'): Promise<any> {
@@ -158,6 +178,9 @@ export async function initiatePayment({
   hostelId = null,
   preferredGateway = null,
   gatewayAccountId = null,
+  isStudentPortal = false,
+  isPublicCheckout = false,
+  allowUnassignedDefault = false,
   callbackUrl,
   cancelUrl,
 }: any): Promise<any> {
@@ -168,6 +191,9 @@ export async function initiatePayment({
     hostelId,
     preferredGateway,
     gatewayAccountId,
+    isStudentPortal,
+    isPublicCheckout,
+    allowUnassignedDefault,
   });
 
   const driver = GATEWAY_DRIVERS[account.gateway_code];
@@ -178,7 +204,12 @@ export async function initiatePayment({
   const appOrigin = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
   const orderRef = invoiceRef || `INV-${websiteId}-${Date.now().toString(36).toUpperCase()}`;
   const grossAmount = Number(Number(amount).toFixed(2));
-  const effectiveCurrency = account.account_currency || currency || 'BDT';
+  const requestedCurrency = currency ? String(currency).toUpperCase().trim() : '';
+  const accountCurrency = account.account_currency ? String(account.account_currency).toUpperCase().trim() : '';
+  if (purpose === 'course_fees' && requestedCurrency && accountCurrency && requestedCurrency !== accountCurrency) {
+    throw new Error(`Payment currency mismatch: Course checkout is in ${requestedCurrency}, but allocated gateway '${account.account_name}' operates in ${accountCurrency}.`);
+  }
+  const effectiveCurrency = accountCurrency || requestedCurrency || 'BDT';
 
   // Insert transaction row first so callback URL carries internal tx ID reliably
   const txInsert = await db.query(
@@ -289,11 +320,21 @@ export async function verifyPaymentResponse({
   }
   const plainCredentials = decryptCredentials(credentials);
 
-  if (gatewayCode === 'bkash' && typeof driver.executePayment === 'function') {
-    return await driver.executePayment({
+  if ((gatewayCode === 'bkash' || gatewayCode === 'nagad') && typeof driver.verifyPayment === 'function') {
+    return await driver.verifyPayment({
       credentials: plainCredentials,
       environment,
-      paymentId: paymentId || query.paymentID,
+      paymentId: paymentId || query.paymentID || query.payment_ref_id,
+      orderId: orderId || query.order_id,
+      query,
+    });
+  }
+  if ((gatewayCode === 'pubali_bank' || gatewayCode === 'pubali') && typeof driver.verifyPayment === 'function') {
+    return await driver.verifyPayment({
+      credentials: plainCredentials,
+      environment,
+      orderId: orderId || query.order_id,
+      tranId: tranId || query.tran_id,
       query,
     });
   }
@@ -504,9 +545,15 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
 
     await client.query(
       `UPDATE website_admission_applicants
-       SET status = CASE WHEN status = 'pending_payment' THEN 'submitted' ELSE status END,
+       SET status = CASE WHEN status IN ('pending_payment', 'pending', 'incomplete', 'unpaid') THEN 'paid' ELSE status END,
            updated_at = NOW()
-       WHERE website_id = $1 AND application_no = ANY($2::text[])`,
+       WHERE website_id = $1 AND (
+         application_no = ANY($2::text[])
+         OR id IN (
+           SELECT applicant_id FROM website_admission_fee_payments
+           WHERE website_id = $1 AND (invoice_no = ANY($2::text[]) OR applicant_id::text = ANY($2::text[]))
+         )
+       )`,
       [txRow.website_id, refs]
     ).catch(() => {});
   }
@@ -517,6 +564,7 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
        SET payment_status = 'paid',
            paid_amount = COALESCE(amount, 0) + COALESCE(fine_amount, 0),
            payment_method = $1,
+           collection_channel = 'online_gateway',
            gateway_account_id = COALESCE(gateway_account_id, $2),
            transaction_id = $3,
            paid_date = NOW(),
@@ -530,6 +578,9 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
     await client.query(
       `UPDATE website_exam_fee_payments
        SET payment_status = 'paid',
+           paid_amount = COALESCE(amount, 0) + COALESCE(fine_amount, 0),
+           payment_method = $2,
+           collection_channel = 'online_gateway',
            gateway_account_id = COALESCE(gateway_account_id, $1),
            gateway_code = COALESCE(gateway_code, $2),
            transaction_id = $3,
@@ -541,16 +592,59 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
   }
 
   if (txRow.purpose === 'residential_fees' && refs.length > 0) {
-    await client.query(
+    const hallUpd = await client.query(
       `UPDATE website_hall_fee_payments
        SET payment_status = 'paid',
            paid_amount = COALESCE(amount, 0) + COALESCE(fine_amount, 0),
            payment_method = $1,
-           transaction_id = $2,
+           collection_channel = 'online_gateway',
+           gateway_account_id = COALESCE(gateway_account_id, $2),
+           gateway_code = COALESCE(gateway_code, $1),
+           transaction_id = $3,
            paid_date = NOW(),
            updated_at = NOW()
-       WHERE website_id = $3 AND (invoice_no = ANY($4::text[]) OR id::text = ANY($4::text[]))`,
-      [txRow.gateway_code, settledTxnId, txRow.website_id, refs]
+       WHERE website_id = $4 AND (invoice_no = ANY($5::text[]) OR id::text = ANY($5::text[]))`,
+      [txRow.gateway_code, txRow.gateway_account_id, settledTxnId, txRow.website_id, refs]
+    ).catch(() => ({ rowCount: 0 }));
+
+    if ((hallUpd?.rowCount || 0) === 0) {
+      for (const r of refs) {
+        if (r.startsWith('alloc-')) {
+          const allocId = Number(r.replace('alloc-', ''));
+          if (Number.isFinite(allocId) && allocId > 0) {
+            await client.query(
+              `INSERT INTO website_hall_fee_payments (
+                 website_id, allocation_id, student_id, hall_id, room_id, seat_id,
+                 invoice_no, title, amount, fine_amount, paid_amount, currency,
+                 payment_status, payment_method, collection_channel, gateway_account_id, gateway_code, transaction_id, paid_date
+               )
+               SELECT website_id, id, student_id, hall_id, room_id, seat_id,
+                      $2, 'Hostel Seat Fee', COALESCE(fee_monthly, 0), 0, COALESCE(fee_monthly, 0), COALESCE(currency, 'BDT'),
+                      'paid', $3, 'online_gateway', $4, $3, $5, NOW()
+               FROM website_hall_seat_allocations
+               WHERE id = $1 AND website_id = $6`,
+              [allocId, r, txRow.gateway_code, txRow.gateway_account_id, settledTxnId, txRow.website_id]
+            ).catch(() => {});
+          }
+        }
+      }
+    }
+  }
+
+  if (txRow.purpose === 'other_fees' && refs.length > 0) {
+    await client.query(
+      `UPDATE website_other_fee_payments
+       SET payment_status = 'paid',
+           paid_amount = COALESCE(amount, 0) + COALESCE(fine_amount, 0),
+           payment_method = $1,
+           collection_channel = 'online_gateway',
+           gateway_account_id = COALESCE(gateway_account_id, $2),
+           gateway_code = COALESCE(gateway_code, $1),
+           transaction_id = $3,
+           paid_date = NOW(),
+           updated_at = NOW()
+       WHERE website_id = $4 AND (invoice_no = ANY($5::text[]) OR id::text = ANY($5::text[]))`,
+      [txRow.gateway_code, txRow.gateway_account_id, settledTxnId, txRow.website_id, refs]
     ).catch(() => {});
   }
 
@@ -683,11 +777,19 @@ export async function verifyAndSettleTransaction({
     }
 
     const settledTxnId = verification.transactionId || `TX-${Date.now()}`;
+    const grossAmt = Number(txRow.gross_amount || txRow.amount || 0);
+    const gwFee = Number(txRow.gateway_processing_fee || 0);
+    const platComm = Number(txRow.platform_commission_amount || 0);
+    const netAmt = Math.max(0, Number((grossAmt - gwFee - platComm).toFixed(2)));
+
     const updRes = await client.query(
       `UPDATE website_payment_transactions
        SET status = 'completed',
            validation_status = 'valid',
            transaction_id = $1,
+           gross_amount = $5,
+           merchant_net_amount = $6,
+           split_status = 'settled',
            paid_at = COALESCE(paid_at, NOW()),
            verified_at = NOW(),
            validated_at = NOW(),
@@ -696,10 +798,39 @@ export async function verifyAndSettleTransaction({
            updated_at = NOW()
        WHERE id = $4
        RETURNING *`,
-      [settledTxnId, JSON.stringify({ query: gatewayQuery, body: bodyParams, verification }), validation.reason, txRow.id]
+      [settledTxnId, JSON.stringify({ query: gatewayQuery, body: bodyParams, verification }), validation.reason, txRow.id, grossAmt, netAmt]
     );
 
     const updatedTx = updRes.rows[0];
+    if (updatedTx.gateway_account_id && txRow.split_status !== 'settled' && netAmt > 0) {
+      const balUpd = await client.query(
+        `UPDATE website_payment_gateway_accounts
+         SET available_balance = COALESCE(available_balance, 0) + $1,
+             updated_at = NOW()
+         WHERE id = $2 AND website_id = $3
+         RETURNING available_balance`,
+        [netAmt, updatedTx.gateway_account_id, updatedTx.website_id]
+      );
+      if (balUpd.rows.length > 0) {
+        const balanceAfter = Number(balUpd.rows[0].available_balance || 0);
+        await client.query(
+          `INSERT INTO website_merchant_payout_ledger (
+             website_id, gateway_account_id, entry_type, category, amount, balance_after,
+             currency, reference_type, reference_id, description
+           ) VALUES ($1, $2, 'credit', 'fee_settlement', $3, $4, $5, 'website_payment_transaction', $6, $7)`,
+          [
+            updatedTx.website_id,
+            updatedTx.gateway_account_id,
+            netAmt,
+            balanceAfter,
+            updatedTx.currency || 'BDT',
+            updatedTx.id,
+            `Settled ${updatedTx.purpose || 'fee'} (${updatedTx.invoice_ref || settledTxnId})`,
+          ]
+        ).catch(() => {});
+      }
+    }
+
     const courseSettlement = await settleDomainFeeLedgers(client, updatedTx, settledTxnId);
 
     await client.query('COMMIT');

@@ -3108,14 +3108,16 @@ CREATE TRIGGER update_website_payment_gateways_updated_at
     BEFORE UPDATE ON website_payment_gateways
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- Seed supported tenant payment gateway providers (8 Production Providers)
+-- Seed supported tenant payment gateway providers (10 Production Providers matching payment_gateways_documentations.md)
 INSERT INTO website_payment_gateways (code, name, category, description, logo_icon, website_url, supported_currencies, credential_schema, is_active)
 VALUES
     ('bkash', 'bKash Tokenized Checkout', 'mobile_banking', 'Direct bKash Tokenized Checkout for seamless mobile payments in BDT.', '/icons/gateways/bkash.svg', 'https://www.bkash.com', ARRAY['BDT']::varchar[], '[{"key": "app_key", "type": "text", "label": "App Key", "secret": false, "required": true}, {"key": "app_secret", "type": "password", "label": "App Secret", "secret": true, "required": true}, {"key": "username", "type": "text", "label": "Username", "secret": false, "required": true}, {"key": "password", "type": "password", "label": "Password", "secret": true, "required": true}]'::jsonb, TRUE),
+    ('nagad', 'Nagad Merchant Checkout', 'mobile_banking', 'Direct Nagad MFS merchant checkout using RSA encrypted signatures and merchant onboarding keys in BDT.', '/icons/gateways/nagad.svg', 'https://nagad.com.bd', ARRAY['BDT']::varchar[], '[{"key": "merchant_id", "type": "text", "label": "Merchant ID", "secret": false, "required": true}, {"key": "merchant_number", "type": "text", "label": "Merchant Wallet / Account No", "secret": false, "required": false}, {"key": "merchant_public_key", "type": "password", "label": "Merchant RSA Public Key", "secret": false, "required": true}, {"key": "merchant_private_key", "type": "password", "label": "Merchant RSA Private Key", "secret": true, "required": true}, {"key": "nagad_public_key", "type": "password", "label": "Nagad PGW Public Key", "secret": true, "required": true}, {"key": "sandbox_url", "type": "text", "label": "Custom Sandbox Base URL (Optional)", "secret": false, "required": false}, {"key": "live_url", "type": "text", "label": "Custom Live Base URL (Optional)", "secret": false, "required": false}]'::jsonb, TRUE),
     ('eps', 'Easy Payment System (EPS)', 'banking_portal', 'Electronic Payment System connecting Bangladeshi banks and MFS wallets.', '/icons/gateways/eps.svg', 'https://eps.com.bd', ARRAY['BDT']::varchar[], '[{"key": "merchant_id", "type": "text", "label": "Merchant ID", "secret": false, "required": true}, {"key": "store_id", "type": "text", "label": "Store ID", "secret": false, "required": true}, {"key": "username", "type": "text", "label": "Username", "secret": false, "required": true}, {"key": "password", "type": "password", "label": "Password", "secret": true, "required": true}, {"key": "hash_secret", "type": "password", "label": "Hash Secret / Key", "secret": true, "required": true}]'::jsonb, TRUE),
     ('sslcommerz', 'SSLCommerz Payment Gateway', 'aggregator', 'Largest payment aggregator in Bangladesh supporting all debit/credit cards, internet banking, and mobile banking.', '/icons/gateways/sslcommerz.svg', 'https://sslcommerz.com', ARRAY['BDT', 'USD', 'EUR', 'GBP']::varchar[], '[{"key": "store_id", "type": "text", "label": "Store ID", "secret": false, "required": true}, {"key": "store_passwd", "type": "password", "label": "Store Password", "secret": true, "required": true}]'::jsonb, TRUE),
     ('surjopay', 'shurjoPay Merchant Gateway', 'aggregator', 'shurjoPay merchant gateway for institutional fee collection via MFS and local bank cards.', '/icons/gateways/surjopay.svg', 'https://shurjopay.com.bd', ARRAY['BDT', 'USD']::varchar[], '[{"key": "merchant_username", "type": "text", "label": "Merchant Username", "secret": false, "required": true}, {"key": "merchant_password", "type": "password", "label": "Merchant Password", "secret": true, "required": true}, {"key": "merchant_prefix", "type": "text", "label": "Merchant Prefix", "secret": false, "required": true}]'::jsonb, TRUE),
     ('sonali_gateway', 'Sonali Bank e-Payment Gateway', 'banking_portal', 'Official national treasury and educational e-payment portal of Sonali Bank.', '/icons/gateways/sonali.svg', 'https://spg.sonalibank.com.bd', ARRAY['BDT']::varchar[], '[{"key": "portal_id", "type": "text", "label": "Portal ID", "secret": false, "required": true}, {"key": "secret_key", "type": "password", "label": "Secret Key", "secret": true, "required": true}, {"key": "merchant_id", "type": "text", "label": "Merchant / Institution Code", "secret": false, "required": true}, {"key": "service_id", "type": "text", "label": "Service ID", "secret": false, "required": false}]'::jsonb, TRUE),
+    ('pubali_bank', 'Pubali Bank E-Payment & Bangla QR', 'banking_portal', 'Pubali Bank e-Payment, PI Internet Banking, and Bangla QR institutional checkout.', '/icons/gateways/pubali.svg', 'https://www.pubalibangla.com/EPAYMENT', ARRAY['BDT']::varchar[], '[{"key": "merchant_id", "type": "text", "label": "Merchant ID", "secret": false, "required": true}, {"key": "store_id", "type": "text", "label": "Store / Terminal ID", "secret": false, "required": true}, {"key": "client_id", "type": "text", "label": "API Client ID", "secret": false, "required": true}, {"key": "secret_key", "type": "password", "label": "Signing Secret Key", "secret": true, "required": true}, {"key": "service_id", "type": "text", "label": "Service / Bangla QR Code (Optional)", "secret": false, "required": false}, {"key": "sandbox_url", "type": "text", "label": "Custom UAT Base URL (Optional)", "secret": false, "required": false}, {"key": "live_url", "type": "text", "label": "Custom Live Base URL (Optional)", "secret": false, "required": false}]'::jsonb, TRUE),
     ('stripe', 'Stripe Connect & Card Processing', 'card_international', 'Global credit/debit card processing, Apple Pay, Google Pay, and Stripe Connect.', '/icons/gateways/stripe.svg', 'https://stripe.com', ARRAY['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'SGD', 'BDT']::varchar[], '[{"key": "publishable_key", "type": "text", "label": "Publishable Key", "secret": false, "required": true}, {"key": "secret_key", "type": "password", "label": "Secret Key", "secret": true, "required": true}, {"key": "webhook_secret", "type": "password", "label": "Webhook Signing Secret", "secret": true, "required": false}, {"key": "account_id", "type": "text", "label": "Connected Account ID (Optional)", "secret": false, "required": false}]'::jsonb, TRUE),
     ('paypal', 'PayPal Commerce Platform', 'card_international', 'Global PayPal checkout, PayPal wallet, Venmo, and international credit cards.', '/icons/gateways/paypal.svg', 'https://developer.paypal.com', ARRAY['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'SGD']::varchar[], '[{"key": "client_id", "type": "text", "label": "Client ID", "secret": false, "required": true}, {"key": "client_secret", "type": "password", "label": "Client Secret", "secret": true, "required": true}, {"key": "webhook_id", "type": "text", "label": "Webhook ID", "secret": false, "required": false}]'::jsonb, TRUE),
     ('paddle', 'Paddle Billing (Global Cards & Multi-Currency)', 'card_international', 'Global tax-compliant Merchant of Record checkout for international students.', '/icons/gateways/paddle.svg', 'https://paddle.com', ARRAY['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'SGD']::varchar[], '[{"key": "vendor_id", "type": "text", "label": "Vendor / Account ID", "secret": false, "required": true}, {"key": "api_key", "type": "password", "label": "API Key", "secret": true, "required": true}, {"key": "client_token", "type": "text", "label": "Client Token", "secret": false, "required": false}, {"key": "webhook_secret", "type": "password", "label": "Webhook Secret", "secret": true, "required": false}]'::jsonb, TRUE)
@@ -4314,6 +4316,7 @@ CREATE TABLE IF NOT EXISTS website_events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_website_events_website ON website_events(website_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_website_events_web_slug ON website_events(website_id, slug);
 CREATE INDEX IF NOT EXISTS idx_website_events_date ON website_events(event_date);
 CREATE INDEX IF NOT EXISTS idx_website_events_active ON website_events(is_active);
 CREATE INDEX IF NOT EXISTS idx_website_events_applicable ON website_events(is_applicable);
@@ -4524,6 +4527,11 @@ CREATE INDEX IF NOT EXISTS idx_website_insfra_active ON website_insfrastructure(
 CREATE INDEX IF NOT EXISTS idx_website_insfra_order ON website_insfrastructure(order_no);
 
 CREATE OR REPLACE VIEW website_infrastructure AS SELECT * FROM website_insfrastructure;
+
+DROP TRIGGER IF EXISTS update_website_insfrastructure_updated_at ON website_insfrastructure;
+CREATE TRIGGER update_website_insfrastructure_updated_at
+    BEFORE UPDATE ON website_insfrastructure
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
 -- 5. WEBSITE BOARD MEMBERS TABLE (Governing Body / Board of Trustees / Directors)
@@ -6122,6 +6130,7 @@ CREATE TABLE IF NOT EXISTS website_courses (
     title VARCHAR(255) NOT NULL,
     slug VARCHAR(255) NOT NULL,
     subject_id BIGINT REFERENCES website_subjects(id) ON DELETE SET NULL,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     instructor_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     description TEXT,
@@ -6130,6 +6139,8 @@ CREATE TABLE IF NOT EXISTS website_courses (
     currency_code VARCHAR(10) NOT NULL DEFAULT 'BDT',
     price NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (price >= 0),
     is_free BOOLEAN NOT NULL DEFAULT FALSE,
+    seat_limit INT DEFAULT NULL CHECK (seat_limit IS NULL OR seat_limit > 0),
+    payment_gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
     audience VARCHAR(30) NOT NULL DEFAULT 'both' CHECK (audience IN ('public', 'students', 'both')),
     level VARCHAR(50) DEFAULT 'all_levels',
     duration_label VARCHAR(100),
@@ -6461,14 +6472,34 @@ CREATE TRIGGER update_website_course_contents_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE INDEX IF NOT EXISTS idx_ws_course_contents_crs ON website_course_contents(website_id, course_id);
 
+CREATE TABLE IF NOT EXISTS website_course_playlists (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    order_no INT DEFAULT 0,
+    is_published BOOLEAN DEFAULT TRUE,
+    created_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+DROP TRIGGER IF EXISTS update_website_course_playlists_updated_at ON website_course_playlists;
+CREATE TRIGGER update_website_course_playlists_updated_at
+    BEFORE UPDATE ON website_course_playlists
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE INDEX IF NOT EXISTS idx_ws_course_playlists_crs ON website_course_playlists(website_id, course_id);
+
 CREATE TABLE IF NOT EXISTS website_course_videos (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
     content_id BIGINT REFERENCES website_course_contents(id) ON DELETE CASCADE,
+    playlist_id BIGINT REFERENCES website_course_playlists(id) ON DELETE SET NULL,
     title VARCHAR(255) NOT NULL,
-    video_provider VARCHAR(40) DEFAULT 'url' CHECK (video_provider IN ('cloudinary', 'youtube', 'vimeo', 'url', 'hls')),
+    video_provider VARCHAR(40) DEFAULT 'url' CHECK (video_provider IN ('cloudinary', 'youtube', 'youtube_playlist', 'vimeo', 'url', 'hls')),
     video_url TEXT NOT NULL,
+    is_private BOOLEAN NOT NULL DEFAULT TRUE,
     duration_seconds INT DEFAULT 0,
     order_no INT DEFAULT 0,
     uploaded_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
@@ -7094,3 +7125,271 @@ ALTER TABLE system_admit_card_templates ADD COLUMN IF NOT EXISTS puck_back_data 
 ALTER TABLE website_admit_card_templates ADD COLUMN IF NOT EXISTS description TEXT;
 ALTER TABLE website_admit_card_templates ADD COLUMN IF NOT EXISTS custom_puck_data JSONB;
 ALTER TABLE website_admit_card_templates ADD COLUMN IF NOT EXISTS custom_puck_back_data JSONB;
+
+-- ============================================================================
+-- SECTION 16: UNIFIED FINANCE, OTHER FEES, COUNTER COLLECTOR TRACKING & WITHDRAWS
+-- ============================================================================
+
+-- 16A. Control Modules Registration & Package Backfill
+INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
+VALUES
+    ('Course Fees & Discounts', 'fees-courses', '/staff-panel/fees-courses', 'Finance', 'Adjust course pricing, seat caps, allocated gateways, and promo discount rules', 'BiDollar', TRUE, 258),
+    ('Fee Heads & Waivers', 'fee-accounting', '/staff-panel/fee-accounting', 'Finance', 'Configure institutional fee heads, structures, student waivers, and wallets', 'BiSpreadsheet', TRUE, 259),
+    ('Counter Payment Desk', 'finance-counter', '/staff-panel/finance-counter', 'Finance', 'Collect manual counter payments across education, exam, admission, residence, course, and other fees', 'BiReceipt', TRUE, 260),
+    ('Admission Payments (All)', 'payment-admission-list', '/staff-panel/payment-admission-list', 'Finance', 'View and collect all admission applicant fee invoices', 'BiListCheck', TRUE, 261),
+    ('Admission Payments (Paid)', 'payment-admission-paid', '/staff-panel/payment-admission-paid', 'Finance', 'Audit settled admission fee payments and receipts', 'BiCheckCircle', TRUE, 262),
+    ('Admission Payments (Unpaid)', 'payment-admission-unpaid', '/staff-panel/payment-admission-unpaid', 'Finance', 'Collect unpaid or pending admission fee dues', 'BiTimeFive', TRUE, 263),
+    ('Other Fees Payments (All)', 'payment-other-list', '/staff-panel/payment-other-list', 'Finance', 'View all miscellaneous and other institutional fee invoices', 'BiListUl', TRUE, 264),
+    ('Other Fees Payments (Paid)', 'payment-other-paid', '/staff-panel/payment-other-paid', 'Finance', 'Audit paid miscellaneous and fine receipts', 'BiCheckDouble', TRUE, 265),
+    ('Other Fees Payments (Unpaid)', 'payment-other-unpaid', '/staff-panel/payment-other-unpaid', 'Finance', 'Follow up and collect unpaid miscellaneous fee invoices', 'BiErrorCircle', TRUE, 266),
+    ('Balance Withdraw', 'finance-withdraw', '/staff-panel/finance-withdraw', 'Finance', 'View merchant gateway balances and request balance withdrawals', 'BiWallet', TRUE, 267),
+    ('Withdraw Transactions', 'finance-withdraw-transactions', '/staff-panel/finance-withdraw-transactions', 'Finance', 'Review, approve, settle, and audit balance withdrawal transactions', 'BiTransfer', TRUE, 268)
+ON CONFLICT (slug) DO UPDATE SET
+    name = EXCLUDED.name,
+    path = EXCLUDED.path,
+    category = EXCLUDED.category,
+    description = EXCLUDED.description,
+    icon = EXCLUDED.icon,
+    is_active = TRUE;
+
+INSERT INTO package_control_modules (package_id, control_module_id)
+SELECT DISTINCT pcm.package_id, cm.id
+FROM package_control_modules pcm
+JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug IN ('fees-education-configure', 'transactions', 'fees-admissions', 'fees-others')
+JOIN website_control_modules cm ON cm.slug IN (
+    'fees-courses', 'fee-accounting', 'finance-counter',
+    'payment-admission-list', 'payment-admission-paid', 'payment-admission-unpaid',
+    'payment-other-list', 'payment-other-paid', 'payment-other-unpaid',
+    'finance-withdraw', 'finance-withdraw-transactions'
+)
+ON CONFLICT (package_id, control_module_id) DO NOTHING;
+
+-- 16B. Other / Miscellaneous Fees Configuration & Payment Ledgers
+CREATE TABLE IF NOT EXISTS website_other_fees (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    fee_category VARCHAR(80) NOT NULL DEFAULT 'general',
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
+    late_fee NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (late_fee >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    due_date DATE,
+    description TEXT,
+    status VARCHAR(30) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_by_type VARCHAR(20),
+    created_by_id BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_other_fees_updated_at ON website_other_fees;
+CREATE TRIGGER update_website_other_fees_updated_at
+    BEFORE UPDATE ON website_other_fees
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_other_fees_web ON website_other_fees(website_id, status);
+
+CREATE TABLE IF NOT EXISTS website_other_fee_payments (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    other_fee_id BIGINT REFERENCES website_other_fees(id) ON DELETE SET NULL,
+    student_id BIGINT REFERENCES website_students(id) ON DELETE SET NULL,
+    payer_name VARCHAR(150),
+    payer_email VARCHAR(150),
+    payer_phone VARCHAR(50),
+    invoice_no VARCHAR(100) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
+    fine_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (fine_amount >= 0),
+    paid_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (paid_amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    due_date DATE,
+    payment_status VARCHAR(30) NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'paid', 'partially_paid', 'waived', 'failed')),
+    payment_method VARCHAR(50),
+    collection_channel VARCHAR(40) DEFAULT 'online_gateway',
+    gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    gateway_code VARCHAR(50),
+    transaction_id VARCHAR(150),
+    paid_date TIMESTAMPTZ,
+    collected_by_type VARCHAR(20),
+    collected_by_id BIGINT,
+    collected_by_name VARCHAR(150),
+    counter_receipt_no VARCHAR(100),
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TRIGGER IF EXISTS update_website_other_fee_payments_updated_at ON website_other_fee_payments;
+CREATE TRIGGER update_website_other_fee_payments_updated_at
+    BEFORE UPDATE ON website_other_fee_payments
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_other_pay_web ON website_other_fee_payments(website_id, payment_status);
+CREATE INDEX IF NOT EXISTS idx_ws_other_pay_student ON website_other_fee_payments(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_other_pay_inv ON website_other_fee_payments(website_id, invoice_no);
+
+-- 16C. Platform Fee Deductions & Merchant Payout Ledger (queried by Transactions & Balance audit)
+CREATE TABLE IF NOT EXISTS website_platform_fee_deductions (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    deduction_type VARCHAR(60) NOT NULL DEFAULT 'per_transaction_split',
+    active_student_count INT DEFAULT 0,
+    fee_per_student NUMERIC(12, 2) DEFAULT 0.00,
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    total_deducted_amount NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+    deduction_method VARCHAR(50) DEFAULT 'gateway_split',
+    reference_tx_id VARCHAR(150),
+    status VARCHAR(30) NOT NULL DEFAULT 'completed',
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_ws_plat_ded_web ON website_platform_fee_deductions(website_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS website_merchant_payout_ledger (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    payment_transaction_id BIGINT,
+    deduction_id BIGINT,
+    entry_type VARCHAR(20) NOT NULL CHECK (entry_type IN ('credit', 'debit')),
+    category VARCHAR(60) NOT NULL DEFAULT 'fee_settlement' CHECK (category IN (
+        'student_fee_collection',
+        'fee_settlement',
+        'platform_tx_commission',
+        'platform_student_headcount_fee',
+        'merchant_withdrawal',
+        'balance_withdraw_hold',
+        'balance_withdraw_reversal',
+        'refund_reversal'
+    )),
+    amount NUMERIC(14, 2) NOT NULL CHECK (amount >= 0),
+    balance_after NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    reference_type VARCHAR(50),
+    reference_id BIGINT,
+    description TEXT,
+    created_by_type VARCHAR(20),
+    created_by_id BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_ws_payout_ledger_web ON website_merchant_payout_ledger(website_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ws_payout_ledger_acc ON website_merchant_payout_ledger(gateway_account_id);
+
+-- 16D. Tenant Balance Withdraw Requests & Transactions
+CREATE TABLE IF NOT EXISTS website_balance_withdraws (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    gateway_account_id BIGINT NOT NULL REFERENCES website_payment_gateway_accounts(id) ON DELETE RESTRICT,
+    withdraw_no VARCHAR(100) NOT NULL,
+    amount NUMERIC(14, 2) NOT NULL CHECK (amount > 0),
+    fee NUMERIC(14, 2) NOT NULL DEFAULT 0.00 CHECK (fee >= 0),
+    net_amount NUMERIC(14, 2) NOT NULL CHECK (net_amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    payout_method VARCHAR(50) NOT NULL DEFAULT 'bank_transfer',
+    payout_details JSONB NOT NULL DEFAULT '{}'::jsonb,
+    status VARCHAR(30) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'processed', 'rejected', 'cancelled')),
+    transaction_reference VARCHAR(150),
+    receipt_notes TEXT,
+    requested_by_type VARCHAR(20) NOT NULL CHECK (requested_by_type IN ('creator', 'staff', 'officer')),
+    requested_by_id BIGINT,
+    requested_by_name VARCHAR(150),
+    processed_by_type VARCHAR(20),
+    processed_by_id BIGINT,
+    processed_by_name VARCHAR(150),
+    processed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, withdraw_no)
+);
+
+DROP TRIGGER IF EXISTS update_website_balance_withdraws_updated_at ON website_balance_withdraws;
+CREATE TRIGGER update_website_balance_withdraws_updated_at
+    BEFORE UPDATE ON website_balance_withdraws
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE INDEX IF NOT EXISTS idx_ws_bal_withdraw_web ON website_balance_withdraws(website_id, status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ws_bal_withdraw_acc ON website_balance_withdraws(gateway_account_id);
+
+-- 16E. Collector & Manual Channel Audit Columns across Existing Payment Ledgers
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS collected_by_type VARCHAR(20);
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS collected_by_id BIGINT;
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS collected_by_name VARCHAR(150);
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS collection_channel VARCHAR(40) DEFAULT 'online_gateway';
+ALTER TABLE website_payment_transactions ADD COLUMN IF NOT EXISTS counter_receipt_no VARCHAR(100);
+
+ALTER TABLE website_education_fee_payments ADD COLUMN IF NOT EXISTS collected_by_type VARCHAR(20);
+ALTER TABLE website_education_fee_payments ADD COLUMN IF NOT EXISTS collected_by_id BIGINT;
+ALTER TABLE website_education_fee_payments ADD COLUMN IF NOT EXISTS collected_by_name VARCHAR(150);
+ALTER TABLE website_education_fee_payments ADD COLUMN IF NOT EXISTS collection_channel VARCHAR(40) DEFAULT 'online_gateway';
+ALTER TABLE website_education_fee_payments ADD COLUMN IF NOT EXISTS counter_receipt_no VARCHAR(100);
+
+ALTER TABLE website_exam_fee_payments ADD COLUMN IF NOT EXISTS collected_by_type VARCHAR(20);
+ALTER TABLE website_exam_fee_payments ADD COLUMN IF NOT EXISTS collected_by_id BIGINT;
+ALTER TABLE website_exam_fee_payments ADD COLUMN IF NOT EXISTS collected_by_name VARCHAR(150);
+ALTER TABLE website_exam_fee_payments ADD COLUMN IF NOT EXISTS collection_channel VARCHAR(40) DEFAULT 'online_gateway';
+ALTER TABLE website_exam_fee_payments ADD COLUMN IF NOT EXISTS counter_receipt_no VARCHAR(100);
+
+ALTER TABLE website_admission_fee_payments ADD COLUMN IF NOT EXISTS paid_amount NUMERIC(10, 2) DEFAULT 0.00;
+ALTER TABLE website_admission_fee_payments ADD COLUMN IF NOT EXISTS collected_by_type VARCHAR(20);
+ALTER TABLE website_admission_fee_payments ADD COLUMN IF NOT EXISTS collected_by_id BIGINT;
+ALTER TABLE website_admission_fee_payments ADD COLUMN IF NOT EXISTS collected_by_name VARCHAR(150);
+ALTER TABLE website_admission_fee_payments ADD COLUMN IF NOT EXISTS collection_channel VARCHAR(40) DEFAULT 'online_gateway';
+ALTER TABLE website_admission_fee_payments ADD COLUMN IF NOT EXISTS counter_receipt_no VARCHAR(100);
+
+ALTER TABLE website_hall_fee_payments ADD COLUMN IF NOT EXISTS collected_by_type VARCHAR(20);
+ALTER TABLE website_hall_fee_payments ADD COLUMN IF NOT EXISTS collected_by_id BIGINT;
+ALTER TABLE website_hall_fee_payments ADD COLUMN IF NOT EXISTS collected_by_name VARCHAR(150);
+ALTER TABLE website_hall_fee_payments ADD COLUMN IF NOT EXISTS collection_channel VARCHAR(40) DEFAULT 'online_gateway';
+ALTER TABLE website_hall_fee_payments ADD COLUMN IF NOT EXISTS counter_receipt_no VARCHAR(100);
+
+ALTER TABLE website_course_payments ADD COLUMN IF NOT EXISTS collected_by_type VARCHAR(20);
+ALTER TABLE website_course_payments ADD COLUMN IF NOT EXISTS collected_by_id BIGINT;
+ALTER TABLE website_course_payments ADD COLUMN IF NOT EXISTS collected_by_name VARCHAR(150);
+ALTER TABLE website_course_payments ADD COLUMN IF NOT EXISTS collection_channel VARCHAR(40) DEFAULT 'online_gateway';
+ALTER TABLE website_course_payments ADD COLUMN IF NOT EXISTS counter_receipt_no VARCHAR(100);
+ALTER TABLE website_course_payments ADD COLUMN IF NOT EXISTS gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL;
+ALTER TABLE website_course_payments ADD COLUMN IF NOT EXISTS gateway_code VARCHAR(50);
+
+-- 16F. Schema Sync Repairs for Payout Ledger, Gateway Tracking & Fee Currencies
+ALTER TABLE website_merchant_payout_ledger ADD COLUMN IF NOT EXISTS payment_transaction_id BIGINT;
+ALTER TABLE website_merchant_payout_ledger ADD COLUMN IF NOT EXISTS deduction_id BIGINT;
+ALTER TABLE website_merchant_payout_ledger ADD COLUMN IF NOT EXISTS reference_type VARCHAR(50);
+ALTER TABLE website_merchant_payout_ledger ADD COLUMN IF NOT EXISTS reference_id BIGINT;
+ALTER TABLE website_merchant_payout_ledger ADD COLUMN IF NOT EXISTS created_by_type VARCHAR(20);
+ALTER TABLE website_merchant_payout_ledger ADD COLUMN IF NOT EXISTS created_by_id BIGINT;
+ALTER TABLE website_merchant_payout_ledger DROP CONSTRAINT IF EXISTS website_merchant_payout_ledger_category_check;
+ALTER TABLE website_merchant_payout_ledger ADD CONSTRAINT website_merchant_payout_ledger_category_check CHECK (
+    category IN (
+        'student_fee_collection',
+        'fee_settlement',
+        'platform_tx_commission',
+        'platform_student_headcount_fee',
+        'merchant_withdrawal',
+        'balance_withdraw_hold',
+        'balance_withdraw_reversal',
+        'refund_reversal'
+    )
+);
+
+ALTER TABLE website_education_fee_payments ADD COLUMN IF NOT EXISTS gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL;
+ALTER TABLE website_education_fee_payments ADD COLUMN IF NOT EXISTS gateway_code VARCHAR(50);
+
+ALTER TABLE website_exam_fee_payments ADD COLUMN IF NOT EXISTS gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL;
+ALTER TABLE website_exam_fee_payments ADD COLUMN IF NOT EXISTS gateway_code VARCHAR(50);
+
+ALTER TABLE website_exam_fees ADD COLUMN IF NOT EXISTS currency VARCHAR(10) NOT NULL DEFAULT 'BDT';
+
+ALTER TABLE website_admission_fee_payments ADD COLUMN IF NOT EXISTS gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL;
+ALTER TABLE website_admission_fee_payments ADD COLUMN IF NOT EXISTS gateway_code VARCHAR(50);
+
+ALTER TABLE website_hall_fee_payments ADD COLUMN IF NOT EXISTS gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL;
+ALTER TABLE website_hall_fee_payments ADD COLUMN IF NOT EXISTS gateway_code VARCHAR(50);
+
+ALTER TABLE website_other_fee_payments ADD COLUMN IF NOT EXISTS gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL;
+ALTER TABLE website_other_fee_payments ADD COLUMN IF NOT EXISTS gateway_code VARCHAR(50);

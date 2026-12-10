@@ -141,10 +141,10 @@ export async function GET(request: any, context: any) {
     const [result, clubsRes, deptsRes, classesRes, sessionsRes, sectionsRes, initialCandidatesRes] = await Promise.all([
       queryDb(queryStr, params),
       queryDb(`SELECT id, name, category, has_chat_box FROM website_clubs WHERE website_id = $1 AND is_active = true ORDER BY name ASC`, [website.id]),
-      queryDb(`SELECT id, name FROM website_departments WHERE website_id = $1 AND is_active = true ORDER BY display_order ASC, name ASC`, [website.id]),
-      queryDb(`SELECT id, name FROM website_classes WHERE website_id = $1 AND is_active = true ORDER BY display_order ASC, name ASC`, [website.id]),
-      queryDb(`SELECT id, name, is_current FROM website_sessions WHERE website_id = $1 ORDER BY is_current DESC, id DESC`, [website.id]),
-      queryDb(`SELECT id, name, class_id FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [website.id]),
+      queryDb(`SELECT id, name FROM website_departments WHERE website_id = $1 AND is_active = true ORDER BY order_no ASC, name ASC`, [website.id]),
+      queryDb(`SELECT id, name FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [website.id]),
+      queryDb(`SELECT id, name, (status = 'active') AS is_current FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, id DESC`, [website.id]),
+      queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [website.id]),
       queryDb(
         `SELECT s.id, s.registration_no, s.roll_no, s.department_id, s.class_id, s.session_id, s.section_id,
                 COALESCE(i.name, i.data->>'name', 'Student #' || s.id) AS name,

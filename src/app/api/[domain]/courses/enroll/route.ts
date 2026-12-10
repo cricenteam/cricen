@@ -10,6 +10,8 @@ import {
   generateEnrollmentCode,
 } from '@/lib/middleware/learners';
 import { initiatePayment } from '@/lib/tenant-gateways/dispatcher';
+import { fetchAssignedGatewaysForPurpose } from '@/lib/database/paymentGateways';
+import { invalidateCoursesCache } from '@/lib/redis/redisClient';
 import {
   calculateDiscountAmount,
   validateCourseDiscountCode,
@@ -34,17 +36,21 @@ export async function POST(request: any, context: any) {
       email,
       phone = '',
       promo_code = '',
-      payment_mode = 'gateway', // 'gateway' | 'free' | 'offline_invoice'
+      payment_mode = 'gateway', // 'gateway' | 'offline_invoice'
       preferred_gateway = null,
       gateway_account_id = null,
     } = body;
 
-    if (!course_id) {
-      return NextResponse.json({ error: 'Course ID is required.' }, { status: 400 });
+    const courseIdNum = Number(course_id);
+    if (!Number.isInteger(courseIdNum) || courseIdNum <= 0) {
+      return NextResponse.json({ error: 'Valid Course ID is required.' }, { status: 400 });
     }
 
-    const studentSession = await getStudentSession(request);
-    const learnerSession = await getLearnerSession(request);
+    const [studentSession, learnerSession] = await Promise.all([
+      getStudentSession(request),
+      getLearnerSession(request),
+    ]);
+
     const isVerifiedStudent = Boolean(
       studentSession &&
         studentSession.isActive &&
@@ -52,47 +58,66 @@ export async function POST(request: any, context: any) {
         (!studentSession.website_id || String(studentSession.website_id) === String(websiteId))
     );
 
-    // Fetch course
+    if (learnerSession && learnerSession.website_id && String(learnerSession.website_id) !== String(websiteId)) {
+      return NextResponse.json({ error: 'Forbidden: Cross-tenant learner session rejected.' }, { status: 403 });
+    }
+
+    await client.query('BEGIN');
+
+    // Lock course row to safely verify capacity & prevent overselling under concurrent requests
     const courseRes = await client.query(
-      `SELECT * FROM website_courses WHERE id = $1 AND website_id = $2 AND is_published = TRUE LIMIT 1`,
-      [Number(course_id), websiteId]
+      `SELECT * FROM website_courses WHERE id = $1 AND website_id = $2 AND is_published = TRUE FOR UPDATE`,
+      [courseIdNum, websiteId]
     );
     if (courseRes.rows.length === 0) {
+      await client.query('ROLLBACK');
       return NextResponse.json({ error: 'Course not found or unpublished.' }, { status: 404 });
     }
     const course = courseRes.rows[0];
 
     if (course.audience === 'students' && !isVerifiedStudent) {
+      await client.query('ROLLBACK');
       return NextResponse.json(
         { error: 'This course is restricted to registered students. Please login to the Student Portal first.' },
         { status: 403 }
       );
     }
 
-    // Resolve enrollee identity
     const enrolleeName = isVerifiedStudent
       ? studentSession.name
       : learnerSession
       ? learnerSession.name
       : String(name || '').trim();
     const enrolleeEmail = isVerifiedStudent
-      ? studentSession.email
+      ? String(studentSession.email || '').trim().toLowerCase()
       : learnerSession
-      ? learnerSession.email
+      ? String(learnerSession.email || '').trim().toLowerCase()
       : String(email || '').trim().toLowerCase();
     const enrolleePhone = isVerifiedStudent
-      ? studentSession.phone || phone || null
+      ? studentSession.phone || String(phone || '').trim() || null
       : learnerSession
-      ? learnerSession.phone || phone || null
+      ? learnerSession.phone || String(phone || '').trim() || null
       : String(phone || '').trim() || null;
 
-    if (!enrolleeName || !enrolleeEmail) {
-      return NextResponse.json({ error: 'Full name and email address are required to enroll.' }, { status: 400 });
+    if (!enrolleeName || !enrolleeEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enrolleeEmail)) {
+      await client.query('ROLLBACK');
+      return NextResponse.json({ error: 'Full name and a valid email address are required to enroll.' }, { status: 400 });
     }
 
-    await client.query('BEGIN');
+    // Check seat limit BEFORE creating learner or payment records
+    if (course.seat_limit !== null && course.seat_limit !== undefined) {
+      const occupiedRes = await client.query(
+        `SELECT COUNT(*)::int AS cnt FROM website_course_enrollments
+         WHERE website_id = $1 AND course_id = $2 AND status IN ('active', 'completed')`,
+        [websiteId, course.id]
+      );
+      if ((occupiedRes.rows[0]?.cnt || 0) >= Number(course.seat_limit)) {
+        await client.query('ROLLBACK');
+        return NextResponse.json({ error: 'All seats for this course are full.' }, { status: 409 });
+      }
+    }
 
-    // Find or create website_course_learners row
+    // Reuse existing learner account if email already exists; otherwise create one cleanly
     let learner: any = null;
     let plainPassword: string | null = null;
     let isNewAccount = false;
@@ -106,6 +131,10 @@ export async function POST(request: any, context: any) {
       );
       if (lRes.rows.length > 0) {
         learner = lRes.rows[0];
+        if (learner.student_id && String(learner.student_id) !== String(studentSession.id)) {
+          await client.query('ROLLBACK');
+          return NextResponse.json({ error: 'This learner email is already linked to another student account.' }, { status: 409 });
+        }
         if (!learner.student_id) {
           const upd = await client.query(
             `UPDATE website_course_learners SET student_id = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
@@ -121,17 +150,30 @@ export async function POST(request: any, context: any) {
           `INSERT INTO website_course_learners (
              website_id, student_id, enrollment_uid, name, email, phone, password, is_active, is_verified
            ) VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE, TRUE)
+           ON CONFLICT (website_id, email) DO NOTHING
            RETURNING *`,
           [websiteId, studentSession.id, uid, enrolleeName, enrolleeEmail, enrolleePhone, hashed]
         );
-        learner = ins.rows[0];
-        isNewAccount = true;
+        if (ins.rows.length > 0) {
+          learner = ins.rows[0];
+          isNewAccount = true;
+        } else {
+          const refetch = await client.query(
+            `SELECT * FROM website_course_learners WHERE website_id = $1 AND LOWER(email) = LOWER($2) LIMIT 1`,
+            [websiteId, enrolleeEmail]
+          );
+          learner = refetch.rows[0];
+        }
       }
     } else if (learnerSession) {
       const lRes = await client.query(
         `SELECT * FROM website_course_learners WHERE id = $1 AND website_id = $2 LIMIT 1`,
         [learnerSession.id, websiteId]
       );
+      if (lRes.rows.length === 0) {
+        await client.query('ROLLBACK');
+        return NextResponse.json({ error: 'Learner account not found.' }, { status: 404 });
+      }
       learner = lRes.rows[0];
     } else {
       const lRes = await client.query(
@@ -148,15 +190,23 @@ export async function POST(request: any, context: any) {
           `INSERT INTO website_course_learners (
              website_id, student_id, enrollment_uid, name, email, phone, password, is_active, is_verified
            ) VALUES ($1, NULL, $2, $3, $4, $5, $6, TRUE, TRUE)
+           ON CONFLICT (website_id, email) DO NOTHING
            RETURNING *`,
           [websiteId, uid, enrolleeName, enrolleeEmail, enrolleePhone, hashed]
         );
-        learner = ins.rows[0];
-        isNewAccount = true;
+        if (ins.rows.length > 0) {
+          learner = ins.rows[0];
+          isNewAccount = true;
+        } else {
+          const refetch = await client.query(
+            `SELECT * FROM website_course_learners WHERE website_id = $1 AND LOWER(email) = LOWER($2) LIMIT 1`,
+            [websiteId, enrolleeEmail]
+          );
+          learner = refetch.rows[0];
+        }
       }
     }
 
-    // Check existing enrollment
     const existingEnrRes = await client.query(
       `SELECT * FROM website_course_enrollments WHERE website_id = $1 AND course_id = $2 AND learner_id = $3 LIMIT 1`,
       [websiteId, course.id, learner.id]
@@ -179,7 +229,6 @@ export async function POST(request: any, context: any) {
       });
     }
 
-    // Compute pricing & discount
     const grossAmount = course.is_free ? 0 : Number(course.price || 0);
     let discountRow: any = null;
     if (promo_code && grossAmount > 0) {
@@ -197,6 +246,7 @@ export async function POST(request: any, context: any) {
     }
 
     const { discountAmount, netAmount } = calculateDiscountAmount(discountRow, grossAmount);
+    // Security: NEVER allow client payment_mode='free' to bypass paid courses
     const isEffectivelyFree = netAmount <= 0;
 
     let enrollment: any = existingEnrRes.rows[0] || null;
@@ -221,7 +271,6 @@ export async function POST(request: any, context: any) {
     }
 
     const invoiceNo = `INV-CRS-${websiteId}-${Date.now().toString(36).toUpperCase()}`;
-    // Upsert/create payment invoice
     let coursePayment: any = null;
     const oldPayRes = await client.query(
       `SELECT * FROM website_course_payments WHERE enrollment_id = $1 AND payment_status <> 'paid' ORDER BY id DESC LIMIT 1`,
@@ -270,8 +319,7 @@ export async function POST(request: any, context: any) {
       coursePayment = payIns.rows[0];
     }
 
-    // 1. Free or 100% discounted -> Settle immediately
-    if (isEffectivelyFree || payment_mode === 'free') {
+    if (isEffectivelyFree) {
       const settlement = await finalizeCourseEnrollmentSettlement(client, {
         websiteId,
         coursePaymentId: coursePayment.id,
@@ -279,15 +327,17 @@ export async function POST(request: any, context: any) {
         paidAmount: 0,
         currency: course.currency_code || website.currency || 'BDT',
         notes: discountRow ? `100% Discount (${discountRow.code})` : 'Free Course Enrollment',
-        knownPlainPassword: plainPassword,
+        knownPlainPassword: isNewAccount ? plainPassword : null,
       });
       await client.query('COMMIT');
       await dispatchCourseSettlementNotifications(websiteId, settlement, request);
+      await invalidateCoursesCache(websiteId);
 
       return NextResponse.json({
         success: true,
         requiresPayment: false,
         enrolled: true,
+        isNewAccount,
         enrollment: settlement?.enrollment || enrollment,
         learner: {
           id: learner.id,
@@ -296,15 +346,17 @@ export async function POST(request: any, context: any) {
           email: learner.email,
           student_id: learner.student_id,
         },
-        credentialsSent: true,
+        credentialsSent: isNewAccount,
         loginUrl: learner.student_id ? `/${domain}/student/courses` : `/${domain}/auth/learner/login`,
-        message: 'Enrollment activated! Confirmation and login instructions sent to your email.',
+        message: isNewAccount
+          ? 'Enrollment activated and learner account created! Login instructions have been sent to your email.'
+          : 'Enrollment activated on your existing learner account!',
       });
     }
 
-    // 2. Offline / Pay Later Invoice option
     if (payment_mode === 'offline_invoice') {
       await client.query('COMMIT');
+      await invalidateCoursesCache(websiteId);
       return NextResponse.json({
         success: true,
         requiresPayment: true,
@@ -318,11 +370,29 @@ export async function POST(request: any, context: any) {
           enrollment_uid: learner.enrollment_uid,
           email: learner.email,
         },
-        message: 'Enrollment invoice created. Pay at the campus office or wait for staff verification to receive portal credentials.',
+        message: 'Enrollment invoice created. Pay at the campus office to activate access and receive portal credentials.',
       });
     }
 
-    // 3. Initiate Tenant Payment Gateway
+    // Resolve and enforce allocated payment gateway for this course
+    let resolvedGatewayAccountId: number | null = course.payment_gateway_account_id
+      ? Number(course.payment_gateway_account_id)
+      : null;
+
+    if (!resolvedGatewayAccountId && gateway_account_id) {
+      const allowedGateways = await fetchAssignedGatewaysForPurpose(websiteId, 'course_fees', {
+        isStudentPortal: isVerifiedStudent,
+        isPublicCheckout: !isVerifiedStudent,
+      });
+      const requestedId = Number(gateway_account_id);
+      const found = allowedGateways.find((g: any) => Number(g.gateway_account_id || g.id) === requestedId);
+      if (!found) {
+        await client.query('ROLLBACK');
+        return NextResponse.json({ error: 'Selected payment gateway is not authorized for course fees.' }, { status: 400 });
+      }
+      resolvedGatewayAccountId = requestedId;
+    }
+
     const appOrigin = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
     const paymentInit = await initiatePayment({
       client,
@@ -336,8 +406,8 @@ export async function POST(request: any, context: any) {
       payerName: learner.name,
       payerEmail: learner.email,
       payerPhone: learner.phone,
-      preferredGateway: preferred_gateway,
-      gatewayAccountId: gateway_account_id ? Number(gateway_account_id) : null,
+      preferredGateway: resolvedGatewayAccountId ? null : preferred_gateway,
+      gatewayAccountId: resolvedGatewayAccountId,
       callbackUrl: `${appOrigin}/api/${domain}/pay/callback`,
       cancelUrl: `${appOrigin}/${domain}/courses/${course.slug}?payment=cancelled`,
     });
@@ -346,6 +416,7 @@ export async function POST(request: any, context: any) {
     return NextResponse.json({
       success: true,
       requiresPayment: true,
+      isNewAccount,
       checkoutUrl: paymentInit.checkoutUrl,
       transactionRecordId: paymentInit.transactionRecordId,
       invoiceNo: coursePayment.invoice_no,

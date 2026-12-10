@@ -3,6 +3,7 @@ import pool, { queryDb } from '@/lib/database/db';
 import { resolveWebsiteFromRequest } from '@/lib/middleware/websiteResolver';
 import { getLearnerSession } from '@/lib/middleware/learners';
 import { getStudentSession } from '@/lib/middleware/students';
+import { buildSecureVideoForViewer } from '@/lib/courses/contentManager';
 
 async function resolveEnrolledViewer(request: any, context: any) {
   const website = await resolveWebsiteFromRequest(request, context);
@@ -10,8 +11,10 @@ async function resolveEnrolledViewer(request: any, context: any) {
     return { error: 'Educational institution not found.', status: 404 };
   }
 
-  const learnerSession = await getLearnerSession(request);
-  const studentSession = await getStudentSession(request);
+  const [learnerSession, studentSession] = await Promise.all([
+    getLearnerSession(request),
+    getStudentSession(request),
+  ]);
 
   const validStudent =
     studentSession &&
@@ -31,12 +34,14 @@ async function resolveEnrolledViewer(request: any, context: any) {
     return { error: 'Unauthorized: Learner or Student login required.', status: 401 };
   }
 
-  // Resolve learner_id if signed in as student
   let resolvedLearnerId = validLearner?.id || null;
   if (!resolvedLearnerId && validStudent) {
     const lRes = await queryDb(
-      `SELECT id FROM website_course_learners WHERE website_id = $1 AND student_id = $2 LIMIT 1`,
-      [website.id, validStudent.id]
+      `SELECT id FROM website_course_learners
+       WHERE website_id = $1 AND (student_id = $2 OR LOWER(email) = LOWER($3))
+       ORDER BY CASE WHEN student_id = $2 THEN 1 ELSE 2 END
+       LIMIT 1`,
+      [website.id, validStudent.id, validStudent.email || '']
     );
     resolvedLearnerId = lRes.rows[0]?.id || null;
   }
@@ -57,10 +62,14 @@ export async function GET(request: any, context: any) {
     }
     const { website, learnerId, student } = auth as any;
     const { searchParams } = new URL(request.url);
-    const courseId = searchParams.get('courseId');
+    const courseIdRaw = searchParams.get('courseId');
 
-    if (courseId) {
-      const cid = Number(courseId);
+    if (courseIdRaw !== null && courseIdRaw !== '') {
+      const cid = Number(courseIdRaw);
+      if (!Number.isInteger(cid) || cid <= 0) {
+        return NextResponse.json({ error: 'Invalid courseId parameter.' }, { status: 400 });
+      }
+
       const enrRes = await queryDb(
         `SELECT e.*,
                 c.title, c.slug, c.description, c.syllabus, c.thumbnail_url, c.level, c.duration_label,
@@ -105,7 +114,7 @@ export async function GET(request: any, context: any) {
         });
       }
 
-      const [contentsRes, videosRes, filesRes, progressRes] = await Promise.all([
+      const [contentsRes, playlistsRes, videosRes, filesRes, progressRes] = await Promise.all([
         queryDb(
           `SELECT * FROM website_course_contents
            WHERE website_id = $1 AND course_id = $2 AND is_published = TRUE
@@ -113,9 +122,17 @@ export async function GET(request: any, context: any) {
           [website.id, cid]
         ),
         queryDb(
-          `SELECT * FROM website_course_videos
-           WHERE website_id = $1 AND course_id = $2
+          `SELECT * FROM website_course_playlists
+           WHERE website_id = $1 AND course_id = $2 AND is_published = TRUE
            ORDER BY order_no ASC, id ASC`,
+          [website.id, cid]
+        ),
+        queryDb(
+          `SELECT v.*, p.title AS playlist_title
+           FROM website_course_videos v
+           LEFT JOIN website_course_playlists p ON p.id = v.playlist_id
+           WHERE v.website_id = $1 AND v.course_id = $2
+           ORDER BY COALESCE(p.order_no, 999999) ASC, v.order_no ASC, v.id ASC`,
           [website.id, cid]
         ),
         queryDb(
@@ -132,18 +149,20 @@ export async function GET(request: any, context: any) {
         ),
       ]);
 
+      const secureVideos = videosRes.rows.map((v: any) => buildSecureVideoForViewer(v, true));
+
       return NextResponse.json({
         success: true,
         locked: false,
         enrollment,
         contents: contentsRes.rows,
-        videos: videosRes.rows,
+        playlists: playlistsRes.rows,
+        videos: secureVideos,
         files: filesRes.rows,
         progress: progressRes.rows,
       });
     }
 
-    // List all enrolled courses, payment invoices & transactions for this learner/student
     const [enrollmentsRes, paymentsRes, transactionsRes] = await Promise.all([
       queryDb(
         `SELECT e.*,
@@ -217,8 +236,19 @@ export async function POST(request: any, context: any) {
     const body = await request.json();
     const { action = 'toggle_progress', course_id, content_id, is_completed = true } = body;
 
-    if (action !== 'toggle_progress' || !course_id || !content_id) {
-      return NextResponse.json({ error: 'course_id and content_id are required.' }, { status: 400 });
+    const cid = Number(course_id);
+    const contentIdNum = Number(content_id);
+    if (action !== 'toggle_progress' || !Number.isInteger(cid) || cid <= 0 || !Number.isInteger(contentIdNum) || contentIdNum <= 0) {
+      return NextResponse.json({ error: 'Valid course_id and content_id are required.' }, { status: 400 });
+    }
+
+    const contentCheck = await client.query(
+      `SELECT id FROM website_course_contents
+       WHERE id = $1 AND course_id = $2 AND website_id = $3 AND is_published = TRUE LIMIT 1`,
+      [contentIdNum, cid, website.id]
+    );
+    if (contentCheck.rows.length === 0) {
+      return NextResponse.json({ error: 'Lesson not found or not published for this course.' }, { status: 404 });
     }
 
     const enrRes = await client.query(
@@ -230,7 +260,7 @@ export async function POST(request: any, context: any) {
            OR ($4::bigint IS NOT NULL AND (e.student_id = $4 OR l.student_id = $4))
          )
        LIMIT 1`,
-      [website.id, Number(course_id), learnerId || null, student?.id || null]
+      [website.id, cid, learnerId || null, student?.id || null]
     );
     if (enrRes.rows.length === 0) {
       return NextResponse.json({ error: 'Active course enrollment not found.' }, { status: 404 });
@@ -244,7 +274,7 @@ export async function POST(request: any, context: any) {
        ) VALUES ($1, $2, $3, $4, $5, CASE WHEN $5 THEN NOW() ELSE NULL END)
        ON CONFLICT (content_id, learner_id)
        DO UPDATE SET is_completed = EXCLUDED.is_completed, completed_at = EXCLUDED.completed_at`,
-      [website.id, Number(course_id), Number(content_id), enrollment.learner_id, Boolean(is_completed)]
+      [website.id, cid, contentIdNum, enrollment.learner_id, Boolean(is_completed)]
     );
 
     const statsRes = await client.query(
@@ -253,7 +283,7 @@ export async function POST(request: any, context: any) {
          (SELECT COUNT(*)::int FROM website_course_content_progress p
           JOIN website_course_contents cc ON cc.id = p.content_id
           WHERE p.website_id = $1 AND p.course_id = $2 AND p.learner_id = $3 AND p.is_completed = TRUE AND cc.is_published = TRUE) AS done_count`,
-      [website.id, Number(course_id), enrollment.learner_id]
+      [website.id, cid, enrollment.learner_id]
     );
 
     const totalCount = Number(statsRes.rows[0]?.total_count || 0);

@@ -759,7 +759,7 @@ function registerL1Tag(tagKey: string, sessionKey: string): void {
 }
 
 export async function fetchPanelSession<T>(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer',
+  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner',
   token: string,
   indexTags: string[],
   fetcher: () => Promise<T | null>,
@@ -787,7 +787,7 @@ export async function fetchPanelSession<T>(
 }
 
 export async function invalidatePanelSessionByToken(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer',
+  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner',
   token: string
 ): Promise<void> {
   if (!token) return;
@@ -796,7 +796,7 @@ export async function invalidatePanelSessionByToken(
 }
 
 export async function invalidatePanelSessionsByTag(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer',
+  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner',
   tag: string
 ): Promise<void> {
   if (!tag) return;
@@ -826,7 +826,7 @@ export async function invalidatePanelSessionsByTag(
 }
 
 export async function clearPanelSessions(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student'
+  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner'
 ): Promise<void> {
   await invalidateCache(`auth:panel:${panel}:*`);
 }
@@ -2017,4 +2017,163 @@ export async function invalidateTemplatesCache(websiteId?: number | string): Pro
   }
   const cleanId = String(websiteId).trim();
   await invalidateCache(`website:templates:${cleanId}:*`);
+}
+
+export async function fetchNewsCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 120
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:news:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateNewsCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:news:*');
+    return;
+  }
+  await invalidateCache(`website:news:${String(websiteId).trim()}:*`);
+}
+
+export async function fetchAwardsCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 120
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:awards:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateAwardsCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:awards:*');
+    return;
+  }
+  await invalidateCache(`website:awards:${String(websiteId).trim()}:*`);
+}
+
+export async function fetchEventsCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 90
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:events:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateEventsCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:events:*');
+    return;
+  }
+  await invalidateCache(`website:events:${String(websiteId).trim()}:*`);
+}
+
+export async function fetchAlumniCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 120
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:alumni:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateAlumniCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:alumni:*');
+    return;
+  }
+  await invalidateCache(`website:alumni:${String(websiteId).trim()}:*`);
+}
+
+export async function fetchInstitutionCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 180
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:institution:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateInstitutionCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:institution:*');
+    return;
+  }
+  await invalidateCache(`website:institution:${String(websiteId).trim()}:*`);
+}
+
+export async function fetchOfficersCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 90
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:officers:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateOfficersCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await Promise.all([
+      invalidateCache('website:officers:*'),
+      invalidateCache('website:officer_payrolls:*'),
+    ]);
+    return;
+  }
+  const cleanId = String(websiteId).trim();
+  await Promise.all([
+    invalidateCache(`website:officers:${cleanId}:*`),
+    invalidateCache(`website:officer_payrolls:${cleanId}:*`),
+  ]);
+}
+
+export async function fetchOfficerPayrollsCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 90
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:officer_payrolls:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateOfficerPayrollsCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:officer_payrolls:*');
+    return;
+  }
+  await invalidateCache(`website:officer_payrolls:${String(websiteId).trim()}:*`);
+}
+
+export async function fetchCoursesCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 120
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:courses:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateCoursesCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:courses:*');
+    return;
+  }
+  await invalidateCache(`website:courses:${String(websiteId).trim()}:*`);
 }

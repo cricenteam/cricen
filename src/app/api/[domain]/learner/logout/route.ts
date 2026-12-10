@@ -6,8 +6,13 @@ import { clearLearnerSessionCookie, revokeLearnerSession } from 'src/lib/middlew
 export async function POST(request: any, context: any) {
   try {
     const website = await resolveWebsiteFromRequest(request, context);
+    if (!website) {
+      return NextResponse.json({ success: false, error: 'Institution portal not found.' }, { status: 404 });
+    }
     const cookieName = await resolveTenantCookieName('learner', request, website?.subdomain || website?.slug);
-    const token = request.cookies?.get?.(cookieName)?.value;
+    const authHeader = request.headers?.get?.('authorization') || request.headers?.get?.('Authorization') || '';
+    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
+    const token = bearerToken || request.cookies?.get?.(cookieName)?.value;
     if (token) {
       await revokeLearnerSession(token);
     }

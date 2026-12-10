@@ -55,7 +55,9 @@ export default function LearnerDashboardPage() {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-xs text-slate-500">Loading your learning dashboard...</div>
+        <div className="py-12 flex justify-center">
+          <div className="loader loader-md" />
+        </div>
       ) : enrollments.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center space-y-3">
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">You are not enrolled in any courses yet.</p>
@@ -89,8 +91,8 @@ export default function LearnerDashboardPage() {
                       <span
                         className={`px-2 py-0.5 rounded ${
                           unlocked
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                            : 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                            ? 'bg-primary/15 text-primary dark:text-primary-light'
+                            : 'bg-secondary/15 text-secondary-dark dark:text-secondary-light'
                         }`}
                       >
                         {enr.status}
@@ -125,12 +127,19 @@ export default function LearnerDashboardPage() {
                     >
                       Open Classroom →
                     </Link>
-                  ) : (
+                  ) : enr.slug ? (
                     <Link
                       href={tenantUrl(`/courses/${enr.slug}`)}
-                      className="w-full py-2 text-center rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold"
+                      className="w-full py-2 text-center rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
                     >
                       Complete Payment
+                    </Link>
+                  ) : (
+                    <Link
+                      href={tenantUrl('/learner/payments')}
+                      className="w-full py-2 text-center rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
+                    >
+                      View Invoice
                     </Link>
                   )}
                 </div>

@@ -1,13 +1,27 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useSafeHomeRouteParams as useParams } from 'src/component/themes/TenantRouteParamsContext';
 import { motion } from 'framer-motion';
 import { toast } from 'react-hot-toast';
-import TenantGatewayModal from 'src/component/payment/TenantGatewayModal';
 export default function PayHomePage() {
     const params: any = useParams();
+    const searchParams = useSearchParams();
     const domain = params?.domain || '';
+    const statusParam = searchParams.get('status');
+    const messageParam = searchParams.get('message');
+    const [bannerNotice, setBannerNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+    useEffect(() => {
+        if (statusParam === 'success') {
+            setBannerNotice({ type: 'success', text: 'Payment verified and settled successfully.' });
+        } else if (statusParam === 'cancelled') {
+            setBannerNotice({ type: 'error', text: 'Payment checkout was cancelled before completion.' });
+        } else if (statusParam === 'failed' || statusParam === 'error') {
+            setBannerNotice({ type: 'error', text: messageParam || 'Payment verification failed.' });
+        }
+    }, [statusParam, messageParam]);
     const [identifier, setIdentifier] = useState<any>('');
     const [selectedCategory, setSelectedCategory] = useState<any>('all');
     const [searching, setSearching] = useState<any>(false);
@@ -16,6 +30,13 @@ export default function PayHomePage() {
     const [activeInvoice, setActiveInvoice] = useState<any>(null);
     const [checkoutOpen, setCheckoutOpen] = useState<any>(false);
     const [availableGateways, setAvailableGateways] = useState<any>([]);
+    const [selectedGatewayKey, setSelectedGatewayKey] = useState<string>('');
+    const [payerName, setPayerName] = useState<string>('');
+    const [payerPhone, setPayerPhone] = useState<string>('');
+    const [payerEmail, setPayerEmail] = useState<string>('');
+    const [paying, setPaying] = useState<boolean>(false);
+    const [simSession, setSimSession] = useState<any>(null);
+    const [checkoutError, setCheckoutError] = useState<string>('');
     const categories = [
         {
             title: 'Education & Tuition Fees',
@@ -75,11 +96,96 @@ export default function PayHomePage() {
         }
     };
     const openPaymentModal = (item: any) => {
+        const invGateways = item?.assigned_gateways || lookupResult?.gateways_by_purpose?.[item?.category] || availableGateways || [];
+        const firstGw = invGateways[0];
         setActiveInvoice(item);
+        setSelectedGatewayKey(firstGw ? `${firstGw.gateway_type || firstGw.code}::${firstGw.id || ''}` : '');
+        setPayerName(lookupResult?.student?.name || lookupResult?.applicant?.applicant_name || '');
+        setPayerPhone(lookupResult?.student?.phone || lookupResult?.applicant?.phone || '');
+        setPayerEmail(lookupResult?.student?.email || lookupResult?.applicant?.email || '');
+        setSimSession(null);
+        setCheckoutError('');
         setCheckoutOpen(true);
     };
     const handlePaymentSuccess = () => {
         handleSearch();
+    };
+    const handleInitiatePayment = async (e: any) => {
+        e.preventDefault();
+        if (!activeInvoice) return;
+        const invGateways = activeInvoice?.assigned_gateways || lookupResult?.gateways_by_purpose?.[activeInvoice?.category] || availableGateways || [];
+        if (invGateways.length === 0) {
+            setCheckoutError('No gateway found. Contact the counter.');
+            return;
+        }
+        const chosen = invGateways.find((g: any) => `${g.gateway_type || g.code}::${g.id || ''}` === selectedGatewayKey) || invGateways[0];
+        setPaying(true);
+        setCheckoutError('');
+        try {
+            const createUrl = domain ? `/api/${domain}/pay/create` : '/api/pay/create';
+            const res = await fetch(createUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    purpose: activeInvoice.category || 'education_fees',
+                    invoiceRef: activeInvoice.invoice_no || String(activeInvoice.id),
+                    studentId: lookupResult?.student?.id || activeInvoice.student_id,
+                    hostelId: activeInvoice.hostel_id || undefined,
+                    amount: parseFloat(activeInvoice.net_due || activeInvoice.amount || 0),
+                    currency: activeInvoice.currency || 'BDT',
+                    payerName: payerName.trim() || lookupResult?.student?.name || lookupResult?.applicant?.applicant_name || 'Student',
+                    payerEmail: payerEmail.trim() || undefined,
+                    payerPhone: payerPhone.trim() || undefined,
+                    preferredGateway: chosen.gateway_type || chosen.code,
+                    gatewayAccountId: chosen.id || undefined,
+                }),
+            });
+            const resJson = await res.json();
+            if (!res.ok || !resJson.success) {
+                throw new Error(resJson.error || 'No gateway found. Contact the counter.');
+            }
+            if (resJson.checkoutUrl && !resJson.isSimulated) {
+                window.location.href = resJson.checkoutUrl;
+                return;
+            }
+            setSimSession(resJson);
+            toast.success('Sandbox checkout initialized. Confirm below to settle.');
+        } catch (err: any) {
+            setCheckoutError(err.message || 'Payment initiation failed.');
+            toast.error(err.message || 'Payment initiation failed.');
+        } finally {
+            setPaying(false);
+        }
+    };
+    const handleConfirmSandbox = async () => {
+        if (!simSession?.transactionRecordId) return;
+        setPaying(true);
+        setCheckoutError('');
+        try {
+            const verifyUrl = domain ? `/api/${domain}/pay/verify` : '/api/pay/verify';
+            const res = await fetch(verifyUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    txId: simSession.transactionRecordId,
+                    gatewayQuery: { status: 'simulated', tran_id: simSession.invoiceRef },
+                }),
+            });
+            const resJson = await res.json();
+            if (!res.ok || !resJson.success) {
+                throw new Error(resJson.error || 'Verification failed.');
+            }
+            toast.success('Fee payment verified and settled!');
+            setCheckoutOpen(false);
+            setActiveInvoice(null);
+            setSimSession(null);
+            handlePaymentSuccess();
+        } catch (err: any) {
+            setCheckoutError(err.message || 'Verification failed.');
+            toast.error(err.message || 'Verification failed.');
+        } finally {
+            setPaying(false);
+        }
     };
     const allDues = lookupResult
         ? [
@@ -91,6 +197,18 @@ export default function PayHomePage() {
         : [];
     return (<div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
       <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
+        {bannerNotice && (
+          <div className={`p-4 rounded-xl border text-xs font-semibold flex items-center justify-between ${
+            bannerNotice.type === 'success'
+              ? 'bg-primary/10 border-primary/30 text-primary'
+              : 'bg-secondary/10 border-secondary/30 text-secondary-dark dark:text-secondary-light'
+          }`}>
+            <span>{bannerNotice.text}</span>
+            <button type="button" onClick={() => setBannerNotice(null)} className="underline ml-3 cursor-pointer">
+              Dismiss
+            </button>
+          </div>
+        )}
 
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="flex flex-col items-start gap-2 border-b border-slate-200 dark:border-slate-800 pb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-widest uppercase bg-primary/10 text-primary border border-primary/20">
@@ -300,24 +418,86 @@ export default function PayHomePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-2">
-            {(availableGateways.length > 0
-            ? availableGateways.map((gw: any) => gw.label || gw.name || gw.account_name || gw.code)
-            : [
-                'bKash Tokenized Checkout',
-                'EPS (Easy Payment System)',
-                'SSLCommerz Multi-Gateway',
-                'shurjoPay Gateway',
-                'Sonali Bank e-Payment Gateway',
-                'Stripe International',
-                'PayPal Commerce',
-                'Paddle Billing'
-            ]).map((gw: any, idx: number) => (<span key={`${gw}-${idx}`} className="text-xs font-medium text-slate-700 dark:text-slate-300 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/80 dark:bg-slate-800/60 shadow-xs">
-                {gw}
-              </span>))}
+            {availableGateways.length > 0 ? (
+              availableGateways.map((gw: any, idx: number) => (
+                <span key={`${gw.id || gw.code}-${idx}`} className="text-xs font-medium text-slate-700 dark:text-slate-300 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/80 dark:bg-slate-800/60 shadow-xs">
+                  {gw.label || gw.name || gw.account_name || gw.code}
+                </span>
+              ))
+            ) : hasSearched ? (
+              <div className="w-full p-3.5 rounded-xl border border-secondary/30 bg-secondary/10 text-secondary-dark dark:text-secondary-light text-xs font-semibold">
+                No gateway found. Contact the counter.
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Search for a student or applicant invoice above to view the active gateways assigned by institution staff.
+              </p>
+            )}
           </div>
         </div>
+        {checkoutOpen && activeInvoice && (() => {
+          const invGateways = activeInvoice?.assigned_gateways || lookupResult?.gateways_by_purpose?.[activeInvoice?.category] || availableGateways || [];
+          return (<div className="w-full bg-white/95 dark:bg-slate-900/95 border border-primary/30 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div>
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block mb-1">Inline Payment Checkout</span>
+                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
+                    {activeInvoice.title} (#{activeInvoice.invoice_no})
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Payable Amount: <strong className="font-mono text-secondary">৳{parseFloat(activeInvoice.net_due || activeInvoice.amount || 0).toFixed(2)} {activeInvoice.currency || 'BDT'}</strong>
+                  </p>
+                </div>
+                <button type="button" onClick={() => { setCheckoutOpen(false); setSimSession(null); }} className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer self-start sm:self-auto">
+                  Close Checkout
+                </button>
+              </div>
+              {checkoutError && (<div className="p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-medium">{checkoutError}</div>)}
+              {invGateways.length === 0 ? (<div className="p-5 rounded-2xl border border-secondary/30 bg-secondary/5 text-center space-y-1">
+                  <div className="text-sm font-semibold text-secondary">No gateway found. Contact the counter.</div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Online payment is not enabled for this fee category.</p>
+                </div>) : simSession ? (<div className="p-5 rounded-2xl border border-primary/25 bg-primary/5 space-y-4">
+                  <div className="text-sm font-semibold text-slate-900 dark:text-white">Sandbox Checkout Ready ({simSession.accountName || simSession.gateway})</div>
+                  <div className="text-xs text-slate-600 dark:text-slate-300 font-mono">Reference: {simSession.gatewayReference || simSession.invoiceRef} &bull; Amount: {simSession.amount} {simSession.currency}</div>
+                  <div className="flex flex-wrap gap-3">
+                    <button type="button" disabled={paying} onClick={handleConfirmSandbox} className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[160px]">
+                      {paying ? <div className="loader loader-sm loader-white" /> : 'Confirm & Settle Fee'}
+                    </button>
+                    <button type="button" onClick={() => setSimSession(null)} className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Change Gateway</button>
+                  </div>
+                </div>) : (<form onSubmit={handleInitiatePayment} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Payer Name</label>
+                      <input type="text" value={payerName} onChange={(e) => setPayerName(e.target.value)} required className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Phone Number</label>
+                      <input type="text" value={payerPhone} onChange={(e) => setPayerPhone(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Email (Optional)</label>
+                      <input type="email" value={payerEmail} onChange={(e) => setPayerEmail(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {invGateways.map((gw: any) => {
+                      const key = `${gw.gateway_type || gw.code}::${gw.id || ''}`;
+                      const active = selectedGatewayKey === key;
+                      return (<button key={key} type="button" onClick={() => setSelectedGatewayKey(key)} className={`p-3 rounded-xl border text-left transition cursor-pointer ${active ? 'border-primary bg-primary/10 text-primary' : 'border-slate-200 dark:border-slate-700 hover:border-primary/40 text-slate-700 dark:text-slate-300'}`}>
+                          <div className="text-xs font-bold uppercase">{gw.label || gw.account_name || gw.gateway_type || gw.code}</div>
+                          <div className="text-[10px] text-slate-500 mt-0.5">{gw.environment || 'sandbox'} &bull; {gw.currency || 'BDT'}</div>
+                        </button>);
+                    })}
+                  </div>
+                  <div className="flex justify-end pt-2">
+                    <button type="submit" disabled={paying} className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[160px]">
+                      {paying ? <div className="loader loader-sm loader-white" /> : `Proceed to Pay ৳${parseFloat(activeInvoice.net_due || activeInvoice.amount || 0).toFixed(2)}`}
+                    </button>
+                  </div>
+                </form>)}
+            </div>);
+        })()}
       </div>
-
-      <TenantGatewayModal isOpen={checkoutOpen} onClose={() => setCheckoutOpen(false)} invoice={activeInvoice} availableGateways={activeInvoice?.assigned_gateways || lookupResult?.gateways_by_purpose?.[activeInvoice?.category] || availableGateways} domain={domain} purpose={activeInvoice?.category || 'education_fees'} onPaymentSuccess={handlePaymentSuccess}/>
     </div>);
 }

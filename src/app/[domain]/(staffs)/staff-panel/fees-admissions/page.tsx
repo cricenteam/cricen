@@ -1,135 +1,192 @@
 'use client';
-import React, { useState } from 'react';
-export default function Page() {
-    const [searchTerm, setSearchTerm] = useState<any>('');
-    const [selectedStatus, setSelectedStatus] = useState<any>('all');
-    const [activeTab, setActiveTab] = useState<any>('overview');
-    const [isSubmitting, setIsSubmitting] = useState<any>(false);
-    const [submitted, setSubmitted] = useState<any>(false);
-    const handleAction = (e: any) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-        setTimeout(() => {
-            setIsSubmitting(false);
-            setSubmitted(true);
-            setTimeout(() => setSubmitted(false), 3000);
-        }, 600);
-    };
-    return (<div className="w-full space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Records</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">1,248</span>
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">+12% vs last term</span>
-          </div>
-        </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Active Status</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">98.4%</span>
-            <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400">Synchronized</span>
-          </div>
-        </div>
+import React, { useCallback, useContext, useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
+import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Pending Action</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">14</span>
-            <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">Needs review</span>
-          </div>
-        </div>
+export default function StaffFeesAdmissionsPage() {
+  const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [circulars, setCirculars] = useState<any[]>([]);
+  const [fees, setFees] = useState<any[]>([]);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState({
+    admission_id: '',
+    fee_title: 'Application Form Fee',
+    amount: '500',
+    late_fee: '0',
+    currency: 'BDT',
+    status: 'active',
+  });
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">System Cycle</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">2026-T1</span>
-            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Current Session</span>
-          </div>
-        </div>
+  const loadData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(getApiEndpoint('admissions/fees'));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load admission fees');
+      setCirculars(data.circulars || []);
+      setFees(data.fees || []);
+      if (data.websiteCurrency) {
+        setForm((prev) => ({ ...prev, currency: data.websiteCurrency }));
+      }
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [getApiEndpoint]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingId && !form.admission_id) {
+      toast.error('Please select an admission circular.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const method = editingId ? 'PUT' : 'POST';
+      const payload = editingId ? { id: editingId, ...form } : { action: 'create_fee', ...form };
+      const res = await fetch(getApiEndpoint('admissions/fees'), {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Save failed');
+      toast.success(data.message || 'Admission fee saved.');
+      setEditingId(null);
+      setForm((prev) => ({ ...prev, admission_id: '', fee_title: 'Application Form Fee', amount: '500', late_fee: '0', status: 'active' }));
+      await loadData();
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      const res = await fetch(getApiEndpoint(`admissions/fees?id=${id}`), { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+      toast.success('Admission fee rule deleted.');
+      await loadData();
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">Finance &bull; Fee Adjustments</span>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Admission Fee Configuration</h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Set admission application form fees, late charges, and status per admission circular.
+        </p>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2 flex-1 max-w-md">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="pending">Pending</option>
-              <option value="completed">Completed</option>
-            </select>
-
-            <button onClick={handleAction} disabled={isSubmitting} className="px-3 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition-colors cursor-pointer disabled:opacity-50">
-              {isSubmitting ? 'Processing...' : 'Apply Filters'}
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">{editingId ? 'Edit Admission Fee Rule' : 'Add Admission Fee Rule'}</h2>
+          {editingId && (
+            <button type="button" onClick={() => setEditingId(null)} className="text-xs font-semibold text-secondary hover:underline cursor-pointer">
+              Cancel Edit
             </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {!editingId && (
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Admission Circular *</label>
+              <select value={form.admission_id} onChange={(e) => setForm({ ...form, admission_id: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required>
+                <option value="">Select Circular</option>
+                {circulars.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
+              </select>
+            </div>
+          )}
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Fee Title *</label>
+            <input type="text" value={form.fee_title} onChange={(e) => setForm({ ...form, fee_title: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Amount *</label>
+            <input type="number" min="0" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Late Fee</label>
+            <input type="number" min="0" step="0.01" value={form.late_fee} onChange={(e) => setForm({ ...form, late_fee: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Currency</label>
+            <input type="text" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Status</label>
+            <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
           </div>
         </div>
 
-        {submitted && (<div className="p-2.5 rounded text-xs bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
-            <span>Action processed successfully for Admission.</span>
-            <span className="text-[10px] font-mono">OK</span>
-          </div>)}
+        <button type="submit" disabled={saving} className="px-4 py-2 min-w-[130px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer">
+          {saving ? <div className="loader loader-sm loader-white" /> : editingId ? 'Update Fee' : 'Save Admission Fee'}
+        </button>
+      </form>
 
-        
-        <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-          <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-            <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
-              <tr>
-                <th className="px-3 py-2">ID / Code</th>
-                <th className="px-3 py-2">Entity Name</th>
-                <th className="px-3 py-2">Category</th>
-                <th className="px-3 py-2">Last Updated</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2 text-right">Actions</th>
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+        {loading ? (
+          <div className="py-10 flex justify-center"><div className="loader loader-md" /></div>
+        ) : fees.length === 0 ? (
+          <p className="py-8 text-center text-xs text-slate-500">No admission fee rules configured yet.</p>
+        ) : (
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                <th className="py-2 pr-3">Circular</th>
+                <th className="py-2 pr-3">Fee Title</th>
+                <th className="py-2 pr-3">Amount</th>
+                <th className="py-2 pr-3">Late Fee</th>
+                <th className="py-2 pr-3">Collected</th>
+                <th className="py-2 pr-3">Status</th>
+                <th className="py-2">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
-              {[
-            { id: 'REC-101', name: 'Admission Primary Entry', category: 'Fees', date: '2026-10-08', status: 'Active' },
-            { id: 'REC-102', name: 'Admission Secondary Batch', category: 'Fees', date: '2026-10-07', status: 'Pending' },
-            { id: 'REC-103', name: 'Admission Fallback Registry', category: 'Fees', date: '2026-10-05', status: 'Active' },
-            { id: 'REC-104', name: 'Admission Archive Log', category: 'Fees', date: '2026-09-28', status: 'Completed' },
-        ].map((row: any, idx: any) => (<tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                  <td className="px-3 py-2 font-mono text-slate-900 dark:text-slate-200">{row.id}</td>
-                  <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">{row.name}</td>
-                  <td className="px-3 py-2 text-slate-500 dark:text-slate-400">{row.category}</td>
-                  <td className="px-3 py-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">{row.date}</td>
-                  <td className="px-3 py-2">
-                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${row.status === 'Active'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
-                : row.status === 'Pending'
-                    ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
-                    : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
-                      {row.status}
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {fees.map((f) => (
+                <tr key={f.id}>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-white">{f.circular_title}</td>
+                  <td className="py-2.5 pr-3">{f.fee_title}</td>
+                  <td className="py-2.5 pr-3 font-mono font-semibold">{f.currency} {Number(f.amount || 0).toFixed(2)}</td>
+                  <td className="py-2.5 pr-3 font-mono">{f.currency} {Number(f.late_fee || 0).toFixed(2)}</td>
+                  <td className="py-2.5 pr-3">{f.paid_count || 0} paid ({f.currency} {Number(f.collected_amount || 0).toFixed(2)})</td>
+                  <td className="py-2.5 pr-3">
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${f.status === 'active' ? 'bg-primary/15 text-primary' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
+                      {f.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right space-x-1">
-                    <button className="px-2 py-0.5 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                  <td className="py-2.5 flex gap-2">
+                    <button type="button" onClick={() => { setEditingId(f.id); setForm({ admission_id: String(f.admission_id), fee_title: f.fee_title || 'Application Form Fee', amount: String(f.amount || 0), late_fee: String(f.late_fee || 0), currency: f.currency || 'BDT', status: f.status || 'active' }); }} className="text-primary font-semibold hover:underline cursor-pointer">
                       Edit
                     </button>
-                    <button className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer">
-                      View
+                    <button type="button" onClick={() => handleDelete(f.id)} className="text-secondary font-semibold hover:underline cursor-pointer">
+                      Delete
                     </button>
                   </td>
-                </tr>))}
+                </tr>
+              ))}
             </tbody>
           </table>
-        </div>
-        
-
-        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <span>Showing 1 to 4 of 1,248 entries</span>
-          <div className="flex items-center gap-1 font-mono">
-            <button className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40">Previous</button>
-            <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded font-semibold text-slate-900 dark:text-white">1</span>
-            <button className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">Next</button>
-          </div>
-        </div>
+        )}
       </div>
-    </div>);
+    </div>
+  );
 }

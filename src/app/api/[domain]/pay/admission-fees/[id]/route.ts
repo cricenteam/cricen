@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb, pool } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { fetchAssignedGatewaysForPurpose, processSecureAdmissionFeePayment } from 'src/lib/database/paymentGateways';
+import { fetchAssignedGatewaysForPurpose } from 'src/lib/database/paymentGateways';
 export const dynamic = 'force-dynamic';
 export async function GET(request: any, context: any) {
     try {
@@ -120,45 +120,68 @@ export async function GET(request: any, context: any) {
     }
 }
 export async function POST(request: any, context: any) {
-    const client = await pool.connect();
     try {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
             return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
         }
-        const { id } = await context.params;
+        const resolvedParams = context?.params
+            ? (typeof context.params.then === 'function' ? await context.params : context.params)
+            : {};
+        const { id } = resolvedParams;
+        const tenantDomain = resolvedParams?.domain || website.domain || website.slug;
         const body = await request.json().catch(() => ({}));
         const { gateway_code, gateway_account_id, payment_details = {} } = body;
         if (!gateway_code) {
-            return NextResponse.json({ success: false, error: 'Please select an active payment gateway.' }, { status: 400 });
+            return NextResponse.json({ success: false, error: 'No gateway found. Contact the counter.' }, { status: 400 });
         }
-        await client.query('BEGIN');
-        const result = await processSecureAdmissionFeePayment({
+        const gw = String(gateway_code).toLowerCase().trim();
+        if (['cash', 'manual', 'offline', 'bank_deposit', 'cheque'].includes(gw)) {
+            return NextResponse.json({
+                success: false,
+                error: 'Counter settlements must be recorded from the Staff/Officer Counter Desk.'
+            }, { status: 403 });
+        }
+        const appRes = await queryDb(`
+          SELECT a.id, a.application_no, a.applicant_name, a.email, a.phone, a.status,
+                 COALESCE(af.amount, 500.00) AS fee_amount,
+                 COALESCE(af.currency, 'BDT') AS fee_currency,
+                 p.invoice_no, p.payment_status
+          FROM website_admission_applicants a
+          LEFT JOIN website_admission_fees af ON af.admission_id = a.admission_id AND af.status = 'active'
+          LEFT JOIN website_admission_fee_payments p ON p.applicant_id = a.id
+          WHERE a.website_id = $1 AND (CAST(a.id AS TEXT) = $2 OR a.application_no = $2)
+          ORDER BY p.id DESC LIMIT 1
+        `, [website.id, id]);
+        if (appRes.rows.length === 0) {
+            return NextResponse.json({ success: false, error: `Applicant record #${id} not found.` }, { status: 404 });
+        }
+        const app = appRes.rows[0];
+        if (app.payment_status === 'paid') {
+            return NextResponse.json({ success: false, error: 'Admission fee has already been settled.' }, { status: 400 });
+        }
+        const dueAmount = parseFloat(app.fee_amount || 500);
+        const { initiatePayment } = await import('@/lib/tenant-gateways/dispatcher');
+        const origin = new URL(request.url).origin;
+        const result = await initiatePayment({
             websiteId: website.id,
-            applicantIdentifier: id,
-            gatewayCode: gateway_code,
-            gatewayAccountId: gateway_account_id,
-            paymentDetails: payment_details,
-            client
+            domain: tenantDomain,
+            purpose: 'admission_fees',
+            invoiceRef: app.invoice_no || `INV-ADM-${app.application_no}`,
+            amount: dueAmount,
+            currency: app.fee_currency || website.currency || 'BDT',
+            payerName: app.applicant_name,
+            payerEmail: app.email,
+            payerPhone: payment_details.phone || app.phone,
+            preferredGateway: gw,
+            gatewayAccountId: gateway_account_id ? Number(gateway_account_id) : null,
+            callbackUrl: `${origin}/api/${tenantDomain}/pay/callback`,
+            cancelUrl: `${origin}/${tenantDomain}/pay?payment=cancelled`,
         });
-        if (!result.success) {
-            await client.query('ROLLBACK');
-            return NextResponse.json({ success: false, error: result.error }, { status: 400 });
-        }
-        await client.query('COMMIT');
-        return NextResponse.json({
-            success: true,
-            message: result.message || 'Admission fee verified and confirmed!',
-            transaction_id: result.transaction_id,
-            receipt: result.receipt
-        });
+        return NextResponse.json(result);
     }
     catch (error: any) {
-        await client.query('ROLLBACK');
         console.error('Error in POST /pay/admission-fees/[id]:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
-    }
-    finally {
-        client.release();
+        return NextResponse.json({ success: false, error: error.message }, { status: 400 });
     }
 }

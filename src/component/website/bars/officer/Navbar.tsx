@@ -66,7 +66,7 @@ export default function OfficerNavbar({ onToggleSidebar }: any) {
           {officer?.name || 'Officer Profile'}
         </Link>
 
-        <button type="button" onClick={handleLogout} className="px-2.5 py-1 rounded border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-xs font-medium transition-colors cursor-pointer">
+        <button type="button" onClick={handleLogout} className="px-2.5 py-1 rounded border border-secondary/30 bg-secondary/10 text-secondary hover:bg-secondary/20 text-xs font-medium transition-colors cursor-pointer">
           Sign Out
         </button>
       </div>

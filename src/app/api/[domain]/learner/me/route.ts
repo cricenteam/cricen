@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { compareLearnerPassword, getLearnerSession, hashLearnerPassword } from 'src/lib/middleware/learners';
+import {
+  compareLearnerPassword,
+  getLearnerSession,
+  hashLearnerPassword,
+  revokeAllLearnerSessions,
+} from 'src/lib/middleware/learners';
+import { invalidatePanelSessionsByTag } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
   try {
@@ -53,33 +59,50 @@ export async function PUT(request: any, context: any) {
       if (String(new_password).length < 6) {
         return NextResponse.json({ success: false, error: 'New password must be at least 6 characters.' }, { status: 400 });
       }
-      const rowRes = await queryDb(`SELECT password FROM website_course_learners WHERE id = $1 AND website_id = $2`, [session.id, website.id]);
+      if (!current_password || !String(current_password).trim()) {
+        return NextResponse.json({ success: false, error: 'Current password is required to set a new password.' }, { status: 400 });
+      }
+      const rowRes = await queryDb(
+        `SELECT password FROM website_course_learners WHERE id = $1 AND website_id = $2`,
+        [session.id, website.id]
+      );
       if (rowRes.rows.length === 0) {
         return NextResponse.json({ success: false, error: 'Account not found.' }, { status: 404 });
       }
-      if (current_password) {
-        const match = await compareLearnerPassword(current_password, rowRes.rows[0].password);
-        if (!match) {
-          return NextResponse.json({ success: false, error: 'Current password is incorrect.' }, { status: 400 });
-        }
+      const match = await compareLearnerPassword(current_password, rowRes.rows[0].password);
+      if (!match) {
+        return NextResponse.json({ success: false, error: 'Current password is incorrect.' }, { status: 400 });
       }
       const hashed = await hashLearnerPassword(new_password);
-      await queryDb(`UPDATE website_course_learners SET password = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`, [hashed, session.id]);
+      await queryDb(
+        `UPDATE website_course_learners SET password = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`,
+        [hashed, session.id]
+      );
+      await revokeAllLearnerSessions(website.id, session.id);
     }
 
     const upd = await queryDb(
       `UPDATE website_course_learners
        SET name = COALESCE($1, name),
-           phone = COALESCE($2, phone),
+           phone = CASE WHEN $2::boolean THEN $3 ELSE phone END,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $3 AND website_id = $4
+       WHERE id = $4 AND website_id = $5
        RETURNING id, website_id, student_id, enrollment_uid, name, email, phone`,
-      [name?.trim() || null, phone !== undefined ? phone?.trim() || null : null, session.id, website.id]
+      [
+        name !== undefined && String(name).trim() ? String(name).trim() : null,
+        phone !== undefined,
+        phone !== undefined && String(phone).trim() ? String(phone).trim() : null,
+        session.id,
+        website.id,
+      ]
     );
+
+    await invalidatePanelSessionsByTag('learner', `learner:${session.id}`);
 
     return NextResponse.json({
       success: true,
-      message: 'Learner profile updated.',
+      message: new_password ? 'Password updated. Please sign in again with your new password.' : 'Learner profile updated.',
+      passwordChanged: Boolean(new_password),
       learner: upd.rows[0],
     });
   } catch (error: any) {

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState, useContext, useMemo } from 'react';
+import React, { useEffect, useState, useContext, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 
@@ -10,16 +11,20 @@ interface CourseChatWorkstationProps {
 
 export default function CourseChatWorkstation({ portalLabel }: CourseChatWorkstationProps) {
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
+  const searchParams = useSearchParams();
+  const initialCourseIdParam = searchParams.get('courseId');
   const [courses, setCourses] = useState<any[]>([]);
   const [activeCourseId, setActiveCourseId] = useState<number | null>(null);
   const [actor, setActor] = useState<any>(null);
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
+  const [busyMessageId, setBusyMessageId] = useState<number | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [newMessage, setNewMessage] = useState('');
   const [replyTo, setReplyTo] = useState<any>(null);
 
-  const loadChat = async (courseIdParam?: number | null) => {
+  const loadChat = useCallback(async (courseIdParam?: number | null) => {
     try {
       setLoading(true);
       const qs = courseIdParam ? `?courseId=${courseIdParam}` : '';
@@ -35,14 +40,18 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
     } finally {
       setLoading(false);
     }
-  };
+  }, [getApiEndpoint]);
 
   useEffect(() => {
-    loadChat();
-  }, [getApiEndpoint]);
+    const parsed = initialCourseIdParam && Number.isFinite(Number(initialCourseIdParam))
+      ? Number(initialCourseIdParam)
+      : null;
+    loadChat(parsed);
+  }, [loadChat, initialCourseIdParam]);
 
   const handleSelectCourse = (cid: number) => {
     setReplyTo(null);
+    setConfirmDeleteId(null);
     loadChat(cid);
   };
 
@@ -73,7 +82,8 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
   };
 
   const handleModerate = async (msgId: number, updates: { is_pinned?: boolean; is_resolved?: boolean }) => {
-    if (!activeCourseId) return;
+    if (!activeCourseId || busyMessageId !== null) return;
+    setBusyMessageId(msgId);
     try {
       const res = await fetch(getApiEndpoint('courses/chat'), {
         method: 'PUT',
@@ -91,11 +101,14 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
       await loadChat(activeCourseId);
     } catch (err: any) {
       toast.error(err.message);
+    } finally {
+      setBusyMessageId(null);
     }
   };
 
   const handleDelete = async (msgId: number) => {
-    if (!activeCourseId) return;
+    if (!activeCourseId || busyMessageId !== null) return;
+    setBusyMessageId(msgId);
     try {
       const res = await fetch(getApiEndpoint(`courses/chat?id=${msgId}&courseId=${activeCourseId}`), {
         method: 'DELETE',
@@ -103,9 +116,12 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Delete failed');
       toast.success('Message deleted');
+      setConfirmDeleteId(null);
       await loadChat(activeCourseId);
     } catch (err: any) {
       toast.error(err.message);
+    } finally {
+      setBusyMessageId(null);
     }
   };
 
@@ -126,13 +142,13 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
   const roleBadge = (type: string) => {
     switch (type) {
       case 'teacher':
-        return 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300';
+        return 'bg-primary/15 text-primary dark:bg-primary/25 dark:text-primary-light';
       case 'staff':
-        return 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300';
+        return 'bg-secondary/15 text-secondary-dark dark:bg-secondary/25 dark:text-secondary-light';
       case 'student':
-        return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
+        return 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100';
       default:
-        return 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300';
+        return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
     }
   };
 
@@ -218,7 +234,9 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
 
               <div className="flex-1 p-4 space-y-4 overflow-y-auto max-h-[58vh]">
                 {loading ? (
-                  <p className="text-xs text-slate-500 py-8 text-center">Loading messages...</p>
+                  <div className="py-8 flex justify-center">
+                    <div className="loader loader-md" />
+                  </div>
                 ) : topLevel.length === 0 ? (
                   <p className="text-xs text-slate-500 py-12 text-center">
                     No discussion threads yet. Ask a question or post an announcement below!
@@ -228,12 +246,13 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                     const isMine =
                       actor && msg.sender_type === actor.type && Number(msg.sender_id) === Number(actor.id);
                     const children = repliesByParent[msg.id] || [];
+                    const isBusy = busyMessageId === msg.id;
                     return (
                       <div
                         key={msg.id}
                         className={`rounded-xl border p-3.5 space-y-2.5 ${
                           msg.is_pinned
-                            ? 'border-amber-300 dark:border-amber-700/70 bg-amber-50/40 dark:bg-amber-950/10'
+                            ? 'border-secondary/40 bg-secondary/5 dark:bg-secondary/10'
                             : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40'
                         }`}
                       >
@@ -246,12 +265,12 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                               {msg.sender_type}
                             </span>
                             {msg.is_pinned && (
-                              <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+                              <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-secondary/15 text-secondary-dark dark:text-secondary-light">
                                 Pinned
                               </span>
                             )}
                             {msg.is_resolved && (
-                              <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
+                              <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-primary/15 text-primary dark:text-primary-light">
                                 Resolved
                               </span>
                             )}
@@ -264,7 +283,8 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                             <button
                               type="button"
                               onClick={() => setReplyTo(msg)}
-                              className="text-primary hover:underline font-medium cursor-pointer"
+                              disabled={isBusy}
+                              className="text-primary hover:underline font-medium cursor-pointer disabled:opacity-50"
                             >
                               Reply
                             </button>
@@ -272,28 +292,52 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                               <>
                                 <button
                                   type="button"
+                                  disabled={isBusy}
                                   onClick={() => handleModerate(msg.id, { is_pinned: !msg.is_pinned })}
-                                  className="text-amber-600 dark:text-amber-400 hover:underline font-medium cursor-pointer"
+                                  className="text-secondary hover:underline font-medium cursor-pointer disabled:opacity-50"
                                 >
                                   {msg.is_pinned ? 'Unpin' : 'Pin'}
                                 </button>
                                 <button
                                   type="button"
+                                  disabled={isBusy}
                                   onClick={() => handleModerate(msg.id, { is_resolved: !msg.is_resolved })}
-                                  className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium cursor-pointer"
+                                  className="text-primary hover:underline font-medium cursor-pointer disabled:opacity-50"
                                 >
                                   {msg.is_resolved ? 'Reopen' : 'Resolve'}
                                 </button>
                               </>
                             )}
                             {(actor?.canModerate || isMine) && (
-                              <button
-                                type="button"
-                                onClick={() => handleDelete(msg.id)}
-                                className="text-rose-600 dark:text-rose-400 hover:underline font-medium cursor-pointer"
-                              >
-                                Delete
-                              </button>
+                              confirmDeleteId === msg.id ? (
+                                <span className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => handleDelete(msg.id)}
+                                    className="text-secondary-dark dark:text-secondary-light font-semibold hover:underline cursor-pointer disabled:opacity-50"
+                                  >
+                                    Confirm Delete
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="text-slate-500 hover:underline cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => setConfirmDeleteId(msg.id)}
+                                  className="text-secondary-dark dark:text-secondary-light hover:underline font-medium cursor-pointer disabled:opacity-50"
+                                >
+                                  Delete
+                                </button>
+                              )
                             )}
                           </div>
                         </div>
@@ -325,13 +369,35 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                                       </span>
                                     </div>
                                     {(actor?.canModerate || repMine) && (
-                                      <button
-                                        type="button"
-                                        onClick={() => handleDelete(rep.id)}
-                                        className="text-[11px] text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
-                                      >
-                                        Delete
-                                      </button>
+                                      confirmDeleteId === rep.id ? (
+                                        <span className="flex items-center gap-1.5 text-[11px]">
+                                          <button
+                                            type="button"
+                                            disabled={busyMessageId === rep.id}
+                                            onClick={() => handleDelete(rep.id)}
+                                            className="text-secondary-dark dark:text-secondary-light font-semibold hover:underline cursor-pointer disabled:opacity-50"
+                                          >
+                                            Confirm
+                                          </button>
+                                          <button
+                                            type="button"
+                                            disabled={busyMessageId === rep.id}
+                                            onClick={() => setConfirmDeleteId(null)}
+                                            className="text-slate-500 hover:underline cursor-pointer"
+                                          >
+                                            Cancel
+                                          </button>
+                                        </span>
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          disabled={busyMessageId === rep.id}
+                                          onClick={() => setConfirmDeleteId(rep.id)}
+                                          className="text-[11px] text-secondary-dark dark:text-secondary-light hover:underline cursor-pointer disabled:opacity-50"
+                                        >
+                                          Delete
+                                        </button>
+                                      )
                                     )}
                                   </div>
                                   <p className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
@@ -357,7 +423,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                     <button
                       type="button"
                       onClick={() => setReplyTo(null)}
-                      className="text-rose-500 font-semibold ml-2 cursor-pointer"
+                      className="text-secondary font-semibold ml-2 cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -374,9 +440,9 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                   <button
                     type="submit"
                     disabled={posting || !newMessage.trim()}
-                    className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer self-end"
+                    className="px-4 py-2 min-w-[84px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer self-end"
                   >
-                    {posting ? 'Posting...' : replyTo ? 'Send Reply' : 'Post'}
+                    {posting ? <div className="loader loader-sm loader-white" /> : replyTo ? 'Send Reply' : 'Post'}
                   </button>
                 </div>
               </form>

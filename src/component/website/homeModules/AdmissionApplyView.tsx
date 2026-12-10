@@ -5,7 +5,6 @@ import { toast } from 'react-hot-toast';
 import Link from 'next/link';
 import Image from 'next/image';
 import AdmissionApplyForm from 'src/component/forms/AdmissionApplyForm';
-import UniversalGatewayCheckout from 'src/component/payment/UniversalGatewayCheckout';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { validateImageDimensions } from 'src/lib/imageResizer';
 import { FiCheckCircle, FiCreditCard, FiArrowRight, FiCopy, FiAlertCircle, FiPrinter, FiFileText, FiUpload, FiAward, FiCalendar, FiUser, FiShield, FiLock } from 'react-icons/fi';
@@ -15,7 +14,7 @@ const ApplyFlowContent = () => {
     const router = useRouter();
     const admissionIdParam = searchParams.get('admission_id') || searchParams.get('circular_id');
     const urlEmail = searchParams.get('email') || '';
-    const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
+    const { getApiEndpoint, tenantUrl, domain } = useContext<any>(TenantWebsiteContext);
     const [circulars, setCirculars] = useState<any>([]);
     const [selectedCircular, setSelectedCircular] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
@@ -23,6 +22,10 @@ const ApplyFlowContent = () => {
     const [activeApplicant, setActiveApplicant] = useState<any>(null);
     const [availableGateways, setAvailableGateways] = useState<any>([]);
     const [checkoutOpen, setCheckoutOpen] = useState<any>(false);
+    const [selectedGatewayKey, setSelectedGatewayKey] = useState<string>('');
+    const [payingGateway, setPayingGateway] = useState<boolean>(false);
+    const [simSession, setSimSession] = useState<any>(null);
+    const [checkoutError, setCheckoutError] = useState<string>('');
     const [submittingForm, setSubmittingForm] = useState<any>(false);
     const [clearingPayment, setClearingPayment] = useState<any>(false);
     const [paymentTxnId, setPaymentTxnId] = useState<any>('');
@@ -292,26 +295,26 @@ const ApplyFlowContent = () => {
     };
     if (loading) {
         return (<div className="w-full min-h-[50vh] flex justify-center items-center">
-        <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin"/>
+        <div className="loader loader-md"/>
       </div>);
     }
     return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-4xl mx-auto space-y-6">
         <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
           <div className="grid grid-cols-4 gap-2 text-center text-xs">
-            <div className={`p-2 rounded-xl transition ${currentStep === 'form' ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-800' : 'text-slate-400'}`}>
+            <div className={`p-2 rounded-xl transition ${currentStep === 'form' ? 'bg-primary/10 text-primary font-bold border border-primary/25' : 'text-slate-400'}`}>
               <span className="block text-[10px] uppercase tracking-wider">Step 1</span>
               <span>Profile Info</span>
             </div>
-            <div className={`p-2 rounded-xl transition ${currentStep === 'payment' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800' : 'text-slate-400'}`}>
+            <div className={`p-2 rounded-xl transition ${currentStep === 'payment' ? 'bg-primary/10 text-primary font-bold border border-primary/25' : 'text-slate-400'}`}>
               <span className="block text-[10px] uppercase tracking-wider">Step 2</span>
               <span>Fee Payment</span>
             </div>
-            <div className={`p-2 rounded-xl transition ${currentStep === 'upload' ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 font-bold border border-purple-200 dark:border-purple-800' : 'text-slate-400'}`}>
+            <div className={`p-2 rounded-xl transition ${currentStep === 'upload' ? 'bg-secondary/10 text-secondary font-bold border border-secondary/25' : 'text-slate-400'}`}>
               <span className="block text-[10px] uppercase tracking-wider">Step 3</span>
               <span>Photo &amp; Signature</span>
             </div>
-            <div className={`p-2 rounded-xl transition ${currentStep === 'completed' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800' : 'text-slate-400'}`}>
+            <div className={`p-2 rounded-xl transition ${currentStep === 'completed' ? 'bg-primary/15 text-primary font-bold border border-primary/30' : 'text-slate-400'}`}>
               <span className="block text-[10px] uppercase tracking-wider">Step 4</span>
               <span>Summary Slip</span>
             </div>
@@ -321,7 +324,7 @@ const ApplyFlowContent = () => {
         {currentStep === 'form' && selectedCircular && (<motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
               <div className="space-y-1.5">
-                <span className="text-xs uppercase tracking-[0.25em] font-semibold text-blue-600 bg-blue-50 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200 dark:border-blue-800 px-3 py-1 rounded-full inline-block">
+                <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-full inline-block">
                   Intake Session: {selectedCircular.session_name || 'Academic'}
                 </span>
                 <h1 className="font-serif text-2xl sm:text-3xl font-normal text-slate-900 dark:text-white">
@@ -337,7 +340,7 @@ const ApplyFlowContent = () => {
                 <span className="text-2xl font-bold font-mono text-slate-900 dark:text-white">
                   ৳{parseFloat(selectedCircular.fee_amount || 500).toFixed(2)}
                 </span>{' '}
-                <span className="text-xs font-semibold text-blue-600">
+                <span className="text-xs font-semibold text-primary">
                   {selectedCircular.fee_currency || 'BDT'}
                 </span>
               </div>
@@ -348,7 +351,7 @@ const ApplyFlowContent = () => {
 
         {currentStep === 'payment' && activeApplicant && (<motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
             <div className="text-center space-y-2 border-b border-slate-100 dark:border-slate-800 pb-5">
-              <div className="w-12 h-12 bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 rounded-full flex items-center justify-center mx-auto text-xl">
+              <div className="w-12 h-12 bg-primary/15 text-primary rounded-full flex items-center justify-center mx-auto text-xl">
                 <FiCreditCard />
               </div>
               <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-white">
@@ -362,7 +365,7 @@ const ApplyFlowContent = () => {
             <div className="bg-slate-50 dark:bg-slate-850 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-3 text-xs">
               <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-2">
                 <span className="text-slate-500">Application Tracking:</span>
-                <span className="font-mono font-bold text-sm text-blue-600">{activeApplicant.application_no}</span>
+                <span className="font-mono font-bold text-sm text-primary">{activeApplicant.application_no}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">Candidate Name:</span>
@@ -374,7 +377,7 @@ const ApplyFlowContent = () => {
               </div>
               <div className="flex justify-between items-center border-t border-slate-200 dark:border-slate-700 pt-2">
                 <span className="text-slate-500 font-bold">Total Application Fee:</span>
-                <span className="font-mono font-bold text-lg text-emerald-600">
+                <span className="font-mono font-bold text-lg text-primary">
                   ৳{parseFloat(activeApplicant.fee_amount || 500).toFixed(2)} {activeApplicant.fee_currency || 'BDT'}
                 </span>
               </div>
@@ -386,27 +389,109 @@ const ApplyFlowContent = () => {
                   Choose Online Payment Gateway:
                 </label>
                 {availableGateways && availableGateways.length > 0 ? (<div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {availableGateways.map((gw: any) => (<button key={gw.code} type="button" onClick={() => setCheckoutOpen(true)} className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/20 text-center transition group cursor-pointer">
-                        <div className="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 capitalize">
-                          {gw.label || gw.code}
+                    {availableGateways.map((gw: any) => {
+                      const key = `${gw.gateway_type || gw.code}::${gw.id || ''}`;
+                      const active = selectedGatewayKey === key;
+                      return (<button key={key} type="button" onClick={() => { setSelectedGatewayKey(key); setSimSession(null); setCheckoutError(''); setCheckoutOpen(true); }} className={`p-3 rounded-xl border text-center transition group cursor-pointer ${active ? 'border-primary bg-primary/10 text-primary' : 'border-slate-200 dark:border-slate-700 hover:border-primary/40 text-slate-800 dark:text-slate-200'}`}>
+                        <div className="text-xs font-bold capitalize">
+                          {gw.label || gw.account_name || gw.gateway_type || gw.code}
                         </div>
-                        <span className="text-[10px] text-slate-400 block mt-0.5">100% Secured</span>
-                      </button>))}
-                  </div>) : (<div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-500 text-center">
-                    Instant Online Payment Available (bKash, Nagad, Cards &amp; Mobile Banking)
+                        <span className="text-[10px] text-slate-400 block mt-0.5">{gw.environment || 'sandbox'} &bull; {gw.currency || 'BDT'}</span>
+                      </button>);
+                    })}
+                  </div>) : (<div className="p-4 rounded-xl bg-secondary/10 border border-secondary/30 text-xs font-semibold text-secondary text-center">
+                    No gateway found. Contact the counter.
                   </div>)}
               </div>
 
-              <div className="pt-2">
-                <button type="button" onClick={() => setCheckoutOpen(true)} className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md shadow-emerald-600/20 hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-                  <FiLock className="w-4 h-4"/>
-                  <span>Pay Application Fee Online (৳{parseFloat(activeApplicant.fee_amount || 500).toFixed(2)}) &rarr;</span>
+              {checkoutError && (<div className="p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-medium">{checkoutError}</div>)}
+
+              {simSession ? (<div className="p-4 rounded-xl border border-primary/30 bg-primary/5 space-y-3">
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">Sandbox Checkout Initialized ({simSession.accountName || simSession.gateway})</div>
+                  <div className="text-[11px] font-mono text-slate-600 dark:text-slate-300">Ref: {simSession.gatewayReference || simSession.invoiceRef} &bull; {simSession.amount} {simSession.currency}</div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={payingGateway} onClick={async () => {
+                        setPayingGateway(true);
+                        setCheckoutError('');
+                        try {
+                            const resolvedDomain = domain || tenantUrl || '';
+                            const verifyUrl = resolvedDomain ? `/api/${resolvedDomain}/pay/verify` : '/api/pay/verify';
+                            const res = await fetch(verifyUrl, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ txId: simSession.transactionRecordId, gatewayQuery: { status: 'simulated', tran_id: simSession.invoiceRef } }),
+                            });
+                            const resJson = await res.json();
+                            if (!res.ok || !resJson.success) throw new Error(resJson.error || 'Verification failed.');
+                            setCheckoutOpen(false);
+                            setSimSession(null);
+                            toast.success('Admission fee confirmed and settled! Please upload candidate photo and signature.');
+                            setActiveApplicant((prev: any) => ({
+                                ...prev,
+                                status: 'paid',
+                                payment_status: 'paid',
+                                transaction_id: resJson.transaction?.gateway_reference || `TXN-ADM-${Date.now()}`
+                            }));
+                            setCurrentStep('upload');
+                        } catch (err: any) {
+                            setCheckoutError(err.message || 'Verification failed.');
+                            toast.error(err.message || 'Verification failed.');
+                        } finally {
+                            setPayingGateway(false);
+                        }
+                    }} className="px-5 py-2.5 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl text-xs cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[160px]">
+                      {payingGateway ? <div className="loader loader-sm loader-white" /> : 'Confirm & Settle Fee'}
+                    </button>
+                    <button type="button" onClick={() => setSimSession(null)} className="px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Cancel</button>
+                  </div>
+                </div>) : (<div className="pt-2">
+                <button type="button" disabled={payingGateway || !availableGateways || availableGateways.length === 0} onClick={async () => {
+                    if (!availableGateways || availableGateways.length === 0) {
+                        setCheckoutError('No gateway found. Contact the counter.');
+                        return;
+                    }
+                    const chosen = availableGateways.find((g: any) => `${g.gateway_type || g.code}::${g.id || ''}` === selectedGatewayKey) || availableGateways[0];
+                    setPayingGateway(true);
+                    setCheckoutError('');
+                    try {
+                        const resolvedDomain = domain || tenantUrl || '';
+                        const createUrl = resolvedDomain ? `/api/${resolvedDomain}/pay/create` : '/api/pay/create';
+                        const res = await fetch(createUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                purpose: 'admission_fees',
+                                invoiceRef: `INV-ADM-${activeApplicant.application_no}`,
+                                amount: parseFloat(activeApplicant.fee_amount || 500),
+                                currency: activeApplicant.fee_currency || 'BDT',
+                                payerName: activeApplicant.applicant_name || 'Applicant',
+                                payerEmail: activeApplicant.email || undefined,
+                                payerPhone: activeApplicant.phone || undefined,
+                                preferredGateway: chosen.gateway_type || chosen.code,
+                                gatewayAccountId: chosen.id || undefined,
+                            }),
+                        });
+                        const resJson = await res.json();
+                        if (!res.ok || !resJson.success) throw new Error(resJson.error || 'No gateway found. Contact the counter.');
+                        if (resJson.checkoutUrl && !resJson.isSimulated) {
+                            window.location.href = resJson.checkoutUrl;
+                            return;
+                        }
+                        setSimSession(resJson);
+                    } catch (err: any) {
+                        setCheckoutError(err.message || 'Payment initiation failed.');
+                        toast.error(err.message || 'Payment initiation failed.');
+                    } finally {
+                        setPayingGateway(false);
+                    }
+                }} className="w-full py-3.5 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl text-xs shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
+                  {payingGateway ? <div className="loader loader-sm loader-white" /> : <><FiLock className="w-4 h-4"/><span>Pay Application Fee Online (৳{parseFloat(activeApplicant.fee_amount || 500).toFixed(2)}) &rarr;</span></>}
                 </button>
                 <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400 mt-2">
-                  <FiShield className="w-3.5 h-3.5 text-emerald-500"/>
+                  <FiShield className="w-3.5 h-3.5 text-primary"/>
                   <span>256-bit Encrypted Transaction &bull; Direct Merchant Settlement</span>
                 </div>
-              </div>
+              </div>)}
 
               <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
                 <details className="text-xs text-slate-500 cursor-pointer">
@@ -422,33 +507,11 @@ const ApplyFlowContent = () => {
                 </details>
               </div>
             </div>
-
-            <UniversalGatewayCheckout isOpen={checkoutOpen} onClose={() => setCheckoutOpen(false)} invoice={{
-                id: activeApplicant.id,
-                category: 'admission_fees',
-                category_label: 'Admission Application Fee',
-                invoice_no: `INV-ADM-${activeApplicant.application_no}`,
-                title: `Admission Fee — ${activeApplicant.circular_title || 'Application'}`,
-                amount: parseFloat(activeApplicant.fee_amount || 500),
-                net_due: parseFloat(activeApplicant.fee_amount || 500),
-                currency: activeApplicant.fee_currency || 'BDT',
-                payment_status: 'pending'
-            }} availableGateways={availableGateways} domain={tenantUrl || ''} apiEndpoint={getApiEndpoint ? getApiEndpoint('pay/process') : '/api/pay/process'} onPaymentSuccess={(receipt: any) => {
-                setCheckoutOpen(false);
-                toast.success('Admission fee confirmed and settled! Please upload candidate photo and signature.');
-                setActiveApplicant((prev: any) => ({
-                    ...prev,
-                    status: 'paid',
-                    payment_status: 'paid',
-                    transaction_id: receipt?.transaction_id || `TXN-ADM-${Date.now()}`
-                }));
-                setCurrentStep('upload');
-            }}/>
           </motion.div>)}
 
         {currentStep === 'upload' && activeApplicant && (<motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
             <div className="text-center space-y-2 border-b border-slate-100 dark:border-slate-800 pb-5">
-              <div className="w-12 h-12 bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 rounded-full flex items-center justify-center mx-auto text-xl">
+              <div className="w-12 h-12 bg-secondary/15 text-secondary rounded-full flex items-center justify-center mx-auto text-xl">
                 <FiUpload />
               </div>
               <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-white">
@@ -467,7 +530,7 @@ const ApplyFlowContent = () => {
                 <div className="w-32 h-32 mx-auto border-2 border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 overflow-hidden flex items-center justify-center">
                   {photoPreview ? (<Image src={photoPreview} alt="Photo Preview" width={128} height={128} className="w-full h-full object-cover"/>) : (<span className="text-[10px] text-slate-400">Square Photo</span>)}
                 </div>
-                <label className="inline-block px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-semibold cursor-pointer transition shadow-xs">
+                <label className="inline-block px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold cursor-pointer transition shadow-xs">
                   <span>Choose Photo</span>
                   <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden"/>
                 </label>
@@ -481,7 +544,7 @@ const ApplyFlowContent = () => {
                 <div className="w-44 h-16 mx-auto border-2 border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 overflow-hidden flex items-center justify-center">
                   {signaturePreview ? (<Image src={signaturePreview} alt="Signature Preview" width={176} height={64} className="w-full h-full object-contain"/>) : (<span className="text-[10px] text-slate-400">150x50 Signature</span>)}
                 </div>
-                <label className="inline-block px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-semibold cursor-pointer transition shadow-xs">
+                <label className="inline-block px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold cursor-pointer transition shadow-xs">
                   <span>Choose Signature</span>
                   <input type="file" accept="image/*" onChange={handleSignatureUpload} className="hidden"/>
                 </label>
@@ -490,11 +553,8 @@ const ApplyFlowContent = () => {
             </div>
 
             <div className="pt-2">
-              <button type="button" onClick={handleCompleteUpload} disabled={uploadingMedia || !photoPreview || !signaturePreview} className="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs shadow-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
-                {uploadingMedia ? (<>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"/>
-                    <span>Uploading Documents &amp; Finalizing Intake...</span>
-                  </>) : (<>
+              <button type="button" onClick={handleCompleteUpload} disabled={uploadingMedia || !photoPreview || !signaturePreview} className="w-full py-3.5 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl text-xs shadow-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
+                {uploadingMedia ? (<div className="loader loader-sm loader-white"/>) : (<>
                     <FiCheckCircle className="w-4 h-4"/>
                     <span>Save &amp; Complete Application &rarr;</span>
                   </>)}
@@ -503,16 +563,16 @@ const ApplyFlowContent = () => {
           </motion.div>)}
 
         {currentStep === 'completed' && activeApplicant && (<motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="space-y-6">
-            <div className="print:hidden flex flex-wrap items-center justify-between gap-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-4">
-              <div className="flex items-center gap-2.5 text-xs font-bold text-emerald-900 dark:text-emerald-200">
-                <FiCheckCircle className="text-emerald-600 w-5 h-5"/>
+            <div className="print:hidden flex flex-wrap items-center justify-between gap-3 bg-primary/10 border border-primary/25 rounded-2xl p-4">
+              <div className="flex items-center gap-2.5 text-xs font-bold text-primary">
+                <FiCheckCircle className="text-primary w-5 h-5"/>
                 <span>Application Submitted Successfully &bull; Status: COMPLETED</span>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => window.print()} className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
                   <FiPrinter className="w-3.5 h-3.5"/> Print Slip
                 </button>
-                {activeApplicant.selection_method === 'exam' && (<Link href={`/admission/admit-card?query=${encodeURIComponent(activeApplicant.application_no)}`} className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
+                {activeApplicant.selection_method === 'exam' && (<Link href={`/admission/admit-card?query=${encodeURIComponent(activeApplicant.application_no)}`} className="px-4 py-2 bg-secondary hover:bg-secondary-dark text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
                     <FiFileText className="w-3.5 h-3.5"/> Download Admit Card
                   </Link>)}
                 <Link href="/admission/results" className="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-semibold shadow-xs hover:bg-slate-50 transition flex items-center gap-1.5">
@@ -535,7 +595,7 @@ const ApplyFlowContent = () => {
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="inline-block px-3 py-1 bg-emerald-600 text-white text-[11px] font-bold uppercase rounded">
+                  <span className="inline-block px-3 py-1 bg-primary text-white text-[11px] font-bold uppercase rounded">
                     PAID &amp; COMPLETED
                   </span>
                   <p className="text-[10px] text-slate-500 font-mono mt-1">
@@ -549,11 +609,11 @@ const ApplyFlowContent = () => {
                   <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
                     <div>
                       <span className="text-[10px] text-slate-500 uppercase font-bold block">Application Tracking No</span>
-                      <span className="font-mono font-bold text-base text-blue-700">{activeApplicant.application_no}</span>
+                      <span className="font-mono font-bold text-base text-primary">{activeApplicant.application_no}</span>
                     </div>
                     {activeApplicant.exam_roll && (<div>
                         <span className="text-[10px] text-slate-500 uppercase font-bold block">Assigned Exam Roll</span>
-                        <span className="font-mono font-bold text-base text-purple-700">{activeApplicant.exam_roll}</span>
+                        <span className="font-mono font-bold text-base text-secondary">{activeApplicant.exam_roll}</span>
                       </div>)}
                   </div>
 
@@ -573,7 +633,7 @@ const ApplyFlowContent = () => {
                       </tr>
                       <tr>
                         <td className="py-1 font-bold text-slate-500">Fee Payment:</td>
-                        <td className="py-1 font-bold text-emerald-700">
+                        <td className="py-1 font-bold text-primary">
                           ৳{parseFloat(activeApplicant.fee_amount || 500).toFixed(2)} {activeApplicant.fee_currency || 'BDT'} (PAID)
                         </td>
                       </tr>
@@ -604,7 +664,7 @@ const ApplyFlowContent = () => {
 };
 export default function AdmissionApplyPage() {
     return (<Suspense fallback={<div className="p-16 flex justify-center items-center">
-          <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin"/>
+          <div className="loader loader-md"/>
         </div>}>
       <ApplyFlowContent />
     </Suspense>);

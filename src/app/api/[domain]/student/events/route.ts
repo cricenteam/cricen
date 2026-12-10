@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
+import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { getStudentSession } from 'src/lib/middleware/students';
 import { notifyStaffAllowed } from 'src/lib/notifications/service';
+import { fetchEventsCache, invalidateEventsCache } from 'src/lib/redis/redisClient';
+
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -17,47 +19,44 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Forbidden: Access denied to foreign institution resources.' }, { status: 403 });
         }
         const studentId = session.id;
-        const eventsRes = await queryDb(`SELECT 
-         e.*,
-         COALESCE(e.interested_count, (SELECT COUNT(*)::int FROM website_events_interested wei WHERE wei.event_id = e.id), 0)::int AS interested_count,
-         (SELECT COUNT(*)::int FROM website_events_applicants ea WHERE ea.event_id = e.id) AS total_applicants,
-         EXISTS (
-           SELECT 1 FROM website_events_applicants ea 
-           WHERE ea.event_id = e.id AND ea.student_id = $1
-         ) AS is_registered,
-         EXISTS (
-           SELECT 1 FROM website_events_interested wei 
-           WHERE wei.event_id = e.id AND wei.student_id = $1
-         ) AS is_interested
-       FROM website_events e
-       WHERE e.website_id = $2 AND e.is_active = TRUE
-       ORDER BY 
-         CASE WHEN e.event_date >= CURRENT_DATE THEN 0 ELSE 1 END ASC,
-         CASE WHEN e.event_date >= CURRENT_DATE THEN e.event_date END ASC,
-         e.event_date DESC,
-         e.id DESC`, [studentId, website.id]);
-        const events = eventsRes.rows;
-        const joinedEventIds = events
-            .filter((e: any) => e.is_registered)
-            .map((e: any) => String(e.id));
-        const interestedEventIds = events
-            .filter((e: any) => e.is_interested)
-            .map((e: any) => String(e.id));
-        const payload = {
-            events,
-            joinedEventIds,
-            interestedEventIds,
-            totalEvents: events.length,
-            registeredCount: joinedEventIds.length,
-            interestedCount: interestedEventIds.length,
-        };
+        const payload = await fetchEventsCache(website.id, `student:${studentId}:list`, async () => {
+            const eventsRes = await queryDb(`SELECT 
+             e.*,
+             COALESCE(e.interested_count, (SELECT COUNT(*)::int FROM website_events_interested wei WHERE wei.event_id = e.id), 0)::int AS interested_count,
+             (SELECT COUNT(*)::int FROM website_events_applicants ea WHERE ea.event_id = e.id) AS total_applicants,
+             EXISTS (
+               SELECT 1 FROM website_events_applicants ea 
+               WHERE ea.event_id = e.id AND ea.student_id = $1
+             ) AS is_registered,
+             EXISTS (
+               SELECT 1 FROM website_events_interested wei 
+               WHERE wei.event_id = e.id AND wei.student_id = $1
+             ) AS is_interested
+           FROM website_events e
+           WHERE e.website_id = $2 AND e.is_active = TRUE
+           ORDER BY 
+             CASE WHEN e.event_date >= CURRENT_DATE THEN 0 ELSE 1 END ASC,
+             CASE WHEN e.event_date >= CURRENT_DATE THEN e.event_date END ASC,
+             e.event_date DESC,
+             e.id DESC`, [studentId, website.id]);
+            const events = eventsRes.rows;
+            const joinedEventIds = events.filter((e: any) => e.is_registered).map((e: any) => String(e.id));
+            const interestedEventIds = events.filter((e: any) => e.is_interested).map((e: any) => String(e.id));
+            return {
+                events,
+                joinedEventIds,
+                interestedEventIds,
+                totalEvents: events.length,
+                registeredCount: joinedEventIds.length,
+                interestedCount: interestedEventIds.length,
+            };
+        }, 60);
         return NextResponse.json({
             success: true,
-            events,
-            joinedEventIds,
-            interestedEventIds,
+            events: payload.events,
+            joinedEventIds: payload.joinedEventIds,
+            interestedEventIds: payload.interestedEventIds,
             payload,
-            paylod: payload,
         });
     }
     catch (error: any) {
@@ -65,6 +64,7 @@ export async function GET(request: any, context: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 }
+
 export async function POST(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -106,9 +106,9 @@ export async function POST(request: any, context: any) {
            ON CONFLICT (event_id, student_id) DO NOTHING`, [website.id, parsedEventId, studentId]);
                 isInterested = true;
             }
-            const countRes = await queryDb(`SELECT COUNT(*)::int AS count FROM website_events_interested WHERE event_id = $1`, [parsedEventId]);
+            const countRes = await queryDb(`SELECT interested_count::int AS count FROM website_events WHERE id = $1 LIMIT 1`, [parsedEventId]);
             const newCount = countRes.rows[0]?.count || 0;
-            await queryDb(`UPDATE website_events SET interested_count = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`, [newCount, parsedEventId]);
+            await invalidateEventsCache(website.id);
             const msg = isInterested
                 ? 'You have marked interest in this event!'
                 : 'Event interest removed.';
@@ -118,16 +118,15 @@ export async function POST(request: any, context: any) {
                 is_interested: isInterested,
                 interested_count: newCount,
                 payload: { message: msg, is_interested: isInterested, interested_count: newCount },
-                paylod: { message: msg, is_interested: isInterested, interested_count: newCount },
             });
         }
         if (action === 'leave' || action === 'cancel') {
             await queryDb(`DELETE FROM website_events_applicants 
          WHERE event_id = $1 AND student_id = $2 AND website_id = $3`, [parsedEventId, studentId, website.id]);
+            await invalidateEventsCache(website.id);
             return NextResponse.json({
                 success: true,
                 message: 'Your registration for this event has been cancelled.',
-                paylod: { message: 'Your registration for this event has been cancelled.' },
                 payload: { message: 'Your registration for this event has been cancelled.' },
             });
         }
@@ -144,18 +143,14 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({
                 success: true,
                 message: 'You are already registered for this event.',
-                paylod: { message: 'You are already registered for this event.' },
                 payload: { message: 'You are already registered for this event.' },
             });
         }
         const insertRes = await queryDb(`INSERT INTO website_events_applicants (
-         website_id,
-         event_id,
-         student_id,
-         status,
-         notes
+         website_id, event_id, student_id, status, notes
        ) VALUES ($1, $2, $3, 'registered', $4)
        RETURNING *`, [website.id, parsedEventId, studentId, notes || null]);
+        await invalidateEventsCache(website.id);
         await notifyStaffAllowed({
             websiteId: website.id,
             moduleSlugs: ['events', 'website-builder'],
@@ -170,7 +165,6 @@ export async function POST(request: any, context: any) {
             success: true,
             message: 'Registration successful! You are now enrolled as an applicant for this event.',
             applicant: insertRes.rows[0],
-            paylod: { message: 'Registration successful!' },
             payload: { message: 'Registration successful!' },
         });
     }

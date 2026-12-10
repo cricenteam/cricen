@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { FiTrash2 } from 'react-icons/fi';
+import Loader from 'src/component/common/Loader';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
     loading: () => (<div className="w-full h-44 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-md flex items-center justify-center text-xs text-slate-400">
@@ -120,15 +121,13 @@ export default function UpdateAwardPage() {
             formData.append('id', String(awardId) as any);
             formData.append('current_slug', slug as any);
             formData.append('title', title.trim() as any);
-            if (year)
-                formData.append('year', String(year) as any);
-            if (issuer)
-                formData.append('issuer', issuer.trim() as any);
+            formData.append('year', year ? String(year).trim() : '');
+            formData.append('issuer', issuer ? issuer.trim() : '');
             formData.append('description', description || '' as any);
             formData.append('is_active', isActive ? 'true' : 'false' as any);
             formData.append('remove_image', removeImage ? 'true' : 'false' as any);
-            if (image?.caption)
-                formData.append('caption', image.caption as any);
+            if (!removeImage && image)
+                formData.append('caption', image.caption || '');
             if (selectedPhotoFile) {
                 formData.append('image', selectedPhotoFile as any);
             }
@@ -191,14 +190,14 @@ export default function UpdateAwardPage() {
     };
     if (loading) {
         return (<div className="w-full py-24 flex justify-center items-center">
-        <div className="loader loader-md"/>
+        <Loader size="md"/>
       </div>);
     }
     return (<div className="w-full space-y-4">
-      {toastMessage && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium animate-fade-in">
+      {toastMessage && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium animate-fade-in">
           <span>{toastMessage}</span>
         </div>)}
-      {toastError && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-rose-600 text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium animate-fade-in">
+      {toastError && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-secondary text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium animate-fade-in">
           <span>{toastError}</span>
         </div>)}
 
@@ -207,7 +206,7 @@ export default function UpdateAwardPage() {
           <span>← Back to Awards List</span>
         </Link>
 
-        <button type="button" onClick={() => setDeleteConfirmOpen(true)} className="px-3 py-1.5 rounded-md text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 transition cursor-pointer flex items-center gap-1.5">
+        <button type="button" onClick={() => setDeleteConfirmOpen(true)} className="px-3 py-1.5 rounded-md text-xs font-medium text-secondary hover:bg-secondary/10 border border-secondary/30 transition cursor-pointer flex items-center gap-1.5">
           <FiTrash2 className="text-xs"/>
           <span>Delete Award</span>
         </button>
@@ -228,7 +227,7 @@ export default function UpdateAwardPage() {
             <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
               Award Title <span className="text-secondary">*</span>
             </label>
-            <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition"/>
+            <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} placeholder="Award title..." className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition"/>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -236,14 +235,14 @@ export default function UpdateAwardPage() {
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Award Year
               </label>
-              <input type="number" min="1950" max="2100" value={year} onChange={(e: any) => setYear(e.target.value)} className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition"/>
+              <input type="number" min="1950" max="2100" value={year} onChange={(e: any) => setYear(e.target.value)} placeholder="e.g. 2026" className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white font-mono placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition"/>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Granting Body / Issuer
               </label>
-              <input type="text" value={issuer} onChange={(e: any) => setIssuer(e.target.value)} className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition"/>
+              <input type="text" value={issuer} onChange={(e: any) => setIssuer(e.target.value)} placeholder="e.g. Ministry of Education" className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition"/>
             </div>
           </div>
 
@@ -256,7 +255,7 @@ export default function UpdateAwardPage() {
                 </span>
               </label>
 
-              {image && !removeImage && (<button type="button" onClick={handleRemovePhoto} className="text-xs text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1 cursor-pointer">
+              {image && !removeImage && (<button type="button" onClick={handleRemovePhoto} className="text-xs text-secondary hover:underline flex items-center gap-1 cursor-pointer">
                   <FiTrash2 className="text-xs"/> Remove photo
                 </button>)}
             </div>
@@ -267,7 +266,7 @@ export default function UpdateAwardPage() {
                 </div>
                 <div className="space-y-2 flex-1 w-full">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                    <span className="text-xs text-primary font-medium">
                       {selectedPhotoFile ? 'Selected for Upload' : 'Stored Photo'}
                     </span>
                     <label className="text-xs font-medium text-primary hover:underline cursor-pointer">
@@ -279,7 +278,7 @@ export default function UpdateAwardPage() {
                     <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                       Photo Caption (Optional)
                     </label>
-                    <input type="text" value={image.caption || ''} onChange={(e: any) => setImage({ ...image, caption: e.target.value })} className="mt-1 w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+                    <input type="text" value={image.caption || ''} onChange={(e: any) => setImage({ ...image, caption: e.target.value })} placeholder="Optional trophy or certificate caption..." className="mt-1 w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-primary"/>
                   </div>
                 </div>
               </div>) : (<div className="relative border border-dashed border-slate-300 dark:border-slate-700 hover:border-primary rounded-md p-6 text-center transition-all bg-slate-50/50 dark:bg-slate-800/20">
@@ -316,8 +315,8 @@ export default function UpdateAwardPage() {
             <Link href={`/${domain}/staff-panel/awards-list`} className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
               Cancel
             </Link>
-            <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
-              {saving ? (<div className="loader loader-sm loader-white"/>) : (<span>Save Changes</span>)}
+            <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[110px]">
+              {saving ? (<Loader size="sm" variant="white"/>) : (<span>Save Changes</span>)}
             </button>
           </div>
         </form>
@@ -325,7 +324,7 @@ export default function UpdateAwardPage() {
 
       {deleteConfirmOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md w-full max-w-md shadow-2xl p-5 space-y-4 animate-scale-up">
-            <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
+            <div className="flex items-center gap-2 text-secondary">
               <FiTrash2 className="text-lg"/>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete Award Entry</h3>
             </div>
@@ -336,8 +335,8 @@ export default function UpdateAwardPage() {
               <button type="button" onClick={() => setDeleteConfirmOpen(false)} className="px-3 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">
                 Cancel
               </button>
-              <button type="button" disabled={deleting} onClick={handleDelete} className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
-                {deleting ? (<div className="loader loader-sm loader-white"/>) : (<span>Delete Permanently</span>)}
+              <button type="button" disabled={deleting} onClick={handleDelete} className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-secondary hover:bg-secondary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[130px]">
+                {deleting ? (<Loader size="sm" variant="white"/>) : (<span>Delete Permanently</span>)}
               </button>
             </div>
           </div>

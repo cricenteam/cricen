@@ -1274,14 +1274,18 @@ function DynamicCourseItemCard({ course, site, cardStyleInfo }: any) {
                     <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white group-hover:text-primary transition-colors line-clamp-2">
                         {course.title}
                     </h3>
-                    {course.instructor_name && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Instructor: {course.instructor_name}</p>
+                    {(course.primary_teacher_name || course.instructor_name) && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Instructor: {course.primary_teacher_name || course.instructor_name}
+                        </p>
                     )}
                 </div>
             </div>
             <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold">
                 <span className="font-mono text-slate-900 dark:text-white">
-                    {Number(course.price || 0) > 0 ? `${course.currency || 'BDT'} ${Number(course.price).toLocaleString()}` : 'Free'}
+                    {course.is_free || Number(course.price || 0) <= 0
+                        ? 'Free'
+                        : `${course.currency_symbol || course.currency_code || course.currency || 'BDT'} ${Number(course.price).toLocaleString()}`}
                 </span>
                 <span className="text-primary">View Course &rarr;</span>
             </div>

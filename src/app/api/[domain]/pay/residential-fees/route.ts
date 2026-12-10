@@ -159,161 +159,115 @@ export async function GET(request: any, context: any) {
     }
 }
 export async function POST(request: any, context: any) {
-    const client = await pool.connect();
     try {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
             return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
         }
-        const body = await request.json();
+        const resolvedParams = context?.params
+            ? (typeof context.params.then === 'function' ? await context.params : context.params)
+            : {};
+        const tenantDomain = resolvedParams?.domain || website.domain || website.slug;
+        const body = await request.json().catch(() => ({}));
         const { invoice_id, gateway_code, gateway_account_id, payment_details = {} } = body;
         if (!invoice_id) {
             return NextResponse.json({ success: false, error: 'Missing invoice ID.' }, { status: 400 });
         }
         if (!gateway_code) {
-            return NextResponse.json({ success: false, error: 'Please choose a payment gateway.' }, { status: 400 });
+            return NextResponse.json({ success: false, error: 'No gateway found. Contact the counter.' }, { status: 400 });
         }
-        const gw = gateway_code.toLowerCase();
-        await client.query('BEGIN');
-        let inv = null;
+        const gw = String(gateway_code).toLowerCase().trim();
+        if (['cash', 'manual', 'offline', 'bank_deposit', 'cheque'].includes(gw)) {
+            return NextResponse.json({
+                success: false,
+                error: 'Counter settlements must be recorded from the Staff/Officer Counter Desk.'
+            }, { status: 403 });
+        }
+
         let dueAmount = 0;
-        const txnId = `TXN-${gw.toUpperCase()}-${Date.now()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
-        const payerPhone = payment_details.account_number || payment_details.phone || null;
+        let invoiceRef = String(invoice_id);
+        let studentId: any = null;
+        let hostelId: any = null;
+        let currency = website.currency || 'BDT';
+        let payerName = 'Student / Resident';
+        let payerEmail: string | null = null;
+        let payerPhone: string | null = payment_details.phone || null;
+
         if (!String(invoice_id).startsWith('alloc-')) {
-            const invRes = await client.query(`
-        SELECT p.*, i.student_unique_id, COALESCE(i.name, i.data->>'name') AS full_name,
-               COALESCE(i.email, i.data->>'email') AS email,
-               COALESCE(i.phone, i.number, i.data->>'number') AS mobile_number,
-               h.name AS hall_name, r.room_number, st.seat_number
-        FROM website_hall_fee_payments p
-        JOIN website_students s ON s.id = p.student_id
-        LEFT JOIN website_student_info i ON i.student_id = s.id
-        LEFT JOIN website_halls h ON h.id = p.hall_id
-        LEFT JOIN website_hall_rooms r ON r.id = p.room_id
-        LEFT JOIN website_hall_room_seats st ON st.id = p.seat_id
-        WHERE p.id = $1 AND p.website_id = $2
-        FOR UPDATE OF p
-      `, [invoice_id, website.id]);
+            const invRes = await queryDb(`
+              SELECT p.*, COALESCE(i.name, i.data->>'name', 'Student') AS full_name,
+                     COALESCE(i.email, i.data->>'email') AS email,
+                     COALESCE(i.phone, i.number, i.data->>'number') AS mobile_number
+              FROM website_hall_fee_payments p
+              JOIN website_students s ON s.id = p.student_id
+              LEFT JOIN website_student_info i ON i.student_id = s.id
+              WHERE p.id = $1 AND p.website_id = $2
+              LIMIT 1
+            `, [invoice_id, website.id]);
             if (invRes.rows.length === 0) {
-                await client.query('ROLLBACK');
                 return NextResponse.json({ success: false, error: 'Hall fee invoice not found.' }, { status: 404 });
             }
-            inv = invRes.rows[0];
+            const inv = invRes.rows[0];
             if (inv.payment_status === 'paid') {
-                await client.query('ROLLBACK');
                 return NextResponse.json({ success: false, error: 'This hall invoice has already been settled.' }, { status: 400 });
             }
             dueAmount = parseFloat(inv.amount) + parseFloat(inv.fine_amount || 0) - parseFloat(inv.paid_amount || 0);
-            await client.query(`
-        UPDATE website_hall_fee_payments
-        SET payment_status = 'paid',
-            paid_amount = amount + fine_amount,
-            payment_method = 'online',
-            gateway_code = $1,
-            transaction_id = $2,
-            paid_date = CURRENT_TIMESTAMP,
-            updated_at = CURRENT_TIMESTAMP
-        WHERE id = $3
-      `, [gw, txnId, inv.id]);
-        }
-        else {
+            invoiceRef = inv.invoice_no;
+            studentId = inv.student_id;
+            hostelId = inv.hall_id;
+            currency = inv.currency || currency;
+            payerName = inv.full_name;
+            payerEmail = inv.email;
+            payerPhone = payerPhone || inv.mobile_number;
+        } else {
             const allocId = parseInt(String(invoice_id).replace('alloc-', ''), 10);
-            const allocRes = await client.query(`
-        SELECT a.*, i.student_unique_id, COALESCE(i.name, i.data->>'name') AS full_name,
-               COALESCE(i.email, i.data->>'email') AS email,
-               COALESCE(i.phone, i.number, i.data->>'number') AS mobile_number,
-               h.name AS hall_name, r.room_number, st.seat_number
-        FROM website_hall_seat_allocations a
-        JOIN website_students s ON s.id = a.student_id
-        LEFT JOIN website_student_info i ON i.student_id = s.id
-        JOIN website_halls h ON h.id = a.hall_id
-        JOIN website_hall_rooms r ON r.id = a.room_id
-        JOIN website_hall_room_seats st ON st.id = a.seat_id
-        WHERE a.id = $1 AND a.website_id = $2 AND a.status = 'active'
-      `, [allocId, website.id]);
+            const allocRes = await queryDb(`
+              SELECT a.*, COALESCE(i.name, i.data->>'name', 'Student') AS full_name,
+                     COALESCE(i.email, i.data->>'email') AS email,
+                     COALESCE(i.phone, i.number, i.data->>'number') AS mobile_number
+              FROM website_hall_seat_allocations a
+              JOIN website_students s ON s.id = a.student_id
+              LEFT JOIN website_student_info i ON i.student_id = s.id
+              WHERE a.id = $1 AND a.website_id = $2 AND a.status = 'active'
+              LIMIT 1
+            `, [allocId, website.id]);
             if (allocRes.rows.length === 0) {
-                await client.query('ROLLBACK');
                 return NextResponse.json({ success: false, error: 'Active hall seat allocation not found.' }, { status: 404 });
             }
             const alloc = allocRes.rows[0];
             dueAmount = parseFloat(alloc.fee_monthly) || 0;
-            const currentMonth = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
-            const generatedInv = `INV-HALL-${alloc.student_unique_id || alloc.student_id}-${Date.now().toString().slice(-4)}`;
-            const insertRes = await client.query(`
-        INSERT INTO website_hall_fee_payments (
-          website_id, allocation_id, student_id, hall_id, room_id, seat_id,
-          invoice_no, title, month_name, amount, fine_amount, paid_amount,
-          currency, due_date, payment_status, payment_method, gateway_code,
-          transaction_id, paid_date
-        ) VALUES (
-          $1, $2, $3, $4, $5, $6,
-          $7, $8, $9, $10, 0.00, $10,
-          'BDT', CURRENT_DATE, 'paid', 'online', $11,
-          $12, CURRENT_TIMESTAMP
-        ) RETURNING *
-      `, [
-                website.id, alloc.id, alloc.student_id, alloc.hall_id, alloc.room_id, alloc.seat_id,
-                generatedInv, `Hall Seat Rent — ${alloc.hall_name}`, currentMonth, dueAmount,
-                gw, txnId
-            ]);
-            inv = {
-                ...insertRes.rows[0],
-                student_unique_id: alloc.student_unique_id,
-                full_name: alloc.full_name,
-                email: alloc.email,
-                mobile_number: alloc.mobile_number,
-                hall_name: alloc.hall_name,
-                room_number: alloc.room_number,
-                seat_number: alloc.seat_number
-            };
+            invoiceRef = `alloc-${alloc.id}`;
+            studentId = alloc.student_id;
+            hostelId = alloc.hall_id;
+            currency = alloc.currency || currency;
+            payerName = alloc.full_name;
+            payerEmail = alloc.email;
+            payerPhone = payerPhone || alloc.mobile_number;
         }
-        let finalAccountId = gateway_account_id || null;
-        if (!finalAccountId) {
-            const assigned = await fetchAssignedGatewaysForPurpose(website.id, 'residential_fees', { hostelId: inv?.hall_id });
-            const match = assigned.find((g: any) => g.code === gw);
-            if (match)
-                finalAccountId = match.id;
-        }
-        await client.query(`
-      INSERT INTO website_payment_transactions (
-        website_id, gateway_account_id, gateway_code, purpose, invoice_ref,
-        student_id, payer_name, payer_email, payer_phone, amount,
-        currency, status, transaction_id, gateway_reference, notes
-      ) VALUES (
-        $1, $2, $3, 'residential_fees', $4,
-        $5, $6, $7, $8, $9,
-        $10, 'completed', $11, $12, $13
-      )
-    `, [
-            website.id, finalAccountId, gw, inv.invoice_no,
-            inv.student_id, inv.full_name, inv.email, payerPhone || inv.mobile_number, dueAmount,
-            inv.currency || 'BDT', txnId, `ONLINE-GATEWAY-${gw.toUpperCase()}`,
-            `Paid hall seat rent for ${inv.hall_name || 'Hostel'} Seat`
-        ]);
-        await client.query('COMMIT');
-        await invalidateResidenceCache(website.id);
-        return NextResponse.json({
-            success: true,
-            message: 'Hall seat rent payment settled successfully!',
-            transaction_id: txnId,
-            receipt: {
-                invoice_no: inv.invoice_no,
-                title: inv.title || 'Hall & Residential Fee',
-                payer_name: inv.full_name,
-                student_id: inv.student_unique_id,
-                amount: dueAmount,
-                currency: inv.currency || 'BDT',
-                transaction_id: txnId,
-                payment_date: new Date().toISOString()
-            }
+
+        const { initiatePayment } = await import('@/lib/tenant-gateways/dispatcher');
+        const origin = new URL(request.url).origin;
+        const result = await initiatePayment({
+            websiteId: website.id,
+            domain: tenantDomain,
+            purpose: 'residential_fees',
+            invoiceRef,
+            studentId,
+            hostelId,
+            amount: dueAmount,
+            currency,
+            payerName,
+            payerEmail,
+            payerPhone,
+            preferredGateway: gw,
+            gatewayAccountId: gateway_account_id ? Number(gateway_account_id) : null,
+            callbackUrl: `${origin}/api/${tenantDomain}/pay/callback`,
+            cancelUrl: `${origin}/${tenantDomain}/pay?payment=cancelled`,
         });
+        return NextResponse.json(result);
     }
     catch (error: any) {
-        await client.query('ROLLBACK');
         console.error('Error in POST /pay/residential-fees:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
-    }
-    finally {
-        client.release();
+        return NextResponse.json({ success: false, error: error.message }, { status: 400 });
     }
 }

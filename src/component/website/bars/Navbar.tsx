@@ -178,7 +178,7 @@ const Navbar = () => {
                             {primaryNav.items.map((item: any) => (<tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors">
                                 <td className="py-2 px-3">
                                   <Link href={tenantUrl(item.href)} className="block group">
-                                    <span className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block truncate max-w-[200px]">
+                                    <span className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light transition-colors block truncate max-w-[200px]">
                                       {item.title}
                                     </span>
                                     {item.summary && (<span className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate block max-w-[200px]">
@@ -192,7 +192,7 @@ const Navbar = () => {
                                     </span>) : (<span className="text-[10px] text-slate-400">—</span>)}
                                 </td>
                                 <td className="py-2 px-3 text-right whitespace-nowrap">
-                                  <Link href={tenantUrl(item.href)} className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                                  <Link href={tenantUrl(item.href)} className="text-[11px] font-medium text-primary dark:text-primary-light hover:underline">
                                     {item.meta || 'View'} &rarr;
                                   </Link>
                                 </td>
@@ -200,7 +200,7 @@ const Navbar = () => {
                           </tbody>
                         </table>) : (<div className="p-4 text-center text-xs text-slate-500 dark:text-slate-400">
                           <p>{primaryNav.emptyText}</p>
-                          <Link href={tenantUrl(primaryNav.directoryHref)} className="mt-1.5 inline-block text-blue-600 dark:text-blue-400 font-semibold underline">
+                          <Link href={tenantUrl(primaryNav.directoryHref)} className="mt-1.5 inline-block text-primary dark:text-primary-light font-semibold underline">
                             {primaryNav.directoryLabel}
                           </Link>
                         </div>)}
@@ -260,7 +260,7 @@ const Navbar = () => {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {checkAllowed('/pay') && (<Link href={tenantUrl('/pay')} className="px-3 py-1 rounded-md border border-amber-300/60 bg-amber-400/20 hover:bg-amber-400 text-white hover:text-slate-900 font-bold text-xs transition-all shadow-xs">
+            {checkAllowed('/pay') && (<Link href={tenantUrl('/pay')} className="px-3 py-1 rounded-md border border-secondary/60 bg-secondary/20 hover:bg-secondary text-white font-bold text-xs transition-all shadow-xs">
                 Pay Online
               </Link>)}
             {checkAllowed('/admission/apply') && (<Link href={tenantUrl('/admission/apply')} className="px-3 py-1 rounded-md border border-white/40 bg-white/15 hover:bg-white text-white hover:text-slate-900 font-bold text-xs transition-all shadow-xs">

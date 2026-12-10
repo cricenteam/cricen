@@ -26,14 +26,22 @@ export default function PortalNoticesView({
   const [notices, setNotices] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
+  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
   const [selectedNotice, setSelectedNotice] = useState<any>(null);
   const [error, setError] = useState<string>('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const loadNotices = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const qs = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+      const qs = debouncedSearch.trim() ? `?search=${encodeURIComponent(debouncedSearch.trim())}` : '';
       const res = await fetch(getApiEndpoint(`${endpoint}${qs}`));
       const data = await res.json();
       if (data.success) {
@@ -46,7 +54,7 @@ export default function PortalNoticesView({
     } finally {
       setLoading(false);
     }
-  }, [getApiEndpoint, endpoint, search]);
+  }, [getApiEndpoint, endpoint, debouncedSearch]);
 
   useEffect(() => {
     loadNotices();
@@ -86,7 +94,7 @@ export default function PortalNoticesView({
       </div>
 
       {error && (
-        <div className="p-3 bg-primary/10 border border-primary/25 rounded-xl text-xs text-primary-dark dark:text-primary-light">
+        <div className="p-3 bg-secondary/10 border border-secondary/30 rounded-xl text-xs text-secondary-dark dark:text-secondary-light">
           {error}
         </div>
       )}

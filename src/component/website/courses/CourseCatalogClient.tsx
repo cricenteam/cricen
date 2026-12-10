@@ -17,6 +17,7 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
   const [viewer, setViewer] = useState<any>({});
   const [search, setSearch] = useState('');
   const [priceFilter, setPriceFilter] = useState<'all' | 'free' | 'paid'>('all');
+  const [levelFilter, setLevelFilter] = useState<string>('all');
 
   useEffect(() => {
     const load = async () => {
@@ -50,6 +51,7 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
     return courses.filter((c) => {
       if (priceFilter === 'free' && !c.is_free && Number(c.price || 0) > 0) return false;
       if (priceFilter === 'paid' && (c.is_free || Number(c.price || 0) <= 0)) return false;
+      if (levelFilter !== 'all' && String(c.level || '').toLowerCase() !== levelFilter) return false;
       if (!q) return true;
       return (
         String(c.title || '').toLowerCase().includes(q) ||
@@ -58,7 +60,7 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
         String(c.description || '').toLowerCase().includes(q)
       );
     });
-  }, [courses, search, priceFilter]);
+  }, [courses, search, priceFilter, levelFilter]);
 
   return (
     <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -80,7 +82,7 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
           {scope === 'public' && (
             <Link
               href={tenantUrl('/auth/learner/login')}
-              className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50"
+              className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
             >
               Learner Portal Login →
             </Link>
@@ -106,10 +108,22 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
           <option value="free">Free Courses</option>
           <option value="paid">Paid Courses</option>
         </select>
+        <select
+          value={levelFilter}
+          onChange={(e) => setLevelFilter(e.target.value)}
+          className="px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-white"
+        >
+          <option value="all">All Levels</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
       </div>
 
       {loading ? (
-        <div className="py-16 text-center text-xs text-slate-500">Loading course catalog...</div>
+        <div className="py-16 flex justify-center">
+          <div className="loader loader-md" />
+        </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-2">
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">No matching courses found.</p>
@@ -167,7 +181,12 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
                     <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 pt-1">
                       {course.primary_teacher_name && <span>Instructor: {course.primary_teacher_name}</span>}
                       <span>• {course.lessons_count || 0} Lessons</span>
-                      <span>• {course.enrolled_count || 0} Enrolled</span>
+                      <span>
+                        •{' '}
+                        {course.seat_limit
+                          ? `${course.seats_remaining ?? Math.max(0, Number(course.seat_limit) - Number(course.enrolled_count || 0))} / ${course.seat_limit} Seats Left`
+                          : `${course.enrolled_count || 0} Enrolled`}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -177,7 +196,7 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
                     href={targetHref}
                     className={`block w-full py-2.5 rounded-lg text-center text-xs font-semibold transition-colors ${
                       unlocked
-                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                        ? 'bg-secondary hover:bg-secondary-dark text-white'
                         : 'bg-primary hover:bg-primary-dark text-white'
                     }`}
                   >

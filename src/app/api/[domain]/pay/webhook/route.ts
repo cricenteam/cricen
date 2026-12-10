@@ -27,10 +27,12 @@ function extractWebhookIdentifiers(payload: Record<string, any>) {
   const gatewayRef =
     sessionId ||
     payload?.paymentID ||
+    payload?.payment_ref_id ||
     payload?.val_id ||
     paddleData?.id ||
     paypalResource?.id ||
     payload?.order_id ||
+    payload?.tran_id ||
     null;
 
   return {
@@ -39,7 +41,8 @@ function extractWebhookIdentifiers(payload: Record<string, any>) {
     gatewayQuery: {
       tran_id: payload?.tran_id || invoiceRef,
       val_id: payload?.val_id || null,
-      paymentID: payload?.paymentID || null,
+      paymentID: payload?.paymentID || payload?.payment_ref_id || null,
+      payment_ref_id: payload?.payment_ref_id || null,
       session_id: sessionId,
       order_id: payload?.order_id || paypalResource?.id || null,
       txn_id: payload?.txn_id || (paddleData?.id?.startsWith?.('txn_') ? paddleData.id : null),

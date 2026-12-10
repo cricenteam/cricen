@@ -1,11 +1,13 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { FiSearch, FiCheckCircle, FiDollarSign, FiCreditCard, FiEdit2, FiTrash2, FiAlertCircle, FiX } from 'react-icons/fi';
 export default function PaymentExamPaidPage() {
     const params: any = useParams();
+    const pathname = usePathname();
     const domain = params?.domain || '';
+    const basePanel = pathname?.includes('/officer') ? '/officer' : '/staff-panel';
     const [payments, setPayments] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [searchTerm, setSearchTerm] = useState<any>('');
@@ -138,11 +140,11 @@ export default function PaymentExamPaidPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Ledger Navigation</p>
           <div className="flex items-center gap-2 mt-1">
-            <Link href={`/${domain}/staff-panel/payment-exam-list`} className="text-xs font-semibold text-primary dark:text-primary-light hover:underline">
+            <Link href={`/${domain}${basePanel}/payment-exam-list`} className="text-xs font-semibold text-primary dark:text-primary-light hover:underline">
               All Invoices &rarr;
             </Link>
             <span className="text-slate-300">|</span>
-            <Link href={`/${domain}/staff-panel/payment-exam-unpaid`} className="text-xs font-semibold text-primary-dark dark:text-primary-light hover:underline">
+            <Link href={`/${domain}${basePanel}/payment-exam-unpaid`} className="text-xs font-semibold text-primary-dark dark:text-primary-light hover:underline">
               Pending Dues &rarr;
             </Link>
           </div>
@@ -199,7 +201,7 @@ export default function PaymentExamPaidPage() {
                       <div className="font-medium text-slate-800 dark:text-slate-200">{row.exam_name}</div>
                       <div className="text-[10px] text-slate-500">{row.fee_title}</div>
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                    <td className="px-3 py-2.5 text-right font-mono font-bold text-primary dark:text-primary-light">
                       ৳{parseFloat(row.paid_amount).toFixed(2)}
                     </td>
                     <td className="px-3 py-2.5 font-mono text-[11px] capitalize text-slate-600 dark:text-slate-300">
@@ -207,15 +209,15 @@ export default function PaymentExamPaidPage() {
                       {row.transaction_id && <div className="text-[9px] text-slate-400 font-mono">Tx: {row.transaction_id}</div>}
                     </td>
                     <td className="px-3 py-2.5">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/30 dark:text-primary-light">
                         <FiCheckCircle className="text-[9px]"/> Paid
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-                      <button onClick={() => handleOpenEdit(row)} title="Edit Details" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 transition cursor-pointer">
+                      <button onClick={() => handleOpenEdit(row)} title="Edit Details" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
                         <FiEdit2 className="text-xs"/>
                       </button>
-                      <button onClick={() => handleDelete(row.id, row.invoice_no)} title="Delete Record" className="p-1 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer">
+                      <button onClick={() => handleDelete(row.id, row.invoice_no)} title="Delete Record" className="p-1 rounded text-secondary hover:bg-secondary/10 transition cursor-pointer">
                         <FiTrash2 className="text-xs"/>
                       </button>
                     </td>
@@ -243,61 +245,61 @@ export default function PaymentExamPaidPage() {
         </div>
       </div>
 
-      {isModalOpen && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+      {isModalOpen && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 p-5 shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white text-base">
                 Edit Payment Record
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg cursor-pointer">
                 <FiX className="text-lg"/>
               </button>
             </div>
 
-            <form onSubmit={handleSaveModal} className="p-6 space-y-4">
+            <form onSubmit={handleSaveModal} className="space-y-4">
               {feedback && (<div className={`p-3 rounded-lg text-xs font-medium flex items-center gap-2 ${feedback.type === 'error'
-                    ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+                    ? 'bg-secondary/10 text-secondary border border-secondary/30'
+                    : 'bg-primary/10 text-primary border border-primary/30'}`}>
                   {feedback.type === 'error' ? <FiAlertCircle /> : <FiCheckCircle />}
                   <span>{feedback.text}</span>
                 </div>)}
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Paid Amount (BDT) *
-                </label>
-                <input type="number" step="0.01" required value={formData.paid_amount} onChange={(e: any) => setFormData({ ...formData, paid_amount: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
-              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Paid Amount (BDT) *
+                  </label>
+                  <input type="number" step="0.01" required value={formData.paid_amount} onChange={(e: any) => setFormData({ ...formData, paid_amount: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Payment Status
-                </label>
-                <select value={formData.payment_status} onChange={(e: any) => setFormData({ ...formData, payment_status: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                  <option value="paid">Paid</option>
-                  <option value="pending">Pending</option>
-                  <option value="partially_paid">Partially Paid</option>
-                  <option value="waived">Waived</option>
-                </select>
-              </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Payment Status
+                  </label>
+                  <select value={formData.payment_status} onChange={(e: any) => setFormData({ ...formData, payment_status: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="paid">Paid</option>
+                    <option value="pending">Pending</option>
+                    <option value="partially_paid">Partially Paid</option>
+                    <option value="waived">Waived</option>
+                  </select>
+                </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Transaction ID / Notes
-                </label>
-                <input type="text" value={formData.transaction_id} onChange={(e: any) => setFormData({ ...formData, transaction_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Transaction ID / Notes
+                  </label>
+                  <input type="text" value={formData.transaction_id} onChange={(e: any) => setFormData({ ...formData, transaction_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer disabled:opacity-50">
+                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                   {submitting ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>
-          </div>
         </div>)}
     </div>);
 }

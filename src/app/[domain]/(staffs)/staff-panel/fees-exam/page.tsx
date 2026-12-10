@@ -1,12 +1,14 @@
 'use client';
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiDollarSign, FiCalendar, FiCheckCircle, FiAlertCircle, FiX } from 'react-icons/fi';
 function FeesExamContent() {
     const params: any = useParams();
     const searchParams = useSearchParams();
+    const pathname = usePathname();
     const domain = params?.domain || '';
+    const basePanel = pathname?.includes('/officer') ? '/officer' : '/staff-panel';
     const initialExam = searchParams.get('exam_id') || 'all';
     const [fees, setFees] = useState<any>([]);
     const [meta, setMeta] = useState<any>({ exams: [] });
@@ -193,7 +195,7 @@ function FeesExamContent() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Payment Records</p>
           <div className="flex items-baseline justify-between mt-1">
-            <Link href={`/${domain}/staff-panel/payment-exam-list`} className="text-xs font-semibold text-primary dark:text-primary-light hover:underline">
+            <Link href={`/${domain}${basePanel}/payment-exam-list`} className="text-xs font-semibold text-primary dark:text-primary-light hover:underline">
               View All Payments &rarr;
             </Link>
             <span className="text-[11px] font-medium text-slate-500">Ledger</span>
@@ -276,7 +278,7 @@ function FeesExamContent() {
                       {row.due_date ? new Date(row.due_date).toLocaleDateString() : 'N/A'}
                     </td>
                     <td className="px-3 py-2.5 text-center">
-                      <Link href={`/${domain}/staff-panel/payment-exam-list?fee_id=${row.id}`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 hover:bg-secondary/15 transition">
+                      <Link href={`/${domain}${basePanel}/payment-exam-list?fee_id=${row.id}`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 hover:bg-secondary/15 transition">
                         ৳{parseFloat(row.total_collected || 0).toFixed(2)} ({row.paid_payments_count} paid)
                       </Link>
                     </td>
@@ -319,18 +321,17 @@ function FeesExamContent() {
         </div>
       </div>
 
-      {isModalOpen && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+      {isModalOpen && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 p-5 shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white text-base">
                 {editingFee ? 'Edit Exam Fee Rule' : 'Configure New Exam Fee'}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg cursor-pointer">
                 <FiX className="text-lg"/>
               </button>
             </div>
 
-            <form onSubmit={handleSaveFee} className="p-6 space-y-4">
+            <form onSubmit={handleSaveFee} className="space-y-4">
               {feedback && (<div className={`p-3 rounded-lg text-xs font-medium flex items-center gap-2 ${feedback.type === 'error'
                     ? 'bg-primary/5 text-primary-dark border border-primary/25 dark:text-primary-light'
                     : 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:text-secondary-light'}`}>
@@ -338,8 +339,8 @@ function FeesExamContent() {
                   <span>{feedback.text}</span>
                 </div>)}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="sm:col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Select Examination *
                   </label>
@@ -349,7 +350,7 @@ function FeesExamContent() {
                   </select>
                 </div>
 
-                <div className="sm:col-span-2">
+                <div className="lg:col-span-2">
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Fee Title / Description *
                   </label>
@@ -380,7 +381,7 @@ function FeesExamContent() {
                   <input type="number" step="0.01" value={formData.late_fee} onChange={(e: any) => setFormData({ ...formData, late_fee: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                 </div>
 
-                <div className="sm:col-span-2">
+                <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Payment Due Date
                   </label>
@@ -391,7 +392,7 @@ function FeesExamContent() {
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Notes / Terms
                   </label>
-                  <textarea rows={2} value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+                  <input type="text" value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
               </div>
 
@@ -404,23 +405,20 @@ function FeesExamContent() {
                 </button>
               </div>
             </form>
-          </div>
         </div>)}
 
-      {deleteTarget && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-sm p-5 space-y-3 shadow-xl">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Delete Exam Fee Rule</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              Remove exam fee <strong>{deleteTarget.fee_title}</strong>?
-            </p>
-            <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setDeleteTarget(null)} className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">
-                Cancel
-              </button>
-              <button type="button" onClick={handleConfirmDelete} disabled={deleting} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer">
-                {deleting ? 'Deleting...' : 'Delete'}
-              </button>
-            </div>
+      {deleteTarget && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-secondary/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Confirm Deletion</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400">Remove exam fee <strong>{deleteTarget.fee_title}</strong>?</p>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setDeleteTarget(null)} className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">
+              Cancel
+            </button>
+            <button type="button" onClick={handleConfirmDelete} disabled={deleting} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-secondary hover:bg-secondary-dark text-white disabled:opacity-50 cursor-pointer">
+              {deleting ? 'Deleting...' : 'Confirm Delete'}
+            </button>
           </div>
         </div>)}
     </div>);

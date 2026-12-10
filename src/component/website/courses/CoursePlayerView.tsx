@@ -11,17 +11,76 @@ interface CoursePlayerViewProps {
   chatHref: string;
 }
 
-function getEmbedUrl(url: string, provider: string) {
+function getSafeEmbedUrl(vid: any) {
+  if (vid?.embed_src) return vid.embed_src;
+  const url = String(vid?.video_url || '');
+  const provider = String(vid?.video_provider || '');
   if (!url) return null;
-  if (provider === 'youtube' || url.includes('youtube.com') || url.includes('youtu.be')) {
-    const match = url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
-    if (match?.[1]) return `https://www.youtube.com/embed/${match[1]}`;
+  if (provider === 'youtube' || provider === 'youtube_playlist' || /youtube\.com|youtu\.be/i.test(url)) {
+    const vMatch = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{6,})/);
+    const lMatch = url.match(/[?&]list=([A-Za-z0-9_-]{6,})/);
+    if (vMatch?.[1] && lMatch?.[1]) {
+      return `https://www.youtube-nocookie.com/embed/${vMatch[1]}?list=${lMatch[1]}&rel=0&modestbranding=1&iv_load_policy=3`;
+    }
+    if (lMatch?.[1]) {
+      return `https://www.youtube-nocookie.com/embed/videoseries?list=${lMatch[1]}&rel=0&modestbranding=1&iv_load_policy=3`;
+    }
+    if (vMatch?.[1]) {
+      return `https://www.youtube-nocookie.com/embed/${vMatch[1]}?rel=0&modestbranding=1&iv_load_policy=3`;
+    }
   }
   if (provider === 'vimeo' || url.includes('vimeo.com')) {
-    const match = url.match(/vimeo\.com\/(\d+)/);
-    if (match?.[1]) return `https://player.vimeo.com/video/${match[1]}`;
+    const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (match?.[1]) return `https://player.vimeo.com/video/${match[1]}?dnt=1&title=0&byline=0`;
   }
   return null;
+}
+
+function SecureVideoCard({ vid }: { vid: any }) {
+  const embed = getSafeEmbedUrl(vid);
+  const directStream = vid?.stream_url || (!embed ? vid?.video_url : null);
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{vid.title}</p>
+        {vid.playlist_title && (
+          <span className="px-2 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-semibold">
+            {vid.playlist_title}
+          </span>
+        )}
+      </div>
+      {embed ? (
+        <div
+          onContextMenu={(e) => e.preventDefault()}
+          className="relative aspect-video w-full rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-black select-none"
+        >
+          {/* Blocks accidental clicks on the top YouTube share/watch-later bar */}
+          <div className="absolute top-0 left-0 right-0 h-12 z-10 bg-transparent" aria-hidden="true" />
+          <iframe
+            src={embed}
+            title={vid.title}
+            className="w-full h-full"
+            allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        </div>
+      ) : directStream ? (
+        <video
+          src={directStream}
+          controls
+          controlsList="nodownload"
+          disablePictureInPicture
+          onContextMenu={(e) => e.preventDefault()}
+          className="w-full max-h-[420px] rounded-lg border border-slate-200 dark:border-slate-800 bg-black"
+        />
+      ) : (
+        <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-500">
+          Video stream unavailable.
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function CoursePlayerView({ courseId, backHref, chatHref }: CoursePlayerViewProps) {
@@ -30,10 +89,12 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
   const [locked, setLocked] = useState(false);
   const [enrollment, setEnrollment] = useState<any>(null);
   const [contents, setContents] = useState<any[]>([]);
+  const [playlists, setPlaylists] = useState<any[]>([]);
   const [videos, setVideos] = useState<any[]>([]);
   const [files, setFiles] = useState<any[]>([]);
   const [progress, setProgress] = useState<any[]>([]);
   const [selectedContentId, setSelectedContentId] = useState<number | null>(null);
+  const [selectedPlaylistId, setSelectedPlaylistId] = useState<number | 'all'>('all');
   const [toggling, setToggling] = useState(false);
 
   const loadCourse = async () => {
@@ -45,6 +106,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
       setEnrollment(data.enrollment || null);
       setLocked(Boolean(data.locked));
       setContents(data.contents || []);
+      setPlaylists(data.playlists || []);
       setVideos(data.videos || []);
       setFiles(data.files || []);
       setProgress(data.progress || []);
@@ -101,7 +163,11 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
   };
 
   if (loading) {
-    return <div className="p-8 text-center text-xs text-slate-500">Loading course classroom...</div>;
+    return (
+      <div className="p-10 flex justify-center items-center">
+        <div className="loader loader-md" />
+      </div>
+    );
   }
 
   if (!enrollment) {
@@ -117,10 +183,10 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
 
   if (locked) {
     return (
-      <div className="max-w-xl mx-auto bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-xl p-6 text-center space-y-3">
+      <div className="max-w-xl mx-auto bg-white dark:bg-slate-900 border border-secondary/30 rounded-xl p-6 text-center space-y-3">
         <h2 className="text-lg font-bold text-slate-900 dark:text-white">{enrollment.title}</h2>
-        <p className="text-xs text-amber-700 dark:text-amber-300">
-          Enrollment ID <strong>{enrollment.enrollment_code}</strong> is currently <strong>{enrollment.status}</strong> ({enrollment.payment_status}). Complete fee settlement to unlock videos and files.
+        <p className="text-xs text-secondary-dark dark:text-secondary-light">
+          Enrollment ID <strong>{enrollment.enrollment_code}</strong> is currently <strong>{enrollment.status}</strong> ({enrollment.payment_status}). Complete fee settlement to unlock playlists, private videos, and study materials.
         </p>
         <Link href={tenantUrl(backHref)} className="inline-block px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold">
           Return to My Courses
@@ -129,11 +195,16 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
     );
   }
 
-  const activeContent = contents.find((c) => Number(c.id) === Number(selectedContentId)) || contents[0] || null;
+  const activeIdx = contents.findIndex((c) => Number(c.id) === Number(selectedContentId));
+  const activeContent = activeIdx >= 0 ? contents[activeIdx] : contents[0] || null;
   const lessonVideos = activeContent
     ? videos.filter((v) => Number(v.content_id) === Number(activeContent.id))
     : [];
-  const standaloneVideos = videos.filter((v) => !v.content_id);
+  const standaloneVideos = videos.filter((v) => {
+    if (v.content_id) return false;
+    if (selectedPlaylistId === 'all') return true;
+    return Number(v.playlist_id) === Number(selectedPlaylistId);
+  });
   const lessonFiles = activeContent
     ? files.filter((f) => Number(f.content_id) === Number(activeContent.id))
     : [];
@@ -179,7 +250,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
             </div>
           </div>
           <Link
-            href={tenantUrl(chatHref)}
+            href={tenantUrl(`${chatHref}?courseId=${courseId}`)}
             className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
           >
             Open Course Chat
@@ -189,7 +260,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Curriculum Sidebar */}
-        <aside className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2 h-fit">
+        <aside className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-3 h-fit">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">
             Lessons &amp; Modules ({contents.length})
           </h2>
@@ -222,7 +293,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                     <span
                       className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
                         isDone
-                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          ? 'bg-primary/15 text-primary'
                           : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
                       }`}
                     >
@@ -234,8 +305,39 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
             </div>
           )}
 
+          {playlists.length > 0 && (
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 px-2">
+                Video Playlists ({playlists.length})
+              </p>
+              <button
+                type="button"
+                onClick={() => setSelectedPlaylistId('all')}
+                className={`w-full text-left px-2.5 py-1.5 rounded text-xs font-medium cursor-pointer ${
+                  selectedPlaylistId === 'all' ? 'bg-primary/10 text-primary font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                }`}
+              >
+                All Playlist Videos
+              </button>
+              {playlists.map((pl) => (
+                <button
+                  key={pl.id}
+                  type="button"
+                  onClick={() => setSelectedPlaylistId(pl.id)}
+                  className={`w-full text-left px-2.5 py-1.5 rounded text-xs font-medium cursor-pointer truncate ${
+                    Number(selectedPlaylistId) === Number(pl.id)
+                      ? 'bg-primary/10 text-primary font-semibold'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                  }`}
+                >
+                  ▶ {pl.title}
+                </button>
+              ))}
+            </div>
+          )}
+
           {enrollment.syllabus && (
-            <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 px-2 space-y-1">
+            <div className="mt-2 pt-3 border-t border-slate-200 dark:border-slate-800 px-2 space-y-1">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Course Syllabus</p>
               <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
                 {enrollment.syllabus}
@@ -261,7 +363,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                   onClick={() => handleToggleProgress(activeContent.id, Boolean(progressMap[Number(activeContent.id)]))}
                   className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                     progressMap[Number(activeContent.id)]
-                      ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                      ? 'bg-primary text-white hover:bg-primary-dark'
                       : 'border border-primary text-primary hover:bg-primary/10'
                   }`}
                 >
@@ -269,40 +371,16 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                 </button>
               </div>
 
-              {/* Lesson Videos */}
-              {lessonVideos.map((vid) => {
-                const embed = getEmbedUrl(vid.video_url, vid.video_provider);
-                return (
-                  <div key={vid.id} className="space-y-2">
-                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{vid.title}</p>
-                    {embed ? (
-                      <div className="aspect-video w-full rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-black">
-                        <iframe
-                          src={embed}
-                          title={vid.title}
-                          className="w-full h-full"
-                          allowFullScreen
-                        />
-                      </div>
-                    ) : (
-                      <video
-                        src={vid.video_url}
-                        controls
-                        className="w-full max-h-[420px] rounded-lg border border-slate-200 dark:border-slate-800 bg-black"
-                      />
-                    )}
-                  </div>
-                );
-              })}
+              {lessonVideos.map((vid) => (
+                <SecureVideoCard key={vid.id} vid={vid} />
+              ))}
 
-              {/* Lesson Notes / Body */}
               {activeContent.body && (
                 <div className="prose prose-sm dark:prose-invert max-w-none bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-lg p-4 text-xs sm:text-sm text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
                   {activeContent.body}
                 </div>
               )}
 
-              {/* Lesson Files */}
               {lessonFiles.length > 0 && (
                 <div className="space-y-2 pt-2">
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Lesson Materials &amp; Files</p>
@@ -325,28 +403,40 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                   </div>
                 </div>
               )}
+
+              {contents.length > 1 && (
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+                  <button
+                    type="button"
+                    disabled={activeIdx <= 0}
+                    onClick={() => activeIdx > 0 && setSelectedContentId(contents[activeIdx - 1].id)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+                  >
+                    ← Previous Lesson
+                  </button>
+                  <button
+                    type="button"
+                    disabled={activeIdx >= contents.length - 1}
+                    onClick={() => activeIdx < contents.length - 1 && setSelectedContentId(contents[activeIdx + 1].id)}
+                    className="px-3 py-1.5 rounded-lg bg-primary text-white font-semibold disabled:opacity-40 cursor-pointer"
+                  >
+                    Next Lesson →
+                  </button>
+                </div>
+              )}
             </div>
           ) : null}
 
-          {/* Standalone Course Videos & Files */}
           {(standaloneVideos.length > 0 || standaloneFiles.length > 0) && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Additional Course Videos &amp; Resources</h3>
-              {standaloneVideos.map((vid) => {
-                const embed = getEmbedUrl(vid.video_url, vid.video_provider);
-                return (
-                  <div key={vid.id} className="space-y-2">
-                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{vid.title}</p>
-                    {embed ? (
-                      <div className="aspect-video w-full rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-black">
-                        <iframe src={embed} title={vid.title} className="w-full h-full" allowFullScreen />
-                      </div>
-                    ) : (
-                      <video src={vid.video_url} controls className="w-full max-h-[380px] rounded-lg bg-black" />
-                    )}
-                  </div>
-                );
-              })}
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                {selectedPlaylistId === 'all'
+                  ? 'Course Playlist Videos & Resources'
+                  : `Playlist: ${playlists.find((p) => Number(p.id) === Number(selectedPlaylistId))?.title || 'Videos'}`}
+              </h3>
+              {standaloneVideos.map((vid) => (
+                <SecureVideoCard key={vid.id} vid={vid} />
+              ))}
 
               {standaloneFiles.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

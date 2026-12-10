@@ -1,5 +1,6 @@
 'use client';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import TenantLoader from 'src/component/tenant/TenantLoader';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 
@@ -10,6 +11,7 @@ export default function OfficerClubPage() {
   const [members, setMembers] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [teachers, setTeachers] = useState<any[]>([]);
+  const [canCreateClub, setCanCreateClub] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedClubId, setSelectedClubId] = useState<string>('all');
@@ -26,9 +28,10 @@ export default function OfficerClubPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [clubsRes, membersRes] = await Promise.all([
+      const [clubsRes, membersRes, meRes] = await Promise.all([
         fetch(getApiEndpoint('staff/panel/clubs')).then((r) => r.json()),
         fetch(getApiEndpoint(`staff/panel/clubs/members${selectedClubId !== 'all' ? `?club_id=${selectedClubId}` : ''}`)).then((r) => r.json()),
+        fetch(getApiEndpoint('officer/me')).then((r) => r.json()).catch(() => ({})),
       ]);
       if (clubsRes.success) {
         setClubs(clubsRes.clubs || []);
@@ -38,6 +41,9 @@ export default function OfficerClubPage() {
       if (membersRes.success) {
         setMembers(membersRes.members || []);
       }
+      const perms = meRes?.permissions || meRes?.payload?.permissions || {};
+      const allowedCreate = ['club', 'clubs', 'management-club', 'management_club', 'all'].some((k) => Boolean(perms[k]?.can_create));
+      setCanCreateClub(allowedCreate);
     } catch {
       toast.error('Failed to load campus clubs.');
     } finally {
@@ -113,13 +119,15 @@ export default function OfficerClubPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowCreateForm(!showCreateForm)}
-            className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
-          >
-            {showCreateForm ? 'Close Form' : '+ Register Club'}
-          </button>
+          {canCreateClub && (
+            <button
+              type="button"
+              onClick={() => setShowCreateForm(!showCreateForm)}
+              className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
+            >
+              {showCreateForm ? 'Close Form' : '+ Register Club'}
+            </button>
+          )}
           <button
             type="button"
             onClick={loadData}
@@ -162,7 +170,7 @@ export default function OfficerClubPage() {
         </div>
       </div>
 
-      {showCreateForm && (
+      {canCreateClub && showCreateForm && (
         <form
           onSubmit={handleCreateClub}
           className="bg-white dark:bg-slate-900 border border-primary/30 rounded p-4 space-y-3 text-xs"
@@ -221,9 +229,9 @@ export default function OfficerClubPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 rounded bg-primary text-white font-semibold disabled:opacity-50"
+              className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-semibold disabled:opacity-50 min-w-[110px] flex items-center justify-center"
             >
-              {submitting ? 'Saving...' : 'Create Club'}
+              {submitting ? <div className="loader loader-sm loader-white" /> : 'Create Club'}
             </button>
           </div>
         </form>
@@ -236,7 +244,7 @@ export default function OfficerClubPage() {
               type="button"
               onClick={() => setActiveTab('clubs')}
               className={`px-3 py-1.5 rounded text-xs font-semibold cursor-pointer ${
-                activeTab === 'clubs' ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                activeTab === 'clubs' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
               }`}
             >
               Clubs Directory ({filteredClubs.length})
@@ -245,7 +253,7 @@ export default function OfficerClubPage() {
               type="button"
               onClick={() => setActiveTab('members')}
               className={`px-3 py-1.5 rounded text-xs font-semibold cursor-pointer ${
-                activeTab === 'members' ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                activeTab === 'members' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
               }`}
             >
               Members Roster ({filteredMembers.length})
@@ -277,7 +285,7 @@ export default function OfficerClubPage() {
         </div>
 
         {loading ? (
-          <div className="py-10 text-center text-xs text-slate-500">Loading campus club data...</div>
+          <TenantLoader fullScreen={false} />
         ) : activeTab === 'clubs' ? (
           <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">

@@ -6,6 +6,13 @@ import * as XLSX from 'xlsx';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import Loader from 'src/component/common/Loader';
+function formatLocalDateTimeInput(val: any): string {
+    if (!val) return '';
+    const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 export default function EventsWorkstation({ portalType = 'staff' }: any) {
     const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [events, setEvents] = useState<any>([]);
@@ -32,6 +39,8 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
     const [loadingApplicants, setLoadingApplicants] = useState<any>(false);
     const [applicantSearch, setApplicantSearch] = useState<any>('');
     const [applicantStatusFilter, setApplicantStatusFilter] = useState<any>('all');
+    const [confirmTarget, setConfirmTarget] = useState<{ type: 'event' | 'applicant'; item: any } | null>(null);
+    const [confirmDeleting, setConfirmDeleting] = useState(false);
     const apiEventsUrl = useMemo(() => {
         return portalType === 'officer'
             ? getApiEndpoint('officer/events')
@@ -110,7 +119,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 1);
         tomorrow.setHours(10, 0, 0, 0);
-        setFormEventDate(tomorrow.toISOString().slice(0, 16));
+        setFormEventDate(formatLocalDateTimeInput(tomorrow));
         setFormEndDate('');
         setFormImage('');
         setSelectedImageFile(null);
@@ -125,8 +134,8 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
         setFormTitle(event.title || '');
         setFormDescription(event.description || '');
         setFormLocation(event.location || '');
-        setFormEventDate(event.event_date ? new Date(event.event_date).toISOString().slice(0, 16) : '');
-        setFormEndDate(event.end_date ? new Date(event.end_date).toISOString().slice(0, 16) : '');
+        setFormEventDate(formatLocalDateTimeInput(event.event_date));
+        setFormEndDate(formatLocalDateTimeInput(event.end_date));
         setFormImage(event.image || '');
         setSelectedImageFile(null);
         setRemoveExistingImage(false);
@@ -177,6 +186,8 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
             formData.append('event_date', new Date(formEventDate).toISOString());
             if (formEndDate) {
                 formData.append('end_date', new Date(formEndDate).toISOString());
+            } else if (editingEvent) {
+                formData.append('end_date', '');
             }
             formData.append('is_applicable', String(Boolean(formIsApplicable)));
             formData.append('is_active', String(Boolean(formIsActive)));
@@ -253,23 +264,43 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
             toast.error('Failed to update active status.');
         }
     };
-    const handleDeleteEvent = async (event: any) => {
-        if (!true) {
-            return;
-        }
+    const executeConfirmedDelete = async () => {
+        if (!confirmTarget) return;
+        setConfirmDeleting(true);
         try {
-            const res = await axios.delete(`${apiEventsUrl}?id=${event.id}`);
-            if (res.data?.success) {
-                toast.success('Event deleted successfully.');
-                setEvents((prev: any) => prev.filter((e: any) => e.id !== event.id));
-                if (activeEventForApplicants?.id === event.id) {
-                    setActiveEventForApplicants(null);
+            if (confirmTarget.type === 'event') {
+                const event = confirmTarget.item;
+                const res = await axios.delete(`${apiEventsUrl}?id=${event.id}`);
+                if (res.data?.success) {
+                    toast.success('Event deleted successfully.');
+                    setEvents((prev: any) => prev.filter((e: any) => e.id !== event.id));
+                    if (activeEventForApplicants?.id === event.id) {
+                        setActiveEventForApplicants(null);
+                    }
+                    setConfirmTarget(null);
+                }
+            } else {
+                const applicant = confirmTarget.item;
+                const res = await axios.delete(`${apiApplicantsUrl}?applicant_id=${applicant.applicant_id}`);
+                if (res.data?.success) {
+                    toast.success('Applicant removed.');
+                    setApplicants((prev: any) => prev.filter((a: any) => a.applicant_id !== applicant.applicant_id));
+                    setEvents((prev: any) => prev.map((e: any) => e.id === activeEventForApplicants?.id
+                        ? { ...e, total_applicants: Math.max(0, (e.total_applicants || 1) - 1) }
+                        : e));
+                    setConfirmTarget(null);
                 }
             }
         }
         catch (err: any) {
-            toast.error(err.response?.data?.error || 'Failed to delete event.');
+            toast.error(err.response?.data?.error || 'Failed to delete record.');
         }
+        finally {
+            setConfirmDeleting(false);
+        }
+    };
+    const handleDeleteEvent = (event: any) => {
+        setConfirmTarget({ type: 'event', item: event });
     };
     const handleViewApplicants = async (event: any) => {
         setShowForm(false);
@@ -307,23 +338,8 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
             toast.error('Failed to update status.');
         }
     };
-    const handleRemoveApplicant = async (applicant: any) => {
-        if (!true) {
-            return;
-        }
-        try {
-            const res = await axios.delete(`${apiApplicantsUrl}?applicant_id=${applicant.applicant_id}`);
-            if (res.data?.success) {
-                toast.success('Applicant removed.');
-                setApplicants((prev: any) => prev.filter((a: any) => a.applicant_id !== applicant.applicant_id));
-                setEvents((prev: any) => prev.map((e: any) => e.id === activeEventForApplicants?.id
-                    ? { ...e, total_applicants: Math.max(0, (e.total_applicants || 1) - 1) }
-                    : e));
-            }
-        }
-        catch (err: any) {
-            toast.error('Failed to remove applicant.');
-        }
+    const handleRemoveApplicant = (applicant: any) => {
+        setConfirmTarget({ type: 'applicant', item: applicant });
     };
     const handleDownloadExcel = () => {
         if (!activeEventForApplicants)
@@ -486,14 +502,14 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
-          <p className="text-[10px] uppercase font-semibold text-emerald-700 dark:text-emerald-400 tracking-wider">
+          <p className="text-[10px] uppercase font-semibold text-primary tracking-wider">
             Applicable (RSVP)
           </p>
           <div className="flex items-baseline justify-between mt-1.5">
-            <span className="text-xl font-semibold text-emerald-700 dark:text-emerald-400 font-mono">
+            <span className="text-xl font-semibold text-primary font-mono">
               {stats.applicable}
             </span>
-            <span className="text-[11px] text-emerald-700 dark:text-emerald-400">Open</span>
+            <span className="text-[11px] text-primary">Open</span>
           </div>
         </div>
 
@@ -510,14 +526,14 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
-          <p className="text-[10px] uppercase font-semibold text-amber-700 dark:text-amber-400 tracking-wider">
+          <p className="text-[10px] uppercase font-semibold text-secondary tracking-wider">
             Student Interest
           </p>
           <div className="flex items-baseline justify-between mt-1.5">
-            <span className="text-xl font-semibold text-amber-700 dark:text-amber-400 font-mono">
+            <span className="text-xl font-semibold text-secondary font-mono">
               {stats.totalInterested}
             </span>
-            <span className="text-[11px] text-amber-700 dark:text-amber-400">Interested</span>
+            <span className="text-[11px] text-secondary">Interested</span>
           </div>
         </div>
 
@@ -553,14 +569,14 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1 md:col-span-2">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Event Title <span className="text-rose-600">*</span>
+                  Event Title <span className="text-secondary">*</span>
                 </label>
-                <input type="text" required value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                <input type="text" required value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} placeholder="e.g. Annual Science Exhibition 2026" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Event Date & Time <span className="text-rose-600">*</span>
+                  Event Date & Time <span className="text-secondary">*</span>
                 </label>
                 <input type="datetime-local" required value={formEventDate} onChange={(e: any) => setFormEventDate(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
@@ -576,14 +592,14 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   Venue / Location
                 </label>
-                <input type="text" value={formLocation} onChange={(e: any) => setFormLocation(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                <input type="text" value={formLocation} onChange={(e: any) => setFormLocation(e.target.value)} placeholder="e.g. Central Auditorium, Main Building" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
               <div className="space-y-1 md:col-span-2">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   Event Description & Guidelines
                 </label>
-                <textarea rows={3} value={formDescription} onChange={(e: any) => setFormDescription(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                <textarea rows={3} value={formDescription} onChange={(e: any) => setFormDescription(e.target.value)} placeholder="Describe schedule, eligibility, and guidelines..." className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
               <div className="space-y-1.5 md:col-span-2">
@@ -607,7 +623,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                             Change Photo
                             <input type="file" accept="image/*" className="hidden" onChange={handleImageFileChange}/>
                           </label>
-                          <button type="button" onClick={handleRemovePhoto} className="px-2.5 py-1 text-xs font-medium rounded-md border border-rose-200 text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer">
+                          <button type="button" onClick={handleRemovePhoto} className="px-2.5 py-1 text-xs font-medium rounded-md border border-secondary/30 text-secondary hover:bg-secondary/10 transition cursor-pointer">
                             Remove Photo
                           </button>
                         </div>
@@ -666,7 +682,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
             <div>
               <div className="flex items-center gap-2 mb-1">
 
-                {activeEventForApplicants.is_applicable ? (<span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+                {activeEventForApplicants.is_applicable ? (<span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                     Applicable (Open)
                   </span>) : (<span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
                     Applications Closed
@@ -687,7 +703,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
             </div>
 
             <div className="flex items-center gap-2">
-              <button type="button" onClick={handleDownloadExcel} disabled={applicants.length === 0} className="px-3.5 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium transition cursor-pointer shadow-xs disabled:opacity-40">
+              <button type="button" onClick={handleDownloadExcel} disabled={applicants.length === 0} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition cursor-pointer shadow-xs disabled:opacity-40">
                 Download in Excel Sheet
               </button>
               <button type="button" onClick={() => setActiveEventForApplicants(null)} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
@@ -698,7 +714,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
 
           <div className="p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-md flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="relative w-full sm:w-72">
-              <input type="text" value={applicantSearch} onChange={(e: any) => setApplicantSearch(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+              <input type="text" value={applicantSearch} onChange={(e: any) => setApplicantSearch(e.target.value)} placeholder="Search applicants by name, roll, or phone..." className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -717,7 +733,6 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
 
           {loadingApplicants ? (<div className="py-12 text-center flex flex-col items-center justify-center">
               <Loader size="md"/>
-              <p className="text-xs text-slate-500 mt-2 font-medium">Fetching applicant records...</p>
             </div>) : filteredApplicants.length === 0 ? (<div className="py-12 text-center space-y-1">
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 No Applicants Found
@@ -781,17 +796,17 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <select value={app.status || 'registered'} onChange={(e: any) => handleUpdateApplicantStatus(app.applicant_id, e.target.value)} className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${app.status === 'approved'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        ? 'bg-primary/10 text-primary border-primary/20'
                         : app.status === 'rejected'
-                            ? 'bg-rose-50 text-rose-700 border-rose-200'
-                            : 'bg-blue-50 text-blue-700 border-blue-200'} cursor-pointer`}>
+                            ? 'bg-secondary/10 text-secondary border-secondary/20'
+                            : 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'} cursor-pointer`}>
                             <option value="registered">Registered</option>
                             <option value="approved">Approved</option>
                             <option value="rejected">Rejected</option>
                           </select>
                         </td>
                         <td className="py-2.5 px-3 text-right">
-                          <button type="button" onClick={() => handleRemoveApplicant(app)} className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Remove from applicant roster">
+                          <button type="button" onClick={() => handleRemoveApplicant(app)} className="p-1 rounded text-slate-400 hover:text-secondary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Remove from applicant roster">
                             <FiTrash2 className="text-sm"/>
                           </button>
                         </td>
@@ -804,7 +819,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
 
       <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         <div className="relative flex-1">
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search events by title, venue, or description..." className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
         </div>
 
         <div className="flex items-center gap-2">
@@ -824,7 +839,6 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
 
       {loading ? (<div className="min-h-56 flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md">
           <Loader size="md"/>
-          <p className="text-xs text-slate-500 mt-2 font-medium">Loading campus events...</p>
         </div>) : filteredEvents.length === 0 ? (<div className="p-10 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md space-y-2">
           <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">No Events Found</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -898,7 +912,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                       <td className="py-3 px-3 whitespace-nowrap">
                         <div className="space-y-0.5">
                           <button type="button" onClick={() => handleToggleApplicable(event)} className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border transition cursor-pointer ${event.is_applicable
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                        ? 'bg-primary/10 text-primary border-primary/20'
                         : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`} title="Click to toggle whether students can apply">
                             {event.is_applicable ? 'Applicable (Open)' : 'Not Applicable (Info Only)'}
                           </button>
@@ -911,14 +925,14 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                       <td className="py-3 px-3 whitespace-nowrap">
                         <button type="button" onClick={() => handleToggleActive(event)} className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-semibold border transition cursor-pointer ${event.is_active
                         ? 'bg-primary/10 text-primary border-primary/20'
-                        : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${event.is_active ? 'bg-primary' : 'bg-rose-600'}`}/>
+                        : 'bg-secondary/10 text-secondary border-secondary/20'}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${event.is_active ? 'bg-primary' : 'bg-secondary'}`}/>
                           <span>{event.is_active ? 'Active' : 'Inactive'}</span>
                         </button>
                       </td>
 
                       <td className="py-3 px-3 text-center whitespace-nowrap">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary border border-secondary/20">
                           {event.interested_count || 0}
                         </span>
                       </td>
@@ -937,7 +951,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                           <button type="button" onClick={() => handleOpenEditForm(event)} className="p-1 text-slate-500 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer" title="Edit event">
                             <FiEdit2 className="text-sm"/>
                           </button>
-                          <button type="button" onClick={() => handleDeleteEvent(event)} className="p-1 text-slate-500 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer" title="Delete event">
+                          <button type="button" onClick={() => handleDeleteEvent(event)} className="p-1 text-slate-500 hover:text-secondary hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer" title="Delete event">
                             <FiTrash2 className="text-sm"/>
                           </button>
                         </div>
@@ -946,6 +960,30 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
             })}
               </tbody>
             </table>
+          </div>
+        </div>)}
+
+      {confirmTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md w-full max-w-md shadow-2xl p-5 space-y-4">
+            <div className="flex items-center gap-2 text-secondary">
+              <FiTrash2 className="text-lg"/>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                {confirmTarget.type === 'event' ? 'Delete Campus Event' : 'Remove Event Applicant'}
+              </h3>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              {confirmTarget.type === 'event'
+                ? `Are you sure you want to permanently delete "${confirmTarget.item.title}"? All applicant registrations will also be removed.`
+                : `Are you sure you want to remove "${confirmTarget.item.student_name}" from the applicant roster?`}
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setConfirmTarget(null)} className="px-3 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">
+                Cancel
+              </button>
+              <button type="button" disabled={confirmDeleting} onClick={executeConfirmedDelete} className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-secondary hover:bg-secondary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[110px]">
+                {confirmDeleting ? <Loader size="sm" variant="white"/> : <span>Confirm Delete</span>}
+              </button>
+            </div>
           </div>
         </div>)}
     </div>);

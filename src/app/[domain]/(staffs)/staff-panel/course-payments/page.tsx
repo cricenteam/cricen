@@ -1,11 +1,14 @@
 'use client';
 
 import React, { useEffect, useState, useContext, useMemo } from 'react';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 
 export default function StaffCoursePaymentsPage() {
+  const pathname = usePathname();
+  const basePanel = pathname?.includes('/officer') ? '/officer' : '/staff-panel';
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [courses, setCourses] = useState<any[]>([]);
@@ -14,6 +17,8 @@ export default function StaffCoursePaymentsPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [confirmCollectId, setConfirmCollectId] = useState<number | null>(null);
+  const [busyPaymentId, setBusyPaymentId] = useState<number | null>(null);
+  const [busyEnrollmentId, setBusyEnrollmentId] = useState<number | null>(null);
 
   const loadData = async () => {
     try {
@@ -54,20 +59,26 @@ export default function StaffCoursePaymentsPage() {
   const stats = useMemo(() => {
     let paidCount = 0;
     let pendingCount = 0;
-    let totalCollected = 0;
+    const totalsByCurrency: Record<string, number> = {};
     for (const e of filtered) {
       const payStat = e.invoice_status || e.payment_status;
       if (payStat === 'paid' || payStat === 'free') {
         paidCount += 1;
-        totalCollected += Number(e.paid_amount ?? e.net_amount ?? 0);
+        const curr = String(e.currency_code || 'BDT').toUpperCase();
+        totalsByCurrency[curr] = (totalsByCurrency[curr] || 0) + Number(e.paid_amount ?? e.net_amount ?? 0);
       } else {
         pendingCount += 1;
       }
     }
-    return { paidCount, pendingCount, totalCollected };
+    const collectedSummary = Object.entries(totalsByCurrency)
+      .map(([curr, amt]) => `${curr} ${amt.toFixed(2)}`)
+      .join(' • ');
+    return { paidCount, pendingCount, collectedSummary: collectedSummary || '0.00' };
   }, [filtered]);
 
   const handleCollectPayment = async (coursePaymentId: number) => {
+    if (busyPaymentId !== null) return;
+    setBusyPaymentId(coursePaymentId);
     try {
       const res = await fetch(getApiEndpoint('staff/panel/courses'), {
         method: 'POST',
@@ -86,21 +97,28 @@ export default function StaffCoursePaymentsPage() {
       await loadData();
     } catch (err: any) {
       toast.error(err.message);
+    } finally {
+      setBusyPaymentId(null);
     }
   };
 
   const handleEnrollmentStatus = async (enrollmentId: number, status: string) => {
+    if (busyEnrollmentId !== null) return;
+    setBusyEnrollmentId(enrollmentId);
     try {
       const res = await fetch(getApiEndpoint('staff/panel/courses'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'update_enrollment_status', enrollment_id: enrollmentId, status }),
       });
-      if (!res.ok) throw new Error('Update failed');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Update failed');
       toast.success(`Enrollment marked ${status}.`);
       await loadData();
     } catch (err: any) {
       toast.error(err.message);
+    } finally {
+      setBusyEnrollmentId(null);
     }
   };
 
@@ -115,16 +133,16 @@ export default function StaffCoursePaymentsPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            href={tenantUrl('/staff-panel/course-transactions')}
+            href={tenantUrl(`${basePanel}/course-transactions`)}
             className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
           >
             Transactions →
           </Link>
           <Link
-            href={tenantUrl('/staff-panel/courses')}
+            href={tenantUrl(`${basePanel}/fees-courses`)}
             className="px-3.5 py-2 rounded-lg bg-primary text-white text-xs font-semibold"
           >
-            Manage Courses
+            Course Fee Adjust
           </Link>
         </div>
       </div>
@@ -133,16 +151,16 @@ export default function StaffCoursePaymentsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
           <p className="text-[11px] uppercase font-semibold text-slate-400">Paid / Free Active</p>
-          <p className="text-xl font-bold text-emerald-600 mt-1">{stats.paidCount}</p>
+          <p className="text-xl font-bold text-primary mt-1">{stats.paidCount}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
           <p className="text-[11px] uppercase font-semibold text-slate-400">Unpaid / Pending</p>
-          <p className="text-xl font-bold text-amber-600 mt-1">{stats.pendingCount}</p>
+          <p className="text-xl font-bold text-secondary mt-1">{stats.pendingCount}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
           <p className="text-[11px] uppercase font-semibold text-slate-400">Filtered Settled Volume</p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-            {stats.totalCollected.toFixed(2)}
+            {stats.collectedSummary}
           </p>
         </div>
       </div>
@@ -154,12 +172,12 @@ export default function StaffCoursePaymentsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search invoice, enrollment ID, learner, email..."
-          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         />
         <select
           value={courseFilter}
           onChange={(e) => setCourseFilter(e.target.value)}
-          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         >
           <option value="">All Courses</option>
           {courses.map((c) => (
@@ -171,7 +189,7 @@ export default function StaffCoursePaymentsPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         >
           <option value="all">All Payment Statuses</option>
           <option value="paid">Paid</option>
@@ -182,7 +200,9 @@ export default function StaffCoursePaymentsPage() {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
         {loading ? (
-          <p className="py-10 text-center text-xs text-slate-500">Loading course payments...</p>
+          <div className="py-10 flex justify-center">
+            <div className="loader loader-md" />
+          </div>
         ) : filtered.length === 0 ? (
           <p className="py-10 text-center text-xs text-slate-500">No course payment records match filters.</p>
         ) : (
@@ -217,7 +237,7 @@ export default function StaffCoursePaymentsPage() {
                       {e.currency_code} {Number(e.net_amount ?? e.course_price ?? 0).toFixed(2)}
                     </p>
                     {e.discount_code && (
-                      <p className="text-[10px] text-emerald-600">Promo: {e.discount_code}</p>
+                      <p className="text-[10px] text-primary">Promo: {e.discount_code}</p>
                     )}
                   </td>
                   <td className="py-2.5 pr-3 capitalize">{e.invoice_status || e.payment_status}</td>
@@ -228,13 +248,19 @@ export default function StaffCoursePaymentsPage() {
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
+                            disabled={busyPaymentId === e.course_payment_id}
                             onClick={() => handleCollectPayment(e.course_payment_id)}
-                            className="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer"
+                            className="px-2 py-1 min-w-[78px] flex items-center justify-center rounded bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer"
                           >
-                            Confirm Cash
+                            {busyPaymentId === e.course_payment_id ? (
+                              <div className="loader loader-sm loader-white" />
+                            ) : (
+                              'Confirm Cash'
+                            )}
                           </button>
                           <button
                             type="button"
+                            disabled={busyPaymentId === e.course_payment_id}
                             onClick={() => setConfirmCollectId(null)}
                             className="px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
                           >
@@ -244,8 +270,9 @@ export default function StaffCoursePaymentsPage() {
                       ) : (
                         <button
                           type="button"
+                          disabled={busyPaymentId !== null}
                           onClick={() => setConfirmCollectId(e.course_payment_id)}
-                          className="px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer"
+                          className="px-2.5 py-1 rounded bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer"
                         >
                           Collect Fee
                         </button>
@@ -254,16 +281,18 @@ export default function StaffCoursePaymentsPage() {
                     {e.status !== 'suspended' ? (
                       <button
                         type="button"
+                        disabled={busyEnrollmentId === e.id}
                         onClick={() => handleEnrollmentStatus(e.id, 'suspended')}
-                        className="text-amber-600 hover:underline cursor-pointer"
+                        className="text-secondary hover:underline cursor-pointer disabled:opacity-50"
                       >
                         Suspend
                       </button>
                     ) : (
                       <button
                         type="button"
+                        disabled={busyEnrollmentId === e.id}
                         onClick={() => handleEnrollmentStatus(e.id, 'active')}
-                        className="text-emerald-600 hover:underline cursor-pointer"
+                        className="text-primary hover:underline cursor-pointer disabled:opacity-50"
                       >
                         Activate
                       </button>

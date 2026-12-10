@@ -71,7 +71,18 @@ export default function LearnerLoginPage() {
     <div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 sm:p-8 shadow-xs space-y-6">
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
-
+          {website?.logo && (
+            <img
+              src={website.logo}
+              alt={website.name || 'Campus Logo'}
+              className="h-10 w-auto mx-auto object-contain mb-2"
+            />
+          )}
+          {website?.name && (
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+              {website.name}
+            </p>
+          )}
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
             Course Learner Login
           </h1>
@@ -81,7 +92,7 @@ export default function LearnerLoginPage() {
         </div>
 
         {lockoutState.isLocked && (
-          <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 space-y-1">
+          <div className="p-3 rounded-lg bg-secondary/10 border border-secondary/30 text-xs text-secondary-dark dark:text-secondary-light space-y-1">
             <p className="font-semibold">{lockoutState.message}</p>
             <p>Retry in: {formatTimer(lockoutState.remainingSeconds)}</p>
           </div>
@@ -136,9 +147,9 @@ export default function LearnerLoginPage() {
           <button
             type="submit"
             disabled={loading || lockoutState.isLocked}
-            className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+            className="w-full py-2.5 min-h-[38px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
           >
-            {loading ? 'Signing In...' : 'Access My Courses'}
+            {loading ? <div className="loader loader-sm loader-white" /> : 'Access My Courses'}
           </button>
         </form>
 

@@ -23,8 +23,7 @@ export default function StaffPanelChromeFrame({
     staffPermissions: any;
 }) {
     const pathname = usePathname() || '';
-    const isFullScreenStudio =
-        pathname.includes('/templates/editor') || pathname.includes('/posters/studio');
+    const isFullScreenStudio = pathname.includes('/templates/editor');
 
     if (isFullScreenStudio) {
         return (

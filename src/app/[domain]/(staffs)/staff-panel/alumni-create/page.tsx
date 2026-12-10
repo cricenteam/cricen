@@ -1,117 +1,246 @@
 'use client';
 import React, { useState } from 'react';
-export default function Page() {
-    const [searchTerm, setSearchTerm] = useState<any>('');
-    const [selectedStatus, setSelectedStatus] = useState<any>('all');
-    const [activeTab, setActiveTab] = useState<any>('overview');
-    const [isSubmitting, setIsSubmitting] = useState<any>(false);
-    const [submitted, setSubmitted] = useState<any>(false);
-    const handleAction = (e: any) => {
+import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import Loader from 'src/component/common/Loader';
+
+export default function AlumniCreatePage() {
+    const params: any = useParams();
+    const router = useRouter();
+    const domain = params?.domain || '';
+    const [form, setForm] = useState({
+        name: '',
+        graduation_year: String(new Date().getFullYear()),
+        passing_class: '',
+        email: '',
+        phone: '',
+        current_profession: '',
+        company_name: '',
+        higher_study_institute: '',
+        photo_url: '',
+        achievements: '',
+    });
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsSubmitting(true);
-        setTimeout(() => {
-            setIsSubmitting(false);
-            setSubmitted(true);
-            setTimeout(() => setSubmitted(false), 3000);
-        }, 600);
+        if (!form.name.trim()) {
+            setError('Alumni full name is required.');
+            return;
+        }
+        setSubmitting(true);
+        setError(null);
+        setSuccessMsg(null);
+        try {
+            const res = await fetch(`/api/${domain}/staff/panel/alumni`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(form),
+            });
+            const data = await res.json();
+            if (data.success) {
+                setSuccessMsg('Alumni profile saved successfully.');
+                setTimeout(() => {
+                    router.push(`/${domain}/staff-panel/alumni-list`);
+                }, 600);
+            } else {
+                setError(data.error || 'Failed to add alumni profile.');
+                setSubmitting(false);
+            }
+        } catch (err) {
+            console.error('Create alumni error:', err);
+            setError('Network error while creating alumni record.');
+            setSubmitting(false);
+        }
     };
-    return (<div className="w-full space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Records</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">1,248</span>
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">+12% vs last term</span>
-          </div>
-        </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Active Status</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">98.4%</span>
-            <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400">Synchronized</span>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Pending Action</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">14</span>
-            <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">Needs review</span>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">System Cycle</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">2026-T1</span>
-            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Current Session</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2 flex-1 max-w-md">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="pending">Pending</option>
-              <option value="completed">Completed</option>
-            </select>
-
-            <button onClick={handleAction} disabled={isSubmitting} className="px-3 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition-colors cursor-pointer disabled:opacity-50">
-              {isSubmitting ? 'Processing...' : 'Apply Filters'}
-            </button>
-          </div>
-        </div>
-
-        {submitted && (<div className="p-2.5 rounded text-xs bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
-            <span>Action processed successfully for Create.</span>
-            <span className="text-[10px] font-mono">OK</span>
-          </div>)}
-
-        
-        <div className="space-y-4 max-w-2xl py-2">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Entry Title / Label</label>
-              <input type="text" className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+    return (
+        <div className="w-full max-w-3xl mx-auto py-2 space-y-4">
+            <div className="flex items-center justify-between">
+                <Link
+                    href={`/${domain}/staff-panel/alumni-list`}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
+                >
+                    <span>← Back to Alumni Directory</span>
+                </Link>
             </div>
-            <div>
-              <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Reference Code / ID</label>
-              <input type="text" className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md shadow-xs overflow-hidden">
+                <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                        Register Alumni Profile
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Record a graduate&apos;s cohort details, career placement, higher education, and achievements.
+                    </p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="p-4 space-y-4">
+                    {error && (
+                        <div className="p-3 rounded-md bg-secondary/10 border border-secondary/20 text-secondary text-xs font-medium">
+                            {error}
+                        </div>
+                    )}
+                    {successMsg && (
+                        <div className="p-3 rounded-md bg-primary/10 border border-primary/20 text-primary text-xs font-medium">
+                            {successMsg}
+                        </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div className="space-y-1 sm:col-span-2">
+                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                Full Name <span className="text-secondary">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                required
+                                value={form.name}
+                                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                                placeholder="e.g. Ayesha Rahman"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                Graduation Year
+                            </label>
+                            <input
+                                type="number"
+                                min="1950"
+                                max="2100"
+                                value={form.graduation_year}
+                                onChange={(e) => setForm({ ...form, graduation_year: e.target.value })}
+                                placeholder="e.g. 2024"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white font-mono placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                Passing Class / Department
+                            </label>
+                            <input
+                                type="text"
+                                value={form.passing_class}
+                                onChange={(e) => setForm({ ...form, passing_class: e.target.value })}
+                                placeholder="e.g. Class XII (Science)"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                Email Address
+                            </label>
+                            <input
+                                type="email"
+                                value={form.email}
+                                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                                placeholder="graduate@example.com"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                Contact Phone
+                            </label>
+                            <input
+                                type="text"
+                                value={form.phone}
+                                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                                placeholder="+880..."
+                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                Current Profession / Role
+                            </label>
+                            <input
+                                type="text"
+                                value={form.current_profession}
+                                onChange={(e) => setForm({ ...form, current_profession: e.target.value })}
+                                placeholder="e.g. Research Associate"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                Organization / Company
+                            </label>
+                            <input
+                                type="text"
+                                value={form.company_name}
+                                onChange={(e) => setForm({ ...form, company_name: e.target.value })}
+                                placeholder="e.g. Bangladesh Academy of Sciences"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                Higher Study Institute
+                            </label>
+                            <input
+                                type="text"
+                                value={form.higher_study_institute}
+                                onChange={(e) => setForm({ ...form, higher_study_institute: e.target.value })}
+                                placeholder="e.g. BUET / University of Dhaka"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                Photo URL (Optional)
+                            </label>
+                            <input
+                                type="url"
+                                value={form.photo_url}
+                                onChange={(e) => setForm({ ...form, photo_url: e.target.value })}
+                                placeholder="https://..."
+                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1 sm:col-span-2">
+                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                Notable Achievements
+                            </label>
+                            <textarea
+                                rows={3}
+                                value={form.achievements}
+                                onChange={(e) => setForm({ ...form, achievements: e.target.value })}
+                                placeholder="National scholarships, distinctions, or alumni highlights..."
+                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+                        <Link
+                            href={`/${domain}/staff-panel/alumni-list`}
+                            className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition"
+                        >
+                            Cancel
+                        </Link>
+                        <button
+                            type="submit"
+                            disabled={submitting}
+                            className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[140px]"
+                        >
+                            {submitting ? <Loader size="sm" variant="white" /> : <span>Save Alumni Profile</span>}
+                        </button>
+                    </div>
+                </form>
             </div>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Configuration Notes &amp; Parameters</label>
-            <textarea rows={3} className="w-full text-xs p-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
-          </div>
-
-          <div className="flex items-center gap-2 pt-2">
-            <button onClick={handleAction} disabled={isSubmitting} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer">
-              {isSubmitting ? 'Saving...' : 'Save Configuration'}
-            </button>
-            <button type="button" className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
-              Reset
-            </button>
-          </div>
         </div>
-        
-
-        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <span>Showing 1 to 4 of 1,248 entries</span>
-          <div className="flex items-center gap-1 font-mono">
-            <button className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40">Previous</button>
-            <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded font-semibold text-slate-900 dark:text-white">1</span>
-            <button className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">Next</button>
-          </div>
-        </div>
-      </div>
-    </div>);
+    );
 }

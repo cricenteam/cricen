@@ -60,13 +60,13 @@ export default function OfficerIDCardPage() {
         '{{issue_date}}': issueDateFormatted,
         '{{valid_upto}}': expiryDateFormatted,
         '{{expiry_date}}': expiryDateFormatted,
-        '{{emergency_contact}}': officer?.phone || officer?.number || website?.phone || '',
+        '{{emergency_contact}}': officer?.phone || officer?.number || website?.contact_phone || website?.phone || '',
         '{{institution_name}}': website?.name || 'Educational Institution',
         '{{school_name}}': website?.name || 'Educational Institution',
         '{{institution_logo}}': website?.logo_url || website?.logo || '/school-logo.png',
         '{{school_logo}}': website?.logo_url || website?.logo || '/school-logo.png',
         '{{institution_address}}': website?.address || 'Main Campus',
-        '{{institution_phone}}': website?.phone || '',
+        '{{institution_phone}}': website?.contact_phone || website?.phone || '',
     };
     const isLandscape = template ? parseFloat(template.dimension_width || 54) >= parseFloat(template.dimension_height || 86) : false;
     const cardWidth = isLandscape ? '380px' : '240px';
@@ -207,52 +207,52 @@ export default function OfficerIDCardPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white border border-slate-200/70 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col gap-4">
+          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col gap-4">
             <div>
-              <h3 className="text-base font-bold text-slate-800">Officer Credential Parameters</h3>
+              <h3 className="text-base font-bold text-slate-800 dark:text-white">Officer Credential Parameters</h3>
               <p className="text-xs text-slate-400 font-medium">Verified institution administrative identity record</p>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <tbody className="divide-y divide-slate-100">
-                  <tr className="hover:bg-slate-50/60">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td className="py-2.5 px-3 font-semibold text-slate-400 w-36">Serial Number</td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-slate-800">{cardNumber}</td>
+                    <td className="py-2.5 px-3 font-mono font-bold text-slate-800 dark:text-slate-100">{cardNumber}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60">
+                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td className="py-2.5 px-3 font-semibold text-slate-400">Officer Name</td>
-                    <td className="py-2.5 px-3 font-bold text-slate-800">{officer.name}</td>
+                    <td className="py-2.5 px-3 font-bold text-slate-800 dark:text-slate-100">{officer.name}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60">
+                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td className="py-2.5 px-3 font-semibold text-slate-400">Designation</td>
-                    <td className="py-2.5 px-3 font-medium text-slate-800">{officer.designation || 'Administrative Officer'}</td>
+                    <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-200">{officer.designation || 'Administrative Officer'}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60">
+                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td className="py-2.5 px-3 font-semibold text-slate-400">Department</td>
-                    <td className="py-2.5 px-3 font-medium text-slate-800">{officer.department || 'Administration'}</td>
+                    <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-200">{officer.department || 'Administration'}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60">
+                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td className="py-2.5 px-3 font-semibold text-slate-400">Phone</td>
-                    <td className="py-2.5 px-3 font-mono text-slate-700">{officer.phone || '—'}</td>
+                    <td className="py-2.5 px-3 font-mono text-slate-700 dark:text-slate-300">{officer.phone || '—'}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60">
+                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td className="py-2.5 px-3 font-semibold text-slate-400">Blood Group</td>
                     <td className="py-2.5 px-3 font-bold text-primary">{officer.blood_group || 'Not Specified'}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60">
+                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td className="py-2.5 px-3 font-semibold text-slate-400">Issue Date</td>
-                    <td className="py-2.5 px-3 font-medium text-slate-700">{issueDateFormatted}</td>
+                    <td className="py-2.5 px-3 font-medium text-slate-700 dark:text-slate-300">{issueDateFormatted}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60">
+                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td className="py-2.5 px-3 font-semibold text-slate-400">Expiration Date</td>
-                    <td className="py-2.5 px-3 font-medium text-slate-700">{expiryDateFormatted}</td>
+                    <td className="py-2.5 px-3 font-medium text-slate-700 dark:text-slate-300">{expiryDateFormatted}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60">
+                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td className="py-2.5 px-3 font-semibold text-slate-400">Status</td>
                     <td className="py-2.5 px-3">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-secondary/10 text-secondary-dark border border-secondary/30">
-                        <FiCheckCircle className="text-[10px]"/> Verified &amp; Active
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30">
+                        <FiCheckCircle className="text-[10px]"/> {card?.card_status === 'active' ? 'Verified & Active' : (card?.card_status || 'Inactive')}
                       </span>
                     </td>
                   </tr>

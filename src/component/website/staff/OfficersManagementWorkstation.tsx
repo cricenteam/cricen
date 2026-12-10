@@ -26,6 +26,7 @@ export default function OfficersManagementWorkstation({ title = 'Officers Manage
     const [isEditOpen, setIsEditOpen] = useState<any>(false);
     const [editSubmitting, setEditSubmitting] = useState<any>(false);
     const [editingOfficer, setEditingOfficer] = useState<any>(null);
+    const [deleteTarget, setDeleteTarget] = useState<any>(null);
     const [editForm, setEditForm] = useState<any>({
         id: '',
         name: '',
@@ -198,19 +199,22 @@ export default function OfficersManagementWorkstation({ title = 'Officers Manage
             setActionInProgressId(null);
         }
     };
-    const handleDeleteOfficer = async (officer: any) => {
-        if (!true) {
+    const handleDeleteOfficer = (officer: any) => {
+        setDeleteTarget(officer);
+    };
+    const confirmDeleteOfficer = async () => {
+        if (!deleteTarget)
             return;
-        }
-        setActionInProgressId(officer.id);
+        setActionInProgressId(deleteTarget.id);
         try {
-            const endpoint = getApiEndpoint(`staff/panel/officers?id=${officer.id}`);
+            const endpoint = getApiEndpoint(`staff/panel/officers?id=${deleteTarget.id}`);
             const res = await fetch(endpoint, { method: 'DELETE' });
             const data = await res.json();
             if (!res.ok || !data.success) {
                 throw new Error(data.error || 'Failed to delete officer.');
             }
             toast.success(data.message || 'Officer removed successfully.');
+            setDeleteTarget(null);
             fetchOfficers();
         }
         catch (err: any) {
@@ -255,10 +259,10 @@ export default function OfficersManagementWorkstation({ title = 'Officers Manage
             Active & Verified
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-lg font-semibold text-primary font-mono">
               {stats.active}
             </span>
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">Ready on Desk</span>
+            <span className="text-[10px] font-medium text-primary">Ready on Desk</span>
           </div>
         </div>
 
@@ -267,10 +271,10 @@ export default function OfficersManagementWorkstation({ title = 'Officers Manage
             Pending Setup
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-amber-600 dark:text-amber-400 font-mono">
+            <span className="text-lg font-semibold text-secondary font-mono">
               {stats.pending}
             </span>
-            <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">Awaiting Verification</span>
+            <span className="text-[10px] font-medium text-secondary">Awaiting Verification</span>
           </div>
         </div>
 
@@ -290,15 +294,17 @@ export default function OfficersManagementWorkstation({ title = 'Officers Manage
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-1 max-w-md">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search by name, email, or phone..." className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary transition"/>
           </div>
 
           <div className="flex items-center gap-2">
             <select value={selectedDept} onChange={(e: any) => setSelectedDept(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
               <option value="all">All Departments</option>
               <option value="Hall">Hall / Residence</option>
+              <option value="Hostel">Hostel</option>
               <option value="Library">Library</option>
               <option value="Club">Clubs & Activities</option>
+              <option value="Inventory">Inventory</option>
               <option value="Accounts">Accounts & Cashier</option>
               <option value="Administration">Administration</option>
               <option value="General">General</option>
@@ -370,11 +376,11 @@ export default function OfficersManagementWorkstation({ title = 'Officers Manage
                         </div>
                       </td>
                       <td className="px-3 py-2">
-                        {!officer.is_active ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800">
+                        {!officer.is_active ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border bg-secondary/10 text-secondary-dark dark:text-secondary-light border-secondary/30">
                             Deactivated
-                          </span>) : !officer.is_registered ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">
+                          </span>) : !officer.is_registered ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border bg-secondary/10 text-secondary border-secondary/20">
                             Pending Setup
-                          </span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+                          </span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border bg-primary/10 text-primary border-primary/20">
                             Active
                           </span>)}
                       </td>
@@ -388,7 +394,7 @@ export default function OfficersManagementWorkstation({ title = 'Officers Manage
                         <button type="button" onClick={() => openEditModal(officer)} className="px-2 py-1 rounded text-[11px] font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition cursor-pointer">
                           Edit & Perms
                         </button>
-                        <button type="button" onClick={() => handleDeleteOfficer(officer)} disabled={actionInProgressId === officer.id} className="px-2 py-1 rounded text-[11px] font-medium border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer disabled:opacity-50">
+                        <button type="button" onClick={() => handleDeleteOfficer(officer)} disabled={actionInProgressId === officer.id} className="px-2 py-1 rounded text-[11px] font-medium border border-secondary/30 text-secondary hover:bg-secondary/10 transition cursor-pointer disabled:opacity-50">
                           Remove
                         </button>
                       </td>
@@ -444,8 +450,10 @@ export default function OfficersManagementWorkstation({ title = 'Officers Manage
                   </label>
                   <select value={createForm.department} onChange={(e: any) => setCreateForm({ ...createForm, department: e.target.value })} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
                     <option value="Hall">Hall / Residence</option>
+                    <option value="Hostel">Hostel</option>
                     <option value="Library">Library</option>
                     <option value="Club">Clubs & Activities</option>
+                    <option value="Inventory">Inventory</option>
                     <option value="Accounts">Accounts & Cashier</option>
                     <option value="Administration">Administration</option>
                     <option value="General">General</option>
@@ -584,8 +592,10 @@ export default function OfficersManagementWorkstation({ title = 'Officers Manage
                   </label>
                   <select value={editForm.department} onChange={(e: any) => setEditForm({ ...editForm, department: e.target.value })} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
                     <option value="Hall">Hall / Residence</option>
+                    <option value="Hostel">Hostel</option>
                     <option value="Library">Library</option>
                     <option value="Club">Clubs & Activities</option>
+                    <option value="Inventory">Inventory</option>
                     <option value="Accounts">Accounts & Cashier</option>
                     <option value="Administration">Administration</option>
                     <option value="General">General</option>
@@ -683,11 +693,28 @@ export default function OfficersManagementWorkstation({ title = 'Officers Manage
                 <button type="button" onClick={() => setIsEditOpen(false)} className="px-3 py-1.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                   Cancel
                 </button>
-                <button type="submit" disabled={editSubmitting} className="px-4 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition disabled:opacity-50 min-w-[200px] flex items-center justify-center">
+                <button type="submit" disabled={editSubmitting} className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition disabled:opacity-50 min-w-[200px] flex items-center justify-center">
                   {editSubmitting ? (<div className="loader loader-sm loader-white"/>) : ('Save Officer Profile & Permissions')}
                 </button>
               </div>
             </form>
+          </div>
+        </div>)}
+
+      {deleteTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-xl max-w-sm w-full p-5 space-y-4">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Remove Officer</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              Permanently remove officer <strong>{deleteTarget.name}</strong> ({deleteTarget.email})? This revokes all portal sessions immediately.
+            </p>
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <button type="button" onClick={() => setDeleteTarget(null)} disabled={actionInProgressId === deleteTarget.id} className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded">
+                Cancel
+              </button>
+              <button type="button" onClick={confirmDeleteOfficer} disabled={actionInProgressId === deleteTarget.id} className="px-3.5 py-1.5 text-xs font-semibold text-white bg-secondary hover:bg-secondary-dark rounded min-w-[100px] flex items-center justify-center disabled:opacity-50">
+                {actionInProgressId === deleteTarget.id ? (<div className="loader loader-sm loader-white"/>) : ('Remove Officer')}
+              </button>
+            </div>
           </div>
         </div>)}
     </div>);

@@ -27,7 +27,7 @@ export default function OfficerLoginPage() {
                 body: JSON.stringify({ email: email.trim(), password }),
             });
             const data = await response.json();
-            if (!response.ok) {
+            if (!response.ok || data.success === false) {
                 throw new Error(data.error || data.message || 'Failed to authenticate officer.');
             }
             if (data.requires2FA || data.payload?.requires2FA) {
@@ -62,7 +62,7 @@ export default function OfficerLoginPage() {
                 body: JSON.stringify({ email: email.trim(), password, code: otpCode.trim() }),
             });
             const data = await response.json();
-            if (!response.ok) {
+            if (!response.ok || data.success === false || data.requires2FA) {
                 throw new Error(data.error || data.message || 'Security code verification failed.');
             }
             toast.success('Two-factor verification successful.');
@@ -103,10 +103,10 @@ export default function OfficerLoginPage() {
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                 6-Digit Security Code *
               </label>
-              <input type="text" required maxLength={6} value={otpCode} onChange={(e: any) => setOtpCode(e.target.value)} className="w-full px-3 py-2 text-center text-lg tracking-widest font-mono rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+              <input type="text" required maxLength={6} value={otpCode} onChange={(e: any) => setOtpCode(e.target.value)} placeholder="123456" className="w-full px-3 py-2 text-center text-lg tracking-widest font-mono rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary transition"/>
             </div>
 
-            <button type="submit" disabled={loading} className="w-full py-2 px-4 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition-colors cursor-pointer disabled:opacity-50">
+            <button type="submit" disabled={loading} className="w-full py-2 px-4 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition-colors cursor-pointer disabled:opacity-50">
               {loading ? 'Verifying Passcode...' : 'Verify & Proceed'}
             </button>
 
@@ -118,7 +118,7 @@ export default function OfficerLoginPage() {
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                 Officer Email Address *
               </label>
-              <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+              <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} placeholder="officer@institution.edu" className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary transition"/>
             </div>
 
             <div>
@@ -126,14 +126,14 @@ export default function OfficerLoginPage() {
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                   Password *
                 </label>
-                <Link href={tenantUrl('/auth/access/officer/forget-password')} className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                <Link href={tenantUrl('/auth/access/officer/forget-password')} className="text-xs text-slate-500 dark:text-slate-400 hover:text-primary transition">
                   Forgot password?
                 </Link>
               </div>
-              <input type="password" required value={password} onChange={(e: any) => setPassword(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+              <input type="password" required value={password} onChange={(e: any) => setPassword(e.target.value)} placeholder="Enter your password" className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary transition"/>
             </div>
 
-            <button type="submit" disabled={loading} className="w-full py-2 px-4 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition-colors cursor-pointer disabled:opacity-50">
+            <button type="submit" disabled={loading} className="w-full py-2 px-4 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition-colors cursor-pointer disabled:opacity-50">
               {loading ? 'Authenticating...' : 'Login to Officer Portal'}
             </button>
           </form>)}
@@ -141,7 +141,7 @@ export default function OfficerLoginPage() {
         <div className="border-t border-slate-100 dark:border-slate-800 pt-4 text-center space-y-2">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Received an invitation email?{' '}
-            <Link href={tenantUrl('/auth/access/officer/verify')} className="text-slate-900 dark:text-white font-medium hover:underline">
+            <Link href={tenantUrl('/auth/access/officer/verify')} className="text-primary font-medium hover:underline">
               Verify Officer Account
             </Link>
           </p>

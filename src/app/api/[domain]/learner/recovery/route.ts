@@ -4,7 +4,13 @@ import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { hashLearnerPassword, revokeAllLearnerSessions } from 'src/lib/middleware/learners';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { getWebsiteUrl } from 'src/lib/database/secret';
-import { generateSecureOtp } from 'src/lib/security/shield';
+import {
+  generateSecureOtp,
+  checkRateLimit,
+  checkOtpDispatchRateLimit,
+  recordOtpDispatch,
+  extractClientIp,
+} from 'src/lib/security/shield';
 
 export async function POST(request: any, context: any) {
   try {
@@ -17,16 +23,50 @@ export async function POST(request: any, context: any) {
     const { recovery_token, token, new_password, password, identifier, email } = body;
     const resetCode = String(recovery_token || token || '').trim();
     const resetPassword = String(new_password || password || '');
+    const cleanId = String(identifier || email || '').trim().toLowerCase();
+    const ip = extractClientIp(request);
 
     if (resetCode && resetPassword) {
+      if (!cleanId) {
+        return NextResponse.json(
+          { success: false, error: 'Enrollment ID or email address is required alongside the recovery code.' },
+          { status: 400 }
+        );
+      }
       if (resetPassword.length < 6) {
         return NextResponse.json({ success: false, error: 'Password must be at least 6 characters.' }, { status: 400 });
       }
+
+      const rateCheck = await checkRateLimit({
+        ip,
+        identifier: cleanId,
+        action: 'learner_recovery_verify',
+        maxAttempts: 5,
+        windowSeconds: 900,
+      });
+      if (!rateCheck.allowed) {
+        return NextResponse.json(
+          { success: false, error: 'Too many invalid recovery attempts. Please wait 15 minutes and request a new code.' },
+          { status: 429 }
+        );
+      }
+
       const res = await queryDb(
-        `SELECT id, name, email FROM website_course_learners
-         WHERE website_id = $1 AND recovery_token = $2 AND recovery_token_expires > CURRENT_TIMESTAMP
+        `SELECT l.id, l.name, l.email
+         FROM website_course_learners l
+         WHERE l.website_id = $1
+           AND l.recovery_token = $2
+           AND l.recovery_token_expires > CURRENT_TIMESTAMP
+           AND (
+             LOWER(l.email) = $3
+             OR LOWER(l.enrollment_uid) = $3
+             OR EXISTS (
+               SELECT 1 FROM website_course_enrollments e
+               WHERE e.learner_id = l.id AND e.website_id = l.website_id AND LOWER(e.enrollment_code) = $3
+             )
+           )
          LIMIT 1`,
-        [website.id, resetCode]
+        [website.id, resetCode, cleanId]
       );
       if (res.rows.length === 0) {
         return NextResponse.json({ success: false, error: 'Invalid or expired recovery code.' }, { status: 400 });
@@ -46,9 +86,19 @@ export async function POST(request: any, context: any) {
       });
     }
 
-    const cleanId = String(identifier || email || '').trim().toLowerCase();
     if (!cleanId) {
       return NextResponse.json({ success: false, error: 'Enrollment ID or email address is required.' }, { status: 400 });
+    }
+
+    const otpLimit = await checkOtpDispatchRateLimit({
+      ip,
+      identifier: cleanId,
+    });
+    if (!otpLimit.allowed) {
+      return NextResponse.json(
+        { success: false, error: otpLimit.error || 'Please wait before requesting another recovery code.' },
+        { status: 429 }
+      );
     }
 
     const findRes = await queryDb(
@@ -66,10 +116,12 @@ export async function POST(request: any, context: any) {
       [website.id, cleanId]
     );
 
+    const genericSuccessMessage = 'If an account matches those details, a recovery code has been sent to the registered email.';
+
     if (findRes.rows.length === 0) {
       return NextResponse.json({
         success: true,
-        message: 'If an account matches those details, a recovery code has been sent to the registered email.',
+        message: genericSuccessMessage,
       });
     }
 
@@ -83,9 +135,11 @@ export async function POST(request: any, context: any) {
       [otp, expires, learner.id]
     );
 
+    await recordOtpDispatch({ ip, identifier: cleanId, purpose: 'learner_recovery' }).catch(() => {});
+
     const institutionName = website.name || 'Course Portal';
     const base = getWebsiteUrl(website, request);
-    const recoveryUrl = `${base}/auth/learner/recovery?token=${encodeURIComponent(otp)}`;
+    const recoveryUrl = `${base}/auth/learner/recovery?token=${encodeURIComponent(otp)}&identifier=${encodeURIComponent(learner.email)}`;
 
     try {
       const html = buildStyledEmail({
@@ -120,7 +174,7 @@ export async function POST(request: any, context: any) {
 
     return NextResponse.json({
       success: true,
-      message: 'Recovery code dispatched to your registered email address.',
+      message: genericSuccessMessage,
     });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message || 'Recovery failed.' }, { status: 500 });

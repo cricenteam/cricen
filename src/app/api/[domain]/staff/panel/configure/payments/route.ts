@@ -9,11 +9,14 @@ export const dynamic = "force-dynamic";
 
 const VALID_GATEWAYS = [
   "bkash",
+  "nagad",
   "eps",
   "sslcommerz",
   "surjopay",
   "sonali_gateway",
   "sonali_payment",
+  "pubali_bank",
+  "pubali",
   "stripe",
   "stripe_connect",
   "paypal",
@@ -34,6 +37,7 @@ function normalizeGatewayCode(code: any) {
   const c = String(code || "").toLowerCase();
   if (c === "stripe_connect") return "stripe";
   if (c === "sonali_payment") return "sonali_gateway";
+  if (c === "pubali") return "pubali_bank";
   return c;
 }
 

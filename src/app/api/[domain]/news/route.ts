@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
+import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
+import { fetchNewsCache } from 'src/lib/redis/redisClient';
+
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -10,49 +12,44 @@ export async function GET(request: any, context: any) {
         const { searchParams } = new URL(request.url);
         const limitParam = searchParams.get('limit');
         const isHome = searchParams.get('home') === 'true';
-        let limitClause = '';
-        const params = [website.id];
-        if (limitParam && !isNaN(parseInt(limitParam, 10))) {
-            limitClause = ` LIMIT $2`;
-            params.push(parseInt(limitParam, 10));
-        }
-        else if (isHome) {
-            limitClause = ` LIMIT 6`;
-        }
-        const result = await queryDb(`SELECT n.id,
-              n.title,
-              n.slug,
-              n.summary,
-              n.content,
-              n.category,
-              n.published_date,
-              n.is_published,
-              n.created_at,
-              n.updated_at,
-              COALESCE(
-                (SELECT img.image_url
-                 FROM website_news_images img
-                 WHERE img.news_id = n.id AND img.website_id = n.website_id
-                 ORDER BY img.is_cover DESC, img.display_order ASC, img.id ASC
-                 LIMIT 1),
-                null
-              ) AS image,
-              COALESCE(
-                (SELECT json_agg(json_build_object('id', img.id, 'image_url', img.image_url, 'caption', img.caption, 'is_cover', img.is_cover) ORDER BY img.display_order ASC)
-                 FROM website_news_images img
-                 WHERE img.news_id = n.id AND img.website_id = n.website_id),
-                '[]'::json
-              ) AS images
-       FROM website_news n
-       WHERE n.website_id = $1 AND n.is_published = true
-       ORDER BY n.published_date DESC, n.id DESC
-       ${limitClause}`, params);
+        const parsedLimit = limitParam ? parseInt(limitParam, 10) : NaN;
+        const clampedLimit = !isNaN(parsedLimit) && parsedLimit > 0 ? Math.min(100, parsedLimit) : (isHome ? 6 : 0);
+
+        const cached = await fetchNewsCache(website.id, `public:list:${clampedLimit}`, async () => {
+            let limitClause = '';
+            const params: any[] = [website.id];
+            if (clampedLimit > 0) {
+                limitClause = ` LIMIT $2`;
+                params.push(clampedLimit);
+            }
+            const result = await queryDb(`SELECT n.id, n.title, n.slug, n.summary, n.content, n.category,
+                  n.published_date, n.is_published, n.created_at, n.updated_at,
+                  COALESCE(
+                    (SELECT img.image_url FROM website_news_images img
+                     WHERE img.news_id = n.id AND img.website_id = n.website_id
+                     ORDER BY img.is_cover DESC, img.display_order ASC, img.id ASC LIMIT 1),
+                    null
+                  ) AS image,
+                  COALESCE(
+                    (SELECT json_agg(json_build_object('id', img.id, 'image_url', img.image_url, 'caption', img.caption, 'is_cover', img.is_cover) ORDER BY img.display_order ASC)
+                     FROM website_news_images img WHERE img.news_id = n.id AND img.website_id = n.website_id),
+                    '[]'::json
+                  ) AS images
+           FROM website_news n
+           WHERE n.website_id = $1 AND n.is_published = true
+           ORDER BY n.published_date DESC, n.id DESC
+           ${limitClause}`, params);
+            return {
+                news: result.rows,
+                total: result.rowCount,
+            };
+        }, 120);
+
         return NextResponse.json({
             success: true,
-            news: result.rows,
-            payload: { news: result.rows },
-            paylod: { news: result.rows },
-            total: result.rowCount,
+            news: cached.news,
+            payload: { news: cached.news },
+            total: cached.total,
         });
     }
     catch (error: any) {

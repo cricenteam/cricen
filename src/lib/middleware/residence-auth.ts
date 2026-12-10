@@ -1,7 +1,7 @@
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
 import { getCreatorSession } from './creator';
 import { getStaffSession, getStaffModuleActionPermissions, hasStaffModulePermission } from './staff';
-import { getOfficerSession } from './officer';
+import { getOfficerSession, hasOfficerModulePermission } from './officer';
 
 export const RESIDENCE_SECTION_MODULES = [
   'hostel',
@@ -111,23 +111,11 @@ export async function verifyResidenceStaffAccess(request: any, context?: any, ac
       return { error: 'Forbidden: Cross-tenant officer access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
     }
 
-    const dept = String(officerUser.department || '').toLowerCase();
+    const dept = String(officerUser.department || '').trim().toLowerCase();
     const isHallDept = dept === 'hall' || dept === 'residence' || dept === 'hostel';
-    const officerPerms = officerSession.permissions || officerUser.permissions || {};
-    const resPerm =
-      officerPerms['hostel'] ||
-      officerPerms['residence'] ||
-      officerPerms['hall'] ||
-      officerPerms['management-hall'] ||
-      officerPerms['fees-residence'];
-
-    let hasActionPerm = isHallDept;
-    if (!hasActionPerm && resPerm) {
-      if (normalizedAction === 'view') hasActionPerm = Boolean(resPerm.can_view);
-      else if (normalizedAction === 'create') hasActionPerm = Boolean(resPerm.can_create);
-      else if (normalizedAction === 'edit') hasActionPerm = Boolean(resPerm.can_edit);
-      else if (normalizedAction === 'delete') hasActionPerm = Boolean(resPerm.can_delete);
-    }
+    const hasActionPerm =
+      isHallDept ||
+      RESIDENCE_SECTION_MODULES.some((slug) => hasOfficerModulePermission(officerSession, slug, normalizedAction));
 
     if (!hasActionPerm) {
       return {
@@ -159,20 +147,11 @@ export function getResidenceActionPermissions(auth: any) {
     return { canView: true, canCreate: true, canEdit: true, canDelete: true };
   }
   if (auth?.officerSession) {
-    const officerUser = auth.officerSession.officer || auth.officerSession.user || auth.officerSession;
-    const officerPerms = auth.officerSession.permissions || officerUser.permissions || {};
-    const resPerm =
-      officerPerms['hostel'] ||
-      officerPerms['residence'] ||
-      officerPerms['hall'] ||
-      officerPerms['management-hall'] ||
-      officerPerms['fees-residence'] ||
-      {};
     return {
-      canView: Boolean(resPerm.can_view),
-      canCreate: Boolean(resPerm.can_create),
-      canEdit: Boolean(resPerm.can_edit),
-      canDelete: Boolean(resPerm.can_delete),
+      canView: RESIDENCE_SECTION_MODULES.some((slug) => hasOfficerModulePermission(auth.officerSession, slug, 'view')),
+      canCreate: RESIDENCE_SECTION_MODULES.some((slug) => hasOfficerModulePermission(auth.officerSession, slug, 'create')),
+      canEdit: RESIDENCE_SECTION_MODULES.some((slug) => hasOfficerModulePermission(auth.officerSession, slug, 'edit')),
+      canDelete: RESIDENCE_SECTION_MODULES.some((slug) => hasOfficerModulePermission(auth.officerSession, slug, 'delete')),
     };
   }
   return getStaffModuleActionPermissions(auth, RESIDENCE_SECTION_MODULES);

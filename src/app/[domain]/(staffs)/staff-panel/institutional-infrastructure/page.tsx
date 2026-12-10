@@ -31,7 +31,6 @@ export default function InstitutionalInfrastructurePage() {
     const [loading, setLoading] = useState<any>(true);
     const [refreshing, setRefreshing] = useState<any>(false);
     const [submitting, setSubmitting] = useState<any>(false);
-    const [uploadingImage, setUploadingImage] = useState<any>(false);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [statusFilter, setStatusFilter] = useState<any>('all');
     const [facilityTypeFilter, setFacilityTypeFilter] = useState<any>('all');
@@ -137,6 +136,9 @@ export default function InstitutionalInfrastructurePage() {
             toast.error('Image exceeds 10MB limit. Please upload a smaller image.');
             return;
         }
+        if (formImageUrl && formImageUrl.startsWith('blob:')) {
+            URL.revokeObjectURL(formImageUrl);
+        }
         setSelectedImageFile(file);
         const objectUrl = URL.createObjectURL(file);
         setFormImageUrl(objectUrl);
@@ -145,6 +147,9 @@ export default function InstitutionalInfrastructurePage() {
             fileInputRef.current.value = '';
     };
     const handleRemoveImage = () => {
+        if (formImageUrl && formImageUrl.startsWith('blob:')) {
+            URL.revokeObjectURL(formImageUrl);
+        }
         setSelectedImageFile(null);
         setFormImageUrl('');
         setFormImageId('');
@@ -158,7 +163,7 @@ export default function InstitutionalInfrastructurePage() {
             toast.error('Facility title is required.');
             return;
         }
-        if (!formDescription || !formDescription.trim()) {
+        if (!String(formDescription || '').replace(/<[^>]+>/g, '').trim()) {
             toast.error('Facility description is required.');
             return;
         }
@@ -169,8 +174,8 @@ export default function InstitutionalInfrastructurePage() {
             formData.append('subtitle', formSubtitle.trim() as any);
             formData.append('facility_type', formFacilityType.trim() as any);
             formData.append('description', formDescription as any);
-            formData.append('order_no', parseInt(formOrderNo, 10) || 0 as any);
-            formData.append('is_active', Boolean(formIsActive) as any);
+            formData.append('order_no', String(parseInt(formOrderNo, 10) || 0) as any);
+            formData.append('is_active', String(Boolean(formIsActive)) as any);
             if (modalMode === 'edit' && editingFacility?.id) {
                 formData.append('id', editingFacility.id as any);
             }
@@ -178,12 +183,8 @@ export default function InstitutionalInfrastructurePage() {
                 formData.append('file', selectedImageFile as any);
             }
             else {
-                if (formImageUrl && !formImageUrl.startsWith('blob:')) {
-                    formData.append('image', formImageUrl as any);
-                }
-                if (formImageId) {
-                    formData.append('image_id', formImageId as any);
-                }
+                formData.append('image', (formImageUrl && !formImageUrl.startsWith('blob:')) ? formImageUrl : '');
+                formData.append('image_id', formImageId || '');
             }
             let res;
             if (modalMode === 'create') {
@@ -310,7 +311,7 @@ export default function InstitutionalInfrastructurePage() {
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="sm:col-span-6 relative">
             <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"/>
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search infrastructure facilities..." className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
             {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer">
                 Clear
               </button>)}
@@ -334,11 +335,8 @@ export default function InstitutionalInfrastructurePage() {
           </div>
         </div>
 
-        {loading ? (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-16 flex flex-col items-center justify-center gap-3">
-            <Loader />
-            <span className="text-xs text-slate-500 dark:text-slate-400 animate-pulse">
-              Loading campus facilities...
-            </span>
+        {loading ? (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-16 flex items-center justify-center">
+            <Loader size="md" />
           </div>) : filteredFacilities.length === 0 ? (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-12 text-center space-y-3">
             <div className="w-12 h-12 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
               <FiAlertCircle className="w-6 h-6"/>
@@ -413,7 +411,7 @@ export default function InstitutionalInfrastructurePage() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900">
+                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
                           {item.facility_type || 'Campus Facility'}
                         </span>
                       </td>
@@ -424,9 +422,9 @@ export default function InstitutionalInfrastructurePage() {
 
                       <td className="px-4 py-3.5 text-center">
                         <button type="button" onClick={() => handleToggleStatus(item)} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition cursor-pointer ${item.is_active
-                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900 hover:bg-emerald-100'
+                    ? 'bg-primary/10 text-primary border border-primary/20'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'}`} title="Click to toggle Active status">
-                          <span className={`w-1.5 h-1.5 rounded-full ${item.is_active ? 'bg-emerald-500' : 'bg-slate-400'}`}/>
+                          <span className={`w-1.5 h-1.5 rounded-full ${item.is_active ? 'bg-primary' : 'bg-slate-400'}`}/>
                           <span>{item.is_active ? 'Active' : 'Inactive'}</span>
                         </button>
                       </td>
@@ -439,7 +437,7 @@ export default function InstitutionalInfrastructurePage() {
                         <button type="button" onClick={() => {
                     setFacilityToDelete(item);
                     setDeleteConfirmOpen(true);
-                }} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer" title="Delete">
+                }} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title="Delete">
                           <FiTrash2 className="w-3.5 h-3.5"/>
                         </button>
                       </td>
@@ -475,7 +473,7 @@ export default function InstitutionalInfrastructurePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Facility Classification <span className="text-rose-500">*</span>
+                      Facility Classification <span className="text-secondary">*</span>
                     </label>
                     <select value={formFacilityType} onChange={(e: any) => setFormFacilityType(e.target.value)} className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition">
                       {FACILITY_TYPES.map((t: any) => (<option key={t} value={t}>
@@ -497,16 +495,16 @@ export default function InstitutionalInfrastructurePage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Facility Title <span className="text-rose-500">*</span>
+                    Facility Title <span className="text-secondary">*</span>
                   </label>
-                  <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} required className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-medium"/>
+                  <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} required placeholder="e.g. Science & Innovation Wing" className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-medium"/>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Subtitle / Key Highlight
                   </label>
-                  <input type="text" value={formSubtitle} onChange={(e: any) => setFormSubtitle(e.target.value)} className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
+                  <input type="text" value={formSubtitle} onChange={(e: any) => setFormSubtitle(e.target.value)} placeholder="e.g. 5-story multipurpose block" className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
                 </div>
 
                 <div className="space-y-2 border border-slate-200 dark:border-slate-800 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-950/40">
@@ -515,7 +513,7 @@ export default function InstitutionalInfrastructurePage() {
                       <FiImage className="text-primary w-4 h-4"/>
                       <span>Facility Photo (Cloudinary Stored)</span>
                     </label>
-                    {formImageUrl && (<button type="button" onClick={handleRemoveImage} className="text-[11px] text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 font-medium cursor-pointer">
+                    {formImageUrl && (<button type="button" onClick={handleRemoveImage} className="text-[11px] text-secondary hover:underline font-medium cursor-pointer">
                         Remove Photo
                       </button>)}
                   </div>
@@ -523,9 +521,9 @@ export default function InstitutionalInfrastructurePage() {
                   {formImageUrl ? (<div className="flex items-center gap-4 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
                       <img src={formImageUrl} alt="Facility Preview" className="w-20 h-20 rounded-md object-cover border border-slate-200 dark:border-slate-700"/>
                       <div className="flex-1 space-y-1 min-w-0">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                           <FiCheckCircle className="w-3.5 h-3.5"/>
-                          <span>Uploaded to Cloudinary</span>
+                          <span>{selectedImageFile ? 'Ready to upload' : 'Stored on Cloudinary'}</span>
                         </div>
                         <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">
                           URL: {formImageUrl}
@@ -534,18 +532,13 @@ export default function InstitutionalInfrastructurePage() {
                             Public ID: {formImageId}
                           </p>)}
                         <div className="pt-1">
-                          <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploadingImage} className="text-[11px] font-medium text-primary hover:underline cursor-pointer">
+                          <button type="button" onClick={() => fileInputRef.current?.click()} className="text-[11px] font-medium text-primary hover:underline cursor-pointer">
                             Replace Photo
                           </button>
                         </div>
                       </div>
-                    </div>) : (<div onClick={() => !uploadingImage && fileInputRef.current?.click()} className={`border-2 border-dashed border-slate-300 dark:border-slate-800 rounded-xl p-6 text-center cursor-pointer transition hover:border-primary/60 hover:bg-slate-100/50 dark:hover:bg-slate-800/40 ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
-                      {uploadingImage ? (<div className="space-y-2 flex flex-col items-center">
-                          <Loader />
-                          <p className="text-xs text-primary font-medium">
-                            Uploading photo to Cloudinary...
-                          </p>
-                        </div>) : (<div className="space-y-1">
+                    </div>) : (<div onClick={() => fileInputRef.current?.click()} className="border-2 border-dashed border-slate-300 dark:border-slate-800 rounded-xl p-6 text-center cursor-pointer transition hover:border-primary/60 hover:bg-slate-100/50 dark:hover:bg-slate-800/40">
+                      <div className="space-y-1">
                           <FiUploadCloud className="w-8 h-8 text-slate-400 mx-auto mb-2"/>
                           <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
                             Click to select a photo to upload
@@ -553,7 +546,7 @@ export default function InstitutionalInfrastructurePage() {
                           <p className="text-[11px] text-slate-400">
                             Uploads directly to Cloudinary (PNG, JPG, WEBP, up to 10MB)
                           </p>
-                        </div>)}
+                        </div>
                     </div>)}
 
                   <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageFileChange} className="hidden"/>
@@ -563,7 +556,7 @@ export default function InstitutionalInfrastructurePage() {
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Description & Specifications (Tiptap Rich Text Editor){' '}
-                      <span className="text-rose-500">*</span>
+                      <span className="text-secondary">*</span>
                     </label>
                     <span className="text-[10px] text-slate-400">
                       Supports headings, bold, italic, lists, and links
@@ -583,15 +576,12 @@ export default function InstitutionalInfrastructurePage() {
                 </div>
 
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-                  <button type="button" onClick={() => setIsModalOpen(false)} disabled={submitting || uploadingImage} className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer">
+                  <button type="button" onClick={() => setIsModalOpen(false)} disabled={submitting} className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer">
                     Cancel
                   </button>
 
-                  <button type="submit" disabled={submitting || uploadingImage} className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
-                    {submitting ? (<>
-                        <Loader />
-                        <span>Saving...</span>
-                      </>) : (<span>{modalMode === 'create' ? 'Publish Facility' : 'Save Changes'}</span>)}
+                  <button type="submit" disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-5 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
+                    {submitting ? <Loader size="sm" variant="white" /> : (<span>{modalMode === 'create' ? 'Publish Facility' : 'Save Changes'}</span>)}
                   </button>
                 </div>
               </form>
@@ -600,7 +590,7 @@ export default function InstitutionalInfrastructurePage() {
 
         {deleteConfirmOpen && facilityToDelete && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-              <div className="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-secondary/10 text-secondary flex items-center justify-center">
                 <FiTrash2 className="w-6 h-6"/>
               </div>
 
@@ -626,11 +616,8 @@ export default function InstitutionalInfrastructurePage() {
                   Cancel
                 </button>
 
-                <button type="button" onClick={handleConfirmDelete} disabled={submitting} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
-                  {submitting ? (<>
-                      <Loader />
-                      <span>Deleting...</span>
-                    </>) : (<span>Confirm Delete</span>)}
+                <button type="button" onClick={handleConfirmDelete} disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-4 py-2 text-xs font-semibold text-white bg-secondary hover:bg-secondary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
+                  {submitting ? <Loader size="sm" variant="white" /> : (<span>Confirm Delete</span>)}
                 </button>
               </div>
             </div>

@@ -142,7 +142,7 @@ function OfficerVerifyContent() {
         {validating ? (<div className="py-12 flex items-center justify-center">
             <div className="loader loader-md"/>
           </div>) : errorMsg ? (<div className="space-y-4">
-            <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded text-xs text-rose-700 dark:text-rose-300">
+            <div className="p-3 bg-secondary/10 border border-secondary/30 rounded text-xs text-secondary-dark dark:text-secondary-light">
               {errorMsg}
             </div>
             <p className="text-xs text-slate-500">

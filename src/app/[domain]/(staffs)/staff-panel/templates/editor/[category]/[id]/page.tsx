@@ -15,7 +15,6 @@ const CATEGORY_BACK_ROUTE: Record<string, string> = {
     certificate: '/staff-panel/certificate-templates',
     payment_receipt: '/staff-panel/payment-receipt-templates',
     admit_card: '/staff-panel/admit-card-templates',
-    poster: '/staff-panel/poster-templates',
 };
 
 export default function StaffTemplateEditorRestrictedPage() {
