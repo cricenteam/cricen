@@ -81,7 +81,7 @@ export default function ManagementLibraryPage() {
         </button>
       </div>
 
-      {error && (<div className="p-2.5 rounded text-xs bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800">
+      {error && (<div className="p-2.5 rounded text-xs bg-primary/10 text-primary-dark border border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30">
           {error}
         </div>)}
 
@@ -104,26 +104,26 @@ export default function ManagementLibraryPage() {
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Available on Shelf</p>
-          <div className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
+          <div className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono mt-0.5">
             {stats ? stats.available_copies : '—'}
           </div>
-          <span className="text-[10px] text-emerald-600 dark:text-emerald-400">Ready to borrow</span>
+          <span className="text-[10px] text-secondary dark:text-secondary-light">Ready to borrow</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Books Borrowed</p>
-          <div className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono mt-0.5">
+          <div className="text-lg font-semibold text-primary dark:text-primary-light font-mono mt-0.5">
             {stats ? stats.borrowed_copies : '—'}
           </div>
-          <span className="text-[10px] text-blue-600 dark:text-blue-400">Active loans</span>
+          <span className="text-[10px] text-primary dark:text-primary-light">Active loans</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Overdue Holds</p>
-          <div className="text-lg font-semibold text-rose-600 dark:text-rose-400 font-mono mt-0.5">
+          <div className="text-lg font-semibold text-primary dark:text-primary-light font-mono mt-0.5">
             {stats ? (Number(stats.student_overdue_issues || 0) + Number(stats.teacher_overdue_issues || 0)) : '—'}
           </div>
-          <span className="text-[10px] text-rose-600 dark:text-rose-400">Past return deadline</span>
+          <span className="text-[10px] text-primary dark:text-primary-light">Past return deadline</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
@@ -141,7 +141,7 @@ export default function ManagementLibraryPage() {
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <Link href={tenantUrl('/staff-panel/library-books')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
-            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center justify-between">
+            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
               <span>Books &amp; Catalog</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
@@ -151,7 +151,7 @@ export default function ManagementLibraryPage() {
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-bookshelf')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
-            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center justify-between">
+            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
               <span>Book Shelves &amp; Racks</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
@@ -161,7 +161,7 @@ export default function ManagementLibraryPage() {
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-student-issue')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
-            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center justify-between">
+            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
               <span>Student Issue Desk</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
@@ -171,7 +171,7 @@ export default function ManagementLibraryPage() {
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-student-return')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
-            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center justify-between">
+            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
               <span>Student Return Desk</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
@@ -181,7 +181,7 @@ export default function ManagementLibraryPage() {
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-teacher-issue')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
-            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center justify-between">
+            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
               <span>Faculty Issue Desk</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
@@ -191,7 +191,7 @@ export default function ManagementLibraryPage() {
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-teacher-return')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
-            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center justify-between">
+            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
               <span>Faculty Return Desk</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
@@ -201,7 +201,7 @@ export default function ManagementLibraryPage() {
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-book-category')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
-            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center justify-between">
+            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
               <span>Book Categories</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
@@ -210,13 +210,23 @@ export default function ManagementLibraryPage() {
             </p>
           </Link>
 
-          <Link href={tenantUrl('/staff-panel/library-book-writer')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
-            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center justify-between">
+          <Link href={tenantUrl('/staff-panel/library-book-writer')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-primary/40 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
+            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
               <span>Writers &amp; Authors</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
               Author registry, biographies, nationalities, and linked publication records.
+            </p>
+          </Link>
+
+          <Link href={tenantUrl('/staff-panel/library-books-publishers')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-primary/40 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
+            <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
+              <span>Publishers &amp; Presses</span>
+              <span className="text-[10px] font-mono text-slate-400">→</span>
+            </div>
+            <p className="text-[11px] text-slate-500 mt-1">
+              Publisher directory, contacts, addresses, and publishing house catalogs.
             </p>
           </Link>
         </div>
@@ -243,7 +253,7 @@ export default function ManagementLibraryPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden"/>
+            <input type="text" placeholder="Search borrower, title, ISBN..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden"/>
             <select value={pageSize} onChange={(e: any) => setPageSize(Number(e.target.value))} className="text-xs px-2 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">
               <option value={5}>5 / page</option>
               <option value={10}>10 / page</option>
@@ -276,7 +286,7 @@ export default function ManagementLibraryPage() {
                     No circulation activity records found.
                   </td>
                 </tr>) : (paginatedRecords.map((item: any) => {
-            const isOverdue = item.status === 'overdue' || (item.status === 'issued' && new Date(item.due_date) < new Date());
+            const isOverdue = item.computed_status === 'overdue';
             const isReturned = item.status === 'returned';
             return (<tr key={item.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
                       <td className="py-2.5 px-3">
@@ -298,25 +308,25 @@ export default function ManagementLibraryPage() {
                         </div>
                       </td>
                       <td className="py-2.5 px-3 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                        {item.issue_date ? new Date(item.issue_date).toLocaleDateString() : 'N/A'}
+                        {item.issue_date ? new Date(item.issue_date).toLocaleDateString('en-GB') : 'N/A'}
                       </td>
                       <td className="py-2.5 px-3 font-mono text-[11px]">
-                        <span className={isOverdue && !isReturned ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-600 dark:text-slate-400'}>
-                          {item.due_date ? new Date(item.due_date).toLocaleDateString() : 'N/A'}
+                        <span className={isOverdue && !isReturned ? 'text-primary dark:text-primary-light font-semibold' : 'text-slate-600 dark:text-slate-400'}>
+                          {item.due_date ? new Date(item.due_date).toLocaleDateString('en-GB') : 'N/A'}
                         </span>
                       </td>
                       <td className="py-2.5 px-3">
-                        {isReturned ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                        {isReturned ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30">
                             Returned
-                          </span>) : isOverdue ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                          </span>) : isOverdue ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/15 text-primary-dark dark:text-primary-light border border-primary/30">
                             Overdue
-                          </span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                          </span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                             Issued
                           </span>)}
                       </td>
                       <td className="py-2.5 px-3 text-right">
-                        {isReturned ? (<span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">
-                            {item.actual_return_date ? new Date(item.actual_return_date).toLocaleDateString() : 'Restored'}
+                        {isReturned ? (<span className="text-[11px] text-secondary-dark dark:text-secondary-light font-mono">
+                            {item.actual_return_date ? new Date(item.actual_return_date).toLocaleDateString('en-GB') : 'Restored'}
                           </span>) : (<span className="text-slate-400 text-[11px]">Pending return</span>)}
                       </td>
                     </tr>);

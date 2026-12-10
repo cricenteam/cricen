@@ -17,7 +17,7 @@ export default function TransferCertificatePage() {
     const [activeTemplate, setActiveTemplate] = useState<any>(null);
     const printDocRef = useRef<any>(null);
     const [tcSerial, setTcSerial] = useState<any>(`TC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
-    const [admissionDate, setAdmissionDate] = useState<any>('15 January 2023');
+    const [admissionDate, setAdmissionDate] = useState<any>('');
     const [leavingDate, setLeavingDate] = useState<any>(new Date().toISOString().split('T')[0]);
     const [lastClass, setLastClass] = useState<any>('Grade 10');
     const [promotedClass, setPromotedClass] = useState<any>('Promoted to Grade 11');
@@ -83,9 +83,11 @@ export default function TransferCertificatePage() {
     }, [activeTab, fetchIssuedTcs]);
     const handleSelectStudent = (student: any) => {
         setSelectedStudent(student);
-        setFatherName(student.guardian_name || student.father_name || 'Guardian Name');
-        setMotherName(student.mother_name || 'Mother Name');
-        setLastClass(student.class_name || 'Grade 10');
+        setFatherName(student.guardian_name || student.father_name || '');
+        setMotherName(student.mother_name || '');
+        setLastClass(student.class_name || '');
+        const rawAdm = student.admission_date || student.created_at;
+        setAdmissionDate(rawAdm ? String(rawAdm).split('T')[0] : '');
     };
     const compileTcDocument = () => {
         if (!activeTemplate || !selectedStudent)
@@ -120,9 +122,6 @@ export default function TransferCertificatePage() {
         }
         if (!reason.trim()) {
             toast.error('Please provide the reason for leaving.');
-            return;
-        }
-        if (!true) {
             return;
         }
         setIsSaving(true);
@@ -306,12 +305,12 @@ export default function TransferCertificatePage() {
                           </div>
                         </td>
                         <td className="px-3.5 py-2.5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:bg-secondary/15 dark:text-secondary-light">
                             {t.status}
                           </span>
                         </td>
                         <td className="px-3.5 py-2.5 text-right">
-                          <button type="button" onClick={() => handleDeleteTc(t.id)} className="p-1 rounded text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer" title="Delete TC Record">
+                          <button type="button" onClick={() => handleDeleteTc(t.id)} className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer" title="Delete TC Record">
                             <FiTrash2 />
                           </button>
                         </td>
@@ -387,7 +386,7 @@ export default function TransferCertificatePage() {
               </div>
 
               <div className="pt-2">
-                <button type="button" onClick={handleIssueAndSaveTc} disabled={isSaving || !selectedStudent} className="w-full py-2 px-3 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs shadow-xs cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50">
+                <button type="button" onClick={handleIssueAndSaveTc} disabled={isSaving || !selectedStudent} className="w-full py-2 px-3 rounded bg-secondary hover:bg-secondary-dark text-white font-medium text-xs shadow-xs cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50">
                   <FiSave /> {isSaving ? 'Issuing...' : 'Issue & Record TC in Database'}
                 </button>
               </div>

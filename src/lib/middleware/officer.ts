@@ -151,107 +151,123 @@ export async function getOfficerSession(request?: any): Promise<any> {
     const decoded = verifyJWT(token);
     if (!decoded || !decoded.id) return null;
 
-    let sessRes = await queryDb(
-      `SELECT os.id AS session_id, os.website_id, os.officer_id, os.is_active, os.expires_at,
-              wo.id, wo.name, wo.email, wo.phone, wo.department, wo.designation, wo.address,
-              wo.permanent_address, wo.is_active AS officer_active, wo.is_registered,
-              wo.is_two_factor_enabled, wo.photo_url, wo.nid_number, wo.gender, wo.blood_group,
-              wo.date_of_birth, wo.joining_date, wo.salary, wo.bio, wo.username,
-              w.name AS website_name,
-              COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1), w.slug) AS website_subdomain,
-              (SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS website_custom_domain
-       FROM website_officer_login_sessions os
-       JOIN website_officers wo ON wo.id = os.officer_id
-       JOIN websites w ON w.id = os.website_id
-       WHERE os.token = $1 AND os.is_active = TRUE AND os.expires_at > CURRENT_TIMESTAMP AND wo.is_active = TRUE
-       LIMIT 1`,
-      [token]
-    );
+    const { fetchPanelSession, shouldTouchSessionActivity } = await import('../redis/redisClient');
+    const cached = await fetchPanelSession<any>(
+      'officer',
+      token,
+      [`id:${decoded.id}`],
+      async () => {
+        let sessRes = await queryDb(
+          `SELECT os.id AS session_id, os.website_id, os.officer_id, os.is_active, os.expires_at,
+                  wo.id, wo.name, wo.email, wo.phone, wo.department, wo.designation, wo.address,
+                  wo.permanent_address, wo.is_active AS officer_active, wo.is_registered,
+                  wo.is_two_factor_enabled, wo.photo_url, wo.nid_number, wo.gender, wo.blood_group,
+                  wo.date_of_birth, wo.joining_date, wo.salary, wo.bio, wo.username,
+                  w.name AS website_name,
+                  COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1), w.slug) AS website_subdomain,
+                  (SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS website_custom_domain
+           FROM website_officer_login_sessions os
+           JOIN website_officers wo ON wo.id = os.officer_id
+           JOIN websites w ON w.id = os.website_id
+           WHERE os.token = $1 AND os.is_active = TRUE AND os.expires_at > CURRENT_TIMESTAMP AND wo.is_active = TRUE
+           LIMIT 1`,
+          [token]
+        );
 
-    if (sessRes.rows.length === 0) {
-      const officerCheck = await queryDb(
-        `SELECT wo.*, w.id AS web_id, w.name AS website_name,
-                COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1), w.slug) AS website_subdomain,
-                (SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS website_custom_domain
-         FROM website_officers wo
-         JOIN websites w ON w.id = wo.website_id
-         WHERE wo.id = $1 AND wo.is_active = TRUE
-         LIMIT 1`,
-        [decoded.id]
-      );
-
-      if (officerCheck.rows.length > 0) {
-        const oRow = officerCheck.rows[0];
-        try {
-          await queryDb(
-            `INSERT INTO website_officer_login_sessions (website_id, officer_id, token, expires_at, is_active)
-             VALUES ($1, $2, $3, CURRENT_TIMESTAMP + INTERVAL '7 days', TRUE)
-             ON CONFLICT (token) DO UPDATE SET is_active = TRUE, expires_at = CURRENT_TIMESTAMP + INTERVAL '7 days'`,
-            [oRow.web_id, oRow.id, token]
+        if (sessRes.rows.length === 0) {
+          const officerCheck = await queryDb(
+            `SELECT wo.*, w.id AS web_id, w.name AS website_name,
+                    COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1), w.slug) AS website_subdomain,
+                    (SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS website_custom_domain
+             FROM website_officers wo
+             JOIN websites w ON w.id = wo.website_id
+             WHERE wo.id = $1 AND wo.is_active = TRUE
+             LIMIT 1`,
+            [decoded.id]
           );
 
-          sessRes = await queryDb(
-            `SELECT os.id AS session_id, os.website_id, os.officer_id, os.is_active, os.expires_at,
-                    wo.id, wo.name, wo.email, wo.phone, wo.department, wo.designation, wo.address,
-                    wo.permanent_address, wo.is_active AS officer_active, wo.is_registered,
-                    wo.is_two_factor_enabled, wo.photo_url, wo.nid_number, wo.gender, wo.blood_group,
-                    wo.date_of_birth, wo.joining_date, wo.salary, wo.bio, wo.username,
-                    w.name AS website_name,
-              COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1), w.slug) AS website_subdomain,
-              (SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS website_custom_domain
-             FROM website_officer_login_sessions os
-             JOIN website_officers wo ON wo.id = os.officer_id
-             JOIN websites w ON w.id = os.website_id
-             WHERE os.token = $1 AND os.is_active = TRUE LIMIT 1`,
-            [token]
-          );
-        } catch {}
-      }
-    }
+          if (officerCheck.rows.length > 0) {
+            const oRow = officerCheck.rows[0];
+            try {
+              await queryDb(
+                `INSERT INTO website_officer_login_sessions (website_id, officer_id, token, expires_at, is_active)
+                 VALUES ($1, $2, $3, CURRENT_TIMESTAMP + INTERVAL '7 days', TRUE)
+                 ON CONFLICT (token) DO UPDATE SET is_active = TRUE, expires_at = CURRENT_TIMESTAMP + INTERVAL '7 days'`,
+                [oRow.web_id, oRow.id, token]
+              );
 
-    if (sessRes.rows.length === 0) return null;
-    const row = sessRes.rows[0];
+              sessRes = await queryDb(
+                `SELECT os.id AS session_id, os.website_id, os.officer_id, os.is_active, os.expires_at,
+                        wo.id, wo.name, wo.email, wo.phone, wo.department, wo.designation, wo.address,
+                        wo.permanent_address, wo.is_active AS officer_active, wo.is_registered,
+                        wo.is_two_factor_enabled, wo.photo_url, wo.nid_number, wo.gender, wo.blood_group,
+                        wo.date_of_birth, wo.joining_date, wo.salary, wo.bio, wo.username,
+                        w.name AS website_name,
+                  COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1), w.slug) AS website_subdomain,
+                  (SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS website_custom_domain
+                 FROM website_officer_login_sessions os
+                 JOIN website_officers wo ON wo.id = os.officer_id
+                 JOIN websites w ON w.id = os.website_id
+                 WHERE os.token = $1 AND os.is_active = TRUE LIMIT 1`,
+                [token]
+              );
+            } catch {}
+          }
+        }
 
-    queryDb(
-      `UPDATE website_officer_login_sessions SET last_active_at = CURRENT_TIMESTAMP WHERE id = $1`,
-      [row.session_id]
-    ).catch(() => {});
+        if (sessRes.rows.length === 0) return null;
+        const row = sessRes.rows[0];
 
-    const permsRes = await queryDb(
-      `SELECT COALESCE(wop.control_module_id, wop.website_module_id) AS control_module_id,
-              wop.can_view, wop.can_create, wop.can_edit, wop.can_delete,
-              cm.name AS module_name, cm.slug AS module_slug, cm.icon AS module_icon
-       FROM website_officer_permissions wop
-       JOIN website_control_modules cm ON cm.id = COALESCE(wop.control_module_id, wop.website_module_id)
-       JOIN websites w ON w.id = wop.website_id
-       LEFT JOIN subscriptions s ON (s.id = w.subscription_id OR s.website_id = w.id)
-       WHERE wop.officer_id = $1 AND wop.website_id = $2 AND cm.is_active = TRUE
-         AND (
-           EXISTS (
-             SELECT 1 FROM package_control_modules pcm 
-             WHERE pcm.package_id = s.package_id AND pcm.control_module_id = cm.id
-           )
-           OR s.package_id IS NULL
-         )`,
-      [row.id, row.website_id]
+        const permsRes = await queryDb(
+          `SELECT COALESCE(wop.control_module_id, wop.website_module_id) AS control_module_id,
+                  wop.can_view, wop.can_create, wop.can_edit, wop.can_delete,
+                  cm.name AS module_name, cm.slug AS module_slug, cm.icon AS module_icon
+           FROM website_officer_permissions wop
+           JOIN website_control_modules cm ON cm.id = COALESCE(wop.control_module_id, wop.website_module_id)
+           JOIN websites w ON w.id = wop.website_id
+           LEFT JOIN subscriptions s ON (s.id = w.subscription_id OR s.website_id = w.id)
+           WHERE wop.officer_id = $1 AND wop.website_id = $2 AND cm.is_active = TRUE
+             AND (
+               EXISTS (
+                 SELECT 1 FROM package_control_modules pcm 
+                 WHERE pcm.package_id = s.package_id AND pcm.control_module_id = cm.id
+               )
+               OR s.package_id IS NULL
+             )`,
+          [row.id, row.website_id]
+        );
+
+        const permissions: Record<string, any> = {};
+        const allowedModules: string[] = [];
+
+        for (const p of permsRes.rows) {
+          permissions[p.module_slug] = {
+            can_view: Boolean(p.can_view),
+            can_create: Boolean(p.can_create),
+            can_edit: Boolean(p.can_edit),
+            can_delete: Boolean(p.can_delete),
+            module_name: p.module_name,
+            website_module_id: p.control_module_id,
+            module_icon: p.module_icon,
+          };
+          if (p.can_view) {
+            allowedModules.push(p.module_slug);
+          }
+        }
+
+        return { row, permissions, allowedModules };
+      },
+      120
     );
 
-    const permissions: Record<string, any> = {};
-    const allowedModules: string[] = [];
+    if (!cached || !cached.row) return null;
+    const { row, permissions, allowedModules } = cached;
 
-    for (const p of permsRes.rows) {
-      permissions[p.module_slug] = {
-        can_view: Boolean(p.can_view),
-        can_create: Boolean(p.can_create),
-        can_edit: Boolean(p.can_edit),
-        can_delete: Boolean(p.can_delete),
-        module_name: p.module_name,
-        website_module_id: p.website_module_id,
-        module_icon: p.module_icon,
-      };
-      if (p.can_view) {
-        allowedModules.push(p.module_slug);
-      }
+    if (await shouldTouchSessionActivity('officer', row.session_id)) {
+      queryDb(
+        `UPDATE website_officer_login_sessions SET last_active_at = CURRENT_TIMESTAMP WHERE id = $1`,
+        [row.session_id]
+      ).catch(() => {});
     }
 
     const officerUser = {

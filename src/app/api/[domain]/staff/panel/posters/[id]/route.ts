@@ -1,29 +1,14 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { getStaffSession } from 'src/lib/middleware/staff';
+import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { generateStarterDocumentPuckData, hasValidPuckContent } from 'src/lib/templates/documentPuckService';
-async function verifyStaffAccess(request: any, context: any) {
-    const website = await resolveWebsiteFromRequest(request, context);
-    if (!website) {
-        return { error: 'Educational institution portal not found.', status: 404 };
-    }
-    const staffSession = await getStaffSession(request);
-    if (!staffSession) {
-        return { error: 'Unauthorized: Staff access required.', status: 401 };
-    }
-    const staffWebsiteId = staffSession?.website_id ||
-        staffSession?.websiteId ||
-        staffSession?.staff?.websiteId ||
-        staffSession?.staff?.website_id;
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
-        return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
-    }
-    return { website, staffSession };
-}
+import { fetchTemplatesCache, invalidateTemplatesCache } from 'src/lib/redis/redisClient';
+
+const POSTER_MODULES = ['posters', 'poster-templates', 'documents'];
+
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffModuleAccess(request, context, POSTER_MODULES, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -47,22 +32,26 @@ export async function GET(request: any, context: any) {
                 website: { id: website.id, name: website.name },
             });
         }
-        const res = await queryDb(`SELECT id, website_id, system_template_id, name, description,
-              dimension_width, dimension_height, dimension_unit,
-              custom_puck_data, custom_fabric_data, custom_fabric_data AS fabric_data,
-              custom_html, custom_html AS html_content,
-              is_default, is_active, created_at, updated_at
-       FROM website_poster_templates
-       WHERE id = $1 AND website_id = $2
-       LIMIT 1`, [Number(id), website.id]);
-        if (res.rows.length === 0) {
+        const posterRow = await fetchTemplatesCache(website.id, `posters:id:${id}`, async () => {
+            const res = await queryDb(`SELECT id, website_id, system_template_id, name, description,
+                  dimension_width, dimension_height, dimension_unit,
+                  custom_puck_data, custom_fabric_data, custom_fabric_data AS fabric_data,
+                  custom_html, custom_html AS html_content,
+                  is_default, is_active, created_at, updated_at
+           FROM website_poster_templates
+           WHERE id = $1 AND website_id = $2
+           LIMIT 1`, [Number(id), website.id]);
+            if (res.rows.length === 0) return null;
+            const row = res.rows[0];
+            if (!hasValidPuckContent(row.custom_puck_data)) {
+                row.custom_puck_data = generateStarterDocumentPuckData('poster', 'front');
+            }
+            row.puck_data = row.custom_puck_data;
+            return row;
+        }, 120);
+        if (!posterRow) {
             return NextResponse.json({ success: false, error: 'Poster not found for this institution.' }, { status: 404 });
         }
-        const posterRow = res.rows[0];
-        if (!hasValidPuckContent(posterRow.custom_puck_data)) {
-            posterRow.custom_puck_data = generateStarterDocumentPuckData('poster', 'front');
-        }
-        posterRow.puck_data = posterRow.custom_puck_data;
         return NextResponse.json({
             success: true,
             poster: posterRow,
@@ -74,9 +63,10 @@ export async function GET(request: any, context: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 }
+
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffModuleAccess(request, context, POSTER_MODULES, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -128,6 +118,7 @@ export async function PUT(request: any, context: any) {
         if (res.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Poster not found or unauthorized.' }, { status: 404 });
         }
+        await invalidateTemplatesCache(website.id);
         return NextResponse.json({
             success: true,
             message: 'Poster updated successfully!',
@@ -139,9 +130,10 @@ export async function PUT(request: any, context: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 }
+
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffModuleAccess(request, context, POSTER_MODULES, 'delete');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -151,6 +143,7 @@ export async function DELETE(request: any, context: any) {
         if (res.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Poster not found or unauthorized.' }, { status: 404 });
         }
+        await invalidateTemplatesCache(website.id);
         return NextResponse.json({
             success: true,
             message: `Poster "${res.rows[0].name}" deleted successfully.`,

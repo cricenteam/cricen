@@ -1,16 +1,23 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyLibraryAccess } from 'src/lib/middleware/library_auth';
+import { normalizeAcademicConfig } from 'src/lib/modules/academicConfig';
+import { fetchLibraryCache } from 'src/lib/redis/redisClient';
+
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyLibraryAccess(request, context, 'view');
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
+        const academicConfig = normalizeAcademicConfig(auth.website?.academic_config);
         const { searchParams } = new URL(request.url);
         const type = searchParams.get('type') || 'students';
         const q = (searchParams.get('q') || '').trim();
         const inStockOnly = searchParams.get('in_stock_only') === 'true';
+        const cacheKey = `targets:${type}:${inStockOnly}:${q}`;
+
+        const payload = await fetchLibraryCache(auth.website.id, cacheKey, async () => {
         if (type === 'students') {
             let queryText = `
         SELECT s.id,
@@ -18,13 +25,17 @@ export async function GET(request: any, context: any) {
                s.roll_no,
                COALESCE(si.name, si.data->>'name', 'Student #' || s.registration_no) AS name,
                COALESCE(si.number, si.phone, si.data->>'number') AS phone,
+               d.name AS department_name,
+               ses.name AS session_name,
                c.name AS class_name,
                sec.name AS section_name
         FROM website_students s
         LEFT JOIN website_student_info si ON si.student_id = s.id AND si.website_id = s.website_id
+        LEFT JOIN website_departments d ON d.id = s.department_id AND d.website_id = s.website_id
+        LEFT JOIN website_sessions ses ON ses.id = s.session_id AND ses.website_id = s.website_id
         LEFT JOIN website_classes c ON c.id = s.class_id AND c.website_id = s.website_id
         LEFT JOIN website_sections sec ON sec.id = s.section_id AND sec.website_id = s.website_id
-        WHERE s.website_id = $1
+        WHERE s.website_id = $1 AND s.is_active = TRUE AND COALESCE(s.is_verified, FALSE) = TRUE
       `;
             const params = [auth.website.id];
             if (q) {
@@ -33,25 +44,25 @@ export async function GET(request: any, context: any) {
             }
             queryText += ` ORDER BY s.registration_no ASC LIMIT 30`;
             const result = await queryDb(queryText, params);
-            return NextResponse.json({ success: true, targets: result.rows });
+            return { success: true, targets: result.rows, academic_config: academicConfig };
         }
         if (type === 'teachers') {
             let queryText = `
         SELECT t.id,
                t.name,
                t.email,
-               t.number AS phone
+               COALESCE(t.phone, t.number) AS phone
         FROM website_teachers t
-        WHERE t.website_id = $1 AND t.is_active = TRUE
+        WHERE t.website_id = $1 AND t.is_active = TRUE AND COALESCE(t.is_registered, FALSE) = TRUE
       `;
             const params = [auth.website.id];
             if (q) {
                 params.push(`%${q}%`);
-                queryText += ` AND (t.name ILIKE $${params.length} OR t.email ILIKE $${params.length} OR t.number ILIKE $${params.length})`;
+                queryText += ` AND (t.name ILIKE $${params.length} OR t.email ILIKE $${params.length} OR COALESCE(t.phone, t.number, '') ILIKE $${params.length})`;
             }
             queryText += ` ORDER BY t.name ASC LIMIT 30`;
             const result = await queryDb(queryText, params);
-            return NextResponse.json({ success: true, targets: result.rows });
+            return { success: true, targets: result.rows, academic_config: academicConfig };
         }
         if (type === 'books') {
             let queryText = `
@@ -59,7 +70,7 @@ export async function GET(request: any, context: any) {
                b.title,
                b.isbn,
                b.call_number,
-               b.shelf_location,
+               COALESCE(sh.shelf_name, b.shelf_location) AS shelf_location,
                b.total_copies,
                b.available_copies,
                b.is_available,
@@ -68,6 +79,7 @@ export async function GET(request: any, context: any) {
         FROM website_books b
         LEFT JOIN website_book_category c ON c.id = b.category_id AND c.website_id = b.website_id
         LEFT JOIN website_book_writers w ON w.id = b.writer_id AND w.website_id = b.website_id
+        LEFT JOIN website_book_shelves sh ON (sh.id = b.shelf_id OR (b.shelf_id IS NULL AND b.shelf_location = sh.shelf_name)) AND sh.website_id = b.website_id
         WHERE b.website_id = $1
       `;
             const params = [auth.website.id];
@@ -80,7 +92,7 @@ export async function GET(request: any, context: any) {
             }
             queryText += ` ORDER BY b.title ASC LIMIT 40`;
             const result = await queryDb(queryText, params);
-            return NextResponse.json({ success: true, targets: result.rows });
+            return { success: true, targets: result.rows, academic_config: academicConfig };
         }
         if (type === 'shelves') {
             let queryText = `
@@ -105,9 +117,15 @@ export async function GET(request: any, context: any) {
             }
             queryText += ` GROUP BY s.id ORDER BY s.shelf_name ASC LIMIT 40`;
             const result = await queryDb(queryText, params);
-            return NextResponse.json({ success: true, targets: result.rows });
+            return { success: true, targets: result.rows, academic_config: academicConfig };
         }
-        return NextResponse.json({ success: false, error: 'Invalid search target type.' }, { status: 400 });
+        return { invalidType: true };
+        }, 30);
+
+        if ((payload as any)?.invalidType) {
+            return NextResponse.json({ success: false, error: 'Invalid search target type.' }, { status: 400 });
+        }
+        return NextResponse.json(payload);
     }
     catch (err: any) {
         console.error('Error searching library targets:', err);

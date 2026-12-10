@@ -727,42 +727,7 @@ CREATE INDEX IF NOT EXISTS idx_ws_subm_assign ON website_classroom_assignment_su
 CREATE INDEX IF NOT EXISTS idx_ws_subm_stu ON website_classroom_assignment_submissions(website_id, student_id);
 
 -- Source: psql/website_tables.psql L3538-L3574
--- ----------------------------------------------------------------------------
--- 72. WEBSITE STUDENT TESTIMONIALS & CERTIFICATES TABLE
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_student_testimonials (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
-    testimonial_no VARCHAR(100),
-    template_id BIGINT REFERENCES website_document_templates(id) ON DELETE SET NULL,
-    certificate_type VARCHAR(100) NOT NULL DEFAULT 'Character Certificate',
-    purpose TEXT,
-    examination_name VARCHAR(255),
-    session_name VARCHAR(100),
-    passing_year VARCHAR(20),
-    gpa NUMERIC(4, 2),
-    conduct VARCHAR(100) DEFAULT 'Good',
-    father_name VARCHAR(255),
-    mother_name VARCHAR(255),
-    status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('pending', 'approved', 'issued', 'rejected')),
-    certificate_number VARCHAR(100),
-    issue_date DATE DEFAULT CURRENT_DATE,
-    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
-    remarks TEXT,
-    custom_data JSONB DEFAULT '{}',
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-
-DROP TRIGGER IF EXISTS update_website_student_testimonials_updated_at ON website_student_testimonials;
-CREATE TRIGGER update_website_student_testimonials_updated_at
-    BEFORE UPDATE ON website_student_testimonials
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-CREATE INDEX IF NOT EXISTS idx_ws_testim_web ON website_student_testimonials(website_id);
-CREATE INDEX IF NOT EXISTS idx_ws_testim_stu ON website_student_testimonials(website_id, student_id);
-CREATE INDEX IF NOT EXISTS idx_ws_testim_status ON website_student_testimonials(website_id, status);
+-- (website_student_testimonials consolidated in Section 7 below)
 
 -- Source: psql/website_tables.psql L3621-L3639
 CREATE TABLE IF NOT EXISTS website_student_club_members (
@@ -1234,30 +1199,31 @@ CREATE TABLE IF NOT EXISTS website_student_testimonials (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
-    testimonial_no VARCHAR(100) NOT NULL,
+    testimonial_no VARCHAR(100),
     certificate_number VARCHAR(100),
     template_id BIGINT REFERENCES website_student_testimonial_templates(id) ON DELETE SET NULL,
-    certificate_type VARCHAR(100) DEFAULT 'Academic & Character Testimonial',
-    purpose VARCHAR(255),
+    certificate_type VARCHAR(100) NOT NULL DEFAULT 'Academic & Character Testimonial',
+    purpose TEXT,
     examination_name VARCHAR(255),
     session_name VARCHAR(100),
     passing_year VARCHAR(20),
     gpa VARCHAR(20),
     conduct VARCHAR(100) DEFAULT 'Exemplary',
     academic_character VARCHAR(100) DEFAULT 'Very Good',
-    status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('draft', 'issued', 'revoked')),
-    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    father_name VARCHAR(255),
+    mother_name VARCHAR(255),
+    status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('pending', 'approved', 'issued', 'rejected', 'draft', 'revoked')),
+    issue_date DATE DEFAULT CURRENT_DATE,
     issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
     remarks TEXT,
     custom_data JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(website_id, testimonial_no)
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX IF NOT EXISTS idx_ws_student_testim_web ON website_student_testimonials(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_student_testim_student ON website_student_testimonials(website_id, student_id);
-CREATE INDEX IF NOT EXISTS idx_ws_student_testim_no ON website_student_testimonials(website_id, testimonial_no);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_student_testim_no_unique ON website_student_testimonials(website_id, testimonial_no) WHERE testimonial_no IS NOT NULL AND testimonial_no <> '';
 CREATE INDEX IF NOT EXISTS idx_ws_student_testim_status ON website_student_testimonials(website_id, status);
 
 DROP TRIGGER IF EXISTS update_website_student_testimonials_updated_at ON website_student_testimonials;
@@ -1273,7 +1239,7 @@ CREATE TABLE IF NOT EXISTS website_class_student_id_templates (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     class_id BIGINT NOT NULL REFERENCES website_classes(id) ON DELETE CASCADE,
-    system_template_id BIGINT REFERENCES developer_student_id_templates(id) ON DELETE SET NULL,
+    system_template_id BIGINT REFERENCES system_student_id_templates(id) ON DELETE SET NULL,
     template_id BIGINT REFERENCES website_student_id_templates(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,

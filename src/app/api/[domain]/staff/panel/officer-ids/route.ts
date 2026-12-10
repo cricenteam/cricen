@@ -1,50 +1,18 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from 'src/lib/middleware/websiteResolver';
-import { getStaffSession, hasStaffModulePermission } from 'src/lib/middleware/staff';
+import { verifyStaffModuleAccess, getStaffModuleActionPermissions } from 'src/lib/middleware/staff';
+import { fetchDocumentsCache, invalidateDocumentsCache } from 'src/lib/redis/redisClient';
+
+const OFFICER_ID_MODULES = ['documents', 'officers', 'officer-id-card-download', 'officer-id-card-templates', 'officer-id-card', 'staff-payroll', 'sis'];
+
 async function verifyOfficerStaffAccess(request: any, context: any, action: any = 'view') {
-    const website = await resolveWebsiteFromRequest(request, context);
-    if (!website) {
-        return { error: 'Educational institution portal not found.', status: 404 };
-    }
-    const hasAllowance = (await hasTenantModuleAllowance(website, 'officers')) ||
-        (await hasTenantModuleAllowance(website, 'staff-payroll')) ||
-        (await hasTenantModuleAllowance(website, 'sis'));
-    if (!hasAllowance) {
-        return {
-            error: "The 'officers' / 'staff-payroll' module is not included in this institution's subscription plan.",
-            status: 403,
-            website,
-        };
-    }
-    const staffSession = await getStaffSession(request);
-    if (!staffSession) {
-        return { error: 'Unauthorized: Staff credentials required.', status: 401 };
-    }
-    const staffWebsiteId = staffSession?.website_id ||
-        staffSession?.websiteId ||
-        staffSession?.staff?.websiteId ||
-        staffSession?.staff?.website_id;
-    if (staffSession && staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
-        return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
-    }
-    const hasPerm = hasStaffModulePermission(staffSession, 'officers', action) ||
-        hasStaffModulePermission(staffSession, 'staff-payroll', action) ||
-        hasStaffModulePermission(staffSession, 'sis', action);
-    if (!hasPerm) {
-        return {
-            error: `Forbidden: Insufficient privileges to ${action} officer ID records.`,
-            status: 403,
-            website,
-            staffSession,
-        };
-    }
+    const auth = await verifyStaffModuleAccess(request, context, OFFICER_ID_MODULES, action);
+    if (auth.error) return auth;
     return {
-        website,
-        staffSession,
-        staff: staffSession.staff || staffSession.user,
-        allowed: true,
+        ...auth,
+        permissions: getStaffModuleActionPermissions(auth, OFFICER_ID_MODULES),
+        staff: auth.staff || auth.staffSession?.staff || auth.staffSession?.user || null,
     };
 }
 export async function GET(request: any, context: any) {
@@ -88,11 +56,14 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_officer_id_templates tpl ON oid.template_id = tpl.id
     `;
         if (id) {
-            const res = await queryDb(`${baseSelect} WHERE oid.website_id = $1 AND oid.id = $2 LIMIT 1`, [website.id, id]);
-            if (res.rows.length === 0) {
+            const single = await fetchDocumentsCache(website.id, `officer_ids:id:${id}`, async () => {
+                const res = await queryDb(`${baseSelect} WHERE oid.website_id = $1 AND oid.id = $2 LIMIT 1`, [website.id, id]);
+                return res.rows[0] || null;
+            }, 60);
+            if (!single) {
                 return NextResponse.json({ success: false, error: 'Issued Officer ID Card not found.' }, { status: 404 });
             }
-            return NextResponse.json({ success: true, payload: { id_card: res.rows[0] } });
+            return NextResponse.json({ success: true, permissions: auth.permissions, payload: { id_card: single } });
         }
         const conditions = ['oid.website_id = $1'];
         const values = [website.id];
@@ -127,20 +98,20 @@ export async function GET(request: any, context: any) {
             pIdx++;
         }
         const whereClause = `WHERE ${conditions.join(' AND ')}`;
-        const [countRes, listRes] = await Promise.all([
-            queryDb(`SELECT COUNT(*) AS total
+        const cacheKey = `officer_ids:list:${officerId || ''}:${department || ''}:${designation || ''}:${status || ''}:${search || ''}:${page}:${limit}`;
+        const listPayload = await fetchDocumentsCache(website.id, cacheKey, async () => {
+            const [countRes, listRes] = await Promise.all([
+                queryDb(`SELECT COUNT(*) AS total
          FROM website_officer_ids oid
          JOIN website_officers o ON oid.officer_id = o.id
          ${whereClause}`, values),
-            queryDb(`${baseSelect}
+                queryDb(`${baseSelect}
          ${whereClause}
          ORDER BY oid.created_at DESC
          LIMIT $${pIdx++} OFFSET $${pIdx}`, [...values, limit, offset]),
-        ]);
-        const total = parseInt(countRes.rows[0]?.total || '0', 10);
-        return NextResponse.json({
-            success: true,
-            payload: {
+            ]);
+            const total = parseInt(countRes.rows[0]?.total || '0', 10);
+            return {
                 id_cards: listRes.rows,
                 pagination: {
                     total,
@@ -148,7 +119,12 @@ export async function GET(request: any, context: any) {
                     limit,
                     totalPages: Math.ceil(total / limit),
                 },
-            },
+            };
+        }, 60);
+        return NextResponse.json({
+            success: true,
+            permissions: auth.permissions,
+            payload: listPayload,
         });
     }
     catch (error: any) {
@@ -210,6 +186,7 @@ export async function POST(request: any, context: any) {
                 ]);
                 results.push(insertRes.rows[0]);
             }
+            await invalidateDocumentsCache(website.id);
             return NextResponse.json({
                 success: true,
                 message: `Successfully issued ${results.length} officer ID cards.`,
@@ -266,6 +243,7 @@ export async function POST(request: any, context: any) {
             staffId,
             JSON.stringify(custom_data || {}),
         ]);
+        await invalidateDocumentsCache(website.id);
         return NextResponse.json({
             success: true,
             message: `Officer ID Card issued successfully for ${offInfo.name}.`,
@@ -335,6 +313,7 @@ export async function PUT(request: any, context: any) {
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Officer ID card record not found.' }, { status: 404 });
         }
+        await invalidateDocumentsCache(website.id);
         return NextResponse.json({
             success: true,
             message: 'Officer ID Card updated successfully.',
@@ -362,6 +341,7 @@ export async function DELETE(request: any, context: any) {
         if (deleteRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Officer ID card record not found.' }, { status: 404 });
         }
+        await invalidateDocumentsCache(website.id);
         return NextResponse.json({
             success: true,
             message: `Officer ID Card #${deleteRes.rows[0].card_number} revoked and deleted.`,

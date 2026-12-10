@@ -56,7 +56,7 @@ export default function LibraryStudentReturnPage() {
                 (iss.student_reg && iss.student_reg.toLowerCase().includes(searchTerm.toLowerCase())) ||
                 (iss.book_title && iss.book_title.toLowerCase().includes(searchTerm.toLowerCase())) ||
                 (iss.book_isbn && iss.book_isbn.toLowerCase().includes(searchTerm.toLowerCase()));
-            const isOverdue = iss.status === 'overdue' || (iss.status === 'issued' && new Date(iss.due_date) < new Date());
+            const isOverdue = iss.computed_status === 'overdue';
             const matchStatus = statusFilter === 'all' ||
                 (statusFilter === 'issued' && iss.status === 'issued') ||
                 (statusFilter === 'returned' && iss.status === 'returned') ||
@@ -72,11 +72,9 @@ export default function LibraryStudentReturnPage() {
     }, [filteredIssues, currentPage, pageSize]);
     const handleOpenReturnModal = (iss: any) => {
         setTargetIssue(iss);
-        const isOverdue = new Date(iss.due_date) < new Date();
-        if (isOverdue) {
-            const diffTime = Math.abs(new Date().getTime() - new Date(iss.due_date).getTime());
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            setFineAmount((diffDays * 5).toString());
+        const overdueDays = Number(iss.days_overdue || 0);
+        if (iss.computed_status === 'overdue' || overdueDays > 0) {
+            setFineAmount(((overdueDays > 0 ? overdueDays : 1) * 5).toString());
             setFineStatus('pending');
         }
         else {
@@ -164,8 +162,8 @@ export default function LibraryStudentReturnPage() {
       </div>
 
       {feedback && (<div className={`px-3 py-2 text-xs rounded border flex items-center justify-between ${feedback.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
+                : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="ml-2 font-bold cursor-pointer opacity-70 hover:opacity-100">
             &times;
@@ -190,10 +188,10 @@ export default function LibraryStudentReturnPage() {
             Awaiting Return
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.active_issues || 0}
             </span>
-            <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400">Currently borrowed</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Currently borrowed</span>
           </div>
         </div>
 
@@ -202,10 +200,10 @@ export default function LibraryStudentReturnPage() {
             Overdue Loans
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-amber-600 dark:text-amber-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.overdue_issues || 0}
             </span>
-            <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">Past due date</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Past due date</span>
           </div>
         </div>
 
@@ -214,10 +212,10 @@ export default function LibraryStudentReturnPage() {
             Completed Returns
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">
               {metrics.returned_count || 0}
             </span>
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">Stock incremented</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Stock incremented</span>
           </div>
         </div>
       </div>
@@ -282,7 +280,7 @@ export default function LibraryStudentReturnPage() {
                     No circulation records found matching the current search criteria.
                   </td>
                 </tr>) : (paginatedIssues.map((iss: any) => {
-            const isOverdue = iss.status === 'overdue' || (iss.status === 'issued' && new Date(iss.due_date) < new Date());
+            const isOverdue = iss.computed_status === 'overdue';
             const isReturned = iss.status === 'returned';
             return (<tr key={iss.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
                       <td className="py-2.5 px-3">
@@ -306,33 +304,33 @@ export default function LibraryStudentReturnPage() {
                       </td>
                       <td className="py-2.5 px-3">
                         <span className={`font-mono text-[11px] ${isOverdue && !isReturned
-                    ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                    ? 'text-primary dark:text-primary-light font-semibold'
                     : 'text-slate-600 dark:text-slate-300'}`}>
                           {iss.due_date ? new Date(iss.due_date).toLocaleDateString() : 'N/A'}
                         </span>
-                        {isOverdue && !isReturned && (<div className="text-[10px] text-rose-500 font-medium">Overdue</div>)}
+                        {isOverdue && !isReturned && (<div className="text-[10px] text-primary font-medium">Overdue</div>)}
                       </td>
                       <td className="py-2.5 px-3">
-                        {isReturned ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                        {isReturned ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary-dark dark:bg-secondary/15 dark:text-secondary-light border border-secondary/30 dark:border-secondary/30">
                             Returned
-                          </span>) : isOverdue ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                          </span>) : isOverdue ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary-dark dark:bg-primary/15 dark:text-primary-light border border-primary/30 dark:border-primary/30">
                             Overdue Hold
-                          </span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                          </span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary-dark dark:bg-primary/15 dark:text-primary-light border border-primary/30 dark:border-primary/30">
                             Issued
                           </span>)}
                       </td>
                       <td className="py-2.5 px-3">
                         {isReturned ? (<div className="text-[11px]">
-                            <span className="font-mono text-emerald-600 dark:text-emerald-400">
+                            <span className="font-mono text-secondary dark:text-secondary-light">
                               {iss.actual_return_date ? new Date(iss.actual_return_date).toLocaleDateString() : 'Yes'}
                             </span>
-                            {Number(iss.fine_amount) > 0 && (<div className="text-[10px] text-amber-600 dark:text-amber-400 font-mono">
+                            {Number(iss.fine_amount) > 0 && (<div className="text-[10px] text-primary dark:text-primary-light font-mono">
                                 Fine: ৳{iss.fine_amount} ({iss.fine_status})
                               </div>)}
                           </div>) : (<span className="text-slate-400 text-[11px]">— In loan</span>)}
                       </td>
                       <td className="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
-                        {!isReturned ? (<button onClick={() => handleOpenReturnModal(iss)} className="px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded hover:bg-emerald-100 transition-colors cursor-pointer">
+                        {!isReturned ? (<button onClick={() => handleOpenReturnModal(iss)} className="px-2.5 py-1 text-xs font-medium text-secondary-dark dark:text-secondary-light bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 rounded hover:bg-secondary/10 transition-colors cursor-pointer">
                             Receive Book
                           </button>) : (<button onClick={() => {
                         setSelectedRecord(iss);
@@ -340,7 +338,7 @@ export default function LibraryStudentReturnPage() {
                     }} className="px-2 py-1 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:bg-slate-100 transition-colors cursor-pointer">
                             Receipt
                           </button>)}
-                        <button onClick={() => setDeleteTarget(iss)} className="px-2 py-1 text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 rounded hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer" title="Delete entry">
+                        <button onClick={() => setDeleteTarget(iss)} className="px-2 py-1 text-xs text-primary hover:text-primary-dark dark:text-primary-light rounded hover:bg-primary/10 dark:hover:bg-primary/15 transition-colors cursor-pointer" title="Delete entry">
                           Delete
                         </button>
                       </td>
@@ -392,7 +390,7 @@ export default function LibraryStudentReturnPage() {
                 </div>
                 <div className="text-[11px] text-slate-500 flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700">
                   <span>Due: {targetIssue.due_date ? new Date(targetIssue.due_date).toLocaleDateString() : 'N/A'}</span>
-                  {new Date(targetIssue.due_date) < new Date() && (<span className="text-rose-600 dark:text-rose-400 font-semibold">Overdue Assessment</span>)}
+                  {new Date(targetIssue.due_date) < new Date() && (<span className="text-primary dark:text-primary-light font-semibold">Overdue Assessment</span>)}
                 </div>
               </div>
 
@@ -427,7 +425,7 @@ export default function LibraryStudentReturnPage() {
                 <button type="button" onClick={() => setReturnModalOpen(false)} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={submitting} className="px-3.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-medium disabled:opacity-50 transition-colors cursor-pointer">
+                <button type="submit" disabled={submitting} className="px-3.5 py-1.5 rounded bg-secondary hover:bg-secondary-dark text-white font-medium disabled:opacity-50 transition-colors cursor-pointer">
                   {submitting ? 'Restoring Stock...' : 'Confirm Return & Restore Stock'}
                 </button>
               </div>
@@ -467,7 +465,7 @@ export default function LibraryStudentReturnPage() {
                 </div>
                 <div>
                   <span className="text-[10px] uppercase text-slate-400 block">Return Date</span>
-                  <span className="font-mono text-emerald-600 dark:text-emerald-400">{selectedRecord.actual_return_date ? new Date(selectedRecord.actual_return_date).toLocaleDateString() : 'N/A'}</span>
+                  <span className="font-mono text-secondary dark:text-secondary-light">{selectedRecord.actual_return_date ? new Date(selectedRecord.actual_return_date).toLocaleDateString() : 'N/A'}</span>
                 </div>
               </div>
               <div>
@@ -495,7 +493,7 @@ export default function LibraryStudentReturnPage() {
 
       {deleteTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/60 backdrop-blur-xs">
           <div className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-xl p-4 text-xs space-y-3">
-            <h2 className="text-sm font-semibold text-rose-600 dark:text-rose-400">
+            <h2 className="text-sm font-semibold text-primary dark:text-primary-light">
               Delete Circulation Record
             </h2>
             <p className="text-slate-600 dark:text-slate-300">
@@ -507,7 +505,7 @@ export default function LibraryStudentReturnPage() {
               <button type="button" onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button type="button" onClick={handleDeleteIssue} disabled={submitting} className="px-3.5 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white font-medium disabled:opacity-50 cursor-pointer">
+              <button type="button" onClick={handleDeleteIssue} disabled={submitting} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium disabled:opacity-50 cursor-pointer">
                 {submitting ? 'Deleting...' : 'Confirm Delete'}
               </button>
             </div>

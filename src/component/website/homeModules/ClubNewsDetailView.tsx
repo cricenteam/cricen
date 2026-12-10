@@ -17,7 +17,7 @@ const ClubNewsDetailPage = () => {
                 const res = await fetch(getApiEndpoint(`home/club-news/${slug}`));
                 if (res.ok) {
                     const data = await res.json();
-                    const item = data.payload?.clubNews || data.paylod?.clubNews || null;
+                    const item = data.payload?.clubNews || data.clubNews || null;
                     setClubNews(item);
                     if (item?.slug && typeof window !== 'undefined' && slug !== item.slug) {
                         window.history.replaceState(null, '', tenantUrl(`/club-news/${item.slug}`));

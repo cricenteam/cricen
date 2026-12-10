@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyLibraryAccess } from 'src/lib/middleware/library_auth';
+import { fetchLibraryCache, invalidateLibraryCache } from 'src/lib/redis/redisClient';
+
+const CATEGORY_MODULES = ['library', 'management-library', 'library-book-category', 'library-books'];
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'view');
+        const auth = await verifyLibraryAccess(request, context, 'view', CATEGORY_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -29,8 +32,11 @@ export async function GET(request: any, context: any) {
             queryText += ` AND c.is_active = FALSE`;
         }
         queryText += ` GROUP BY c.id ORDER BY c.name ASC`;
-        const result = await queryDb(queryText, params);
-        return NextResponse.json({ success: true, categories: result.rows });
+        const categories = await fetchLibraryCache(auth.website.id, `categories:${search}:${status}`, async () => {
+            const result = await queryDb(queryText, params);
+            return result.rows;
+        }, 120);
+        return NextResponse.json({ success: true, categories });
     }
     catch (err: any) {
         console.error('Error fetching book categories:', err);
@@ -39,7 +45,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'create');
+        const auth = await verifyLibraryAccess(request, context, 'create', ['library', 'management-library', 'library-book-category']);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -55,6 +61,7 @@ export async function POST(request: any, context: any) {
         const insertRes = await queryDb(`INSERT INTO website_book_category (website_id, name, code, description, is_active)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`, [auth.website.id, name.trim(), code ? code.trim() : null, description ? description.trim() : null, Boolean(is_active)]);
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({ success: true, category: insertRes.rows[0] }, { status: 201 });
     }
     catch (err: any) {
@@ -64,7 +71,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'edit');
+        const auth = await verifyLibraryAccess(request, context, 'edit', ['library', 'management-library', 'library-book-category']);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -81,12 +88,13 @@ export async function PUT(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Another category with this name already exists.' }, { status: 409 });
         }
         const updateRes = await queryDb(`UPDATE website_book_category
-       SET name = $1, code = $2, description = $3, is_active = $4, updated_at = CURRENT_TIMESTAMP
+       SET name = $1, code = $2, description = $3, is_active = COALESCE($4, is_active), updated_at = CURRENT_TIMESTAMP
        WHERE id = $5 AND website_id = $6
-       RETURNING *`, [name.trim(), code ? code.trim() : null, description ? description.trim() : null, Boolean(is_active), id, auth.website.id]);
+       RETURNING *`, [name.trim(), code ? code.trim() : null, description ? description.trim() : null, is_active === undefined ? null : Boolean(is_active), id, auth.website.id]);
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Category not found.' }, { status: 404 });
         }
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({ success: true, category: updateRes.rows[0] });
     }
     catch (err: any) {
@@ -96,7 +104,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'delete');
+        const auth = await verifyLibraryAccess(request, context, 'delete', ['library', 'management-library', 'library-book-category']);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -109,6 +117,7 @@ export async function DELETE(request: any, context: any) {
         if (delRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Category not found.' }, { status: 404 });
         }
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({ success: true, message: `Category "${delRes.rows[0].name}" deleted successfully.` });
     }
     catch (err: any) {

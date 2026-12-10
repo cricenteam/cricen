@@ -759,7 +759,7 @@ function registerL1Tag(tagKey: string, sessionKey: string): void {
 }
 
 export async function fetchPanelSession<T>(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student',
+  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer',
   token: string,
   indexTags: string[],
   fetcher: () => Promise<T | null>,
@@ -787,7 +787,7 @@ export async function fetchPanelSession<T>(
 }
 
 export async function invalidatePanelSessionByToken(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student',
+  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer',
   token: string
 ): Promise<void> {
   if (!token) return;
@@ -796,7 +796,7 @@ export async function invalidatePanelSessionByToken(
 }
 
 export async function invalidatePanelSessionsByTag(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student',
+  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer',
   tag: string
 ): Promise<void> {
   if (!tag) return;
@@ -1914,4 +1914,107 @@ export async function invalidateClassroomsCache(websiteId?: number | string): Pr
   }
   const cleanId = String(websiteId).trim();
   await invalidateCache(`website:classrooms:${cleanId}:*`);
+}
+
+export async function fetchNoticesCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 120
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:notices:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateNoticesCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:notices:*');
+    return;
+  }
+  const cleanId = String(websiteId).trim();
+  await invalidateCache(`website:notices:${cleanId}:*`);
+}
+
+export async function fetchClubsCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 120
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:clubs:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateClubsCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:clubs:*');
+    return;
+  }
+  const cleanId = String(websiteId).trim();
+  await invalidateCache(`website:clubs:${cleanId}:*`);
+}
+
+export async function fetchLibraryCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 90
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:library:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateLibraryCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:library:*');
+    return;
+  }
+  const cleanId = String(websiteId).trim();
+  await invalidateCache(`website:library:${cleanId}:*`);
+}
+
+export async function fetchDocumentsCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 120
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:documents:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateDocumentsCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await Promise.all([invalidateCache('website:documents:*'), invalidateCache('website:templates:*')]);
+    return;
+  }
+  const cleanId = String(websiteId).trim();
+  await Promise.all([
+    invalidateCache(`website:documents:${cleanId}:*`),
+    invalidateCache(`website:templates:${cleanId}:*`),
+  ]);
+}
+
+export async function fetchTemplatesCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 180
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:templates:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateTemplatesCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:templates:*');
+    return;
+  }
+  const cleanId = String(websiteId).trim();
+  await invalidateCache(`website:templates:${cleanId}:*`);
 }

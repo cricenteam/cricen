@@ -178,22 +178,6 @@ export const staffNavData = [
                 "path": "/student-exits"
             },
             {
-                "title": "IDCard",
-                "module": "sis",
-                "children": [
-                    {
-                        "title": "Templates",
-                        "module": "sis",
-                        "path": "/student-id-card-templates"
-                    },
-                    {
-                        "title": "Download",
-                        "module": "sis",
-                        "path": "/student-id-card-download"
-                    }
-                ]
-            },
-            {
                 "title": "Search",
                 "module": "sis",
                 "children": [
@@ -219,11 +203,6 @@ export const staffNavData = [
                 "title": "Circulars",
                 "module": "admissions",
                 "path": "/admission-circulars"
-            },
-            {
-                "title": "Admitcards",
-                "module": "admissions",
-                "path": "/admission-admit-card-templates"
             },
             {
                 "title": "Update",
@@ -360,22 +339,6 @@ export const staffNavData = [
                 "path": "/teacher-qualifications"
             },
             {
-                "title": "IDCard",
-                "module": "staff-payroll",
-                "children": [
-                    {
-                        "title": "Templates",
-                        "module": "staff-payroll",
-                        "path": "/teacher-id-card-templates"
-                    },
-                    {
-                        "title": "Download",
-                        "module": "staff-payroll",
-                        "path": "/teacher-id-card-download"
-                    }
-                ]
-            },
-            {
                 "title": "List",
                 "module": "staff-payroll",
                 "path": "/teacher-list"
@@ -455,16 +418,6 @@ export const staffNavData = [
                 "path": "/exam-configuration"
             },
             {
-                "title": "Admitcards",
-                "module": "exams",
-                "path": "/exam-admit-cards"
-            },
-            {
-                "title": "Download",
-                "module": "exams",
-                "path": "/exam-admit-card-download"
-            },
-            {
                 "title": "Marks",
                 "module": "exams",
                 "children": [
@@ -533,6 +486,86 @@ export const staffNavData = [
         "title": "Documents",
         "module": "documents",
         "children": [
+            {
+                "title": "Student ID Card",
+                "module": "documents",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "documents",
+                        "path": "/student-id-card-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "documents",
+                        "path": "/student-id-card-download"
+                    }
+                ]
+            },
+            {
+                "title": "Teacher ID Card",
+                "module": "documents",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "documents",
+                        "path": "/teacher-id-card-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "documents",
+                        "path": "/teacher-id-card-download"
+                    }
+                ]
+            },
+            {
+                "title": "Officer ID Card",
+                "module": "documents",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "documents",
+                        "path": "/officer-id-card-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "documents",
+                        "path": "/officer-id-card-download"
+                    }
+                ]
+            },
+            {
+                "title": "Club Member Card",
+                "module": "documents",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "documents",
+                        "path": "/club-member-card-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "documents",
+                        "path": "/club-member-card-download"
+                    }
+                ]
+            },
+            {
+                "title": "Admit Cards",
+                "module": "documents",
+                "children": [
+                    {
+                        "title": "Templates",
+                        "module": "documents",
+                        "path": "/admit-card-templates"
+                    },
+                    {
+                        "title": "Download",
+                        "module": "documents",
+                        "path": "/exam-admit-card-download"
+                    }
+                ]
+            },
             {
                 "title": "TC",
                 "module": "documents",
@@ -919,22 +952,6 @@ export const staffNavData = [
                 "title": "Payroll",
                 "module": "officers",
                 "path": "/officer-payroll"
-            },
-            {
-                "title": "IDCard",
-                "module": "officers",
-                "children": [
-                    {
-                        "title": "Templates",
-                        "module": "officers",
-                        "path": "/officer-id-card-templates"
-                    },
-                    {
-                        "title": "Download",
-                        "module": "officers",
-                        "path": "/officer-id-card-download"
-                    }
-                ]
             },
             {
                 "title": "Hall",

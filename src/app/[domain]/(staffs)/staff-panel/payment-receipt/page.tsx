@@ -1,21 +1,24 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 export default function PaymentReceiptPage() {
-    const { website, getApiEndpoint } = useTenantWebsite();
+    const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [receiptNo, setReceiptNo] = useState<any>(`REC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
-    const [studentName, setStudentName] = useState<any>('Alex Morgan');
-    const [regNo, setRegNo] = useState<any>('REG-2026-0081');
-    const [className, setClassName] = useState<any>('Grade 10 (Section A)');
-    const [feeMonth, setFeeMonth] = useState<any>('October 2026');
-    const [totalAmount, setTotalAmount] = useState<any>('$450.00');
-    const [discount, setDiscount] = useState<any>('$0.00');
-    const [paidAmount, setPaidAmount] = useState<any>('$450.00');
-    const [dueBalance, setDueBalance] = useState<any>('$0.00');
-    const [paymentMethod, setPaymentMethod] = useState<any>('Online (bKash / Card)');
+    const [students, setStudents] = useState<any>([]);
+    const [selectedStudentId, setSelectedStudentId] = useState<any>('');
+    const [studentName, setStudentName] = useState<any>('');
+    const [regNo, setRegNo] = useState<any>('');
+    const [className, setClassName] = useState<any>('');
+    const [feeMonth, setFeeMonth] = useState<any>(new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }));
+    const [totalAmount, setTotalAmount] = useState<any>('');
+    const [discount, setDiscount] = useState<any>('0.00');
+    const [paidAmount, setPaidAmount] = useState<any>('');
+    const [dueBalance, setDueBalance] = useState<any>('0.00');
+    const [paymentMethod, setPaymentMethod] = useState<any>('Cash / Counter');
     const [paymentDate, setPaymentDate] = useState<any>(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
     const [isExporting, setIsExporting] = useState<any>(false);
     const [activeTemplate, setActiveTemplate] = useState<any>(null);
@@ -23,18 +26,41 @@ export default function PaymentReceiptPage() {
     useEffect(() => {
         async function initData() {
             try {
-                const tplRes = await fetch(getApiEndpoint('staff/panel/templates?category=payment_receipt'));
+                const [tplRes, stuRes] = await Promise.all([
+                    fetch(getApiEndpoint('staff/panel/templates?category=payment_receipt')),
+                    fetch(getApiEndpoint('staff/panel/students?limit=50')),
+                ]);
                 const tplData = await tplRes.json();
                 if (tplRes.ok && tplData.success && tplData.active_template) {
                     setActiveTemplate(tplData.active_template);
                 }
+                const stuData = await stuRes.json();
+                if (stuRes.ok && stuData.success) {
+                    const list = stuData.payload?.students || [];
+                    setStudents(list);
+                    if (list[0]) {
+                        setSelectedStudentId(String(list[0].id));
+                        setStudentName(list[0].name || '');
+                        setRegNo(list[0].registration_no || list[0].student_unique_id || '');
+                        setClassName([list[0].class_name, list[0].section_name ? `(${list[0].section_name})` : ''].filter(Boolean).join(' '));
+                    }
+                }
             }
             catch (e: any) {
-                console.warn('Notice loading receipt template:', e);
+                console.warn('Notice loading receipt data:', e);
             }
         }
         initData();
-    }, []);
+    }, [getApiEndpoint]);
+    const handleStudentChange = (sid: string) => {
+        setSelectedStudentId(sid);
+        const found = students.find((s: any) => String(s.id) === sid);
+        if (found) {
+            setStudentName(found.name || '');
+            setRegNo(found.registration_no || found.student_unique_id || '');
+            setClassName([found.class_name, found.section_name ? `(${found.section_name})` : ''].filter(Boolean).join(' '));
+        }
+    };
     const compileReceipt = () => {
         if (!activeTemplate)
             return null;
@@ -106,9 +132,9 @@ export default function PaymentReceiptPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <a href="/staff-panel/payment-receipt-templates" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
+          <Link href={tenantUrl('/staff-panel/payment-receipt-templates')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
             Change Template
-          </a>
+          </Link>
           <button type="button" onClick={handleExportJpeg} disabled={isExporting} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer disabled:opacity-50">
             Export JPEG
           </button>
@@ -124,6 +150,20 @@ export default function PaymentReceiptPage() {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
               Receipt Particulars
             </h3>
+
+            {students.length > 0 && (
+              <div className="text-xs">
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">Select Student</label>
+                <select value={selectedStudentId} onChange={(e: any) => handleStudentChange(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                  <option value="">-- Custom / Manual Entry --</option>
+                  {students.map((s: any) => (
+                    <option key={s.id} value={String(s.id)}>
+                      {s.name} ({s.registration_no || s.student_unique_id || `#${s.id}`})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
@@ -165,7 +205,7 @@ export default function PaymentReceiptPage() {
               </div>
               <div>
                 <label className="block text-[11px] font-medium text-slate-500 mb-1">Amount Paid</label>
-                <input type="text" value={paidAmount} onChange={(e: any) => setPaidAmount(e.target.value)} className="w-full font-mono font-bold text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-emerald-600"/>
+                <input type="text" value={paidAmount} placeholder="0.00" onChange={(e: any) => setPaidAmount(e.target.value)} className="w-full font-mono font-bold text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-secondary-dark dark:text-secondary-light"/>
               </div>
             </div>
 

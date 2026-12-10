@@ -1,214 +1,258 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect, useCallback, useContext } from 'react';
+import Link from 'next/link';
 import { toast } from 'react-hot-toast';
-import { FiFileText, FiTrash2, FiEdit2, FiAlertCircle, FiPlus } from 'react-icons/fi';
-const TeacherClubNewsPage = () => {
-    const [loading, setLoading] = useState<any>(true);
-    const [isClubAdmin, setIsClubAdmin] = useState<any>(false);
-    const [clubs, setClubs] = useState<any>([]);
-    const [selectedClubId, setSelectedClubId] = useState<any>('');
-    const [editingNewsId, setEditingNewsId] = useState<any>(null);
-    const [newsTitle, setNewsTitle] = useState<any>('');
-    const [newsContent, setNewsContent] = useState<any>('');
-    const [newsImage, setNewsImage] = useState<any>('');
-    const [savingNews, setSavingNews] = useState<any>(false);
-    useEffect(() => {
-        fetchTeacherClubs();
-    }, []);
-    const fetchTeacherClubs = async () => {
-        setLoading(true);
-        try {
-            const response = await axios.get('/api/teacher/clubs');
-            const payload = response.data?.paylod || {};
-            if (payload.isClubAdmin && payload.clubs?.length > 0) {
-                setIsClubAdmin(true);
-                setClubs(payload.clubs);
-                const firstClub = payload.clubs[0];
-                setSelectedClubId(String(firstClub.id));
-            }
-            else {
-                setIsClubAdmin(false);
-                setClubs([]);
-            }
+import { FiArrowLeft, FiFileText, FiPlus, FiEdit, FiTrash2, FiX } from 'react-icons/fi';
+import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+
+export default function TeacherClubNewsPage() {
+  const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [clubs, setClubs] = useState<any[]>([]);
+  const [selectedClubId, setSelectedClubId] = useState<string>('');
+  const [newsList, setNewsList] = useState<any[]>([]);
+
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [editingItem, setEditingItem] = useState<any>(null);
+  const [title, setTitle] = useState<string>('');
+  const [summary, setSummary] = useState<string>('');
+  const [content, setContent] = useState<string>('');
+  const [imageFile, setImageFile] = useState<any>(null);
+  const [saving, setSaving] = useState<boolean>(false);
+
+  const loadNews = useCallback(
+    async (cid?: string) => {
+      setLoading(true);
+      try {
+        const clubIdParam = cid || selectedClubId;
+        const res = await fetch(getApiEndpoint(`teacher/clubs${clubIdParam ? `?club_id=${clubIdParam}` : ''}`));
+        const data = await res.json();
+        if (data.success && data.isClubAdmin) {
+          setClubs(data.clubs || []);
+          setSelectedClubId(String(data.selectedClub?.id || clubIdParam || ''));
+          setNewsList(data.news || []);
         }
-        catch (error: any) {
-            toast.error('Failed to load news details.');
-        }
-        finally {
-            setLoading(false);
-        }
-    };
-    const currentClub = clubs.find((c: any) => String(c.id) === String(selectedClubId));
-    useEffect(() => {
-        if (currentClub) {
-            setEditingNewsId(null);
-            setNewsTitle('');
-            setNewsContent('');
-            setNewsImage('');
-        }
-    }, [selectedClubId]);
-    const handleImageChange = (e: any) => {
-        const file = e.target.files[0];
-        if (file) {
-            if (file.size > 4 * 1024 * 1024) {
-                toast.error('Image size must be less than 4MB');
-                return;
-            }
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setNewsImage(reader.result);
-            };
-            reader.readAsDataURL(file);
-        }
-    };
-    const handleSaveNews = async (e: any) => {
-        e.preventDefault();
-        if (!newsTitle || !newsContent) {
-            toast.error('Title and content are required.');
-            return;
-        }
-        setSavingNews(true);
-        try {
-            const res = await axios.post('/api/teacher/clubs', {
-                action: 'manage_news',
-                club_id: selectedClubId,
-                news_id: editingNewsId,
-                title: newsTitle,
-                content: newsContent,
-                image: newsImage
-            });
-            toast.success(res.data.message || 'Club news saved!');
-            setEditingNewsId(null);
-            setNewsTitle('');
-            setNewsContent('');
-            setNewsImage('');
-            fetchTeacherClubs();
-        }
-        catch (err: any) {
-            toast.error(err.response?.data?.message || 'Failed to save news');
-        }
-        finally {
-            setSavingNews(false);
-        }
-    };
-    const handleDeleteNews = async (newsId: any) => {
-        if (!true)
-            return;
-        try {
-            const res = await axios.post('/api/teacher/clubs', {
-                action: 'delete_news',
-                club_id: selectedClubId,
-                news_id: newsId
-            });
-            toast.success(res.data.message || 'News deleted');
-            fetchTeacherClubs();
-        }
-        catch (err: any) {
-            toast.error(err.response?.data?.message || 'Failed to delete news');
-        }
-    };
-    const handleEditNewsClick = (item: any) => {
-        setEditingNewsId(item.id);
-        setNewsTitle(item.title);
-        setNewsContent(item.content);
-        setNewsImage(item.image_url || '');
-    };
-    if (loading) {
-        return (<div className="w-full min-h-[300px] flex items-center justify-center">
-        <div className="loader loader-md"/>
-      </div>);
+      } catch (err) {
+        console.error('Error loading club news:', err);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [getApiEndpoint, selectedClubId]
+  );
+
+  useEffect(() => {
+    loadNews();
+  }, [loadNews]);
+
+  const openModal = (item?: any) => {
+    setEditingItem(item || null);
+    setTitle(item?.title || '');
+    setSummary(item?.summary || '');
+    setContent(item?.content || '');
+    setImageFile(null);
+    setModalOpen(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !content.trim()) {
+      toast.error('Title and content are required.');
+      return;
     }
-    if (!isClubAdmin || clubs.length === 0) {
-        return (<div className="w-full bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-2">
-        <FiAlertCircle className="text-2xl text-slate-400 mx-auto"/>
-        <h2 className="text-sm font-bold text-slate-800">Not Assigned to Any Club</h2>
-        <p className="text-xs text-slate-500">You are not currently assigned as a Club Admin.</p>
-      </div>);
+    setSaving(true);
+    try {
+      const fd = new FormData();
+      fd.append('action', 'save_news');
+      fd.append('club_id', selectedClubId);
+      if (editingItem) fd.append('news_id', String(editingItem.id));
+      fd.append('title', title.trim());
+      fd.append('summary', summary.trim());
+      fd.append('content', content.trim());
+      if (imageFile) fd.append('imageFile', imageFile);
+
+      const res = await fetch(getApiEndpoint('teacher/clubs'), { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Failed to save news.');
+      toast.success(data.message || 'Saved.');
+      setModalOpen(false);
+      await loadNews(selectedClubId);
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setSaving(false);
     }
-    return (<div className="w-full space-y-6">
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-xs">
+  };
+
+  const handleDelete = async (id: any) => {
+    if (!confirm('Delete this club news article?')) return;
+    try {
+      const res = await fetch(getApiEndpoint('teacher/clubs'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete_news', club_id: selectedClubId, news_id: id }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Failed to delete.');
+      toast.success('Deleted.');
+      await loadNews(selectedClubId);
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  return (
+    <div className="space-y-6 pb-16">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">{currentClub?.name || 'Club Admin'}</h1>
-          <p className="text-xs text-slate-500">
-            Role: <span className="font-semibold text-slate-700">{currentClub?.admin_designation || 'Club Admin'}</span>
-          </p>
+          <Link
+            href={tenantUrl ? tenantUrl('/teacher/clubs') : '/teacher/clubs'}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-primary mb-1"
+          >
+            <FiArrowLeft /> Back to Club Workspace
+          </Link>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <FiFileText className="text-primary" /> Club News &amp; Dispatches
+          </h1>
         </div>
 
-        {clubs.length > 1 && (<select value={selectedClubId} onChange={(e: any) => setSelectedClubId(e.target.value)} className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none cursor-pointer">
-            {clubs.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
-          </select>)}
+        <div className="flex items-center gap-2">
+          {clubs.length > 1 && (
+            <select
+              value={selectedClubId}
+              onChange={(e) => loadNews(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
+            >
+              {clubs.map((c: any) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <button
+            type="button"
+            onClick={() => openModal()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
+          >
+            <FiPlus /> Publish News
+          </button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
-          <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-              <FiFileText className="text-primary"/> {editingNewsId ? 'Edit News Post' : 'Publish New Article'}
-            </h2>
-            {editingNewsId && (<button onClick={() => {
-                setEditingNewsId(null);
-                setNewsTitle('');
-                setNewsContent('');
-                setNewsImage('');
-            }} className="text-xs text-slate-400 hover:text-slate-600 font-medium">
-                Cancel
-              </button>)}
-          </div>
-
-          <form onSubmit={handleSaveNews} className="space-y-3">
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">News Title *</label>
-              <input type="text" value={newsTitle} onChange={(e: any) => setNewsTitle(e.target.value)} className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:bg-white"/>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Content Body *</label>
-              <textarea rows={6} value={newsContent} onChange={(e: any) => setNewsContent(e.target.value)} className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none resize-none focus:bg-white leading-relaxed"/>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Cover Image (Optional)</label>
-              <input type="file" accept="image/*" onChange={handleImageChange} className="w-full text-xs text-slate-500 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:bg-slate-100 file:font-semibold"/>
-            </div>
-
-            <button type="submit" disabled={savingNews} className="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-50 transition-colors mt-2 flex items-center justify-center">
-              {savingNews ? <div className="loader loader-sm loader-white"/> : editingNewsId ? 'Update Article' : 'Publish Article'}
-            </button>
-          </form>
+      {loading ? (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 flex items-center justify-center">
+          <div className="loader loader-md" />
         </div>
-
-        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-              <FiFileText /> Published Club News &amp; Activity Posts
-            </h2>
-            <p className="text-xs text-slate-500">{currentClub?.news?.length || 0} Total Published Articles</p>
-          </div>
-
-          <div className="space-y-3">
-            {currentClub?.news?.map((item: any) => (<div key={item.id} className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5 hover:border-slate-300 transition-colors">
-                <div className="flex justify-between items-start">
-                  <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
-                  <div className="flex gap-2">
-                    <button onClick={() => handleEditNewsClick(item)} className="p-1 text-slate-500 hover:text-slate-800" title="Edit">
-                      <FiEdit2 />
+      ) : newsList.length === 0 ? (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-xs text-slate-500">
+          No club news articles published yet.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {newsList.map((item: any) => (
+            <div
+              key={item.id}
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <span>{item.published_date ? new Date(item.published_date).toLocaleDateString() : ''}</span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => openModal(item)}
+                      className="p-1.5 rounded text-slate-500 hover:text-primary cursor-pointer"
+                    >
+                      <FiEdit />
                     </button>
-                    <button onClick={() => handleDeleteNews(item.id)} className="p-1 text-slate-500 hover:text-red-600" title="Delete">
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item.id)}
+                      className="p-1.5 rounded text-slate-500 hover:text-primary-dark cursor-pointer"
+                    >
                       <FiTrash2 />
                     </button>
                   </div>
                 </div>
-                {item.image_url && (<img src={item.image_url} alt={item.title} className="w-full h-40 object-cover rounded-lg border border-slate-200"/>)}
-                <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap">{item.content}</p>
-              </div>))}
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h3>
+                {item.summary && <p className="text-xs text-slate-500 dark:text-slate-400">{item.summary}</p>}
+                <div
+                  className="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 prose dark:prose-invert max-w-none"
+                  dangerouslySetInnerHTML={{ __html: item.content || '' }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
-            {(!currentClub?.news || currentClub.news.length === 0) && (<p className="text-center text-xs text-slate-400 py-10">No club news posts published yet.</p>)}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                {editingItem ? 'Edit Club News' : 'Publish Club News'}
+              </h3>
+              <button type="button" onClick={() => setModalOpen(false)} className="text-slate-400 cursor-pointer">
+                <FiX />
+              </button>
+            </div>
+            <form onSubmit={handleSave} className="p-5 space-y-3.5">
+              <div>
+                <label className="block text-xs font-semibold mb-1">Headline *</label>
+                <input
+                  type="text"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Summary</label>
+                <input
+                  type="text"
+                  value={summary}
+                  onChange={(e) => setSummary(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Cover Image</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                  className="w-full text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Article Content *</label>
+                <textarea
+                  rows={5}
+                  required
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 text-xs text-slate-500 cursor-pointer">
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold cursor-pointer"
+                >
+                  {saving ? 'Saving...' : 'Save News'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
-
-      </div>
-    </div>);
-};
-export default TeacherClubNewsPage;
+      )}
+    </div>
+  );
+}

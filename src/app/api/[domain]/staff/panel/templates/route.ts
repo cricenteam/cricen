@@ -1,36 +1,52 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { getStaffSession } from 'src/lib/middleware/staff';
+import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { hasModulePermission } from 'src/lib/middleware/developer';
 import { resolveTaskConfig, ALL_TASKS } from 'src/lib/templates/templateTables';
 import {
     extractDocumentTemplateForWebsite,
     generateStarterDocumentPuckData,
     hasValidPuckContent,
 } from 'src/lib/templates/documentPuckService';
+import { fetchTemplatesCache, invalidateTemplatesCache } from 'src/lib/redis/redisClient';
 
-async function verifyStaffAccess(request: any, context: any) {
-    const website = await resolveWebsiteFromRequest(request, context);
-    if (!website) {
-        return { error: 'Educational institution portal not found.', status: 404 };
-    }
-    const staffSession = await getStaffSession(request);
-    if (!staffSession) {
-        return { error: 'Unauthorized: Staff access required.', status: 401 };
-    }
-    const staffWebsiteId = staffSession?.website_id ||
-        staffSession?.websiteId ||
-        staffSession?.staff?.websiteId ||
-        staffSession?.staff?.website_id;
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
-        return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
-    }
-    return { website, staffSession };
+const TEMPLATE_MODULES = [
+    'documents',
+    'student-id-card-templates',
+    'student-id-card-templets',
+    'student-id-card-download',
+    'admission-admit-card-templates',
+    'admission-admit-card-download',
+    'admit-card-templates',
+    'admit-card-templets',
+    'exam-admit-cards',
+    'exam-admit-card-download',
+    'teacher-id-card-templates',
+    'teacher-id-card-download',
+    'officer-id-card-templates',
+    'officer-id-card-download',
+    'officer-id-card',
+    'club-member-card-templates',
+    'club-member-card-download',
+    'tc-templates',
+    'testimonial-templates',
+    'certificate-templates',
+    'payment-receipt-templates',
+    'poster-templates',
+    'posters',
+    'tc',
+    'testimonials',
+    'certificates',
+    'payment-receipt',
+];
+
+async function verifyStaffAccess(request: any, context: any, action: string = 'view') {
+    return verifyStaffModuleAccess(request, context, TEMPLATE_MODULES, action);
 }
 
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -43,6 +59,7 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: `Template category "${task.category}" is a platform developer module.` }, { status: 400 });
         }
 
+        const cached = await fetchTemplatesCache(website.id, `tpl:${task.category}:${recordIdParam || 'all'}`, async () => {
         if (recordIdParam && Number(recordIdParam) > 0) {
             const singleRes = await queryDb(
                 `SELECT wt.*, '${task.category}' AS category, '${task.key}' AS task_key,
@@ -56,10 +73,10 @@ export async function GET(request: any, context: any) {
                 [Number(recordIdParam), website.id]
             );
             if (!singleRes.rows.length) {
-                return NextResponse.json({ success: false, error: 'Website template not found' }, { status: 404 });
+                return { notFound: true };
             }
             const r = singleRes.rows[0];
-            return NextResponse.json({
+            return {
                 success: true,
                 category: task.category,
                 task_key: task.key,
@@ -71,7 +88,7 @@ export async function GET(request: any, context: any) {
                     dimension_height: r.dimension_height || task.defaultHeight,
                     dimension_unit: r.dimension_unit || task.defaultUnit || 'mm',
                 },
-            });
+            };
         }
 
         const [sysRes, webAllRes] = await Promise.all([
@@ -184,7 +201,7 @@ export async function GET(request: any, context: any) {
             }
         }
 
-        return NextResponse.json({
+        return {
             success: true,
             category: task.category,
             task_key: task.key,
@@ -192,7 +209,12 @@ export async function GET(request: any, context: any) {
             website_templates: websiteTemplates,
             active_template: activeTemplate,
             class_assignments: classAssignments,
-        });
+        };
+        }, 120);
+        if ((cached as any)?.notFound) {
+            return NextResponse.json({ success: false, error: 'Website template not found' }, { status: 404 });
+        }
+        return NextResponse.json(cached);
     } catch (error: any) {
         console.error('Error in staff templates GET:', error);
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -201,13 +223,13 @@ export async function GET(request: any, context: any) {
 
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'create');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const { website, staffSession } = auth;
         const body = await request.json();
-        const staffId = staffSession?.staff_id || staffSession?.id || null;
+        const staffId = auth.staff?.id || staffSession?.staff?.id || staffSession?.staff_id || staffSession?.id || null;
 
         if (body.action === 'assign_classes' || Array.isArray(body.class_assignments)) {
             const assignments = body.class_assignments || body.assignments || [];
@@ -230,6 +252,7 @@ export async function POST(request: any, context: any) {
                     );
                 }
             }
+            await invalidateTemplatesCache(website.id);
             return NextResponse.json({
                 success: true,
                 message: 'Class-specific student ID card templates updated successfully!',
@@ -253,6 +276,7 @@ export async function POST(request: any, context: any) {
                     [website.id, classId]
                 );
             }
+            await invalidateTemplatesCache(website.id);
             return NextResponse.json({
                 success: true,
                 message: 'Class template assignment updated successfully!',
@@ -266,6 +290,13 @@ export async function POST(request: any, context: any) {
         }
 
         if (body.action === 'extract_template') {
+            const devAuth = await hasModulePermission(request, ['templates', 'developer-id'], 'create');
+            if (!devAuth.success) {
+                return NextResponse.json({
+                    success: false,
+                    error: 'Only authorized developers can create or customize templates. Staff can select from existing templates.',
+                }, { status: 403 });
+            }
             const sysId = Number(body.system_template_id);
             if (!sysId) {
                 return NextResponse.json({ success: false, error: 'system_template_id is required' }, { status: 400 });
@@ -278,6 +309,7 @@ export async function POST(request: any, context: any) {
                 customName: body.name,
                 setDefault: Boolean(body.set_default),
             });
+            await invalidateTemplatesCache(website.id);
             return NextResponse.json({
                 success: true,
                 message: `Extracted "${extracted.name}" for your institution!`,
@@ -286,6 +318,13 @@ export async function POST(request: any, context: any) {
         }
 
         if (body.action === 'create_custom') {
+            const devAuth = await hasModulePermission(request, ['templates', 'developer-id'], 'create');
+            if (!devAuth.success) {
+                return NextResponse.json({
+                    success: false,
+                    error: 'Only authorized developers can create or customize templates. Staff can select from existing templates.',
+                }, { status: 403 });
+            }
             const rawName = (body.name || `${task.title} Custom`).trim();
             let finalName = rawName;
             const dup = await queryDb(
@@ -324,6 +363,7 @@ export async function POST(request: any, context: any) {
                     staffId,
                 ]
             );
+            await invalidateTemplatesCache(website.id);
             return NextResponse.json({
                 success: true,
                 message: `Custom template "${finalName}" created!`,
@@ -341,6 +381,7 @@ export async function POST(request: any, context: any) {
             if (!res.rows.length) {
                 return NextResponse.json({ success: false, error: 'Website template not found' }, { status: 404 });
             }
+            await invalidateTemplatesCache(website.id);
             return NextResponse.json({
                 success: true,
                 message: `"${res.rows[0].name}" activated as institution default!`,
@@ -392,6 +433,7 @@ export async function POST(request: any, context: any) {
                 staffId,
             ]
         );
+        await invalidateTemplatesCache(website.id);
         return NextResponse.json({
             success: true,
             message: `Template "${sysTpl.name}" activated as default ${task.title}!`,
@@ -405,7 +447,14 @@ export async function POST(request: any, context: any) {
 
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const devAuth = await hasModulePermission(request, ['templates', 'developer-id'], 'edit');
+        if (!devAuth.success) {
+            return NextResponse.json({
+                success: false,
+                error: 'Only authorized developers can redesign or edit card and certificate templates.',
+            }, { status: 403 });
+        }
+        const auth = await verifyStaffAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -464,6 +513,7 @@ export async function PUT(request: any, context: any) {
         if (res.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Template not found for this institution.' }, { status: 404 });
         }
+        await invalidateTemplatesCache(website.id);
         return NextResponse.json({
             success: true,
             message: 'Template customizations saved successfully.',
@@ -477,7 +527,14 @@ export async function PUT(request: any, context: any) {
 
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const devAuth = await hasModulePermission(request, ['templates', 'developer-id'], 'delete');
+        if (!devAuth.success) {
+            return NextResponse.json({
+                success: false,
+                error: 'Only authorized developers can delete templates.',
+            }, { status: 403 });
+        }
+        const auth = await verifyStaffAccess(request, context, 'delete');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -495,6 +552,7 @@ export async function DELETE(request: any, context: any) {
         if (!res.rows.length) {
             return NextResponse.json({ success: false, error: 'Template not found.' }, { status: 404 });
         }
+        await invalidateTemplatesCache(website.id);
         return NextResponse.json({ success: true, id });
     } catch (error: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });

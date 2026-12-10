@@ -257,10 +257,10 @@ export default function LibraryBooksWorkstation() {
             Available on Shelves
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">
               {metrics.sum_available_copies || 0}
             </span>
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">Ready to Loan</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Ready to Loan</span>
           </div>
         </div>
 
@@ -269,17 +269,17 @@ export default function LibraryBooksWorkstation() {
             Currently Issued
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {Math.max(0, (metrics.sum_total_copies || 0) - (metrics.sum_available_copies || 0))}
             </span>
-            <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400">On Loan</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">On Loan</span>
           </div>
         </div>
       </div>
 
       {feedback && (<div className={`p-3 rounded text-xs border flex items-center justify-between ${feedback.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
+                : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="text-[10px] uppercase font-mono font-bold hover:underline cursor-pointer">
             Dismiss
@@ -376,8 +376,8 @@ export default function LibraryBooksWorkstation() {
                     <td className="px-3 py-2.5 text-center font-mono">
                       <button onClick={() => handleOpenQuickStock(b)} title="Click to adjust stock or toggle availability" className="px-2 py-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-300 dark:hover:border-slate-700 transition cursor-pointer">
                         <span className={`font-semibold ${b.available_copies === 0
-                ? 'text-rose-600 dark:text-rose-400'
-                : 'text-emerald-600 dark:text-emerald-400'}`}>
+                ? 'text-primary dark:text-primary-light'
+                : 'text-secondary dark:text-secondary-light'}`}>
                           {b.available_copies}
                         </span>
                         <span className="text-slate-400"> / {b.total_copies}</span>
@@ -385,16 +385,16 @@ export default function LibraryBooksWorkstation() {
                     </td>
 
                     <td className="px-3 py-2.5 text-center font-mono text-slate-700 dark:text-slate-300">
-                      {b.total_active_issues > 0 ? (<span className="px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 font-medium">
+                      {b.total_active_issues > 0 ? (<span className="px-1.5 py-0.5 rounded text-[10px] bg-primary/10 text-primary-dark dark:bg-primary/15 dark:text-primary-light font-medium">
                           {b.total_active_issues} on loan
                         </span>) : (<span className="text-slate-400 text-[11px]">0</span>)}
                     </td>
 
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${b.is_available && b.available_copies > 0
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                 : b.available_copies === 0
-                    ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'
+                    ? 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'
                     : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
                         {b.is_available && b.available_copies > 0
                 ? 'Available'
@@ -405,13 +405,13 @@ export default function LibraryBooksWorkstation() {
                     </td>
 
                     <td className="px-3 py-2.5 text-right space-x-1.5 whitespace-nowrap">
-                      <button onClick={() => handleOpenQuickStock(b)} className="px-2 py-0.5 rounded text-[11px] font-medium border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer">
+                      <button onClick={() => handleOpenQuickStock(b)} className="px-2 py-0.5 rounded text-[11px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
                         Stock
                       </button>
                       <button onClick={() => handleOpenEdit(b)} className="px-2 py-0.5 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                         Edit
                       </button>
-                      <button onClick={() => setDeleteTarget(b)} className="px-2 py-0.5 rounded text-[11px] font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
+                      <button onClick={() => setDeleteTarget(b)} className="px-2 py-0.5 rounded text-[11px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
                         Delete
                       </button>
                     </td>
@@ -642,20 +642,20 @@ export default function LibraryBooksWorkstation() {
 
       {deleteTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded max-w-sm w-full p-4 shadow-lg space-y-3">
-            <h3 className="text-sm font-semibold text-rose-600 dark:text-rose-400">
+            <h3 className="text-sm font-semibold text-primary dark:text-primary-light">
               Confirm Book Deletion
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Are you sure you want to remove <strong>{deleteTarget.title}</strong> from the library catalog?
             </p>
-            {deleteTarget.total_active_issues > 0 && (<div className="p-2 rounded bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 text-[11px]">
+            {deleteTarget.total_active_issues > 0 && (<div className="p-2 rounded bg-primary/10 text-primary-dark dark:bg-primary/15 dark:text-primary-light text-[11px]">
                 Warning: This book currently has {deleteTarget.total_active_issues} unreturned copy/copies.
               </div>)}
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button type="button" disabled={submitting} onClick={handleDeleteBook} className="px-3 py-1.5 rounded text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-50">
+              <button type="button" disabled={submitting} onClick={handleDeleteBook} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50">
                 {submitting ? 'Deleting...' : 'Delete'}
               </button>
             </div>

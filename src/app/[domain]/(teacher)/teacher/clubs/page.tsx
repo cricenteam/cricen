@@ -1,197 +1,194 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect, useCallback, useContext } from 'react';
 import Link from 'next/link';
-import { toast } from 'react-hot-toast';
-import { FiUsers, FiFileText, FiInfo, FiArrowRight, FiAlertCircle, FiUserCheck, FiCalendar, FiEdit2 } from 'react-icons/fi';
-const TeacherClubsOverviewPage = () => {
-    const [loading, setLoading] = useState<any>(true);
-    const [isClubAdmin, setIsClubAdmin] = useState<any>(false);
-    const [clubs, setClubs] = useState<any>([]);
-    const [selectedClubId, setSelectedClubId] = useState<any>('');
-    useEffect(() => {
-        fetchTeacherClubs();
-    }, []);
-    const fetchTeacherClubs = async () => {
-        setLoading(true);
-        try {
-            const response = await axios.get('/api/teacher/clubs');
-            const payload = response.data?.paylod || {};
-            if (payload.isClubAdmin && payload.clubs?.length > 0) {
-                setIsClubAdmin(true);
-                setClubs(payload.clubs);
-                const firstClub = payload.clubs[0];
-                setSelectedClubId(String(firstClub.id));
-            }
-            else {
-                setIsClubAdmin(false);
-                setClubs([]);
-            }
-        }
-        catch (error: any) {
-            toast.error('Failed to load club admin details.');
-        }
-        finally {
-            setLoading(false);
-        }
-    };
-    const currentClub = clubs.find((c: any) => String(c.id) === String(selectedClubId));
-    if (loading) {
-        return (<div className="w-full min-h-[300px] flex items-center justify-center">
-        <div className="loader loader-md"/>
-      </div>);
+import { FiAward, FiUsers, FiFileText, FiBell, FiArrowRight, FiMessageSquare } from 'react-icons/fi';
+import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+
+export default function TeacherClubDashboardPage() {
+  const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [clubs, setClubs] = useState<any[]>([]);
+  const [selectedClub, setSelectedClub] = useState<any>(null);
+  const [members, setMembers] = useState<any[]>([]);
+  const [notices, setNotices] = useState<any[]>([]);
+  const [news, setNews] = useState<any[]>([]);
+
+  const fetchClubWorkspace = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(getApiEndpoint('teacher/clubs'));
+      const data = await res.json();
+      if (data.success && data.isClubAdmin) {
+        setClubs(data.clubs || []);
+        setSelectedClub(data.selectedClub || null);
+        setMembers(data.members || []);
+        setNotices(data.notices || []);
+        setNews(data.news || []);
+      }
+    } catch (err) {
+      console.error('Error fetching teacher club workspace:', err);
+    } finally {
+      setLoading(false);
     }
-    if (!isClubAdmin || clubs.length === 0) {
-        return (<div className="w-full bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-2">
-        <FiAlertCircle className="text-2xl text-slate-400 mx-auto"/>
-        <h2 className="text-sm font-bold text-slate-800">Not Assigned to Any Club</h2>
-        <p className="text-xs text-slate-500">You are not currently assigned as a Club Admin.</p>
-      </div>);
-    }
-    const membersList = currentClub?.members || [];
-    const newsList = currentClub?.news || [];
-    const memberCount = membersList.length;
-    const moderatorCount = membersList.filter((m: any) => m.role === 'moderator').length;
-    return (<div className="w-full space-y-6">
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-xs">
+  }, [getApiEndpoint]);
+
+  useEffect(() => {
+    fetchClubWorkspace();
+  }, [fetchClubWorkspace]);
+
+  if (loading) {
+    return (
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 flex items-center justify-center">
+        <div className="loader loader-md" />
+      </div>
+    );
+  }
+
+  if (clubs.length === 0) {
+    return (
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-2xl">
+          <FiAward />
+        </div>
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">No Club Assigned</h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+          You are not currently assigned as Moderator of any student club. Once administration assigns you as a club moderator, your workspace will appear here.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 pb-16">
+      <div className="bg-gradient-to-r from-primary-dark via-primary to-secondary-dark rounded-2xl p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">{currentClub?.name || 'Club Admin'}</h1>
-          <p className="text-xs text-slate-500">
-            Role: <span className="font-semibold text-slate-700">{currentClub?.admin_designation || 'Club Admin'}</span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[11px] font-bold mb-2">
+            <FiAward className="text-xs" /> Club Moderator Workspace
+          </span>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {selectedClub?.name || 'Student Club Management'}
+          </h1>
+          <p className="text-xs text-white/80 mt-1">
+            Coordinate student members, publish club notices and news, and moderate discussions.
           </p>
         </div>
 
-        {clubs.length > 1 && (<select value={selectedClubId} onChange={(e: any) => setSelectedClubId(e.target.value)} className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none cursor-pointer">
-            {clubs.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
-          </select>)}
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1 shadow-xs">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Members</span>
-          <p className="text-2xl font-semibold text-slate-900">{memberCount}</p>
-          <p className="text-xs text-primary font-semibold">{moderatorCount} Designated Moderators</p>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1 shadow-xs">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Published Articles</span>
-          <p className="text-2xl font-semibold text-slate-900">{newsList.length}</p>
-          <p className="text-xs text-slate-500 font-medium">Club News &amp; Updates</p>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1 shadow-xs">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Club Notice Status</span>
-          <p className="text-sm font-bold text-slate-800 truncate mt-1">
-            {currentClub?.notice_info ? 'Active Member Notice' : 'No Notice Drafted'}
-          </p>
-          <p className="text-[11px] text-slate-500">Restricted to Members</p>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={tenantUrl ? tenantUrl('/teacher/clubs/members') : '/teacher/clubs/members'}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-primary-dark hover:bg-slate-100 text-xs font-bold shadow-sm"
+          >
+            <FiUsers /> Members ({members.length})
+          </Link>
+          <Link
+            href={tenantUrl ? tenantUrl('/teacher/clubs/news') : '/teacher/clubs/news'}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-secondary text-white hover:bg-secondary-dark text-xs font-bold shadow-sm"
+          >
+            <FiFileText /> News ({news.length})
+          </Link>
+          <Link
+            href={tenantUrl ? tenantUrl('/teacher/clubs/notice') : '/teacher/clubs/notice'}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold"
+          >
+            <FiBell /> Notices ({notices.length})
+          </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between space-y-4 hover:border-slate-300 transition-all shadow-xs group">
-          <div className="space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-primary-light border border-primary-light flex items-center justify-center text-primary text-lg group-hover:scale-105 transition-transform">
-              <FiInfo />
-            </div>
-            <h3 className="font-bold text-slate-900 text-base group-hover:text-primary transition-colors">
-              Notice Information
-            </h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Draft or update announcements visible exclusively to members and moderators.
-            </p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Link
+          href={tenantUrl ? tenantUrl('/teacher/clubs/members') : '/teacher/clubs/members'}
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 hover:border-primary/40 transition flex items-center justify-between"
+        >
+          <div>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase">Club Members</p>
+            <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{members.length}</p>
           </div>
-          <Link href="/teacher/clubs/notice" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary pt-2">
-            <span>Edit Notice Info</span>
-            <FiArrowRight className="group-hover:translate-x-0.5 transition-transform"/>
+          <FiArrowRight className="text-primary" />
+        </Link>
+        <Link
+          href={tenantUrl ? tenantUrl('/teacher/clubs/news') : '/teacher/clubs/news'}
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 hover:border-primary/40 transition flex items-center justify-between"
+        >
+          <div>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase">News Posts</p>
+            <p className="text-2xl font-bold text-primary mt-1">{news.length}</p>
+          </div>
+          <FiArrowRight className="text-primary" />
+        </Link>
+        <Link
+          href={tenantUrl ? tenantUrl('/teacher/clubs/notice') : '/teacher/clubs/notice'}
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 hover:border-primary/40 transition flex items-center justify-between"
+        >
+          <div>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase">Club Notices</p>
+            <p className="text-2xl font-bold text-secondary mt-1">{notices.length}</p>
+          </div>
+          <FiArrowRight className="text-secondary" />
+        </Link>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase">Moderated Clubs</p>
+            <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{clubs.length}</p>
+          </div>
+          <FiMessageSquare className="text-slate-400" />
+        </div>
+      </div>
+
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">Recent Club Members</h2>
+          <Link
+            href={tenantUrl ? tenantUrl('/teacher/clubs/members') : '/teacher/clubs/members'}
+            className="text-xs font-semibold text-primary hover:underline"
+          >
+            Manage Members &rarr;
           </Link>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between space-y-4 hover:border-slate-300 transition-all shadow-xs group">
-          <div className="space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-primary-light border border-primary-light flex items-center justify-center text-primary text-lg group-hover:scale-105 transition-transform">
-              <FiUsers />
-            </div>
-            <h3 className="font-bold text-slate-900 text-base group-hover:text-primary transition-colors">
-              Members &amp; Roles
-            </h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Add student members, toggle Moderator permissions, and update student designations.
-            </p>
+        {members.length === 0 ? (
+          <p className="text-xs text-slate-500 py-6 text-center">No members enrolled yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 uppercase">
+                  <th className="py-2 px-3">Student</th>
+                  <th className="py-2 px-3">Reg. No</th>
+                  <th className="py-2 px-3">Scope</th>
+                  <th className="py-2 px-3">Role</th>
+                  <th className="py-2 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {members.slice(0, 10).map((m: any) => (
+                  <tr key={m.id}>
+                    <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">{m.student_name}</td>
+                    <td className="py-2.5 px-3 font-mono text-slate-500">{m.registration_no || '—'}</td>
+                    <td className="py-2.5 px-3 text-slate-500">
+                      {[m.department_name, m.class_name, m.section_name].filter(Boolean).join(' • ') || 'Student'}
+                    </td>
+                    <td className="py-2.5 px-3 capitalize font-semibold text-primary dark:text-primary-light">
+                      {String(m.role || 'member').replace(/_/g, ' ')}
+                    </td>
+                    <td className="py-2.5 px-3">
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                          m.status === 'active'
+                            ? 'bg-secondary/15 text-secondary-dark dark:text-secondary-light'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                        }`}
+                      >
+                        {m.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <Link href="/teacher/clubs/members" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary pt-2">
-            <span>Manage Roster &amp; Roles</span>
-            <FiArrowRight className="group-hover:translate-x-0.5 transition-transform"/>
-          </Link>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between space-y-4 hover:border-slate-300 transition-all shadow-xs group">
-          <div className="space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-primary-light border border-primary-light flex items-center justify-center text-primary text-lg group-hover:scale-105 transition-transform">
-              <FiFileText />
-            </div>
-            <h3 className="font-bold text-slate-900 text-base group-hover:text-primary transition-colors">
-              Club News &amp; Updates
-            </h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Publish news posts with cover photos and manage club activity articles.
-            </p>
-          </div>
-          <Link href="/teacher/clubs/news" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary pt-2">
-            <span>Publish &amp; Manage News</span>
-            <FiArrowRight className="group-hover:translate-x-0.5 transition-transform"/>
-          </Link>
-        </div>
-
+        )}
       </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3 shadow-xs">
-          <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-              <FiUsers /> Members Preview
-            </h3>
-            <Link href="/teacher/clubs/members" className="text-xs font-bold text-primary hover:underline">
-              View All ({memberCount})
-            </Link>
-          </div>
-
-          <div className="space-y-2">
-            {membersList.slice(0, 4).map((m: any) => (<div key={m.id} className="flex justify-between items-center p-2.5 bg-slate-50 rounded-xl border border-slate-100 text-xs">
-                <div>
-                  <p className="font-bold text-slate-800">{m.student_name}</p>
-                  <p className="text-[10px] text-slate-500 font-mono">Reg: {m.registration_number}</p>
-                </div>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${m.role === 'moderator' ? 'bg-primary-light text-primary' : 'bg-slate-200 text-slate-700'}`}>
-                  {m.role === 'moderator' ? 'Moderator' : 'Member'}
-                </span>
-              </div>))}
-            {membersList.length === 0 && (<p className="text-center text-xs text-slate-400 py-6">No members added to this club yet.</p>)}
-          </div>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3 shadow-xs">
-          <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-              <FiFileText /> Recent News Posts
-            </h3>
-            <Link href="/teacher/clubs/news" className="text-xs font-bold text-primary hover:underline">
-              Manage News ({newsList.length})
-            </Link>
-          </div>
-
-          <div className="space-y-2">
-            {newsList.slice(0, 3).map((n: any) => (<div key={n.id} className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1 text-xs">
-                <h4 className="font-bold text-slate-800 line-clamp-1">{n.title}</h4>
-                <p className="text-slate-600 line-clamp-2 text-[11px] leading-relaxed">{n.content}</p>
-              </div>))}
-            {newsList.length === 0 && (<p className="text-center text-xs text-slate-400 py-6">No news posts published yet.</p>)}
-          </div>
-        </div>
-
-      </div>
-    </div>);
-};
-export default TeacherClubsOverviewPage;
+    </div>
+  );
+}

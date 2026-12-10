@@ -4,6 +4,7 @@ import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 export default function StudentReceiptsPage() {
     const { website, getApiEndpoint } = useTenantWebsite();
     const [student, setStudent] = useState<any>(null);
@@ -42,41 +43,31 @@ export default function StudentReceiptsPage() {
         return <TenantLoader fullScreen={false}/>;
     }
     const currencySymbol = website?.currency === 'USD' ? '$' : '৳';
-    const compileReceiptHtml = (rec: any) => {
-        if (!rec)
-            return null;
-        const tplHtml = template?.html_content || '';
-        const tplCss = template?.css_content || '';
-        const replacements: any = {
-            '{{receipt_no}}': rec.receipt_no || `REC-${rec.id}`,
-            '{{invoice_no}}': rec.receipt_no || `REC-${rec.id}`,
-            '{{payment_date}}': rec.payment_date ? new Date(rec.payment_date).toLocaleDateString('en-GB') : '—',
-            '{{student_name}}': student?.name || 'Student Name',
-            '{{registration_no}}': student?.registration_no || student?.registration_number || 'REG-0001',
-            '{{roll_no}}': student?.roll_no || '—',
-            '{{class_name}}': student?.class_name || 'Class',
-            '{{section_name}}': student?.section_name || 'Section',
-            '{{fee_month}}': rec.fee_month || 'Current Month',
-            '{{fee_title}}': rec.title || 'Tuition Fee',
-            '{{total_amount}}': `${currencySymbol}${parseFloat(rec.total_amount || 0).toFixed(2)}`,
-            '{{discount}}': `${currencySymbol}0.00`,
-            '{{paid_amount}}': `${currencySymbol}${parseFloat(rec.paid_amount || 0).toFixed(2)}`,
-            '{{due_balance}}': `${currencySymbol}${parseFloat(rec.due_balance || 0).toFixed(2)}`,
-            '{{payment_method}}': rec.payment_method || 'Online / Gateway',
-            '{{transaction_id}}': rec.transaction_id || 'TRX-DEFAULT',
-            '{{school_name}}': website?.name || 'Educational Institution',
-            '{{school_logo}}': website?.logo_url || website?.logo || '',
-            '{{school_phone}}': website?.phone || '+880 1700-000000',
-            '{{school_address}}': website?.address || 'Campus Address',
-        };
-        let html = tplHtml;
-        Object.entries(replacements).forEach(([k, v]: any) => {
-            const reg = new RegExp(k.replace(/([{}])/g, '\\$1'), 'g');
-            html = html.replace(reg, v);
-        });
-        return { html, css: tplCss };
-    };
-    const compiled = compileReceiptHtml(selectedReceipt);
+    const receiptReplacements: Record<string, any> | null = selectedReceipt ? {
+        '{{receipt_no}}': selectedReceipt.receipt_no || `REC-${selectedReceipt.id}`,
+        '{{invoice_no}}': selectedReceipt.receipt_no || `REC-${selectedReceipt.id}`,
+        '{{payment_date}}': selectedReceipt.payment_date ? new Date(selectedReceipt.payment_date).toLocaleDateString('en-GB') : '—',
+        '{{student_name}}': student?.name || 'Student Name',
+        '{{registration_no}}': student?.registration_no || student?.registration_number || 'REG-0001',
+        '{{roll_no}}': student?.roll_no || '—',
+        '{{class_name}}': student?.class_name || 'Class',
+        '{{section_name}}': student?.section_name || 'Section',
+        '{{fee_month}}': selectedReceipt.fee_month || 'Current Month',
+        '{{fee_title}}': selectedReceipt.title || 'Tuition Fee',
+        '{{total_amount}}': `${currencySymbol}${parseFloat(selectedReceipt.total_amount || 0).toFixed(2)}`,
+        '{{discount}}': `${currencySymbol}0.00`,
+        '{{paid_amount}}': `${currencySymbol}${parseFloat(selectedReceipt.paid_amount || 0).toFixed(2)}`,
+        '{{due_balance}}': `${currencySymbol}${parseFloat(selectedReceipt.due_balance || 0).toFixed(2)}`,
+        '{{payment_method}}': selectedReceipt.payment_method || 'Online / Gateway',
+        '{{transaction_id}}': selectedReceipt.transaction_id || 'TRX-DEFAULT',
+        '{{school_name}}': website?.name || 'Educational Institution',
+        '{{institution_name}}': website?.name || 'Educational Institution',
+        '{{school_logo}}': website?.logo_url || website?.logo || '',
+        '{{institution_logo}}': website?.logo_url || website?.logo || '',
+        '{{school_phone}}': website?.phone || '',
+        '{{school_address}}': website?.address || 'Campus Address',
+        '{{institution_address}}': website?.address || 'Campus Address',
+    } : null;
     const handleDownloadJpeg = async () => {
         if (!receiptRef.current)
             return;
@@ -169,9 +160,10 @@ export default function StudentReceiptsPage() {
           </div>
 
           <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 flex flex-col items-center">
-            {selectedReceipt && compiled ? (<div className="w-full flex flex-col items-center overflow-x-auto">
-                <style dangerouslySetInnerHTML={{ __html: compiled.css }}/>
-                <div ref={receiptRef} className="bg-white text-slate-900 shadow-xs border border-slate-200 rounded p-4 max-w-full print:shadow-none print:border-none" dangerouslySetInnerHTML={{ __html: compiled.html }}/>
+            {selectedReceipt && receiptReplacements && template ? (<div className="w-full flex flex-col items-center overflow-x-auto">
+                <div ref={receiptRef} className="bg-white text-slate-900 shadow-xs border border-slate-200 rounded p-4 max-w-full print:shadow-none print:border-none">
+                  <DocumentTemplateRenderer template={template} replacements={receiptReplacements} className="w-full"/>
+                </div>
               </div>) : (<div className="py-12 text-center text-xs text-slate-400">
                 Select a receipt transaction from the left list to review document preview.
               </div>)}

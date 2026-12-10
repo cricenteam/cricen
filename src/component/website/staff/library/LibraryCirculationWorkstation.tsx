@@ -248,10 +248,10 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
             Active Issued Loans
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.active_issues || 0}
             </span>
-            <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400">On Loan</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">On Loan</span>
           </div>
         </div>
 
@@ -260,10 +260,10 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
             Overdue Loans
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-rose-600 dark:text-rose-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.overdue_issues || 0}
             </span>
-            <span className="text-[10px] font-medium text-rose-600 dark:text-rose-400">Action Required</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Action Required</span>
           </div>
         </div>
 
@@ -272,17 +272,17 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
             Completed Returns
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">
               {metrics.returned_count || 0}
             </span>
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">Returned</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Returned</span>
           </div>
         </div>
       </div>
 
       {feedback && (<div className={`p-3 rounded text-xs border flex items-center justify-between ${feedback.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
+                : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="text-[10px] uppercase font-mono font-bold hover:underline cursor-pointer">
             Dismiss
@@ -379,20 +379,20 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
                     </td>
 
                     <td className="px-3 py-2.5 font-mono text-[11px]">
-                      <div className={row.computed_status === 'overdue' ? 'text-rose-600 font-semibold' : 'text-slate-600 dark:text-slate-400'}>
+                      <div className={row.computed_status === 'overdue' ? 'text-primary font-semibold' : 'text-slate-600 dark:text-slate-400'}>
                         {row.due_date ? String(row.due_date).slice(0, 10) : '—'}
                       </div>
-                      {row.computed_status === 'overdue' && (<div className="text-[10px] text-rose-500 font-mono">
+                      {row.computed_status === 'overdue' && (<div className="text-[10px] text-primary font-mono">
                           +{row.days_overdue} days overdue
                         </div>)}
                     </td>
 
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${row.computed_status === 'returned'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                 : row.computed_status === 'overdue'
-                    ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'
-                    : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800'}`}>
+                    ? 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'
+                    : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
                         {row.computed_status === 'returned'
                 ? 'Returned'
                 : row.computed_status === 'overdue'
@@ -402,12 +402,12 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
                     </td>
 
                     <td className="px-3 py-2.5 text-right space-x-1.5 whitespace-nowrap">
-                      {row.status !== 'returned' ? (<button onClick={() => handleOpenReturnModal(row)} className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+                      {row.status !== 'returned' ? (<button onClick={() => handleOpenReturnModal(row)} className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-secondary hover:bg-secondary-dark text-white cursor-pointer">
                           Return Book
                         </button>) : (<span className="text-[10px] text-slate-400 font-mono">
                           Ret. {String(row.actual_return_date || row.return_date || '').slice(0, 10)}
                         </span>)}
-                      <button onClick={() => setDeleteTarget(row)} className="px-1.5 py-0.5 rounded text-[11px] text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer" title="Delete Record">
+                      <button onClick={() => setDeleteTarget(row)} className="px-1.5 py-0.5 rounded text-[11px] text-slate-400 hover:text-primary hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer" title="Delete Record">
                         ✕
                       </button>
                     </td>
@@ -471,7 +471,7 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
                     : `${selectedTarget.email || selectedTarget.phone || ''}`}
                       </div>
                     </div>
-                    <button type="button" onClick={() => setSelectedTarget(null)} className="text-xs text-rose-600 hover:underline cursor-pointer">
+                    <button type="button" onClick={() => setSelectedTarget(null)} className="text-xs text-primary hover:underline cursor-pointer">
                       Change
                     </button>
                   </div>) : (<div className="space-y-1">
@@ -486,7 +486,7 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
                                 {isStudent ? `Reg: ${t.registration_no}` : t.email || t.phone}
                               </div>
                             </div>
-                            <span className="text-[10px] text-blue-600 font-medium">Select</span>
+                            <span className="text-[10px] text-primary font-medium">Select</span>
                           </div>)))}
                     </div>
                   </div>)}
@@ -501,12 +501,12 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
                       <div className="text-xs font-semibold text-slate-900 dark:text-white">
                         {selectedBook.title}
                       </div>
-                      <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
+                      <div className="text-[10px] text-secondary dark:text-secondary-light font-mono">
                         Available Stock: {selectedBook.available_copies} / {selectedBook.total_copies}
                         {selectedBook.shelf_location ? ` | Shelf: ${selectedBook.shelf_location}` : ''}
                       </div>
                     </div>
-                    <button type="button" onClick={() => setSelectedBook(null)} className="text-xs text-rose-600 hover:underline cursor-pointer">
+                    <button type="button" onClick={() => setSelectedBook(null)} className="text-xs text-primary hover:underline cursor-pointer">
                       Change
                     </button>
                   </div>) : (<div className="space-y-1">
@@ -521,7 +521,7 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
                                 Avail: {b.available_copies}/{b.total_copies} | {b.shelf_location || 'Shelf N/A'}
                               </div>
                             </div>
-                            <span className="text-[10px] text-emerald-600 font-medium">Select</span>
+                            <span className="text-[10px] text-secondary font-medium">Select</span>
                           </div>)))}
                     </div>
                   </div>)}
@@ -542,7 +542,7 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
                 </div>
               </div>
 
-              <div className="p-2.5 rounded bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 text-[11px] text-blue-800 dark:text-blue-300">
+              <div className="p-2.5 rounded bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 text-[11px] text-primary-dark dark:text-primary-light">
                 Notice: Issuing this title will automatically reduce its available shelf stock by 1 copy.
               </div>
 
@@ -578,7 +578,7 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
               </div>
               <div className="text-[11px] font-mono text-slate-500">
                 Due: {String(currentIssueForReturn.due_date).slice(0, 10)}
-                {currentIssueForReturn.days_overdue > 0 && (<span className="text-rose-600 font-bold ml-2">
+                {currentIssueForReturn.days_overdue > 0 && (<span className="text-primary font-bold ml-2">
                     ({currentIssueForReturn.days_overdue} days overdue)
                   </span>)}
               </div>
@@ -612,7 +612,7 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
                 <input type="text" value={conditionNote} onChange={(e: any) => setConditionNote(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
               </div>
 
-              <div className="p-2.5 rounded bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-[11px] text-emerald-800 dark:text-emerald-300">
+              <div className="p-2.5 rounded bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 text-[11px] text-secondary-dark dark:text-secondary-light">
                 Notice: Processing return will immediately increment the available inventory copies by 1 and mark the loan completed.
               </div>
 
@@ -620,7 +620,7 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
                 <button type="button" onClick={() => setReturnModalOpen(false)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={submitting} className="px-3 py-1.5 rounded text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer disabled:opacity-50 min-w-[105px] flex items-center justify-center">
+                <button type="submit" disabled={submitting} className="px-3 py-1.5 rounded text-xs font-medium bg-secondary hover:bg-secondary-dark text-white cursor-pointer disabled:opacity-50 min-w-[105px] flex items-center justify-center">
                   {submitting ? (<div className="loader loader-sm loader-white"/>) : ('Confirm Return')}
                 </button>
               </div>
@@ -630,20 +630,20 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
 
       {deleteTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded max-w-sm w-full p-4 shadow-lg space-y-3">
-            <h3 className="text-sm font-semibold text-rose-600 dark:text-rose-400">
+            <h3 className="text-sm font-semibold text-primary dark:text-primary-light">
               Confirm Loan Record Deletion
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Are you sure you want to delete this issue record for <strong>{deleteTarget.book_title}</strong>?
             </p>
-            {deleteTarget.status !== 'returned' && (<div className="p-2 rounded bg-blue-50 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300 text-[11px]">
+            {deleteTarget.status !== 'returned' && (<div className="p-2 rounded bg-primary/10 text-primary-dark dark:bg-primary/15 dark:text-primary-light text-[11px]">
                 Note: Since this book was not yet returned, the copy will automatically be restored to available inventory.
               </div>)}
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button type="button" disabled={submitting} onClick={handleDeleteIssue} className="px-3 py-1.5 rounded text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-50 min-w-[65px] flex items-center justify-center">
+              <button type="button" disabled={submitting} onClick={handleDeleteIssue} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50 min-w-[65px] flex items-center justify-center">
                 {submitting ? (<div className="loader loader-sm loader-white"/>) : ('Delete')}
               </button>
             </div>

@@ -4,7 +4,7 @@ import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
-import { printStudentIDCard } from 'src/lib/receipts/student_id_card';
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 export default function StudentIDCardPage() {
     const { website, getApiEndpoint } = useTenantWebsite();
     const [student, setStudent] = useState<any>(null);
@@ -22,14 +22,14 @@ export default function StudentIDCardPage() {
                 const res = await fetch(getApiEndpoint('student/id-card'));
                 if (res.ok) {
                     const data = await res.json();
-                    const payload = data.payload || data.paylod || data || {};
+                    const payload = data.payload || data || {};
                     const cardData = payload.idCard || payload.card || data.card || null;
                     const studentData = payload.student || data.student || null;
                     const tpl = payload.template || data.template || null;
                     setStudent(studentData);
                     setIdCard(cardData);
                     setTemplate(tpl);
-                    setIsProvided(Boolean(cardData));
+                    setIsProvided(Boolean(payload.isProvided ?? data.isProvided ?? cardData));
                 }
             }
             catch (error: any) {
@@ -47,65 +47,29 @@ export default function StudentIDCardPage() {
     const cardNumber = idCard?.id_card_no || idCard?.card_number || `ID-${student?.registration_number || student?.id || 'STUDENT'}`;
     const issueDateFormatted = idCard?.issue_date ? new Date(idCard.issue_date).toLocaleDateString('en-GB') : 'Active Session';
     const expiryDateFormatted = idCard?.expiry_date ? new Date(idCard.expiry_date).toLocaleDateString('en-GB') : '31/12/2027';
-    const compileCard = () => {
-        if (!template)
-            return null;
-        let frontHtml = template.custom_html || template.html_content || '';
-        let backHtml = template.custom_html_back || template.html_back_content || '';
-        const css = (template.custom_css || template.css_content || '') + ' svg { width: 100% !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important; display: block; }';
-        if (!backHtml || !backHtml.trim()) {
-            backHtml = `
-        <div style="width: 100%; height: 100%; box-sizing: border-box; background: #0f172a; color: #f8fafc; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center;">
-          <div style="background: #1e293b; padding: 5px 10px; border-radius: 4px; font-size: 8.5px; font-weight: 600; color: #38bdf8; letter-spacing: 0.8px;">
-            OFFICIAL STUDENT PASS TERMS
-          </div>
-          <div style="font-size: 8.5px; color: #94a3b8; line-height: 1.5; text-align: left; padding: 0 4px;">
-            <p style="margin: 0 0 3px;">• This card certifies enrollment at {{school_name}}.</p>
-            <p style="margin: 0 0 3px;">• Non-transferable; must be presented upon campus authority request.</p>
-            <p style="margin: 0;">• Report loss immediately to the Registrar's Office.</p>
-          </div>
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 3px;">
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=50x50&data={{registration_no}}" alt="QR" style="width: 46px; height: 46px; background: white; padding: 2px; border-radius: 4px;" />
-            <span style="font-family: monospace; font-size: 8px; color: #38bdf8;">{{registration_no}}</span>
-          </div>
-          <div style="font-size: 7.5px; color: #64748b; border-top: 1px solid #1e293b; padding-top: 4px;">
-            Property of {{school_name}} • Hotline: {{emergency_contact}}
-          </div>
-        </div>
-      `;
-        }
-        const replacements: any = {
-            '{{student_name}}': student?.name || 'Student Name',
-            '{{registration_no}}': student?.registration_number || student?.registration_no || student?.student_unique_id || 'REG-0001',
-            '{{roll_no}}': student?.roll || student?.roll_no || '01',
-            '{{student_unique_id}}': student?.student_unique_id || student?.registration_number || 'STU-0001',
-            '{{class_name}}': student?.class_name || 'Class',
-            '{{section_name}}': student?.section_name || 'Sec A',
-            '{{session_name}}': student?.session_name || '2026-2027',
-            '{{blood_group}}': student?.blood_group || 'O+',
-            '{{student_photo}}': student?.photo_url || student?.image || '/default-avatar.png',
-            '{{card_number}}': cardNumber,
-            '{{issue_date}}': issueDateFormatted,
-            '{{valid_upto}}': expiryDateFormatted,
-            '{{expiry_date}}': expiryDateFormatted,
-            '{{emergency_contact}}': student?.emergency_phone || student?.number || website?.phone || '+880 1700-000000',
-            '{{institution_name}}': website?.name || 'Educational Institution',
-            '{{school_name}}': website?.name || 'Educational Institution',
-            '{{institution_logo}}': website?.logo_url || '/school-logo.png',
-            '{{school_logo}}': website?.logo_url || '/school-logo.png',
-            '{{institution_address}}': website?.address || 'Main Campus',
-            '{{institution_phone}}': website?.phone || '+880 2 000000',
-        };
-        Object.entries(replacements).forEach(([k, v]: any) => {
-            const reg = new RegExp(k.replace(/([{}])/g, '\\$1'), 'g');
-            frontHtml = frontHtml.replace(reg, v);
-            if (backHtml) {
-                backHtml = backHtml.replace(reg, v);
-            }
-        });
-        return { frontHtml, backHtml, css };
+    const cardReplacements: Record<string, any> = {
+        '{{student_name}}': student?.name || 'Student Name',
+        '{{registration_no}}': student?.registration_number || student?.registration_no || student?.student_unique_id || 'REG-0001',
+        '{{roll_no}}': student?.roll || student?.roll_no || '01',
+        '{{student_unique_id}}': student?.student_unique_id || student?.registration_number || 'STU-0001',
+        '{{department_name}}': student?.department_name || '',
+        '{{class_name}}': student?.class_name || 'Class',
+        '{{section_name}}': student?.section_name || 'Sec A',
+        '{{session_name}}': student?.session_name || '2026-2027',
+        '{{blood_group}}': student?.blood_group || 'O+',
+        '{{student_photo}}': student?.photo_url || student?.image || '/default-avatar.png',
+        '{{card_number}}': cardNumber,
+        '{{issue_date}}': issueDateFormatted,
+        '{{valid_upto}}': expiryDateFormatted,
+        '{{expiry_date}}': expiryDateFormatted,
+        '{{emergency_contact}}': student?.emergency_phone || student?.number || website?.phone || '',
+        '{{institution_name}}': website?.name || 'Educational Institution',
+        '{{school_name}}': website?.name || 'Educational Institution',
+        '{{institution_logo}}': website?.logo_url || website?.logo || '/school-logo.png',
+        '{{school_logo}}': website?.logo_url || website?.logo || '/school-logo.png',
+        '{{institution_address}}': website?.address || 'Main Campus',
+        '{{institution_phone}}': website?.phone || '',
     };
-    const cardCompiled = compileCard();
     const isLandscape = template ? parseFloat(template.dimension_width || 54) >= parseFloat(template.dimension_height || 86) : false;
     const cardWidth = isLandscape ? '380px' : '240px';
     const cardHeight = isLandscape ? '240px' : '380px';
@@ -167,11 +131,7 @@ export default function StudentIDCardPage() {
             <button type="button" onClick={handleDownloadPdf} disabled={isExporting} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50">
               Download PDF
             </button>
-            <button type="button" onClick={() => printStudentIDCard({
-                id_card_no: cardNumber,
-                student: student,
-                expiry_date: expiryDateFormatted,
-            })} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer">
+            <button type="button" onClick={() => window.print()} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer">
               Print ID Card
             </button>
           </div>)}
@@ -195,9 +155,9 @@ export default function StudentIDCardPage() {
           </div>
 
           <div>
-            {isProvided ? (<span className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 text-[10px] font-semibold uppercase tracking-wider">
+            {isProvided ? (<span className="px-2.5 py-1 rounded bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 text-[10px] font-semibold uppercase tracking-wider">
                 ID Card Active &amp; Verified
-              </span>) : (<span className="px-2.5 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800 text-[10px] font-semibold uppercase tracking-wider">
+              </span>) : (<span className="px-2.5 py-1 rounded bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/30 text-[10px] font-semibold uppercase tracking-wider">
                 Pending Office Issuance
               </span>)}
           </div>
@@ -222,22 +182,20 @@ export default function StudentIDCardPage() {
               </div>
             </div>
 
-            {cardCompiled && (<style dangerouslySetInnerHTML={{ __html: cardCompiled.css }}/>)}
-
             <div className="flex flex-wrap items-center justify-center gap-4 p-4 bg-slate-50 dark:bg-slate-950/60 rounded-md w-full overflow-x-auto border border-slate-100 dark:border-slate-800">
               {(cardSideView === 'both' || cardSideView === 'front') && (<div className="flex flex-col items-center gap-1.5">
                   <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">Card Front</span>
-                  <div ref={cardFrontRef} className="rounded overflow-hidden shadow-xs bg-white border border-slate-200 dark:border-slate-700" style={{ width: cardWidth, height: cardHeight }}>
-                    {cardCompiled ? (<div dangerouslySetInnerHTML={{ __html: cardCompiled.frontHtml }} style={{ width: '100%', height: '100%' }}/>) : (<div className="w-full h-full flex items-center justify-center p-4 text-center text-xs text-slate-400">
+                  <div ref={cardFrontRef} className="rounded overflow-hidden shadow-xs bg-white border border-slate-200 dark:border-slate-700">
+                    {template ? (<DocumentTemplateRenderer template={template} side="front" replacements={cardReplacements}/>) : (<div className="w-full h-full flex items-center justify-center p-4 text-center text-xs text-slate-400" style={{ width: cardWidth, height: cardHeight }}>
                         Default ID Card Layout
                       </div>)}
                   </div>
                 </div>)}
 
-              {(cardSideView === 'both' || cardSideView === 'back') && cardCompiled?.backHtml && (<div className="flex flex-col items-center gap-1.5">
+              {(cardSideView === 'both' || cardSideView === 'back') && template && (<div className="flex flex-col items-center gap-1.5">
                   <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">Card Back</span>
-                  <div ref={cardBackRef} className="rounded overflow-hidden shadow-xs bg-white border border-slate-200 dark:border-slate-700" style={{ width: cardWidth, height: cardHeight }}>
-                    <div dangerouslySetInnerHTML={{ __html: cardCompiled.backHtml }} style={{ width: '100%', height: '100%' }}/>
+                  <div ref={cardBackRef} className="rounded overflow-hidden shadow-xs bg-white border border-slate-200 dark:border-slate-700">
+                    <DocumentTemplateRenderer template={template} side="back" replacements={cardReplacements}/>
                   </div>
                 </div>)}
             </div>
@@ -289,7 +247,7 @@ export default function StudentIDCardPage() {
                   <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">Card Status</td>
                     <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30">
                         Verified &amp; Active
                       </span>
                     </td>

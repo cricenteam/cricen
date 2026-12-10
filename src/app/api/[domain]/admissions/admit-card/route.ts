@@ -103,6 +103,7 @@ export async function GET(request: any, context: any) {
         try {
             const tplRes = await queryDb(`
         SELECT wt.id, wt.name, wt.custom_html, wt.custom_css,
+               COALESCE(wt.custom_puck_data, st.puck_data) AS puck_data,
                st.html_content AS system_html, st.css_content AS system_css,
                COALESCE(wt.dimension_width, st.dimension_width, 210.00) AS dimension_width,
                COALESCE(wt.dimension_height, st.dimension_height, 297.00) AS dimension_height,
@@ -115,7 +116,7 @@ export async function GET(request: any, context: any) {
             let tplRow = tplRes.rows[0];
             if (!tplRow) {
                 const sysDef = await queryDb(`
-          SELECT id, name, html_content AS system_html, css_content AS system_css,
+          SELECT id, name, puck_data, html_content AS system_html, css_content AS system_css,
                  dimension_width, dimension_height, dimension_unit
           FROM system_admit_card_templates
           WHERE is_active = TRUE
@@ -182,6 +183,7 @@ export async function GET(request: any, context: any) {
                 compiledHtml = processedHtml;
                 activeTemplate = {
                     name: tplRow.name,
+                    puck_data: tplRow.puck_data || null,
                     css: rawCss,
                     dimension_width: tplRow.dimension_width,
                     dimension_height: tplRow.dimension_height,

@@ -1,48 +1,51 @@
 'use client';
 import React from 'react';
 import Link from 'next/link';
-import { FiFileText, FiUserX, FiCreditCard, FiAward, FiUsers, FiArrowRight, FiShield } from 'react-icons/fi';
-export default function DocumentHubCards({ basePath = '/admin/documents' }: any) {
+import { FiFileText, FiUserX, FiCreditCard, FiAward, FiUsers, FiArrowRight } from 'react-icons/fi';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+
+export default function DocumentHubCards({ basePath = '/staff-panel' }: any) {
+    const { tenantUrl } = useTenantWebsite();
     const cards = [
         {
             title: 'Transfer Certificates (TC)',
             description: 'Issue official Transfer Certificates for leaving students and update their status to transferred.',
             icon: FiUserX,
-            iconBg: 'bg-tertiary text-secondary border-primary',
-            btnBg: 'bg-tertiary hover:bg-tertiary-dark text-white',
-            link: `${basePath}/transfer-certificates`
+            iconBg: 'bg-primary/10 text-primary border-primary/25',
+            btnBg: 'bg-primary hover:bg-primary-dark text-white',
+            link: tenantUrl(`${basePath}/tc`),
         },
         {
             title: 'Exam Admit Cards',
             description: 'Verify examination fee clearance and issue term examination admit cards with timetables.',
             icon: FiFileText,
-            iconBg: 'bg-tertiary text-secondary border-primary',
-            btnBg: 'bg-tertiary hover:bg-tertiary-dark text-white',
-            link: `${basePath}/admit-cards`
+            iconBg: 'bg-primary/10 text-primary border-primary/25',
+            btnBg: 'bg-primary hover:bg-primary-dark text-white',
+            link: tenantUrl(`${basePath}/exam-admit-cards`),
         },
         {
             title: 'Student ID Cards',
             description: 'Generate and print official credit-card formatted student identity cards.',
             icon: FiCreditCard,
-            iconBg: 'bg-tertiary text-secondary border-primary',
-            btnBg: 'bg-tertiary hover:bg-tertiary-dark text-white',
-            link: `${basePath}/id-cards`
+            iconBg: 'bg-primary/10 text-primary border-primary/25',
+            btnBg: 'bg-primary hover:bg-primary-dark text-white',
+            link: tenantUrl(`${basePath}/student-id-card-download`),
         },
         {
             title: 'Student Testimonials',
             description: 'Issue character and academic performance testimonials for active or graduating students.',
             icon: FiAward,
-            iconBg: 'bg-tertiary text-secondary border-primary',
-            btnBg: 'bg-tertiary hover:bg-tertiary-dark text-white',
-            link: `${basePath}/testimonials`
+            iconBg: 'bg-primary/10 text-primary border-primary/25',
+            btnBg: 'bg-primary hover:bg-primary-dark text-white',
+            link: tenantUrl(`${basePath}/testimonials`),
         },
         {
-            title: 'Transferred Students Roster',
-            description: 'View archived records of transferred students and re-print historical Transfer Certificates.',
+            title: 'Academic Certificates',
+            description: 'Issue official merit, honor roll, and course completion certificates.',
             icon: FiUsers,
-            iconBg: 'bg-tertiary text-secondary border-primary',
-            btnBg: 'bg-tertiary hover:bg-tertiary-dark text-white',
-            link: `${basePath}/transferred-students`
+            iconBg: 'bg-primary/10 text-primary border-primary/25',
+            btnBg: 'bg-primary hover:bg-primary-dark text-white',
+            link: tenantUrl(`${basePath}/certificates`),
         }
     ];
     return (<div className="w-full flex flex-col gap-6 max-w-6xl mx-auto pb-16 animate-fade-up">
@@ -58,7 +61,7 @@ export default function DocumentHubCards({ basePath = '/admin/documents' }: any)
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {cards.map((card: any, idx: any) => {
             const Icon = card.icon;
-            return (<div key={idx} className="bg-secondary border border-slate-200/80 hover:border-slate-300 rounded-3xl p-6 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group">
+            return (<div key={idx} className="bg-white border border-slate-200/80 hover:border-slate-300 rounded-3xl p-6 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center text-xl ${card.iconBg}`}>

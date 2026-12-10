@@ -135,11 +135,11 @@ export default function ClubCreatePage() {
         }
     };
     return (<div className="w-full space-y-4">
-      {toastMessage && (<div className="p-3 rounded text-xs bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-between shadow-2xs">
+      {toastMessage && (<div className="p-3 rounded text-xs bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 text-secondary-dark dark:text-secondary-light flex items-center justify-between shadow-2xs">
           <span>{toastMessage}</span>
           <span className="text-[10px] font-mono uppercase">SUCCESS</span>
         </div>)}
-      {toastError && (<div className="p-3 rounded text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 flex items-center justify-between shadow-2xs">
+      {toastError && (<div className="p-3 rounded text-xs bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 text-primary-dark dark:text-primary-light flex items-center justify-between shadow-2xs">
           <span>{toastError}</span>
           <span className="text-[10px] font-mono uppercase">ERROR</span>
         </div>)}

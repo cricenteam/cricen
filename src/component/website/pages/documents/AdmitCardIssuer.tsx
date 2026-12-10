@@ -4,7 +4,10 @@ import { toast } from 'react-hot-toast';
 import { FiFileText, FiSearch, FiPrinter, FiCheckCircle, FiCalendar, FiArrowLeft, FiCheckSquare, FiSquare, FiUsers } from 'react-icons/fi';
 import axios from 'axios';
 import { printAdmitCard } from 'src/lib/receipts/admit_card';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+
 export default function AdmitCardIssuer() {
+    const { getApiEndpoint } = useTenantWebsite();
     const [exams, setExams] = useState<any>([]);
     const [selectedExam, setSelectedExam] = useState<any>(null);
     const [students, setStudents] = useState<any>([]);
@@ -16,9 +19,9 @@ export default function AdmitCardIssuer() {
     const fetchExams = async () => {
         setLoadingExams(true);
         try {
-            const res = await axios.get('/api/staff/registrar/documents/admit-card');
+            const res = await axios.get(getApiEndpoint('staff/panel/exam'));
             if (res.data.success) {
-                setExams(res.data.paylod.exams || []);
+                setExams(res.data.payload?.exams || res.data.exams || []);
             }
         }
         catch (err: any) {
@@ -30,15 +33,15 @@ export default function AdmitCardIssuer() {
     };
     useEffect(() => {
         fetchExams();
-    }, []);
+    }, [getApiEndpoint]);
     const handleSelectExam = async (exam: any) => {
         setSelectedExam(exam);
         setSelectedStudentIds([]);
         setLoadingStudents(true);
         try {
-            const res = await axios.get(`/api/staff/registrar/documents/admit-card?exam_id=${exam.id}`);
+            const res = await axios.get(getApiEndpoint(`staff/panel/exam/candidates?exam_id=${exam.id}`));
             if (res.data.success) {
-                setStudents(res.data.paylod.students || []);
+                setStudents(res.data.payload?.candidates || res.data.candidates || res.data.payload?.students || []);
             }
         }
         catch (err: any) {
@@ -83,13 +86,15 @@ export default function AdmitCardIssuer() {
         }
         setSubmitting(true);
         try {
-            const res = await axios.post('/api/staff/registrar/documents/admit-card', {
+            const res = await axios.post(getApiEndpoint('staff/panel/exam/candidates'), {
+                action: 'bulk_issue_admit',
                 exam_id: selectedExam.id,
                 student_ids: selectedStudentIds
             });
             if (res.data.success) {
                 toast.success(`Generated Admit Cards for ${selectedStudentIds.length} student(s)!`);
-                printAdmitCard(res.data.paylod.items);
+                const items = res.data.payload?.items || res.data.candidates || [];
+                if (items.length > 0) printAdmitCard(items);
             }
         }
         catch (err: any) {
@@ -182,7 +187,7 @@ export default function AdmitCardIssuer() {
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
                   <FiUsers className="text-primary text-sm"/> Step 2: Select Fee-Cleared Students
                 </h3>
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                <span className="text-xs font-bold text-secondary-dark bg-secondary/10 border border-secondary/30 px-2.5 py-0.5 rounded-full">
                   {students.length} Eligible Student(s)
                 </span>
               </div>
@@ -213,8 +218,8 @@ export default function AdmitCardIssuer() {
                         <p className="text-[10px] text-slate-500 font-medium">
                           Roll #{st.roll || 'N/A'} • Reg: {st.registration_number || 'N/A'}
                         </p>
-                        <div className="flex items-center gap-1 text-[9px] text-emerald-700 font-semibold mt-1">
-                          <FiCheckCircle className="text-xs text-emerald-600"/> Exam Fee Cleared
+                        <div className="flex items-center gap-1 text-[9px] text-secondary-dark font-semibold mt-1">
+                          <FiCheckCircle className="text-xs text-secondary"/> Exam Fee Cleared
                         </div>
                       </div>
 

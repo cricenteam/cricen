@@ -8,7 +8,9 @@ export async function verifyExamAccess(request: any, context?: any, action = 'vi
     return { error: 'Educational institution portal not found.', status: 404 };
   }
 
-  const hasAllowance = await hasTenantModuleAllowance(website, 'exams');
+  const hasAllowance =
+    (await hasTenantModuleAllowance(website, 'exams')) ||
+    (await hasTenantModuleAllowance(website, 'documents'));
   if (!hasAllowance) {
     return {
       error: "The Examinations & Report Cards module is not included in this institution's current subscription plan. Please upgrade your package.",
@@ -32,7 +34,8 @@ export async function verifyExamAccess(request: any, context?: any, action = 'vi
     const hasExamPerm =
       hasStaffModulePermission(staffSession, 'exams', action) ||
       hasStaffModulePermission(staffSession, 'exam', action) ||
-      hasStaffModulePermission(staffSession, 'examination', action);
+      hasStaffModulePermission(staffSession, 'examination', action) ||
+      hasStaffModulePermission(staffSession, 'documents', action);
 
     if (hasExamPerm) {
       const staffUser = staffSession.staff || staffSession.user || staffSession;

@@ -45,6 +45,7 @@ const Sidebar = () => {
         { label: 'Library', href: '/student/library' },
         { label: 'Clubs', href: '/student/clubs' },
         { label: 'Events', href: '/student/events' },
+        { label: 'Notices', href: '/student/notices' },
         { label: 'Profile', href: '/student/profile' },
     ];
     return (<>

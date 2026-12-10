@@ -5,16 +5,20 @@ import { motion } from 'framer-motion';
 import NoticeCard from 'src/component/website/cards/NoticeCard';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 const Notices = () => {
-    const { tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
+    const { tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext) || {};
     const [notices, setNotices] = useState<any>([]);
+    const [totalCount, setTotalCount] = useState<number>(0);
     const [loading, setLoading] = useState<any>(true);
     useEffect(() => {
+        if (!getApiEndpoint) return;
         const fetchNotices = async () => {
             try {
                 const res = await fetch(getApiEndpoint('notices?home=true'));
                 if (res.ok) {
                     const data = await res.json();
-                    setNotices(data.payload?.notices || data.paylod?.notices || data.notices || []);
+                    const list = data.payload?.notices || data.notices || [];
+                    setNotices(list);
+                    setTotalCount(data.total ?? list.length);
                 }
             }
             catch (err: any) {
@@ -42,8 +46,8 @@ const Notices = () => {
           </div>
 
           <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
-            <Link href={tenantUrl('/notices')} className="inline-flex items-center justify-center border border-slate-300 dark:border-slate-700 hover:border-primary text-slate-800 dark:text-slate-200 hover:text-primary font-semibold px-4 py-2 rounded-xl transition-all duration-300 shadow-xs text-xs shrink-0 self-start sm:self-auto cursor-pointer">
-              All Notices ({notices.length}) &rarr;
+            <Link href={tenantUrl ? tenantUrl('/notices') : '/notices'} className="inline-flex items-center justify-center border border-slate-300 dark:border-slate-700 hover:border-primary text-slate-800 dark:text-slate-200 hover:text-primary font-semibold px-4 py-2 rounded-xl transition-all duration-300 shadow-xs text-xs shrink-0 self-start sm:self-auto cursor-pointer">
+              All Notices ({totalCount || notices.length}) &rarr;
             </Link>
           </motion.div>
         </motion.div>

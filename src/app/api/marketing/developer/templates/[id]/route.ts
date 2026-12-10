@@ -37,6 +37,10 @@ async function findTemplateRecord(id: any, optionalCategoryOrTask: any) {
 }
 export async function GET(request: any, context: any) {
     try {
+        const auth = await hasModulePermission(request, ['templates', 'developer-id'], 'view');
+        if (!auth.success) {
+            return NextResponse.json({ success: false, error: auth.message || 'Unauthorized' }, { status: auth.status || 401 });
+        }
         const params = await context.params;
         const id = params?.id;
         if (!id) {
@@ -57,7 +61,7 @@ export async function GET(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await hasModulePermission(request, ['templates', 'developer-id']);
+        const auth = await hasModulePermission(request, ['templates', 'developer-id'], 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: 403 });
         }
@@ -126,7 +130,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await hasModulePermission(request, ['templates', 'developer-id']);
+        const auth = await hasModulePermission(request, ['templates', 'developer-id'], 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: 403 });
         }
@@ -156,7 +160,7 @@ export async function DELETE(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await hasModulePermission(request, ['templates', 'developer-id']);
+        const auth = await hasModulePermission(request, ['templates', 'developer-id'], 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: 403 });
         }

@@ -1135,13 +1135,16 @@ CREATE TABLE IF NOT EXISTS website_notices (
     description TEXT,
     target_audience VARCHAR(100) DEFAULT 'All',
     is_pinned BOOLEAN DEFAULT FALSE,
-    target_audience VARCHAR(100) DEFAULT 'All',
-    is_pinned BOOLEAN DEFAULT FALSE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
     published_date DATE DEFAULT CURRENT_DATE,
     expiry_date DATE,
     views_count INT DEFAULT 0,
     is_active BOOLEAN DEFAULT TRUE,
     created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_officer_id BIGINT REFERENCES website_officers(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(website_id, slug)
@@ -1150,10 +1153,7 @@ CREATE TABLE IF NOT EXISTS website_notices (
 CREATE INDEX IF NOT EXISTS idx_ws_notices_website ON website_notices(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_notices_active ON website_notices(website_id, is_active, published_date DESC);
 CREATE INDEX IF NOT EXISTS idx_ws_notices_pinned ON website_notices(website_id, is_pinned DESC, published_date DESC);
-
-CREATE INDEX IF NOT EXISTS idx_ws_notices_website ON website_notices(website_id);
-CREATE INDEX IF NOT EXISTS idx_ws_notices_active ON website_notices(website_id, is_active, published_date DESC);
-CREATE INDEX IF NOT EXISTS idx_ws_notices_pinned ON website_notices(website_id, is_pinned DESC, published_date DESC);
+CREATE INDEX IF NOT EXISTS idx_ws_notices_scope ON website_notices(website_id, department_id, class_id, session_id, section_id);
 
 DROP TRIGGER IF EXISTS update_website_notices_updated_at ON website_notices;
 CREATE TRIGGER update_website_notices_updated_at
@@ -1723,9 +1723,7 @@ CREATE INDEX IF NOT EXISTS idx_ws_meta_conv_lookup ON website_meta_conversations
 CREATE INDEX IF NOT EXISTS idx_ws_meta_msg_conv ON website_meta_messages(conversation_id);
 CREATE INDEX IF NOT EXISTS idx_ws_meta_msg_created ON website_meta_messages(created_at ASC);
 
--- Notices, Awards & News Indexes
-CREATE INDEX IF NOT EXISTS idx_ws_notices_website ON website_notices(website_id);
-CREATE INDEX IF NOT EXISTS idx_ws_notices_active ON website_notices(website_id, is_active, published_date DESC);
+-- Awards & News Indexes
 CREATE INDEX IF NOT EXISTS idx_ws_awards_website ON website_awards(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_award_images_award ON website_award_images(award_id);
 CREATE INDEX IF NOT EXISTS idx_ws_news_website ON website_news(website_id);
@@ -2464,7 +2462,7 @@ CREATE TABLE IF NOT EXISTS website_books (
     call_number VARCHAR(100),
     shelf_location VARCHAR(100),
     shelf_id BIGINT REFERENCES website_book_shelves(id) ON DELETE SET NULL,
-    price NUMERIC(10, 2) DEFAULT 0.00,
+    price NUMERIC(10, 2) DEFAULT 0.00 CHECK (price >= 0),
     total_copies INT NOT NULL DEFAULT 1 CHECK (total_copies >= 0),
     available_copies INT NOT NULL DEFAULT 1 CHECK (available_copies >= 0),
     is_available BOOLEAN NOT NULL DEFAULT TRUE,
@@ -2572,17 +2570,24 @@ CREATE INDEX IF NOT EXISTS idx_ws_books_pub ON website_books(website_id, publish
 CREATE INDEX IF NOT EXISTS idx_ws_books_avail ON website_books(website_id, is_available);
 CREATE INDEX IF NOT EXISTS idx_ws_books_title ON website_books(website_id, title);
 CREATE INDEX IF NOT EXISTS idx_ws_books_isbn ON website_books(website_id, isbn);
+CREATE INDEX IF NOT EXISTS idx_ws_books_call_no ON website_books(website_id, call_number);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_books_isbn_unique ON website_books(website_id, isbn) WHERE isbn IS NOT NULL AND isbn <> '';
 
 CREATE INDEX IF NOT EXISTS idx_ws_bk_stu_issues_web ON website_book_student_issues(website_id, status);
 CREATE INDEX IF NOT EXISTS idx_ws_bk_stu_issues_stu ON website_book_student_issues(website_id, student_id);
 CREATE INDEX IF NOT EXISTS idx_ws_bk_stu_issues_bk ON website_book_student_issues(website_id, book_id);
 CREATE INDEX IF NOT EXISTS idx_ws_bk_stu_issues_due ON website_book_student_issues(website_id, due_date);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_bk_stu_active_loan ON website_book_student_issues(website_id, book_id, student_id) WHERE status IN ('issued', 'overdue');
 
 CREATE INDEX IF NOT EXISTS idx_ws_bk_stu_returns_web ON website_book_student_returns(website_id);
-CREATE INDEX IF NOT EXISTS idx_ws_bk_stu_returns_issue ON website_book_student_returns(issue_id);
+CREATE INDEX IF NOT EXISTS idx_ws_bk_stu_returns_stu ON website_book_student_returns(website_id, student_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_bk_stu_returns_issue_uq ON website_book_student_returns(issue_id);
 
 CREATE INDEX IF NOT EXISTS idx_ws_bk_tea_issues_web ON website_book_teacher_issues(website_id, status);
 CREATE INDEX IF NOT EXISTS idx_ws_bk_tea_issues_tea ON website_book_teacher_issues(website_id, teacher_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_bk_tea_active_loan ON website_book_teacher_issues(website_id, book_id, teacher_id) WHERE status IN ('issued', 'overdue');
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_bk_tea_returns_issue_uq ON website_book_teacher_returns(issue_id);
+CREATE INDEX IF NOT EXISTS idx_ws_bk_tea_returns_tea ON website_book_teacher_returns(website_id, teacher_id);
 CREATE INDEX IF NOT EXISTS idx_ws_bk_tea_issues_bk ON website_book_teacher_issues(website_id, book_id);
 CREATE INDEX IF NOT EXISTS idx_ws_bk_tea_issues_due ON website_book_teacher_issues(website_id, due_date);
 
@@ -3753,42 +3758,7 @@ CREATE INDEX IF NOT EXISTS idx_ws_subm_web ON website_classroom_assignment_submi
 CREATE INDEX IF NOT EXISTS idx_ws_subm_assign ON website_classroom_assignment_submissions(website_id, assignment_id);
 CREATE INDEX IF NOT EXISTS idx_ws_subm_stu ON website_classroom_assignment_submissions(website_id, student_id);
 
--- ----------------------------------------------------------------------------
--- 72. WEBSITE STUDENT TESTIMONIALS & CERTIFICATES TABLE
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_student_testimonials (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
-    testimonial_no VARCHAR(100),
-    template_id BIGINT REFERENCES website_document_templates(id) ON DELETE SET NULL,
-    certificate_type VARCHAR(100) NOT NULL DEFAULT 'Character Certificate',
-    purpose TEXT,
-    examination_name VARCHAR(255),
-    session_name VARCHAR(100),
-    passing_year VARCHAR(20),
-    gpa NUMERIC(4, 2),
-    conduct VARCHAR(100) DEFAULT 'Good',
-    father_name VARCHAR(255),
-    mother_name VARCHAR(255),
-    status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('pending', 'approved', 'issued', 'rejected')),
-    certificate_number VARCHAR(100),
-    issue_date DATE DEFAULT CURRENT_DATE,
-    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
-    remarks TEXT,
-    custom_data JSONB DEFAULT '{}',
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-
-DROP TRIGGER IF EXISTS update_website_student_testimonials_updated_at ON website_student_testimonials;
-CREATE TRIGGER update_website_student_testimonials_updated_at
-    BEFORE UPDATE ON website_student_testimonials
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-CREATE INDEX IF NOT EXISTS idx_ws_testim_web ON website_student_testimonials(website_id);
-CREATE INDEX IF NOT EXISTS idx_ws_testim_stu ON website_student_testimonials(website_id, student_id);
-CREATE INDEX IF NOT EXISTS idx_ws_testim_status ON website_student_testimonials(website_id, status);
+-- (website_student_testimonials consolidated in Section 7 below)
 
 -- ----------------------------------------------------------------------------
 -- 74. WEBSITE CLUBS CATEGORY, CLUBS, NOTICES, NEWS, CHAT & MEMBERS TABLE
@@ -3817,6 +3787,8 @@ CREATE TABLE IF NOT EXISTS website_clubs (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
+    slug VARCHAR(255),
+    motto VARCHAR(255),
     category VARCHAR(100) DEFAULT 'Cultural',
     category_id BIGINT REFERENCES website_clubs_category(id) ON DELETE SET NULL,
     description TEXT,
@@ -3841,7 +3813,7 @@ CREATE TABLE IF NOT EXISTS website_student_club_members (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     club_id BIGINT NOT NULL REFERENCES website_clubs(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
-    role VARCHAR(50) NOT NULL DEFAULT 'member' CHECK (role IN ('member', 'executive', 'president', 'general_secretary', 'treasurer')),
+    role VARCHAR(50) NOT NULL DEFAULT 'member' CHECK (role IN ('member', 'executive', 'president', 'vice_president', 'general_secretary', 'secretary', 'treasurer', 'moderator', 'lead')),
     status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'pending', 'inactive', 'rejected')),
     can_access_chat BOOLEAN NOT NULL DEFAULT TRUE,
     joined_date DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -3924,6 +3896,7 @@ CREATE TABLE IF NOT EXISTS website_club_chat_messages (
     sender_name VARCHAR(255) NOT NULL,
     sender_photo TEXT,
     message TEXT NOT NULL,
+    attachment_url TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -4299,7 +4272,7 @@ CREATE TABLE IF NOT EXISTS website_issued_documents (
     task_type VARCHAR(50) NOT NULL,
     category VARCHAR(50) NOT NULL,
     document_serial VARCHAR(100) NOT NULL,
-    recipient_type VARCHAR(50) NOT NULL CHECK (recipient_type IN ('student', 'teacher', 'officer', 'general')),
+    recipient_type VARCHAR(50) NOT NULL CHECK (recipient_type IN ('student', 'teacher', 'officer', 'club_member', 'other', 'general')),
     recipient_id BIGINT,
     issued_data JSONB NOT NULL DEFAULT '{}',
     issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
@@ -4780,13 +4753,19 @@ CREATE OR REPLACE VIEW website_students_tcs AS SELECT * FROM website_student_tcs
 CREATE TABLE IF NOT EXISTS website_student_certificates (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    student_id BIGINT REFERENCES website_students(id) ON DELETE CASCADE,
+    teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
+    officer_id BIGINT REFERENCES website_officers(id) ON DELETE SET NULL,
+    recipient_type VARCHAR(30) NOT NULL DEFAULT 'student' CHECK (recipient_type IN ('student', 'teacher', 'officer', 'other')),
     certificate_no VARCHAR(100) NOT NULL,
     template_id BIGINT REFERENCES website_student_certificate_templates(id) ON DELETE SET NULL,
     certificate_type VARCHAR(100) NOT NULL DEFAULT 'Academic Excellence',
     award_title VARCHAR(255) NOT NULL,
     achievement_description TEXT,
     recipient_name VARCHAR(255),
+    recipient_designation VARCHAR(150),
+    recipient_email VARCHAR(255),
+    recipient_phone VARCHAR(50),
     event_date DATE DEFAULT CURRENT_DATE,
     issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
     status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('draft', 'issued', 'revoked')),
@@ -4883,30 +4862,31 @@ CREATE TABLE IF NOT EXISTS website_student_testimonials (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
-    testimonial_no VARCHAR(100) NOT NULL,
+    testimonial_no VARCHAR(100),
     certificate_number VARCHAR(100),
     template_id BIGINT REFERENCES website_student_testimonial_templates(id) ON DELETE SET NULL,
-    certificate_type VARCHAR(100) DEFAULT 'Academic & Character Testimonial',
-    purpose VARCHAR(255),
+    certificate_type VARCHAR(100) NOT NULL DEFAULT 'Academic & Character Testimonial',
+    purpose TEXT,
     examination_name VARCHAR(255),
     session_name VARCHAR(100),
     passing_year VARCHAR(20),
     gpa VARCHAR(20),
     conduct VARCHAR(100) DEFAULT 'Exemplary',
     academic_character VARCHAR(100) DEFAULT 'Very Good',
-    status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('draft', 'issued', 'revoked')),
-    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    father_name VARCHAR(255),
+    mother_name VARCHAR(255),
+    status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('pending', 'approved', 'issued', 'rejected', 'draft', 'revoked')),
+    issue_date DATE DEFAULT CURRENT_DATE,
     issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
     remarks TEXT,
     custom_data JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(website_id, testimonial_no)
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX IF NOT EXISTS idx_ws_student_testim_web ON website_student_testimonials(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_student_testim_student ON website_student_testimonials(website_id, student_id);
-CREATE INDEX IF NOT EXISTS idx_ws_student_testim_no ON website_student_testimonials(website_id, testimonial_no);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_student_testim_no_unique ON website_student_testimonials(website_id, testimonial_no) WHERE testimonial_no IS NOT NULL AND testimonial_no <> '';
 CREATE INDEX IF NOT EXISTS idx_ws_student_testim_status ON website_student_testimonials(website_id, status);
 
 DROP TRIGGER IF EXISTS update_website_student_testimonials_updated_at ON website_student_testimonials;
@@ -4921,7 +4901,7 @@ CREATE TABLE IF NOT EXISTS website_class_student_id_templates (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     class_id BIGINT NOT NULL REFERENCES website_classes(id) ON DELETE CASCADE,
-    system_template_id BIGINT REFERENCES developer_student_id_templates(id) ON DELETE SET NULL,
+    system_template_id BIGINT REFERENCES system_student_id_templates(id) ON DELETE SET NULL,
     template_id BIGINT REFERENCES website_student_id_templates(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -4989,6 +4969,93 @@ CREATE INDEX IF NOT EXISTS idx_website_admit_card_tpls_def ON website_admit_card
 -- Spelling views supporting website_admit_card_templetes
 CREATE OR REPLACE VIEW website_admit_card_templetes AS SELECT * FROM website_admit_card_templates;
 CREATE OR REPLACE VIEW system_admit_card_templetes AS SELECT * FROM system_admit_card_templates;
+
+-- ----------------------------------------------------------------------------
+-- CLUB MEMBER CARD TEMPLATES & ISSUED CLUB MEMBER IDS
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS system_club_member_card_templates (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) UNIQUE NOT NULL,
+    description TEXT,
+    dimension_width NUMERIC(8, 2) NOT NULL DEFAULT 86.00,
+    dimension_height NUMERIC(8, 2) NOT NULL DEFAULT 54.00,
+    dimension_unit VARCHAR(10) NOT NULL DEFAULT 'mm' CHECK (dimension_unit IN ('mm', 'px', 'in')),
+    puck_data JSONB NOT NULL DEFAULT '{}',
+    puck_back_data JSONB DEFAULT '{}',
+    fabric_data JSONB NOT NULL DEFAULT '{}',
+    fabric_back_data JSONB DEFAULT '{}',
+    html_content TEXT NOT NULL DEFAULT '',
+    html_back_content TEXT,
+    css_content TEXT NOT NULL DEFAULT '',
+    available_merge_tags JSONB NOT NULL DEFAULT '[]',
+    is_active BOOLEAN DEFAULT TRUE,
+    is_system_default BOOLEAN DEFAULT FALSE,
+    created_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS website_club_member_card_templates (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    system_template_id BIGINT REFERENCES system_club_member_card_templates(id) ON DELETE SET NULL,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    is_default BOOLEAN DEFAULT FALSE,
+    dimension_width NUMERIC(8, 2) DEFAULT 86.00,
+    dimension_height NUMERIC(8, 2) DEFAULT 54.00,
+    dimension_unit VARCHAR(10) DEFAULT 'mm',
+    custom_puck_data JSONB,
+    custom_puck_back_data JSONB,
+    custom_fabric_data JSONB,
+    custom_fabric_back_data JSONB,
+    custom_html TEXT,
+    custom_html_back TEXT,
+    custom_css TEXT,
+    custom_variables JSONB DEFAULT '{}',
+    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_system_club_member_card_tpls_slug ON system_club_member_card_templates(slug);
+CREATE INDEX IF NOT EXISTS idx_website_club_member_card_tpls_web ON website_club_member_card_templates(website_id);
+CREATE INDEX IF NOT EXISTS idx_website_club_member_card_tpls_def ON website_club_member_card_templates(website_id, is_default) WHERE is_default = TRUE;
+
+CREATE TABLE IF NOT EXISTS website_club_member_ids (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    club_member_id BIGINT NOT NULL REFERENCES website_student_club_members(id) ON DELETE CASCADE,
+    club_id BIGINT NOT NULL REFERENCES website_clubs(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    card_number VARCHAR(100) NOT NULL,
+    template_id BIGINT REFERENCES website_club_member_card_templates(id) ON DELETE SET NULL,
+    member_role VARCHAR(50),
+    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    expiry_date DATE,
+    valid_upto VARCHAR(50),
+    barcode_data VARCHAR(255),
+    card_status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (card_status IN ('active', 'expired', 'lost', 'revoked', 'reissued')),
+    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    custom_data JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, card_number)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ws_club_member_ids_web ON website_club_member_ids(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_club_member_ids_member ON website_club_member_ids(website_id, club_member_id);
+CREATE INDEX IF NOT EXISTS idx_ws_club_member_ids_club ON website_club_member_ids(website_id, club_id);
+CREATE INDEX IF NOT EXISTS idx_ws_club_member_ids_student ON website_club_member_ids(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_club_member_ids_status ON website_club_member_ids(website_id, card_status);
+
+DROP TRIGGER IF EXISTS update_website_club_member_ids_updated_at ON website_club_member_ids;
+CREATE TRIGGER update_website_club_member_ids_updated_at
+    BEFORE UPDATE ON website_club_member_ids
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
 -- CROSS-ROLE EMAIL UNIQUENESS TRIGGER (Ensures No Shared Emails Between Roles)
@@ -6968,33 +7035,57 @@ ALTER TABLE website_officer_id_templates ADD COLUMN IF NOT EXISTS description TE
 ALTER TABLE website_officer_id_templates ADD COLUMN IF NOT EXISTS custom_puck_data JSONB;
 ALTER TABLE website_officer_id_templates ADD COLUMN IF NOT EXISTS custom_puck_back_data JSONB;
 
+ALTER TABLE system_student_tc_templates ADD COLUMN IF NOT EXISTS html_back_content TEXT NOT NULL DEFAULT '';
 ALTER TABLE system_student_tc_templates ADD COLUMN IF NOT EXISTS puck_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
 ALTER TABLE system_student_tc_templates ADD COLUMN IF NOT EXISTS puck_back_data JSONB DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
 ALTER TABLE website_student_tc_templates ADD COLUMN IF NOT EXISTS description TEXT;
+ALTER TABLE website_student_tc_templates ADD COLUMN IF NOT EXISTS dimension_width NUMERIC(8, 2) NOT NULL DEFAULT 210.00;
+ALTER TABLE website_student_tc_templates ADD COLUMN IF NOT EXISTS dimension_height NUMERIC(8, 2) NOT NULL DEFAULT 297.00;
+ALTER TABLE website_student_tc_templates ADD COLUMN IF NOT EXISTS dimension_unit VARCHAR(10) NOT NULL DEFAULT 'mm';
+ALTER TABLE website_student_tc_templates ADD COLUMN IF NOT EXISTS custom_html_back TEXT;
 ALTER TABLE website_student_tc_templates ADD COLUMN IF NOT EXISTS custom_puck_data JSONB;
 ALTER TABLE website_student_tc_templates ADD COLUMN IF NOT EXISTS custom_puck_back_data JSONB;
 
+ALTER TABLE system_student_testimonial_templates ADD COLUMN IF NOT EXISTS html_back_content TEXT NOT NULL DEFAULT '';
 ALTER TABLE system_student_testimonial_templates ADD COLUMN IF NOT EXISTS puck_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
 ALTER TABLE system_student_testimonial_templates ADD COLUMN IF NOT EXISTS puck_back_data JSONB DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
 ALTER TABLE website_student_testimonial_templates ADD COLUMN IF NOT EXISTS description TEXT;
+ALTER TABLE website_student_testimonial_templates ADD COLUMN IF NOT EXISTS dimension_width NUMERIC(8, 2) NOT NULL DEFAULT 210.00;
+ALTER TABLE website_student_testimonial_templates ADD COLUMN IF NOT EXISTS dimension_height NUMERIC(8, 2) NOT NULL DEFAULT 297.00;
+ALTER TABLE website_student_testimonial_templates ADD COLUMN IF NOT EXISTS dimension_unit VARCHAR(10) NOT NULL DEFAULT 'mm';
+ALTER TABLE website_student_testimonial_templates ADD COLUMN IF NOT EXISTS custom_html_back TEXT;
 ALTER TABLE website_student_testimonial_templates ADD COLUMN IF NOT EXISTS custom_puck_data JSONB;
 ALTER TABLE website_student_testimonial_templates ADD COLUMN IF NOT EXISTS custom_puck_back_data JSONB;
 
+ALTER TABLE system_student_certificate_templates ADD COLUMN IF NOT EXISTS html_back_content TEXT NOT NULL DEFAULT '';
 ALTER TABLE system_student_certificate_templates ADD COLUMN IF NOT EXISTS puck_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
 ALTER TABLE system_student_certificate_templates ADD COLUMN IF NOT EXISTS puck_back_data JSONB DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
 ALTER TABLE website_student_certificate_templates ADD COLUMN IF NOT EXISTS description TEXT;
+ALTER TABLE website_student_certificate_templates ADD COLUMN IF NOT EXISTS dimension_width NUMERIC(8, 2) NOT NULL DEFAULT 297.00;
+ALTER TABLE website_student_certificate_templates ADD COLUMN IF NOT EXISTS dimension_height NUMERIC(8, 2) NOT NULL DEFAULT 210.00;
+ALTER TABLE website_student_certificate_templates ADD COLUMN IF NOT EXISTS dimension_unit VARCHAR(10) NOT NULL DEFAULT 'mm';
+ALTER TABLE website_student_certificate_templates ADD COLUMN IF NOT EXISTS custom_html_back TEXT;
 ALTER TABLE website_student_certificate_templates ADD COLUMN IF NOT EXISTS custom_puck_data JSONB;
 ALTER TABLE website_student_certificate_templates ADD COLUMN IF NOT EXISTS custom_puck_back_data JSONB;
 
+ALTER TABLE system_payment_receipt_templates ADD COLUMN IF NOT EXISTS html_back_content TEXT NOT NULL DEFAULT '';
 ALTER TABLE system_payment_receipt_templates ADD COLUMN IF NOT EXISTS puck_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
 ALTER TABLE system_payment_receipt_templates ADD COLUMN IF NOT EXISTS puck_back_data JSONB DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
 ALTER TABLE website_payment_receipt_templates ADD COLUMN IF NOT EXISTS description TEXT;
-ALTER TABLE website_payment_receipt_templates ADD COLUMN IF NOT EXISTS custom_puck_data JSONB;
+ALTER TABLE website_payment_receipt_templates ADD COLUMN IF NOT EXISTS dimension_width NUMERIC(8, 2) NOT NULL DEFAULT 210.00;
+ALTER TABLE website_payment_receipt_templates ADD COLUMN IF NOT EXISTS dimension_height NUMERIC(8, 2) NOT NULL DEFAULT 297.00;
+ALTER TABLE website_payment_receipt_templates ADD COLUMN IF NOT EXISTS dimension_unit VARCHAR(10) NOT NULL DEFAULT 'mm';
+ALTER TABLE website_payment_receipt_templates ADD COLUMN IF NOT EXISTS custom_html_back TEXT;
 ALTER TABLE website_payment_receipt_templates ADD COLUMN IF NOT EXISTS custom_puck_back_data JSONB;
 
+ALTER TABLE system_poster_templates ADD COLUMN IF NOT EXISTS html_back_content TEXT NOT NULL DEFAULT '';
 ALTER TABLE system_poster_templates ADD COLUMN IF NOT EXISTS puck_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
 ALTER TABLE system_poster_templates ADD COLUMN IF NOT EXISTS puck_back_data JSONB DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
 ALTER TABLE website_poster_templates ADD COLUMN IF NOT EXISTS description TEXT;
+ALTER TABLE website_poster_templates ADD COLUMN IF NOT EXISTS dimension_width NUMERIC(8, 2) NOT NULL DEFAULT 210.00;
+ALTER TABLE website_poster_templates ADD COLUMN IF NOT EXISTS dimension_height NUMERIC(8, 2) NOT NULL DEFAULT 297.00;
+ALTER TABLE website_poster_templates ADD COLUMN IF NOT EXISTS dimension_unit VARCHAR(10) NOT NULL DEFAULT 'mm';
+ALTER TABLE website_poster_templates ADD COLUMN IF NOT EXISTS custom_html_back TEXT;
 ALTER TABLE website_poster_templates ADD COLUMN IF NOT EXISTS custom_puck_data JSONB;
 ALTER TABLE website_poster_templates ADD COLUMN IF NOT EXISTS custom_puck_back_data JSONB;
 

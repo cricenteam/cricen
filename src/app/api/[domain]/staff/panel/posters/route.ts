@@ -1,68 +1,52 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { getStaffSession } from 'src/lib/middleware/staff';
+import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { generateStarterDocumentPuckData } from 'src/lib/templates/documentPuckService';
-async function verifyStaffAccess(request: any, context: any) {
-    const website = await resolveWebsiteFromRequest(request, context);
-    if (!website) {
-        return { error: 'Educational institution portal not found.', status: 404 };
-    }
-    const staffSession = await getStaffSession(request);
-    if (!staffSession) {
-        return { error: 'Unauthorized: Staff access required.', status: 401 };
-    }
-    const staffWebsiteId = staffSession?.website_id ||
-        staffSession?.websiteId ||
-        staffSession?.staff?.websiteId ||
-        staffSession?.staff?.website_id;
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
-        return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
-    }
-    return { website, staffSession };
-}
+import { fetchTemplatesCache, invalidateTemplatesCache } from 'src/lib/redis/redisClient';
+
+const POSTER_MODULES = ['posters', 'poster-templates', 'documents'];
+
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffModuleAccess(request, context, POSTER_MODULES, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const { website } = auth;
-        const res = await queryDb(`SELECT id, website_id, system_template_id, name, description,
-              dimension_width, dimension_height, dimension_unit,
-              custom_puck_data, custom_fabric_data, custom_html,
-              is_default, is_active, created_at, updated_at
-       FROM website_poster_templates
-       WHERE website_id = $1
-       ORDER BY updated_at DESC, id DESC`, [website.id]);
-        if (res.rows.length === 0) {
-            const starterPuck = generateStarterDocumentPuckData('poster', 'front');
-            const defaultName = `${website.name || 'Campus'} Admissions & Event Poster`;
-            const insertRes = await queryDb(`INSERT INTO website_poster_templates (
-          website_id, name, description, dimension_width, dimension_height,
-          dimension_unit, custom_puck_data, custom_fabric_data, is_default, is_active
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, TRUE)
-        RETURNING id, website_id, name, description, dimension_width, dimension_height,
-                  dimension_unit, custom_puck_data, custom_fabric_data, custom_html,
-                  is_default, is_active, created_at, updated_at`, [
-                website.id,
-                defaultName,
-                `Official promotional poster for ${website.name || 'our institution'}.`,
-                1080.00,
-                1080.00,
-                'px',
-                JSON.stringify(starterPuck),
-                '{}',
-            ]);
-            return NextResponse.json({
-                success: true,
-                posters: insertRes.rows,
-                website: { id: website.id, name: website.name },
-            });
-        }
+        const posters = await fetchTemplatesCache(website.id, 'posters:list', async () => {
+            const res = await queryDb(`SELECT id, website_id, system_template_id, name, description,
+                  dimension_width, dimension_height, dimension_unit,
+                  custom_puck_data, custom_fabric_data, custom_html,
+                  is_default, is_active, created_at, updated_at
+           FROM website_poster_templates
+           WHERE website_id = $1
+           ORDER BY updated_at DESC, id DESC`, [website.id]);
+            if (res.rows.length === 0) {
+                const starterPuck = generateStarterDocumentPuckData('poster', 'front');
+                const defaultName = `${website.name || 'Campus'} Admissions & Event Poster`;
+                const insertRes = await queryDb(`INSERT INTO website_poster_templates (
+              website_id, name, description, dimension_width, dimension_height,
+              dimension_unit, custom_puck_data, custom_fabric_data, is_default, is_active
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, TRUE)
+            RETURNING id, website_id, name, description, dimension_width, dimension_height,
+                      dimension_unit, custom_puck_data, custom_fabric_data, custom_html,
+                      is_default, is_active, created_at, updated_at`, [
+                    website.id,
+                    defaultName,
+                    `Official promotional poster for ${website.name || 'our institution'}.`,
+                    1080.00,
+                    1080.00,
+                    'px',
+                    JSON.stringify(starterPuck),
+                    '{}',
+                ]);
+                return insertRes.rows;
+            }
+            return res.rows;
+        }, 120);
         return NextResponse.json({
             success: true,
-            posters: res.rows,
+            posters,
             website: { id: website.id, name: website.name },
         });
     }
@@ -71,14 +55,15 @@ export async function GET(request: any, context: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 }
+
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffModuleAccess(request, context, POSTER_MODULES, 'create');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const { website, staffSession } = auth;
-        const staffId = staffSession?.staff_id || staffSession?.id || null;
+        const staffId = auth.staff?.id || staffSession?.staff?.id || staffSession?.staff_id || staffSession?.id || null;
         const body = await request.json();
         const name = (body.name || '').trim();
         if (!name) {
@@ -115,11 +100,12 @@ export async function POST(request: any, context: any) {
             isDefault,
             staffId,
         ]);
+        await invalidateTemplatesCache(website.id);
         return NextResponse.json({
             success: true,
             message: 'Poster created successfully!',
             poster: res.rows[0],
-        });
+        }, { status: 201 });
     }
     catch (error: any) {
         console.error('Error creating staff poster:', error);

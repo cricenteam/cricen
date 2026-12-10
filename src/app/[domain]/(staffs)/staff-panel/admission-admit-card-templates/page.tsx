@@ -2,7 +2,7 @@
 import React from 'react';
 import StaffCategoryTemplatePicker from 'src/component/staff/StaffCategoryTemplatePicker';
 export default function AdmissionAdmitCardTemplatesPage() {
-    return (<StaffCategoryTemplatePicker category="admit_card" categoryLabel="Admit Card &amp; Hall Ticket" description="Browse admission exam admit card and hall ticket vector layouts designed in the Studio, verify sample candidate credentials, and activate your school default." downloadRoute="/admission/admit-card" sampleReplacements={{
+    return (<StaffCategoryTemplatePicker category="admit_card" categoryLabel="Admit Card &amp; Hall Ticket" description="Browse admission and exam admit card layouts and select your school default." downloadRoute="/staff-panel/exam-admit-card-download" sampleReplacements={{
             '{{applicant_name}}': 'Tanvir Hossain',
             '{{application_no}}': 'APP-2026-9081',
             '{{exam_roll}}': 'EXAM-10492',

@@ -149,8 +149,8 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
       </div>
 
       {feedback && (<div className={`p-3 rounded text-xs border flex items-center justify-between ${feedback.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
+                : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="text-[10px] uppercase font-mono font-bold hover:underline cursor-pointer">
             Dismiss
@@ -231,7 +231,7 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
 
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${row.is_active
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                 : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
                         {row.is_active ? 'Active' : 'Inactive'}
                       </span>
@@ -241,7 +241,7 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
                       <button onClick={() => handleOpenEdit(row)} className="px-2 py-0.5 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                         Edit
                       </button>
-                      <button onClick={() => setDeleteTarget(row)} className="px-2 py-0.5 rounded text-[11px] font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
+                      <button onClick={() => setDeleteTarget(row)} className="px-2 py-0.5 rounded text-[11px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
                         Delete
                       </button>
                     </td>
@@ -392,7 +392,7 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
 
       {deleteTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded max-w-sm w-full p-4 shadow-lg space-y-3">
-            <h3 className="text-sm font-semibold text-rose-600 dark:text-rose-400">
+            <h3 className="text-sm font-semibold text-primary dark:text-primary-light">
               Confirm Deletion
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -402,7 +402,7 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
               <button type="button" onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button type="button" disabled={submitting} onClick={handleDelete} className="px-3 py-1.5 rounded text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-50 min-w-[65px] flex items-center justify-center">
+              <button type="button" disabled={submitting} onClick={handleDelete} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50 min-w-[65px] flex items-center justify-center">
                 {submitting ? (<div className="loader loader-sm loader-white"/>) : ('Delete')}
               </button>
             </div>

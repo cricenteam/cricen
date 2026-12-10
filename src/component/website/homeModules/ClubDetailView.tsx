@@ -24,14 +24,17 @@ const ClubDetailsPage = () => {
                 let foundClub = null;
                 if (clubRes.ok) {
                     const clubData = await clubRes.json();
-                    foundClub = clubData.paylod?.club || clubData.payload?.club || null;
+                    foundClub = clubData.payload?.club || clubData.club || null;
                     setSelectedClub(foundClub);
+                    if (Array.isArray(foundClub?.news) && foundClub.news.length > 0) {
+                        setClubNews(foundClub.news);
+                    }
                 }
                 if (newsRes.ok && foundClub) {
                     const newsData = await newsRes.json();
-                    const allNews = newsData.paylod?.clubNews || newsData.payload?.clubNews || [];
+                    const allNews = newsData.payload?.clubNews || newsData.clubNews || [];
                     const filtered = allNews.filter((n: any) => String(n.club_id) === String(foundClub.id));
-                    setClubNews(filtered);
+                    if (filtered.length > 0) setClubNews(filtered);
                 }
             }
             catch (err: any) {
@@ -71,8 +74,8 @@ const ClubDetailsPage = () => {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-10 shadow-xs space-y-6">
-          {selectedClub.image && (<div className="w-full h-56 sm:h-80 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 relative">
-              <Image src={selectedClub.image} alt={selectedClub.name} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 896px"/>
+          {(selectedClub.image || selectedClub.logo_url) && (<div className="w-full h-56 sm:h-80 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 relative">
+              <Image src={selectedClub.image || selectedClub.logo_url} alt={selectedClub.name} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 896px"/>
             </div>)}
 
           <div className="space-y-1.5">
@@ -92,11 +95,19 @@ const ClubDetailsPage = () => {
             {selectedClub.description ? (<div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: selectedClub.description }}/>) : (<p className="text-xs text-slate-500 dark:text-slate-400">No profile description provided for this club.</p>)}
           </div>
 
-          {selectedClub.notice_info && (<div className="p-5 rounded-2xl bg-secondary/5 dark:bg-secondary/10 border border-secondary/20 space-y-1.5">
+          {Array.isArray(selectedClub.notices) && selectedClub.notices.length > 0 && (<div className="p-5 rounded-2xl bg-secondary/5 dark:bg-secondary/10 border border-secondary/20 space-y-3">
               <span className="text-[10px] font-semibold text-secondary-dark dark:text-secondary-light uppercase tracking-wider block">
-                Official Society Notice
+                Official Club Notices ({selectedClub.notices.length})
               </span>
-              <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: selectedClub.notice_info }}/>
+              <div className="space-y-2.5">
+                {selectedClub.notices.map((nt: any) => (<div key={nt.id} className="p-3 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-secondary/15 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs font-semibold text-slate-900 dark:text-white">{nt.title}</h4>
+                      {nt.published_date && <span className="text-[10px] text-slate-400">{new Date(nt.published_date).toLocaleDateString()}</span>}
+                    </div>
+                    {nt.description && <div className="text-xs text-slate-600 dark:text-slate-300 prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: nt.description }}/>}
+                  </div>))}
+              </div>
             </div>)}
         </motion.div>
 

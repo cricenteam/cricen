@@ -175,11 +175,11 @@ export default function ClubNoticesPage() {
     const activeNotices = notices.filter((n: any) => n.is_active).length;
     const distinctClubs = new Set(notices.map((n: any) => n.club_id)).size;
     return (<div className="w-full space-y-4">
-      {toastMessage && (<div className="p-3 rounded text-xs bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-between shadow-2xs">
+      {toastMessage && (<div className="p-3 rounded text-xs bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 text-secondary-dark dark:text-secondary-light flex items-center justify-between shadow-2xs">
           <span>{toastMessage}</span>
           <span className="text-[10px] font-mono uppercase">OK</span>
         </div>)}
-      {toastError && (<div className="p-3 rounded text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 flex items-center justify-between shadow-2xs">
+      {toastError && (<div className="p-3 rounded text-xs bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 text-primary-dark dark:text-primary-light flex items-center justify-between shadow-2xs">
           <span>{toastError}</span>
           <span className="text-[10px] font-mono uppercase">ERROR</span>
         </div>)}
@@ -196,8 +196,8 @@ export default function ClubNoticesPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Active Circulars</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono">{activeNotices}</span>
-            <span className="text-[10px] font-medium text-emerald-600">Published</span>
+            <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">{activeNotices}</span>
+            <span className="text-[10px] font-medium text-secondary">Published</span>
           </div>
         </div>
 
@@ -205,7 +205,7 @@ export default function ClubNoticesPage() {
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Participating Clubs</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{distinctClubs}</span>
-            <span className="text-[10px] font-medium text-blue-600">Clubs with notices</span>
+            <span className="text-[10px] font-medium text-primary">Clubs with notices</span>
           </div>
         </div>
 
@@ -297,7 +297,7 @@ export default function ClubNoticesPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+            <input type="text" placeholder="Search club notice title or details..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
             <button type="submit" className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">
               Filter
             </button>
@@ -366,16 +366,16 @@ export default function ClubNoticesPage() {
 
                     <td className="px-3 py-2">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${n.is_active
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                 : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
                         {n.is_active ? 'Active' : 'Inactive'}
                       </span>
                     </td>
 
                     <td className="px-3 py-2 text-right space-x-1 whitespace-nowrap">
-                      {confirmDeleteId === n.id ? (<div className="inline-flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-1 rounded">
-                          <span className="text-[10px] text-rose-700 dark:text-rose-300">Delete?</span>
-                          <button onClick={() => handleDeleteNotice(n.id)} disabled={deletingId === n.id} className="px-1.5 py-0.5 bg-rose-600 text-white text-[10px] rounded cursor-pointer">
+                      {confirmDeleteId === n.id ? (<div className="inline-flex items-center gap-1.5 bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 p-1 rounded">
+                          <span className="text-[10px] text-primary-dark dark:text-primary-light">Delete?</span>
+                          <button onClick={() => handleDeleteNotice(n.id)} disabled={deletingId === n.id} className="px-1.5 py-0.5 bg-primary text-white text-[10px] rounded cursor-pointer">
                             Yes
                           </button>
                           <button onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 border border-slate-300 text-slate-600 text-[10px] rounded cursor-pointer">
@@ -385,7 +385,7 @@ export default function ClubNoticesPage() {
                           <button onClick={() => openEditForm(n)} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer inline-flex items-center" title="Edit Notice">
                             <FiEdit2 className="text-xs"/>
                           </button>
-                          <button onClick={() => setConfirmDeleteId(n.id)} className="p-1 rounded text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer inline-flex items-center" title="Delete Notice">
+                          <button onClick={() => setConfirmDeleteId(n.id)} className="p-1 rounded text-primary hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer inline-flex items-center" title="Delete Notice">
                             <FiTrash2 className="text-xs"/>
                           </button>
                         </>)}

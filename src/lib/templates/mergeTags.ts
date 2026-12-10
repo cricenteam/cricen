@@ -166,11 +166,39 @@ export const COMPREHENSIVE_DEVELOPER_TAGS: TemplateMergeTag[] = [
   { tag: '{{signatory_title}}', label: 'Authorized Signatory', category: 'institution', sample: 'Chief Executive Officer' },
 ];
 
+export const COMPREHENSIVE_CLUB_MEMBER_TAGS: TemplateMergeTag[] = [
+  { tag: '{{member_name}}', label: 'Member Full Name', category: 'academic', sample: 'Tanvir Hossain' },
+  { tag: '{{club_name}}', label: 'Club / Society Name', category: 'academic', sample: 'Science & Robotics Club' },
+  { tag: '{{club_category}}', label: 'Club Category', category: 'academic', sample: 'STEM & Innovation' },
+  { tag: '{{club_role}}', label: 'Club Role / Position', category: 'academic', sample: 'Executive Member' },
+  { tag: '{{member_id}}', label: 'Club Member ID', category: 'academic', sample: 'CLB-0109' },
+  { tag: '{{card_number}}', label: 'Club Card Serial', category: 'academic', sample: 'CLB-2026-0109' },
+  { tag: '{{joined_date}}', label: 'Club Joined Date', category: 'academic', sample: '15 Jan 2026' },
+  { tag: '{{valid_upto}}', label: 'Valid Upto', category: 'academic', sample: '31 Dec 2027' },
+  { tag: '{{registration_no}}', label: 'Student Reg No', category: 'academic', sample: 'REG-2026-904' },
+  { tag: '{{roll_no}}', label: 'Roll Number', category: 'academic', sample: '101' },
+  { tag: '{{class_name}}', label: 'Class / Grade', category: 'academic', sample: 'Class 10' },
+  { tag: '{{section_name}}', label: 'Section', category: 'academic', sample: 'Science-A' },
+  { tag: '{{session_name}}', label: 'Academic Session', category: 'academic', sample: '2026-2027' },
+  { tag: '{{blood_group}}', label: 'Blood Group', category: 'personal', sample: 'O+' },
+  { tag: '{{member_photo}}', label: 'Member Photo', category: 'personal', sample: '/default-avatar.png' },
+  { tag: '{{phone}}', label: 'Member Phone', category: 'contact', sample: '+880 1700-112233' },
+  { tag: '{{emergency_contact}}', label: 'Emergency Contact', category: 'contact', sample: '+880 1700-000000' },
+  { tag: '{{club_logo}}', label: 'Club Logo', category: 'institution', sample: '/school-logo.png' },
+  { tag: '{{institution_name}}', label: 'Institution Name', category: 'institution', sample: 'Alpha International Academy' },
+  { tag: '{{institution_logo}}', label: 'Institution Logo', category: 'institution', sample: '/school-logo.png' },
+  { tag: '{{institution_address}}', label: 'Campus Address', category: 'institution', sample: 'Plot 18, Block B, Main Campus' },
+  { tag: '{{signatory_title}}', label: 'Signatory Authority', category: 'institution', sample: 'Club Moderator / Principal' },
+  { tag: '{{barcode}}', label: 'Barcode Data', category: 'academic', sample: '*CLB20260109*' },
+  { tag: '{{qr_code}}', label: 'QR Code Data', category: 'academic', sample: 'https://alpha.edu/verify/CLB-2026-0109' },
+];
+
 export function getDefaultMergeTagsForTask(taskKey?: string | null): TemplateMergeTag[] {
   const k = String(taskKey || '').toLowerCase();
   if (k.includes('developer')) return COMPREHENSIVE_DEVELOPER_TAGS;
   if (k.includes('teacher')) return COMPREHENSIVE_TEACHER_TAGS;
   if (k.includes('officer')) return COMPREHENSIVE_OFFICER_TAGS;
+  if (k.includes('club')) return COMPREHENSIVE_CLUB_MEMBER_TAGS;
   if (k.includes('tc')) return COMPREHENSIVE_TC_TAGS;
   if (k.includes('testimonial')) return COMPREHENSIVE_TESTIMONIAL_TAGS;
   return COMPREHENSIVE_STUDENT_TAGS;

@@ -8,7 +8,7 @@ import PuckDocumentStudio from 'src/component/templates/PuckDocumentStudio';
 export default function StaffPosterStudioPage({ params: paramsPromise }: any) {
     const params: any = use(paramsPromise);
     const router = useRouter();
-    const { getApiEndpoint } = useTenantWebsite();
+    const { getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [loading, setLoading] = useState<any>(true);
     const [poster, setPoster] = useState<any>(null);
     const posterId = params?.id;
@@ -24,17 +24,17 @@ export default function StaffPosterStudioPage({ params: paramsPromise }: any) {
                     setPoster(data.poster);
                 } else {
                     toast.error(data.error || 'Failed to load poster.');
-                    router.push('/staff-panel/posters');
+                    router.push(tenantUrl('/staff-panel/posters'));
                 }
             } catch {
                 toast.error('Network error loading poster.');
-                router.push('/staff-panel/posters');
+                router.push(tenantUrl('/staff-panel/posters'));
             } finally {
                 setLoading(false);
             }
         }
         loadPoster();
-    }, [posterId, getApiEndpoint, router]);
+    }, [posterId, getApiEndpoint, router, tenantUrl]);
 
     const handleSave = async (payload: any) => {
         const isNew = !poster?.id || poster.id === 'new';
@@ -60,14 +60,14 @@ export default function StaffPosterStudioPage({ params: paramsPromise }: any) {
         }
         if (isNew && data.poster?.id) {
             setPoster(data.poster);
-            router.replace(`/staff-panel/posters/studio/${data.poster.id}`);
+            router.replace(tenantUrl(`/staff-panel/posters/studio/${data.poster.id}`));
         }
     };
 
     if (loading) {
         return (
             <div className="w-full h-screen flex flex-col items-center justify-center bg-slate-950 text-slate-300">
-                <div className="text-xs uppercase tracking-wider font-semibold animate-pulse text-sky-400">
+                <div className="text-xs uppercase tracking-wider font-semibold animate-pulse text-primary-light">
                     Loading Poster Puck Studio...
                 </div>
             </div>
@@ -81,7 +81,7 @@ export default function StaffPosterStudioPage({ params: paramsPromise }: any) {
             taskKey="poster"
             supportsBackSide={false}
             onSave={handleSave}
-            onExitUrl="/staff-panel/posters"
+            onExitUrl={tenantUrl('/staff-panel/posters')}
         />
     );
 }

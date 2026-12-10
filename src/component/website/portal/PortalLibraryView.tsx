@@ -88,7 +88,7 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
       </div>
 
       {error && (
-        <div className="p-3 rounded text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300">
+        <div className="p-3 rounded text-xs bg-primary/10 border border-primary/30 text-primary-dark dark:text-primary-light">
           {error}
         </div>
       )}
@@ -96,7 +96,7 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Active Borrowed</p>
-          <div className="text-lg font-semibold font-mono text-blue-600 dark:text-blue-400 mt-1">
+          <div className="text-lg font-semibold font-mono text-primary dark:text-primary-light mt-1">
             {stats.active_loans ?? 0}
           </div>
           <span className="text-[10px] text-slate-500">Currently in possession</span>
@@ -104,15 +104,15 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Overdue Items</p>
-          <div className="text-lg font-semibold font-mono text-rose-600 dark:text-rose-400 mt-1">
+          <div className="text-lg font-semibold font-mono text-primary-dark dark:text-primary-light mt-1">
             {stats.overdue_loans ?? 0}
           </div>
-          <span className="text-[10px] text-rose-500">Please return promptly</span>
+          <span className="text-[10px] text-primary">Please return promptly</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Returned History</p>
-          <div className="text-lg font-semibold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
+          <div className="text-lg font-semibold font-mono text-secondary-dark dark:text-secondary-light mt-1">
             {stats.returned_count ?? 0}
           </div>
           <span className="text-[10px] text-slate-500">Completed loans</span>
@@ -120,7 +120,7 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Pending Fines</p>
-          <div className="text-lg font-semibold font-mono text-amber-600 dark:text-amber-400 mt-1">
+          <div className="text-lg font-semibold font-mono text-primary dark:text-primary-light mt-1">
             ৳{Number(stats.pending_fines ?? 0).toFixed(2)}
           </div>
           <span className="text-[10px] text-slate-500">Outstanding library dues</span>
@@ -214,11 +214,11 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
                           {iss.issue_date ? new Date(iss.issue_date).toLocaleDateString('en-GB') : '—'}
                         </td>
                         <td className="px-3 py-2.5 font-mono text-[11px]">
-                          <span className={isOverdue ? 'text-rose-600 font-semibold' : ''}>
+                          <span className={isOverdue ? 'text-primary-dark dark:text-primary-light font-semibold' : ''}>
                             {iss.due_date ? new Date(iss.due_date).toLocaleDateString('en-GB') : '—'}
                           </span>
                           {isOverdue && (
-                            <span className="block text-[10px] text-rose-500">{iss.days_overdue} days overdue</span>
+                            <span className="block text-[10px] text-primary">{iss.days_overdue} days overdue</span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-[11px]">
@@ -233,7 +233,7 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
                         </td>
                         <td className="px-3 py-2.5 font-mono text-[11px]">
                           {Number(iss.fine_amount || 0) > 0 ? (
-                            <span className={iss.fine_status === 'paid' ? 'text-emerald-600' : 'text-amber-600 font-semibold'}>
+                            <span className={iss.fine_status === 'paid' ? 'text-secondary-dark dark:text-secondary-light' : 'text-primary font-semibold'}>
                               ৳{Number(iss.fine_amount).toFixed(2)} ({iss.fine_status})
                             </span>
                           ) : (
@@ -244,10 +244,10 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border uppercase ${
                               isReturned
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:text-secondary-light'
                                 : isOverdue
-                                  ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'
-                                  : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800'
+                                  ? 'bg-primary/15 text-primary-dark border-primary/30 dark:text-primary-light'
+                                  : 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
                             }`}
                           >
                             {isReturned ? 'Returned' : isOverdue ? 'Overdue' : 'Issued'}
@@ -325,7 +325,7 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
                           ) : null}
                         </td>
                         <td className="px-3 py-2.5 text-center font-mono">
-                          <span className={available ? 'text-emerald-600 font-semibold' : 'text-rose-500'}>
+                          <span className={available ? 'text-secondary-dark dark:text-secondary-light font-semibold' : 'text-primary'}>
                             {b.available_copies}
                           </span>
                           <span className="text-slate-400"> / {b.total_copies}</span>
@@ -334,8 +334,8 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-semibold border uppercase ${
                               available
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
-                                : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'
+                                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:text-secondary-light'
+                                : 'bg-primary/10 text-primary-dark border-primary/30 dark:text-primary-light'
                             }`}
                           >
                             {available ? 'Available' : 'Checked Out'}

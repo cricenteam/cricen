@@ -220,10 +220,10 @@ export default function LibraryStudentIssuePage() {
             Active Issued Loans
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.active_issued || 0}
             </span>
-            <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400">In Possession</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">In Possession</span>
           </div>
         </div>
 
@@ -232,10 +232,10 @@ export default function LibraryStudentIssuePage() {
             Overdue Loans
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-rose-600 dark:text-rose-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.overdue || 0}
             </span>
-            <span className="text-[10px] font-medium text-rose-600 dark:text-rose-400">Past Due Date</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Past Due Date</span>
           </div>
         </div>
 
@@ -244,17 +244,17 @@ export default function LibraryStudentIssuePage() {
             Successfully Returned
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">
               {metrics.returned || 0}
             </span>
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">Completed</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Completed</span>
           </div>
         </div>
       </div>
 
       {feedback && (<div className={`p-2.5 rounded text-xs flex items-center justify-between border ${feedback.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
+                : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="text-[10px] font-semibold underline ml-2 cursor-pointer">
             Dismiss
@@ -264,7 +264,7 @@ export default function LibraryStudentIssuePage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div className="flex-1 max-w-sm">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"/>
+            <input type="text" placeholder="Search student name, reg, title, ISBN..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary"/>
           </div>
 
           <div className="flex items-center gap-2">
@@ -319,22 +319,22 @@ export default function LibraryStudentIssuePage() {
                       <td className="px-3 py-2.5">
                         <div className="font-medium text-slate-900 dark:text-white">{iss.book_title}</div>
                         <div className="text-[10px] text-slate-400 font-mono">
-                          {iss.book_isbn ? `ISBN: ${iss.book_isbn}` : ''} {iss.shelf_location ? `• Shelf: ${iss.shelf_location}` : ''}
+                          {iss.book_isbn ? `ISBN: ${iss.book_isbn}` : ''} {(iss.book_shelf || iss.shelf_location) ? `• Shelf: ${iss.book_shelf || iss.shelf_location}` : ''}
                         </div>
                       </td>
 
                       <td className="px-3 py-2.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                        {iss.issue_date}
+                        {iss.issue_date ? new Date(iss.issue_date).toLocaleDateString('en-GB') : '—'}
                       </td>
 
                       <td className="px-3 py-2.5 font-mono text-[11px]">
-                        <span className={isOverdue ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-700 dark:text-slate-300'}>
-                          {iss.due_date}
+                        <span className={isOverdue ? 'text-primary dark:text-primary-light font-semibold' : 'text-slate-700 dark:text-slate-300'}>
+                          {iss.due_date ? new Date(iss.due_date).toLocaleDateString('en-GB') : '—'}
                         </span>
                       </td>
 
                       <td className="px-3 py-2.5 font-mono text-[11px]">
-                        {iss.status === 'returned' ? (<span className="text-emerald-600 dark:text-emerald-400 font-sans">Returned on {iss.return_date}</span>) : isOverdue ? (<span className="text-rose-600 dark:text-rose-400 font-semibold bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-800">
+                        {iss.status === 'returned' ? (<span className="text-secondary-dark dark:text-secondary-light font-sans">Returned on {iss.return_date ? new Date(iss.return_date).toLocaleDateString('en-GB') : '—'}</span>) : isOverdue ? (<span className="text-primary-dark dark:text-primary-light font-semibold bg-primary/10 px-1.5 py-0.5 rounded border border-primary/30">
                             {iss.days_overdue} days overdue
                           </span>) : (<span className="text-slate-600 dark:text-slate-400">
                             {iss.days_remaining ?? 0} days left
@@ -343,16 +343,16 @@ export default function LibraryStudentIssuePage() {
 
                       <td className="px-3 py-2.5">
                         <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${iss.status === 'returned'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                    ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                     : isOverdue
-                        ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'
-                        : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800'}`}>
+                        ? 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'
+                        : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
                           {iss.status === 'returned' ? 'Returned' : isOverdue ? 'Overdue' : 'Issued'}
                         </span>
                       </td>
 
                       <td className="px-3 py-2.5 text-right space-x-1 whitespace-nowrap">
-                        <button onClick={() => setDeleteTarget(iss)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
+                        <button onClick={() => setDeleteTarget(iss)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
                           Delete
                         </button>
                       </td>
@@ -401,16 +401,16 @@ export default function LibraryStudentIssuePage() {
             <form onSubmit={handleSubmitIssue} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  1. Search &amp; Select Student <span className="text-rose-500">*</span>
+                  1. Search &amp; Select Student <span className="text-primary">*</span>
                 </label>
-                {selectedStudent ? (<div className="p-2 rounded bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex items-center justify-between text-xs">
+                {selectedStudent ? (<div className="p-2 rounded bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 flex items-center justify-between text-xs">
                     <div>
-                      <span className="font-semibold text-blue-900 dark:text-blue-200">{selectedStudent.name}</span>
-                      <span className="text-[11px] text-blue-700 dark:text-blue-300 font-mono ml-2">
+                      <span className="font-semibold text-primary-dark dark:text-primary-light">{selectedStudent.name}</span>
+                      <span className="text-[11px] text-primary-dark dark:text-primary-light font-mono ml-2">
                         Reg: {selectedStudent.registration_no} {selectedStudent.roll_no ? `(Roll: ${selectedStudent.roll_no})` : ''}
                       </span>
                     </div>
-                    <button type="button" onClick={() => setSelectedStudent(null)} className="text-[11px] font-medium text-rose-600 hover:underline cursor-pointer">
+                    <button type="button" onClick={() => setSelectedStudent(null)} className="text-[11px] font-medium text-primary hover:underline cursor-pointer">
                       Change
                     </button>
                   </div>) : (<div>
@@ -429,16 +429,16 @@ export default function LibraryStudentIssuePage() {
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  2. Search &amp; Select In-Stock Book <span className="text-rose-500">*</span>
+                  2. Search &amp; Select In-Stock Book <span className="text-primary">*</span>
                 </label>
-                {selectedBook ? (<div className="p-2 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between text-xs">
+                {selectedBook ? (<div className="p-2 rounded bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 flex items-center justify-between text-xs">
                     <div>
-                      <span className="font-semibold text-emerald-900 dark:text-emerald-200">{selectedBook.title}</span>
-                      <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-mono ml-2">
+                      <span className="font-semibold text-secondary-dark dark:text-secondary-light">{selectedBook.title}</span>
+                      <span className="text-[11px] text-secondary-dark dark:text-secondary-light font-mono ml-2">
                         Available: {selectedBook.available_copies}/{selectedBook.total_copies}
                       </span>
                     </div>
-                    <button type="button" onClick={() => setSelectedBook(null)} className="text-[11px] font-medium text-rose-600 hover:underline cursor-pointer">
+                    <button type="button" onClick={() => setSelectedBook(null)} className="text-[11px] font-medium text-primary hover:underline cursor-pointer">
                       Change
                     </button>
                   </div>) : (<div>
@@ -449,7 +449,7 @@ export default function LibraryStudentIssuePage() {
                             setBookList([]);
                         }} className="p-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer flex justify-between">
                             <span className="font-medium text-slate-800 dark:text-slate-200">{bk.title}</span>
-                            <span className="font-mono text-[10px] text-emerald-600">Stock: {bk.available_copies}</span>
+                            <span className="font-mono text-[10px] text-secondary">Stock: {bk.available_copies}</span>
                           </div>))}
                       </div>)}
                   </div>)}
@@ -458,7 +458,7 @@ export default function LibraryStudentIssuePage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Return Due Date <span className="text-rose-500">*</span>
+                    Return Due Date <span className="text-primary">*</span>
                   </label>
                   <input type="date" required value={dueDate} onChange={(e: any) => setDueDate(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                 </div>
@@ -494,7 +494,7 @@ export default function LibraryStudentIssuePage() {
               <button onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button onClick={handleDeleteIssue} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer disabled:opacity-50">
+              <button onClick={handleDeleteIssue} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                 {submitting ? 'Deleting...' : 'Confirm Delete'}
               </button>
             </div>

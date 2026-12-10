@@ -26,7 +26,7 @@ const NoticeDetailPage = () => {
     const [copied, setCopied] = useState<any>(false);
     const [isFullscreen, setIsFullscreen] = useState<any>(false);
     useEffect(() => {
-        if (!slug)
+        if (!slug || !getApiEndpoint)
             return;
         const fetchNoticeData = async () => {
             setLoading(true);
@@ -37,7 +37,7 @@ const NoticeDetailPage = () => {
                 ]);
                 if (singleRes.ok) {
                     const data = await singleRes.json();
-                    const item = data.payload?.notice || data.paylod?.notice || data.notice;
+                    const item = data.payload?.notice || data.notice;
                     setNotice(item || null);
                 }
                 else {
@@ -45,7 +45,7 @@ const NoticeDetailPage = () => {
                 }
                 if (listRes.ok) {
                     const listData = await listRes.json();
-                    const allNotices = listData.payload?.notices || listData.paylod?.notices || listData.notices || [];
+                    const allNotices = listData.payload?.notices || listData.notices || [];
                     setRecentNotices(allNotices
                         .filter((n: any) => n.slug !== slug && String(n.id) !== String(slug))
                         .slice(0, 3));
@@ -77,10 +77,10 @@ const NoticeDetailPage = () => {
     let previewUrl = '';
     if (isCloudinaryPdf) {
         viewUrl = effectivePdfUrl;
-        downloadUrl = effectivePdfUrl.includes('cloudinary.com') && effectivePdfUrl.includes('/upload/')
+        downloadUrl = effectivePdfUrl.includes('cloudinary.com') && effectivePdfUrl.includes('/upload/') && !effectivePdfUrl.includes('/raw/upload/')
             ? effectivePdfUrl.replace('/upload/', '/upload/fl_attachment/')
             : effectivePdfUrl;
-        previewUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(effectivePdfUrl)}&embedded=true`;
+        previewUrl = effectivePdfUrl;
     }
     else if (effectiveDriveUrl) {
         viewUrl = driveDetails?.viewUrl || effectiveDriveUrl;
@@ -134,8 +134,8 @@ const NoticeDetailPage = () => {
           <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap">
             <button type="button" onClick={handleCopyLink} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary/40 transition-colors shadow-2xs cursor-pointer" title="Copy link to clipboard">
               {copied ? (<>
-                  <FiCheck className="w-3.5 h-3.5 text-emerald-500"/>
-                  <span className="text-emerald-600 dark:text-emerald-400">Copied!</span>
+                  <FiCheck className="w-3.5 h-3.5 text-secondary"/>
+                  <span className="text-secondary-dark dark:text-secondary-light">Copied!</span>
                 </>) : (<>
                   <FiShare2 className="w-3.5 h-3.5"/>
                   <span>Share</span>
@@ -158,17 +158,20 @@ const NoticeDetailPage = () => {
 
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center gap-2.5">
-            {isPinned && (<span className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-full border bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 uppercase tracking-wider">
+            {isPinned && (<span className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-full border bg-primary/10 text-primary-dark border-primary/30 dark:text-primary-light uppercase tracking-wider">
                 Pinned Circular
               </span>)}
 
-            {notice.target_audience && notice.target_audience !== 'All' && (<span className="text-[11px] font-medium px-3 py-1 rounded-full border bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800">
+            {notice.target_audience && notice.target_audience !== 'All' && (<span className="text-[11px] font-medium px-3 py-1 rounded-full border bg-secondary/10 text-secondary-dark border-secondary/25 dark:text-secondary-light">
                 For {notice.target_audience}
               </span>)}
-            {isCloudinaryPdf && (<span className="inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1 rounded-full border bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800">
+            {isCloudinaryPdf && (<span className="inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1 rounded-full border bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
                 <FiPaperclip className="w-3 h-3"/>
                 <span>PDF Document</span>
                 {notice.file_size > 0 && <span>({formatBytes(notice.file_size)})</span>}
+              </span>)}
+            {notice.expiry_date && (<span className="text-xs text-slate-500 dark:text-slate-400">
+                Valid until {new Date(notice.expiry_date).toLocaleDateString()}
               </span>)}
             {noticeDate && (<span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium ml-auto">
                 <FiCalendar className="w-3.5 h-3.5 text-slate-400"/>
@@ -202,9 +205,9 @@ const NoticeDetailPage = () => {
               <span className="text-xs uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
                 Document Viewer
               </span>
-              {isCloudinaryPdf ? (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+              {isCloudinaryPdf ? (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/25">
                   Cloudinary CDN PDF
-                </span>) : driveDetails?.isGoogleDrive ? (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                </span>) : driveDetails?.isGoogleDrive ? (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/25">
                   Google Drive
                 </span>) : null}
             </div>

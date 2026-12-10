@@ -168,10 +168,10 @@ export default function LibraryBookCategoryPage() {
             Active Classifications
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">
               {totalActive}
             </span>
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">Ready for catalog</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Ready for catalog</span>
           </div>
         </div>
 
@@ -180,7 +180,7 @@ export default function LibraryBookCategoryPage() {
             Categorized Titles
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {totalBooks}
             </span>
             <span className="text-[10px] font-medium text-slate-500">Linked Book Titles</span>
@@ -189,8 +189,8 @@ export default function LibraryBookCategoryPage() {
       </div>
 
       {feedback && (<div className={`p-2.5 rounded text-xs flex items-center justify-between border ${feedback.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
+                : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="text-[10px] font-semibold underline ml-2 cursor-pointer">
             Dismiss
@@ -256,7 +256,7 @@ export default function LibraryBookCategoryPage() {
                     </td>
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${c.is_active
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                 : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
                         {c.is_active ? 'Active' : 'Inactive'}
                       </span>
@@ -265,7 +265,7 @@ export default function LibraryBookCategoryPage() {
                       <button onClick={() => handleOpenEdit(c)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                         Edit
                       </button>
-                      <button onClick={() => setDeleteTarget(c)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
+                      <button onClick={() => setDeleteTarget(c)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
                         Delete
                       </button>
                     </td>
@@ -313,7 +313,7 @@ export default function LibraryBookCategoryPage() {
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Category Name <span className="text-rose-500">*</span>
+                  Category Name <span className="text-primary">*</span>
                 </label>
                 <input type="text" required value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"/>
               </div>
@@ -358,7 +358,7 @@ export default function LibraryBookCategoryPage() {
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Are you sure you want to delete category <strong>{deleteTarget.name}</strong>?
-              {deleteTarget.books_count > 0 && (<span className="block mt-1 text-amber-600 dark:text-amber-400">
+              {deleteTarget.books_count > 0 && (<span className="block mt-1 text-primary dark:text-primary-light">
                   Notice: {deleteTarget.books_count} books currently reference this category.
                 </span>)}
             </p>
@@ -366,7 +366,7 @@ export default function LibraryBookCategoryPage() {
               <button onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button onClick={handleDelete} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer disabled:opacity-50">
+              <button onClick={handleDelete} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                 {submitting ? 'Deleting...' : 'Confirm Delete'}
               </button>
             </div>

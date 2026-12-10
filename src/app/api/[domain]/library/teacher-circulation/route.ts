@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { pool, queryDb } from 'src/lib/database/db';
 import { verifyLibraryAccess } from 'src/lib/middleware/library_auth';
+import { fetchLibraryCache, invalidateLibraryCache } from 'src/lib/redis/redisClient';
+
+const TEACHER_CIRC_MODULES = ['library', 'management-library', 'library-teacher-issue', 'library-teacher-return'];
+
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'view');
+        const auth = await verifyLibraryAccess(request, context, 'view', TEACHER_CIRC_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -12,17 +16,17 @@ export async function GET(request: any, context: any) {
         const status = searchParams.get('status') || 'all';
         const teacherId = searchParams.get('teacher_id');
         const bookId = searchParams.get('book_id');
-        const limit = parseInt(searchParams.get('limit') || '100', 10);
-        const offset = parseInt(searchParams.get('offset') || '0', 10);
+        const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '100', 10) || 100, 1), 250);
+        const offset = Math.max(parseInt(searchParams.get('offset') || '0', 10) || 0, 0);
         let queryText = `
       SELECT i.*,
              b.title AS book_title,
              b.isbn AS book_isbn,
              b.call_number AS book_call_number,
-             b.shelf_location AS book_shelf,
+             COALESCE(sh.shelf_name, b.shelf_location) AS book_shelf,
              t.name AS teacher_name,
              t.email AS teacher_email,
-             t.number AS teacher_phone,
+             COALESCE(t.phone, t.number) AS teacher_phone,
              ret.id AS return_id,
              ret.return_date AS actual_return_date,
              ret.fine_amount,
@@ -44,6 +48,7 @@ export async function GET(request: any, context: any) {
              END AS days_remaining
       FROM website_book_teacher_issues i
       JOIN website_books b ON b.id = i.book_id AND b.website_id = i.website_id
+      LEFT JOIN website_book_shelves sh ON (sh.id = b.shelf_id OR (b.shelf_id IS NULL AND b.shelf_location = sh.shelf_name)) AND sh.website_id = b.website_id
       JOIN website_teachers t ON t.id = i.teacher_id AND t.website_id = i.website_id
       LEFT JOIN website_book_teacher_returns ret ON ret.issue_id = i.id AND ret.website_id = i.website_id
       WHERE i.website_id = $1
@@ -70,27 +75,35 @@ export async function GET(request: any, context: any) {
         else if (status === 'returned') {
             queryText += ` AND i.status = 'returned'`;
         }
+        else if (status === 'lost') {
+            queryText += ` AND i.status = 'lost'`;
+        }
         queryText += ` ORDER BY i.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
         params.push(limit, offset);
-        const result = await queryDb(queryText, params);
-        const countsRes = await queryDb(`SELECT
+        const cacheKey = `tea_circ:${search}:${status}:${teacherId || ''}:${bookId || ''}:${limit}:${offset}`;
+        const payload = await fetchLibraryCache(auth.website.id, cacheKey, async () => {
+            const result = await queryDb(queryText, params);
+            const countsRes = await queryDb(`SELECT
          COUNT(i.id)::int AS total_issues,
          COALESCE(SUM(CASE WHEN i.status = 'issued' AND i.due_date >= CURRENT_DATE THEN 1 ELSE 0 END), 0)::int AS active_issues,
          COALESCE(SUM(CASE WHEN (i.status = 'overdue' OR (i.status = 'issued' AND i.due_date < CURRENT_DATE)) THEN 1 ELSE 0 END), 0)::int AS overdue_issues,
-         COALESCE(SUM(CASE WHEN i.status = 'returned' THEN 1 ELSE 0 END), 0)::int AS returned_count
+         COALESCE(SUM(CASE WHEN i.status = 'returned' THEN 1 ELSE 0 END), 0)::int AS returned_count,
+         COALESCE(SUM(CASE WHEN i.status = 'lost' THEN 1 ELSE 0 END), 0)::int AS lost_count
        FROM website_book_teacher_issues i
        WHERE i.website_id = $1`, [auth.website.id]);
-        const m = countsRes.rows[0] || {};
-        return NextResponse.json({
-            success: true,
-            issues: result.rows,
-            metrics: {
-                ...m,
-                active_issued: m.active_issues ?? 0,
-                overdue: m.overdue_issues ?? 0,
-                returned: m.returned_count ?? 0,
-            }
-        });
+            const m = countsRes.rows[0] || {};
+            return {
+                success: true,
+                issues: result.rows,
+                metrics: {
+                    ...m,
+                    active_issued: m.active_issues ?? 0,
+                    overdue: m.overdue_issues ?? 0,
+                    returned: m.returned_count ?? 0,
+                }
+            };
+        }, 30);
+        return NextResponse.json(payload);
     }
     catch (err: any) {
         console.error('Error fetching teacher circulation:', err);
@@ -103,7 +116,7 @@ export async function POST(request: any, context: any) {
         const body = await request.json();
         const action = body.action || 'issue';
         const requiredPerm = action === 'issue' ? 'create' : 'edit';
-        const auth = await verifyLibraryAccess(request, context, requiredPerm);
+        const auth = await verifyLibraryAccess(request, context, requiredPerm, TEACHER_CIRC_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -115,6 +128,14 @@ export async function POST(request: any, context: any) {
                 return NextResponse.json({
                     success: false,
                     error: 'Book ID, Teacher ID, and Due Date are required to issue a book.'
+                }, { status: 400 });
+            }
+            const dueCheck = await client.query(`SELECT ($1::date >= CURRENT_DATE) AS valid_due`, [String(due_date).trim().slice(0, 10)]);
+            if (!dueCheck.rows[0]?.valid_due) {
+                await client.query('ROLLBACK');
+                return NextResponse.json({
+                    success: false,
+                    error: 'Due date cannot be earlier than today.'
                 }, { status: 400 });
             }
             const bookRes = await client.query(`SELECT id, title, total_copies, available_copies, is_available
@@ -133,10 +154,14 @@ export async function POST(request: any, context: any) {
                     error: `Book "${book.title}" is currently out of stock or unavailable for circulation.`
                 }, { status: 400 });
             }
-            const teaRes = await client.query(`SELECT id, name, email FROM website_teachers WHERE id = $1 AND website_id = $2`, [teacher_id, auth.website.id]);
+            const teaRes = await client.query(`SELECT id, name, email, is_active, COALESCE(is_registered, FALSE) AS is_registered FROM website_teachers WHERE id = $1 AND website_id = $2`, [teacher_id, auth.website.id]);
             if (teaRes.rows.length === 0) {
                 await client.query('ROLLBACK');
                 return NextResponse.json({ success: false, error: 'Teacher record not found.' }, { status: 404 });
+            }
+            if (!teaRes.rows[0].is_active || !teaRes.rows[0].is_registered) {
+                await client.query('ROLLBACK');
+                return NextResponse.json({ success: false, error: 'Books can only be issued to active, registered teachers.' }, { status: 400 });
             }
             const dupIssue = await client.query(`SELECT id FROM website_book_teacher_issues
          WHERE website_id = $1 AND book_id = $2 AND teacher_id = $3 AND status IN ('issued', 'overdue')
@@ -172,6 +197,7 @@ export async function POST(request: any, context: any) {
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $3`, [newAvail, newIsAvailable, book_id]);
             await client.query('COMMIT');
+            await invalidateLibraryCache(auth.website.id);
             return NextResponse.json({
                 success: true,
                 issue: issueRes.rows[0],
@@ -184,6 +210,8 @@ export async function POST(request: any, context: any) {
                 await client.query('ROLLBACK');
                 return NextResponse.json({ success: false, error: 'Issue ID is required for return.' }, { status: 400 });
             }
+            const parsedFine = Math.max(0, parseFloat(fine_amount ?? 0) || 0);
+            const allowedFineStatus = ['none', 'pending', 'paid', 'waived'].includes(fine_status) ? fine_status : 'none';
             const issueRes = await client.query(`SELECT * FROM website_book_teacher_issues
          WHERE id = $1 AND website_id = $2
          FOR UPDATE`, [issue_id, auth.website.id]);
@@ -192,9 +220,9 @@ export async function POST(request: any, context: any) {
                 return NextResponse.json({ success: false, error: 'Issue record not found.' }, { status: 404 });
             }
             const issue = issueRes.rows[0];
-            if (issue.status === 'returned') {
+            if (issue.status === 'returned' || issue.status === 'lost') {
                 await client.query('ROLLBACK');
-                return NextResponse.json({ success: false, error: 'This book has already been marked as returned.' }, { status: 400 });
+                return NextResponse.json({ success: false, error: `This book is already marked as ${issue.status}.` }, { status: 400 });
             }
             const bookRes = await client.query(`SELECT id, total_copies, available_copies, is_available
          FROM website_books
@@ -219,8 +247,8 @@ export async function POST(request: any, context: any) {
                 auth.actor.type,
                 auth.actor.id,
                 auth.actor.name,
-                parseFloat(fine_amount) || 0.00,
-                fine_status || 'none',
+                parsedFine,
+                parsedFine > 0 && allowedFineStatus === 'none' ? 'pending' : allowedFineStatus,
                 condition_note ? condition_note.trim() : null
             ]);
             await client.query(`UPDATE website_book_teacher_issues
@@ -229,17 +257,64 @@ export async function POST(request: any, context: any) {
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $1`, [issue.id]);
             const restoredAvail = Math.min(book.total_copies, book.available_copies + 1);
+            const restoredIsAvail = book.available_copies === 0 ? restoredAvail > 0 : Boolean(book.is_available);
             await client.query(`UPDATE website_books
          SET available_copies = $1,
-             is_available = TRUE,
+             is_available = $2,
              updated_at = CURRENT_TIMESTAMP
-         WHERE id = $2`, [restoredAvail, book.id]);
+         WHERE id = $3`, [restoredAvail, restoredIsAvail, book.id]);
             await client.query('COMMIT');
+            await invalidateLibraryCache(auth.website.id);
             return NextResponse.json({
                 success: true,
                 return_record: returnRes.rows[0],
-                updated_stock: { available_copies: restoredAvail, is_available: true }
+                updated_stock: { available_copies: restoredAvail, is_available: restoredIsAvail }
             });
+        }
+        if (action === 'mark_lost') {
+            const { issue_id, remarks } = body;
+            if (!issue_id) {
+                await client.query('ROLLBACK');
+                return NextResponse.json({ success: false, error: 'Issue ID is required.' }, { status: 400 });
+            }
+            const issueRes = await client.query(`SELECT * FROM website_book_teacher_issues WHERE id = $1 AND website_id = $2 FOR UPDATE`, [issue_id, auth.website.id]);
+            if (issueRes.rows.length === 0) {
+                await client.query('ROLLBACK');
+                return NextResponse.json({ success: false, error: 'Issue record not found.' }, { status: 404 });
+            }
+            const issue = issueRes.rows[0];
+            if (issue.status === 'returned' || issue.status === 'lost') {
+                await client.query('ROLLBACK');
+                return NextResponse.json({ success: false, error: `Cannot mark lost: already ${issue.status}.` }, { status: 400 });
+            }
+            const upd = await client.query(`UPDATE website_book_teacher_issues
+         SET status = 'lost', remarks = COALESCE($1, remarks), updated_at = CURRENT_TIMESTAMP
+         WHERE id = $2 RETURNING *`, [remarks ? remarks.trim() : null, issue.id]);
+            await client.query('COMMIT');
+            await invalidateLibraryCache(auth.website.id);
+            return NextResponse.json({ success: true, issue: upd.rows[0] });
+        }
+        if (action === 'update_fine') {
+            const { issue_id, fine_amount, fine_status, condition_note } = body;
+            if (!issue_id) {
+                await client.query('ROLLBACK');
+                return NextResponse.json({ success: false, error: 'Issue ID is required.' }, { status: 400 });
+            }
+            const allowedFineStatus = ['none', 'pending', 'paid', 'waived'].includes(fine_status) ? fine_status : undefined;
+            const parsedFine = fine_amount !== undefined ? Math.max(0, parseFloat(fine_amount) || 0) : undefined;
+            const upd = await client.query(`UPDATE website_book_teacher_returns
+         SET fine_amount = COALESCE($1, fine_amount),
+             fine_status = COALESCE($2, fine_status),
+             condition_note = COALESCE($3, condition_note)
+         WHERE issue_id = $4 AND website_id = $5
+         RETURNING *`, [parsedFine ?? null, allowedFineStatus ?? null, condition_note !== undefined ? (condition_note ? condition_note.trim() : null) : null, issue_id, auth.website.id]);
+            if (upd.rows.length === 0) {
+                await client.query('ROLLBACK');
+                return NextResponse.json({ success: false, error: 'Return record not found for this issue.' }, { status: 404 });
+            }
+            await client.query('COMMIT');
+            await invalidateLibraryCache(auth.website.id);
+            return NextResponse.json({ success: true, return_record: upd.rows[0] });
         }
         await client.query('ROLLBACK');
         return NextResponse.json({ success: false, error: `Invalid action: ${action}` }, { status: 400 });
@@ -256,7 +331,7 @@ export async function POST(request: any, context: any) {
 export async function DELETE(request: any, context: any) {
     const client = await pool.connect();
     try {
-        const auth = await verifyLibraryAccess(request, context, 'delete');
+        const auth = await verifyLibraryAccess(request, context, 'delete', TEACHER_CIRC_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -281,6 +356,7 @@ export async function DELETE(request: any, context: any) {
         }
         await client.query(`DELETE FROM website_book_teacher_issues WHERE id = $1 AND website_id = $2`, [id, auth.website.id]);
         await client.query('COMMIT');
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({ success: true, message: 'Teacher issue record deleted successfully.' });
     }
     catch (err: any) {

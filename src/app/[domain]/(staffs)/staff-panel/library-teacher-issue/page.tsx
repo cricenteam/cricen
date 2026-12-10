@@ -102,7 +102,7 @@ export default function LibraryTeacherIssuePage() {
                 (iss.teacher_phone && iss.teacher_phone.toLowerCase().includes(searchTerm.toLowerCase())) ||
                 (iss.book_title && iss.book_title.toLowerCase().includes(searchTerm.toLowerCase())) ||
                 (iss.book_isbn && iss.book_isbn.toLowerCase().includes(searchTerm.toLowerCase()));
-            const isOverdue = iss.status === 'overdue' || (iss.status === 'issued' && new Date(iss.due_date) < new Date());
+            const isOverdue = iss.computed_status === 'overdue';
             const matchStatus = statusFilter === 'all' ||
                 (statusFilter === 'issued' && iss.status === 'issued') ||
                 (statusFilter === 'overdue' && isOverdue);
@@ -172,11 +172,9 @@ export default function LibraryTeacherIssuePage() {
     };
     const handleOpenReturnModal = (iss: any) => {
         setTargetIssue(iss);
-        const isOverdue = new Date(iss.due_date) < new Date();
-        if (isOverdue) {
-            const diffTime = Math.abs(new Date().getTime() - new Date(iss.due_date).getTime());
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            setFineAmount((diffDays * 5).toString());
+        const overdueDays = Number(iss.days_overdue || 0);
+        if (iss.computed_status === 'overdue' || overdueDays > 0) {
+            setFineAmount(((overdueDays > 0 ? overdueDays : 1) * 5).toString());
             setFineStatus('pending');
         }
         else {
@@ -280,10 +278,10 @@ export default function LibraryTeacherIssuePage() {
             Active Faculty Loans
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.active_issues || 0}
             </span>
-            <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400">In Possession</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">In Possession</span>
           </div>
         </div>
 
@@ -292,10 +290,10 @@ export default function LibraryTeacherIssuePage() {
             Overdue Loans
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-rose-600 dark:text-rose-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.overdue_issues || 0}
             </span>
-            <span className="text-[10px] font-medium text-rose-600 dark:text-rose-400">Past Due</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Past Due</span>
           </div>
         </div>
 
@@ -304,17 +302,17 @@ export default function LibraryTeacherIssuePage() {
             Successfully Returned
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">
               {metrics.returned_count || 0}
             </span>
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">Restored</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Restored</span>
           </div>
         </div>
       </div>
 
       {feedback && (<div className={`p-2.5 rounded text-xs flex items-center justify-between border ${feedback.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
+                : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="text-[10px] font-semibold underline ml-2 cursor-pointer">
             Dismiss
@@ -389,15 +387,15 @@ export default function LibraryTeacherIssuePage() {
                       </td>
 
                       <td className="px-3 py-2.5 font-mono text-[11px]">
-                        <span className={isOverdue && !isReturned ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-700 dark:text-slate-300'}>
+                        <span className={isOverdue && !isReturned ? 'text-primary dark:text-primary-light font-semibold' : 'text-slate-700 dark:text-slate-300'}>
                           {iss.due_date ? new Date(iss.due_date).toLocaleDateString() : 'N/A'}
                         </span>
                       </td>
 
                       <td className="px-3 py-2.5 font-mono text-[11px]">
-                        {isReturned ? (<span className="text-emerald-600 dark:text-emerald-400 font-sans">
+                        {isReturned ? (<span className="text-secondary dark:text-secondary-light font-sans">
                             Returned {iss.actual_return_date ? new Date(iss.actual_return_date).toLocaleDateString() : ''}
-                          </span>) : isOverdue ? (<span className="text-rose-600 dark:text-rose-400 font-semibold bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-800">
+                          </span>) : isOverdue ? (<span className="text-primary dark:text-primary-light font-semibold bg-primary/10 dark:bg-primary/15 px-1.5 py-0.5 rounded border border-primary/30 dark:border-primary/30">
                             {iss.days_overdue} days overdue
                           </span>) : (<span className="text-slate-600 dark:text-slate-400">
                             Active loan
@@ -406,19 +404,19 @@ export default function LibraryTeacherIssuePage() {
 
                       <td className="px-3 py-2.5">
                         <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${isReturned
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                    ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                     : isOverdue
-                        ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'
-                        : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800'}`}>
+                        ? 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'
+                        : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
                           {isReturned ? 'Returned' : isOverdue ? 'Overdue' : 'Issued'}
                         </span>
                       </td>
 
                       <td className="px-3 py-2.5 text-right space-x-1 whitespace-nowrap">
-                        {!isReturned && (<button onClick={() => handleOpenReturnModal(iss)} className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer">
+                        {!isReturned && (<button onClick={() => handleOpenReturnModal(iss)} className="px-2 py-0.5 rounded text-[10px] font-medium bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 text-secondary-dark dark:text-secondary-light hover:bg-secondary/10 cursor-pointer">
                             Receive
                           </button>)}
-                        <button onClick={() => setDeleteTarget(iss)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
+                        <button onClick={() => setDeleteTarget(iss)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
                           Delete
                         </button>
                       </td>
@@ -467,16 +465,16 @@ export default function LibraryTeacherIssuePage() {
             <form onSubmit={handleSubmitIssue} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  1. Search &amp; Select Faculty Member <span className="text-rose-500">*</span>
+                  1. Search &amp; Select Faculty Member <span className="text-primary">*</span>
                 </label>
-                {selectedTeacher ? (<div className="p-2 rounded bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex items-center justify-between text-xs">
+                {selectedTeacher ? (<div className="p-2 rounded bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 flex items-center justify-between text-xs">
                     <div>
-                      <span className="font-semibold text-blue-900 dark:text-blue-200">{selectedTeacher.name}</span>
-                      <span className="text-[11px] text-blue-700 dark:text-blue-300 font-mono ml-2">
+                      <span className="font-semibold text-primary-dark dark:text-primary-light">{selectedTeacher.name}</span>
+                      <span className="text-[11px] text-primary-dark dark:text-primary-light font-mono ml-2">
                         {selectedTeacher.email || selectedTeacher.phone || `ID: ${selectedTeacher.id}`}
                       </span>
                     </div>
-                    <button type="button" onClick={() => setSelectedTeacher(null)} className="text-[11px] font-medium text-rose-600 hover:underline cursor-pointer">
+                    <button type="button" onClick={() => setSelectedTeacher(null)} className="text-[11px] font-medium text-primary hover:underline cursor-pointer">
                       Change
                     </button>
                   </div>) : (<div>
@@ -495,16 +493,16 @@ export default function LibraryTeacherIssuePage() {
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  2. Search &amp; Select In-Stock Book <span className="text-rose-500">*</span>
+                  2. Search &amp; Select In-Stock Book <span className="text-primary">*</span>
                 </label>
-                {selectedBook ? (<div className="p-2 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between text-xs">
+                {selectedBook ? (<div className="p-2 rounded bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 flex items-center justify-between text-xs">
                     <div>
-                      <span className="font-semibold text-emerald-900 dark:text-emerald-200">{selectedBook.title}</span>
-                      <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-mono ml-2">
+                      <span className="font-semibold text-secondary-dark dark:text-secondary-light">{selectedBook.title}</span>
+                      <span className="text-[11px] text-secondary-dark dark:text-secondary-light font-mono ml-2">
                         Available: {selectedBook.available_copies}/{selectedBook.total_copies}
                       </span>
                     </div>
-                    <button type="button" onClick={() => setSelectedBook(null)} className="text-[11px] font-medium text-rose-600 hover:underline cursor-pointer">
+                    <button type="button" onClick={() => setSelectedBook(null)} className="text-[11px] font-medium text-primary hover:underline cursor-pointer">
                       Change
                     </button>
                   </div>) : (<div>
@@ -515,7 +513,7 @@ export default function LibraryTeacherIssuePage() {
                             setBookList([]);
                         }} className="p-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer flex justify-between">
                             <span className="font-medium text-slate-800 dark:text-slate-200">{bk.title}</span>
-                            <span className="font-mono text-[10px] text-emerald-600">Stock: {bk.available_copies}</span>
+                            <span className="font-mono text-[10px] text-secondary">Stock: {bk.available_copies}</span>
                           </div>))}
                       </div>)}
                   </div>)}
@@ -524,7 +522,7 @@ export default function LibraryTeacherIssuePage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Return Due Date <span className="text-rose-500">*</span>
+                    Return Due Date <span className="text-primary">*</span>
                   </label>
                   <input type="date" required value={dueDate} onChange={(e: any) => setDueDate(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                 </div>
@@ -563,17 +561,36 @@ export default function LibraryTeacherIssuePage() {
                 <div className="font-semibold text-slate-900 dark:text-white">{targetIssue.book_title}</div>
                 <div className="text-slate-500 text-[11px]">Faculty: {targetIssue.teacher_name}</div>
               </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Fine Amount (৳)
+                  </label>
+                  <input type="number" min="0" step="0.01" value={fineAmount} onChange={(e: any) => setFineAmount(e.target.value)} className="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-slate-900 dark:text-white font-mono"/>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Fine Status
+                  </label>
+                  <select value={fineStatus} onChange={(e: any) => setFineStatus(e.target.value)} className="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-slate-900 dark:text-white cursor-pointer">
+                    <option value="none">No Fine</option>
+                    <option value="pending">Pending</option>
+                    <option value="paid">Paid</option>
+                    <option value="waived">Waived</option>
+                  </select>
+                </div>
+              </div>
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Condition Note
                 </label>
-                <input type="text" value={conditionNote} onChange={(e: any) => setConditionNote(e.target.value)} className="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-slate-900 dark:text-white"/>
+                <input type="text" placeholder="Book condition on return..." value={conditionNote} onChange={(e: any) => setConditionNote(e.target.value)} className="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-slate-900 dark:text-white"/>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setReturnModalOpen(false)} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={submitting} className="px-3.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-medium cursor-pointer">
+                <button type="submit" disabled={submitting} className="px-3.5 py-1.5 rounded bg-secondary hover:bg-secondary-dark text-white font-medium cursor-pointer">
                   {submitting ? 'Processing...' : 'Confirm Return'}
                 </button>
               </div>
@@ -593,7 +610,7 @@ export default function LibraryTeacherIssuePage() {
               <button onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button onClick={handleDeleteIssue} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer disabled:opacity-50">
+              <button onClick={handleDeleteIssue} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                 {submitting ? 'Deleting...' : 'Confirm Delete'}
               </button>
             </div>

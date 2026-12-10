@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyLibraryAccess } from 'src/lib/middleware/library_auth';
+import { fetchLibraryCache, invalidateLibraryCache } from 'src/lib/redis/redisClient';
+
+const SHELF_MODULES = ['library', 'management-library', 'library-bookshelf'];
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'view');
+        const auth = await verifyLibraryAccess(request, context, 'view', SHELF_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -13,6 +16,8 @@ export async function GET(request: any, context: any) {
         const floor = searchParams.get('floor') || '';
         const section = searchParams.get('section') || '';
         const shelfId = searchParams.get('shelf_id');
+        const cacheKey = `shelves:${shelfId || ''}:${search}:${status}:${floor}:${section}`;
+        const payload = await fetchLibraryCache(auth.website.id, cacheKey, async () => {
         if (shelfId) {
             const shelfQuery = `
         SELECT
@@ -33,7 +38,7 @@ export async function GET(request: any, context: any) {
       `;
             const shelfRes = await queryDb(shelfQuery, [shelfId, auth.website.id]);
             if (shelfRes.rows.length === 0) {
-                return NextResponse.json({ success: false, error: 'Book shelf rack not found.' }, { status: 404 });
+                return { notFound: true };
             }
             const shelf = shelfRes.rows[0];
             const booksQuery = `
@@ -58,11 +63,11 @@ export async function GET(request: any, context: any) {
         ORDER BY b.title ASC
       `;
             const booksRes = await queryDb(booksQuery, [auth.website.id, shelf.id, shelf.shelf_name]);
-            return NextResponse.json({
+            return {
                 success: true,
                 shelf,
                 books: booksRes.rows,
-            });
+            };
         }
         let queryText = `
       SELECT
@@ -116,19 +121,21 @@ export async function GET(request: any, context: any) {
           WHERE b.website_id = $1 AND (b.shelf_id IS NOT NULL OR (b.shelf_location IS NOT NULL AND b.shelf_location != ''))
         ) AS total_available_on_shelves,
         (
-          SELECT COUNT(DISTINCT s2.id)::int
-          FROM website_book_shelves s2
-          JOIN website_books b2 ON (b2.shelf_id = s2.id OR (b2.shelf_id IS NULL AND b2.shelf_location = s2.shelf_name)) AND b2.website_id = s2.website_id
-          WHERE s2.website_id = $1
-          GROUP BY s2.id, s2.capacity
-          HAVING COALESCE(SUM(b2.total_copies), 0) >= s2.capacity
+          SELECT COUNT(*)::int FROM (
+            SELECT s2.id
+            FROM website_book_shelves s2
+            JOIN website_books b2 ON (b2.shelf_id = s2.id OR (b2.shelf_id IS NULL AND b2.shelf_location = s2.shelf_name)) AND b2.website_id = s2.website_id
+            WHERE s2.website_id = $1
+            GROUP BY s2.id, s2.capacity
+            HAVING s2.capacity >= 0 AND COALESCE(SUM(b2.total_copies), 0) >= s2.capacity
+          ) full_shelves
         ) AS full_shelves_count
       FROM website_book_shelves s
       WHERE s.website_id = $1
     `;
         const summaryRes = await queryDb(summaryQuery, [auth.website.id]);
         const metrics = summaryRes.rows[0] || {};
-        return NextResponse.json({
+        return {
             success: true,
             shelves: result.rows,
             metrics: {
@@ -138,7 +145,12 @@ export async function GET(request: any, context: any) {
                 total_available_on_shelves: metrics.total_available_on_shelves || 0,
                 full_shelves_count: metrics.full_shelves_count || 0,
             }
-        });
+        };
+        }, 60);
+        if ((payload as any)?.notFound) {
+            return NextResponse.json({ success: false, error: 'Book shelf rack not found.' }, { status: 404 });
+        }
+        return NextResponse.json(payload);
     }
     catch (err: any) {
         console.error('Error fetching book shelves:', err);
@@ -147,18 +159,22 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'create');
+        const auth = await verifyLibraryAccess(request, context, 'create', SHELF_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json();
-        const { shelf_name, shelf_code, floor, room, section, capacity = 50, description, is_active = true } = body;
+        const { shelf_name, shelf_code, floor, room, section, capacity, description, is_active = true } = body;
         if (!shelf_name || !shelf_name.trim()) {
             return NextResponse.json({ success: false, error: 'Shelf name is required.' }, { status: 400 });
         }
+        const parsedCap = capacity !== undefined && capacity !== null && capacity !== '' ? parseInt(String(capacity), 10) : 50;
+        if (isNaN(parsedCap) || parsedCap < 0) {
+            return NextResponse.json({ success: false, error: 'Shelf capacity must be a non-negative integer.' }, { status: 400 });
+        }
         const check = await queryDb(`SELECT id FROM website_book_shelves WHERE website_id = $1 AND LOWER(shelf_name) = LOWER($2)`, [auth.website.id, shelf_name.trim()]);
         if (check.rows.length > 0) {
-            return NextResponse.json({ success: false, error: 'A shelf rack with this name already exists.' }, { status: 400 });
+            return NextResponse.json({ success: false, error: 'A shelf rack with this name already exists.' }, { status: 409 });
         }
         const insertQuery = `
       INSERT INTO website_book_shelves (
@@ -181,11 +197,12 @@ export async function POST(request: any, context: any) {
             floor ? floor.trim() : null,
             room ? room.trim() : null,
             section ? section.trim() : null,
-            parseInt(capacity, 10) || 50,
+            parsedCap,
             description ? description.trim() : null,
             Boolean(is_active)
         ]);
-        return NextResponse.json({ success: true, shelf: result.rows[0] });
+        await invalidateLibraryCache(auth.website.id);
+        return NextResponse.json({ success: true, shelf: result.rows[0] }, { status: 201 });
     }
     catch (err: any) {
         console.error('Error creating book shelf:', err);
@@ -194,21 +211,25 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'edit');
+        const auth = await verifyLibraryAccess(request, context, 'edit', SHELF_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json();
-        const { id, shelf_name, shelf_code, floor, room, section, capacity = 50, description, is_active = true } = body;
+        const { id, shelf_name, shelf_code, floor, room, section, capacity, description, is_active } = body;
         if (!id) {
             return NextResponse.json({ success: false, error: 'Shelf ID is required for update.' }, { status: 400 });
         }
         if (!shelf_name || !shelf_name.trim()) {
             return NextResponse.json({ success: false, error: 'Shelf name is required.' }, { status: 400 });
         }
+        const parsedCap = capacity !== undefined && capacity !== null && capacity !== '' ? parseInt(String(capacity), 10) : null;
+        if (parsedCap !== null && (isNaN(parsedCap) || parsedCap < 0)) {
+            return NextResponse.json({ success: false, error: 'Shelf capacity must be a non-negative integer.' }, { status: 400 });
+        }
         const check = await queryDb(`SELECT id FROM website_book_shelves WHERE website_id = $1 AND LOWER(shelf_name) = LOWER($2) AND id != $3`, [auth.website.id, shelf_name.trim(), id]);
         if (check.rows.length > 0) {
-            return NextResponse.json({ success: false, error: 'Another shelf with this name already exists.' }, { status: 400 });
+            return NextResponse.json({ success: false, error: 'Another shelf with this name already exists.' }, { status: 409 });
         }
         const updateQuery = `
       UPDATE website_book_shelves
@@ -217,9 +238,9 @@ export async function PUT(request: any, context: any) {
           floor = $3,
           room = $4,
           section = $5,
-          capacity = $6,
+          capacity = COALESCE($6, capacity),
           description = $7,
-          is_active = $8,
+          is_active = COALESCE($8, is_active),
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $9 AND website_id = $10
       RETURNING *
@@ -230,9 +251,9 @@ export async function PUT(request: any, context: any) {
             floor ? floor.trim() : null,
             room ? room.trim() : null,
             section ? section.trim() : null,
-            parseInt(capacity, 10) || 50,
+            parsedCap,
             description ? description.trim() : null,
-            Boolean(is_active),
+            is_active === undefined ? null : Boolean(is_active),
             id,
             auth.website.id
         ]);
@@ -240,6 +261,7 @@ export async function PUT(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Shelf not found or unauthorized.' }, { status: 404 });
         }
         await queryDb(`UPDATE website_books SET shelf_location = $1 WHERE website_id = $2 AND shelf_id = $3`, [shelf_name.trim(), auth.website.id, id]);
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({ success: true, shelf: result.rows[0] });
     }
     catch (err: any) {
@@ -249,7 +271,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'delete');
+        const auth = await verifyLibraryAccess(request, context, 'delete', SHELF_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -263,6 +285,7 @@ export async function DELETE(request: any, context: any) {
         if (result.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Shelf not found or already deleted.' }, { status: 404 });
         }
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: `Shelf "${result.rows[0].shelf_name}" deleted successfully. Any allocated books were safely unlinked.`

@@ -1,9 +1,34 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyLibraryAccess } from 'src/lib/middleware/library_auth';
+import { fetchLibraryCache, invalidateLibraryCache } from 'src/lib/redis/redisClient';
+
+const BOOK_VIEW_MODULES = ['library', 'management-library', 'library-books', 'library-student-issue', 'library-teacher-issue'];
+const BOOK_WRITE_MODULES = ['library', 'management-library', 'library-books'];
+
+async function validateLibraryFkOwnership(websiteId: number, fields: { category_id?: number | null; writer_id?: number | null; publisher_id?: number | null; shelf_id?: number | null }) {
+    if (fields.category_id) {
+        const res = await queryDb('SELECT id FROM website_book_category WHERE id = $1 AND website_id = $2', [fields.category_id, websiteId]);
+        if (res.rows.length === 0) return 'Selected book category does not belong to this institution.';
+    }
+    if (fields.writer_id) {
+        const res = await queryDb('SELECT id FROM website_book_writers WHERE id = $1 AND website_id = $2', [fields.writer_id, websiteId]);
+        if (res.rows.length === 0) return 'Selected writer does not belong to this institution.';
+    }
+    if (fields.publisher_id) {
+        const res = await queryDb('SELECT id FROM website_book_publishers WHERE id = $1 AND website_id = $2', [fields.publisher_id, websiteId]);
+        if (res.rows.length === 0) return 'Selected publisher does not belong to this institution.';
+    }
+    if (fields.shelf_id) {
+        const res = await queryDb('SELECT id FROM website_book_shelves WHERE id = $1 AND website_id = $2', [fields.shelf_id, websiteId]);
+        if (res.rows.length === 0) return 'Selected book shelf does not belong to this institution.';
+    }
+    return null;
+}
+
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'view');
+        const auth = await verifyLibraryAccess(request, context, 'view', BOOK_VIEW_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -15,8 +40,8 @@ export async function GET(request: any, context: any) {
         const shelfId = searchParams.get('shelf_id');
         const availability = searchParams.get('availability');
         const shelf = searchParams.get('shelf');
-        const limit = parseInt(searchParams.get('limit') || '100', 10);
-        const offset = parseInt(searchParams.get('offset') || '0', 10);
+        const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '100', 10) || 100, 1), 250);
+        const offset = Math.max(parseInt(searchParams.get('offset') || '0', 10) || 0, 0);
         let queryText = `
       SELECT b.*,
              COALESCE(b.shelf_id, sh.id) AS shelf_id,
@@ -87,19 +112,23 @@ export async function GET(request: any, context: any) {
         }
         queryText += ` ORDER BY b.title ASC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
         params.push(limit, offset);
-        const result = await queryDb(queryText, params);
-        const kpiRes = await queryDb(`SELECT
+        const cacheKey = `books:${search}:${categoryId || ''}:${writerId || ''}:${publisherId || ''}:${shelfId || ''}:${availability || ''}:${shelf || ''}:${limit}:${offset}`;
+        const payload = await fetchLibraryCache(auth.website.id, cacheKey, async () => {
+            const result = await queryDb(queryText, params);
+            const kpiRes = await queryDb(`SELECT
          COUNT(id)::int AS total_titles,
          COALESCE(SUM(total_copies), 0)::int AS sum_total_copies,
          COALESCE(SUM(available_copies), 0)::int AS sum_available_copies,
          COALESCE(SUM(CASE WHEN is_available = TRUE AND available_copies > 0 THEN 1 ELSE 0 END), 0)::int AS active_available_titles
        FROM website_books
        WHERE website_id = $1`, [auth.website.id]);
-        return NextResponse.json({
-            success: true,
-            books: result.rows,
-            metrics: kpiRes.rows[0]
-        });
+            return {
+                success: true,
+                books: result.rows,
+                metrics: kpiRes.rows[0]
+            };
+        }, 60);
+        return NextResponse.json(payload);
     }
     catch (err: any) {
         console.error('Error fetching books:', err);
@@ -108,7 +137,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'create');
+        const auth = await verifyLibraryAccess(request, context, 'create', BOOK_WRITE_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -117,11 +146,15 @@ export async function POST(request: any, context: any) {
         if (!title || !title.trim()) {
             return NextResponse.json({ success: false, error: 'Book title is required.' }, { status: 400 });
         }
+        const parsedPrice = parseFloat(price ?? 0);
+        if (isNaN(parsedPrice) || parsedPrice < 0) {
+            return NextResponse.json({ success: false, error: 'Book price must be a non-negative number.' }, { status: 400 });
+        }
         const total = parseInt(total_copies, 10);
         if (isNaN(total) || total < 0) {
             return NextResponse.json({ success: false, error: 'Total copies must be a non-negative integer.' }, { status: 400 });
         }
-        const avail = available_copies !== undefined && available_copies !== null
+        const avail = available_copies !== undefined && available_copies !== null && available_copies !== ''
             ? parseInt(available_copies, 10)
             : total;
         if (isNaN(avail) || avail < 0) {
@@ -130,8 +163,20 @@ export async function POST(request: any, context: any) {
         if (avail > total) {
             return NextResponse.json({ success: false, error: 'Available copies cannot exceed total copies.' }, { status: 400 });
         }
-        const computedAvailability = avail > 0 ? Boolean(is_available) : false;
+        const parsedCategoryId = category_id ? parseInt(category_id, 10) : null;
+        const parsedWriterId = writer_id ? parseInt(writer_id, 10) : null;
+        const parsedPublisherId = publisher_id ? parseInt(publisher_id, 10) : null;
         let targetShelfId = shelf_id ? parseInt(shelf_id, 10) : null;
+        const fkErr = await validateLibraryFkOwnership(auth.website.id, {
+            category_id: parsedCategoryId,
+            writer_id: parsedWriterId,
+            publisher_id: parsedPublisherId,
+            shelf_id: targetShelfId,
+        });
+        if (fkErr) {
+            return NextResponse.json({ success: false, error: fkErr }, { status: 400 });
+        }
+        const computedAvailability = avail > 0 ? Boolean(is_available) : false;
         let targetShelfLoc = shelf_location ? shelf_location.trim() : null;
         if (targetShelfId) {
             const shRes = await queryDb('SELECT shelf_name FROM website_book_shelves WHERE id = $1 AND website_id = $2', [targetShelfId, auth.website.id]);
@@ -152,22 +197,23 @@ export async function POST(request: any, context: any) {
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
        RETURNING *`, [
             auth.website.id,
-            category_id ? parseInt(category_id, 10) : null,
-            writer_id ? parseInt(writer_id, 10) : null,
-            publisher_id ? parseInt(publisher_id, 10) : null,
+            parsedCategoryId,
+            parsedWriterId,
+            parsedPublisherId,
             targetShelfId,
             title.trim(),
             isbn ? isbn.trim() : null,
             edition ? edition.trim() : null,
             call_number ? call_number.trim() : null,
             targetShelfLoc,
-            parseFloat(price) || 0.00,
+            parsedPrice,
             total,
             avail,
             computedAvailability,
             description ? description.trim() : null,
             cover_image_url ? cover_image_url.trim() : null
         ]);
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({ success: true, book: insertRes.rows[0] }, { status: 201 });
     }
     catch (err: any) {
@@ -177,7 +223,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'edit');
+        const auth = await verifyLibraryAccess(request, context, 'edit', BOOK_WRITE_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -195,27 +241,55 @@ export async function PUT(request: any, context: any) {
         if (!finalTitle) {
             return NextResponse.json({ success: false, error: 'Book title cannot be empty.' }, { status: 400 });
         }
+        const finalPrice = price !== undefined && price !== '' ? parseFloat(price) : Number(current.price ?? 0);
+        if (isNaN(finalPrice) || finalPrice < 0) {
+            return NextResponse.json({ success: false, error: 'Book price must be a non-negative number.' }, { status: 400 });
+        }
+        const loanCheck = await queryDb(`SELECT
+         (SELECT COUNT(*) FROM website_book_student_issues WHERE book_id = $1 AND website_id = $2 AND status IN ('issued', 'overdue'))::int AS stu_active,
+         (SELECT COUNT(*) FROM website_book_teacher_issues WHERE book_id = $1 AND website_id = $2 AND status IN ('issued', 'overdue'))::int AS tea_active`, [id, auth.website.id]);
+        const activeLoans = (loanCheck.rows[0]?.stu_active || 0) + (loanCheck.rows[0]?.tea_active || 0);
         const finalTotal = total_copies !== undefined ? parseInt(total_copies, 10) : current.total_copies;
         if (isNaN(finalTotal) || finalTotal < 0) {
             return NextResponse.json({ success: false, error: 'Total copies must be a non-negative integer.' }, { status: 400 });
         }
-        let finalAvail = available_copies !== undefined ? parseInt(available_copies, 10) : current.available_copies;
+        if (finalTotal < activeLoans) {
+            return NextResponse.json({ success: false, error: `Total copies (${finalTotal}) cannot be less than ${activeLoans} active loan(s).` }, { status: 400 });
+        }
+        let finalAvail = available_copies !== undefined && available_copies !== ''
+            ? parseInt(available_copies, 10)
+            : Math.max(0, Math.min(finalTotal - activeLoans, current.available_copies + (finalTotal - current.total_copies)));
         if (isNaN(finalAvail) || finalAvail < 0) {
             return NextResponse.json({ success: false, error: 'Available copies must be a non-negative integer.' }, { status: 400 });
         }
-        if (finalAvail > finalTotal) {
-            return NextResponse.json({ success: false, error: 'Available copies cannot exceed total copies.' }, { status: 400 });
+        if (finalAvail > finalTotal - activeLoans) {
+            return NextResponse.json({ success: false, error: `Available copies cannot exceed ${finalTotal - activeLoans} (${activeLoans} copy currently issued).` }, { status: 400 });
         }
         let finalIsAvailable = is_available !== undefined ? Boolean(is_available) : current.is_available;
         if (finalAvail === 0) {
             finalIsAvailable = false;
         }
+        const finalCategoryId = category_id !== undefined ? (category_id ? parseInt(category_id, 10) : null) : current.category_id;
+        const finalWriterId = writer_id !== undefined ? (writer_id ? parseInt(writer_id, 10) : null) : current.writer_id;
+        const finalPublisherId = publisher_id !== undefined ? (publisher_id ? parseInt(publisher_id, 10) : null) : current.publisher_id;
         let targetShelfId = shelf_id !== undefined ? (shelf_id ? parseInt(shelf_id, 10) : null) : current.shelf_id;
+        const fkErr = await validateLibraryFkOwnership(auth.website.id, {
+            category_id: finalCategoryId,
+            writer_id: finalWriterId,
+            publisher_id: finalPublisherId,
+            shelf_id: targetShelfId,
+        });
+        if (fkErr) {
+            return NextResponse.json({ success: false, error: fkErr }, { status: 400 });
+        }
         let targetShelfLoc = shelf_location !== undefined ? (shelf_location ? shelf_location.trim() : null) : current.shelf_location;
         if (shelf_id !== undefined && targetShelfId) {
             const shRes = await queryDb('SELECT shelf_name FROM website_book_shelves WHERE id = $1 AND website_id = $2', [targetShelfId, auth.website.id]);
             if (shRes.rows[0])
                 targetShelfLoc = shRes.rows[0].shelf_name;
+        }
+        else if (shelf_id !== undefined && !targetShelfId) {
+            targetShelfLoc = null;
         }
         else if (shelf_location !== undefined && targetShelfLoc && !targetShelfId) {
             const shRes = await queryDb('SELECT id FROM website_book_shelves WHERE LOWER(shelf_name) = LOWER($1) AND website_id = $2', [targetShelfLoc, auth.website.id]);
@@ -244,12 +318,12 @@ export async function PUT(request: any, context: any) {
             finalTitle,
             isbn !== undefined ? (isbn ? isbn.trim() : null) : current.isbn,
             edition !== undefined ? (edition ? edition.trim() : null) : current.edition,
-            category_id !== undefined ? (category_id ? parseInt(category_id, 10) : null) : current.category_id,
-            writer_id !== undefined ? (writer_id ? parseInt(writer_id, 10) : null) : current.writer_id,
-            publisher_id !== undefined ? (publisher_id ? parseInt(publisher_id, 10) : null) : current.publisher_id,
+            finalCategoryId,
+            finalWriterId,
+            finalPublisherId,
             call_number !== undefined ? (call_number ? call_number.trim() : null) : current.call_number,
             targetShelfLoc,
-            price !== undefined ? parseFloat(price) || 0.00 : current.price,
+            finalPrice,
             finalTotal,
             finalAvail,
             finalIsAvailable,
@@ -259,6 +333,7 @@ export async function PUT(request: any, context: any) {
             id,
             auth.website.id
         ]);
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({ success: true, book: updateRes.rows[0] });
     }
     catch (err: any) {
@@ -268,7 +343,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'delete');
+        const auth = await verifyLibraryAccess(request, context, 'delete', BOOK_WRITE_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -291,6 +366,7 @@ export async function DELETE(request: any, context: any) {
         if (delRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Book not found.' }, { status: 404 });
         }
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({ success: true, message: `Book "${delRes.rows[0].title}" removed successfully.` });
     }
     catch (err: any) {

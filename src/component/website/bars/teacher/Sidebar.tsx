@@ -53,6 +53,7 @@ const Sidebar = () => {
         { label: 'Library', href: '/teacher/library' },
         ...(isHallProvost ? [{ label: 'Hall Provost', href: '/teacher/residence' }] : []),
         { label: 'Salary', href: '/teacher/salary' },
+        { label: 'Notices', href: '/teacher/notices' },
         { label: 'IDCard', href: '/teacher/id-card' },
         { label: 'Profile', href: '/teacher/profile' },
     ];

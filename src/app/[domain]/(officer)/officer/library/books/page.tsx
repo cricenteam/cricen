@@ -89,8 +89,8 @@ export default function OfficerLibraryBooksPage() {
             const matchCat = !selectedCategory || String(b.category_id) === String(selectedCategory);
             const matchShelf = !selectedShelf || String(b.shelf_id) === String(selectedShelf);
             const matchAvail = selectedAvailability === 'all' ||
-                (selectedAvailability === 'in_stock' && b.available_copies > 0) ||
-                (selectedAvailability === 'out_of_stock' && b.available_copies <= 0);
+                (selectedAvailability === 'available' && b.available_copies > 0 && b.is_available !== false) ||
+                (selectedAvailability === 'out_of_stock' && (b.available_copies <= 0 || b.is_available === false));
             return matchSearch && matchCat && matchShelf && matchAvail;
         });
     }, [books, searchTerm, selectedCategory, selectedShelf, selectedAvailability]);
@@ -280,7 +280,7 @@ export default function OfficerLibraryBooksPage() {
           </p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">
-              {metrics.total_copies || 0}
+              {metrics.sum_total_copies ?? metrics.total_copies ?? 0}
             </span>
             <span className="text-[10px] font-medium text-slate-500">Inventory Units</span>
           </div>
@@ -291,10 +291,10 @@ export default function OfficerLibraryBooksPage() {
             Available on Shelves
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
-              {metrics.available_copies || 0}
+            <span className="text-lg font-semibold text-secondary-dark dark:text-secondary-light font-mono">
+              {metrics.sum_available_copies ?? metrics.available_copies ?? 0}
             </span>
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">Ready to issue</span>
+            <span className="text-[10px] font-medium text-secondary-dark dark:text-secondary-light">Ready to issue</span>
           </div>
         </div>
 
@@ -303,17 +303,17 @@ export default function OfficerLibraryBooksPage() {
             Borrowed Copies
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono">
-              {metrics.borrowed_copies || 0}
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
+              {Math.max(0, (metrics.sum_total_copies ?? metrics.total_copies ?? 0) - (metrics.sum_available_copies ?? metrics.available_copies ?? 0))}
             </span>
-            <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400">In Circulation</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">In Circulation</span>
           </div>
         </div>
       </div>
 
       {feedback && (<div className={`p-2.5 rounded text-xs flex items-center justify-between border ${feedback.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:text-secondary-light'
+                : 'bg-primary/10 text-primary-dark border-primary/30 dark:text-primary-light'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="text-[10px] font-semibold underline ml-2 cursor-pointer">
             Dismiss
@@ -323,7 +323,7 @@ export default function OfficerLibraryBooksPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div className="flex-1 max-w-sm">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"/>
+            <input type="text" placeholder="Search title, ISBN, call number, writer..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary"/>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -343,7 +343,7 @@ export default function OfficerLibraryBooksPage() {
 
             <select value={selectedAvailability} onChange={(e: any) => setSelectedAvailability(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
               <option value="all">All Availability</option>
-              <option value="in_stock">In Stock Only</option>
+              <option value="available">Available / In Stock</option>
               <option value="out_of_stock">Out of Stock</option>
             </select>
 
@@ -396,7 +396,7 @@ export default function OfficerLibraryBooksPage() {
                     </td>
 
                     <td className="px-3 py-2.5 text-center font-mono">
-                      <span className={b.available_copies > 0 ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-rose-600 font-semibold'}>
+                      <span className={b.available_copies > 0 ? 'text-secondary dark:text-secondary-light font-semibold' : 'text-primary font-semibold'}>
                         {b.available_copies}
                       </span>
                       <span className="text-slate-400 mx-1">/</span>
@@ -405,20 +405,20 @@ export default function OfficerLibraryBooksPage() {
 
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${b.is_available && b.available_copies > 0
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
+                : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
                         {b.is_available && b.available_copies > 0 ? 'Available' : 'Unavailable'}
                       </span>
                     </td>
 
                     <td className="px-3 py-2.5 text-right space-x-1 whitespace-nowrap">
-                      <button onClick={() => handleOpenStock(b)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer">
+                      <button onClick={() => handleOpenStock(b)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
                         Stock
                       </button>
                       <button onClick={() => handleOpenEdit(b)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                         Edit
                       </button>
-                      <button onClick={() => setDeleteTarget(b)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
+                      <button onClick={() => setDeleteTarget(b)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
                         Delete
                       </button>
                     </td>
@@ -466,7 +466,7 @@ export default function OfficerLibraryBooksPage() {
             <form onSubmit={handleSaveBook} className="space-y-2.5">
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">
-                  Book Title <span className="text-rose-500">*</span>
+                  Book Title <span className="text-primary">*</span>
                 </label>
                 <input type="text" required value={bookForm.title || ''} onChange={(e: any) => setBookForm({ ...bookForm, title: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
               </div>
@@ -554,9 +554,9 @@ export default function OfficerLibraryBooksPage() {
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">
-                    Total Copies <span className="text-rose-500">*</span>
+                    Total Copies <span className="text-primary">*</span>
                   </label>
-                  <input type="number" min="1" required value={bookForm.total_copies ?? 1} onChange={(e: any) => {
+                  <input type="number" min="0" required value={bookForm.total_copies ?? 1} onChange={(e: any) => {
                 const val = Number(e.target.value);
                 setBookForm({
                     ...bookForm,
@@ -577,9 +577,21 @@ export default function OfficerLibraryBooksPage() {
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">
                     Price (৳)
                   </label>
-                  <input type="number" min="0" value={bookForm.price ?? 0} onChange={(e: any) => setBookForm({ ...bookForm, price: Number(e.target.value) })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono"/>
+                  <input type="number" min="0" step="0.01" value={bookForm.price ?? 0} onChange={(e: any) => setBookForm({ ...bookForm, price: Number(e.target.value) })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono"/>
                 </div>
               </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">
+                  Description / Notes
+                </label>
+                <textarea rows={2} placeholder="Brief book summary, notes or edition details..." value={bookForm.description || ''} onChange={(e: any) => setBookForm({ ...bookForm, description: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                <input type="checkbox" checked={bookForm.is_available !== false} onChange={(e: any) => setBookForm({ ...bookForm, is_available: e.target.checked })} className="rounded text-primary focus:ring-0"/>
+                Available for circulation
+              </label>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setBookModalOpen(false)} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
@@ -605,7 +617,7 @@ export default function OfficerLibraryBooksPage() {
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">
                     Total Copies
                   </label>
-                  <input type="number" min="1" value={stockForm.total_copies} onChange={(e: any) => setStockForm({ ...stockForm, total_copies: Number(e.target.value) })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                  <input type="number" min="0" value={stockForm.total_copies} onChange={(e: any) => setStockForm({ ...stockForm, total_copies: Number(e.target.value) })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">
@@ -615,7 +627,7 @@ export default function OfficerLibraryBooksPage() {
                 </div>
               </div>
               <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer pt-1">
-                <input type="checkbox" checked={stockForm.is_available} onChange={(e: any) => setStockForm({ ...stockForm, is_available: e.target.checked })} className="rounded text-blue-600 focus:ring-0"/>
+                <input type="checkbox" checked={stockForm.is_available} onChange={(e: any) => setStockForm({ ...stockForm, is_available: e.target.checked })} className="rounded text-primary focus:ring-0"/>
                 Mark as Borrowable / Active in Catalog
               </label>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
@@ -642,7 +654,7 @@ export default function OfficerLibraryBooksPage() {
               <button onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button onClick={handleDeleteBook} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer disabled:opacity-50">
+              <button onClick={handleDeleteBook} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                 {submitting ? 'Deleting...' : 'Confirm Delete'}
               </button>
             </div>

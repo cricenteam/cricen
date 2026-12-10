@@ -1,8 +1,28 @@
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
+import { getCreatorSession } from './creator';
 import { getStaffSession, hasStaffModulePermission } from './staff';
-import { getOfficerSession } from './officer';
+import { getOfficerSession, hasOfficerModulePermission } from './officer';
 
-export async function verifyLibraryAccess(request: any, context?: any, action = 'view'): Promise<any> {
+export const LIBRARY_ALL_MODULES = [
+  'library',
+  'management-library',
+  'library-books',
+  'library-book-category',
+  'library-book-writer',
+  'library-books-publishers',
+  'library-bookshelf',
+  'library-student-issue',
+  'library-student-return',
+  'library-teacher-issue',
+  'library-teacher-return',
+];
+
+export async function verifyLibraryAccess(
+  request: any,
+  context?: any,
+  action: string = 'view',
+  moduleSlugs: string[] = LIBRARY_ALL_MODULES
+): Promise<any> {
   const website = await resolveWebsiteFromRequest(request, context);
   if (!website) {
     return { error: 'Educational institution portal not found.', status: 404 };
@@ -17,6 +37,27 @@ export async function verifyLibraryAccess(request: any, context?: any, action = 
     };
   }
 
+  const normalizedAction = action === 'update' ? 'edit' : action;
+
+  const creatorSession = await getCreatorSession(request);
+  if (creatorSession) {
+    const creatorId = creatorSession.creator?.id || creatorSession.id || creatorSession.creatorId;
+    if ((creatorId && String(creatorId) === String(website.creator_id)) || creatorSession.isDeveloper) {
+      const actorObj = creatorSession.creator || creatorSession;
+      return {
+        website,
+        isCreator: true,
+        actor: {
+          type: 'developer',
+          id: null,
+          name: actorObj.name || 'Administrator',
+          email: actorObj.email || null,
+        },
+        allowed: true,
+      };
+    }
+  }
+
   const staffSession = await getStaffSession(request);
   if (staffSession) {
     const staffWebsiteId =
@@ -29,11 +70,7 @@ export async function verifyLibraryAccess(request: any, context?: any, action = 
       return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
     }
 
-    const hasLibraryPerm =
-      hasStaffModulePermission(staffSession, 'library', action) ||
-      hasStaffModulePermission(staffSession, 'management-library', action);
-
-    if (hasLibraryPerm) {
+    if (hasStaffModulePermission(staffSession, moduleSlugs, normalizedAction)) {
       const staffUser = staffSession.staff || staffSession.user || staffSession;
       return {
         website,
@@ -41,14 +78,14 @@ export async function verifyLibraryAccess(request: any, context?: any, action = 
           type: 'staff',
           id: staffUser.id || staffUser.staff_id || null,
           name: staffUser.name || staffUser.full_name || 'Staff Member',
-          email: staffUser.email || null
+          email: staffUser.email || null,
         },
-        allowed: true
+        allowed: true,
       };
     }
 
     return {
-      error: `Forbidden: You do not have permission to ${action} library records.`,
+      error: `Forbidden: You do not have permission to ${normalizedAction} library records.`,
       status: 403,
       code: 'PERMISSION_DENIED',
     };
@@ -57,57 +94,45 @@ export async function verifyLibraryAccess(request: any, context?: any, action = 
   const officerSession = await getOfficerSession(request);
   if (officerSession) {
     const officerUser = officerSession.officer || officerSession.user || officerSession;
-    const officerWebsiteId = officerSession.website_id || officerSession.websiteId || officerUser.website_id || officerUser.websiteId;
+    const officerWebsiteId =
+      officerSession.website_id ||
+      officerSession.websiteId ||
+      officerUser.website_id ||
+      officerUser.websiteId;
+
     if (officerWebsiteId && String(officerWebsiteId) !== String(website.id)) {
       return { error: 'Forbidden: Cross-tenant officer access denied.', status: 403 };
     }
 
-    const isLibraryDept = String(officerUser.department || '').toLowerCase() === 'library';
     const officerPerms = officerSession.permissions || officerUser.permissions || {};
-    const libraryPerm =
-      officerPerms['library'] ||
-      officerPerms['management-library'] ||
-      officerPerms['library-books'] ||
-      officerPerms['library-shelves'] ||
-      officerPerms['library-student-issue'] ||
-      officerPerms['library-teacher-issue'];
+    const hasExplicitPerms = Object.keys(officerPerms).some((slug) => LIBRARY_ALL_MODULES.includes(slug));
+    const isLibraryDept = String(officerUser.department || '').toLowerCase().trim() === 'library';
 
-    let hasActionPerm = isLibraryDept;
-    if (!hasActionPerm && libraryPerm) {
-      if (action === 'view') hasActionPerm = Boolean(libraryPerm.can_view);
-      else if (action === 'create') hasActionPerm = Boolean(libraryPerm.can_create);
-      else if (action === 'edit' || action === 'update') hasActionPerm = Boolean(libraryPerm.can_edit);
-      else if (action === 'delete') hasActionPerm = Boolean(libraryPerm.can_delete);
-    }
+    const hasActionPerm = hasExplicitPerms
+      ? moduleSlugs.some((slug) => hasOfficerModulePermission(officerSession, slug, normalizedAction))
+      : isLibraryDept;
 
     if (hasActionPerm) {
       return {
         website,
         actor: {
           type: 'officer',
-          id: officerUser.id || officerSession.officer_id,
+          id: officerUser.id || officerSession.officer_id || null,
           name: officerUser.name || 'Library Officer',
-          email: officerUser.email || null
+          email: officerUser.email || null,
         },
-        allowed: true
+        allowed: true,
       };
     }
 
     return {
-      error: `Forbidden: Officer does not have permission to ${action} library records.`,
+      error: `Forbidden: Officer does not have permission to ${normalizedAction} library records.`,
       status: 403,
       code: 'PERMISSION_DENIED',
     };
   }
 
-  if (!staffSession && !officerSession) {
-    return { error: 'Unauthorized: Staff or Officer credentials required.', status: 401 };
-  }
-
-  return {
-    error: `Forbidden: Insufficient privileges to ${action} library records.`,
-    status: 403
-  };
+  return { error: 'Unauthorized: Staff, Officer, or Administrator credentials required.', status: 401 };
 }
 
 export default verifyLibraryAccess;

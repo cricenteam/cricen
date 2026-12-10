@@ -25,7 +25,8 @@ async function verifyStaffOfficerAccess(request: any, context: any, action: any 
     }
     const hasAllowance = (await hasTenantModuleAllowance(website, 'officers')) ||
         (await hasTenantModuleAllowance(website, 'staff-payroll')) ||
-        (await hasTenantModuleAllowance(website, 'sis'));
+        (await hasTenantModuleAllowance(website, 'sis')) ||
+        (await hasTenantModuleAllowance(website, 'documents'));
     if (!hasAllowance) {
         return {
             error: "The 'officers' / 'staff-payroll' module is not included in this institution's subscription plan.",
@@ -47,7 +48,10 @@ async function verifyStaffOfficerAccess(request: any, context: any, action: any 
     }
     const hasPerm = hasStaffModulePermission(staffSession, 'officers', action) ||
         hasStaffModulePermission(staffSession, 'staff-payroll', action) ||
-        hasStaffModulePermission(staffSession, 'sis', action);
+        hasStaffModulePermission(staffSession, 'sis', action) ||
+        hasStaffModulePermission(staffSession, 'documents', action) ||
+        hasStaffModulePermission(staffSession, 'officer-id-card-download', action) ||
+        hasStaffModulePermission(staffSession, 'certificates', action);
     if (!hasPerm) {
         return {
             error: `Forbidden: Insufficient privileges to ${action} officer records.`,

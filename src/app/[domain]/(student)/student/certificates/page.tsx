@@ -4,6 +4,7 @@ import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 export default function StudentCertificatesPage() {
     const { website, getApiEndpoint } = useTenantWebsite();
     const [student, setStudent] = useState<any>(null);
@@ -41,18 +42,16 @@ export default function StudentCertificatesPage() {
     if (loading) {
         return <TenantLoader fullScreen={false}/>;
     }
-    const compileCertHtml = (cert: any) => {
-        if (!cert || !template)
-            return null;
-        let html = template.custom_html || template.html_content || '';
-        const css = template.custom_css || template.css_content || '';
+    const getCertReplacements = (cert: any): Record<string, any> | null => {
+        if (!cert) return null;
         const certNo = cert.certificate_no || `CERT-${cert.id}`;
         const issueDateFormatted = cert.issue_date ? new Date(cert.issue_date).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB');
-        const replacements: any = {
+        return {
             '{{certificate_no}}': certNo,
             '{{serial_no}}': certNo,
-            '{{student_name}}': student?.name || 'Student Name',
-            '{{name}}': student?.name || 'Student Name',
+            '{{recipient_name}}': cert.recipient_name || student?.name || 'Student Name',
+            '{{student_name}}': cert.recipient_name || student?.name || 'Student Name',
+            '{{name}}': cert.recipient_name || student?.name || 'Student Name',
             '{{registration_no}}': student?.registration_no || 'REG-0001',
             '{{roll_no}}': student?.roll_no || '—',
             '{{class_name}}': student?.class_name || 'Class',
@@ -67,17 +66,14 @@ export default function StudentCertificatesPage() {
             '{{issue_date}}': issueDateFormatted,
             '{{school_name}}': website?.name || 'Educational Institution',
             '{{institution_name}}': website?.name || 'Educational Institution',
-            '{{school_logo}}': website?.logo_url || '/school-logo.png',
-            '{{school_phone}}': website?.phone || '+880 1700-000000',
+            '{{school_logo}}': website?.logo_url || website?.logo || '/school-logo.png',
+            '{{institution_logo}}': website?.logo_url || website?.logo || '/school-logo.png',
+            '{{school_phone}}': website?.phone || '',
             '{{school_address}}': website?.address || 'Campus Main Office',
+            '{{institution_address}}': website?.address || 'Campus Main Office',
         };
-        Object.entries(replacements).forEach(([k, v]: any) => {
-            const reg = new RegExp(k.replace(/([{}])/g, '\\$1'), 'g');
-            html = html.replace(reg, v);
-        });
-        return { html, css };
     };
-    const compiled = compileCertHtml(selectedCert);
+    const selectedReplacements = getCertReplacements(selectedCert);
     const handleDownloadJpeg = async () => {
         if (!certDocRef.current)
             return;
@@ -167,7 +163,7 @@ export default function StudentCertificatesPage() {
                         <span className="font-mono font-medium text-xs text-slate-900 dark:text-white">
                           {cert.certificate_no || `CERT-${cert.id}`}
                         </span>
-                        <span className="text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 px-1.5 py-0.2 rounded font-semibold uppercase">
+                        <span className="text-[9px] bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 px-1.5 py-0.2 rounded font-semibold uppercase">
                           Certified
                         </span>
                       </div>
@@ -197,15 +193,14 @@ export default function StudentCertificatesPage() {
                   No: {selectedCert?.certificate_no || `CERT-${selectedCert?.id}`}
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 uppercase tracking-wider">
                 Official Credential
               </span>
             </div>
 
-            {compiled && (<div className="w-full flex justify-center overflow-x-auto p-4 bg-slate-50 dark:bg-slate-950/60 rounded-md border border-slate-100 dark:border-slate-800">
-                <style dangerouslySetInnerHTML={{ __html: compiled.css }}/>
-                <div ref={certDocRef} className="bg-white shadow-xs border border-slate-200 rounded p-6 max-w-2xl w-full">
-                  <div dangerouslySetInnerHTML={{ __html: compiled.html }}/>
+            {template && selectedReplacements && (<div className="w-full flex justify-center overflow-x-auto p-4 bg-slate-50 dark:bg-slate-950/60 rounded-md border border-slate-100 dark:border-slate-800">
+                <div ref={certDocRef} className="bg-white shadow-xs border border-slate-200 rounded p-4 max-w-2xl w-full">
+                  <DocumentTemplateRenderer template={template} replacements={selectedReplacements} className="w-full"/>
                 </div>
               </div>)}
           </div>

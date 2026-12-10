@@ -92,9 +92,15 @@ export async function GET(request: any, context: any) {
         let template = null;
         try {
             const tplRes = await queryDb(`SELECT wt.id, wt.name,
+                COALESCE(wt.custom_puck_data, st.puck_data) AS puck_data,
+                COALESCE(wt.custom_puck_back_data, st.puck_back_data) AS puck_back_data,
+                wt.custom_puck_data, wt.custom_puck_back_data,
                 COALESCE(wt.custom_html, st.html_content) AS html_content,
+                COALESCE(wt.custom_html_back, st.html_back_content) AS html_back_content,
                 COALESCE(wt.custom_css, st.css_content) AS css_content,
-                st.dimension_width, st.dimension_height, st.dimension_unit
+                COALESCE(wt.dimension_width, st.dimension_width) AS dimension_width,
+                COALESCE(wt.dimension_height, st.dimension_height) AS dimension_height,
+                COALESCE(wt.dimension_unit, st.dimension_unit) AS dimension_unit
          FROM website_payment_receipt_templates wt
          LEFT JOIN system_payment_receipt_templates st ON wt.system_template_id = st.id
          WHERE wt.website_id = $1 AND wt.is_default = TRUE
@@ -103,7 +109,7 @@ export async function GET(request: any, context: any) {
                 template = tplRes.rows[0];
             }
             if (!template) {
-                const sysTplRes = await queryDb(`SELECT id, name, html_content, css_content,
+                const sysTplRes = await queryDb(`SELECT id, name, puck_data, puck_back_data, html_content, html_back_content, css_content,
                   dimension_width, dimension_height, dimension_unit
            FROM system_payment_receipt_templates
            WHERE is_active = TRUE

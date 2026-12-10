@@ -4,7 +4,7 @@ import { getTeacherActionPermissions, verifyTeacherStaffAccess } from 'src/lib/m
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { fetchTeacherSettingsCache } from 'src/lib/redis/redisClient';
 
-const TEACHER_ID_MODULES = ['teacher-id-card-download', 'teacher-id-card-templates', 'teacher-id-card'];
+const TEACHER_ID_MODULES = ['documents', 'teacher-id-card-download', 'teacher-id-card-templates', 'teacher-id-card'];
 
 async function getIdCardPrefix(websiteId: number | string) {
     const cached = await fetchTeacherSettingsCache(websiteId, async () => {

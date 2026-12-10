@@ -1,12 +1,13 @@
 'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw, FiDownload, FiCheck, FiShield, FiUser } from 'react-icons/fi';
 export default function OfficerIdCardDownloadPage() {
-    const { website, getApiEndpoint } = useTenantWebsite();
+    const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [activeTab, setActiveTab] = useState<any>('generate');
     const [loading, setLoading] = useState<any>(false);
     const [officers, setOfficers] = useState<any>([]);
@@ -345,9 +346,9 @@ export default function OfficerIdCardDownloadPage() {
             </button>
           </div>
 
-          <a href="/staff-panel/officer-id-card" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
+          <Link href={tenantUrl('/staff-panel/officer-id-card-templates')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
             Change Template
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -378,7 +379,7 @@ export default function OfficerIdCardDownloadPage() {
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
             {loadingArchive ? (<div className="py-16 flex flex-col items-center justify-center gap-2">
-                <div className="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"/>
+                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"/>
                 <span className="text-xs text-slate-400">Loading officer cards...</span>
               </div>) : issuedCards.length === 0 ? (<div className="p-12 text-center text-xs text-slate-400">
                 No issued officer ID cards found. Switch to &quot;Generate Cards&quot; to issue new cards.
@@ -401,7 +402,7 @@ export default function OfficerIdCardDownloadPage() {
                         </td>
                         <td className="px-3.5 py-2.5">
                           <div className="flex items-center gap-2">
-                            {card.officer_photo_url ? (<img src={card.officer_photo_url} alt={card.officer_name} className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-700"/>) : (<div className="w-7 h-7 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 flex items-center justify-center font-bold text-[10px]">
+                            {card.officer_photo_url ? (<img src={card.officer_photo_url} alt={card.officer_name} className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-700"/>) : (<div className="w-7 h-7 rounded-full bg-primary/10 dark:bg-primary/15 text-primary flex items-center justify-center font-bold text-[10px]">
                                 {card.officer_name?.[0] || 'O'}
                               </div>)}
                             <div>
@@ -434,10 +435,10 @@ export default function OfficerIdCardDownloadPage() {
                         </td>
                         <td className="px-3.5 py-2.5">
                           <select value={card.card_status || 'active'} onChange={(e: any) => handleUpdateStatus(card.id, e.target.value)} className={`text-[10px] px-2 py-0.5 rounded font-semibold border cursor-pointer ${card.card_status === 'active'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                        ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                         : card.card_status === 'expired'
-                            ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
-                            : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'}`}>
+                            ? 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'
+                            : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
                             <option value="active">Active</option>
                             <option value="expired">Expired</option>
                             <option value="lost">Lost</option>
@@ -446,7 +447,7 @@ export default function OfficerIdCardDownloadPage() {
                           </select>
                         </td>
                         <td className="px-3.5 py-2.5 text-right">
-                          <button type="button" onClick={() => handleDeleteIssuedOfficerCard(card.id)} className="text-rose-500 hover:text-rose-700 p-1.5 rounded hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer" title="Delete Record">
+                          <button type="button" onClick={() => handleDeleteIssuedOfficerCard(card.id)} className="text-primary hover:text-primary-dark p-1.5 rounded hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer" title="Delete Record">
                             <FiTrash2 />
                           </button>
                         </td>
@@ -493,7 +494,7 @@ export default function OfficerIdCardDownloadPage() {
               <button type="button" onClick={toggleSelectAll} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
                 {selectedIds.length === filteredOfficers.length ? 'Deselect All' : 'Select All'}
               </button>
-              <button type="button" onClick={handleIssueAndSave} disabled={selectedIds.length === 0 || isSaving} className="px-3 py-1.5 rounded border border-emerald-500 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 text-xs font-medium shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
+              <button type="button" onClick={handleIssueAndSave} disabled={selectedIds.length === 0 || isSaving} className="px-3 py-1.5 rounded border border-secondary bg-secondary/10 text-secondary-dark hover:bg-secondary/10 dark:bg-secondary/15 dark:text-secondary-light text-xs font-medium shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
                 <FiSave /> {isSaving ? 'Issuing...' : `Issue & Save in DB (${selectedIds.length})`}
               </button>
               <button type="button" onClick={handleBatchPdfDownload} disabled={selectedIds.length === 0 || isExporting} className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
@@ -658,7 +659,7 @@ export default function OfficerIdCardDownloadPage() {
 
                   <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-2 print:hidden">
                     <label className="flex items-center gap-1.5 cursor-pointer">
-                      <input type="checkbox" checked={selectedIds.includes(o.id)} onChange={() => toggleSelect(o.id)} className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"/>
+                      <input type="checkbox" checked={selectedIds.includes(o.id)} onChange={() => toggleSelect(o.id)} className="rounded border-slate-300 text-primary focus:ring-primary/30 cursor-pointer"/>
                       <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300">
                         Include
                       </span>
@@ -668,7 +669,7 @@ export default function OfficerIdCardDownloadPage() {
                       <button type="button" onClick={() => handleDownloadSingleJpeg(o)} className="px-2 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded text-[10px] font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as high-res JPEG`}>
                         JPEG
                       </button>
-                      <button type="button" onClick={() => handleDownloadSinglePdf(o)} className="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 rounded text-[10px] font-medium transition-colors cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as print-grade PDF`}>
+                      <button type="button" onClick={() => handleDownloadSinglePdf(o)} className="px-2 py-1 bg-primary/10 hover:bg-primary/10 dark:bg-primary/15 dark:hover:bg-primary/15 text-primary-dark dark:text-primary-light rounded text-[10px] font-medium transition-colors cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as print-grade PDF`}>
                         PDF
                       </button>
                     </div>

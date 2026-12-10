@@ -3,6 +3,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { printAdmitCard } from 'src/lib/receipts/admit_card';
 import { printStudentIDCard } from 'src/lib/receipts/student_id_card';
 import { toast } from 'react-hot-toast';
@@ -21,7 +22,7 @@ export default function StudentCardsPortfolioPage() {
                 const res = await fetch(getApiEndpoint('student/cards'));
                 if (res.ok) {
                     const json = await res.json();
-                    const payload = json.payload || json.paylod || json || {};
+                    const payload = json.payload || json || {};
                     setData(payload);
                 }
                 else {
@@ -348,7 +349,7 @@ export default function StudentCardsPortfolioPage() {
             <div className="space-y-0.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{student.name}</h2>
-                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary-dark border border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30">
                   Enrolled &amp; Verified
                 </span>
               </div>
@@ -369,7 +370,7 @@ export default function StudentCardsPortfolioPage() {
             <div className="w-px h-7 bg-slate-200 dark:bg-slate-800"/>
             <div className="text-center">
               <p className="text-xs text-slate-400">Active Passes</p>
-              <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{stats.active}</p>
+              <p className="text-sm font-bold text-secondary dark:text-secondary-light">{stats.active}</p>
             </div>
             <div className="w-px h-7 bg-slate-200 dark:bg-slate-800"/>
             <div className="text-center">
@@ -423,8 +424,8 @@ export default function StudentCardsPortfolioPage() {
                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-white/20 backdrop-blur-xs text-white">
                       {card.badge}
                     </span>
-                    <div className="w-7 h-5 rounded bg-amber-400/80 border border-amber-300/90 flex items-center justify-center">
-                      <div className="w-4 h-3 border border-amber-600/60 rounded-xs"/>
+                    <div className="w-7 h-5 rounded bg-primary-light border border-primary/30 flex items-center justify-center">
+                      <div className="w-4 h-3 border border-primary rounded-xs"/>
                     </div>
                   </div>
 
@@ -445,8 +446,8 @@ export default function StudentCardsPortfolioPage() {
                       </p>
                     </div>
                     <span className={`px-2 py-0.5 rounded-full text-[9px] font-semibold ${card.status === 'active'
-                        ? 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40'
-                        : 'bg-amber-500/30 text-amber-200 border border-amber-400/40'}`}>
+                        ? 'bg-secondary/30 text-secondary-light border border-secondary'
+                        : 'bg-primary/30 text-primary-light border border-primary'}`}>
                       {card.status_label}
                     </span>
                   </div>
@@ -542,7 +543,31 @@ export default function StudentCardsPortfolioPage() {
                     </button>
                   </div>
 
-                  {idCardSide === 'front' ? (<div className="w-full max-w-xs mx-auto aspect-[1.586] rounded-xl bg-gradient-to-br from-blue-700 via-indigo-700 to-sky-800 text-white p-4 shadow-lg flex flex-col justify-between relative overflow-hidden">
+                  {activeModalCard.data?.template ? (
+                    <div className="flex justify-center">
+                      <DocumentTemplateRenderer
+                        template={activeModalCard.data.template}
+                        side={idCardSide}
+                        replacements={{
+                          '{{student_name}}': student?.name || 'Student Name',
+                          '{{registration_no}}': student?.registration_number || student?.registration_no || '',
+                          '{{roll_no}}': student?.roll || student?.roll_no || '',
+                          '{{class_name}}': student?.class_name || '',
+                          '{{section_name}}': student?.section_name || '',
+                          '{{session_name}}': student?.session_name || '',
+                          '{{blood_group}}': student?.blood_group || '',
+                          '{{student_photo}}': student?.photo_url || student?.image || '/default-avatar.png',
+                          '{{card_number}}': activeModalCard.card_number || '',
+                          '{{issue_date}}': activeModalCard.issue_date || '',
+                          '{{expiry_date}}': activeModalCard.expiry_date || '',
+                          '{{valid_upto}}': activeModalCard.expiry_date || '',
+                          '{{institution_name}}': institution?.name || website?.name || '',
+                          '{{school_name}}': institution?.name || website?.name || '',
+                          '{{institution_logo}}': institution?.logo_url || website?.logo_url || '',
+                        }}
+                      />
+                    </div>
+                  ) : idCardSide === 'front' ? (<div className="w-full max-w-xs mx-auto aspect-[1.586] rounded-xl bg-gradient-to-br from-primary via-primary-dark to-slate-900 text-white p-4 shadow-lg flex flex-col justify-between relative overflow-hidden">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold tracking-wider uppercase opacity-80">{institution?.name || 'CAMPUS ID'}</span>
                         <span className="px-2 py-0.5 rounded text-[8px] font-bold bg-white/20 uppercase">Student</span>
@@ -563,7 +588,7 @@ export default function StudentCardsPortfolioPage() {
                       </div>
                     </div>) : (<div className="w-full max-w-xs mx-auto aspect-[1.586] rounded-xl bg-slate-900 text-white p-4 shadow-lg flex flex-col justify-between border border-slate-800">
                       <div>
-                        <p className="text-[9px] font-bold text-sky-400 uppercase tracking-wider text-center">
+                        <p className="text-[9px] font-bold text-secondary-light uppercase tracking-wider text-center">
                           Official Institutional Terms
                         </p>
                         <p className="text-[8px] text-slate-300 mt-1 leading-relaxed">
@@ -602,7 +627,7 @@ export default function StudentCardsPortfolioPage() {
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-400 uppercase block">Validity Status</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{activeModalCard.status_label}</span>
+                    <span className="text-secondary-dark dark:text-secondary-light font-semibold">{activeModalCard.status_label}</span>
                   </div>
                 </div>
 

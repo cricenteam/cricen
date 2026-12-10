@@ -19,7 +19,7 @@ import {
     invalidateTeachersCache,
 } from 'src/lib/redis/redisClient';
 
-const TEACHER_MODULES = ['teacher-list', 'teacher-registration', 'teacher-update'];
+const TEACHER_MODULES = ['documents', 'certificates', 'teacher-list', 'teacher-registration', 'teacher-update', 'teacher-id-card-download'];
 
 async function getCachedTeacherSettings(websiteId: number | string) {
     return fetchTeacherSettingsCache(websiteId, async () => {
@@ -253,6 +253,14 @@ export async function GET(request: any, context: any) {
                  wt.address, wt.permanent_address, wt.joining_date, wt.salary, wt.photo_url,
                  wt.photo_id, wt.is_active, wt.is_registered, wt.created_at, wt.updated_at,
                  wd.title AS designation_title,
+                 (
+                   SELECT d.name
+                   FROM website_teacher_academics wta
+                   JOIN website_departments d ON d.id = wta.department_id
+                   WHERE wta.website_id = wt.website_id AND wta.teacher_id = wt.id AND wta.department_id IS NOT NULL
+                   ORDER BY wta.is_primary DESC, wta.id ASC
+                   LIMIT 1
+                 ) AS department_name,
                  ts.payroll_id,
                  tp.title AS payroll_title,
                  tp.grade_code AS payroll_grade_code,

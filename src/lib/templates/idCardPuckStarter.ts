@@ -25,6 +25,9 @@ export function isIdCardTaskKey(taskKey?: string | null): boolean {
         k.includes('teacher-id') ||
         k.includes('officer_id') ||
         k.includes('officer-id') ||
+        k.includes('club_member') ||
+        k.includes('club-member') ||
+        k.includes('club_id') ||
         k.includes('developer_id') ||
         k.includes('developer-id')
     );
@@ -137,7 +140,33 @@ export function generateStarterIdCardPuckData(
                   signatory: 'Dean / Principal',
                   rules: '1. Property of {{institution_name}}.\n2. Carry at all times inside campus.',
               }
-            : cleanKey.includes('officer')
+            : cleanKey.includes('club')
+                ? {
+                      primary: '#0f172a',
+                      accent: '#0284c7',
+                      badge: 'CLUB MEMBER',
+                      titleTag: '{{club_name}}',
+                      subTag: '{{institution_name}}',
+                      logoTag: '{{institution_logo}}',
+                      photoTag: '{{member_photo}}',
+                      nameTag: '{{member_name}}',
+                      roleTag: '{{club_role}}',
+                      frontRows: [
+                          { label: 'Card No', fieldTag: '{{card_number}}' },
+                          { label: 'Class', fieldTag: '{{class_name}}' },
+                          { label: 'Reg No', fieldTag: '{{registration_no}}' },
+                          { label: 'Blood', fieldTag: '{{blood_group}}' },
+                      ],
+                      backRows: [
+                          { label: 'Club', fieldTag: '{{club_name}}' },
+                          { label: 'Joined', fieldTag: '{{joined_date}}' },
+                          { label: 'Phone', fieldTag: '{{phone}}' },
+                          { label: 'Valid', fieldTag: '{{valid_upto}}' },
+                      ],
+                      signatory: 'Club Moderator / Principal',
+                      rules: '1. Official campus club membership credential.\n2. Present for club activities & events.',
+                  }
+                : cleanKey.includes('officer')
                 ? {
                       primary: '#064e3b',
                       accent: '#10b981',

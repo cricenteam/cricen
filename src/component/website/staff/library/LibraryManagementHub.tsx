@@ -45,7 +45,7 @@ export default function LibraryManagementHub({ isOfficer = false }: any) {
             Available on Shelves
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">
               {stats?.total_available_copies ?? '—'}
             </span>
             <span className="text-[10px] font-medium text-slate-400">
@@ -59,10 +59,10 @@ export default function LibraryManagementHub({ isOfficer = false }: any) {
             Active Student Loans
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {stats?.active_student_loans ?? '—'}
             </span>
-            <span className="text-[10px] font-medium text-rose-600 dark:text-rose-400">
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">
               {stats?.overdue_student_loans ? `${stats.overdue_student_loans} overdue` : '0 overdue'}
             </span>
           </div>
@@ -73,10 +73,10 @@ export default function LibraryManagementHub({ isOfficer = false }: any) {
             Active Faculty Loans
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-purple-600 dark:text-purple-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {stats?.active_teacher_loans ?? '—'}
             </span>
-            <span className="text-[10px] font-medium text-rose-600 dark:text-rose-400">
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">
               {stats?.overdue_teacher_loans ? `${stats.overdue_teacher_loans} overdue` : '0 overdue'}
             </span>
           </div>
@@ -120,11 +120,11 @@ export default function LibraryManagementHub({ isOfficer = false }: any) {
             <div className="p-2 rounded bg-slate-50 dark:bg-slate-800/40 text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
               <div className="flex justify-between">
                 <span>Out of Stock Titles:</span>
-                <span className="font-semibold text-rose-600">{stats?.out_of_stock_titles ?? 0}</span>
+                <span className="font-semibold text-primary">{stats?.out_of_stock_titles ?? 0}</span>
               </div>
               <div className="flex justify-between">
                 <span>Available Physical Books:</span>
-                <span className="font-semibold text-emerald-600">{stats?.total_available_copies ?? 0}</span>
+                <span className="font-semibold text-secondary">{stats?.total_available_copies ?? 0}</span>
               </div>
             </div>
           </div>
@@ -137,7 +137,7 @@ export default function LibraryManagementHub({ isOfficer = false }: any) {
           <div className="space-y-1.5 text-xs">
             <Link href={tenantUrl(isOfficer ? '/officer/library/student-circulation' : '/staff-panel/library-student-issue')} className="flex items-center justify-between p-2 rounded hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300">
               <span>Student Book Issue Desk</span>
-              <span className="font-mono text-[11px] text-blue-600">{stats?.active_student_loans ?? 0} active</span>
+              <span className="font-mono text-[11px] text-primary">{stats?.active_student_loans ?? 0} active</span>
             </Link>
             <Link href={tenantUrl(isOfficer ? '/officer/library/student-circulation' : '/staff-panel/library-student-return')} className="flex items-center justify-between p-2 rounded hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300">
               <span>Student Book Return Desk</span>
@@ -145,7 +145,7 @@ export default function LibraryManagementHub({ isOfficer = false }: any) {
             </Link>
             <Link href={tenantUrl(isOfficer ? '/officer/library/teacher-circulation' : '/staff-panel/library-teacher-issue')} className="flex items-center justify-between p-2 rounded hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300">
               <span>Faculty Book Issue Desk</span>
-              <span className="font-mono text-[11px] text-purple-600">{stats?.active_teacher_loans ?? 0} active</span>
+              <span className="font-mono text-[11px] text-primary">{stats?.active_teacher_loans ?? 0} active</span>
             </Link>
             <Link href={tenantUrl(isOfficer ? '/officer/library/teacher-circulation' : '/staff-panel/library-teacher-return')} className="flex items-center justify-between p-2 rounded hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300">
               <span>Faculty Book Return Desk</span>

@@ -189,17 +189,17 @@ export default function LibraryBookshelfPage() {
     };
     const getOccupancyColor = (percentage: any) => {
         if (percentage >= 100)
-            return 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800';
+            return 'text-primary dark:text-primary-light bg-primary/10 dark:bg-primary/15 border-primary/30 dark:border-primary/30';
         if (percentage >= 80)
-            return 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800';
-        return 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800';
+            return 'text-primary dark:text-primary-light bg-primary/10 dark:bg-primary/15 border-primary/30 dark:border-primary/30';
+        return 'text-secondary dark:text-secondary-light bg-secondary/10 dark:bg-secondary/15 border-secondary/30 dark:border-secondary/30';
     };
     const getBarColor = (percentage: any) => {
         if (percentage >= 100)
-            return 'bg-rose-600 dark:bg-rose-500';
+            return 'bg-primary dark:bg-primary';
         if (percentage >= 80)
-            return 'bg-amber-500 dark:bg-amber-400';
-        return 'bg-emerald-600 dark:bg-emerald-500';
+            return 'bg-primary dark:bg-primary-light';
+        return 'bg-secondary dark:bg-secondary';
     };
     return (<div className="w-full space-y-4">
       <div className="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -246,10 +246,10 @@ export default function LibraryBookshelfPage() {
             Books Placed on Shelves
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.total_books_on_shelves ?? 0}
             </span>
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">
               {metrics.total_available_on_shelves ?? 0} In Stock
             </span>
           </div>
@@ -260,7 +260,7 @@ export default function LibraryBookshelfPage() {
             Shelves at 100% Capacity
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className={`text-lg font-semibold font-mono ${metrics.full_shelves_count > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>
+            <span className={`text-lg font-semibold font-mono ${metrics.full_shelves_count > 0 ? 'text-primary dark:text-primary-light' : 'text-slate-900 dark:text-white'}`}>
               {metrics.full_shelves_count ?? 0}
             </span>
             <span className="text-[10px] font-medium text-slate-500">Fully Occupied</span>
@@ -269,8 +269,8 @@ export default function LibraryBookshelfPage() {
       </div>
 
       {feedback && (<div className={`p-2.5 rounded text-xs flex items-center justify-between border ${feedback.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
+                : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="text-[10px] font-semibold underline ml-2 cursor-pointer">
             Dismiss
@@ -280,7 +280,7 @@ export default function LibraryBookshelfPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div className="flex-1 max-w-sm">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"/>
+            <input type="text" placeholder="Search shelf name, code, room, floor..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary"/>
           </div>
 
           <div className="flex items-center gap-2">
@@ -330,7 +330,7 @@ export default function LibraryBookshelfPage() {
                         {shelf.shelf_code && (<p className="text-[10px] font-mono text-slate-400">{shelf.shelf_code}</p>)}
                       </div>
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${shelf.is_active
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                        ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                         : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
                         {shelf.is_active ? 'Active' : 'Inactive'}
                       </span>
@@ -365,11 +365,11 @@ export default function LibraryBookshelfPage() {
                     <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px] bg-slate-50 dark:bg-slate-800/40 p-1.5 rounded">
                       <div>
                         <span className="text-slate-400">On Shelf:</span>{' '}
-                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">{availableCount}</span>
+                        <span className="font-semibold text-secondary dark:text-secondary-light">{availableCount}</span>
                       </div>
                       <div>
                         <span className="text-slate-400">Borrowed:</span>{' '}
-                        <span className="font-semibold text-blue-600 dark:text-blue-400">{borrowedCount}</span>
+                        <span className="font-semibold text-primary dark:text-primary-light">{borrowedCount}</span>
                       </div>
                     </div>
                   </div>
@@ -383,7 +383,7 @@ export default function LibraryBookshelfPage() {
                       <button onClick={() => handleOpenEdit(shelf)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                         Edit
                       </button>
-                      <button onClick={() => setDeleteTarget(shelf)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
+                      <button onClick={() => setDeleteTarget(shelf)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
                         Delete
                       </button>
                     </div>
@@ -423,10 +423,10 @@ export default function LibraryBookshelfPage() {
                         <div className="text-[10px] text-slate-400">{shelf.titles_count || 0} distinct titles</div>
                       </td>
                       <td className="px-3 py-2.5 text-[11px]">
-                        <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                        <span className="text-secondary dark:text-secondary-light font-medium">
                           {shelf.available_books_count || 0} In Stock
                         </span>{' '}
-                        / <span className="text-blue-600 dark:text-blue-400">{shelf.borrowed_books_count || 0} Borrowed</span>
+                        / <span className="text-primary dark:text-primary-light">{shelf.borrowed_books_count || 0} Borrowed</span>
                       </td>
                       <td className="px-3 py-2.5">
                         <div className="flex items-center gap-2">
@@ -440,7 +440,7 @@ export default function LibraryBookshelfPage() {
                       </td>
                       <td className="px-3 py-2.5">
                         <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${shelf.is_active
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                        ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                         : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
                           {shelf.is_active ? 'Active' : 'Inactive'}
                         </span>
@@ -452,7 +452,7 @@ export default function LibraryBookshelfPage() {
                         <button onClick={() => handleOpenEdit(shelf)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                           Edit
                         </button>
-                        <button onClick={() => setDeleteTarget(shelf)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
+                        <button onClick={() => setDeleteTarget(shelf)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
                           Delete
                         </button>
                       </td>
@@ -509,7 +509,7 @@ export default function LibraryBookshelfPage() {
                 <span className="font-medium text-slate-700 dark:text-slate-300">
                   Total Allocated: <strong className="font-mono text-slate-900 dark:text-white">{rosterShelf.total_books_count || 0}</strong> / {rosterShelf.capacity} copies
                 </span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="font-semibold text-secondary dark:text-secondary-light">
                   {rosterShelf.available_books_count || 0} available on shelf
                 </span>
               </div>
@@ -545,7 +545,7 @@ export default function LibraryBookshelfPage() {
                           {b.call_number || b.isbn || '—'}
                         </td>
                         <td className="px-3 py-2 text-right font-mono">
-                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">{b.available_copies}</span>
+                          <span className="font-semibold text-secondary dark:text-secondary-light">{b.available_copies}</span>
                           {' '}/ {b.total_copies}
                         </td>
                       </tr>))}
@@ -575,7 +575,7 @@ export default function LibraryBookshelfPage() {
             <form onSubmit={handleSubmitForm} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Shelf / Rack Name <span className="text-rose-500">*</span>
+                  Shelf / Rack Name <span className="text-primary">*</span>
                 </label>
                 <input type="text" required value={formData.shelf_name} onChange={(e: any) => setFormData({ ...formData, shelf_name: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"/>
               </div>
@@ -590,7 +590,7 @@ export default function LibraryBookshelfPage() {
 
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Holding Capacity (Max Books) <span className="text-rose-500">*</span>
+                    Holding Capacity (Max Books) <span className="text-primary">*</span>
                   </label>
                   <input type="number" min="1" required value={formData.capacity} onChange={(e: any) => setFormData({ ...formData, capacity: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 font-mono"/>
                 </div>
@@ -652,7 +652,7 @@ export default function LibraryBookshelfPage() {
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Are you sure you want to delete <strong>{deleteTarget.shelf_name}</strong>?
-              {deleteTarget.total_books_count > 0 && (<span className="block mt-1 text-amber-600 dark:text-amber-400 font-medium">
+              {deleteTarget.total_books_count > 0 && (<span className="block mt-1 text-primary dark:text-primary-light font-medium">
                   Notice: {deleteTarget.total_books_count} books are currently shelved on this rack. Deleting will safely unlink their shelf location.
                 </span>)}
             </p>
@@ -660,7 +660,7 @@ export default function LibraryBookshelfPage() {
               <button onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                 Cancel
               </button>
-              <button onClick={handleDeleteShelf} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer disabled:opacity-50">
+              <button onClick={handleDeleteShelf} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                 {submitting ? 'Deleting...' : 'Confirm Delete'}
               </button>
             </div>

@@ -303,11 +303,11 @@ export default function ClubModeratorPage() {
     const hasChat = currentClub?.has_chat_box || currentClub?.chat_id;
     const isChatActive = (currentClub?.chat_box_status === 'active' || currentClub?.chat_is_active) && hasChat;
     return (<div className="w-full space-y-4">
-      {toastMessage && (<div className="p-3 rounded text-xs bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-between shadow-2xs">
+      {toastMessage && (<div className="p-3 rounded text-xs bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 text-secondary-dark dark:text-secondary-light flex items-center justify-between shadow-2xs">
           <span>{toastMessage}</span>
           <span className="text-[10px] font-mono uppercase">OK</span>
         </div>)}
-      {toastError && (<div className="p-3 rounded text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 flex items-center justify-between shadow-2xs">
+      {toastError && (<div className="p-3 rounded text-xs bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 text-primary-dark dark:text-primary-light flex items-center justify-between shadow-2xs">
           <span>{toastError}</span>
           <span className="text-[10px] font-mono uppercase">ERROR</span>
         </div>)}
@@ -351,8 +351,8 @@ export default function ClubModeratorPage() {
                   </p>
                 </div>
                 <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border ${currentClub.moderator_name
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
-                : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
+                : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
                   {currentClub.moderator_name ? 'Assigned' : 'Vacant'}
                 </span>
               </div>
@@ -408,9 +408,9 @@ export default function ClubModeratorPage() {
                   </p>
                 </div>
                 <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border ${isChatActive
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                 : hasChat
-                    ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
+                    ? 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'
                     : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
                   {isChatActive ? 'Active' : hasChat ? 'Paused' : 'Not Created'}
                 </span>
@@ -449,8 +449,8 @@ export default function ClubModeratorPage() {
                     </div>
 
                     <button onClick={() => handleToggleChatBox(!isChatActive)} className={`px-3 py-1 rounded text-xs font-medium border cursor-pointer transition ${isChatActive
-                    ? 'border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-400'
-                    : 'border-emerald-300 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-400'}`}>
+                    ? 'border-primary/30 text-primary-dark hover:bg-primary/10 dark:border-primary/30 dark:text-primary-light'
+                    : 'border-secondary/30 text-secondary-dark hover:bg-secondary/10 dark:border-secondary/30 dark:text-secondary-light'}`}>
                       {isChatActive ? 'Pause Chat' : 'Resume Chat'}
                     </button>
                   </div>
@@ -600,28 +600,28 @@ export default function ClubModeratorPage() {
                         </td>
                         <td className="px-3 py-2 text-center">
                           <button onClick={() => handleToggleMemberChat(member.id, member.can_access_chat)} className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border cursor-pointer transition ${member.can_access_chat
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 hover:bg-emerald-100'
+                    ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30 hover:bg-secondary/10'
                     : 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200'}`} title="Click to toggle chat box access">
                             {member.can_access_chat ? 'Granted (Can Chat)' : 'Restricted (No Chat)'}
                           </button>
                         </td>
                         <td className="px-3 py-2">
                           <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border capitalize ${member.status === 'active'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
-                    : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                    ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
+                    : 'bg-primary/10 text-primary-dark border-primary/30'}`}>
                             {member.status}
                           </span>
                         </td>
                         <td className="px-3 py-2 text-right">
-                          {confirmDeleteMemberId === member.id ? (<div className="inline-flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-1 rounded">
-                              <span className="text-[10px] text-rose-700 dark:text-rose-300">Remove?</span>
-                              <button onClick={() => handleRemoveMember(member.id)} disabled={deletingMemberId === member.id} className="px-1.5 py-0.5 bg-rose-600 text-white text-[10px] rounded cursor-pointer">
+                          {confirmDeleteMemberId === member.id ? (<div className="inline-flex items-center gap-1.5 bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 p-1 rounded">
+                              <span className="text-[10px] text-primary-dark dark:text-primary-light">Remove?</span>
+                              <button onClick={() => handleRemoveMember(member.id)} disabled={deletingMemberId === member.id} className="px-1.5 py-0.5 bg-primary text-white text-[10px] rounded cursor-pointer">
                                 Yes
                               </button>
                               <button onClick={() => setConfirmDeleteMemberId(null)} className="px-1.5 py-0.5 border border-slate-300 text-slate-600 text-[10px] rounded cursor-pointer">
                                 No
                               </button>
-                            </div>) : (<button onClick={() => setConfirmDeleteMemberId(member.id)} className="p-1 rounded text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer inline-flex items-center" title="Remove Member">
+                            </div>) : (<button onClick={() => setConfirmDeleteMemberId(member.id)} className="p-1 rounded text-primary hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer inline-flex items-center" title="Remove Member">
                               <FiTrash2 className="text-xs"/>
                             </button>)}
                         </td>

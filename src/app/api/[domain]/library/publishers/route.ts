@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyLibraryAccess } from 'src/lib/middleware/library_auth';
+import { fetchLibraryCache, invalidateLibraryCache } from 'src/lib/redis/redisClient';
+
+const PUBLISHER_MODULES = ['library', 'management-library', 'library-books-publishers', 'library-books'];
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'view');
+        const auth = await verifyLibraryAccess(request, context, 'view', PUBLISHER_MODULES);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -29,8 +32,11 @@ export async function GET(request: any, context: any) {
             queryText += ` AND p.is_active = FALSE`;
         }
         queryText += ` GROUP BY p.id ORDER BY p.name ASC`;
-        const result = await queryDb(queryText, params);
-        return NextResponse.json({ success: true, publishers: result.rows });
+        const publishers = await fetchLibraryCache(auth.website.id, `publishers:${search}:${status}`, async () => {
+            const result = await queryDb(queryText, params);
+            return result.rows;
+        }, 120);
+        return NextResponse.json({ success: true, publishers });
     }
     catch (err: any) {
         console.error('Error fetching publishers:', err);
@@ -39,7 +45,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'create');
+        const auth = await verifyLibraryAccess(request, context, 'create', ['library', 'management-library', 'library-books-publishers']);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -63,6 +69,7 @@ export async function POST(request: any, context: any) {
             address ? address.trim() : null,
             Boolean(is_active)
         ]);
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({ success: true, publisher: insertRes.rows[0] }, { status: 201 });
     }
     catch (err: any) {
@@ -72,7 +79,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'edit');
+        const auth = await verifyLibraryAccess(request, context, 'edit', ['library', 'management-library', 'library-books-publishers']);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -89,7 +96,7 @@ export async function PUT(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Another publisher with this name already exists.' }, { status: 409 });
         }
         const updateRes = await queryDb(`UPDATE website_book_publishers
-       SET name = $1, contact_person = $2, email = $3, phone = $4, address = $5, is_active = $6, updated_at = CURRENT_TIMESTAMP
+       SET name = $1, contact_person = $2, email = $3, phone = $4, address = $5, is_active = COALESCE($6, is_active), updated_at = CURRENT_TIMESTAMP
        WHERE id = $7 AND website_id = $8
        RETURNING *`, [
             name.trim(),
@@ -97,13 +104,14 @@ export async function PUT(request: any, context: any) {
             email ? email.trim() : null,
             phone ? phone.trim() : null,
             address ? address.trim() : null,
-            Boolean(is_active),
+            is_active === undefined ? null : Boolean(is_active),
             id,
             auth.website.id
         ]);
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Publisher not found.' }, { status: 404 });
         }
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({ success: true, publisher: updateRes.rows[0] });
     }
     catch (err: any) {
@@ -113,7 +121,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyLibraryAccess(request, context, 'delete');
+        const auth = await verifyLibraryAccess(request, context, 'delete', ['library', 'management-library', 'library-books-publishers']);
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -126,6 +134,7 @@ export async function DELETE(request: any, context: any) {
         if (delRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Publisher not found.' }, { status: 404 });
         }
+        await invalidateLibraryCache(auth.website.id);
         return NextResponse.json({ success: true, message: `Publisher "${delRes.rows[0].name}" deleted successfully.` });
     }
     catch (err: any) {

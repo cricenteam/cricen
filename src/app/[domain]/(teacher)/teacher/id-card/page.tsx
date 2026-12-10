@@ -4,12 +4,14 @@ import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiCreditCard, FiPrinter, FiCheckCircle, FiUser, FiDownload, FiLayers } from 'react-icons/fi';
 export default function TeacherIDCardPage() {
     const { website, getApiEndpoint } = useTenantWebsite();
     const [teacher, setTeacher] = useState<any>(null);
     const [card, setCard] = useState<any>(null);
     const [template, setTemplate] = useState<any>(null);
+    const [isProvided, setIsProvided] = useState<any>(false);
     const [loading, setLoading] = useState<any>(true);
     const [isExporting, setIsExporting] = useState<any>(false);
     const [cardSideView, setCardSideView] = useState<any>('both');
@@ -25,6 +27,7 @@ export default function TeacherIDCardPage() {
                         setTeacher(data.teacher || null);
                         setCard(data.card || null);
                         setTemplate(data.template || null);
+                        setIsProvided(Boolean(data.isProvided ?? data.card));
                     }
                 }
             }
@@ -43,48 +46,33 @@ export default function TeacherIDCardPage() {
     const cardNumber = card?.card_number || `TCH-${teacher?.id || 'FACULTY'}`;
     const issueDateFormatted = card?.issue_date ? new Date(card.issue_date).toLocaleDateString('en-GB') : 'Active Session';
     const expiryDateFormatted = card?.valid_upto || (card?.expiry_date ? new Date(card.expiry_date).toLocaleDateString('en-GB') : 'December 2028');
-    const compileCard = () => {
-        if (!template)
-            return null;
-        let frontHtml = template.custom_html || template.html_content || '';
-        let backHtml = template.custom_html_back || template.html_back_content || '';
-        const css = template.custom_css || template.css_content || '';
-        const replacements: any = {
-            '{{teacher_name}}': teacher?.name || 'Faculty Member',
-            '{{name}}': teacher?.name || 'Faculty Member',
-            '{{designation}}': teacher?.designation_title || 'Lecturer / Teacher',
-            '{{designation_title}}': teacher?.designation_title || 'Lecturer / Teacher',
-            '{{department}}': teacher?.department_name || 'Academic Faculty',
-            '{{department_name}}': teacher?.department_name || 'Academic Faculty',
-            '{{employee_id}}': cardNumber,
-            '{{card_number}}': cardNumber,
-            '{{phone}}': teacher?.number || teacher?.emergency_contact || '+880 1700-000000',
-            '{{blood_group}}': teacher?.blood_group || 'O+',
-            '{{teacher_photo}}': teacher?.photo_url || '/default-avatar.png',
-            '{{photo_url}}': teacher?.photo_url || '/default-avatar.png',
-            '{{issue_date}}': issueDateFormatted,
-            '{{valid_upto}}': expiryDateFormatted,
-            '{{expiry_date}}': expiryDateFormatted,
-            '{{emergency_contact}}': teacher?.emergency_contact || teacher?.number || website?.phone || '+880 1700-000000',
-            '{{institution_name}}': website?.name || 'Educational Institution',
-            '{{school_name}}': website?.name || 'Educational Institution',
-            '{{institution_logo}}': website?.logo_url || '/school-logo.png',
-            '{{school_logo}}': website?.logo_url || '/school-logo.png',
-            '{{institution_address}}': website?.address || 'Main Campus',
-            '{{institution_phone}}': website?.phone || '+880 2 000000',
-        };
-        Object.entries(replacements).forEach(([k, v]: any) => {
-            const reg = new RegExp(k.replace(/([{}])/g, '\\$1'), 'g');
-            frontHtml = frontHtml.replace(reg, v);
-            if (backHtml) {
-                backHtml = backHtml.replace(reg, v);
-            }
-        });
-        return { frontHtml, backHtml, css };
+    const cardReplacements: Record<string, any> = {
+        '{{teacher_name}}': teacher?.name || 'Faculty Member',
+        '{{name}}': teacher?.name || 'Faculty Member',
+        '{{designation}}': teacher?.designation_title || teacher?.designation || 'Lecturer / Teacher',
+        '{{designation_title}}': teacher?.designation_title || teacher?.designation || 'Lecturer / Teacher',
+        '{{department}}': teacher?.department_name || 'Academic Faculty',
+        '{{department_name}}': teacher?.department_name || 'Academic Faculty',
+        '{{employee_id}}': cardNumber,
+        '{{card_number}}': cardNumber,
+        '{{phone}}': teacher?.phone || teacher?.number || teacher?.emergency_contact || '',
+        '{{blood_group}}': teacher?.blood_group || 'O+',
+        '{{teacher_photo}}': teacher?.photo_url || '/default-avatar.png',
+        '{{photo_url}}': teacher?.photo_url || '/default-avatar.png',
+        '{{issue_date}}': issueDateFormatted,
+        '{{valid_upto}}': expiryDateFormatted,
+        '{{expiry_date}}': expiryDateFormatted,
+        '{{emergency_contact}}': teacher?.emergency_contact || teacher?.phone || teacher?.number || website?.phone || '',
+        '{{institution_name}}': website?.name || 'Educational Institution',
+        '{{school_name}}': website?.name || 'Educational Institution',
+        '{{institution_logo}}': website?.logo_url || website?.logo || '/school-logo.png',
+        '{{school_logo}}': website?.logo_url || website?.logo || '/school-logo.png',
+        '{{institution_address}}': website?.address || 'Main Campus',
+        '{{institution_phone}}': website?.phone || '',
     };
-    const cardCompiled = compileCard();
-    const cardWidth = template ? `${template.dimension_width * 3.7795}px` : '240px';
-    const cardHeight = template ? `${template.dimension_height * 3.7795}px` : '380px';
+    const isLandscape = template ? parseFloat(template.dimension_width || 54) >= parseFloat(template.dimension_height || 86) : false;
+    const cardWidth = isLandscape ? '380px' : '240px';
+    const cardHeight = isLandscape ? '240px' : '380px';
     const handleDownloadJpeg = async () => {
         setIsExporting(true);
         toast.loading('Exporting High-Res ID Card JPEG...', { id: 'card-export' });
@@ -130,57 +118,63 @@ export default function TeacherIDCardPage() {
     return (<div className="flex flex-col gap-6 w-full pb-12 animate-fade-up">
       <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/70 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-indigo-600 text-xs font-bold uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-primary text-xs font-bold uppercase tracking-wider mb-1">
             <FiCreditCard /> Faculty Identity &amp; Campus Pass
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Teacher Identity Card</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Teacher Identity Card</h1>
           <p className="text-slate-500 text-xs sm:text-sm font-normal mt-1">
             Official institutional faculty identity credential for campus authentication, department access, and academic identification.
           </p>
         </div>
 
-        {teacher && (<div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button onClick={handleDownloadJpeg} disabled={isExporting} className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition-all cursor-pointer disabled:opacity-50">
+        {isProvided && teacher && (<div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button onClick={handleDownloadJpeg} disabled={isExporting} className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl transition-all cursor-pointer disabled:opacity-50">
               <FiDownload className="text-xs"/> JPEG
             </button>
             <button onClick={handleDownloadPdf} disabled={isExporting} className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all cursor-pointer disabled:opacity-50">
               <FiDownload className="text-xs"/> PDF
             </button>
-            <button onClick={handlePrint} className="flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer">
+            <button onClick={handlePrint} className="flex items-center justify-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-dark text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer">
               <FiPrinter className="text-xs"/> Print Card
             </button>
           </div>)}
       </div>
 
-      {teacher && (<div className="bg-white border border-slate-200/70 rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+      {teacher && (<div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-indigo-100/70 text-indigo-700 rounded-2xl flex items-center justify-center font-bold text-lg border border-indigo-200/60 shrink-0 overflow-hidden">
+            <div className="w-12 h-12 bg-primary/10 text-primary rounded-2xl flex items-center justify-center font-bold text-lg border border-primary/25 shrink-0 overflow-hidden">
               {teacher.photo_url ? (<img src={teacher.photo_url} alt={teacher.name} className="w-full h-full object-cover"/>) : teacher.name ? (teacher.name.charAt(0).toUpperCase()) : (<FiUser />)}
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-800">{teacher.name}</h2>
+              <h2 className="text-base font-bold text-slate-800 dark:text-white">{teacher.name}</h2>
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1">
-                <span>Employee ID: <strong className="text-slate-800 font-mono">{cardNumber}</strong></span>
+                <span>Employee ID: <strong className="text-slate-800 dark:text-slate-200 font-mono">{cardNumber}</strong></span>
                 <span>&bull;</span>
-                <span>Designation: <strong className="text-slate-800">{teacher.designation_title || 'Faculty Member'}</strong></span>
+                <span>Designation: <strong className="text-slate-800 dark:text-slate-200">{teacher.designation_title || 'Faculty Member'}</strong></span>
                 <span>&bull;</span>
-                <span>Department: <strong className="text-slate-800">{teacher.department_name || 'General'}</strong></span>
+                <span>Department: <strong className="text-slate-800 dark:text-slate-200">{teacher.department_name || 'General'}</strong></span>
               </div>
             </div>
           </div>
 
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-xs font-bold">
-              <FiCheckCircle className="text-emerald-600 text-sm"/> Faculty ID Active
-            </span>
+            {isProvided ? (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 rounded-full text-xs font-bold">
+                <FiCheckCircle className="text-secondary text-sm"/> Faculty ID Active
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/30 rounded-full text-xs font-bold">
+                Pending Office Issuance
+              </span>
+            )}
           </div>
         </div>)}
 
-      {teacher && (<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 bg-white border border-slate-200/70 rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center shadow-xs space-y-4">
-            <div className="flex items-center justify-between w-full border-b border-slate-100 pb-3">
-              <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1">
-                <FiLayers className="text-indigo-600"/>
+      {isProvided && teacher ? (<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center shadow-xs space-y-4">
+            <div className="flex items-center justify-between w-full border-b border-slate-100 dark:border-slate-800 pb-3">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1">
+                <FiLayers className="text-primary"/>
                 {template?.name || 'Institutional Teacher ID Card'}
               </span>
               <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
@@ -196,22 +190,20 @@ export default function TeacherIDCardPage() {
               </div>
             </div>
 
-            {cardCompiled && (<style dangerouslySetInnerHTML={{ __html: cardCompiled.css }}/>)}
-
-            <div className="flex flex-wrap items-center justify-center gap-4 p-4 bg-slate-50 rounded-2xl w-full overflow-x-auto">
+            <div className="flex flex-wrap items-center justify-center gap-4 p-4 bg-slate-50 dark:bg-slate-950/60 rounded-2xl w-full overflow-x-auto">
               {(cardSideView === 'both' || cardSideView === 'front') && (<div className="flex flex-col items-center gap-1.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Front</span>
-                  <div ref={cardFrontRef} className="rounded overflow-hidden shadow-md bg-white border border-slate-200" style={{ width: cardWidth, height: cardHeight }}>
-                    {cardCompiled ? (<div dangerouslySetInnerHTML={{ __html: cardCompiled.frontHtml }} style={{ width: '100%', height: '100%' }}/>) : (<div className="w-full h-full flex items-center justify-center p-4 text-center text-xs text-slate-400">
+                  <div ref={cardFrontRef} className="rounded overflow-hidden shadow-md bg-white border border-slate-200">
+                    {template ? (<DocumentTemplateRenderer template={template} side="front" replacements={cardReplacements}/>) : (<div className="w-full h-full flex items-center justify-center p-4 text-center text-xs text-slate-400" style={{ width: cardWidth, height: cardHeight }}>
                         Default Teacher ID Layout
                       </div>)}
                   </div>
                 </div>)}
 
-              {(cardSideView === 'both' || cardSideView === 'back') && cardCompiled?.backHtml && (<div className="flex flex-col items-center gap-1.5">
+              {(cardSideView === 'both' || cardSideView === 'back') && template && (<div className="flex flex-col items-center gap-1.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Back</span>
-                  <div ref={cardBackRef} className="rounded overflow-hidden shadow-md bg-white border border-slate-200" style={{ width: cardWidth, height: cardHeight }}>
-                    <div dangerouslySetInnerHTML={{ __html: cardCompiled.backHtml }} style={{ width: '100%', height: '100%' }}/>
+                  <div ref={cardBackRef} className="rounded overflow-hidden shadow-md bg-white border border-slate-200">
+                    <DocumentTemplateRenderer template={template} side="back" replacements={cardReplacements}/>
                   </div>
                 </div>)}
             </div>
@@ -248,7 +240,7 @@ export default function TeacherIDCardPage() {
                   </tr>
                   <tr className="hover:bg-slate-50/60">
                     <td className="py-2.5 px-3 font-semibold text-slate-400">Blood Group</td>
-                    <td className="py-2.5 px-3 font-bold text-rose-600">{teacher.blood_group || 'Not Specified'}</td>
+                    <td className="py-2.5 px-3 font-bold text-primary">{teacher.blood_group || 'Not Specified'}</td>
                   </tr>
                   <tr className="hover:bg-slate-50/60">
                     <td className="py-2.5 px-3 font-semibold text-slate-400">Issue Date</td>
@@ -261,7 +253,7 @@ export default function TeacherIDCardPage() {
                   <tr className="hover:bg-slate-50/60">
                     <td className="py-2.5 px-3 font-semibold text-slate-400">Status</td>
                     <td className="py-2.5 px-3">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-secondary/10 text-secondary-dark border border-secondary/30">
                         <FiCheckCircle className="text-[10px]"/> Verified &amp; Active
                       </span>
                     </td>
@@ -270,6 +262,11 @@ export default function TeacherIDCardPage() {
               </table>
             </div>
           </div>
+        </div>) : (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-2">
+          <h3 className="font-semibold text-slate-900 dark:text-white text-sm">Teacher ID Card Not Issued Yet</h3>
+          <p className="text-slate-500 dark:text-slate-400 text-xs max-w-sm mx-auto">
+            Your official institutional teacher ID card has not been registered by the administration office yet.
+          </p>
         </div>)}
     </div>);
 }

@@ -81,7 +81,7 @@ export const deleteFile = deleteImage;
 export const uploadPdf = (fileInput: any, folder: string = 'school/notices', options: Record<string, any> = {}) =>
   uploadImage(fileInput, folder, { resource_type: 'auto', ...options });
 export const deletePdf = (publicId: string) =>
-  deleteImage(publicId, { resource_type: 'raw' });
+  deleteImage(publicId, { resource_type: 'image' });
 
 export default cloudinary;
 

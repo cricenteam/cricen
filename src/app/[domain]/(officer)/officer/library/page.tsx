@@ -105,7 +105,7 @@ export default function OfficerLibraryPage() {
         </button>
       </div>
 
-      {feedback && (<div className="p-2.5 rounded text-xs bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800">
+      {feedback && (<div className="p-2.5 rounded text-xs bg-primary/10 text-primary-dark border border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30">
           {feedback.message}
         </div>)}
 
@@ -128,26 +128,26 @@ export default function OfficerLibraryPage() {
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Available</p>
-          <div className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
+          <div className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono mt-0.5">
             {stats ? stats.available_copies : '—'}
           </div>
-          <span className="text-[10px] text-emerald-600 dark:text-emerald-400">On Shelves</span>
+          <span className="text-[10px] text-secondary dark:text-secondary-light">On Shelves</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Borrowed</p>
-          <div className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono mt-0.5">
+          <div className="text-lg font-semibold text-primary dark:text-primary-light font-mono mt-0.5">
             {stats ? stats.borrowed_copies : '—'}
           </div>
-          <span className="text-[10px] text-blue-600 dark:text-blue-400">In Circulation</span>
+          <span className="text-[10px] text-primary dark:text-primary-light">In Circulation</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Overdue</p>
-          <div className="text-lg font-semibold text-rose-600 dark:text-rose-400 font-mono mt-0.5">
+          <div className="text-lg font-semibold text-primary dark:text-primary-light font-mono mt-0.5">
             {stats ? (Number(stats.student_overdue_issues || 0) + Number(stats.teacher_overdue_issues || 0)) : '—'}
           </div>
-          <span className="text-[10px] text-rose-600 dark:text-rose-400">Late Returns</span>
+          <span className="text-[10px] text-primary dark:text-primary-light">Late Returns</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
@@ -160,32 +160,32 @@ export default function OfficerLibraryPage() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-        <Link href={tenantUrl('/officer/library/books')} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 transition block group shadow-2xs">
-          <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600">
+        <Link href={tenantUrl('/officer/library/books')} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary transition block group shadow-2xs">
+          <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary">
             Catalog &amp; Stock →
           </div>
           <span className="text-[10px] text-slate-500">Add titles &amp; adjust stock</span>
         </Link>
-        <Link href={tenantUrl('/officer/library/shelves')} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 transition block group shadow-2xs">
-          <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600">
+        <Link href={tenantUrl('/officer/library/shelves')} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary transition block group shadow-2xs">
+          <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary">
             Racks &amp; Shelves →
           </div>
           <span className="text-[10px] text-slate-500">Track book capacity</span>
         </Link>
-        <Link href={tenantUrl('/officer/library/student-circulation')} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 transition block group shadow-2xs">
-          <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600">
+        <Link href={tenantUrl('/officer/library/student-circulation')} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary transition block group shadow-2xs">
+          <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary">
             Student Desk →
           </div>
           <span className="text-[10px] text-slate-500">Issue &amp; returns check-in</span>
         </Link>
-        <Link href={tenantUrl('/officer/library/teacher-circulation')} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 transition block group shadow-2xs">
-          <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600">
+        <Link href={tenantUrl('/officer/library/teacher-circulation')} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary transition block group shadow-2xs">
+          <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary">
             Faculty Desk →
           </div>
           <span className="text-[10px] text-slate-500">Teacher borrowing</span>
         </Link>
-        <Link href={tenantUrl('/officer/library/setup')} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 transition block group shadow-2xs">
-          <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-blue-600">
+        <Link href={tenantUrl('/officer/library/setup')} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary transition block group shadow-2xs">
+          <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary">
             Classifications →
           </div>
           <span className="text-[10px] text-slate-500">Categories &amp; authors</span>
@@ -279,7 +279,7 @@ export default function OfficerLibraryPage() {
                     <td className="py-2.5 px-3 font-mono text-[11px]">{iss.issue_date}</td>
                     <td className="py-2.5 px-3 font-mono text-[11px]">{iss.due_date}</td>
                     <td className="py-2.5 px-3">
-                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-medium border ${iss.status === 'returned' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-blue-50 text-blue-700 border-blue-200'}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-medium border ${iss.status === 'returned' ? 'bg-secondary/10 text-secondary-dark border-secondary/30' : 'bg-primary/10 text-primary-dark border-primary/30'}`}>
                         {iss.status}
                       </span>
                     </td>
@@ -303,10 +303,10 @@ export default function OfficerLibraryPage() {
                       <span className="font-mono text-[11px]">{b.shelf_name || b.shelf_location || 'Unassigned'}</span>
                     </td>
                     <td className="py-2.5 px-3 text-center font-mono">
-                      <span className="text-emerald-600 font-semibold">{b.available_copies}</span> / {b.total_copies}
+                      <span className="text-secondary font-semibold">{b.available_copies}</span> / {b.total_copies}
                     </td>
                     <td className="py-2.5 px-3 text-right">
-                      <Link href={tenantUrl('/officer/library/books')} className="text-blue-600 hover:underline text-xs">
+                      <Link href={tenantUrl('/officer/library/books')} className="text-primary hover:underline text-xs">
                         Manage →
                       </Link>
                     </td>
@@ -323,7 +323,7 @@ export default function OfficerLibraryPage() {
                       {s.total_books_count || 0} / {s.capacity}
                     </td>
                     <td className="py-2.5 px-3 text-right">
-                      <Link href={tenantUrl('/officer/library/shelves')} className="text-blue-600 hover:underline text-xs">
+                      <Link href={tenantUrl('/officer/library/shelves')} className="text-primary hover:underline text-xs">
                         Manage →
                       </Link>
                     </td>
@@ -340,7 +340,7 @@ export default function OfficerLibraryPage() {
                     <td className="py-2.5 px-3 font-mono text-[11px]">{iss.issue_date}</td>
                     <td className="py-2.5 px-3 font-mono text-[11px]">{iss.due_date}</td>
                     <td className="py-2.5 px-3">
-                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-medium border ${iss.status === 'returned' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-blue-50 text-blue-700 border-blue-200'}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-medium border ${iss.status === 'returned' ? 'bg-secondary/10 text-secondary-dark border-secondary/30' : 'bg-primary/10 text-primary-dark border-primary/30'}`}>
                         {iss.status}
                       </span>
                     </td>

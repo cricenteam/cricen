@@ -131,7 +131,7 @@ export async function GET(request: any, context: any) {
                     end_date: exam.end_date,
                     candidate_status: exam.candidate_status || 'not_applied',
                     admit_card_number: exam.admit_card_number || `AC-${exam.id}-${rawStudent.registration_no || rawStudent.id}`,
-                    isProvided: isProvided || true,
+                    isProvided: Boolean(isProvided),
                     schedules
                 };
             });
@@ -147,8 +147,7 @@ export async function GET(request: any, context: any) {
             success: true,
             student,
             exams,
-            payload,
-            paylod: payload
+            payload
         });
     }
     catch (error: any) {

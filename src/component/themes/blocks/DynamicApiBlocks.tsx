@@ -252,6 +252,7 @@ const SOURCE_TO_CARD_KEY: Record<string, string> = {
     awards: 'award',
     clubs: 'club',
     club_news: 'club_news',
+    'club-news': 'club_news',
     admissions: 'admission',
     courses: 'course',
     departments: 'department',

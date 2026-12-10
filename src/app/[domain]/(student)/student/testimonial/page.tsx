@@ -1,13 +1,16 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
-import { printTestimonial } from 'src/lib/receipts/testimonial';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
+import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
 const StudentTestimonialPage = () => {
-    const { getApiEndpoint } = useTenantWebsite();
+    const { website, getApiEndpoint } = useTenantWebsite();
     const [student, setStudent] = useState<any>(null);
     const [testimonial, setTestimonial] = useState<any>(null);
     const [testimonials, setTestimonials] = useState<any>([]);
+    const [template, setTemplate] = useState<any>(null);
     const [isProvided, setIsProvided] = useState<any>(false);
     const [loading, setLoading] = useState<any>(true);
     const [modalOpen, setModalOpen] = useState<any>(false);
@@ -16,17 +19,20 @@ const StudentTestimonialPage = () => {
     const [passingYear, setPassingYear] = useState<any>('');
     const [gpa, setGpa] = useState<any>('');
     const [submitting, setSubmitting] = useState<any>(false);
+    const [isExporting, setIsExporting] = useState<any>(false);
     const [feedback, setFeedback] = useState<any>(null);
+    const docRef = useRef<any>(null);
     const fetchTestimonials = async () => {
         try {
             const res = await fetch(getApiEndpoint('student/testimonial'));
             if (res.ok) {
                 const data = await res.json();
-                const payload = data.payload || data.paylod || {};
-                setStudent(payload.student || null);
-                setTestimonial(payload.testimonial || null);
-                setTestimonials(payload.testimonials || []);
-                setIsProvided(!!payload.isProvided);
+                const payload = data.payload || data || {};
+                setStudent(payload.student || data.student || null);
+                setTestimonial(payload.testimonial || data.testimonial || null);
+                setTestimonials(payload.testimonials || data.testimonials || []);
+                setTemplate(payload.template || data.template || null);
+                setIsProvided(Boolean(payload.isProvided ?? data.isProvided));
             }
         }
         catch (error: any) {
@@ -86,15 +92,15 @@ const StudentTestimonialPage = () => {
         switch (norm) {
             case 'approved':
             case 'issued':
-                return (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 uppercase tracking-wider">
+                return (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 uppercase tracking-wider">
             Approved &amp; Issued
           </span>);
             case 'rejected':
-                return (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800 uppercase tracking-wider">
+                return (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/15 text-primary-dark dark:text-primary-light border border-primary/30 uppercase tracking-wider">
             Rejected
           </span>);
             default:
-                return (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800 uppercase tracking-wider">
+                return (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 uppercase tracking-wider">
             Pending Review
           </span>);
         }
@@ -120,8 +126,8 @@ const StudentTestimonialPage = () => {
       </div>
 
       {feedback && (<div className={`p-3 rounded-md text-xs font-medium flex items-center justify-between ${feedback.type === 'error'
-                ? 'bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'
-                : 'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'}`}>
+                ? 'bg-primary/10 text-primary-dark border border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'
+                : 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'}`}>
           <span>{feedback.text}</span>
           <button type="button" onClick={() => setFeedback(null)} className="cursor-pointer text-slate-500 hover:text-slate-800 text-xs font-semibold">
             Dismiss
@@ -146,9 +152,9 @@ const StudentTestimonialPage = () => {
           </div>
 
           <div>
-            {isProvided ? (<span className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 text-[10px] font-semibold uppercase tracking-wider">
+            {isProvided ? (<span className="px-2.5 py-1 rounded bg-secondary/10 text-secondary-dark border border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30 text-[10px] font-semibold uppercase tracking-wider">
                 Testimonial Issued
-              </span>) : (<span className="px-2.5 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800 text-[10px] font-semibold uppercase tracking-wider">
+              </span>) : (<span className="px-2.5 py-1 rounded bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/30 text-[10px] font-semibold uppercase tracking-wider">
                 Pending Approval
               </span>)}
           </div>
@@ -160,11 +166,47 @@ const StudentTestimonialPage = () => {
               <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Official Certificate Number</span>
               <p className="text-sm font-semibold text-slate-900 dark:text-white font-mono mt-0.5">{testimonial.testimonial_no}</p>
             </div>
-            <div>
-              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Issue Date</span>
-              <p className="text-xs font-medium text-slate-700 dark:text-slate-300 font-mono mt-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300 font-mono mr-2">
                 {testimonial.issue_date ? new Date(testimonial.issue_date).toLocaleDateString('en-GB') : 'Official Issue'}
-              </p>
+              </span>
+              {template && (
+                <>
+                  <button type="button" disabled={isExporting} onClick={async () => {
+                    if (!docRef.current) return;
+                    setIsExporting(true);
+                    toast.loading('Exporting JPEG...', { id: 'tm-exp' });
+                    try {
+                      await exportElementAsJpeg(docRef.current, `Testimonial_${testimonial.testimonial_no}`);
+                      toast.success('Testimonial JPEG downloaded!', { id: 'tm-exp' });
+                    } catch {
+                      toast.error('Failed to export JPEG.', { id: 'tm-exp' });
+                    } finally {
+                      setIsExporting(false);
+                    }
+                  }} className="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+                    Download JPEG
+                  </button>
+                  <button type="button" disabled={isExporting} onClick={async () => {
+                    if (!docRef.current) return;
+                    setIsExporting(true);
+                    toast.loading('Generating PDF...', { id: 'tm-exp' });
+                    try {
+                      await exportElementAsPdf(docRef.current, `Testimonial_${testimonial.testimonial_no}`, { widthMm: 210, heightMm: 297 });
+                      toast.success('Testimonial PDF downloaded!', { id: 'tm-exp' });
+                    } catch {
+                      toast.error('Failed to export PDF.', { id: 'tm-exp' });
+                    } finally {
+                      setIsExporting(false);
+                    }
+                  }} className="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+                    Download PDF
+                  </button>
+                </>
+              )}
+              <button type="button" onClick={() => window.print()} className="px-3.5 py-1 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer">
+                Print Testimonial
+              </button>
             </div>
           </div>
 
@@ -184,18 +226,34 @@ const StudentTestimonialPage = () => {
               <p className="text-xs text-slate-700 dark:text-slate-300 italic">{testimonial.remarks}</p>
             </div>)}
 
-          <div className="pt-2 flex justify-end">
-            <button type="button" onClick={() => printTestimonial({
-                testimonial_no: testimonial.testimonial_no,
-                student: student,
-                academic_character: testimonial.academic_character,
-                conduct: testimonial.conduct,
-                remarks: testimonial.remarks,
-                issue_date: testimonial.issue_date ? new Date(testimonial.issue_date).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB')
-            })} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer">
-              Print Official Testimonial
-            </button>
-          </div>
+          {template && (
+            <div className="w-full flex justify-center overflow-x-auto p-4 bg-slate-50 dark:bg-slate-950/60 rounded-md border border-slate-100 dark:border-slate-800">
+              <div ref={docRef} className="bg-white text-slate-900 shadow-xs border border-slate-200 rounded p-4 max-w-3xl w-full">
+                <DocumentTemplateRenderer
+                  template={template}
+                  replacements={{
+                    '{{testimonial_no}}': testimonial.testimonial_no,
+                    '{{student_name}}': student?.name || 'Student Name',
+                    '{{father_name}}': testimonial.father_name || student?.father_name || 'N/A',
+                    '{{mother_name}}': testimonial.mother_name || student?.mother_name || 'N/A',
+                    '{{registration_no}}': student?.registration_no || student?.registration_number || 'REG-0001',
+                    '{{examination_name}}': testimonial.examination_name || 'Secondary School Examination',
+                    '{{passing_year}}': testimonial.passing_year || new Date().getFullYear().toString(),
+                    '{{gpa}}': testimonial.gpa || 'Passed',
+                    '{{session_name}}': testimonial.session_name || student?.session_name || '',
+                    '{{conduct}}': testimonial.conduct || 'Exemplary',
+                    '{{issue_date}}': testimonial.issue_date ? new Date(testimonial.issue_date).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB'),
+                    '{{school_name}}': website?.name || 'Educational Institution',
+                    '{{institution_name}}': website?.name || 'Educational Institution',
+                    '{{school_address}}': website?.address || '',
+                    '{{institution_address}}': website?.address || '',
+                    '{{institution_logo}}': website?.logo_url || website?.logo || '',
+                  }}
+                  className="w-full"
+                />
+              </div>
+            </div>
+          )}
         </div>)}
 
       <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden">
@@ -244,15 +302,14 @@ const StudentTestimonialPage = () => {
                         {getStatusBadge(item.status)}
                       </td>
                       <td className="py-2.5 px-3 text-right">
-                        {isApproved ? (<button type="button" onClick={() => printTestimonial({
-                            testimonial_no: item.certificate_no || `TEST-${String(item.id).padStart(6, '0')}`,
-                            student: student,
-                            academic_character: 'Very Good',
-                            conduct: 'Good & Satisfactory',
-                            remarks: item.remarks || '',
-                            issue_date: item.issue_date ? new Date(item.issue_date).toLocaleDateString('en-GB') : appDate
-                        })} className="px-2.5 py-1 rounded bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 text-xs font-medium transition-colors cursor-pointer">
-                            Print
+                        {isApproved ? (<button type="button" onClick={() => {
+                            setTestimonial({
+                              ...item,
+                              testimonial_no: item.testimonial_no || item.certificate_number || `TEST-${String(item.id).padStart(6, '0')}`,
+                            });
+                            setIsProvided(true);
+                          }} className="px-2.5 py-1 rounded bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 text-xs font-medium transition-colors cursor-pointer">
+                            Preview
                           </button>) : (<span className="text-slate-400 text-[11px] italic">Processing</span>)}
                       </td>
                     </tr>);
@@ -303,7 +360,7 @@ const StudentTestimonialPage = () => {
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                     GPA / Score (Optional)
                   </label>
-                  <input type="number" step="0.01" value={gpa} onChange={(e: any) => setGpa(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono"/>
+                  <input type="text" placeholder="e.g. 5.00 (A+)" value={gpa} onChange={(e: any) => setGpa(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono"/>
                 </div>
               </div>
 

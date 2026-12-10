@@ -1,15 +1,15 @@
 'use client';
-import React, { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import React from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import PuckDocumentStudio from 'src/component/templates/PuckDocumentStudio';
-import IdCardPuckStudio from 'src/component/templates/IdCardPuckStudio';
-import { isIdCardTaskKey } from 'src/lib/templates/idCardPuckStarter';
+import { FiLock, FiArrowLeft } from 'react-icons/fi';
 
 const CATEGORY_BACK_ROUTE: Record<string, string> = {
     student_id_card: '/staff-panel/student-id-card-templates',
     teacher_id_card: '/staff-panel/teacher-id-card-templates',
     officer_id_card: '/staff-panel/officer-id-card-templates',
+    club_member_card: '/staff-panel/club-member-card-templates',
     tc: '/staff-panel/tc-templates',
     testimonial: '/staff-panel/testimonial-templates',
     certificate: '/staff-panel/certificate-templates',
@@ -18,110 +18,34 @@ const CATEGORY_BACK_ROUTE: Record<string, string> = {
     poster: '/staff-panel/poster-templates',
 };
 
-export default function StaffDocumentTemplatePuckEditorPage() {
+export default function StaffTemplateEditorRestrictedPage() {
     const params: any = useParams();
-    const router = useRouter();
-    const { getApiEndpoint } = useTenantWebsite();
-
+    const { tenantUrl } = useTenantWebsite();
     const category = decodeURIComponent(String(params?.category || 'student_id_card'));
-    const id = params?.id;
-    const backHref = CATEGORY_BACK_ROUTE[category] || '/staff-panel';
-
-    const [loading, setLoading] = useState(true);
-    const [template, setTemplate] = useState<any>(null);
-    const [taskKey, setTaskKey] = useState<string>(category);
-    const [error, setError] = useState('');
-
-    useEffect(() => {
-        if (!id) return;
-        let cancelled = false;
-        setLoading(true);
-        fetch(getApiEndpoint(`staff/panel/templates?category=${encodeURIComponent(category)}&id=${encodeURIComponent(String(id))}`), { cache: 'no-store' })
-            .then((r) => r.json())
-            .then((data) => {
-                if (cancelled) return;
-                if (data.success && data.record) {
-                    setTemplate(data.record);
-                    setTaskKey(data.task_key || data.record.task_key || category);
-                } else {
-                    setError(data.error || 'Template not found');
-                }
-            })
-            .catch((e) => {
-                if (!cancelled) setError(e.message || 'Failed to load template');
-            })
-            .finally(() => {
-                if (!cancelled) setLoading(false);
-            });
-        return () => {
-            cancelled = true;
-        };
-    }, [id, category, getApiEndpoint]);
-
-    const handleSave = async (payload: any) => {
-        const res = await fetch(getApiEndpoint('staff/panel/templates'), {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                id: Number(id),
-                category,
-                name: payload.name,
-                description: payload.description,
-                dimension_width: payload.dimension_width,
-                dimension_height: payload.dimension_height,
-                dimension_unit: payload.dimension_unit,
-                custom_puck_data: payload.custom_puck_data,
-                custom_puck_back_data: payload.custom_puck_back_data,
-            }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-            throw new Error(data.error || 'Failed to save template');
-        }
-    };
-
-    if (loading) {
-        return (
-            <div className="h-screen w-screen flex items-center justify-center bg-slate-950 text-slate-300 text-xs">
-                Loading School Document Puck Studio...
-            </div>
-        );
-    }
-
-    if (error || !template) {
-        return (
-            <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 text-slate-200 gap-3 p-6 text-center text-xs">
-                <h2 className="text-sm font-semibold text-white">{error || 'Template not found'}</h2>
-                <button
-                    type="button"
-                    onClick={() => router.push(backHref)}
-                    className="px-3 py-1.5 rounded bg-sky-600 text-white font-medium cursor-pointer"
-                >
-                    Back to Templates
-                </button>
-            </div>
-        );
-    }
-
-    if (isIdCardTaskKey(taskKey || category)) {
-        return (
-            <IdCardPuckStudio
-                mode="staff"
-                initialTemplate={template}
-                taskKey={taskKey}
-                onSave={handleSave}
-                onExitUrl={backHref}
-            />
-        );
-    }
+    const backHref = tenantUrl(CATEGORY_BACK_ROUTE[category] || '/staff-panel/student-id-card-templates');
 
     return (
-        <PuckDocumentStudio
-            mode="staff"
-            initialTemplate={template}
-            taskKey={taskKey}
-            onSave={handleSave}
-            onExitUrl={backHref}
-        />
+        <div className="min-h-screen w-full flex items-center justify-center p-6 bg-slate-950 text-slate-100">
+            <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-4 shadow-xl">
+                <div className="w-12 h-12 mx-auto rounded-full bg-primary/15 text-primary-light flex items-center justify-center">
+                    <FiLock className="w-5 h-5" />
+                </div>
+                <h1 className="text-base font-bold text-white">
+                    Template Design Restricted to Developers
+                </h1>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                    ID cards, admit cards, certificates, and document layouts can only be created or redesigned by authorized platform developers. Institution staff can select active templates and issue documents.
+                </p>
+                <div className="pt-2">
+                    <Link
+                        href={backHref}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
+                    >
+                        <FiArrowLeft className="w-3.5 h-3.5" />
+                        <span>Back to Templates Selection</span>
+                    </Link>
+                </div>
+            </div>
+        </div>
     );
 }

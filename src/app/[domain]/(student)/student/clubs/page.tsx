@@ -1,219 +1,383 @@
 'use client';
-import React, { useState, useEffect, useMemo } from 'react';
-import TenantLoader from 'src/component/tenant/TenantLoader';
+import React, { useState, useEffect, useCallback, useContext } from 'react';
+import Link from 'next/link';
 import { toast } from 'react-hot-toast';
-import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-const StudentClubsDashboardPage = () => {
-    const { getApiEndpoint } = useTenantWebsite();
-    const [loading, setLoading] = useState<any>(true);
-    const [clubs, setClubs] = useState<any>([]);
-    const [joiningClubId, setJoiningClubId] = useState<any>(null);
-    const [searchTerm, setSearchTerm] = useState<any>('');
-    const [categoryFilter, setCategoryFilter] = useState<any>('all');
-    const fetchStudentClubs = async () => {
-        setLoading(true);
-        try {
-            const res = await fetch(getApiEndpoint('student/clubs'));
-            if (res.ok) {
-                const responseData = await res.json();
-                const payload = responseData.payload || responseData.paylod || responseData;
-                setClubs(payload.clubs || responseData.clubs || []);
-            }
-            else {
-                toast.error('Failed to load campus clubs.');
-            }
-        }
-        catch {
-            toast.error('Failed to load campus clubs.');
-        }
-        finally {
-            setLoading(false);
-        }
-    };
-    useEffect(() => {
-        fetchStudentClubs();
-    }, [getApiEndpoint]);
-    const handleJoinClub = async (clubId: any) => {
-        setJoiningClubId(clubId);
-        try {
-            const res = await fetch(getApiEndpoint('student/clubs'), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ club_id: clubId })
-            });
-            const data = await res.json();
-            if (res.ok && data.success) {
-                toast.success(data.message || 'Joined club successfully!');
-                fetchStudentClubs();
-            }
-            else {
-                toast.error(data.error || 'Failed to join club.');
-            }
-        }
-        catch {
-            toast.error('Failed to join club.');
-        }
-        finally {
-            setJoiningClubId(null);
-        }
-    };
-    const myClubs = useMemo(() => {
-        return clubs.filter((c: any) => c.my_membership_status === 'active');
-    }, [clubs]);
-    const categories = useMemo(() => {
-        const set = new Set(clubs.map((c: any) => c.category).filter(Boolean));
-        return ['all', ...Array.from(set)];
-    }, [clubs]);
-    const filteredClubs = useMemo(() => {
-        return clubs.filter((c: any) => {
-            const matchCat = categoryFilter === 'all' || (c.category || '').toLowerCase() === categoryFilter.toLowerCase();
-            const matchSearch = searchTerm === '' ||
-                (c.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                (c.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                (c.moderator_name || '').toLowerCase().includes(searchTerm.toLowerCase());
-            return matchCat && matchSearch;
-        });
-    }, [clubs, categoryFilter, searchTerm]);
-    if (loading) {
-        return <TenantLoader fullScreen={false}/>;
-    }
-    return (<div className="w-full space-y-4">
-      <div className="w-full pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+import {
+  FiAward,
+  FiUsers,
+  FiBell,
+  FiFileText,
+  FiMessageSquare,
+  FiSend,
+  FiCheck,
+  FiLogOut,
+  FiPlus,
+  FiShield,
+} from 'react-icons/fi';
+import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 
-          <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
-            Student Clubs &amp; Societies
-          </h1>
+const EXEC_ROLES = new Set(['moderator', 'president', 'vice_president', 'general_secretary', 'secretary', 'treasurer', 'executive', 'lead']);
+
+export default function StudentClubsPage() {
+  const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [clubs, setClubs] = useState<any[]>([]);
+  const [myClubs, setMyClubs] = useState<any[]>([]);
+  const [notices, setNotices] = useState<any[]>([]);
+  const [news, setNews] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<'directory' | 'notices' | 'news' | 'chat'>('directory');
+
+  const [selectedChatClubId, setSelectedChatClubId] = useState<string>('');
+  const [chatMessages, setChatMessages] = useState<any[]>([]);
+  const [chatText, setChatText] = useState<string>('');
+  const [sendingMsg, setSendingMsg] = useState<boolean>(false);
+
+  const loadClubs = useCallback(
+    async (chatClubId?: string) => {
+      setLoading(true);
+      try {
+        const cid = chatClubId || selectedChatClubId;
+        const qs = cid ? `?chat_club_id=${cid}` : '';
+        const res = await fetch(getApiEndpoint(`student/clubs${qs}`));
+        const data = await res.json();
+        if (data.success) {
+          setClubs(data.clubs || []);
+          const mine = data.myClubs || [];
+          setMyClubs(mine);
+          setNotices(data.notices || []);
+          setNews(data.news || []);
+          if (data.chatMessages) setChatMessages(data.chatMessages);
+          if (!cid && mine.length > 0) {
+            const firstChatClub = mine.find((c: any) => c.has_chat_box && c.my_can_access_chat) || mine[0];
+            if (firstChatClub) setSelectedChatClubId(String(firstChatClub.id));
+          }
+        }
+      } catch (err) {
+        console.error('Error loading student clubs:', err);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [getApiEndpoint, selectedChatClubId]
+  );
+
+  useEffect(() => {
+    loadClubs();
+  }, [loadClubs]);
+
+  const handleJoin = async (clubId: any) => {
+    try {
+      const res = await fetch(getApiEndpoint('student/clubs'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ club_id: clubId }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Failed to join club.');
+      toast.success(data.message || 'Joined club!');
+      await loadClubs();
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleLeave = async (clubId: any) => {
+    if (!confirm('Are you sure you want to leave this club?')) return;
+    try {
+      const res = await fetch(getApiEndpoint(`student/clubs?club_id=${clubId}`), {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Failed to leave club.');
+      toast.success(data.message || 'Left club.');
+      await loadClubs();
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!chatText.trim() || !selectedChatClubId) return;
+    setSendingMsg(true);
+    try {
+      const res = await fetch(getApiEndpoint('student/clubs'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'send_message', club_id: selectedChatClubId, message: chatText.trim() }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Failed to send message.');
+      setChatText('');
+      await loadClubs(selectedChatClubId);
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setSendingMsg(false);
+    }
+  };
+
+  const isExecutiveOrMod = myClubs.some((c: any) => EXEC_ROLES.has(String(c.my_role || '').toLowerCase()));
+
+  if (loading && clubs.length === 0) {
+    return (
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 flex items-center justify-center">
+        <div className="loader loader-md" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 pb-16">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary dark:text-primary-light text-[11px] font-bold mb-1.5">
+            <FiAward className="text-xs" /> Student Activities &amp; Societies
+          </span>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Campus Clubs &amp; Societies</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Discover student organizations, participate in extracurricular activities, and collaborate with peers.
+            Join active student societies, read club notices &amp; news, and collaborate inside member chat boxes.
           </p>
         </div>
 
-        <div className="px-3 py-1.5 rounded-md bg-primary/10 border border-primary/20 text-xs font-semibold text-primary self-start sm:self-auto">
-          Enrolled Clubs: {myClubs.length}
-        </div>
+        {isExecutiveOrMod && (
+          <Link
+            href={tenantUrl ? tenantUrl('/student/clubs/moderator') : '/student/clubs/moderator'}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold shrink-0"
+          >
+            <FiShield /> Student Moderator Desk
+          </Link>
+        )}
       </div>
 
-      {myClubs.length > 0 && (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden">
-          <div className="p-3 sm:p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <div>
-              <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">My Active Club Memberships</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Organizations where your student membership is registered</p>
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-1.5 flex flex-wrap gap-1">
+        <button
+          type="button"
+          onClick={() => setActiveTab('directory')}
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+            activeTab === 'directory' ? 'bg-primary text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+          }`}
+        >
+          <FiAward /> All Clubs ({clubs.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('notices')}
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+            activeTab === 'notices' ? 'bg-primary text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+          }`}
+        >
+          <FiBell /> Club Notices ({notices.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('news')}
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+            activeTab === 'news' ? 'bg-primary text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+          }`}
+        >
+          <FiFileText /> Club News ({news.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('chat')}
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+            activeTab === 'chat' ? 'bg-primary text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+          }`}
+        >
+          <FiMessageSquare /> Club Chat
+        </button>
+      </div>
+
+      {activeTab === 'directory' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {clubs.map((club: any) => {
+            const isMember = club.my_membership_status === 'active';
+            return (
+              <div
+                key={club.id}
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary-dark dark:text-primary-light text-[10px] font-bold">
+                      {club.category || 'Club'}
+                    </span>
+                    {isMember && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary/15 text-secondary-dark dark:text-secondary-light text-[10px] font-bold capitalize">
+                        <FiCheck /> {String(club.my_role || 'Member').replace(/_/g, ' ')}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">{club.name}</h3>
+                  {club.moderator_name && (
+                    <p className="text-[11px] text-slate-500">Moderator: {club.moderator_name}</p>
+                  )}
+                  {club.description && (
+                    <div
+                      className="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 prose dark:prose-invert max-w-none"
+                      dangerouslySetInnerHTML={{ __html: club.description }}
+                    />
+                  )}
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-xs text-slate-500 flex items-center gap-1">
+                    <FiUsers className="text-primary" /> {club.total_members || 0} Members
+                  </span>
+
+                  {isMember ? (
+                    <button
+                      type="button"
+                      onClick={() => handleLeave(club.id)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary cursor-pointer"
+                    >
+                      <FiLogOut className="text-xs" /> Leave
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleJoin(club.id)}
+                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
+                    >
+                      <FiPlus className="text-xs" /> Join Club
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {activeTab === 'notices' && (
+        <div className="space-y-3">
+          {notices.length === 0 ? (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-xs text-slate-500">
+              No notices from your joined clubs yet.
             </div>
-            <span className="text-xs font-medium text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 rounded">
-              {myClubs.length} Active
-            </span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
-                <tr>
-                  <th className="py-2.5 px-3">Club Name</th>
-                  <th className="py-2.5 px-3">Category</th>
-                  <th className="py-2.5 px-3">My Role</th>
-                  <th className="py-2.5 px-3">Joined Date</th>
-                  <th className="py-2.5 px-3">Faculty Moderator</th>
-                  <th className="py-2.5 px-3 text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {myClubs.map((club: any) => (<tr key={club.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                    <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">
-                      {club.name}
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                        {club.category || 'General'}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 font-medium text-primary capitalize">
-                      {club.my_role || 'Member'}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-500 font-mono">
-                      {club.my_joined_date ? new Date(club.my_joined_date).toLocaleDateString('en-GB') : 'Active Member'}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">
-                      {club.moderator_name || 'Faculty Advisor'}
-                    </td>
-                    <td className="py-2.5 px-3 text-right">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 uppercase tracking-wider">
-                        Enrolled
-                      </span>
-                    </td>
-                  </tr>))}
-              </tbody>
-            </table>
-          </div>
-        </div>)}
-
-      <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden">
-        <div className="p-3 sm:p-4 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">Campus Clubs Directory</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Browse available campus organizations and enroll to participate</p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <select value={categoryFilter} onChange={(e: any) => setCategoryFilter(e.target.value)} className="px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-primary cursor-pointer">
-              {categories.map((c: any) => (<option key={c} value={c}>
-                  {c === 'all' ? 'All Categories' : c}
-                </option>))}
-            </select>
-
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-primary w-48 sm:w-56"/>
-          </div>
+          ) : (
+            notices.map((n: any) => (
+              <div
+                key={n.id}
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-1.5"
+              >
+                <div className="flex items-center gap-2 text-[11px]">
+                  <span className="px-2 py-0.5 rounded bg-secondary/10 text-secondary-dark dark:text-secondary-light font-semibold">
+                    {n.club_name}
+                  </span>
+                  <span className="text-slate-400">
+                    {n.published_date ? new Date(n.published_date).toLocaleDateString() : ''}
+                  </span>
+                </div>
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white">{n.title}</h4>
+                {n.description && (
+                  <div
+                    className="text-xs text-slate-600 dark:text-slate-300 prose dark:prose-invert max-w-none"
+                    dangerouslySetInnerHTML={{ __html: n.description }}
+                  />
+                )}
+              </div>
+            ))
+          )}
         </div>
+      )}
 
-        {filteredClubs.length === 0 ? (<div className="text-center py-10 text-slate-400 font-medium text-xs">
-            No campus clubs match your filter criteria.
-          </div>) : (<div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
-                <tr>
-                  <th className="py-2.5 px-3">Club Name</th>
-                  <th className="py-2.5 px-3">Category</th>
-                  <th className="py-2.5 px-3">Description</th>
-                  <th className="py-2.5 px-3">Faculty Advisor</th>
-                  <th className="py-2.5 px-3 text-center">Members</th>
-                  <th className="py-2.5 px-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {filteredClubs.map((club: any) => {
-                const isMember = club.my_membership_status === 'active';
-                const isJoining = joiningClubId === club.id;
-                return (<tr key={club.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">
-                        {club.name}
-                      </td>
-                      <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                          {club.category || 'General'}
+      {activeTab === 'news' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {news.length === 0 ? (
+            <div className="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-xs text-slate-500">
+              No news articles from your joined clubs yet.
+            </div>
+          ) : (
+            news.map((item: any) => (
+              <div
+                key={item.id}
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-2"
+              >
+                <div className="flex items-center gap-2 text-[11px]">
+                  <span className="px-2 py-0.5 rounded bg-primary/10 text-primary-dark dark:text-primary-light font-semibold">
+                    {item.club_name}
+                  </span>
+                  <span className="text-slate-400">
+                    {item.published_date ? new Date(item.published_date).toLocaleDateString() : ''}
+                  </span>
+                </div>
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h4>
+                <div
+                  className="text-xs text-slate-600 dark:text-slate-300 prose dark:prose-invert max-w-none"
+                  dangerouslySetInnerHTML={{ __html: item.content || '' }}
+                />
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {activeTab === 'chat' && (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          {myClubs.length === 0 ? (
+            <p className="text-xs text-slate-500 text-center py-8">Join a club first to participate in club chats.</p>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Club Discussion Room</h3>
+                <select
+                  value={selectedChatClubId}
+                  onChange={(e) => {
+                    setSelectedChatClubId(e.target.value);
+                    loadClubs(e.target.value);
+                  }}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold"
+                >
+                  {myClubs.map((c: any) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="h-72 overflow-y-auto p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 space-y-2.5">
+                {chatMessages.length === 0 ? (
+                  <p className="text-xs text-slate-400 text-center py-10">No messages yet. Start the conversation.</p>
+                ) : (
+                  chatMessages.map((msg: any) => (
+                    <div key={msg.id} className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs space-y-0.5">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-primary dark:text-primary-light">
+                          {msg.sender_name} ({msg.sender_type})
                         </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400 max-w-xs truncate">
-                        {club.description || 'Campus student society.'}
-                      </td>
-                      <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300 font-medium">
-                        {club.moderator_name || 'Faculty Member'}
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-mono font-medium text-slate-600 dark:text-slate-400">
-                        {club.total_members || 1}
-                      </td>
-                      <td className="py-2.5 px-3 text-right">
-                        {isMember ? (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 uppercase tracking-wider">
-                            Enrolled
-                          </span>) : (<button type="button" onClick={() => handleJoinClub(club.id)} disabled={isJoining} className="px-3 py-1 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer disabled:opacity-50">
-                            {isJoining ? 'Joining...' : 'Join Club'}
-                          </button>)}
-                      </td>
-                    </tr>);
-            })}
-              </tbody>
-            </table>
-          </div>)}
-      </div>
-    </div>);
-};
-export default StudentClubsDashboardPage;
+                        <span className="text-[10px] text-slate-400">
+                          {msg.created_at ? new Date(msg.created_at).toLocaleTimeString() : ''}
+                        </span>
+                      </div>
+                      <p className="text-slate-700 dark:text-slate-200">{msg.message}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <form onSubmit={handleSendMessage} className="flex gap-2">
+                <input
+                  type="text"
+                  value={chatText}
+                  onChange={(e) => setChatText(e.target.value)}
+                  placeholder="Write a message to your club..."
+                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                />
+                <button
+                  type="submit"
+                  disabled={sendingMsg || !chatText.trim()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                >
+                  <FiSend /> Send
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

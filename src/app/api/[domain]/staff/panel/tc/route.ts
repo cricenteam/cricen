@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server';
 import { queryDb, pool } from 'src/lib/database/db';
-import { verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
+import { verifyStudentStaffAccess, getStudentActionPermissions } from 'src/lib/middleware/student-auth';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import {
+    fetchDocumentsCache,
+    invalidateDocumentsCache,
+    invalidateStudentExitsCache,
+    invalidateStudentsCache,
+    invalidateStudentIdsCache,
+} from 'src/lib/redis/redisClient';
+
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyStudentStaffAccess(request, context, 'view');
@@ -8,12 +17,14 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const { website } = auth;
+        const academicConfig = await getWebsiteAcademicConfig(website);
+        const permissions = getStudentActionPermissions(auth);
         const { searchParams } = new URL(request.url);
         const id = searchParams.get('id');
         const studentId = searchParams.get('student_id');
         const classId = searchParams.get('class_id');
         const status = searchParams.get('status');
-        const search = searchParams.get('search')?.trim();
+        const search = searchParams.get('search')?.trim() || '';
         const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
         const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50', 10)));
         const offset = (page - 1) * limit;
@@ -30,6 +41,7 @@ export async function GET(request: any, context: any) {
              COALESCE(i.blood_group, i.data->>'blood_group') AS blood_group,
              COALESCE(i.number, i.phone, i.data->>'number') AS student_phone,
              g.data->>'father_name' AS father_name, g.data->>'mother_name' AS mother_name, g.data->>'guardian_name' AS guardian_name,
+             d.name AS department_name,
              c.name AS class_name,
              sec.name AS section_name,
              ses.name AS session_name,
@@ -39,6 +51,7 @@ export async function GET(request: any, context: any) {
       JOIN website_students s ON tc.student_id = s.id
       LEFT JOIN website_student_info i ON s.id = i.student_id
       LEFT JOIN website_student_guardians g ON s.id = g.student_id
+      LEFT JOIN website_departments d ON s.department_id = d.id
       LEFT JOIN website_classes c ON tc.last_class_id = c.id OR (tc.last_class_id IS NULL AND s.class_id = c.id)
       LEFT JOIN website_sections sec ON s.section_id = sec.id
       LEFT JOIN website_sessions ses ON s.session_id = ses.id
@@ -46,11 +59,14 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_student_tc_templates tpl ON tc.template_id = tpl.id
     `;
         if (id) {
-            const res = await queryDb(`${baseSelect} WHERE tc.website_id = $1 AND tc.id = $2 LIMIT 1`, [website.id, id]);
-            if (res.rows.length === 0) {
+            const singleTc = await fetchDocumentsCache(website.id, `tc:id:${id}`, async () => {
+                const res = await queryDb(`${baseSelect} WHERE tc.website_id = $1 AND tc.id = $2 LIMIT 1`, [website.id, id]);
+                return res.rows[0] || null;
+            }, 60);
+            if (!singleTc) {
                 return NextResponse.json({ success: false, error: 'Transfer Certificate not found.' }, { status: 404 });
             }
-            return NextResponse.json({ success: true, payload: { tc: res.rows[0] } });
+            return NextResponse.json({ success: true, academicConfig, permissions, payload: { tc: singleTc } });
         }
         const conditions = ['tc.website_id = $1'];
         const values = [website.id];
@@ -80,21 +96,21 @@ export async function GET(request: any, context: any) {
             pIdx++;
         }
         const whereClause = `WHERE ${conditions.join(' AND ')}`;
-        const [countRes, listRes] = await Promise.all([
-            queryDb(`SELECT COUNT(*) AS total
+        const cacheKey = `tc:list:${studentId || ''}:${classId || ''}:${status || ''}:${search}:${page}:${limit}`;
+        const listPayload = await fetchDocumentsCache(website.id, cacheKey, async () => {
+            const [countRes, listRes] = await Promise.all([
+                queryDb(`SELECT COUNT(*) AS total
          FROM website_student_tcs tc
          JOIN website_students s ON tc.student_id = s.id
          LEFT JOIN website_student_info i ON s.id = i.student_id
          ${whereClause}`, values),
-            queryDb(`${baseSelect}
+                queryDb(`${baseSelect}
          ${whereClause}
          ORDER BY tc.id DESC
          LIMIT $${pIdx++} OFFSET $${pIdx++}`, [...values, limit, offset]),
-        ]);
-        const total = parseInt(countRes.rows[0]?.total || '0', 10);
-        return NextResponse.json({
-            success: true,
-            payload: {
+            ]);
+            const total = parseInt(countRes.rows[0]?.total || '0', 10);
+            return {
                 tcs: listRes.rows,
                 pagination: {
                     page,
@@ -102,7 +118,13 @@ export async function GET(request: any, context: any) {
                     total,
                     totalPages: Math.ceil(total / limit),
                 },
-            },
+            };
+        }, 60);
+        return NextResponse.json({
+            success: true,
+            academicConfig,
+            permissions,
+            payload: listPayload,
         });
     }
     catch (err: any) {
@@ -119,7 +141,7 @@ export async function POST(request: any, context: any) {
         }
         const { website, staffSession } = auth;
         const body = await request.json();
-        const staffId = staffSession?.id || staffSession?.staff?.id || null;
+        const staffId = auth.staff?.id || staffSession?.staff?.id || staffSession?.staff_id || staffSession?.id || null;
         const { student_id, tc_number, template_id, admission_date, leaving_date = new Date().toISOString().split('T')[0], last_class_id, last_class_passed, promoted_class = 'Promoted to Next Grade', reason_for_leaving, destination_school = '', dues_status = 'Cleared', conduct = 'Good', remarks = '', status = 'issued', custom_data = {}, } = body;
         if (!student_id) {
             return NextResponse.json({ success: false, error: 'Student is required.' }, { status: 400 });
@@ -207,7 +229,21 @@ export async function POST(request: any, context: any) {
         await client.query(`INSERT INTO website_student_info (website_id, student_id, is_active, updated_at)
        VALUES ($1, $2, FALSE, CURRENT_TIMESTAMP)
        ON CONFLICT (student_id) DO UPDATE SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP`, [website.id, student_id]);
+        await client.query(`UPDATE website_students SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND website_id = $2`, [student_id, website.id]);
+        try {
+            await client.query(
+                `INSERT INTO website_issued_documents (website_id, template_id, task_type, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
+                 VALUES ($1, $2, 'tc', 'student_tc', $3, 'student', $4, $5, $6)`,
+                [website.id, template_id || null, generatedTcNo, student_id, JSON.stringify({ leaving_date, reason_for_leaving, destination_school, last_class_passed: last_class_passed || student.class_name }), staffId]
+            );
+        } catch {}
         await client.query('COMMIT');
+        await Promise.all([
+            invalidateDocumentsCache(website.id),
+            invalidateStudentExitsCache(website.id),
+            invalidateStudentsCache(website.id),
+            invalidateStudentIdsCache(website.id),
+        ]);
         return NextResponse.json({
             success: true,
             message: 'Transfer Certificate issued successfully and exit recorded.',
@@ -248,6 +284,7 @@ export async function PUT(request: any, context: any) {
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Transfer certificate not found.' }, { status: 404 });
         }
+        await invalidateDocumentsCache(website.id);
         return NextResponse.json({
             success: true,
             message: 'Transfer Certificate updated successfully.',
@@ -275,6 +312,12 @@ export async function DELETE(request: any, context: any) {
         if (deleteRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Transfer certificate not found.' }, { status: 404 });
         }
+        await Promise.all([
+            invalidateDocumentsCache(website.id),
+            invalidateStudentExitsCache(website.id),
+            invalidateStudentsCache(website.id),
+            invalidateStudentIdsCache(website.id),
+        ]);
         return NextResponse.json({ success: true, message: 'Transfer certificate record deleted successfully.' });
     }
     catch (err: any) {

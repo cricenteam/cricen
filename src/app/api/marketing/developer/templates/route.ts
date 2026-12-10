@@ -15,7 +15,7 @@ function generateSlug(text: any) {
 }
 export async function GET(request: any) {
     try {
-        const auth = await hasModulePermission(request, ['templates', 'developer-id']);
+        const auth = await hasModulePermission(request, ['templates', 'developer-id'], 'view');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Unauthorized' }, { status: auth.status || 401 });
         }
@@ -113,7 +113,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, ['templates', 'developer-id']);
+        const auth = await hasModulePermission(request, ['templates', 'developer-id'], 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: 403 });
         }

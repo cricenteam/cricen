@@ -26,6 +26,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
     }, [getApiEndpoint]);
     const coreLinks = [
         { label: 'Overview', href: '/officer' },
+        { label: 'Notices', href: '/officer/notices' },
         { label: 'IDCard', href: '/officer/id-card' },
     ];
     const moduleLinks: any[] = [];

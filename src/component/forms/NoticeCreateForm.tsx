@@ -1,8 +1,11 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { toast } from 'react-hot-toast';
 import { FiPlusCircle, FiUploadCloud, FiPaperclip } from 'react-icons/fi';
-const NoticeCreateForm = ({ onSuccess, onCancel, endpoint = '/api/notices' }: any) => {
+import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+const NoticeCreateForm = ({ onSuccess, onCancel, endpoint }: any) => {
+    const { getApiEndpoint } = useContext<any>(TenantWebsiteContext) || {};
+    const targetEndpoint = endpoint || (getApiEndpoint ? getApiEndpoint('staff/panel/notices') : '');
     const [title, setTitle] = useState<any>('');
     const [link, setLink] = useState<any>('');
     const [pdfFile, setPdfFile] = useState<any>(null);
@@ -13,6 +16,11 @@ const NoticeCreateForm = ({ onSuccess, onCancel, endpoint = '/api/notices' }: an
         if (file) {
             if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
                 toast.error('Please select a valid PDF file.');
+                e.target.value = '';
+                return;
+            }
+            if (file.size > 25 * 1024 * 1024) {
+                toast.error('File size exceeds 25MB limit.');
                 e.target.value = '';
                 return;
             }
@@ -27,6 +35,8 @@ const NoticeCreateForm = ({ onSuccess, onCancel, endpoint = '/api/notices' }: an
         }
         setSubmitting(true);
         try {
+            if (!targetEndpoint)
+                throw new Error('Notice API endpoint not resolved');
             let res;
             if (pdfFile) {
                 const formData = new FormData();
@@ -35,13 +45,13 @@ const NoticeCreateForm = ({ onSuccess, onCancel, endpoint = '/api/notices' }: an
                 if (link.trim())
                     formData.append('drive_url', link.trim());
                 formData.append('pdf', pdfFile);
-                res = await fetch(endpoint, {
+                res = await fetch(targetEndpoint, {
                     method: 'POST',
                     body: formData,
                 });
             }
             else {
-                res = await fetch(endpoint, {
+                res = await fetch(targetEndpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -76,7 +86,7 @@ const NoticeCreateForm = ({ onSuccess, onCancel, endpoint = '/api/notices' }: an
         <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">
           Notice Title *
         </label>
-        <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white outline-none focus:bg-white focus:border-primary"/>
+        <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} placeholder="Enter notice headline..." className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white outline-none focus:bg-white focus:border-primary"/>
       </div>
 
 
@@ -85,7 +95,7 @@ const NoticeCreateForm = ({ onSuccess, onCancel, endpoint = '/api/notices' }: an
           <FiUploadCloud className="text-primary"/> Attach Official PDF (Uploaded to Cloudinary CDN)
         </label>
         <input type="file" accept="application/pdf" onChange={handleFileChange} className="block w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"/>
-        {pdfFile && (<p className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-1 font-medium">
+        {pdfFile && (<p className="text-xs text-secondary-dark dark:text-secondary-light flex items-center gap-1 mt-1 font-medium">
             <FiPaperclip className="w-3.5 h-3.5"/>
             <span>Selected: {pdfFile.name} ({(pdfFile.size / 1024).toFixed(1)} KB)</span>
           </p>)}
@@ -95,7 +105,7 @@ const NoticeCreateForm = ({ onSuccess, onCancel, endpoint = '/api/notices' }: an
         <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">
           Optional Drive or External Document Link
         </label>
-        <input type="url" value={link} onChange={(e: any) => setLink(e.target.value)} className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white outline-none focus:bg-white focus:border-primary"/>
+        <input type="url" value={link} onChange={(e: any) => setLink(e.target.value)} placeholder="https://drive.google.com/..." className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white outline-none focus:bg-white focus:border-primary"/>
       </div>
 
       <div className="flex items-center gap-2.5 mt-2">

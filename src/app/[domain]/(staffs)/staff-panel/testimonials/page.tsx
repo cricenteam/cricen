@@ -286,12 +286,12 @@ export default function TestimonialPage() {
                           <div className="text-slate-500 truncate max-w-xs">{t.conduct}</div>
                         </td>
                         <td className="px-3.5 py-2.5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:bg-secondary/15 dark:text-secondary-light">
                             {t.status}
                           </span>
                         </td>
                         <td className="px-3.5 py-2.5 text-right">
-                          <button type="button" onClick={() => handleDeleteTestimonial(t.id)} className="p-1 rounded text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer" title="Delete Testimonial">
+                          <button type="button" onClick={() => handleDeleteTestimonial(t.id)} className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer" title="Delete Testimonial">
                             <FiTrash2 />
                           </button>
                         </td>
@@ -360,7 +360,7 @@ export default function TestimonialPage() {
               </div>
 
               <div className="pt-2">
-                <button type="button" onClick={handleIssueAndSaveTestimonial} disabled={isSaving || !selectedStudent} className="w-full py-2 px-3 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs shadow-xs cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50">
+                <button type="button" onClick={handleIssueAndSaveTestimonial} disabled={isSaving || !selectedStudent} className="w-full py-2 px-3 rounded bg-secondary hover:bg-secondary-dark text-white font-medium text-xs shadow-xs cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50">
                   <FiSave /> {isSaving ? 'Issuing...' : 'Issue & Record in Database'}
                 </button>
               </div>

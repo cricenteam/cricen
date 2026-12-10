@@ -21,7 +21,7 @@ function computeExportCanvasPixels(w: any, h: any, unit: any) {
 }
 export default function StaffPostersHubPage() {
     const router = useRouter();
-    const { website, getApiEndpoint } = useTenantWebsite();
+    const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [posters, setPosters] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [searchQuery, setSearchQuery] = useState<any>('');
@@ -154,7 +154,7 @@ export default function StaffPostersHubPage() {
             <h1 className="text-lg font-bold text-slate-900 dark:text-white">
               Website Posters &amp; Visual Studio
             </h1>
-            <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+            <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-primary/10 text-primary dark:text-primary-light border border-primary/25">
               Staff Portal
             </span>
           </div>
@@ -164,10 +164,10 @@ export default function StaffPostersHubPage() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <Link href="/staff-panel/poster-templates" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
+          <Link href={tenantUrl('/staff-panel/poster-templates')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
             Base Templates
           </Link>
-          <Link href="/staff-panel/posters/studio/new" className="px-3.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer">
+          <Link href={tenantUrl('/staff-panel/posters/studio/new')} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer">
             + Create New Poster
           </Link>
         </div>
@@ -175,7 +175,7 @@ export default function StaffPostersHubPage() {
 
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800 shadow-2xs">
         <div className="w-full sm:w-72">
-          <input type="text" value={searchQuery} onChange={(e: any) => setSearchQuery(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-sky-500"/>
+          <input type="text" placeholder="Search posters..." value={searchQuery} onChange={(e: any) => setSearchQuery(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-primary"/>
         </div>
 
         <div className="flex items-center gap-3 w-full sm:w-auto justify-end text-xs">
@@ -199,7 +199,7 @@ export default function StaffPostersHubPage() {
             Loading institution posters...
           </div>
         </div>) : filteredPosters.length === 0 ? (<div className="w-full py-14 px-6 flex flex-col items-center justify-center text-center bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 space-y-3">
-          <div className="p-3 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-100 dark:border-sky-900 text-sky-600 dark:text-sky-400 font-mono text-xs font-semibold">
+          <div className="p-3 rounded-full bg-primary/10 border border-primary/25 text-primary dark:text-primary-light font-mono text-xs font-semibold">
             POSTERS &bull; CANVAS
           </div>
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -211,7 +211,7 @@ export default function StaffPostersHubPage() {
                 : 'Your school website does not have any custom posters yet. Launch the Visual Studio to design admission banners, announcements, and flyers with custom dimensions.'}
           </p>
           <div className="pt-2">
-            <Link href="/staff-panel/posters/studio/new" className="px-4 py-2 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow transition-colors cursor-pointer inline-block">
+            <Link href={tenantUrl('/staff-panel/posters/studio/new')} className="px-4 py-2 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow transition-colors cursor-pointer inline-block">
               + Create Your First Poster
             </Link>
           </div>
@@ -225,7 +225,7 @@ export default function StaffPostersHubPage() {
                   {hasDocumentPuckLayout(poster) || poster.custom_html || poster.html_content ? (<div className="w-full h-full p-2 overflow-hidden bg-white transition-transform duration-200 group-hover:scale-105 pointer-events-none select-none">
                       <DocumentTemplateRenderer template={poster} replacements={posterReplacements} className="w-full h-full"/>
                     </div>) : (<div className="flex flex-col items-center justify-center p-4 text-center space-y-2">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-sky-400 bg-sky-950/60 px-2.5 py-0.5 rounded border border-sky-800">
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-primary-light bg-primary/15 px-2.5 py-0.5 rounded border border-primary/30">
                         {isPortrait ? 'Portrait Poster' : 'Landscape Poster'}
                       </span>
                       <h4 className="text-xs font-semibold text-slate-200 line-clamp-2 max-w-[200px]">
@@ -246,13 +246,13 @@ export default function StaffPostersHubPage() {
                   </div>
 
                   {poster.is_default && (<div className="absolute top-2.5 right-2.5 z-10">
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-600/40 shadow">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-secondary/20 text-secondary-light border border-secondary/40 shadow">
                         School Default
                       </span>
                     </div>)}
 
                   <div className="absolute inset-0 bg-slate-950/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-4">
-                    <Link href={`/staff-panel/posters/studio/${poster.id}`} className="px-3.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow transition-colors">
+                    <Link href={tenantUrl(`/staff-panel/posters/studio/${poster.id}`)} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow transition-colors">
                       Edit in Puck Studio
                     </Link>
                   </div>
@@ -292,11 +292,11 @@ export default function StaffPostersHubPage() {
                   </div>
 
                   <div className="flex items-center gap-1">
-                    <Link href={`/staff-panel/posters/studio/${poster.id}`} className="px-2.5 py-1 text-[11px] font-semibold rounded bg-sky-600 hover:bg-sky-500 text-white transition-colors cursor-pointer">
+                    <Link href={`/staff-panel/posters/studio/${poster.id}`} className="px-2.5 py-1 text-[11px] font-semibold rounded bg-primary hover:bg-primary text-white transition-colors cursor-pointer">
                       Studio
                     </Link>
 
-                    <button type="button" onClick={() => handleDeletePoster(poster)} disabled={isCurrentlyDeleting} className="px-2 py-1 text-[11px] font-medium rounded border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer disabled:opacity-50" title="Delete poster">
+                    <button type="button" onClick={() => handleDeletePoster(poster)} disabled={isCurrentlyDeleting} className="px-2 py-1 text-[11px] font-medium rounded border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 transition-colors cursor-pointer disabled:opacity-50" title="Delete poster">
                       Delete
                     </button>
                   </div>

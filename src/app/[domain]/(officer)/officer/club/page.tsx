@@ -136,20 +136,20 @@ export default function OfficerClubPage() {
           <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Registered Clubs</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{clubs.length}</span>
-            <span className="text-[10px] text-emerald-600">{activeClubsCount} active</span>
+            <span className="text-[10px] text-secondary dark:text-secondary-light">{activeClubsCount} active</span>
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Student Members</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono">{totalMembersCount}</span>
+            <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">{totalMembersCount}</span>
             <span className="text-[10px] text-slate-500">Enrolled seats</span>
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Club Notices</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 font-mono">{totalNoticesCount}</span>
+            <span className="text-lg font-semibold text-primary font-mono">{totalNoticesCount}</span>
             <span className="text-[10px] text-slate-500">Published</span>
           </div>
         </div>
@@ -309,8 +309,8 @@ export default function OfficerClubPage() {
                         <span
                           className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${
                             row.is_active !== false
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400'
-                              : 'bg-slate-100 text-slate-600 border-slate-200'
+                              ? 'bg-secondary/15 text-secondary-dark border-secondary/30 dark:text-secondary-light'
+                              : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400'
                           }`}
                         >
                           {row.is_active !== false ? 'Active' : 'Inactive'}
@@ -364,7 +364,15 @@ export default function OfficerClubPage() {
                       <td className="px-3 py-2 uppercase text-[10px] font-semibold">{m.role}</td>
                       <td className="px-3 py-2 font-mono text-[11px]">{m.joined_date ? new Date(m.joined_date).toLocaleDateString() : '—'}</td>
                       <td className="px-3 py-2">
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-medium border ${
+                            m.status === 'active'
+                              ? 'bg-secondary/15 text-secondary-dark border-secondary/30 dark:text-secondary-light'
+                              : m.status === 'pending'
+                              ? 'bg-primary/10 text-primary-dark border-primary/25 dark:text-primary-light'
+                              : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400'
+                          }`}
+                        >
                           {m.status}
                         </span>
                       </td>

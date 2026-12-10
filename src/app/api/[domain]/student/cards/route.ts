@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStudentSession } from 'src/lib/middleware/students';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { buildStudentScopeSql } from 'src/lib/exams/examHelpers';
+import { fetchDocumentsCache } from 'src/lib/redis/redisClient';
+
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -15,6 +19,8 @@ export async function GET(request: any, context: any) {
         if (session.website_id && String(session.website_id) !== String(website.id)) {
             return NextResponse.json({ success: false, error: 'Forbidden: Access denied to foreign institution resources.' }, { status: 403 });
         }
+        const academicConfig = await getWebsiteAcademicConfig(website);
+        const cached = await fetchDocumentsCache(website.id, `student:cards:${session.id}`, async () => {
         const studentId = session.id;
         const studentRes = await queryDb(`SELECT s.id, s.website_id, s.registration_no, s.roll_no, i.student_unique_id,
               s.class_id, s.section_id, s.session_id, s.department_id,
@@ -47,7 +53,7 @@ export async function GET(request: any, context: any) {
        WHERE s.id = $1 AND s.website_id = $2
        LIMIT 1`, [studentId, website.id]);
         if (studentRes.rows.length === 0) {
-            return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
+            return { notFound: true };
         }
         const rawStudent = studentRes.rows[0];
         const formattedStudent: any = {
@@ -70,28 +76,29 @@ export async function GET(request: any, context: any) {
         catch (e: any) {
             console.warn('Note: website_student_ids lookup:', e.message);
         }
-        if (!rawIdCard) {
-            const expiry = new Date();
-            expiry.setFullYear(expiry.getFullYear() + 1);
-            rawIdCard = {
-                card_number: `ID-${formattedStudent.registration_number || formattedStudent.id}`,
-                issue_date: rawStudent.admission_date || new Date().toISOString().split('T')[0],
-                expiry_date: expiry.toISOString().split('T')[0],
+        const isIdCardIssued = Boolean(rawIdCard && rawIdCard.card_status !== 'revoked');
+        const idCard = rawIdCard
+            ? {
+                id_card_no: rawIdCard.card_number,
+                issue_date: rawIdCard.issue_date,
+                expiry_date: rawIdCard.expiry_date,
+                status: rawIdCard.card_status || 'active',
+                barcode_data: rawIdCard.barcode_data || formattedStudent.registration_number,
+                isProvided: isIdCardIssued,
+            }
+            : {
+                id_card_no: `ID-${formattedStudent.registration_number || formattedStudent.id}`,
+                issue_date: rawStudent.admission_date || null,
+                expiry_date: null,
+                status: 'not_issued',
                 barcode_data: rawStudent.student_unique_id || formattedStudent.registration_number,
-                card_status: 'active'
+                isProvided: false,
             };
-        }
-        const idCard = {
-            id_card_no: rawIdCard.card_number,
-            issue_date: rawIdCard.issue_date,
-            expiry_date: rawIdCard.expiry_date,
-            status: rawIdCard.card_status || 'active',
-            barcode_data: rawIdCard.barcode_data || formattedStudent.registration_number
-        };
         let idTemplate = null;
         try {
             if (rawStudent.class_id) {
-                const classTplRes = await queryDb(`SELECT st.id, st.name, st.html_content, st.html_back_content, st.css_content,
+                const classTplRes = await queryDb(`SELECT st.id, st.name, st.puck_data, st.puck_back_data,
+                  st.html_content, st.html_back_content, st.css_content,
                   st.dimension_width, st.dimension_height, st.dimension_unit
            FROM website_class_student_id_templates ct
            JOIN system_student_id_templates st ON st.id = ct.system_template_id
@@ -103,10 +110,15 @@ export async function GET(request: any, context: any) {
             }
             if (!idTemplate) {
                 const webTplRes = await queryDb(`SELECT wt.id, wt.name,
+                  COALESCE(wt.custom_puck_data, st.puck_data) AS puck_data,
+                  COALESCE(wt.custom_puck_back_data, st.puck_back_data) AS puck_back_data,
+                  wt.custom_puck_data, wt.custom_puck_back_data,
                   COALESCE(wt.custom_html, st.html_content) AS html_content,
                   COALESCE(wt.custom_html_back, st.html_back_content) AS html_back_content,
                   COALESCE(wt.custom_css, st.css_content) AS css_content,
-                  st.dimension_width, st.dimension_height, st.dimension_unit
+                  COALESCE(wt.dimension_width, st.dimension_width) AS dimension_width,
+                  COALESCE(wt.dimension_height, st.dimension_height) AS dimension_height,
+                  COALESCE(wt.dimension_unit, st.dimension_unit) AS dimension_unit
            FROM website_student_id_templates wt
            LEFT JOIN system_student_id_templates st ON wt.system_template_id = st.id
            WHERE wt.website_id = $1 AND wt.is_default = TRUE
@@ -116,7 +128,7 @@ export async function GET(request: any, context: any) {
                 }
             }
             if (!idTemplate) {
-                const sysTplRes = await queryDb(`SELECT id, name, html_content, html_back_content, css_content,
+                const sysTplRes = await queryDb(`SELECT id, name, puck_data, puck_back_data, html_content, html_back_content, css_content,
                   dimension_width, dimension_height, dimension_unit
            FROM system_student_id_templates
            WHERE is_active = TRUE
@@ -132,25 +144,17 @@ export async function GET(request: any, context: any) {
         }
         let admitCards: any[] = [];
         try {
+            const examParams: any[] = [studentId, website.id];
+            const scopeSql = buildStudentScopeSql('e', rawStudent, academicConfig, examParams);
             const examsRes = await queryDb(`SELECT e.id, e.name, e.term, e.exam_category, e.start_date, e.end_date, e.status, e.is_published,
                 cand.candidate_status, cand.admit_card_number, cand.applied_date
          FROM website_exams e
          LEFT JOIN website_exam_candidates cand 
            ON cand.exam_id = e.id AND cand.student_id = $1 AND cand.website_id = e.website_id
          WHERE e.website_id = $2 
-           AND (e.department_id IS NULL OR $3::bigint IS NULL OR e.department_id = $3)
-           AND (e.session_id IS NULL OR $4::bigint IS NULL OR e.session_id = $4)
-           AND (e.class_id IS NULL OR $5::bigint IS NULL OR e.class_id = $5)
-           AND (e.section_id IS NULL OR $6::bigint IS NULL OR e.section_id = $6)
+           ${scopeSql}
            AND e.is_published = TRUE
-         ORDER BY e.start_date DESC`, [
-                studentId,
-                website.id,
-                rawStudent.department_id || null,
-                rawStudent.session_id || null,
-                rawStudent.class_id || null,
-                rawStudent.section_id || null
-            ]);
+         ORDER BY e.start_date DESC`, examParams);
             const examIds = examsRes.rows.map((r: any) => r.id);
             const routinesByExam = new Map<number, any[]>();
             if (examIds.length > 0) {
@@ -179,8 +183,7 @@ export async function GET(request: any, context: any) {
             admitCards = examsRes.rows.map((exam: any) => {
                 const isProvided = exam.candidate_status === 'approved' ||
                     exam.candidate_status === 'admit_issued' ||
-                    Boolean(exam.admit_card_number) ||
-                    true;
+                    Boolean(exam.admit_card_number);
                 const realRoutines = routinesByExam.get(Number(exam.id)) || [];
                 const examStart = exam.start_date ? new Date(exam.start_date) : new Date();
                 const schedules = realRoutines.length > 0
@@ -288,6 +291,18 @@ export async function GET(request: any, context: any) {
             status_label: 'Enrolled & Verified',
             barcode_data: formattedStudent.registration_number
         };
+        let clubMemberCards: any[] = [];
+        try {
+            const clubRes = await queryDb(`
+                SELECT cid.id, cid.card_number, cid.member_role, cid.issue_date, cid.expiry_date, cid.valid_upto, cid.card_status, cid.barcode_data,
+                       c.name AS club_name, c.category AS club_category
+                FROM website_club_member_ids cid
+                JOIN website_clubs c ON c.id = cid.club_id
+                WHERE cid.website_id = $1 AND cid.student_id = $2
+                ORDER BY cid.id DESC
+            `, [website.id, studentId]);
+            clubMemberCards = clubRes.rows || [];
+        } catch {}
         const cards = [
             {
                 id: `id-card-${idCard.id_card_no}`,
@@ -298,11 +313,11 @@ export async function GET(request: any, context: any) {
                 card_number: idCard.id_card_no,
                 issue_date: idCard.issue_date,
                 expiry_date: idCard.expiry_date,
-                status: idCard.status || 'active',
-                status_label: 'Active & Verified',
-                is_downloadable: true,
-                gradient: 'from-blue-600 via-indigo-600 to-sky-700',
-                accent_color: '#3b82f6',
+                status: idCard.status || 'not_issued',
+                status_label: isIdCardIssued ? 'Active & Verified' : 'Not Yet Issued',
+                is_downloadable: isIdCardIssued,
+                gradient: 'from-primary via-primary-dark to-slate-900',
+                accent_color: '#1e293b',
                 details: {
                     class_name: formattedStudent.class_name,
                     section_name: formattedStudent.section_name,
@@ -324,8 +339,8 @@ export async function GET(request: any, context: any) {
                 status: 'active',
                 status_label: 'Enrolled & Verified',
                 is_downloadable: true,
-                gradient: 'from-emerald-700 via-teal-700 to-cyan-800',
-                accent_color: '#10b981',
+                gradient: 'from-secondary via-secondary-dark to-slate-900',
+                accent_color: '#0f766e',
                 details: {
                     unique_id: registrationCard.student_unique_id,
                     class_name: formattedStudent.class_name,
@@ -346,8 +361,8 @@ export async function GET(request: any, context: any) {
                 status: 'active',
                 status_label: 'Good Standing',
                 is_downloadable: true,
-                gradient: 'from-purple-700 via-violet-700 to-indigo-800',
-                accent_color: '#8b5cf6',
+                gradient: 'from-primary-dark via-primary to-slate-900',
+                accent_color: '#334155',
                 details: {
                     borrow_limit: `${libraryCard.borrow_limit} Books`,
                     active_loans: `${libraryCard.active_loans} Borrowed`,
@@ -367,8 +382,8 @@ export async function GET(request: any, context: any) {
                 status: 'active',
                 status_label: 'Active Resident',
                 is_downloadable: true,
-                gradient: 'from-amber-600 via-orange-600 to-rose-700',
-                accent_color: '#f59e0b',
+                gradient: 'from-secondary-dark via-primary to-slate-900',
+                accent_color: '#475569',
                 details: {
                     hostel_name: residenceCard.hostel_name,
                     room_number: residenceCard.room_number,
@@ -390,13 +405,34 @@ export async function GET(request: any, context: any) {
                 status_label: ac.isProvided ? 'Issued & Ready' : 'Pending Clearance',
                 is_downloadable: Boolean(ac.isProvided),
                 gradient: 'from-slate-800 via-slate-900 to-slate-950',
-                accent_color: '#0284c7',
+                accent_color: '#1e293b',
                 details: {
                     examination: ac.name,
                     term: ac.term || 'Term Final',
                     schedules_count: `${ac.schedules?.length || 0} Subjects`
                 },
                 data: ac
+            })),
+            ...clubMemberCards.map((cc: any) => ({
+                id: `club-card-${cc.id}`,
+                type: 'club_card',
+                title: `${cc.club_name} Member Card`,
+                subtitle: `Role: ${cc.member_role || 'Member'} • ${cc.club_category || 'Campus Club'}`,
+                badge: 'Club Pass',
+                card_number: cc.card_number,
+                issue_date: cc.issue_date ? new Date(cc.issue_date).toLocaleDateString('en-GB') : 'Issued',
+                expiry_date: cc.valid_upto || 'Active Session',
+                status: cc.card_status || 'active',
+                status_label: cc.card_status === 'active' ? 'Active Member Pass' : String(cc.card_status || 'inactive').toUpperCase(),
+                is_downloadable: cc.card_status !== 'revoked',
+                gradient: 'from-primary via-secondary-dark to-slate-900',
+                accent_color: '#0f172a',
+                details: {
+                    club: cc.club_name,
+                    role: cc.member_role || 'Member',
+                    valid_upto: cc.valid_upto || 'Active',
+                },
+                data: cc
             }))
         ];
         const institution = {
@@ -421,7 +457,7 @@ export async function GET(request: any, context: any) {
             residenceCard,
             registrationCard,
         };
-        return NextResponse.json({
+        return {
             success: true,
             student: formattedStudent,
             institution,
@@ -434,8 +470,12 @@ export async function GET(request: any, context: any) {
             residenceCard,
             registrationCard,
             payload,
-            paylod: payload
-        });
+        };
+        }, 60);
+        if ((cached as any)?.notFound) {
+            return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
+        }
+        return NextResponse.json(cached);
     }
     catch (error: any) {
         console.error('Error fetching student cards:', error);

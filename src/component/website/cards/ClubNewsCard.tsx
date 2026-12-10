@@ -14,15 +14,16 @@ const ClubNewsCard = ({ clubNews, href, className = '' }: any) => {
         return null;
     if (storedCard)
         return <>{storedCard}</>;
-    const { title, content, summary, image_url, club_name, created_at, slug, id } = clubNews;
+    const { title, content, summary, image_url, image, club_name, created_at, slug, id } = clubNews;
+    const displayImage = image_url || image;
     const newsDate = created_at ? new Date(created_at) : null;
     const targetHref = tenantUrl(href || `/club-news/${slug || id}`);
     const excerpt = summary || (content ? content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() : '');
     return (<motion.div whileHover={{ y: -5, transition: { duration: 0.2 } }} className="h-full">
       <Link href={targetHref} style={themeCard.cardStyle} className={`bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-lg hover:shadow-primary/5 hover:border-primary/40 transition-colors duration-200 flex flex-col justify-between overflow-hidden group h-full ${themeCard.cardClassName} ${className}`}>
       <div>
-        {image_url && (<div className="w-full aspect-[16/9] bg-slate-100 dark:bg-slate-800 relative overflow-hidden">
-            <Image src={image_url} alt={title || 'Club Bulletin'} width={500} height={300} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" unoptimized={image_url.startsWith('http')}/>
+        {displayImage && (<div className="w-full aspect-[16/9] bg-slate-100 dark:bg-slate-800 relative overflow-hidden">
+            <Image src={displayImage} alt={title || 'Club Bulletin'} width={500} height={300} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" unoptimized={displayImage.startsWith('http')}/>
           </div>)}
 
         <div className="p-4 sm:p-5 space-y-1.5">

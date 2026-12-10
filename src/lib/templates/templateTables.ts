@@ -119,6 +119,18 @@ export const ALL_TASKS: TaskTemplateConfig[] = [
     title: 'Admission & Exam Admit Card Templates',
     defaultWidth: 210.00,
     defaultHeight: 297.00
+  },
+  {
+    key: 'club_member_card',
+    aliases: ['club_member_card', 'club-member-card', 'club_member_id', 'club-member-id', 'club_member_card_templates', 'club-member-card-templates', 'club_id', 'club-id'],
+    category: 'club_member_card',
+    systemTable: 'system_club_member_card_templates',
+    websiteTable: 'website_club_member_card_templates',
+    title: 'Club Member ID Card Templates',
+    defaultWidth: 86.00,
+    defaultHeight: 54.00,
+    defaultUnit: 'mm',
+    supportsBackSide: true
   }
 ];
 
