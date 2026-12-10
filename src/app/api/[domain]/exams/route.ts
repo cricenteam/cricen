@@ -16,6 +16,7 @@ export async function GET(request: any, context: any) {
         const departmentId = searchParams.get('department_id');
         const classId = searchParams.get('class_id');
         const sessionId = searchParams.get('session_id');
+        const semesterId = searchParams.get('semester_id');
         const sectionId = searchParams.get('section_id');
         const examCategory = searchParams.get('exam_category');
         const status = searchParams.get('status');
@@ -40,6 +41,10 @@ export async function GET(request: any, context: any) {
             params.push(sessionId);
             whereClause += ` AND e.session_id = $${params.length}`;
         }
+        if (semesterId && semesterId !== 'all') {
+            params.push(semesterId);
+            whereClause += ` AND e.semester_id = $${params.length}`;
+        }
         if (sectionId && sectionId !== 'all') {
             params.push(sectionId);
             whereClause += ` AND e.section_id = $${params.length}`;
@@ -60,6 +65,7 @@ export async function GET(request: any, context: any) {
              c.name AS class_name,
              c.code AS class_code,
              s.name AS session_name,
+             sem.name AS semester_name,
              sec.name AS section_name,
              COALESCE(cand.candidate_count, 0)::int AS candidate_count,
              COALESCE(fees.fee_count, 0)::int AS fee_count,
@@ -71,6 +77,7 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_departments d ON d.id = e.department_id AND d.website_id = e.website_id
       LEFT JOIN website_classes c ON c.id = e.class_id AND c.website_id = e.website_id
       LEFT JOIN website_sessions s ON s.id = e.session_id AND s.website_id = e.website_id
+      LEFT JOIN website_semesters sem ON sem.id = e.semester_id AND sem.website_id = e.website_id
       LEFT JOIN website_sections sec ON sec.id = e.section_id AND sec.website_id = e.website_id
       LEFT JOIN (
         SELECT exam_id, COUNT(*)::int AS candidate_count
@@ -137,6 +144,7 @@ export async function POST(request: any, context: any) {
             department_id,
             class_id,
             session_id,
+            semester_id,
             section_id,
             name,
             term,
@@ -157,19 +165,21 @@ export async function POST(request: any, context: any) {
         }
         const resolvedDeptId = academicConfig.use_department && department_id ? Number(department_id) : null;
         const resolvedSessionId = academicConfig.use_session && session_id ? Number(session_id) : null;
+        const resolvedSemesterId = academicConfig.use_semester && semester_id ? Number(semester_id) : null;
         const resolvedClassId = academicConfig.use_class && class_id ? Number(class_id) : null;
         const resolvedSectionId = academicConfig.use_section && section_id ? Number(section_id) : null;
         const normalizedCategory = exam_category === 'online' ? 'online' : 'offline';
         const insertRes = await queryDb(`INSERT INTO website_exams (
-        website_id, department_id, session_id, class_id, section_id,
+        website_id, department_id, session_id, semester_id, class_id, section_id,
         name, term, exam_category,
         start_date, end_date, application_start_date, application_end_date,
         status, is_published, description
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
       RETURNING *`, [
             auth.website.id,
             resolvedDeptId,
             resolvedSessionId,
+            resolvedSemesterId,
             resolvedClassId,
             resolvedSectionId,
             name.trim(),
@@ -208,6 +218,7 @@ export async function PUT(request: any, context: any) {
             department_id,
             class_id,
             session_id,
+            semester_id,
             section_id,
             name,
             term,
@@ -228,24 +239,26 @@ export async function PUT(request: any, context: any) {
         }
         const resolvedDeptId = academicConfig.use_department ? (department_id ? Number(department_id) : null) : null;
         const resolvedSessionId = academicConfig.use_session ? (session_id ? Number(session_id) : null) : null;
+        const resolvedSemesterId = academicConfig.use_semester ? (semester_id ? Number(semester_id) : null) : null;
         const resolvedClassId = academicConfig.use_class ? (class_id ? Number(class_id) : null) : null;
         const resolvedSectionId = academicConfig.use_section ? (section_id ? Number(section_id) : null) : null;
         const normalizedCategory = exam_category === 'online' ? 'online' : (exam_category === 'offline' ? 'offline' : null);
         const updateRes = await queryDb(`UPDATE website_exams
        SET department_id = $3,
            session_id = $4,
-           class_id = $5,
-           section_id = $6,
-           name = COALESCE($7, name),
-           term = COALESCE($8, term),
-           exam_category = COALESCE($9, exam_category),
-           start_date = COALESCE($10, start_date),
-           end_date = COALESCE($11, end_date),
-           application_start_date = $12,
-           application_end_date = $13,
-           status = COALESCE($14, status),
-           is_published = COALESCE($15, is_published),
-           description = $16,
+           semester_id = $5,
+           class_id = $6,
+           section_id = $7,
+           name = COALESCE($8, name),
+           term = COALESCE($9, term),
+           exam_category = COALESCE($10, exam_category),
+           start_date = COALESCE($11, start_date),
+           end_date = COALESCE($12, end_date),
+           application_start_date = $13,
+           application_end_date = $14,
+           status = COALESCE($15, status),
+           is_published = COALESCE($16, is_published),
+           description = $17,
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $1 AND website_id = $2
        RETURNING *`, [
@@ -253,6 +266,7 @@ export async function PUT(request: any, context: any) {
             auth.website.id,
             resolvedDeptId,
             resolvedSessionId,
+            resolvedSemesterId,
             resolvedClassId,
             resolvedSectionId,
             name?.trim() || null,

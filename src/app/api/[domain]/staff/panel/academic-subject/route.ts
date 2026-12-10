@@ -36,6 +36,7 @@ const TEACHER_MATCH_CLAUSE = `
             AND (wta.session_id IS NULL OR was.session_id IS NULL OR wta.session_id = was.session_id)
             AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id)
             AND (wta.section_id IS NULL OR was.section_id IS NULL OR wta.section_id = was.section_id)
+            AND (wta.semester_id IS NULL OR was.semester_id IS NULL OR wta.semester_id = was.semester_id)
         )
     )
 `;
@@ -47,6 +48,7 @@ const ENRICHED_ACADEMIC_SUBJECT_SELECT = `
         was.subject_id,
         was.department_id,
         was.session_id,
+        was.semester_id,
         was.class_id,
         was.section_id,
         was.full_marks,
@@ -63,6 +65,8 @@ const ENRICHED_ACADEMIC_SUBJECT_SELECT = `
         wc.name AS class_name,
         wc.code AS class_code,
         wsec.name AS section_name,
+        wsem.name AS semester_name,
+        wsem.code AS semester_code,
         COALESCE((
             SELECT COUNT(DISTINCT wta.teacher_id)
             FROM website_teacher_academics wta
@@ -119,6 +123,7 @@ const ENRICHED_ACADEMIC_SUBJECT_SELECT = `
     LEFT JOIN website_sessions wses ON wses.id = was.session_id
     LEFT JOIN website_classes wc ON wc.id = was.class_id
     LEFT JOIN website_sections wsec ON wsec.id = was.section_id
+    LEFT JOIN website_semesters wsem ON wsem.id = was.semester_id
 `;
 
 async function syncPrimaryTeacherAllocation(
@@ -129,6 +134,7 @@ async function syncPrimaryTeacherAllocation(
         subjectId: number;
         departmentId: number | null;
         sessionId: number | null;
+        semesterId: number | null;
         classId: number | null;
         sectionId: number | null;
     }
@@ -162,16 +168,18 @@ async function syncPrimaryTeacherAllocation(
             `UPDATE website_teacher_academics
              SET department_id = $1,
                  session_id = $2,
-                 class_id = $3,
-                 section_id = $4,
-                 subject_id = $5,
+                 semester_id = $3,
+                 class_id = $4,
+                 section_id = $5,
+                 subject_id = $6,
                  role = COALESCE(NULLIF(role, ''), 'Subject Teacher'),
                  is_primary = TRUE,
                  updated_at = CURRENT_TIMESTAMP
-             WHERE id = $6 AND website_id = $7`,
+             WHERE id = $7 AND website_id = $8`,
             [
                 scope.departmentId,
                 scope.sessionId,
+                scope.semesterId,
                 scope.classId,
                 scope.sectionId,
                 scope.subjectId,
@@ -182,14 +190,15 @@ async function syncPrimaryTeacherAllocation(
     } else {
         await queryDb(
             `INSERT INTO website_teacher_academics (
-                website_id, teacher_id, academic_subject_id, department_id, session_id, class_id, section_id, subject_id, role, is_primary
-             ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'Subject Teacher', TRUE)`,
+                website_id, teacher_id, academic_subject_id, department_id, session_id, semester_id, class_id, section_id, subject_id, role, is_primary
+             ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'Subject Teacher', TRUE)`,
             [
                 websiteId,
                 teacherId,
                 academicSubjectId,
                 scope.departmentId,
                 scope.sessionId,
+                scope.semesterId,
                 scope.classId,
                 scope.sectionId,
                 scope.subjectId,
@@ -212,6 +221,7 @@ export async function GET(request: Request, context: any) {
 
         const departmentId = parseNullableId(searchParams.get('department_id'));
         const sessionId = parseNullableId(searchParams.get('session_id'));
+        const semesterId = parseNullableId(searchParams.get('semester_id'));
         const classId = parseNullableId(searchParams.get('class_id'));
         const sectionId = parseNullableId(searchParams.get('section_id'));
         const subjectId = parseNullableId(searchParams.get('subject_id'));
@@ -219,11 +229,13 @@ export async function GET(request: Request, context: any) {
         const cacheKey = JSON.stringify({
             departmentId,
             sessionId,
+            semesterId,
             classId,
             sectionId,
             subjectId,
             use_department: config.use_department,
             use_session: config.use_session,
+            use_semester: config.use_semester,
             use_class: config.use_class,
             use_section: config.use_section,
         });
@@ -240,6 +252,10 @@ export async function GET(request: Request, context: any) {
                 params.push(sessionId);
                 queryText += ` AND was.session_id = $${params.length}`;
             }
+            if (semesterId) {
+                params.push(semesterId);
+                queryText += ` AND was.semester_id = $${params.length}`;
+            }
             if (classId) {
                 params.push(classId);
                 queryText += ` AND was.class_id = $${params.length}`;
@@ -253,13 +269,14 @@ export async function GET(request: Request, context: any) {
                 queryText += ` AND was.subject_id = $${params.length}`;
             }
 
-            queryText += ` ORDER BY wd.name ASC NULLS FIRST, wses.name DESC NULLS FIRST, wc.name ASC NULLS FIRST, wsec.name ASC NULLS FIRST, ws.name ASC`;
+            queryText += ` ORDER BY wd.name ASC NULLS FIRST, wses.name DESC NULLS FIRST, wsem.order_no ASC NULLS FIRST, wc.name ASC NULLS FIRST, wsec.name ASC NULLS FIRST, ws.name ASC`;
 
             const [
                 academicSubjectsRes,
                 subjectsRes,
                 departmentsRes,
                 sessionsRes,
+                semestersRes,
                 classesRes,
                 sectionsRes,
                 teachersRes,
@@ -271,6 +288,9 @@ export async function GET(request: Request, context: any) {
                     : Promise.resolve({ rows: [] }),
                 config.use_session
                     ? queryDb(`SELECT id, name, status FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, name DESC`, [websiteId])
+                    : Promise.resolve({ rows: [] }),
+                config.use_semester
+                    ? queryDb(`SELECT id, name, code, order_no, status FROM website_semesters WHERE website_id = $1 ORDER BY order_no ASC, name ASC`, [websiteId])
                     : Promise.resolve({ rows: [] }),
                 config.use_class
                     ? queryDb(`SELECT id, name, code FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId])
@@ -293,6 +313,7 @@ export async function GET(request: Request, context: any) {
                 subjects: subjectsRes.rows,
                 departments: departmentsRes.rows,
                 sessions: sessionsRes.rows,
+                semesters: semestersRes.rows,
                 classes: classesRes.rows,
                 sections: sectionsRes.rows,
                 teachers: teachersRes.rows,
@@ -339,6 +360,7 @@ export async function POST(request: Request, context: any) {
 
         const departmentId = config.use_department ? parseNullableId(body.department_id) : null;
         const sessionId = config.use_session ? parseNullableId(body.session_id) : null;
+        const semesterId = config.use_semester ? parseNullableId(body.semester_id) : null;
         const classId = config.use_class ? parseNullableId(body.class_id) : null;
         const sectionId = config.use_section ? parseNullableId(body.section_id) : null;
         const teacherId = parseNullableId(body.teacher_id);
@@ -349,6 +371,9 @@ export async function POST(request: Request, context: any) {
         if (config.use_session && config.require_session && !sessionId) {
             return NextResponse.json({ success: false, error: `${config.labels?.session || 'Academic Year'} is required.` }, { status: 400 });
         }
+        if (config.use_semester && config.require_semester && !semesterId) {
+            return NextResponse.json({ success: false, error: `${config.labels?.semester || 'Semester'} is required.` }, { status: 400 });
+        }
         if (config.use_class && config.require_class && !classId) {
             return NextResponse.json({ success: false, error: `${config.labels?.class || 'Class'} is required.` }, { status: 400 });
         }
@@ -356,13 +381,14 @@ export async function POST(request: Request, context: any) {
             return NextResponse.json({ success: false, error: `${config.labels?.section || 'Section'} is required.` }, { status: 400 });
         }
 
-        if (!departmentId && !sessionId && !classId && !sectionId) {
-            return NextResponse.json({ success: false, error: 'Please select at least one academic scope (e.g. Department, Session, Class, or Section).' }, { status: 400 });
+        if (!departmentId && !sessionId && !semesterId && !classId && !sectionId) {
+            return NextResponse.json({ success: false, error: 'Please select at least one academic scope (e.g. Department, Session, Semester, Class, or Section).' }, { status: 400 });
         }
 
-        const [deptCheck, sessCheck, classCheck, secCheck, teacherCheck] = await Promise.all([
+        const [deptCheck, sessCheck, semCheck, classCheck, secCheck, teacherCheck] = await Promise.all([
             departmentId ? queryDb(`SELECT id FROM website_departments WHERE id = $1 AND website_id = $2`, [departmentId, websiteId]) : Promise.resolve({ rowCount: 1 }),
             sessionId ? queryDb(`SELECT id FROM website_sessions WHERE id = $1 AND website_id = $2`, [sessionId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+            semesterId ? queryDb(`SELECT id FROM website_semesters WHERE id = $1 AND website_id = $2`, [semesterId, websiteId]) : Promise.resolve({ rowCount: 1 }),
             classId ? queryDb(`SELECT id FROM website_classes WHERE id = $1 AND website_id = $2`, [classId, websiteId]) : Promise.resolve({ rowCount: 1 }),
             sectionId ? queryDb(`SELECT id FROM website_sections WHERE id = $1 AND website_id = $2`, [sectionId, websiteId]) : Promise.resolve({ rowCount: 1 }),
             teacherId ? queryDb(`SELECT id FROM website_teachers WHERE id = $1 AND website_id = $2 AND is_active = TRUE`, [teacherId, websiteId]) : Promise.resolve({ rowCount: 1 }),
@@ -370,6 +396,7 @@ export async function POST(request: Request, context: any) {
 
         if (deptCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid department.' }, { status: 400 });
         if (sessCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid session.' }, { status: 400 });
+        if (semCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid semester.' }, { status: 400 });
         if (classCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid class.' }, { status: 400 });
         if (secCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid section.' }, { status: 400 });
         if (teacherCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Selected teacher was not found or is inactive.' }, { status: 400 });
@@ -383,10 +410,10 @@ export async function POST(request: Request, context: any) {
 
         const insertRes = await queryDb(
             `INSERT INTO website_academic_subject (
-                website_id, subject_id, department_id, session_id, class_id, section_id, full_marks, pass_marks, is_optional
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                website_id, subject_id, department_id, session_id, semester_id, class_id, section_id, full_marks, pass_marks, is_optional
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
             RETURNING id`,
-            [websiteId, subjectId, departmentId, sessionId, classId, sectionId, fullMarks, passMarks, isOptional]
+            [websiteId, subjectId, departmentId, sessionId, semesterId, classId, sectionId, fullMarks, passMarks, isOptional]
         );
         const createdId = Number(insertRes.rows[0].id);
 
@@ -395,6 +422,7 @@ export async function POST(request: Request, context: any) {
                 subjectId,
                 departmentId,
                 sessionId,
+                semesterId,
                 classId,
                 sectionId,
             });
@@ -455,6 +483,9 @@ export async function PUT(request: Request, context: any) {
         const sessionId = config.use_session
             ? (body.session_id !== undefined ? parseNullableId(body.session_id) : existing.session_id)
             : null;
+        const semesterId = config.use_semester
+            ? (body.semester_id !== undefined ? parseNullableId(body.semester_id) : existing.semester_id)
+            : null;
         const classId = config.use_class
             ? (body.class_id !== undefined ? parseNullableId(body.class_id) : existing.class_id)
             : null;
@@ -462,7 +493,7 @@ export async function PUT(request: Request, context: any) {
             ? (body.section_id !== undefined ? parseNullableId(body.section_id) : existing.section_id)
             : null;
 
-        if (!departmentId && !sessionId && !classId && !sectionId) {
+        if (!departmentId && !sessionId && !semesterId && !classId && !sectionId) {
             return NextResponse.json({ success: false, error: 'At least one academic scope must remain selected.' }, { status: 400 });
         }
         if (config.use_department && config.require_department && !departmentId) {
@@ -470,6 +501,9 @@ export async function PUT(request: Request, context: any) {
         }
         if (config.use_session && config.require_session && !sessionId) {
             return NextResponse.json({ success: false, error: `${config.labels?.session || 'Academic Year'} is required.` }, { status: 400 });
+        }
+        if (config.use_semester && config.require_semester && !semesterId) {
+            return NextResponse.json({ success: false, error: `${config.labels?.semester || 'Semester'} is required.` }, { status: 400 });
         }
         if (config.use_class && config.require_class && !classId) {
             return NextResponse.json({ success: false, error: `${config.labels?.class || 'Class'} is required.` }, { status: 400 });
@@ -481,10 +515,11 @@ export async function PUT(request: Request, context: any) {
         const hasTeacherField = body.teacher_id !== undefined;
         const teacherId = hasTeacherField ? parseNullableId(body.teacher_id) : null;
 
-        const [subjCheck, deptCheck, sessCheck, classCheck, secCheck, teacherCheck] = await Promise.all([
+        const [subjCheck, deptCheck, sessCheck, semCheck, classCheck, secCheck, teacherCheck] = await Promise.all([
             queryDb(`SELECT id FROM website_subjects WHERE id = $1 AND website_id = $2`, [subjectId, websiteId]),
             departmentId ? queryDb(`SELECT id FROM website_departments WHERE id = $1 AND website_id = $2`, [departmentId, websiteId]) : Promise.resolve({ rowCount: 1 }),
             sessionId ? queryDb(`SELECT id FROM website_sessions WHERE id = $1 AND website_id = $2`, [sessionId, websiteId]) : Promise.resolve({ rowCount: 1 }),
+            semesterId ? queryDb(`SELECT id FROM website_semesters WHERE id = $1 AND website_id = $2`, [semesterId, websiteId]) : Promise.resolve({ rowCount: 1 }),
             classId ? queryDb(`SELECT id FROM website_classes WHERE id = $1 AND website_id = $2`, [classId, websiteId]) : Promise.resolve({ rowCount: 1 }),
             sectionId ? queryDb(`SELECT id FROM website_sections WHERE id = $1 AND website_id = $2`, [sectionId, websiteId]) : Promise.resolve({ rowCount: 1 }),
             teacherId ? queryDb(`SELECT id FROM website_teachers WHERE id = $1 AND website_id = $2 AND is_active = TRUE`, [teacherId, websiteId]) : Promise.resolve({ rowCount: 1 }),
@@ -493,6 +528,7 @@ export async function PUT(request: Request, context: any) {
         if (subjCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid subject.' }, { status: 400 });
         if (deptCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid department.' }, { status: 400 });
         if (sessCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid session.' }, { status: 400 });
+        if (semCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid semester.' }, { status: 400 });
         if (classCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid class.' }, { status: 400 });
         if (secCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Invalid section.' }, { status: 400 });
         if (teacherCheck.rowCount === 0) return NextResponse.json({ success: false, error: 'Selected teacher was not found or is inactive.' }, { status: 400 });
@@ -509,27 +545,28 @@ export async function PUT(request: Request, context: any) {
              SET subject_id = $1,
                  department_id = $2,
                  session_id = $3,
-                 class_id = $4,
-                 section_id = $5,
-                 full_marks = $6,
-                 pass_marks = $7,
-                 is_optional = $8,
+                 semester_id = $4,
+                 class_id = $5,
+                 section_id = $6,
+                 full_marks = $7,
+                 pass_marks = $8,
+                 is_optional = $9,
                  updated_at = CURRENT_TIMESTAMP
-             WHERE id = $9 AND website_id = $10`,
-            [subjectId, departmentId, sessionId, classId, sectionId, fullMarks, passMarks, isOptional, id, websiteId]
+             WHERE id = $10 AND website_id = $11`,
+            [subjectId, departmentId, sessionId, semesterId, classId, sectionId, fullMarks, passMarks, isOptional, id, websiteId]
         );
 
-        // Keep directly linked teacher allocations synchronized with updated academic subject scope
         await queryDb(
             `UPDATE website_teacher_academics
              SET subject_id = $1,
                  department_id = $2,
                  session_id = $3,
-                 class_id = $4,
-                 section_id = $5,
+                 semester_id = $4,
+                 class_id = $5,
+                 section_id = $6,
                  updated_at = CURRENT_TIMESTAMP
-             WHERE website_id = $6 AND academic_subject_id = $7`,
-            [subjectId, departmentId, sessionId, classId, sectionId, websiteId, id]
+             WHERE website_id = $7 AND academic_subject_id = $8`,
+            [subjectId, departmentId, sessionId, semesterId, classId, sectionId, websiteId, id]
         );
 
         if (hasTeacherField) {
@@ -537,6 +574,7 @@ export async function PUT(request: Request, context: any) {
                 subjectId,
                 departmentId,
                 sessionId,
+                semesterId,
                 classId,
                 sectionId,
             });

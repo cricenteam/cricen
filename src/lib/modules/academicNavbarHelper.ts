@@ -1,4 +1,4 @@
-export type AcademicPointKey = 'department' | 'class' | 'session' | 'section';
+export type AcademicPointKey = 'department' | 'class' | 'session' | 'semester' | 'section';
 
 export interface PrimaryNavbarPointItem {
     id: string | number;
@@ -23,6 +23,7 @@ export function resolvePrimaryNavbarPoint(params: {
     departments?: any[];
     classes?: any[];
     sessions?: any[];
+    semesters?: any[];
     sections?: any[];
 }): ResolvedPrimaryNavbarPoint {
     const cfg = params.academicConfig || {};
@@ -30,11 +31,11 @@ export function resolvePrimaryNavbarPoint(params: {
 
     let primaryCol: AcademicPointKey = 'class';
     const rawPrimary = String(cfg.primary_col || '').toLowerCase().trim();
-    if (['department', 'class', 'session', 'section'].includes(rawPrimary)) {
+    if (['department', 'class', 'session', 'semester', 'section'].includes(rawPrimary)) {
         primaryCol = rawPrimary as AcademicPointKey;
     } else if (cfg.use_department && !cfg.use_class) {
         primaryCol = 'department';
-    } else if (cfg.use_department && (cfg.hierarchy_type === 'DEPT_SESSION_SEC' || cfg.hierarchy_type === 'DEPT_CLASS_SEC')) {
+    } else if (cfg.use_department && (cfg.hierarchy_type === 'DEPT_SESSION_SEC' || cfg.hierarchy_type === 'DEPT_SEMESTER_SEC' || cfg.hierarchy_type === 'DEPT_CLASS_SEC')) {
         primaryCol = 'department';
     } else if (cfg.use_class) {
         primaryCol = 'class';
@@ -42,6 +43,8 @@ export function resolvePrimaryNavbarPoint(params: {
         primaryCol = 'department';
     } else if (cfg.use_session) {
         primaryCol = 'session';
+    } else if (cfg.use_semester) {
+        primaryCol = 'semester';
     } else if (cfg.use_section) {
         primaryCol = 'section';
     }
@@ -50,6 +53,7 @@ export function resolvePrimaryNavbarPoint(params: {
         department: 'Department',
         class: 'Class',
         session: 'Academic Year',
+        semester: 'Semester',
         section: 'Section',
     };
     const triggerLabel = String(labels[primaryCol] || defaultLabels[primaryCol]).trim() || defaultLabels[primaryCol];
@@ -87,6 +91,25 @@ export function resolvePrimaryNavbarPoint(params: {
                 code: s.status ? String(s.status).toUpperCase() : 'ACTIVE',
                 meta: 'Academic Intake',
                 summary: null,
+                href: '/classes',
+            })),
+        };
+    }
+
+    if (primaryCol === 'semester') {
+        const list = Array.isArray(params.semesters) ? params.semesters : [];
+        return {
+            primaryCol,
+            triggerLabel,
+            directoryHref: '/classes',
+            directoryLabel: `View Programs (${triggerLabel})`,
+            emptyText: `No active ${triggerLabel.toLowerCase()} records configured yet.`,
+            items: list.map((sem: any) => ({
+                id: sem.id,
+                title: sem.name,
+                code: sem.code || (sem.status ? String(sem.status).toUpperCase() : 'ACTIVE'),
+                meta: 'Semester Term',
+                summary: sem.description || null,
                 href: '/classes',
             })),
         };

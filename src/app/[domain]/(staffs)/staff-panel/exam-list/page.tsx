@@ -10,15 +10,17 @@ export default function ExamListPage() {
     const [academicConfig, setAcademicConfig] = useState<any>({
         use_department: false,
         use_session: true,
+        use_semester: false,
         use_class: true,
         use_section: false,
     });
-    const [meta, setMeta] = useState<any>({ departments: [], sessions: [], classes: [], sections: [], subjects: [], academic_subjects: [] });
+    const [meta, setMeta] = useState<any>({ departments: [], sessions: [], semesters: [], classes: [], sections: [], subjects: [], academic_subjects: [] });
     const [loading, setLoading] = useState<any>(true);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [selectedDepartment, setSelectedDepartment] = useState<any>('all');
     const [selectedClass, setSelectedClass] = useState<any>('all');
     const [selectedSession, setSelectedSession] = useState<any>('all');
+    const [selectedSemester, setSelectedSemester] = useState<any>('all');
     const [selectedSection, setSelectedSection] = useState<any>('all');
     const [selectedCategory, setSelectedCategory] = useState<any>('all');
     const [selectedStatus, setSelectedStatus] = useState<any>('all');
@@ -62,6 +64,7 @@ export default function ExamListPage() {
         exam_category: 'offline',
         department_id: '',
         session_id: '',
+        semester_id: '',
         class_id: '',
         section_id: '',
         start_date: '',
@@ -84,6 +87,7 @@ export default function ExamListPage() {
                     setMeta({
                         departments: data.departments || [],
                         sessions: data.sessions || [],
+                        semesters: data.semesters || [],
                         classes: data.classes || [],
                         sections: data.sections || [],
                         subjects: data.subjects || [],
@@ -93,6 +97,7 @@ export default function ExamListPage() {
                         ...prev,
                         department_id: prev.department_id || data.departments?.[0]?.id || '',
                         session_id: prev.session_id || data.sessions?.[0]?.id || '',
+                        semester_id: prev.semester_id || data.semesters?.[0]?.id || '',
                         class_id: prev.class_id || data.classes?.[0]?.id || '',
                         section_id: prev.section_id || data.sections?.[0]?.id || '',
                     }));
@@ -119,6 +124,8 @@ export default function ExamListPage() {
                 qParams.append('class_id', selectedClass as any);
             if (selectedSession !== 'all')
                 qParams.append('session_id', selectedSession as any);
+            if (selectedSemester !== 'all')
+                qParams.append('semester_id', selectedSemester as any);
             if (selectedSection !== 'all')
                 qParams.append('section_id', selectedSection as any);
             if (selectedCategory !== 'all')
@@ -143,7 +150,7 @@ export default function ExamListPage() {
         finally {
             setLoading(false);
         }
-    }, [domain, searchTerm, selectedDepartment, selectedClass, selectedSession, selectedSection, selectedCategory, selectedStatus]);
+    }, [domain, searchTerm, selectedDepartment, selectedClass, selectedSession, selectedSemester, selectedSection, selectedCategory, selectedStatus]);
     useEffect(() => {
         const timer = setTimeout(() => {
             fetchExams(1);
@@ -158,6 +165,7 @@ export default function ExamListPage() {
             exam_category: 'offline',
             department_id: meta.departments[0]?.id || '',
             session_id: meta.sessions[0]?.id || '',
+            semester_id: meta.semesters?.[0]?.id || '',
             class_id: meta.classes[0]?.id || '',
             section_id: '',
             start_date: new Date().toISOString().split('T')[0],
@@ -178,6 +186,7 @@ export default function ExamListPage() {
             exam_category: exam.exam_category || 'offline',
             department_id: exam.department_id || '',
             session_id: exam.session_id || '',
+            semester_id: exam.semester_id || '',
             class_id: exam.class_id || '',
             section_id: exam.section_id || '',
             start_date: exam.start_date ? exam.start_date.split('T')[0] : '',
@@ -354,6 +363,7 @@ export default function ExamListPage() {
         return list.filter((was: any) =>
             (!targetExam.department_id || !was.department_id || String(targetExam.department_id) === String(was.department_id)) &&
             (!targetExam.session_id || !was.session_id || String(targetExam.session_id) === String(was.session_id)) &&
+            (!targetExam.semester_id || !was.semester_id || String(targetExam.semester_id) === String(was.semester_id)) &&
             (!targetExam.class_id || !was.class_id || String(targetExam.class_id) === String(was.class_id)) &&
             (!targetExam.section_id || !was.section_id || String(targetExam.section_id) === String(was.section_id))
         );
@@ -415,6 +425,13 @@ export default function ExamListPage() {
               <select value={selectedClass} onChange={(e: any) => setSelectedClass(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
                 <option value="all">All Classes</option>
                 {meta.classes.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
+              </select>
+            )}
+
+            {academicConfig.use_semester && (
+              <select value={selectedSemester} onChange={(e: any) => setSelectedSemester(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
+                <option value="all">All Semesters</option>
+                {(meta.semesters || []).map((sem: any) => (<option key={sem.id} value={sem.id}>{sem.name}</option>))}
               </select>
             )}
 
@@ -626,6 +643,18 @@ export default function ExamListPage() {
                     <select value={formData.session_id} onChange={(e: any) => setFormData({ ...formData, session_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
                       <option value="">All Sessions</option>
                       {meta.sessions.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
+                    </select>
+                  </div>
+                )}
+
+                {academicConfig.use_semester && (
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Semester
+                    </label>
+                    <select value={formData.semester_id} onChange={(e: any) => setFormData({ ...formData, semester_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                      <option value="">All Semesters</option>
+                      {(meta.semesters || []).map((sem: any) => (<option key={sem.id} value={sem.id}>{sem.name}</option>))}
                     </select>
                   </div>
                 )}

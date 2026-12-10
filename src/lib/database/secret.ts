@@ -38,6 +38,10 @@ export const SITE_NAME: string = 'Cricen';
 export const SITE_MAIL: string = 'support@cricen.com';
 export const SITE_CONTACT: string = '+880 180 500 3886';
 export const SITE_ADDRESS: string = 'Mymensingh, Bangladesh';
+export const IG_LINK: string = 'https://www.instagram.com/cricen_ltd';
+export const FB_LINK: string = 'https://www.facebook.com/cricenltd';
+export const YT_LINK: string = 'https://www.youtube.com/@cricenltd';
+
 
 export const BASE_URL: string = cleanEnv(process.env.BASE_URL) || 'localhost:3000';
 

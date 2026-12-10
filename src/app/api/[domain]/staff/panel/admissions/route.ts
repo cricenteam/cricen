@@ -22,11 +22,12 @@ export async function GET(request: any, context: any) {
         const cacheKey = [
             academicConfig.use_department ? 'd1' : 'd0',
             academicConfig.use_session ? 'y1' : 'y0',
+            academicConfig.use_semester ? 'm1' : 'm0',
             academicConfig.use_class ? 'c1' : 'c0',
         ].join(':');
 
         const payload = await fetchAdmissionsListCache(websiteId, `list:${cacheKey}`, async () => {
-            const [circularsRes, examSubjectsRes, departmentsRes, classesRes, sessionsRes] = await Promise.all([
+            const [circularsRes, examSubjectsRes, departmentsRes, classesRes, sessionsRes, semestersRes] = await Promise.all([
                 queryDb(`
       SELECT a.*,
              d.name AS department_name,
@@ -34,6 +35,8 @@ export async function GET(request: any, context: any) {
              c.name AS class_name,
              c.max_seats AS class_max_seats,
              s.name AS session_name,
+             sem.name AS semester_name,
+             sem.code AS semester_code,
              af.id AS fee_id, af.fee_title, af.amount AS fee_amount, af.currency AS fee_currency, af.late_fee,
              COALESCE(st.total_applicants, 0)::int AS total_applicants,
              COALESCE(st.pending_applicants, 0)::int AS pending_applicants,
@@ -50,6 +53,7 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_departments d ON d.id = a.department_id
       LEFT JOIN website_classes c ON c.id = a.class_id
       LEFT JOIN website_sessions s ON s.id = a.session_id
+      LEFT JOIN website_semesters sem ON sem.id = a.semester_id
       LEFT JOIN website_admission_fees af ON af.admission_id = a.id AND af.status = 'active'
       LEFT JOIN website_admission_exams ex ON ex.admission_id = a.id
       LEFT JOIN (
@@ -82,6 +86,9 @@ export async function GET(request: any, context: any) {
                 academicConfig.use_session
                     ? queryDb(`SELECT id, name, status, (status = 'active') AS is_current FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, name DESC, id DESC`, [websiteId])
                     : Promise.resolve({ rows: [] }),
+                academicConfig.use_semester
+                    ? queryDb(`SELECT id, name, code, order_no, status FROM website_semesters WHERE website_id = $1 ORDER BY order_no ASC, name ASC, id DESC`, [websiteId])
+                    : Promise.resolve({ rows: [] }),
             ]);
 
             const subjectsByAdmission: any = {};
@@ -100,6 +107,7 @@ export async function GET(request: any, context: any) {
                 departments: departmentsRes.rows,
                 classes: classesRes.rows,
                 sessions: sessionsRes.rows,
+                semesters: semestersRes.rows,
             };
         });
 
@@ -124,7 +132,7 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json().catch(() => ({}));
-        const { title, description, department_id, session_id, class_id, start_date, end_date, exam_date, result_date, admit_publish_date, exam_venue, exam_instructions, min_age, max_age, capacity = 100, status = 'open', is_published = true, fee_title = 'Application Form Fee', fee_amount = 500.00, fee_currency = 'BDT', late_fee = 0.00, selection_method = 'manual', last_class, last_class_grade, last_institution, criteria_rules = null, form_field_configs = null, exam_subjects = [] } = body;
+        const { title, description, department_id, session_id, semester_id, class_id, start_date, end_date, exam_date, result_date, admit_publish_date, exam_venue, exam_instructions, min_age, max_age, capacity = 100, status = 'open', is_published = true, fee_title = 'Application Form Fee', fee_amount = 500.00, fee_currency = 'BDT', late_fee = 0.00, selection_method = 'manual', last_class, last_class_grade, last_institution, criteria_rules = null, form_field_configs = null, exam_subjects = [] } = body;
         if (!title || !title.trim()) {
             return NextResponse.json({ success: false, error: 'Admission circular title is required.' }, { status: 400 });
         }
@@ -134,10 +142,12 @@ export async function POST(request: any, context: any) {
         const academicConfig = await getWebsiteAcademicConfig(auth.website);
         const deptLabel = academicConfig.labels?.department || 'Department';
         const sessionLabel = academicConfig.labels?.session || 'Academic Session';
+        const semesterLabel = academicConfig.labels?.semester || 'Semester';
         const classLabel = academicConfig.labels?.class || 'Class';
 
         const finalDeptId = academicConfig.use_department && department_id ? parseInt(department_id, 10) : null;
         const finalSessionId = academicConfig.use_session && session_id ? parseInt(session_id, 10) : null;
+        const finalSemesterId = academicConfig.use_semester && semester_id ? parseInt(semester_id, 10) : null;
         const finalClassId = academicConfig.use_class && class_id ? parseInt(class_id, 10) : null;
 
         if (academicConfig.use_department && academicConfig.require_department && !finalDeptId) {
@@ -145,6 +155,9 @@ export async function POST(request: any, context: any) {
         }
         if (academicConfig.use_session && academicConfig.require_session && !finalSessionId) {
             return NextResponse.json({ success: false, error: `${sessionLabel} selection is required.` }, { status: 400 });
+        }
+        if (academicConfig.use_semester && academicConfig.require_semester && !finalSemesterId) {
+            return NextResponse.json({ success: false, error: `${semesterLabel} selection is required.` }, { status: 400 });
         }
         if (academicConfig.use_class && academicConfig.require_class && !finalClassId) {
             return NextResponse.json({ success: false, error: `${classLabel} selection is required.` }, { status: 400 });
@@ -169,22 +182,23 @@ export async function POST(request: any, context: any) {
         const staffId = resolveStaffActorId(auth);
         const insertRes = await queryDb(`
       INSERT INTO website_admissions (
-        website_id, department_id, session_id, class_id, title, description,
+        website_id, department_id, session_id, semester_id, class_id, title, description,
         start_date, end_date, exam_date, result_date, min_age, max_age, capacity,
         status, is_published, created_by_staff_id,
         selection_method, last_class, last_class_grade, last_institution,
         criteria_rules
       ) VALUES (
-        $1, $2, $3, $4, $5, $6,
-        $7, $8, $9, $10, $11, $12, $13,
-        $14, $15, $16,
-        $17, $18, $19, $20,
-        $21
+        $1, $2, $3, $4, $5, $6, $7,
+        $8, $9, $10, $11, $12, $13, $14,
+        $15, $16, $17,
+        $18, $19, $20, $21,
+        $22
       ) RETURNING *
     `, [
             auth.website.id,
             finalDeptId,
             finalSessionId,
+            finalSemesterId,
             finalClassId,
             title.trim(),
             description ? description.trim() : null,
@@ -284,7 +298,7 @@ export async function PUT(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json().catch(() => ({}));
-        const { id, title, description, department_id, class_id, session_id, start_date, end_date, exam_date, result_date, admit_publish_date, exam_venue, exam_instructions, min_age, max_age, capacity, status, is_published, fee_title, fee_amount, fee_currency, late_fee, selection_method, last_class, last_class_grade, last_institution, criteria_rules = null, form_field_configs = null, exam_subjects } = body;
+        const { id, title, description, department_id, class_id, session_id, semester_id, start_date, end_date, exam_date, result_date, admit_publish_date, exam_venue, exam_instructions, min_age, max_age, capacity, status, is_published, fee_title, fee_amount, fee_currency, late_fee, selection_method, last_class, last_class_grade, last_institution, criteria_rules = null, form_field_configs = null, exam_subjects } = body;
         if (!id) {
             return NextResponse.json({ success: false, error: 'Admission circular ID is required.' }, { status: 400 });
         }
@@ -296,6 +310,7 @@ export async function PUT(request: any, context: any) {
         const academicConfig = await getWebsiteAcademicConfig(auth.website);
         const deptLabel = academicConfig.labels?.department || 'Department';
         const sessionLabel = academicConfig.labels?.session || 'Academic Session';
+        const semesterLabel = academicConfig.labels?.semester || 'Semester';
         const classLabel = academicConfig.labels?.class || 'Class';
 
         const targetDeptId = academicConfig.use_department
@@ -303,6 +318,9 @@ export async function PUT(request: any, context: any) {
             : null;
         const targetSessionId = academicConfig.use_session
             ? (session_id !== undefined ? (session_id ? parseInt(session_id, 10) : null) : existingCircular.session_id)
+            : null;
+        const targetSemesterId = academicConfig.use_semester
+            ? (semester_id !== undefined ? (semester_id ? parseInt(semester_id, 10) : null) : existingCircular.semester_id)
             : null;
         const targetClassId = academicConfig.use_class
             ? (class_id !== undefined ? (class_id ? parseInt(class_id, 10) : null) : existingCircular.class_id)
@@ -313,6 +331,9 @@ export async function PUT(request: any, context: any) {
         }
         if (academicConfig.use_session && academicConfig.require_session && !targetSessionId) {
             return NextResponse.json({ success: false, error: `${sessionLabel} selection is required.` }, { status: 400 });
+        }
+        if (academicConfig.use_semester && academicConfig.require_semester && !targetSemesterId) {
+            return NextResponse.json({ success: false, error: `${semesterLabel} selection is required.` }, { status: 400 });
         }
         if (academicConfig.use_class && academicConfig.require_class && !targetClassId) {
             return NextResponse.json({ success: false, error: `${classLabel} selection is required.` }, { status: 400 });
@@ -337,29 +358,31 @@ export async function PUT(request: any, context: any) {
           description = COALESCE($2, description),
           department_id = $3,
           session_id = $4,
-          class_id = $5,
-          start_date = COALESCE($6, start_date),
-          end_date = COALESCE($7, end_date),
-          exam_date = $8,
-          result_date = $9,
-          min_age = $10,
-          max_age = $11,
-          capacity = COALESCE($12, capacity),
-          status = COALESCE($13, status),
-          is_published = COALESCE($14, is_published),
-          selection_method = COALESCE($15, selection_method),
-          last_class = COALESCE($16, last_class),
-          last_class_grade = $17,
-          last_institution = COALESCE($18, last_institution),
-          criteria_rules = COALESCE($19, criteria_rules),
+          semester_id = $5,
+          class_id = $6,
+          start_date = COALESCE($7, start_date),
+          end_date = COALESCE($8, end_date),
+          exam_date = $9,
+          result_date = $10,
+          min_age = $11,
+          max_age = $12,
+          capacity = COALESCE($13, capacity),
+          status = COALESCE($14, status),
+          is_published = COALESCE($15, is_published),
+          selection_method = COALESCE($16, selection_method),
+          last_class = COALESCE($17, last_class),
+          last_class_grade = $18,
+          last_institution = COALESCE($19, last_institution),
+          criteria_rules = COALESCE($20, criteria_rules),
           updated_at = CURRENT_TIMESTAMP
-      WHERE id = $20 AND website_id = $21
+      WHERE id = $21 AND website_id = $22
       RETURNING *
     `, [
             title ? title.trim() : null,
             description !== undefined ? description : null,
             targetDeptId,
             targetSessionId,
+            targetSemesterId,
             targetClassId,
             start_date || null,
             end_date || null,

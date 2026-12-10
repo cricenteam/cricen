@@ -36,6 +36,7 @@ export default function AcademicSubjectsPage() {
     const [subjects, setSubjects] = useState<any[]>([]);
     const [departments, setDepartments] = useState<any[]>([]);
     const [sessions, setSessions] = useState<any[]>([]);
+    const [semesters, setSemesters] = useState<any[]>([]);
     const [classes, setClasses] = useState<any[]>([]);
     const [sections, setSections] = useState<any[]>([]);
     const [teachers, setTeachers] = useState<any[]>([]);
@@ -43,6 +44,7 @@ export default function AcademicSubjectsPage() {
     const [filters, setFilters] = useState({
         department_id: '',
         session_id: '',
+        semester_id: '',
         class_id: '',
         section_id: '',
         subject_id: '',
@@ -55,6 +57,7 @@ export default function AcademicSubjectsPage() {
         subject_id: '',
         department_id: '',
         session_id: '',
+        semester_id: '',
         class_id: '',
         section_id: '',
         full_marks: '100',
@@ -97,6 +100,7 @@ export default function AcademicSubjectsPage() {
             setSubjects(data.subjects || []);
             setDepartments(data.departments || []);
             setSessions(data.sessions || []);
+            setSemesters(data.semesters || []);
             setClasses(data.classes || []);
             setSections(data.sections || []);
             setTeachers(data.teachers || []);
@@ -115,6 +119,7 @@ export default function AcademicSubjectsPage() {
     const labels = academicConfig?.labels || {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     };
@@ -122,6 +127,7 @@ export default function AcademicSubjectsPage() {
     const getDimensionOptions = (dim: string) => {
         if (dim === 'department') return departments;
         if (dim === 'session') return sessions;
+        if (dim === 'semester') return semesters;
         if (dim === 'class') return classes;
         return sections;
     };
@@ -136,6 +142,7 @@ export default function AcademicSubjectsPage() {
         return academicSubjects.filter((item: any) => {
             if (filters.department_id && String(item.department_id || '') !== filters.department_id) return false;
             if (filters.session_id && String(item.session_id || '') !== filters.session_id) return false;
+            if (filters.semester_id && String(item.semester_id || '') !== filters.semester_id) return false;
             if (filters.class_id && String(item.class_id || '') !== filters.class_id) return false;
             if (filters.section_id && String(item.section_id || '') !== filters.section_id) return false;
             if (filters.subject_id && String(item.subject_id || '') !== filters.subject_id) return false;
@@ -145,6 +152,7 @@ export default function AcademicSubjectsPage() {
                     item.subject_code,
                     item.department_name,
                     item.session_name,
+                    item.semester_name,
                     item.class_name,
                     item.section_name,
                     item.primary_teacher_name,
@@ -172,6 +180,7 @@ export default function AcademicSubjectsPage() {
             subject_id: subjects[0]?.id ? String(subjects[0].id) : '',
             department_id: filters.department_id || '',
             session_id: filters.session_id || '',
+            semester_id: filters.semester_id || '',
             class_id: filters.class_id || '',
             section_id: filters.section_id || '',
             full_marks: '100',
@@ -188,6 +197,7 @@ export default function AcademicSubjectsPage() {
             subject_id: String(item.subject_id || ''),
             department_id: item.department_id ? String(item.department_id) : '',
             session_id: item.session_id ? String(item.session_id) : '',
+            semester_id: item.semester_id ? String(item.semester_id) : '',
             class_id: item.class_id ? String(item.class_id) : '',
             section_id: item.section_id ? String(item.section_id) : '',
             full_marks: item.full_marks !== undefined && item.full_marks !== null ? String(Number(item.full_marks)) : '100',
@@ -220,6 +230,7 @@ export default function AcademicSubjectsPage() {
                 subject_id: formData.subject_id,
                 department_id: formData.department_id || null,
                 session_id: formData.session_id || null,
+                semester_id: formData.semester_id || null,
                 class_id: formData.class_id || null,
                 section_id: formData.section_id || null,
                 full_marks: Number(formData.full_marks || 0),
@@ -274,6 +285,7 @@ export default function AcademicSubjectsPage() {
         setFilters({
             department_id: '',
             session_id: '',
+            semester_id: '',
             class_id: '',
             section_id: '',
             subject_id: '',
@@ -480,6 +492,11 @@ export default function AcademicSubjectsPage() {
                                                     {item.session_name && (
                                                         <span className="px-2 py-0.5 rounded text-[11px] bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20">
                                                             {labels.session || 'Session'}: {item.session_name}
+                                                        </span>
+                                                    )}
+                                                    {item.semester_name && (
+                                                        <span className="px-2 py-0.5 rounded text-[11px] bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
+                                                            {labels.semester || 'Semester'}: {item.semester_name}
                                                         </span>
                                                     )}
                                                     {item.class_name && (

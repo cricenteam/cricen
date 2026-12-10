@@ -6,15 +6,18 @@ import { toast } from 'react-hot-toast';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
+    use_semester: false,
     use_class: true,
     use_section: true,
     require_department: false,
     require_session: true,
+    require_semester: false,
     require_class: true,
     require_section: false,
     labels: {
         department: 'Department',
         session: 'Academic Session',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     },
@@ -35,6 +38,7 @@ function getInitialFormState() {
         title: '',
         department_id: '',
         session_id: '',
+        semester_id: '',
         class_id: '',
         start_date: now.toISOString().split('T')[0],
         end_date: d30,
@@ -71,6 +75,7 @@ export default function AdmissionCircularsPage() {
     const [permissions, setPermissions] = useState<any>({ canCreate: true, canEdit: true, canDelete: true });
     const [departments, setDepartments] = useState<any>([]);
     const [sessions, setSessions] = useState<any>([]);
+    const [semesters, setSemesters] = useState<any>([]);
     const [classes, setClasses] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [searchTerm, setSearchTerm] = useState<any>('');
@@ -108,6 +113,7 @@ export default function AdmissionCircularsPage() {
                 setConfigLoaded(true);
                 setDepartments(data.departments || []);
                 setSessions(data.sessions || []);
+                setSemesters(data.semesters || []);
                 setClasses(data.classes || []);
             }
             else {
@@ -180,12 +186,14 @@ export default function AdmissionCircularsPage() {
         setEditingCircular(null);
         const activeSession = sessions.find((s: any) => s.is_current) || sessions[0];
         const firstDept = departments[0];
+        const firstSemester = semesters[0];
         const firstClass = classes[0];
         const initial = getInitialFormState();
         setForm({
             ...initial,
             department_id: academicConfig.use_department && firstDept ? String(firstDept.id) : '',
             session_id: academicConfig.use_session && activeSession ? String(activeSession.id) : '',
+            semester_id: academicConfig.use_semester && firstSemester ? String(firstSemester.id) : '',
             class_id: academicConfig.use_class && firstClass ? String(firstClass.id) : '',
             capacity: '50'
         });
@@ -204,6 +212,7 @@ export default function AdmissionCircularsPage() {
             title: circ.title || '',
             department_id: circ.department_id ? String(circ.department_id) : '',
             session_id: circ.session_id ? String(circ.session_id) : '',
+            semester_id: circ.semester_id ? String(circ.semester_id) : '',
             class_id: circ.class_id ? String(circ.class_id) : '',
             start_date: circ.start_date ? circ.start_date.split('T')[0] : '',
             end_date: circ.end_date ? circ.end_date.split('T')[0] : '',
@@ -486,7 +495,7 @@ export default function AdmissionCircularsPage() {
           </div>
 
           <form onSubmit={handleSave} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
               <div className="md:col-span-2">
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Circular Title <span className="text-primary">*</span>
@@ -526,9 +535,24 @@ export default function AdmissionCircularsPage() {
                     </option>)}
                 </select>
               </div>)}
+
+              {academicConfig.use_semester && (<div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  {academicConfig.labels?.semester || 'Semester'} {academicConfig.require_semester ? <span className="text-primary">*</span> : '(Optional)'}
+                </label>
+                <select value={form.semester_id} onChange={(e: any) => setForm({
+                ...form,
+                semester_id: e.target.value
+            })} required={Boolean(academicConfig.require_semester)} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+                  <option value="">Select {academicConfig.labels?.semester || 'Semester'}...</option>
+                  {semesters.map((sem: any) => <option key={sem.id} value={sem.id}>
+                      {sem.name} {sem.code ? `(${sem.code})` : ''}
+                    </option>)}
+                </select>
+              </div>)}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
               {academicConfig.use_class && (<div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Target {classLabel} {academicConfig.require_class ? <span className="text-primary">*</span> : '(Optional)'}

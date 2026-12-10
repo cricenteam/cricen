@@ -7,15 +7,18 @@ import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
+    use_semester: false,
     use_class: true,
     use_section: true,
     require_department: false,
     require_session: true,
+    require_semester: false,
     require_class: true,
     require_section: false,
     labels: {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     },
@@ -32,6 +35,7 @@ function EnrollmentContent() {
     const [departments, setDepartments] = useState<any>([]);
     const [classes, setClasses] = useState<any>([]);
     const [sessions, setSessions] = useState<any>([]);
+    const [semesters, setSemesters] = useState<any>([]);
     const [sections, setSections] = useState<any>([]);
     const [selectedCircularId, setSelectedCircularId] = useState<any>('');
     const [searchTerm, setSearchTerm] = useState<any>('');
@@ -43,7 +47,8 @@ function EnrollmentContent() {
         department_id: '',
         class_id: '',
         section_id: '',
-        session_id: ''
+        session_id: '',
+        semester_id: ''
     });
     const [enrolling, setEnrolling] = useState<any>(false);
     const [enrolledSuccessData, setEnrolledSuccessData] = useState<any>(null);
@@ -96,6 +101,7 @@ function EnrollmentContent() {
                 setDepartments(data.departments || []);
                 setClasses(data.classes || []);
                 setSessions(data.sessions || []);
+                setSemesters(data.semesters || []);
                 setSections(data.sections || []);
             }
             else {
@@ -116,6 +122,7 @@ function EnrollmentContent() {
     const labels = academicConfig.labels || DEFAULT_ACADEMIC_CONFIG.labels;
     const deptLabel = labels.department || 'Department';
     const sessionLabel = labels.session || 'Academic Year';
+    const semesterLabel = labels.semester || 'Semester';
     const classLabel = labels.class || 'Class';
     const sectionLabel = labels.section || 'Section';
     const openEnrollModal = (cand: any) => {
@@ -127,7 +134,8 @@ function EnrollmentContent() {
             department_id: academicConfig.use_department && cand.circular_department_id ? String(cand.circular_department_id) : '',
             class_id: academicConfig.use_class && cand.circular_class_id ? String(cand.circular_class_id) : '',
             section_id: '',
-            session_id: academicConfig.use_session && cand.circular_session_id ? String(cand.circular_session_id) : ''
+            session_id: academicConfig.use_session && cand.circular_session_id ? String(cand.circular_session_id) : '',
+            semester_id: academicConfig.use_semester && cand.circular_semester_id ? String(cand.circular_semester_id) : ''
         });
     };
     const handleEnrollSubmit = async (e: any) => {
@@ -140,6 +148,10 @@ function EnrollmentContent() {
         }
         if (academicConfig.use_session && academicConfig.require_session && !enrollForm.session_id) {
             toast.error(`${sessionLabel} is required.`);
+            return;
+        }
+        if (academicConfig.use_semester && academicConfig.require_semester && !enrollForm.semester_id) {
+            toast.error(`${semesterLabel} is required.`);
             return;
         }
         if (academicConfig.use_class && academicConfig.require_class && !enrollForm.class_id) {
@@ -164,7 +176,8 @@ function EnrollmentContent() {
                     department_id: academicConfig.use_department ? (enrollForm.department_id || null) : null,
                     class_id: academicConfig.use_class ? (enrollForm.class_id || null) : null,
                     section_id: academicConfig.use_section ? (enrollForm.section_id || null) : null,
-                    session_id: academicConfig.use_session ? (enrollForm.session_id || null) : null
+                    session_id: academicConfig.use_session ? (enrollForm.session_id || null) : null,
+                    semester_id: academicConfig.use_semester ? (enrollForm.semester_id || null) : null
                 })
             });
             const data = await res.json();
@@ -404,6 +417,16 @@ function EnrollmentContent() {
                   <select required={Boolean(academicConfig.require_session)} value={enrollForm.session_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, session_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
                     <option value="">Select {sessionLabel}</option>
                     {sessions.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                </div>)}
+
+                {academicConfig.use_semester && (<div>
+                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
+                    {semesterLabel} {academicConfig.require_semester ? '*' : '(Optional)'}
+                  </label>
+                  <select required={Boolean(academicConfig.require_semester)} value={enrollForm.semester_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, semester_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="">Select {semesterLabel}</option>
+                    {semesters.map((sem: any) => <option key={sem.id} value={sem.id}>{sem.name}</option>)}
                   </select>
                 </div>)}
 

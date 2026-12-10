@@ -5,11 +5,13 @@ import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const DEFAULT_CONFIG = {
     use_department: false,
     use_session: true,
+    use_semester: false,
     use_class: true,
     use_section: true,
     labels: {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     },
@@ -29,11 +31,13 @@ export default function StudentFilterBar({
     const [academicConfig, setAcademicConfig] = useState<any>(null);
     const [departments, setDepartments] = useState<any[]>([]);
     const [sessions, setSessions] = useState<any[]>([]);
+    const [semesters, setSemesters] = useState<any[]>([]);
     const [classes, setClasses] = useState<any[]>([]);
     const [sections, setSections] = useState<any[]>([]);
     const [loadingMetadata, setLoadingMetadata] = useState<boolean>(true);
     const [selectedDepartment, setSelectedDepartment] = useState<string>('');
     const [selectedSession, setSelectedSession] = useState<string>('');
+    const [selectedSemester, setSelectedSemester] = useState<string>('');
     const [selectedClass, setSelectedClass] = useState<string>('');
     const [selectedSection, setSelectedSection] = useState<string>('');
 
@@ -59,6 +63,7 @@ export default function StudentFilterBar({
                 const payload = resJson?.payload || resJson || {};
                 const depts = mergedCfg.use_department ? (payload.departments || []) : [];
                 const sess = mergedCfg.use_session ? (payload.sessions || []) : [];
+                const sems = mergedCfg.use_semester ? (payload.semesters || []) : [];
                 const cls = mergedCfg.use_class ? (payload.classes || []) : [];
                 const secs = mergedCfg.use_section ? (payload.sections || []) : [];
 
@@ -68,6 +73,7 @@ export default function StudentFilterBar({
                 setClasses(Array.isArray(cls) ? cls : []);
                 setSections(Array.isArray(secs) ? secs : []);
                 setSessions(Array.isArray(sess) ? sess : []);
+                setSemesters(Array.isArray(sems) ? sems : []);
 
                 if (mergedCfg.use_session && Array.isArray(sess) && sess.length > 0) {
                     const activeSes = sess.find((s: any) => s.status === 'active') || sess[0];
@@ -97,6 +103,7 @@ export default function StudentFilterBar({
     const labels = resolvedConfig.labels || DEFAULT_CONFIG.labels;
     const deptLabel = labels.department || 'Department';
     const sessionLabel = labels.session || 'Academic Year';
+    const semesterLabel = labels.semester || 'Semester';
     const classLabel = labels.class || 'Class';
     const sectionLabel = labels.section || 'Section';
 
@@ -104,16 +111,19 @@ export default function StudentFilterBar({
         e.preventDefault();
         const deptObj = departments.find((d) => String(d.id) === String(selectedDepartment));
         const sessionObj = sessions.find((s) => String(s.id) === String(selectedSession));
+        const semesterObj = semesters.find((sm) => String(sm.id) === String(selectedSemester));
         const classObj = classes.find((c) => String(c.id) === String(selectedClass));
         const sectionObj = sections.find((s) => String(s.id) === String(selectedSection));
 
         onFilter?.({
             departmentId: resolvedConfig.use_department ? (selectedDepartment || '') : '',
             sessionId: resolvedConfig.use_session ? (selectedSession || '') : '',
+            semesterId: resolvedConfig.use_semester ? (selectedSemester || '') : '',
             classId: resolvedConfig.use_class ? (selectedClass || '') : '',
             sectionId: resolvedConfig.use_section ? (selectedSection || '') : '',
             departmentName: deptObj?.name || `All ${deptLabel}s`,
             sessionName: sessionObj?.name || `All ${sessionLabel}s`,
+            semesterName: semesterObj?.name || `All ${semesterLabel}s`,
             className: classObj?.name || `All ${classLabel}s`,
             sectionName: sectionObj?.name || `All ${sectionLabel}s`,
             academicConfig: resolvedConfig,
@@ -122,6 +132,8 @@ export default function StudentFilterBar({
 
     const handleReset = () => {
         setSelectedDepartment('');
+        setSelectedSession('');
+        setSelectedSemester('');
         setSelectedClass('');
         setSelectedSection('');
         onReset?.();
@@ -160,7 +172,7 @@ export default function StudentFilterBar({
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
                 {academicConfig.use_department && (
                     <div>
                         <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
@@ -197,6 +209,27 @@ export default function StudentFilterBar({
                             {sessions.map((ses) => (
                                 <option key={ses.id} value={ses.id}>
                                     {ses.name} {ses.status === 'active' ? '(Active)' : ''}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
+
+                {academicConfig.use_semester && (
+                    <div>
+                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                            {semesterLabel}
+                        </label>
+                        <select
+                            value={selectedSemester}
+                            onChange={(e) => setSelectedSemester(e.target.value)}
+                            disabled={loadingMetadata}
+                            className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-50"
+                        >
+                            <option value="">All {semesterLabel}s</option>
+                            {semesters.map((sem) => (
+                                <option key={sem.id} value={sem.id}>
+                                    {sem.name} {sem.code ? `(${sem.code})` : ''}
                                 </option>
                             ))}
                         </select>

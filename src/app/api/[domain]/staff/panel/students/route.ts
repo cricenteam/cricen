@@ -20,17 +20,20 @@ import {
 async function validateScopeOwnership(websiteId: number, scopes: {
     department_id?: number | null;
     session_id?: number | null;
+    semester_id?: number | null;
     class_id?: number | null;
     section_id?: number | null;
 }) {
-    const [dRes, sRes, cRes, secRes] = await Promise.all([
+    const [dRes, sRes, semRes, cRes, secRes] = await Promise.all([
         scopes.department_id ? queryDb(`SELECT id FROM website_departments WHERE id = $1 AND website_id = $2`, [scopes.department_id, websiteId]) : Promise.resolve({ rowCount: 1 }),
         scopes.session_id ? queryDb(`SELECT id FROM website_sessions WHERE id = $1 AND website_id = $2`, [scopes.session_id, websiteId]) : Promise.resolve({ rowCount: 1 }),
+        scopes.semester_id ? queryDb(`SELECT id FROM website_semesters WHERE id = $1 AND website_id = $2`, [scopes.semester_id, websiteId]) : Promise.resolve({ rowCount: 1 }),
         scopes.class_id ? queryDb(`SELECT id FROM website_classes WHERE id = $1 AND website_id = $2`, [scopes.class_id, websiteId]) : Promise.resolve({ rowCount: 1 }),
         scopes.section_id ? queryDb(`SELECT id FROM website_sections WHERE id = $1 AND website_id = $2`, [scopes.section_id, websiteId]) : Promise.resolve({ rowCount: 1 }),
     ]);
     if (dRes.rowCount === 0) return 'Selected department not found.';
     if (sRes.rowCount === 0) return 'Selected academic year/session not found.';
+    if (semRes.rowCount === 0) return 'Selected semester not found.';
     if (cRes.rowCount === 0) return 'Selected class not found.';
     if (secRes.rowCount === 0) return 'Selected section not found.';
     return null;
@@ -87,6 +90,7 @@ export async function GET(request: any, context: any) {
         const classId = searchParams.get('class_id');
         const sectionId = searchParams.get('section_id');
         const sessionId = searchParams.get('session_id');
+        const semesterId = searchParams.get('semester_id');
         const status = searchParams.get('status');
         const search = searchParams.get('search')?.trim();
         const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
@@ -99,16 +103,20 @@ export async function GET(request: any, context: any) {
             const configSig = [
                 academicConfig.use_department ? 'd1' : 'd0',
                 academicConfig.use_session ? 'y1' : 'y0',
+                academicConfig.use_semester ? 'm1' : 'm0',
                 academicConfig.use_class ? 'c1' : 'c0',
                 academicConfig.use_section ? 's1' : 's0',
             ].join(':');
             const metadata = await fetchStudentFilterMetadataCache(website.id, configSig, async () => {
-                const [deptRes, sesRes, clsRes, secRes] = await Promise.all([
+                const [deptRes, sesRes, semRes, clsRes, secRes] = await Promise.all([
                     academicConfig.use_department
                         ? queryDb(`SELECT id, name, code, slug, order_no FROM website_departments WHERE website_id = $1 AND is_active = TRUE ORDER BY order_no ASC, id ASC`, [website.id])
                         : Promise.resolve({ rows: [] }),
                     academicConfig.use_session
                         ? queryDb(`SELECT id, name, status FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, name DESC, id DESC`, [website.id])
+                        : Promise.resolve({ rows: [] }),
+                    academicConfig.use_semester
+                        ? queryDb(`SELECT id, name, code, order_no, status FROM website_semesters WHERE website_id = $1 ORDER BY order_no ASC, name ASC, id DESC`, [website.id])
                         : Promise.resolve({ rows: [] }),
                     academicConfig.use_class
                         ? queryDb(`SELECT id, name, code, max_seats FROM website_classes WHERE website_id = $1 ORDER BY name ASC, id ASC`, [website.id])
@@ -120,6 +128,7 @@ export async function GET(request: any, context: any) {
                 return {
                     departments: deptRes.rows || [],
                     sessions: sesRes.rows || [],
+                    semesters: semRes.rows || [],
                     classes: clsRes.rows || [],
                     sections: secRes.rows || [],
                 };
@@ -140,7 +149,7 @@ export async function GET(request: any, context: any) {
         if (id) {
             const detailPayload = await fetchStudentsListCache(website.id, `detail:${id}`, async () => {
                 const singleRes = await queryDb(`SELECT s.id, s.website_id, s.registration_no, s.roll_no,
-                s.department_id, s.class_id, s.section_id, s.session_id, s.is_completed,
+                s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id, s.is_completed,
                 s.created_at, s.updated_at,
                 i.student_unique_id, COALESCE(i.is_active, FALSE) AS is_active,
                 COALESCE(i.email, i.data->>'email') AS email, i.email AS registered_email,
@@ -160,6 +169,7 @@ export async function GET(request: any, context: any) {
                 c.name AS class_name, c.code AS class_code,
                 sec.name AS section_name,
                 ses.name AS session_name,
+                sem.name AS semester_name,
                 st.name AS verified_by_staff_name,
                 i.data AS info_data
          FROM website_students s
@@ -168,6 +178,7 @@ export async function GET(request: any, context: any) {
          LEFT JOIN website_classes c ON s.class_id = c.id
          LEFT JOIN website_sections sec ON s.section_id = sec.id
          LEFT JOIN website_sessions ses ON s.session_id = ses.id
+         LEFT JOIN website_semesters sem ON s.semester_id = sem.id
          LEFT JOIN website_staffs st ON i.verified_by_staff_id = st.id
          WHERE s.website_id = $1 AND s.id = $2
          LIMIT 1`, [website.id, id]);
@@ -226,6 +237,10 @@ export async function GET(request: any, context: any) {
             conditions.push(`s.session_id = $${pIdx++}`);
             values.push(sessionId);
         }
+        if (semesterId) {
+            conditions.push(`s.semester_id = $${pIdx++}`);
+            values.push(semesterId);
+        }
         if (status && status !== 'all') {
             conditions.push(`COALESCE(i.verification_status, 'pending_setup') = $${pIdx++}`);
             values.push(status);
@@ -236,13 +251,13 @@ export async function GET(request: any, context: any) {
             pIdx++;
         }
         const whereClause = conditions.join(' AND ');
-        const listCacheKey = JSON.stringify({ departmentId, classId, sectionId, sessionId, status, search, page, limit });
+        const listCacheKey = JSON.stringify({ departmentId, classId, sectionId, sessionId, semesterId, status, search, page, limit });
         const listData = await fetchStudentsListCache(website.id, listCacheKey, async () => {
             const countRes = await queryDb(`SELECT COUNT(*)::int AS total FROM website_students s LEFT JOIN website_student_info i ON s.id = i.student_id WHERE ${whereClause}`, values);
             const totalCount = countRes.rows[0]?.total || 0;
             const rosterQuery = `
       SELECT s.id, s.website_id, s.registration_no, s.roll_no,
-             s.department_id, s.class_id, s.section_id, s.session_id, s.is_completed,
+             s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id, s.is_completed,
              s.created_at, s.updated_at,
              i.student_unique_id, COALESCE(i.is_active, FALSE) AS is_active,
              COALESCE(i.email, i.data->>'email') AS email, i.email AS registered_email,
@@ -262,6 +277,7 @@ export async function GET(request: any, context: any) {
              c.name AS class_name, c.code AS class_code,
              sec.name AS section_name,
              ses.name AS session_name,
+             sem.name AS semester_name,
              p.image_url AS primary_photo_url,
              g.data AS guardian_data,
              g.data->>'father_name' AS father_name,
@@ -280,6 +296,7 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_classes c ON s.class_id = c.id
       LEFT JOIN website_sections sec ON s.section_id = sec.id
       LEFT JOIN website_sessions ses ON s.session_id = ses.id
+      LEFT JOIN website_semesters sem ON s.semester_id = sem.id
       LEFT JOIN website_student_guardians g ON g.student_id = s.id
       LEFT JOIN website_student_addresses addr ON addr.student_id = s.id
       LEFT JOIN LATERAL (
@@ -340,7 +357,7 @@ export async function POST(request: any, context: any) {
         }
         const { website } = auth;
         const body = await request.json();
-        const { department_id, session_id, class_id, section_id, registration_no, roll_no, email } = body;
+        const { department_id, session_id, semester_id, class_id, section_id, registration_no, roll_no, email } = body;
         const regNo = registration_no?.trim().replace(/^REG-?/i, '');
         if (!regNo) {
             return NextResponse.json({ success: false, error: 'Registration number is required.' }, { status: 400 });
@@ -348,6 +365,7 @@ export async function POST(request: any, context: any) {
         const academicConfig = await getWebsiteAcademicConfig(website.id);
         const deptLabel = academicConfig.labels?.department || 'Department';
         const sessionLabel = academicConfig.labels?.session || 'Academic Year';
+        const semesterLabel = academicConfig.labels?.semester || 'Semester';
         const classLabel = academicConfig.labels?.class || 'Class';
         const sectionLabel = academicConfig.labels?.section || 'Section';
         if (academicConfig.use_department && academicConfig.require_department && !department_id) {
@@ -355,6 +373,9 @@ export async function POST(request: any, context: any) {
         }
         if (academicConfig.use_session && academicConfig.require_session && !session_id) {
             return NextResponse.json({ success: false, error: `${sessionLabel} is required.` }, { status: 400 });
+        }
+        if (academicConfig.use_semester && academicConfig.require_semester && !semester_id) {
+            return NextResponse.json({ success: false, error: `${semesterLabel} is required.` }, { status: 400 });
         }
         if (academicConfig.use_class && academicConfig.require_class && !class_id) {
             return NextResponse.json({ success: false, error: `${classLabel} is required.` }, { status: 400 });
@@ -392,11 +413,13 @@ export async function POST(request: any, context: any) {
         }
         const finalDeptId = academicConfig.use_department && department_id ? parseInt(department_id, 10) : null;
         const finalSessionId = academicConfig.use_session && session_id ? parseInt(session_id, 10) : null;
+        const finalSemesterId = academicConfig.use_semester && semester_id ? parseInt(semester_id, 10) : null;
         const finalClassId = academicConfig.use_class && class_id ? parseInt(class_id, 10) : null;
         const finalSectionId = academicConfig.use_section && section_id ? parseInt(section_id, 10) : null;
         const scopeErr = await validateScopeOwnership(website.id, {
             department_id: finalDeptId,
             session_id: finalSessionId,
+            semester_id: finalSemesterId,
             class_id: finalClassId,
             section_id: finalSectionId,
         });
@@ -404,14 +427,15 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: scopeErr }, { status: 404 });
         }
         const insertRes = await queryDb(`INSERT INTO website_students (
-          website_id, department_id, session_id, class_id, section_id,
+          website_id, department_id, session_id, semester_id, class_id, section_id,
           registration_no, roll_no, is_completed
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, FALSE)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, FALSE)
        RETURNING *`, [
             website.id,
             finalDeptId,
             finalSessionId,
+            finalSemesterId,
             finalClassId,
             finalSectionId,
             regNo,
@@ -570,14 +594,16 @@ export async function PUT(request: any, context: any) {
         const body = await request.json();
         const academicConfig = await getWebsiteAcademicConfig(website);
         if (body.action === 'migrate' && Array.isArray(body.student_ids) && body.student_ids.length > 0) {
-            const { student_ids, target_department_id, target_session_id, target_class_id, target_section_id } = body;
+            const { student_ids, target_department_id, target_session_id, target_semester_id, target_class_id, target_section_id } = body;
             const parsedDeptId = academicConfig.use_department && target_department_id ? parseInt(String(target_department_id), 10) : null;
             const parsedSessionId = academicConfig.use_session && target_session_id ? parseInt(String(target_session_id), 10) : null;
+            const parsedSemesterId = academicConfig.use_semester && target_semester_id ? parseInt(String(target_semester_id), 10) : null;
             const parsedClassId = academicConfig.use_class && target_class_id ? parseInt(String(target_class_id), 10) : null;
             const parsedSectionId = academicConfig.use_section && target_section_id ? parseInt(String(target_section_id), 10) : null;
             const scopeErr = await validateScopeOwnership(website.id, {
                 department_id: parsedDeptId,
                 session_id: parsedSessionId,
+                semester_id: parsedSemesterId,
                 class_id: parsedClassId,
                 section_id: parsedSectionId,
             });
@@ -594,6 +620,10 @@ export async function PUT(request: any, context: any) {
             if (academicConfig.use_session && target_session_id) {
                 updates.push(`session_id = $${pIdx++}`);
                 updateParams.push(parsedSessionId);
+            }
+            if (academicConfig.use_semester && target_semester_id) {
+                updates.push(`semester_id = $${pIdx++}`);
+                updateParams.push(parsedSemesterId);
             }
             if (academicConfig.use_class && target_class_id) {
                 updates.push(`class_id = $${pIdx++}`);
@@ -691,6 +721,7 @@ export async function PUT(request: any, context: any) {
         const scopeUpdateErr = await validateScopeOwnership(website.id, {
             department_id: body.department_id ? parseInt(String(body.department_id), 10) : null,
             session_id: body.session_id ? parseInt(String(body.session_id), 10) : null,
+            semester_id: body.semester_id ? parseInt(String(body.semester_id), 10) : null,
             class_id: body.class_id ? parseInt(String(body.class_id), 10) : null,
             section_id: body.section_id ? parseInt(String(body.section_id), 10) : null,
         });
@@ -738,6 +769,10 @@ export async function PUT(request: any, context: any) {
         if (body.session_id !== undefined) {
             sFields.push(`session_id = $${sIdx++}`);
             sValues.push(body.session_id || null);
+        }
+        if (body.semester_id !== undefined) {
+            sFields.push(`semester_id = $${sIdx++}`);
+            sValues.push(body.semester_id || null);
         }
         if (body.is_completed !== undefined) {
             sFields.push(`is_completed = $${sIdx++}`);

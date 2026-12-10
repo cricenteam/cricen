@@ -113,6 +113,7 @@ export async function GET(request: any, context: any) {
 
         const departmentId = parseNullableId(searchParams.get('department_id'));
         const sessionId = parseNullableId(searchParams.get('session_id'));
+        const semesterId = parseNullableId(searchParams.get('semester_id'));
         const classId = parseNullableId(searchParams.get('class_id'));
         const sectionId = parseNullableId(searchParams.get('section_id'));
         const dayId = parseNullableId(searchParams.get('day_id'));
@@ -128,6 +129,10 @@ export async function GET(request: any, context: any) {
         if (sessionId) {
             params.push(sessionId);
             routineSql += ` AND was.session_id = $${params.length}`;
+        }
+        if (semesterId) {
+            params.push(semesterId);
+            routineSql += ` AND was.semester_id = $${params.length}`;
         }
         if (classId) {
             params.push(classId);
@@ -175,6 +180,7 @@ export async function GET(request: any, context: any) {
             teachersRes,
             departmentsRes,
             sessionsRes,
+            semestersRes,
             classesRes,
             sectionsRes
         ] = await Promise.all([
@@ -254,6 +260,9 @@ export async function GET(request: any, context: any) {
             config.use_session
                 ? queryDb(`SELECT id, name, status FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, name DESC`, [websiteId])
                 : Promise.resolve({ rows: [] }),
+            config.use_semester
+                ? queryDb(`SELECT id, name, code, order_no, status FROM website_semesters WHERE website_id = $1 ORDER BY order_no ASC, name ASC`, [websiteId])
+                : Promise.resolve({ rows: [] }),
             config.use_class
                 ? queryDb(`SELECT id, name, code FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId])
                 : Promise.resolve({ rows: [] }),
@@ -273,6 +282,7 @@ export async function GET(request: any, context: any) {
             teachers: teachersRes.rows,
             departments: departmentsRes.rows,
             sessions: sessionsRes.rows,
+            semesters: semestersRes.rows,
             classes: classesRes.rows,
             sections: sectionsRes.rows,
         };

@@ -64,15 +64,17 @@ export async function GET(request: any, context: any) {
            primary_col,
            use_department,
            use_session,
+           use_semester,
            use_class,
            use_section,
            require_department,
            require_session,
+           require_semester,
            require_class,
            require_section,
            labels,
            updated_at
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, NOW())
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::jsonb, NOW())
          ON CONFLICT (website_id) DO UPDATE SET updated_at = NOW()
          RETURNING *`,
         [
@@ -81,10 +83,12 @@ export async function GET(request: any, context: any) {
           DEFAULT_ACADEMIC_CONFIG.primary_col,
           DEFAULT_ACADEMIC_CONFIG.use_department,
           DEFAULT_ACADEMIC_CONFIG.use_session,
+          DEFAULT_ACADEMIC_CONFIG.use_semester,
           DEFAULT_ACADEMIC_CONFIG.use_class,
           DEFAULT_ACADEMIC_CONFIG.use_section,
           DEFAULT_ACADEMIC_CONFIG.require_department,
           DEFAULT_ACADEMIC_CONFIG.require_session,
+          DEFAULT_ACADEMIC_CONFIG.require_semester,
           DEFAULT_ACADEMIC_CONFIG.require_class,
           DEFAULT_ACADEMIC_CONFIG.require_section,
           JSON.stringify(DEFAULT_ACADEMIC_CONFIG.labels),
@@ -122,6 +126,7 @@ export async function POST(request: any, context: any) {
     const rawHasAny =
       Boolean(body?.use_department) ||
       Boolean(body?.use_session) ||
+      Boolean(body?.use_semester) ||
       Boolean(body?.use_class) ||
       Boolean(body?.use_section);
     if (String(body?.hierarchy_type || '').toUpperCase() === 'CUSTOM' && !rawHasAny) {
@@ -140,24 +145,28 @@ export async function POST(request: any, context: any) {
          primary_col,
          use_department,
          use_session,
+         use_semester,
          use_class,
          use_section,
          require_department,
          require_session,
+         require_semester,
          require_class,
          require_section,
          labels,
          updated_at
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, NOW())
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::jsonb, NOW())
        ON CONFLICT (website_id) DO UPDATE SET
          hierarchy_type = EXCLUDED.hierarchy_type,
          primary_col = EXCLUDED.primary_col,
          use_department = EXCLUDED.use_department,
          use_session = EXCLUDED.use_session,
+         use_semester = EXCLUDED.use_semester,
          use_class = EXCLUDED.use_class,
          use_section = EXCLUDED.use_section,
          require_department = EXCLUDED.require_department,
          require_session = EXCLUDED.require_session,
+         require_semester = EXCLUDED.require_semester,
          require_class = EXCLUDED.require_class,
          require_section = EXCLUDED.require_section,
          labels = EXCLUDED.labels,
@@ -169,10 +178,12 @@ export async function POST(request: any, context: any) {
         resolved.primary_col,
         resolved.use_department,
         resolved.use_session,
+        resolved.use_semester,
         resolved.use_class,
         resolved.use_section,
         resolved.require_department,
         resolved.require_session,
+        resolved.require_semester,
         resolved.require_class,
         resolved.require_section,
         JSON.stringify(resolved.labels),

@@ -33,7 +33,7 @@ export async function GET(request: any, context: any) {
         const academicConfig = await getWebsiteAcademicConfig(auth.website);
         const permissions = getAdmissionActionPermissions(auth);
 
-        const cacheKey = `enrollment:${circularId || 'all'}:${academicConfig.use_department ? 1 : 0}${academicConfig.use_session ? 1 : 0}${academicConfig.use_class ? 1 : 0}${academicConfig.use_section ? 1 : 0}`;
+        const cacheKey = `enrollment:${circularId || 'all'}:${academicConfig.use_department ? 1 : 0}${academicConfig.use_session ? 1 : 0}${academicConfig.use_semester ? 1 : 0}${academicConfig.use_class ? 1 : 0}${academicConfig.use_section ? 1 : 0}`;
         const payload = await fetchAdmissionApplicantsCache(websiteId, cacheKey, async () => {
             const candidateParams: any[] = [websiteId];
             let circularFilterSql = '';
@@ -42,16 +42,18 @@ export async function GET(request: any, context: any) {
                 candidateParams.push(parseInt(circularId, 10));
             }
 
-            const [candidatesRes, enrolledRes, departmentsRes, classesRes, sessionsRes, sectionsRes] = await Promise.all([
+            const [candidatesRes, enrolledRes, departmentsRes, classesRes, sessionsRes, semestersRes, sectionsRes] = await Promise.all([
                 queryDb(`
       SELECT a.*,
              adm.title AS circular_title,
              adm.department_id AS circular_department_id,
              adm.class_id AS circular_class_id,
              adm.session_id AS circular_session_id,
+             adm.semester_id AS circular_semester_id,
              d.name AS department_name,
              c.name AS class_name,
              ses.name AS session_name,
+             sem.name AS semester_name,
              inf.data AS info_data,
              grd.data AS guardian_data,
              addr.data AS address_data,
@@ -68,6 +70,7 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_departments d ON d.id = adm.department_id
       LEFT JOIN website_classes c ON c.id = adm.class_id
       LEFT JOIN website_sessions ses ON ses.id = adm.session_id
+      LEFT JOIN website_semesters sem ON sem.id = adm.semester_id
       LEFT JOIN website_admission_applicant_info inf ON inf.applicant_id = a.id
       LEFT JOIN website_admission_applicant_guardians grd ON grd.applicant_id = a.id
       LEFT JOIN website_admission_applicant_addresses addr ON addr.applicant_id = a.id
@@ -81,12 +84,14 @@ export async function GET(request: any, context: any) {
              s.registration_no, s.roll_no AS student_roll_no,
              d.name AS department_name,
              c.name AS class_name,
-             ses.name AS session_name
+             ses.name AS session_name,
+             sem.name AS semester_name
       FROM website_admission_applicants a
       JOIN website_students s ON s.id = a.enrolled_student_id
       LEFT JOIN website_departments d ON d.id = s.department_id
       LEFT JOIN website_classes c ON c.id = s.class_id
       LEFT JOIN website_sessions ses ON ses.id = s.session_id
+      LEFT JOIN website_semesters sem ON sem.id = s.semester_id
       WHERE a.website_id = $1 AND a.status = 'enrolled'
       ORDER BY a.enrolled_at DESC LIMIT 20
     `, [websiteId]),
@@ -98,6 +103,9 @@ export async function GET(request: any, context: any) {
                     : Promise.resolve({ rows: [] }),
                 academicConfig.use_session
                     ? queryDb(`SELECT id, name, status, (status = 'active') AS is_current FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, name DESC, id DESC`, [websiteId])
+                    : Promise.resolve({ rows: [] }),
+                academicConfig.use_semester
+                    ? queryDb(`SELECT id, name, code, order_no, status FROM website_semesters WHERE website_id = $1 ORDER BY order_no ASC, name ASC, id DESC`, [websiteId])
                     : Promise.resolve({ rows: [] }),
                 academicConfig.use_section
                     ? queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [websiteId])
@@ -121,6 +129,7 @@ export async function GET(request: any, context: any) {
                 classes: classesRes.rows,
                 sections: sectionsRes.rows,
                 sessions: sessionsRes.rows,
+                semesters: semestersRes.rows,
             };
         });
         return NextResponse.json({
@@ -143,13 +152,14 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json().catch(() => ({}));
-        const { applicant_id, department_id, class_id, section_id, session_id, roll_no, registration_no } = body;
+        const { applicant_id, department_id, class_id, section_id, session_id, semester_id, roll_no, registration_no } = body;
         if (!applicant_id) {
             return NextResponse.json({ success: false, error: 'applicant_id is required.' }, { status: 400 });
         }
         const academicConfig = await getWebsiteAcademicConfig(auth.website);
         const deptLabel = academicConfig.labels?.department || 'Department';
         const sessionLabel = academicConfig.labels?.session || 'Academic Year';
+        const semesterLabel = academicConfig.labels?.semester || 'Semester';
         const classLabel = academicConfig.labels?.class || 'Class';
         const sectionLabel = academicConfig.labels?.section || 'Section';
 
@@ -163,7 +173,7 @@ export async function POST(request: any, context: any) {
              img.photo_public_id,
              img.signature_url,
              img.signature_public_id,
-             adm.class_id AS circular_class_id, adm.session_id AS circular_session_id, adm.department_id AS circular_department_id
+             adm.class_id AS circular_class_id, adm.session_id AS circular_session_id, adm.semester_id AS circular_semester_id, adm.department_id AS circular_department_id
       FROM website_admission_applicants a
       JOIN website_admissions adm ON adm.id = a.admission_id
       LEFT JOIN website_admission_applicant_info inf ON inf.applicant_id = a.id
@@ -202,6 +212,9 @@ export async function POST(request: any, context: any) {
         const finalSessionId = academicConfig.use_session
             ? (session_id ? parseInt(session_id, 10) : (candidate.circular_session_id || null))
             : null;
+        const finalSemesterId = academicConfig.use_semester
+            ? (semester_id ? parseInt(semester_id, 10) : (candidate.circular_semester_id || null))
+            : null;
         const finalSectionId = academicConfig.use_section && section_id ? parseInt(section_id, 10) : null;
 
         if (academicConfig.use_department && academicConfig.require_department && !finalDeptId) {
@@ -209,6 +222,9 @@ export async function POST(request: any, context: any) {
         }
         if (academicConfig.use_session && academicConfig.require_session && !finalSessionId) {
             return NextResponse.json({ success: false, error: `${sessionLabel} is required for enrollment.` }, { status: 400 });
+        }
+        if (academicConfig.use_semester && academicConfig.require_semester && !finalSemesterId) {
+            return NextResponse.json({ success: false, error: `${semesterLabel} is required for enrollment.` }, { status: 400 });
         }
         if (academicConfig.use_class && academicConfig.require_class && !finalClassId) {
             return NextResponse.json({ success: false, error: `${classLabel} is required for enrollment.` }, { status: 400 });
@@ -261,6 +277,12 @@ export async function POST(request: any, context: any) {
         const newStudentId = enrollResult.rows[0]?.new_student_id;
         if (!newStudentId) {
             throw new Error('Enrollment RPC failed to return a student ID.');
+        }
+        if (finalSemesterId) {
+            await queryDb(
+                `UPDATE website_students SET semester_id = $1 WHERE id = $2 AND website_id = $3`,
+                [finalSemesterId, newStudentId, auth.website.id]
+            );
         }
         await Promise.all([
             invalidateAdmissionsCache(auth.website.id),

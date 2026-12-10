@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb, pool } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { fetchAssignedGatewaysForPurpose } from 'src/lib/database/paymentGateways';
+import { syncAutoEducationFees } from 'src/lib/fees/educationFeeEngine';
 export const dynamic = 'force-dynamic';
 export async function GET(request: any, context: any) {
     try {
@@ -9,6 +10,7 @@ export async function GET(request: any, context: any) {
         if (!website) {
             return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
         }
+        await syncAutoEducationFees(website.id);
         const { searchParams } = new URL(request.url);
         const identifier = (searchParams.get('identifier') || '').trim();
         const sanitizedGateways = await fetchAssignedGatewaysForPurpose(website.id, 'education_fees');
@@ -81,8 +83,8 @@ export async function GET(request: any, context: any) {
             masked_phone: maskPhone(row.raw_phone)
         };
         const feeRes = await queryDb(`
-      SELECT id, invoice_no, title, month_name, amount, fine_amount, paid_amount,
-             currency, due_date, payment_status,
+      SELECT id, invoice_no, title, fee_type, month_name, amount, fine_amount, paid_amount,
+             currency, due_date, apply_from, last_day, payment_status,
              (amount + fine_amount - paid_amount) AS net_due
       FROM website_education_fee_payments
       WHERE website_id = $1 AND student_id = $2

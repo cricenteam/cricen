@@ -17,6 +17,7 @@ export async function GET(request: Request, context: any) {
             const [
                 departmentsRes,
                 sessionsRes,
+                semestersRes,
                 classesRes,
                 sectionsRes,
                 subjectsRes,
@@ -31,6 +32,9 @@ export async function GET(request: Request, context: any) {
                 academicConfig.use_session
                     ? queryDb(`SELECT id, name, (status = 'active') AS is_current, status FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, id DESC`, [websiteId])
                     : Promise.resolve({ rows: [] }),
+                academicConfig.use_semester
+                    ? queryDb(`SELECT id, name, code, order_no, status FROM website_semesters WHERE website_id = $1 ORDER BY order_no ASC, name ASC, id DESC`, [websiteId])
+                    : Promise.resolve({ rows: [] }),
                 academicConfig.use_class
                     ? queryDb(`SELECT id, name, code FROM website_classes WHERE website_id = $1 ORDER BY name ASC, id ASC`, [websiteId])
                     : Promise.resolve({ rows: [] }),
@@ -43,6 +47,7 @@ export async function GET(request: Request, context: any) {
                             was.subject_id,
                             was.department_id,
                             was.session_id,
+                            was.semester_id,
                             was.class_id,
                             was.section_id,
                             was.full_marks,
@@ -53,6 +58,7 @@ export async function GET(request: Request, context: any) {
                             ws.type AS subject_type,
                             wd.name AS department_name,
                             wses.name AS session_name,
+                            wsem.name AS semester_name,
                             wc.name AS class_name,
                             wsec.name AS section_name,
                             (
@@ -78,6 +84,7 @@ export async function GET(request: Request, context: any) {
                      JOIN website_subjects ws ON ws.id = was.subject_id AND ws.website_id = was.website_id
                      LEFT JOIN website_departments wd ON wd.id = was.department_id
                      LEFT JOIN website_sessions wses ON wses.id = was.session_id
+                     LEFT JOIN website_semesters wsem ON wsem.id = was.semester_id
                      LEFT JOIN website_classes wc ON wc.id = was.class_id
                      LEFT JOIN website_sections wsec ON wsec.id = was.section_id
                      WHERE was.website_id = $1
@@ -101,6 +108,7 @@ export async function GET(request: Request, context: any) {
                      JOIN website_subjects ws ON ws.id = wes.subject_id AND ws.website_id = wes.website_id
                      LEFT JOIN website_departments wd ON wd.id = was.department_id
                      LEFT JOIN website_sessions wses ON wses.id = was.session_id
+                     LEFT JOIN website_semesters wsem ON wsem.id = was.semester_id
                      LEFT JOIN website_classes wc ON wc.id = was.class_id
                      LEFT JOIN website_sections wsec ON wsec.id = was.section_id
                      WHERE wes.website_id = $1
@@ -108,12 +116,13 @@ export async function GET(request: Request, context: any) {
                     [websiteId]
                 ),
                 queryDb(
-                    `SELECT e.id, e.name, e.term, e.exam_category, e.department_id, e.session_id, e.class_id, e.section_id,
+                    `SELECT e.id, e.name, e.term, e.exam_category, e.department_id, e.session_id, e.semester_id, e.class_id, e.section_id,
                             e.start_date, e.end_date, e.status, e.is_published,
-                            d.name AS department_name, ses.name AS session_name, c.name AS class_name, sec.name AS section_name
+                            d.name AS department_name, ses.name AS session_name, sem.name AS semester_name, c.name AS class_name, sec.name AS section_name
                      FROM website_exams e
                      LEFT JOIN website_departments d ON d.id = e.department_id AND d.website_id = e.website_id
                      LEFT JOIN website_sessions ses ON ses.id = e.session_id AND ses.website_id = e.website_id
+                     LEFT JOIN website_semesters sem ON sem.id = e.semester_id AND sem.website_id = e.website_id
                      LEFT JOIN website_classes c ON c.id = e.class_id AND c.website_id = e.website_id
                      LEFT JOIN website_sections sec ON sec.id = e.section_id AND sec.website_id = e.website_id
                      WHERE e.website_id = $1
@@ -132,6 +141,7 @@ export async function GET(request: Request, context: any) {
             return {
                 departments: departmentsRes.rows,
                 sessions: sessionsRes.rows,
+                semesters: semestersRes.rows,
                 classes: classesRes.rows,
                 sections: sectionsRes.rows,
                 subjects: subjectsRes.rows,

@@ -14,16 +14,17 @@ export default function SearchSingleStudentPage() {
     const [selectedStudent, setSelectedStudent] = useState<any>(null);
     const [fullDetail, setFullDetail] = useState<any>(null);
     const [detailLoading, setDetailLoading] = useState<any>(false);
-    const loadData = async ({ departmentId, sessionId, classId, sectionId, departmentName, sessionName, className, sectionName, academicConfig: barCfg }: any) => {
+    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, className, sectionName, academicConfig: barCfg }: any) => {
         if (barCfg) setAcademicConfig(barCfg);
         setLoading(true);
-        setFilterInfo({ departmentId, sessionId, classId, sectionId, departmentName, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, className, sectionName });
         setSelectedStudent(null);
         setFullDetail(null);
         try {
             const params = new URLSearchParams();
             if (departmentId) params.set('department_id', departmentId);
             if (sessionId) params.set('session_id', sessionId);
+            if (semesterId) params.set('semester_id', semesterId);
             if (classId) params.set('class_id', classId);
             if (sectionId) params.set('section_id', sectionId);
             const res = await fetch(getApiEndpoint(`staff/panel/students?${params.toString()}`));

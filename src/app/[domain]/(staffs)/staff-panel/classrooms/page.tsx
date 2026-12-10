@@ -18,6 +18,7 @@ export default function StaffClassroomsPage() {
   const [classrooms, setClassrooms] = useState<any[]>([]);
   const [metaDepartments, setMetaDepartments] = useState<any[]>([]);
   const [metaSessions, setMetaSessions] = useState<any[]>([]);
+  const [metaSemesters, setMetaSemesters] = useState<any[]>([]);
   const [metaClasses, setMetaClasses] = useState<any[]>([]);
   const [metaSections, setMetaSections] = useState<any[]>([]);
   const [metaSubjects, setMetaSubjects] = useState<any[]>([]);
@@ -33,6 +34,7 @@ export default function StaffClassroomsPage() {
   const [search, setSearch] = useState<string>('');
   const [filterDepartment, setFilterDepartment] = useState<string>('');
   const [filterSession, setFilterSession] = useState<string>('');
+  const [filterSemester, setFilterSemester] = useState<string>('');
   const [filterClass, setFilterClass] = useState<string>('');
   const [filterSubject, setFilterSubject] = useState<string>('');
 
@@ -45,6 +47,7 @@ export default function StaffClassroomsPage() {
     subject_id: '',
     department_id: '',
     session_id: '',
+    semester_id: '',
     class_id: '',
     section_id: '',
     name: '',
@@ -66,6 +69,7 @@ export default function StaffClassroomsPage() {
       if (data.success) {
         setMetaDepartments(data.departments || []);
         setMetaSessions(data.sessions || []);
+        setMetaSemesters(data.semesters || []);
         setMetaClasses(data.classes || []);
         setMetaSections(data.sections || []);
         setMetaSubjects(data.subjects || []);
@@ -86,6 +90,7 @@ export default function StaffClassroomsPage() {
       if (search.trim()) params.append('search', search.trim());
       if (filterDepartment) params.append('department_id', filterDepartment);
       if (filterSession) params.append('session_id', filterSession);
+      if (filterSemester) params.append('semester_id', filterSemester);
       if (filterClass) params.append('class_id', filterClass);
       if (filterSubject) params.append('subject_id', filterSubject);
 
@@ -103,7 +108,7 @@ export default function StaffClassroomsPage() {
     } finally {
       setLoading(false);
     }
-  }, [getApiEndpoint, search, filterDepartment, filterSession, filterClass, filterSubject]);
+  }, [getApiEndpoint, search, filterDepartment, filterSession, filterSemester, filterClass, filterSubject]);
 
   useEffect(() => {
     fetchMeta();
@@ -442,6 +447,26 @@ export default function StaffClassroomsPage() {
               {metaSessions.map((s: any) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {academicConfig?.use_semester && (
+          <div>
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              {academicConfig?.labels?.semester || 'Semester'}
+            </label>
+            <select
+              value={filterSemester}
+              onChange={(e) => setFilterSemester(e.target.value)}
+              className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary cursor-pointer"
+            >
+              <option value="">All {academicConfig?.labels?.semester || 'Semester'}s</option>
+              {metaSemesters.map((sem: any) => (
+                <option key={sem.id} value={sem.id}>
+                  {sem.name}
                 </option>
               ))}
             </select>

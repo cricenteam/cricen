@@ -8,15 +8,18 @@ import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const DEFAULT_CONFIG = {
     use_department: false,
     use_session: true,
+    use_semester: false,
     use_class: true,
     use_section: true,
     require_department: false,
     require_session: true,
+    require_semester: false,
     require_class: true,
     require_section: false,
     labels: {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     },
@@ -30,6 +33,7 @@ export default function StudentRegistrationPage() {
     const [classes, setClasses] = useState<any>([]);
     const [sections, setSections] = useState<any>([]);
     const [sessions, setSessions] = useState<any>([]);
+    const [semesters, setSemesters] = useState<any>([]);
     const [loadingMetadata, setLoadingMetadata] = useState<any>(true);
 
     const createManualRow = (seed: string | number = `${Date.now()}-${Math.random()}`) => ({
@@ -41,6 +45,7 @@ export default function StudentRegistrationPage() {
     const [manualStudents, setManualStudents] = useState<any[]>([createManualRow('row-1')]);
     const [singleDepartmentId, setSingleDepartmentId] = useState<any>('');
     const [singleSessionId, setSingleSessionId] = useState<any>('');
+    const [singleSemesterId, setSingleSemesterId] = useState<any>('');
     const [singleClassId, setSingleClassId] = useState<any>('');
     const [singleSectionId, setSingleSectionId] = useState<any>('');
     const [submittingSingle, setSubmittingSingle] = useState<any>(false);
@@ -120,11 +125,13 @@ export default function StudentRegistrationPage() {
                 const cls = mergedCfg.use_class ? (payload.classes || []) : [];
                 const secs = mergedCfg.use_section ? (payload.sections || []) : [];
                 const ses = mergedCfg.use_session ? (payload.sessions || []) : [];
+                const sems = mergedCfg.use_semester ? (payload.semesters || []) : [];
 
                 setDepartments(Array.isArray(depts) ? depts : []);
                 setClasses(Array.isArray(cls) ? cls : []);
                 setSections(Array.isArray(secs) ? secs : []);
                 setSessions(Array.isArray(ses) ? ses : []);
+                setSemesters(Array.isArray(sems) ? sems : []);
                 if (mergedCfg.use_session && Array.isArray(ses) && ses.length > 0) {
                     const currentSes = ses.find((s: any) => s.status === 'active') || ses[0];
                     if (currentSes) {
@@ -146,6 +153,7 @@ export default function StudentRegistrationPage() {
     const labels = academicConfig.labels || DEFAULT_CONFIG.labels;
     const deptLabel = labels.department || 'Department';
     const sessionLabel = labels.session || 'Academic Year';
+    const semesterLabel = labels.semester || 'Semester';
     const classLabel = labels.class || 'Class';
     const sectionLabel = labels.section || 'Section';
 
@@ -185,6 +193,10 @@ export default function StudentRegistrationPage() {
         }
         if (academicConfig.use_session && academicConfig.require_session && !singleSessionId) {
             toast.error(`Please select a ${sessionLabel}.`);
+            return;
+        }
+        if (academicConfig.use_semester && academicConfig.require_semester && !singleSemesterId) {
+            toast.error(`Please select a ${semesterLabel}.`);
             return;
         }
         if (academicConfig.use_class && academicConfig.require_class && !singleClassId) {
@@ -228,6 +240,7 @@ export default function StudentRegistrationPage() {
 
         const deptIdVal = academicConfig.use_department ? (singleDepartmentId || null) : null;
         const sessionIdVal = academicConfig.use_session ? (singleSessionId || null) : null;
+        const semesterIdVal = academicConfig.use_semester ? (singleSemesterId || null) : null;
         const classIdVal = academicConfig.use_class ? (singleClassId || null) : null;
         const sectionIdVal = academicConfig.use_section ? (singleSectionId || null) : null;
 
@@ -241,6 +254,7 @@ export default function StudentRegistrationPage() {
                         registration_no: onlyRow.cleanReg,
                         department_id: deptIdVal,
                         session_id: sessionIdVal,
+                        semester_id: semesterIdVal,
                         class_id: classIdVal,
                         section_id: sectionIdVal,
                         roll_no: onlyRow.cleanRoll || null,
@@ -577,13 +591,13 @@ export default function StudentRegistrationPage() {
             </div>)}
 
           <form onSubmit={handleSingleRegister} className="space-y-5">
-            {(academicConfig.use_department || academicConfig.use_session || academicConfig.use_class || academicConfig.use_section) && (<div className="p-4 rounded-lg bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 space-y-3">
+            {(academicConfig.use_department || academicConfig.use_session || academicConfig.use_semester || academicConfig.use_class || academicConfig.use_section) && (<div className="p-4 rounded-lg bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
                     Academic Configuration (Applied to All Students Below)
                   </h3>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                   {academicConfig.use_department && (<div>
                       <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                         {deptLabel} {academicConfig.require_department ? '*' : '(Optional)'}
@@ -608,6 +622,18 @@ export default function StudentRegistrationPage() {
                         <option value="">Select {sessionLabel}</option>
                         {sessions.map((s: any) => (<option key={s.id} value={s.id}>
                             {s.name} {s.status === 'active' ? '(Active)' : ''}
+                          </option>))}
+                      </select>
+                    </div>)}
+
+                  {academicConfig.use_semester && (<div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                        {semesterLabel} {academicConfig.require_semester ? '*' : '(Optional)'}
+                      </label>
+                      <select required={Boolean(academicConfig.require_semester)} value={singleSemesterId} onChange={(e: any) => setSingleSemesterId(e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                        <option value="">Select {semesterLabel}</option>
+                        {semesters.map((sem: any) => (<option key={sem.id} value={sem.id}>
+                            {sem.name} {sem.code ? `(${sem.code})` : ''}
                           </option>))}
                       </select>
                     </div>)}

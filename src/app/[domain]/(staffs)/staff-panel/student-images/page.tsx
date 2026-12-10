@@ -16,7 +16,7 @@ export default function StudentImagesPage() {
     const [previewImage, setPreviewImage] = useState<string | null>(null);
 
     const loadData = async (filterPayload: any) => {
-        const { departmentId, sessionId, classId, sectionId, academicConfig: barCfg } = filterPayload;
+        const { departmentId, sessionId, semesterId, classId, sectionId, academicConfig: barCfg } = filterPayload;
         if (barCfg) setAcademicConfig(barCfg);
         setLoading(true);
         setFilterInfo(filterPayload);
@@ -24,6 +24,7 @@ export default function StudentImagesPage() {
             const params = new URLSearchParams();
             if (departmentId) params.set('department_id', departmentId);
             if (sessionId) params.set('session_id', sessionId);
+            if (semesterId) params.set('semester_id', semesterId);
             if (classId) params.set('class_id', classId);
             if (sectionId) params.set('section_id', sectionId);
             const res = await fetch(getApiEndpoint(`staff/panel/students?${params.toString()}`));

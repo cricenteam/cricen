@@ -8,15 +8,18 @@ import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
+    use_semester: false,
     use_class: true,
     use_section: true,
     require_department: false,
     require_session: true,
+    require_semester: false,
     require_class: true,
     require_section: false,
     labels: {
         department: 'Department',
         session: 'Academic Session',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     },
@@ -41,6 +44,7 @@ function CircularUpdateContent() {
     const [departments, setDepartments] = useState<any>([]);
     const [classes, setClasses] = useState<any>([]);
     const [sessions, setSessions] = useState<any>([]);
+    const [semesters, setSemesters] = useState<any>([]);
     const [selectedId, setSelectedId] = useState<any>(initialId);
     const [loading, setLoading] = useState<any>(true);
     const [saving, setSaving] = useState<any>(false);
@@ -51,6 +55,7 @@ function CircularUpdateContent() {
         department_id: '',
         class_id: '',
         session_id: '',
+        semester_id: '',
         start_date: '',
         end_date: '',
         exam_date: '',
@@ -85,6 +90,7 @@ function CircularUpdateContent() {
             department_id: circ.department_id ? String(circ.department_id) : '',
             class_id: circ.class_id ? String(circ.class_id) : '',
             session_id: circ.session_id ? String(circ.session_id) : '',
+            semester_id: circ.semester_id ? String(circ.semester_id) : '',
             start_date: circ.start_date ? new Date(circ.start_date).toISOString().split('T')[0] : '',
             end_date: circ.end_date ? new Date(circ.end_date).toISOString().split('T')[0] : '',
             exam_date: circ.admission_exam_date ? new Date(circ.admission_exam_date).toISOString().split('T')[0] : circ.exam_date ? new Date(circ.exam_date).toISOString().split('T')[0] : '',
@@ -132,6 +138,7 @@ function CircularUpdateContent() {
                 setDepartments(data.departments || []);
                 setClasses(data.classes || []);
                 setSessions(data.sessions || []);
+                setSemesters(data.semesters || []);
                 if (list.length > 0) {
                     const match = initialId ? list.find((c: any) => String(c.id) === String(initialId)) : list[0];
                     const target = match || list[0];
@@ -175,6 +182,7 @@ function CircularUpdateContent() {
                     setDepartments(data.departments || []);
                     setClasses(data.classes || []);
                     setSessions(data.sessions || []);
+                    setSemesters(data.semesters || []);
                     if (list.length > 0) {
                         const match = initialId ? list.find((c: any) => String(c.id) === String(initialId)) : list[0];
                         const target = match || list[0];
@@ -198,6 +206,7 @@ function CircularUpdateContent() {
     const labels = academicConfig.labels || DEFAULT_ACADEMIC_CONFIG.labels;
     const deptLabel = labels.department || 'Department';
     const sessionLabel = labels.session || 'Academic Session';
+    const semesterLabel = labels.semester || 'Semester';
     const classLabel = labels.class || 'Class';
     const handleSelectCircular = (id: any) => {
         setSelectedId(id);
@@ -251,6 +260,10 @@ function CircularUpdateContent() {
             toast.error(`${sessionLabel} selection is required.`);
             return;
         }
+        if (academicConfig.use_semester && academicConfig.require_semester && !form.semester_id) {
+            toast.error(`${semesterLabel} selection is required.`);
+            return;
+        }
         if (academicConfig.use_class && academicConfig.require_class && !form.class_id) {
             toast.error(`${classLabel} selection is required.`);
             return;
@@ -289,6 +302,7 @@ function CircularUpdateContent() {
                 department_id: academicConfig.use_department && form.department_id ? parseInt(form.department_id, 10) : null,
                 class_id: academicConfig.use_class && form.class_id ? parseInt(form.class_id, 10) : null,
                 session_id: academicConfig.use_session && form.session_id ? parseInt(form.session_id, 10) : null,
+                semester_id: academicConfig.use_semester && form.semester_id ? parseInt(form.semester_id, 10) : null,
                 start_date: form.start_date,
                 end_date: form.end_date,
                 exam_date: form.selection_method === 'exam' ? form.exam_date : null,
@@ -480,6 +494,18 @@ function CircularUpdateContent() {
                 <option value="">Current {sessionLabel}</option>
                 {sessions.map((sess: any) => <option key={sess.id} value={sess.id}>
                     {sess.name}
+                  </option>)}
+              </select>
+            </div>)}
+
+            {academicConfig.use_semester && (<div className="space-y-1">
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                {semesterLabel} {academicConfig.require_semester ? <span className="text-primary">*</span> : ''}
+              </label>
+              <select name="semester_id" value={form.semester_id} required={Boolean(academicConfig.require_semester)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-primary cursor-pointer">
+                <option value="">All / Select {semesterLabel}</option>
+                {semesters.map((sem: any) => <option key={sem.id} value={sem.id}>
+                    {sem.name}
                   </option>)}
               </select>
             </div>)}

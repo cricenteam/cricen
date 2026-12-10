@@ -20,7 +20,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-
 -- ============================================================================
 -- SECTION 1: MAIN SAAS COMPANY / PLATFORM TABLES
 -- (Super-Admin, Developers, Role Permissions, Packages, Modules, Billing, Support & FAQs)
@@ -43,15 +42,7 @@ CREATE TABLE IF NOT EXISTS modules (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
--- Idempotent column migrations for existing modules table
-ALTER TABLE modules ADD COLUMN IF NOT EXISTS page_path VARCHAR(255) NOT NULL DEFAULT '/developer';
-ALTER TABLE modules ADD COLUMN IF NOT EXISTS api_path VARCHAR(255) DEFAULT '/api/marketing/developer';
-ALTER TABLE modules ADD COLUMN IF NOT EXISTS icon VARCHAR(100) DEFAULT 'BiGridAlt';
-ALTER TABLE modules ADD COLUMN IF NOT EXISTS sort_order INT DEFAULT 0;
-
-DROP TRIGGER IF EXISTS update_modules_updated_at ON modules;
-CREATE TRIGGER update_modules_updated_at
+CREATE OR REPLACE TRIGGER update_modules_updated_at
     BEFORE UPDATE ON modules
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -69,15 +60,12 @@ CREATE TABLE IF NOT EXISTS developer_roles (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_developer_roles_updated_at ON developer_roles;
-CREATE TRIGGER update_developer_roles_updated_at
+CREATE OR REPLACE TRIGGER update_developer_roles_updated_at
     BEFORE UPDATE ON developer_roles
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 3. 
-TABLE (SaaS Company Engineers, Admins & Staff)
+-- 3. DEVELOPERS TABLE (SaaS Company Engineers, Admins & Staff)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS developers (
     id BIGSERIAL PRIMARY KEY,
@@ -104,15 +92,9 @@ CREATE TABLE IF NOT EXISTS developers (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE UNIQUE INDEX IF NOT EXISTS idx_developers_phone ON developers(phone);
-
-ALTER TABLE developers ADD COLUMN IF NOT EXISTS role_id BIGINT REFERENCES developer_roles(id) ON DELETE SET NULL;
-
 CREATE INDEX IF NOT EXISTS idx_developers_role ON developers(role_id);
-
-DROP TRIGGER IF EXISTS update_developers_updated_at ON developers;
-CREATE TRIGGER update_developers_updated_at
+CREATE OR REPLACE TRIGGER update_developers_updated_at
     BEFORE UPDATE ON developers
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -132,39 +114,11 @@ CREATE TABLE IF NOT EXISTS developer_role_permissions (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(role_id, module_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_dev_role_perms_role ON developer_role_permissions(role_id);
 CREATE INDEX IF NOT EXISTS idx_dev_role_perms_mod ON developer_role_permissions(module_id);
-
-DROP TRIGGER IF EXISTS update_developer_role_permissions_updated_at ON developer_role_permissions;
-CREATE TRIGGER update_developer_role_permissions_updated_at
+CREATE OR REPLACE TRIGGER update_developer_role_permissions_updated_at
     BEFORE UPDATE ON developer_role_permissions
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- Compatibility view / table for legacy module_permissions query
-DO $$
-BEGIN
-    IF EXISTS (
-        SELECT 1 FROM information_schema.tables 
-        WHERE table_schema = 'public' AND table_name = 'module_permissions' AND table_type = 'BASE TABLE'
-    ) THEN
-        DROP TABLE module_permissions CASCADE;
-    END IF;
-END $$;
-
-CREATE OR REPLACE VIEW module_permissions AS
-SELECT 
-    drp.id,
-    d.id AS developer_id,
-    drp.module_id,
-    drp.can_view,
-    drp.can_create,
-    drp.can_edit,
-    drp.can_delete,
-    drp.created_at,
-    drp.updated_at
-FROM developers d
-JOIN developer_role_permissions drp ON d.role_id = drp.role_id;
 
 -- ----------------------------------------------------------------------------
 -- 6. DEVELOPER LOGIN ACTIVITIES TABLE (Developer Login Audit Trail)
@@ -179,6 +133,7 @@ CREATE TABLE IF NOT EXISTS developer_login_activities (
     login_time TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_dev_login_activities_dev ON developer_login_activities(developer_id);
 
 -- ----------------------------------------------------------------------------
 -- 7. DEVELOPER LOGIN SESSIONS TABLE (Active Developer Auth Sessions)
@@ -195,9 +150,9 @@ CREATE TABLE IF NOT EXISTS developer_login_sessions (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_developer_login_sessions_updated_at ON developer_login_sessions;
-CREATE TRIGGER update_developer_login_sessions_updated_at
+CREATE INDEX IF NOT EXISTS idx_dev_login_sessions_dev ON developer_login_sessions(developer_id);
+CREATE INDEX IF NOT EXISTS idx_dev_login_sessions_token ON developer_login_sessions(token);
+CREATE OR REPLACE TRIGGER update_developer_login_sessions_updated_at
     BEFORE UPDATE ON developer_login_sessions
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -220,7 +175,6 @@ CREATE TABLE IF NOT EXISTS developer_activity_logs (
     details JSONB DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_dev_activity_logs_dev ON developer_activity_logs(developer_id);
 CREATE INDEX IF NOT EXISTS idx_dev_activity_logs_module ON developer_activity_logs(module);
 CREATE INDEX IF NOT EXISTS idx_dev_activity_logs_created ON developer_activity_logs(created_at DESC);
@@ -258,43 +212,8 @@ CREATE TABLE IF NOT EXISTS packages (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
--- Idempotent column migrations for existing packages table
-ALTER TABLE packages DROP COLUMN IF EXISTS max_websites;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS short_description TEXT;
-ALTER TABLE packages DROP COLUMN IF EXISTS max_storage CASCADE;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS max_storage_mb BIGINT DEFAULT 5120;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS is_available_student_panel BOOLEAN DEFAULT TRUE;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS is_available_teacher_panel BOOLEAN DEFAULT TRUE;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS is_available_custom_domain BOOLEAN DEFAULT FALSE;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS bdt_per_month DECIMAL(12, 2) NOT NULL DEFAULT 0.00;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS usd_per_month DECIMAL(12, 2) NOT NULL DEFAULT 0.00;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS eur_per_month DECIMAL(12, 2) NOT NULL DEFAULT 0.00;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS gbp_per_month DECIMAL(12, 2) NOT NULL DEFAULT 0.00;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS aud_per_month DECIMAL(12, 2) NOT NULL DEFAULT 0.00;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS cad_per_month DECIMAL(12, 2) NOT NULL DEFAULT 0.00;
-ALTER TABLE packages DROP COLUMN IF EXISTS monthly_price_usd;
-ALTER TABLE packages DROP COLUMN IF EXISTS yearly_price_usd;
-ALTER TABLE packages DROP COLUMN IF EXISTS monthly_price_bdt;
-ALTER TABLE packages DROP COLUMN IF EXISTS yearly_price_bdt;
-ALTER TABLE packages DROP COLUMN IF EXISTS monthly_price;
-ALTER TABLE packages DROP COLUMN IF EXISTS yearly_price;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS is_public BOOLEAN DEFAULT TRUE;
-ALTER TABLE packages ADD COLUMN IF NOT EXISTS grace_period INT DEFAULT 3;
-ALTER TABLE packages DROP COLUMN IF EXISTS monthly_mail CASCADE;
-ALTER TABLE packages DROP COLUMN IF EXISTS monthly_sms CASCADE;
-ALTER TABLE packages DROP COLUMN IF EXISTS charge_model CASCADE;
-ALTER TABLE packages DROP COLUMN IF EXISTS per_tx_fee_type CASCADE;
-ALTER TABLE packages DROP COLUMN IF EXISTS per_tx_fee_value CASCADE;
-ALTER TABLE packages DROP COLUMN IF EXISTS per_student_fee_usd CASCADE;
-ALTER TABLE packages DROP COLUMN IF EXISTS per_student_fee_bdt CASCADE;
-ALTER TABLE packages DROP COLUMN IF EXISTS student_fee_cycle_days CASCADE;
-ALTER TABLE packages DROP COLUMN IF EXISTS trial_days;
-
 CREATE INDEX IF NOT EXISTS idx_packages_public ON packages(is_public, is_active, sort_order);
-
-DROP TRIGGER IF EXISTS update_packages_updated_at ON packages;
-CREATE TRIGGER update_packages_updated_at
+CREATE OR REPLACE TRIGGER update_packages_updated_at
     BEFORE UPDATE ON packages
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -312,18 +231,10 @@ CREATE TABLE IF NOT EXISTS package_features (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(package_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_package_features_pkg ON package_features(package_id, display_order);
-
-DROP TRIGGER IF EXISTS update_package_features_updated_at ON package_features;
-CREATE TRIGGER update_package_features_updated_at
+CREATE OR REPLACE TRIGGER update_package_features_updated_at
     BEFORE UPDATE ON package_features
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- ----------------------------------------------------------------------------
--- Deprecated website_modules table removed (superseded by website_home_modules and website_control_modules)
--- ----------------------------------------------------------------------------
-DROP TABLE IF EXISTS website_modules CASCADE;
 
 -- ----------------------------------------------------------------------------
 -- 9B. WEBSITE HOME MODULES TABLE (Public Institutional Website Pages & Features)
@@ -341,11 +252,8 @@ CREATE TABLE IF NOT EXISTS website_home_modules (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_schema_home_modules_slug ON website_home_modules(slug);
-
-DROP TRIGGER IF EXISTS update_website_home_modules_updated_at ON website_home_modules;
-CREATE TRIGGER update_website_home_modules_updated_at
+CREATE OR REPLACE TRIGGER update_website_home_modules_updated_at
     BEFORE UPDATE ON website_home_modules
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -365,19 +273,10 @@ CREATE TABLE IF NOT EXISTS website_control_modules (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_schema_control_modules_slug ON website_control_modules(slug);
-
-DROP TRIGGER IF EXISTS update_website_control_modules_updated_at ON website_control_modules;
-CREATE TRIGGER update_website_control_modules_updated_at
+CREATE OR REPLACE TRIGGER update_website_control_modules_updated_at
     BEFORE UPDATE ON website_control_modules
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- ----------------------------------------------------------------------------
--- 10. REMOVE OBSOLETE PACKAGE_MODULES TABLE & CREATE SEPARATE TWO NEW
--- ----------------------------------------------------------------------------
-DROP VIEW IF EXISTS package_website_modules CASCADE;
-DROP TABLE IF EXISTS package_modules CASCADE;
 
 -- 10A. PACKAGE HOME MODULES TABLE (Connects Package with Public Website Home Modules)
 CREATE TABLE IF NOT EXISTS package_home_modules (
@@ -387,7 +286,6 @@ CREATE TABLE IF NOT EXISTS package_home_modules (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(package_id, home_module_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_pkg_home_mods_pkg ON package_home_modules(package_id);
 CREATE INDEX IF NOT EXISTS idx_pkg_home_mods_mod ON package_home_modules(home_module_id);
 
@@ -399,62 +297,8 @@ CREATE TABLE IF NOT EXISTS package_control_modules (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(package_id, control_module_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_pkg_ctrl_mods_pkg ON package_control_modules(package_id);
 CREATE INDEX IF NOT EXISTS idx_pkg_ctrl_mods_mod ON package_control_modules(control_module_id);
-
-INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
-VALUES (
-    'System & Architecture',
-    'system',
-    '/staff-panel/system',
-    'Staff & System Settings',
-    'Institutional profile, domain routing, academic hierarchy presets, appearance, and direct portals',
-    'BiServer',
-    TRUE,
-    204
-)
-ON CONFLICT (slug) DO UPDATE SET
-    name = EXCLUDED.name,
-    path = EXCLUDED.path,
-    category = EXCLUDED.category,
-    description = EXCLUDED.description,
-    icon = EXCLUDED.icon,
-    is_active = TRUE;
-
-INSERT INTO package_control_modules (package_id, control_module_id)
-SELECT p.id, cm.id
-FROM packages p
-CROSS JOIN website_control_modules cm
-WHERE cm.slug = 'system'
-ON CONFLICT (package_id, control_module_id) DO NOTHING;
-
-INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
-VALUES
-    ('SMS Balance', 'sms-balance', '/staff-panel/sms-balance', 'Communications & Gateways', 'Monitor monthly SMS quota usage, delivery logs, and recipient analytics', 'BiMessageDetail', TRUE, 205),
-    ('Mail Balance', 'mail-balance', '/staff-panel/mail-balance', 'Communications & Gateways', 'Track transactional and institutional email dispatches and quota usage', 'BiEnvelope', TRUE, 206),
-    ('Transactions & Accounts', 'transactions', '/staff-panel/transactions', 'Fees & Accounting', 'Inspect payment gateway settlements, merchant accounts, and fee transactions', 'BiTransfer', TRUE, 207)
-ON CONFLICT (slug) DO UPDATE SET
-    name = EXCLUDED.name,
-    path = EXCLUDED.path,
-    category = EXCLUDED.category,
-    description = EXCLUDED.description,
-    icon = EXCLUDED.icon,
-    is_active = TRUE;
-
-INSERT INTO package_control_modules (package_id, control_module_id)
-SELECT DISTINCT pcm.package_id, cm.id
-FROM package_control_modules pcm
-JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug = 'contacts'
-JOIN website_control_modules cm ON cm.slug IN ('sms-balance', 'mail-balance')
-ON CONFLICT (package_id, control_module_id) DO NOTHING;
-
-INSERT INTO package_control_modules (package_id, control_module_id)
-SELECT DISTINCT pcm.package_id, cm.id
-FROM package_control_modules pcm
-JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug = 'fees-education-configure'
-JOIN website_control_modules cm ON cm.slug = 'transactions'
-ON CONFLICT (package_id, control_module_id) DO NOTHING;
 
 -- ----------------------------------------------------------------------------
 -- 11. CREATORS TABLE (Clients / Educational Institution Owners / Customers)
@@ -485,9 +329,7 @@ CREATE TABLE IF NOT EXISTS creators (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_creators_phone ON creators(phone);
 CREATE INDEX IF NOT EXISTS idx_creators_email ON creators(email);
-
-DROP TRIGGER IF EXISTS update_creators_updated_at ON creators;
-CREATE TRIGGER update_creators_updated_at
+CREATE OR REPLACE TRIGGER update_creators_updated_at
     BEFORE UPDATE ON creators
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -506,11 +348,10 @@ CREATE TABLE IF NOT EXISTS creator_login_sessions (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-CREATE OR REPLACE VIEW creator_login_session AS SELECT * FROM creator_login_sessions;
-
-DROP TRIGGER IF EXISTS update_creator_login_sessions_updated_at ON creator_login_sessions;
-CREATE TRIGGER update_creator_login_sessions_updated_at
+CREATE INDEX IF NOT EXISTS idx_creator_login_sessions_creator ON creator_login_sessions(creator_id);
+CREATE INDEX IF NOT EXISTS idx_creator_login_sessions_token ON creator_login_sessions(token);
+CREATE INDEX IF NOT EXISTS idx_creator_login_sessions_active ON creator_login_sessions(is_active);
+CREATE OR REPLACE TRIGGER update_creator_login_sessions_updated_at
     BEFORE UPDATE ON creator_login_sessions
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -570,30 +411,6 @@ CREATE TABLE IF NOT EXISTS sms_logs (
 CREATE INDEX IF NOT EXISTS idx_sms_logs_recipient ON sms_logs(recipient);
 CREATE INDEX IF NOT EXISTS idx_sms_logs_created ON sms_logs(created_at);
 
-CREATE TABLE IF NOT EXISTS email_logs (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT REFERENCES websites(id) ON DELETE SET NULL,
-    recipient VARCHAR(255) NOT NULL,
-    recipient_name VARCHAR(255),
-    user_type VARCHAR(50) DEFAULT 'system',
-    user_id BIGINT,
-    purpose VARCHAR(100) NOT NULL,
-    subject VARCHAR(500) NOT NULL,
-    content TEXT,
-    channel VARCHAR(20) DEFAULT 'email',
-    provider VARCHAR(50) DEFAULT 'brevo',
-    sender_email VARCHAR(255),
-    sender_name VARCHAR(255),
-    status VARCHAR(50) NOT NULL DEFAULT 'Sent',
-    message_id VARCHAR(255),
-    failure_reason TEXT,
-    ip_address VARCHAR(100),
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS idx_email_logs_recipient ON email_logs(recipient);
-CREATE INDEX IF NOT EXISTS idx_email_logs_created ON email_logs(created_at);
-CREATE INDEX IF NOT EXISTS idx_email_logs_website ON email_logs(website_id);
-
 CREATE TABLE IF NOT EXISTS custom_emails (
     id BIGSERIAL PRIMARY KEY,
     to_email VARCHAR(255) NOT NULL,
@@ -609,9 +426,7 @@ CREATE TABLE IF NOT EXISTS custom_emails (
 );
 CREATE INDEX IF NOT EXISTS idx_custom_emails_to ON custom_emails(to_email);
 CREATE INDEX IF NOT EXISTS idx_custom_emails_created ON custom_emails(created_at DESC);
-
-DROP TRIGGER IF EXISTS update_custom_emails_updated_at ON custom_emails;
-CREATE TRIGGER update_custom_emails_updated_at
+CREATE OR REPLACE TRIGGER update_custom_emails_updated_at
     BEFORE UPDATE ON custom_emails
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -692,17 +507,43 @@ CREATE TABLE IF NOT EXISTS websites (
     deletion_scheduled_at TIMESTAMPTZ,
     deletion_requested_by VARCHAR(50),
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    active_creator_theme_id BIGINT
 );
-
-ALTER TABLE websites ADD COLUMN IF NOT EXISTS deletion_requested_at TIMESTAMPTZ;
-ALTER TABLE websites ADD COLUMN IF NOT EXISTS deletion_scheduled_at TIMESTAMPTZ;
-ALTER TABLE websites ADD COLUMN IF NOT EXISTS deletion_requested_by VARCHAR(50);
 CREATE INDEX IF NOT EXISTS idx_websites_deletion_scheduled ON websites(deletion_scheduled_at) WHERE deletion_scheduled_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_websites_subscription_id ON websites(subscription_id);
+CREATE INDEX IF NOT EXISTS idx_websites_creator ON websites(creator_id);
+CREATE INDEX IF NOT EXISTS idx_websites_subscription ON websites(subscription_id);
+CREATE INDEX IF NOT EXISTS idx_websites_slug ON websites(slug);
+CREATE INDEX IF NOT EXISTS idx_websites_active_creator_theme ON websites(active_creator_theme_id);
+CREATE OR REPLACE TRIGGER update_websites_updated_at
+    BEFORE UPDATE ON websites
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-ALTER TABLE websites DROP COLUMN IF EXISTS subdomain CASCADE;
-ALTER TABLE websites DROP COLUMN IF EXISTS custom_domain CASCADE;
-ALTER TABLE websites DROP COLUMN IF EXISTS custom_domain_verified CASCADE;
+CREATE TABLE IF NOT EXISTS email_logs (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT REFERENCES websites(id) ON DELETE SET NULL,
+    recipient VARCHAR(255) NOT NULL,
+    recipient_name VARCHAR(255),
+    user_type VARCHAR(50) DEFAULT 'system',
+    user_id BIGINT,
+    purpose VARCHAR(100) NOT NULL,
+    subject VARCHAR(500) NOT NULL,
+    content TEXT,
+    channel VARCHAR(20) DEFAULT 'email',
+    provider VARCHAR(50) DEFAULT 'brevo',
+    sender_email VARCHAR(255),
+    sender_name VARCHAR(255),
+    status VARCHAR(50) NOT NULL DEFAULT 'Sent',
+    message_id VARCHAR(255),
+    failure_reason TEXT,
+    ip_address VARCHAR(100),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_email_logs_recipient ON email_logs(recipient);
+CREATE INDEX IF NOT EXISTS idx_email_logs_created ON email_logs(created_at);
+CREATE INDEX IF NOT EXISTS idx_email_logs_website ON email_logs(website_id);
+CREATE INDEX IF NOT EXISTS idx_email_logs_user_type ON email_logs(user_type, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS website_domains (
     id BIGSERIAL PRIMARY KEY,
@@ -721,12 +562,11 @@ CREATE TABLE IF NOT EXISTS website_domains (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_website_domains_website ON website_domains(website_id);
 CREATE INDEX IF NOT EXISTS idx_website_domains_domain ON website_domains(domain);
-
-DROP TRIGGER IF EXISTS update_website_domains_updated_at ON website_domains;
-CREATE TRIGGER update_website_domains_updated_at
+CREATE INDEX IF NOT EXISTS idx_website_domains_site ON website_domains(website_id);
+CREATE INDEX IF NOT EXISTS idx_website_domains_name ON website_domains(domain);
+CREATE OR REPLACE TRIGGER update_website_domains_updated_at
     BEFORE UPDATE ON website_domains
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -753,31 +593,11 @@ CREATE TABLE IF NOT EXISTS website_information (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-ALTER TABLE website_information ADD COLUMN IF NOT EXISTS creator_nid_front_image TEXT;
-ALTER TABLE website_information ADD COLUMN IF NOT EXISTS creator_nid_front_image_id VARCHAR(255);
-ALTER TABLE website_information ADD COLUMN IF NOT EXISTS creator_nid_back_image TEXT;
-ALTER TABLE website_information ADD COLUMN IF NOT EXISTS creator_nid_back_image_id VARCHAR(255);
-ALTER TABLE website_information ADD COLUMN IF NOT EXISTS eiin_certificate_image TEXT;
-ALTER TABLE website_information ADD COLUMN IF NOT EXISTS eiin_certificate_image_id VARCHAR(255);
-ALTER TABLE website_information ADD COLUMN IF NOT EXISTS ugc_certificate TEXT;
-ALTER TABLE website_information ADD COLUMN IF NOT EXISTS ugc_certificate_id VARCHAR(255);
-ALTER TABLE website_information ADD COLUMN IF NOT EXISTS additional_certificate TEXT;
-ALTER TABLE website_information ADD COLUMN IF NOT EXISTS additional_certificate_id VARCHAR(255);
-
 CREATE INDEX IF NOT EXISTS idx_website_information_website ON website_information(website_id);
-
-DROP TRIGGER IF EXISTS update_website_information_updated_at ON website_information;
-CREATE TRIGGER update_website_information_updated_at
+CREATE INDEX IF NOT EXISTS idx_website_information_site ON website_information(website_id);
+CREATE OR REPLACE TRIGGER update_website_information_updated_at
     BEFORE UPDATE ON website_information
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-DROP TRIGGER IF EXISTS update_websites_updated_at ON websites;
-CREATE TRIGGER update_websites_updated_at
-    BEFORE UPDATE ON websites
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-
 
 -- ----------------------------------------------------------------------------
 -- 15. PURCHASES TABLE (Package Subscriptions & Module Purchases by Creators)
@@ -791,7 +611,6 @@ CREATE TABLE IF NOT EXISTS currencies (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE OR REPLACE VIEW currency AS SELECT * FROM currencies;
 
 CREATE TABLE IF NOT EXISTS promos (
     id BIGSERIAL PRIMARY KEY,
@@ -832,24 +651,10 @@ CREATE TABLE IF NOT EXISTS purchases (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-ALTER TABLE purchases ADD COLUMN IF NOT EXISTS promo_id BIGINT REFERENCES promos(id) ON DELETE SET NULL;
-ALTER TABLE purchases ADD COLUMN IF NOT EXISTS currency VARCHAR(10) NOT NULL DEFAULT 'BDT';
 CREATE INDEX IF NOT EXISTS idx_purchases_creator_pkg_status ON purchases(creator_id, package_id, status);
-
-CREATE TABLE IF NOT EXISTS promo_usages (
-    id BIGSERIAL PRIMARY KEY,
-    promo_id BIGINT NOT NULL REFERENCES promos(id) ON DELETE CASCADE,
-    creator_id BIGINT NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
-    payment_id BIGINT REFERENCES payments(id) ON DELETE CASCADE,
-    purchase_id BIGINT REFERENCES purchases(id) ON DELETE CASCADE,
-    discount_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00 CHECK (discount_amount >= 0.00),
-    used_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS idx_promo_usages_promo_creator ON promo_usages(promo_id, creator_id);
-
-DROP TRIGGER IF EXISTS update_purchases_updated_at ON purchases;
-CREATE TRIGGER update_purchases_updated_at
+CREATE INDEX IF NOT EXISTS idx_purchases_creator ON purchases(creator_id);
+CREATE INDEX IF NOT EXISTS idx_purchases_website ON purchases(website_id);
+CREATE OR REPLACE TRIGGER update_purchases_updated_at
     BEFORE UPDATE ON purchases
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -886,24 +691,21 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 CREATE INDEX IF NOT EXISTS idx_tier1_payments_gw_order ON payments(gateway_order_id);
 CREATE INDEX IF NOT EXISTS idx_tier1_payments_creator_pkg_status ON payments(creator_id, package_id, status);
-
-DO $$
-BEGIN
-    IF EXISTS (
-        SELECT 1 FROM information_schema.table_constraints
-        WHERE constraint_name = 'payments_purchase_id_fkey' AND table_name = 'payments'
-    ) THEN
-        ALTER TABLE payments DROP CONSTRAINT payments_purchase_id_fkey;
-        ALTER TABLE payments
-            ADD CONSTRAINT payments_purchase_id_fkey
-            FOREIGN KEY (purchase_id) REFERENCES purchases(id) ON DELETE CASCADE;
-    END IF;
-END $$;
-
-DROP TRIGGER IF EXISTS update_payments_updated_at ON payments;
-CREATE TRIGGER update_payments_updated_at
+CREATE INDEX IF NOT EXISTS idx_payments_purchase ON payments(purchase_id);
+CREATE OR REPLACE TRIGGER update_payments_updated_at
     BEFORE UPDATE ON payments
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS promo_usages (
+    id BIGSERIAL PRIMARY KEY,
+    promo_id BIGINT NOT NULL REFERENCES promos(id) ON DELETE CASCADE,
+    creator_id BIGINT NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
+    payment_id BIGINT REFERENCES payments(id) ON DELETE CASCADE,
+    purchase_id BIGINT REFERENCES purchases(id) ON DELETE CASCADE,
+    discount_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00 CHECK (discount_amount >= 0.00),
+    used_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_promo_usages_promo_creator ON promo_usages(promo_id, creator_id);
 
 CREATE TABLE IF NOT EXISTS payment_transactions (
     id BIGSERIAL PRIMARY KEY,
@@ -928,10 +730,7 @@ CREATE TABLE IF NOT EXISTS payment_transactions (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE OR REPLACE VIEW payment_transaction AS SELECT * FROM payment_transactions;
-
-DROP TRIGGER IF EXISTS update_payment_transactions_updated_at ON payment_transactions;
-CREATE TRIGGER update_payment_transactions_updated_at
+CREATE OR REPLACE TRIGGER update_payment_transactions_updated_at
     BEFORE UPDATE ON payment_transactions
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -945,21 +744,9 @@ CREATE TABLE IF NOT EXISTS wishlists (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DO $$ BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM information_schema.table_constraints 
-        WHERE constraint_name = 'wishlists_creator_id_key' AND table_name = 'wishlists'
-    ) THEN
-        ALTER TABLE wishlists DROP CONSTRAINT IF EXISTS wishlists_creator_id_package_id_key;
-        ALTER TABLE wishlists ADD CONSTRAINT wishlists_creator_id_key UNIQUE (creator_id);
-    END IF;
-END $$;
-
-CREATE OR REPLACE VIEW wishlist AS SELECT * FROM wishlists;
-
-DROP TRIGGER IF EXISTS update_wishlists_updated_at ON wishlists;
-CREATE TRIGGER update_wishlists_updated_at
+CREATE INDEX IF NOT EXISTS idx_wishlists_creator ON wishlists(creator_id);
+CREATE INDEX IF NOT EXISTS idx_wishlists_package ON wishlists(package_id);
+CREATE OR REPLACE TRIGGER update_wishlists_updated_at
     BEFORE UPDATE ON wishlists
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -979,29 +766,18 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     current_period_end TIMESTAMPTZ,
     cancel_at_period_end BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    next_student_fee_deduction_at TIMESTAMPTZ,
+    last_student_fee_deduction_at TIMESTAMPTZ,
+    accumulated_student_fee_due NUMERIC(12, 2) NOT NULL DEFAULT 0.00
 );
-
-CREATE OR REPLACE VIEW subscription AS SELECT * FROM subscriptions;
-
-DROP TRIGGER IF EXISTS update_subscriptions_updated_at ON subscriptions;
-CREATE TRIGGER update_subscriptions_updated_at
+CREATE INDEX IF NOT EXISTS idx_subscriptions_creator ON subscriptions(creator_id);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_website ON subscriptions(website_id);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_package ON subscriptions(package_id);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
+CREATE OR REPLACE TRIGGER update_subscriptions_updated_at
     BEFORE UPDATE ON subscriptions
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- Foreign key link connecting websites.subscription_id to subscriptions(id)
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM information_schema.table_constraints 
-        WHERE constraint_name = 'fk_websites_subscription' AND table_name = 'websites'
-    ) THEN
-        ALTER TABLE websites 
-        ADD CONSTRAINT fk_websites_subscription 
-        FOREIGN KEY (subscription_id) REFERENCES subscriptions(id) ON DELETE SET NULL;
-    END IF;
-END $$;
-CREATE INDEX IF NOT EXISTS idx_websites_subscription_id ON websites(subscription_id);
 
 -- ----------------------------------------------------------------------------
 -- 17. BLOGS TABLE (SaaS Platform Company Blog & Educational Articles)
@@ -1022,9 +798,8 @@ CREATE TABLE IF NOT EXISTS blogs (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_blogs_updated_at ON blogs;
-CREATE TRIGGER update_blogs_updated_at
+CREATE INDEX IF NOT EXISTS idx_blogs_slug ON blogs(slug);
+CREATE OR REPLACE TRIGGER update_blogs_updated_at
     BEFORE UPDATE ON blogs
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1041,7 +816,6 @@ CREATE TABLE IF NOT EXISTS blog_images (
     display_order INT DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_blog_images_blog_id ON blog_images(blog_id);
 
 -- ----------------------------------------------------------------------------
@@ -1061,9 +835,7 @@ CREATE TABLE IF NOT EXISTS contacts (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_contacts_updated_at ON contacts;
-CREATE TRIGGER update_contacts_updated_at
+CREATE OR REPLACE TRIGGER update_contacts_updated_at
     BEFORE UPDATE ON contacts
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1084,9 +856,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_reviews_updated_at ON reviews;
-CREATE TRIGGER update_reviews_updated_at
+CREATE OR REPLACE TRIGGER update_reviews_updated_at
     BEFORE UPDATE ON reviews
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1102,9 +872,7 @@ CREATE TABLE IF NOT EXISTS policies (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_policies_updated_at ON policies;
-CREATE TRIGGER update_policies_updated_at
+CREATE OR REPLACE TRIGGER update_policies_updated_at
     BEFORE UPDATE ON policies
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1118,9 +886,7 @@ CREATE TABLE IF NOT EXISTS faq (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_faq_updated_at ON faq;
-CREATE TRIGGER update_faq_updated_at
+CREATE OR REPLACE TRIGGER update_faq_updated_at
     BEFORE UPDATE ON faq
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1139,9 +905,7 @@ CREATE TABLE IF NOT EXISTS updates (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_updates_updated_at ON updates;
-CREATE TRIGGER update_updates_updated_at
+CREATE OR REPLACE TRIGGER update_updates_updated_at
     BEFORE UPDATE ON updates
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1158,6 +922,8 @@ CREATE TABLE IF NOT EXISTS creator_updates (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(creator_id, update_id)
 );
+CREATE INDEX IF NOT EXISTS idx_creator_updates_creator ON creator_updates(creator_id);
+CREATE INDEX IF NOT EXISTS idx_creator_updates_update ON creator_updates(update_id);
 
 -- ----------------------------------------------------------------------------
 -- 21.2 TUTORIALS TABLE (Video Guides, Platform Walkthroughs & Documentation)
@@ -1171,9 +937,7 @@ CREATE TABLE IF NOT EXISTS tutorials (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_tutorials_updated_at ON tutorials;
-CREATE TRIGGER update_tutorials_updated_at
+CREATE OR REPLACE TRIGGER update_tutorials_updated_at
     BEFORE UPDATE ON tutorials
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1193,9 +957,7 @@ CREATE TABLE IF NOT EXISTS reports (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_reports_updated_at ON reports;
-CREATE TRIGGER update_reports_updated_at
+CREATE OR REPLACE TRIGGER update_reports_updated_at
     BEFORE UPDATE ON reports
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1215,9 +977,9 @@ CREATE TABLE IF NOT EXISTS supports (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_supports_updated_at ON supports;
-CREATE TRIGGER update_supports_updated_at
+CREATE INDEX IF NOT EXISTS idx_supports_creator ON supports(creator_id);
+CREATE INDEX IF NOT EXISTS idx_supports_website ON supports(website_id);
+CREATE OR REPLACE TRIGGER update_supports_updated_at
     BEFORE UPDATE ON supports
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1235,6 +997,7 @@ CREATE TABLE IF NOT EXISTS support_messages (
     read_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_support_messages_support ON support_messages(support_id);
 
 -- ----------------------------------------------------------------------------
 -- 24. SUPPORT IMAGES TABLE (Image Attachments for Support Messages)
@@ -1249,6 +1012,7 @@ CREATE TABLE IF NOT EXISTS support_images (
     mime_type VARCHAR(100),
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_support_images_message ON support_images(message_id);
 
 -- ----------------------------------------------------------------------------
 -- 25. LIVE CHATS TABLE (Real-time Live Chat Sessions for Visitors & Leads)
@@ -1270,14 +1034,14 @@ CREATE TABLE IF NOT EXISTS live_chats (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_live_chats_updated_at ON live_chats;
-CREATE TRIGGER update_live_chats_updated_at
+CREATE INDEX IF NOT EXISTS idx_live_chats_session ON live_chats(session_id);
+CREATE INDEX IF NOT EXISTS idx_live_chats_creator ON live_chats(creator_id);
+CREATE INDEX IF NOT EXISTS idx_live_chats_developer ON live_chats(assigned_developer_id);
+CREATE INDEX IF NOT EXISTS idx_live_chats_website ON live_chats(website_id);
+CREATE INDEX IF NOT EXISTS idx_live_chats_status ON live_chats(status);
+CREATE OR REPLACE TRIGGER update_live_chats_updated_at
     BEFORE UPDATE ON live_chats
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- Alias view for singular queries (e.g., live_chat)
-CREATE OR REPLACE VIEW live_chat AS SELECT * FROM live_chats;
 
 -- ----------------------------------------------------------------------------
 -- 26. LIVE CHAT MESSAGES TABLE (Real-time Live Chat Message Stream)
@@ -1294,9 +1058,7 @@ CREATE TABLE IF NOT EXISTS live_chat_messages (
     read_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
--- Alias view for singular queries (e.g., live_chat_message)
-CREATE OR REPLACE VIEW live_chat_message AS SELECT * FROM live_chat_messages;
+CREATE INDEX IF NOT EXISTS idx_live_chat_messages_chat ON live_chat_messages(chat_id);
 
 -- ----------------------------------------------------------------------------
 -- 27. INTERNAL CHATS TABLE (Internal Staff & Developer 1-on-1 and Group Chats)
@@ -1309,9 +1071,8 @@ CREATE TABLE IF NOT EXISTS internal_chats (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_internal_chats_updated_at ON internal_chats;
-CREATE TRIGGER update_internal_chats_updated_at
+CREATE INDEX IF NOT EXISTS idx_internal_chats_creator ON internal_chats(created_by_developer_id);
+CREATE OR REPLACE TRIGGER update_internal_chats_updated_at
     BEFORE UPDATE ON internal_chats
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1326,6 +1087,8 @@ CREATE TABLE IF NOT EXISTS chat_participants (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (chat_id, developer_id)
 );
+CREATE INDEX IF NOT EXISTS idx_chat_participants_chat ON chat_participants(chat_id);
+CREATE INDEX IF NOT EXISTS idx_chat_participants_dev ON chat_participants(developer_id);
 
 -- ----------------------------------------------------------------------------
 -- 29. CHAT MESSAGES TABLE (Staff Internal Messages)
@@ -1338,6 +1101,8 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     is_system BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_chat_messages_chat ON chat_messages(chat_id);
+CREATE INDEX IF NOT EXISTS idx_chat_messages_sender ON chat_messages(sender_developer_id);
 
 -- ----------------------------------------------------------------------------
 -- 30. CHAT IMAGES TABLE (Image Attachments for Internal Chat Messages)
@@ -1350,6 +1115,7 @@ CREATE TABLE IF NOT EXISTS chat_images (
     file_size INT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_chat_images_message ON chat_images(message_id);
 
 CREATE TABLE IF NOT EXISTS developer_tasks (
     id BIGSERIAL PRIMARY KEY,
@@ -1389,61 +1155,6 @@ CREATE TABLE IF NOT EXISTS notices (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE OR REPLACE VIEW tasks AS 
-SELECT id, title, description, priority, status, 
-       developer_id, 
-       COALESCE(assigned_to_developer_id, developer_id) AS assigned_to_developer_id,
-       created_by_developer_id, due_date, completed_at, created_at, updated_at
-FROM developer_tasks;
-
-
--- ============================================================================
--- SECTION 2: CORE PLATFORM PERFORMANCE INDEXES
--- ============================================================================
-
--- Core Platform Indexes
-CREATE INDEX IF NOT EXISTS idx_websites_creator ON websites(creator_id);
-CREATE INDEX IF NOT EXISTS idx_websites_subscription ON websites(subscription_id);
-CREATE INDEX IF NOT EXISTS idx_websites_slug ON websites(slug);
-CREATE INDEX IF NOT EXISTS idx_website_domains_site ON website_domains(website_id);
-CREATE INDEX IF NOT EXISTS idx_website_domains_name ON website_domains(domain);
-CREATE INDEX IF NOT EXISTS idx_website_information_site ON website_information(website_id);
-CREATE INDEX IF NOT EXISTS idx_purchases_creator ON purchases(creator_id);
-CREATE INDEX IF NOT EXISTS idx_purchases_website ON purchases(website_id);
-CREATE INDEX IF NOT EXISTS idx_payments_purchase ON payments(purchase_id);
-CREATE INDEX IF NOT EXISTS idx_wishlists_creator ON wishlists(creator_id);
-CREATE INDEX IF NOT EXISTS idx_wishlists_package ON wishlists(package_id);
-CREATE INDEX IF NOT EXISTS idx_subscriptions_creator ON subscriptions(creator_id);
-CREATE INDEX IF NOT EXISTS idx_subscriptions_website ON subscriptions(website_id);
-CREATE INDEX IF NOT EXISTS idx_subscriptions_package ON subscriptions(package_id);
-CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
-CREATE INDEX IF NOT EXISTS idx_supports_creator ON supports(creator_id);
-CREATE INDEX IF NOT EXISTS idx_supports_website ON supports(website_id);
-CREATE INDEX IF NOT EXISTS idx_support_messages_support ON support_messages(support_id);
-CREATE INDEX IF NOT EXISTS idx_support_images_message ON support_images(message_id);
-CREATE INDEX IF NOT EXISTS idx_blogs_slug ON blogs(slug);
-CREATE INDEX IF NOT EXISTS idx_dev_login_activities_dev ON developer_login_activities(developer_id);
-CREATE INDEX IF NOT EXISTS idx_dev_login_sessions_dev ON developer_login_sessions(developer_id);
-CREATE INDEX IF NOT EXISTS idx_dev_login_sessions_token ON developer_login_sessions(token);
-CREATE INDEX IF NOT EXISTS idx_creator_login_sessions_creator ON creator_login_sessions(creator_id);
-CREATE INDEX IF NOT EXISTS idx_creator_login_sessions_token ON creator_login_sessions(token);
-CREATE INDEX IF NOT EXISTS idx_creator_login_sessions_active ON creator_login_sessions(is_active);
-CREATE INDEX IF NOT EXISTS idx_live_chats_session ON live_chats(session_id);
-CREATE INDEX IF NOT EXISTS idx_live_chats_creator ON live_chats(creator_id);
-CREATE INDEX IF NOT EXISTS idx_live_chats_developer ON live_chats(assigned_developer_id);
-CREATE INDEX IF NOT EXISTS idx_live_chats_website ON live_chats(website_id);
-CREATE INDEX IF NOT EXISTS idx_live_chats_status ON live_chats(status);
-CREATE INDEX IF NOT EXISTS idx_live_chat_messages_chat ON live_chat_messages(chat_id);
-CREATE INDEX IF NOT EXISTS idx_internal_chats_creator ON internal_chats(created_by_developer_id);
-CREATE INDEX IF NOT EXISTS idx_chat_participants_chat ON chat_participants(chat_id);
-CREATE INDEX IF NOT EXISTS idx_chat_participants_dev ON chat_participants(developer_id);
-CREATE INDEX IF NOT EXISTS idx_chat_messages_chat ON chat_messages(chat_id);
-CREATE INDEX IF NOT EXISTS idx_chat_messages_sender ON chat_messages(sender_developer_id);
-CREATE INDEX IF NOT EXISTS idx_chat_images_message ON chat_images(message_id);
-CREATE INDEX IF NOT EXISTS idx_creator_updates_creator ON creator_updates(creator_id);
-CREATE INDEX IF NOT EXISTS idx_creator_updates_update ON creator_updates(update_id);
-CREATE INDEX IF NOT EXISTS idx_email_logs_user_type ON email_logs(user_type, created_at DESC);
-
 -- ----------------------------------------------------------------------------
 -- 31. META CONVERSATIONS TABLE (Facebook, Instagram & WhatsApp Threads)
 -- ----------------------------------------------------------------------------
@@ -1463,9 +1174,11 @@ CREATE TABLE IF NOT EXISTS meta_conversations (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(platform, external_conversation_id)
 );
-
-DROP TRIGGER IF EXISTS update_meta_conversations_updated_at ON meta_conversations;
-CREATE TRIGGER update_meta_conversations_updated_at
+CREATE INDEX IF NOT EXISTS idx_meta_conversations_platform ON meta_conversations(platform);
+CREATE INDEX IF NOT EXISTS idx_meta_conversations_status ON meta_conversations(status);
+CREATE INDEX IF NOT EXISTS idx_meta_conversations_ext_id ON meta_conversations(external_conversation_id);
+CREATE INDEX IF NOT EXISTS idx_meta_conversations_updated ON meta_conversations(updated_at DESC);
+CREATE OR REPLACE TRIGGER update_meta_conversations_updated_at
     BEFORE UPDATE ON meta_conversations
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1487,17 +1200,6 @@ CREATE TABLE IF NOT EXISTS meta_messages (
     error_message TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
--- Platform alias views
-CREATE OR REPLACE VIEW facebook_messages AS SELECT * FROM meta_messages WHERE platform = 'facebook';
-CREATE OR REPLACE VIEW instagram_messages AS SELECT * FROM meta_messages WHERE platform = 'instagram';
-CREATE OR REPLACE VIEW whatsapp_messages AS SELECT * FROM meta_messages WHERE platform = 'whatsapp';
-
--- Meta performance indexes
-CREATE INDEX IF NOT EXISTS idx_meta_conversations_platform ON meta_conversations(platform);
-CREATE INDEX IF NOT EXISTS idx_meta_conversations_status ON meta_conversations(status);
-CREATE INDEX IF NOT EXISTS idx_meta_conversations_ext_id ON meta_conversations(external_conversation_id);
-CREATE INDEX IF NOT EXISTS idx_meta_conversations_updated ON meta_conversations(updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_meta_messages_conv ON meta_messages(conversation_id);
 CREATE INDEX IF NOT EXISTS idx_meta_messages_platform ON meta_messages(platform);
 CREATE INDEX IF NOT EXISTS idx_meta_messages_created ON meta_messages(created_at ASC);
@@ -1514,10 +1216,8 @@ CREATE TABLE IF NOT EXISTS leads (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_leads_email ON leads(email);
 CREATE INDEX IF NOT EXISTS idx_leads_status ON leads(status);
-
 
 CREATE TABLE IF NOT EXISTS payrolls (
     id BIGSERIAL PRIMARY KEY,
@@ -1531,6 +1231,9 @@ CREATE TABLE IF NOT EXISTS payrolls (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_payrolls_period ON payrolls(pay_period_start, pay_period_end);
+CREATE INDEX IF NOT EXISTS idx_payrolls_status ON payrolls(status);
+CREATE INDEX IF NOT EXISTS idx_payrolls_created_by ON payrolls(created_by_developer_id);
 
 CREATE TABLE IF NOT EXISTS developer_payrolls (
     id BIGSERIAL PRIMARY KEY,
@@ -1547,6 +1250,9 @@ CREATE TABLE IF NOT EXISTS developer_payrolls (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (payroll_id, developer_id)
 );
+CREATE INDEX IF NOT EXISTS idx_dev_payrolls_payroll ON developer_payrolls(payroll_id);
+CREATE INDEX IF NOT EXISTS idx_dev_payrolls_developer ON developer_payrolls(developer_id);
+CREATE INDEX IF NOT EXISTS idx_dev_payrolls_status ON developer_payrolls(payment_status);
 
 CREATE TABLE IF NOT EXISTS payroll_payments (
     id BIGSERIAL PRIMARY KEY,
@@ -1564,13 +1270,6 @@ CREATE TABLE IF NOT EXISTS payroll_payments (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-CREATE INDEX IF NOT EXISTS idx_payrolls_period ON payrolls(pay_period_start, pay_period_end);
-CREATE INDEX IF NOT EXISTS idx_payrolls_status ON payrolls(status);
-CREATE INDEX IF NOT EXISTS idx_payrolls_created_by ON payrolls(created_by_developer_id);
-CREATE INDEX IF NOT EXISTS idx_dev_payrolls_payroll ON developer_payrolls(payroll_id);
-CREATE INDEX IF NOT EXISTS idx_dev_payrolls_developer ON developer_payrolls(developer_id);
-CREATE INDEX IF NOT EXISTS idx_dev_payrolls_status ON developer_payrolls(payment_status);
 CREATE INDEX IF NOT EXISTS idx_payroll_payments_dp ON payroll_payments(developer_payroll_id);
 CREATE INDEX IF NOT EXISTS idx_payroll_payments_payroll ON payroll_payments(payroll_id);
 CREATE INDEX IF NOT EXISTS idx_payroll_payments_developer ON payroll_payments(developer_id);
@@ -1586,9 +1285,7 @@ CREATE TABLE IF NOT EXISTS platform_balances (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_platform_balances_currency UNIQUE (currency)
 );
-
-DROP TRIGGER IF EXISTS update_platform_balances_updated_at ON platform_balances;
-CREATE TRIGGER update_platform_balances_updated_at
+CREATE OR REPLACE TRIGGER update_platform_balances_updated_at
     BEFORE UPDATE ON platform_balances
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1608,40 +1305,10 @@ CREATE TABLE IF NOT EXISTS cashflows (
     metadata JSONB DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_cashflows_flow_type ON cashflows(flow_type);
 CREATE INDEX IF NOT EXISTS idx_cashflows_category ON cashflows(category);
 CREATE INDEX IF NOT EXISTS idx_cashflows_creator ON cashflows(creator_id);
 CREATE INDEX IF NOT EXISTS idx_cashflows_created_at ON cashflows(created_at DESC);
-
-CREATE TABLE IF NOT EXISTS withdraws (
-    id BIGSERIAL PRIMARY KEY,
-    requested_by_id BIGINT REFERENCES developers(id) ON DELETE CASCADE,
-    shareholder_id BIGINT REFERENCES shareholders(id) ON DELETE RESTRICT,
-    withdraw_type VARCHAR(50) NOT NULL DEFAULT 'dividend' CHECK (withdraw_type IN ('developer_payout', 'dividend', 'capital_return', 'director_remuneration')),
-    amount NUMERIC(15, 2) NOT NULL CHECK (amount > 0.00),
-    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
-    fee NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
-    net_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
-    method VARCHAR(50) NOT NULL DEFAULT 'bank_transfer',
-    account_details JSONB NOT NULL DEFAULT '{}'::jsonb,
-    status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'processed')),
-    processed_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
-    notes TEXT,
-    transaction_reference VARCHAR(150),
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-
-DROP TRIGGER IF EXISTS update_withdraws_updated_at ON withdraws;
-CREATE TRIGGER update_withdraws_updated_at
-    BEFORE UPDATE ON withdraws
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-CREATE INDEX IF NOT EXISTS idx_withdraws_status ON withdraws(status);
-CREATE INDEX IF NOT EXISTS idx_withdraws_requested_by ON withdraws(requested_by_id);
-CREATE INDEX IF NOT EXISTS idx_withdraws_shareholder ON withdraws(shareholder_id);
-CREATE INDEX IF NOT EXISTS idx_withdraws_created_at ON withdraws(created_at DESC);
 
 CREATE TABLE IF NOT EXISTS shareholders (
     id BIGSERIAL PRIMARY KEY,
@@ -1663,15 +1330,38 @@ CREATE TABLE IF NOT EXISTS shareholders (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-DROP TRIGGER IF EXISTS update_shareholders_updated_at ON shareholders;
-CREATE TRIGGER update_shareholders_updated_at
-    BEFORE UPDATE ON shareholders
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 CREATE INDEX IF NOT EXISTS idx_shareholders_email ON shareholders(email);
 CREATE INDEX IF NOT EXISTS idx_shareholders_active ON shareholders(is_active);
 CREATE INDEX IF NOT EXISTS idx_shareholders_share_pct ON shareholders(share_percentage DESC);
+CREATE OR REPLACE TRIGGER update_shareholders_updated_at
+    BEFORE UPDATE ON shareholders
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS withdraws (
+    id BIGSERIAL PRIMARY KEY,
+    requested_by_id BIGINT REFERENCES developers(id) ON DELETE CASCADE,
+    shareholder_id BIGINT REFERENCES shareholders(id) ON DELETE RESTRICT,
+    withdraw_type VARCHAR(50) NOT NULL DEFAULT 'dividend' CHECK (withdraw_type IN ('developer_payout', 'dividend', 'capital_return', 'director_remuneration')),
+    amount NUMERIC(15, 2) NOT NULL CHECK (amount > 0.00),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    fee NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    net_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    method VARCHAR(50) NOT NULL DEFAULT 'bank_transfer',
+    account_details JSONB NOT NULL DEFAULT '{}'::jsonb,
+    status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'processed')),
+    processed_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    notes TEXT,
+    transaction_reference VARCHAR(150),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_withdraws_status ON withdraws(status);
+CREATE INDEX IF NOT EXISTS idx_withdraws_requested_by ON withdraws(requested_by_id);
+CREATE INDEX IF NOT EXISTS idx_withdraws_shareholder ON withdraws(shareholder_id);
+CREATE INDEX IF NOT EXISTS idx_withdraws_created_at ON withdraws(created_at DESC);
+CREATE OR REPLACE TRIGGER update_withdraws_updated_at
+    BEFORE UPDATE ON withdraws
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 CREATE TABLE IF NOT EXISTS share_classes (
     id BIGSERIAL PRIMARY KEY,
@@ -1688,7 +1378,6 @@ CREATE TABLE IF NOT EXISTS share_classes (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_share_classes_code ON share_classes(class_code);
 
 CREATE TABLE IF NOT EXISTS shares (
@@ -1710,7 +1399,6 @@ CREATE TABLE IF NOT EXISTS shares (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_shares_shareholder ON shares(shareholder_id);
 CREATE INDEX IF NOT EXISTS idx_shares_class ON shares(share_class_id);
 CREATE INDEX IF NOT EXISTS idx_shares_status ON shares(status);
@@ -1737,7 +1425,6 @@ CREATE TABLE IF NOT EXISTS investments (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_investments_shareholder ON investments(shareholder_id);
 CREATE INDEX IF NOT EXISTS idx_investments_date ON investments(investment_date DESC);
 CREATE INDEX IF NOT EXISTS idx_investments_status ON investments(status);
@@ -1763,7 +1450,6 @@ CREATE TABLE IF NOT EXISTS share_transfers (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_share_transfers_from ON share_transfers(from_shareholder_id);
 CREATE INDEX IF NOT EXISTS idx_share_transfers_to ON share_transfers(to_shareholder_id);
 CREATE INDEX IF NOT EXISTS idx_share_transfers_status ON share_transfers(status);
@@ -1783,7 +1469,6 @@ CREATE TABLE IF NOT EXISTS dividend_declarations (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_dividend_declarations_period ON dividend_declarations(financial_period);
 
 CREATE TABLE IF NOT EXISTS expenses (
@@ -1805,14 +1490,11 @@ CREATE TABLE IF NOT EXISTS expenses (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_expenses_category ON expenses(category);
 CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(expense_date DESC);
 CREATE INDEX IF NOT EXISTS idx_expenses_status ON expenses(status);
 CREATE INDEX IF NOT EXISTS idx_expenses_payroll_payment ON expenses(payroll_payment_id);
-
-DROP TRIGGER IF EXISTS update_expenses_updated_at ON expenses;
-CREATE TRIGGER update_expenses_updated_at
+CREATE OR REPLACE TRIGGER update_expenses_updated_at
     BEFORE UPDATE ON expenses
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1831,7 +1513,6 @@ CREATE TABLE IF NOT EXISTS expense_transactions (
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_expense_transactions_expense ON expense_transactions(expense_id);
 CREATE INDEX IF NOT EXISTS idx_expense_transactions_date ON expense_transactions(transaction_date DESC);
 
@@ -1855,12 +1536,9 @@ CREATE TABLE IF NOT EXISTS developer_notifications (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_developer_notifications_dev_read ON developer_notifications(developer_id, is_read, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_developer_notifications_module ON developer_notifications(module_slug);
-
-DROP TRIGGER IF EXISTS update_developer_notifications_updated_at ON developer_notifications;
-CREATE TRIGGER update_developer_notifications_updated_at
+CREATE OR REPLACE TRIGGER update_developer_notifications_updated_at
     BEFORE UPDATE ON developer_notifications
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1880,12 +1558,9 @@ CREATE TABLE IF NOT EXISTS creator_notifications (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_creator_notifications_creator_read ON creator_notifications(creator_id, is_read, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_creator_notifications_type ON creator_notifications(type);
-
-DROP TRIGGER IF EXISTS update_creator_notifications_updated_at ON creator_notifications;
-CREATE TRIGGER update_creator_notifications_updated_at
+CREATE OR REPLACE TRIGGER update_creator_notifications_updated_at
     BEFORE UPDATE ON creator_notifications
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1906,12 +1581,9 @@ CREATE TABLE IF NOT EXISTS staff_notifications (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_staff_notifications_web_staff_read ON staff_notifications(website_id, staff_id, is_read, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_staff_notifications_module ON staff_notifications(website_id, module_slug);
-
-DROP TRIGGER IF EXISTS update_staff_notifications_updated_at ON staff_notifications;
-CREATE TRIGGER update_staff_notifications_updated_at
+CREATE OR REPLACE TRIGGER update_staff_notifications_updated_at
     BEFORE UPDATE ON staff_notifications
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1940,14 +1612,8 @@ CREATE TABLE IF NOT EXISTS system_developer_id_templates (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
-ALTER TABLE system_developer_id_templates ADD COLUMN IF NOT EXISTS puck_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
-ALTER TABLE system_developer_id_templates ADD COLUMN IF NOT EXISTS puck_back_data JSONB DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb;
-
 CREATE INDEX IF NOT EXISTS idx_system_developer_id_tpls_slug ON system_developer_id_templates(slug);
-
-DROP TRIGGER IF EXISTS update_system_developer_id_templates_updated_at ON system_developer_id_templates;
-CREATE TRIGGER update_system_developer_id_templates_updated_at
+CREATE OR REPLACE TRIGGER update_system_developer_id_templates_updated_at
     BEFORE UPDATE ON system_developer_id_templates
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -1971,13 +1637,167 @@ CREATE TABLE IF NOT EXISTS developer_ids (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_developer_ids_dev ON developer_ids(developer_id);
 CREATE INDEX IF NOT EXISTS idx_developer_ids_status ON developer_ids(card_status);
-
-DROP TRIGGER IF EXISTS update_developer_ids_updated_at ON developer_ids;
-CREATE TRIGGER update_developer_ids_updated_at
+CREATE OR REPLACE TRIGGER update_developer_ids_updated_at
     BEFORE UPDATE ON developer_ids
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+-- ----------------------------------------------------------------------------
+-- ALLOWED MODULES TABLE (Core Feature Catalog)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS allowed_modules (
+    id BIGSERIAL PRIMARY KEY,
+    module_key VARCHAR(100) UNIQUE NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    category VARCHAR(100),
+    is_core BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ----------------------------------------------------------------------------
+-- CAREER TABLE (SaaS Company Job Postings)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS career (
+    id BIGSERIAL PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) UNIQUE NOT NULL,
+    department VARCHAR(100),
+    location VARCHAR(100),
+    job_type VARCHAR(50) DEFAULT 'Full-time',
+    workplace_type VARCHAR(50) DEFAULT 'Remote',
+    experience_level VARCHAR(50) DEFAULT 'Mid-Level',
+    salary_range VARCHAR(100),
+    description TEXT NOT NULL,
+    requirements TEXT,
+    responsibilities TEXT,
+    benefits TEXT,
+    status VARCHAR(50) DEFAULT 'open',
+    deadline DATE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE OR REPLACE TRIGGER update_career_updated_at
+    BEFORE UPDATE ON career
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- CAREER APPLICATION TABLE (Job Applications Submitted to Platform)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS career_application (
+    id BIGSERIAL PRIMARY KEY,
+    career_id BIGINT REFERENCES career(id) ON DELETE CASCADE,
+    applicant_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    phone VARCHAR(50),
+    portfolio_url VARCHAR(500),
+    resume_url TEXT NOT NULL,
+    cover_letter TEXT,
+    status VARCHAR(50) DEFAULT 'pending',
+    applied_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_career_application_career_id ON career_application(career_id);
+
+-- ============================================================================
+-- COMPATIBILITY & ROLE VIEWS
+-- ============================================================================
+
+CREATE OR REPLACE VIEW module_permissions AS
+SELECT 
+    drp.id,
+    d.id AS developer_id,
+    drp.module_id,
+    drp.can_view,
+    drp.can_create,
+    drp.can_edit,
+    drp.can_delete,
+    drp.created_at,
+    drp.updated_at
+FROM developers d
+JOIN developer_role_permissions drp ON d.role_id = drp.role_id;
+
+CREATE OR REPLACE VIEW creator_login_session AS SELECT * FROM creator_login_sessions;
+CREATE OR REPLACE VIEW currency AS SELECT * FROM currencies;
+CREATE OR REPLACE VIEW payment_transaction AS SELECT * FROM payment_transactions;
+
+CREATE OR REPLACE VIEW wishlist AS SELECT * FROM wishlists;
+
+CREATE OR REPLACE VIEW subscription AS SELECT * FROM subscriptions;
+
+-- Alias view for singular queries (e.g., live_chat)
+CREATE OR REPLACE VIEW live_chat AS SELECT * FROM live_chats;
+
+-- Alias view for singular queries (e.g., live_chat_message)
+CREATE OR REPLACE VIEW live_chat_message AS SELECT * FROM live_chat_messages;
+
+CREATE OR REPLACE VIEW tasks AS 
+SELECT id, title, description, priority, status, 
+       developer_id, 
+       COALESCE(assigned_to_developer_id, developer_id) AS assigned_to_developer_id,
+       created_by_developer_id, due_date, completed_at, created_at, updated_at
+FROM developer_tasks;
+
+-- Platform alias views
+CREATE OR REPLACE VIEW facebook_messages AS SELECT * FROM meta_messages WHERE platform = 'facebook';
+CREATE OR REPLACE VIEW instagram_messages AS SELECT * FROM meta_messages WHERE platform = 'instagram';
+CREATE OR REPLACE VIEW whatsapp_messages AS SELECT * FROM meta_messages WHERE platform = 'whatsapp';
+
+-- ============================================================================
+-- CORE PLATFORM MODULE & PACKAGE SEEDS
+-- ============================================================================
+
+INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
+VALUES (
+    'System & Architecture',
+    'system',
+    '/staff-panel/system',
+    'Staff & System Settings',
+    'Institutional profile, domain routing, academic hierarchy presets, appearance, and direct portals',
+    'BiServer',
+    TRUE,
+    204
+)
+ON CONFLICT (slug) DO UPDATE SET
+    name = EXCLUDED.name,
+    path = EXCLUDED.path,
+    category = EXCLUDED.category,
+    description = EXCLUDED.description,
+    icon = EXCLUDED.icon,
+    is_active = TRUE;
+
+INSERT INTO package_control_modules (package_id, control_module_id)
+SELECT p.id, cm.id
+FROM packages p
+CROSS JOIN website_control_modules cm
+WHERE cm.slug = 'system'
+ON CONFLICT (package_id, control_module_id) DO NOTHING;
+
+INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
+VALUES
+    ('SMS Balance', 'sms-balance', '/staff-panel/sms-balance', 'Communications & Gateways', 'Monitor monthly SMS quota usage, delivery logs, and recipient analytics', 'BiMessageDetail', TRUE, 205),
+    ('Mail Balance', 'mail-balance', '/staff-panel/mail-balance', 'Communications & Gateways', 'Track transactional and institutional email dispatches and quota usage', 'BiEnvelope', TRUE, 206),
+    ('Transactions & Accounts', 'transactions', '/staff-panel/transactions', 'Fees & Accounting', 'Inspect payment gateway settlements, merchant accounts, and fee transactions', 'BiTransfer', TRUE, 207)
+ON CONFLICT (slug) DO UPDATE SET
+    name = EXCLUDED.name,
+    path = EXCLUDED.path,
+    category = EXCLUDED.category,
+    description = EXCLUDED.description,
+    icon = EXCLUDED.icon,
+    is_active = TRUE;
+
+INSERT INTO package_control_modules (package_id, control_module_id)
+SELECT DISTINCT pcm.package_id, cm.id
+FROM package_control_modules pcm
+JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug = 'contacts'
+JOIN website_control_modules cm ON cm.slug IN ('sms-balance', 'mail-balance')
+ON CONFLICT (package_id, control_module_id) DO NOTHING;
+
+INSERT INTO package_control_modules (package_id, control_module_id)
+SELECT DISTINCT pcm.package_id, cm.id
+FROM package_control_modules pcm
+JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug = 'fees-education-configure'
+JOIN website_control_modules cm ON cm.slug = 'transactions'
+ON CONFLICT (package_id, control_module_id) DO NOTHING;
 

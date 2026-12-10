@@ -3,12 +3,14 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStudentSession } from 'src/lib/middleware/students';
 import { fetchAssignedGatewaysForPurpose } from 'src/lib/database/paymentGateways';
+import { syncAutoEducationFees } from 'src/lib/fees/educationFeeEngine';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
             return NextResponse.json({ success: false, error: 'Institution portal not found.' }, { status: 404 });
         }
+        await syncAutoEducationFees(website.id);
         const session = await getStudentSession(request);
         if (!session || !session.isActive || !session.isVerified) {
             return NextResponse.json({ success: false, error: 'Unauthorized: Active verified student session required.' }, { status: 401 });
@@ -43,6 +45,8 @@ export async function GET(request: any, context: any) {
               p.fine_amount,
               p.paid_amount,
               p.due_date,
+              p.apply_from,
+              p.last_day,
               p.payment_status AS status,
               p.payment_method,
               p.transaction_id,
@@ -88,6 +92,8 @@ export async function GET(request: any, context: any) {
               p.fine_amount,
               p.paid_amount,
               p.due_date,
+              p.apply_from,
+              p.last_day,
               p.payment_status AS status,
               p.payment_method,
               p.transaction_id,

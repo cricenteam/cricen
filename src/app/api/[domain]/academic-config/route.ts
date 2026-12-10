@@ -13,7 +13,7 @@ export async function GET(request: any, context: any) {
         const academicConfig = await getWebsiteAcademicConfig(website);
         const primaryCol = academicConfig.primary_col || 'class';
 
-        const [deptRes, classRes, sessionRes, sectionRes] = await Promise.all([
+        const [deptRes, classRes, sessionRes, semesterRes, sectionRes] = await Promise.all([
             academicConfig.use_department || primaryCol === 'department'
                 ? queryDb(
                     `SELECT d.id,
@@ -70,6 +70,16 @@ export async function GET(request: any, context: any) {
                 ).catch(() => ({ rows: [] }))
                 : Promise.resolve({ rows: [] }),
 
+            academicConfig.use_semester || primaryCol === 'semester'
+                ? queryDb(
+                    `SELECT id, name, code, order_no, description, status, created_at
+                     FROM website_semesters
+                     WHERE website_id = $1 AND status IN ('active', 'upcoming')
+                     ORDER BY (status = 'active') DESC, order_no ASC, name ASC, id DESC`,
+                    [website.id]
+                ).catch(() => ({ rows: [] }))
+                : Promise.resolve({ rows: [] }),
+
             academicConfig.use_section || primaryCol === 'section'
                 ? queryDb(
                     `SELECT id, name, capacity, room_number
@@ -84,6 +94,7 @@ export async function GET(request: any, context: any) {
         const departments = deptRes.rows || [];
         const classes = classRes.rows || [];
         const sessions = sessionRes.rows || [];
+        const semesters = semesterRes.rows || [];
         const sections = sectionRes.rows || [];
 
         const primaryItems =
@@ -91,9 +102,11 @@ export async function GET(request: any, context: any) {
                 ? departments
                 : primaryCol === 'session'
                     ? sessions
-                    : primaryCol === 'section'
-                        ? sections
-                        : classes;
+                    : primaryCol === 'semester'
+                        ? semesters
+                        : primaryCol === 'section'
+                            ? sections
+                            : classes;
 
         const payload = {
             academic_config: academicConfig,
@@ -103,6 +116,7 @@ export async function GET(request: any, context: any) {
             departments,
             classes,
             sessions,
+            semesters,
             sections,
         };
 

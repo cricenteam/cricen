@@ -5,6 +5,7 @@ export const MODULE_GROUP_SLUGS: Record<string, string[]> = {
     'department-head',
     'class-information',
     'academic-year',
+    'semesters',
     'class-setup',
     'class-section',
     'subjects',
@@ -16,7 +17,8 @@ export const MODULE_GROUP_SLUGS: Record<string, string[]> = {
   ],
   departments: ['departments', 'department-information', 'department-head'],
   subjects: ['subjects', 'academic-subject'],
-  'class-setup': ['class-setup', 'class-information', 'academic-year'],
+  'class-setup': ['class-setup', 'class-information', 'academic-year', 'semesters'],
+  semesters: ['semesters', 'academic-year', 'class-setup'],
   'class-section': ['class-section'],
   classes: ['class-setup', 'class-information', 'class-section', 'classrooms'],
   classroom: ['classrooms', 'class-setup'],
@@ -475,7 +477,7 @@ export function isStaffAuthorizedForNavItem(
   return false;
 }
 
-export type AcademicDimensionKey = 'department' | 'class' | 'session' | 'section';
+export type AcademicDimensionKey = 'department' | 'class' | 'session' | 'semester' | 'section';
 
 const ACADEMIC_DIMENSION_PATHS: Record<string, AcademicDimensionKey> = {
   '/staff-panel/departments': 'department',
@@ -483,6 +485,7 @@ const ACADEMIC_DIMENSION_PATHS: Record<string, AcademicDimensionKey> = {
   '/staff-panel/class-information': 'class',
   '/staff-panel/class-setup': 'class',
   '/staff-panel/academic-year': 'session',
+  '/staff-panel/semesters': 'semester',
   '/staff-panel/class-section': 'section',
 };
 
@@ -490,6 +493,7 @@ const ACADEMIC_DIMENSION_LABELS: Record<AcademicDimensionKey, string> = {
   department: 'Department',
   class: 'Class',
   session: 'Academic Year',
+  semester: 'Semester',
   section: 'Section',
 };
 
@@ -519,6 +523,7 @@ export function getAcademicDimensionLockInfo(
     department: Boolean(academicConfig.use_department),
     class: academicConfig.use_class === undefined ? true : Boolean(academicConfig.use_class),
     session: academicConfig.use_session === undefined ? true : Boolean(academicConfig.use_session),
+    semester: Boolean(academicConfig.use_semester),
     section: academicConfig.use_section === undefined ? true : Boolean(academicConfig.use_section),
   };
   return {

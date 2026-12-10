@@ -18,6 +18,7 @@ export default function StudentAcademicInfoPage() {
     const [allClasses, setAllClasses] = useState<any[]>([]);
     const [allSections, setAllSections] = useState<any[]>([]);
     const [allSessions, setAllSessions] = useState<any[]>([]);
+    const [allSemesters, setAllSemesters] = useState<any[]>([]);
     const [editingStudent, setEditingStudent] = useState<any>(null);
     const [saving, setSaving] = useState<boolean>(false);
     const [formData, setFormData] = useState<any>({
@@ -26,6 +27,7 @@ export default function StudentAcademicInfoPage() {
         class_id: '',
         section_id: '',
         session_id: '',
+        semester_id: '',
     });
 
     useEffect(() => {
@@ -42,12 +44,14 @@ export default function StudentAcademicInfoPage() {
                     (!cfg || cfg.use_class) ? fetch(getApiEndpoint('staff/panel/classes')).then((r) => r.json()).catch(() => ({})) : Promise.resolve({}),
                     (!cfg || cfg.use_section) ? fetch(getApiEndpoint('staff/panel/sections')).then((r) => r.json()).catch(() => ({})) : Promise.resolve({}),
                     (!cfg || cfg.use_session) ? fetch(getApiEndpoint('staff/panel/sessions')).then((r) => r.json()).catch(() => ({})) : Promise.resolve({}),
-                ]).then(([d, c, s, ses]) => {
+                    (!cfg || cfg.use_semester) ? fetch(getApiEndpoint('staff/panel/semesters')).then((r) => r.json()).catch(() => ({})) : Promise.resolve({}),
+                ]).then(([d, c, s, ses, sem]) => {
                     if (!active) return;
                     setAllDepartments(d?.payload?.departments || d?.departments || []);
                     setAllClasses(c?.payload?.classes || c?.classes || []);
                     setAllSections(s?.payload?.sections || s?.sections || []);
                     setAllSessions(ses?.payload?.sessions || ses?.sessions || []);
+                    setAllSemesters(sem?.payload?.semesters || sem?.semesters || []);
                 });
             });
         return () => {
@@ -56,7 +60,7 @@ export default function StudentAcademicInfoPage() {
     }, [getApiEndpoint]);
 
     const loadData = async (filterPayload: any) => {
-        const { departmentId, sessionId, classId, sectionId, academicConfig: barCfg } = filterPayload;
+        const { departmentId, sessionId, semesterId, classId, sectionId, academicConfig: barCfg } = filterPayload;
         if (barCfg) setAcademicConfig(barCfg);
         setLoading(true);
         setFilterInfo(filterPayload);
@@ -64,6 +68,7 @@ export default function StudentAcademicInfoPage() {
             const params = new URLSearchParams();
             if (departmentId) params.set('department_id', departmentId);
             if (sessionId) params.set('session_id', sessionId);
+            if (semesterId) params.set('semester_id', semesterId);
             if (classId) params.set('class_id', classId);
             if (sectionId) params.set('section_id', sectionId);
             const res = await fetch(getApiEndpoint(`staff/panel/students?${params.toString()}`));
@@ -103,6 +108,7 @@ export default function StudentAcademicInfoPage() {
             class_id: student.class_id ? String(student.class_id) : '',
             section_id: student.section_id ? String(student.section_id) : '',
             session_id: student.session_id ? String(student.session_id) : '',
+            semester_id: student.semester_id ? String(student.semester_id) : '',
         });
     };
 
@@ -119,6 +125,7 @@ export default function StudentAcademicInfoPage() {
             if (academicConfig?.use_class) payload.class_id = formData.class_id || null;
             if (academicConfig?.use_section) payload.section_id = formData.section_id || null;
             if (academicConfig?.use_session) payload.session_id = formData.session_id || null;
+            if (academicConfig?.use_semester) payload.semester_id = formData.semester_id || null;
 
             const res = await fetch(getApiEndpoint('staff/panel/students'), {
                 method: 'PUT',
@@ -134,6 +141,7 @@ export default function StudentAcademicInfoPage() {
             const matchingClass = allClasses.find((c) => String(c.id) === String(formData.class_id));
             const matchingSection = allSections.find((s) => String(s.id) === String(formData.section_id));
             const matchingSession = allSessions.find((s) => String(s.id) === String(formData.session_id));
+            const matchingSemester = allSemesters.find((sem) => String(sem.id) === String(formData.semester_id));
             setStudents((prev) =>
                 prev.map((s) =>
                     s.id === editingStudent.id
@@ -144,10 +152,12 @@ export default function StudentAcademicInfoPage() {
                             class_id: formData.class_id || null,
                             section_id: formData.section_id || null,
                             session_id: formData.session_id || null,
+                            semester_id: formData.semester_id || null,
                             department_name: matchingDept?.name || (formData.department_id ? s.department_name : null),
                             class_name: matchingClass?.name || (formData.class_id ? s.class_name : null),
                             section_name: matchingSection?.name || (formData.section_id ? s.section_name : null),
                             session_name: matchingSession?.name || (formData.session_id ? s.session_name : null),
+                            semester_name: matchingSemester?.name || (formData.semester_id ? s.semester_name : null),
                         }
                         : s
                 )
@@ -317,6 +327,26 @@ export default function StudentAcademicInfoPage() {
                                         </div>
                                     )}
 
+                                    {academicConfig?.use_semester && (
+                                        <div>
+                                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                                {labels.semester || 'Semester'}
+                                            </label>
+                                            <select
+                                                value={formData.semester_id}
+                                                onChange={(e) => setFormData({ ...formData, semester_id: e.target.value })}
+                                                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer"
+                                            >
+                                                <option value="">Select {labels.semester || 'Semester'}</option>
+                                                {allSemesters.map((sem) => (
+                                                    <option key={sem.id} value={sem.id}>
+                                                        {sem.name} {sem.code ? `(${sem.code})` : ''}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    )}
+
                                     {academicConfig?.use_class && (
                                         <div>
                                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -394,6 +424,7 @@ export default function StudentAcademicInfoPage() {
                                         {academicConfig?.use_class && <th className="px-3 py-2.5">{labels.class}</th>}
                                         {academicConfig?.use_section && <th className="px-3 py-2.5">{labels.section}</th>}
                                         {academicConfig?.use_session && <th className="px-3 py-2.5">{labels.session}</th>}
+                                        {academicConfig?.use_semester && <th className="px-3 py-2.5">{labels.semester || 'Semester'}</th>}
                                         <th className="px-3 py-2.5">Admission Date</th>
                                         {permissions?.canEdit !== false && <th className="px-3 py-2.5 text-right">Actions</th>}
                                     </tr>
@@ -417,6 +448,9 @@ export default function StudentAcademicInfoPage() {
                                             )}
                                             {academicConfig?.use_session && (
                                                 <td className="px-3 py-2 text-slate-600 dark:text-slate-400 font-mono text-[11px]">{s.session_name || '—'}</td>
+                                            )}
+                                            {academicConfig?.use_semester && (
+                                                <td className="px-3 py-2 text-slate-600 dark:text-slate-400 font-mono text-[11px]">{s.semester_name || '—'}</td>
                                             )}
                                             <td className="px-3 py-2 text-slate-500 text-[11px]">
                                                 {s.admission_date ? new Date(s.admission_date).toLocaleDateString() : '—'}

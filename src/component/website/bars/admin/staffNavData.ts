@@ -29,6 +29,11 @@ export const staffNavData = [
                 "path": "/academic-year"
             },
             {
+                "title": "Semesters",
+                "module": "routine",
+                "path": "/semesters"
+            },
+            {
                 "title": "Setup",
                 "module": "routine",
                 "path": "/class-setup"

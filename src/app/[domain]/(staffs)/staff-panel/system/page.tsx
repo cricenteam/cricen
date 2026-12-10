@@ -58,6 +58,8 @@ const HIERARCHY_PRESETS = [
       require_department: false,
       use_session: true,
       require_session: true,
+      use_semester: false,
+      require_semester: false,
       use_class: true,
       require_class: true,
       use_section: true,
@@ -77,6 +79,8 @@ const HIERARCHY_PRESETS = [
       require_department: true,
       use_session: true,
       require_session: true,
+      use_semester: false,
+      require_semester: false,
       use_class: true,
       require_class: true,
       use_section: true,
@@ -87,7 +91,7 @@ const HIERARCHY_PRESETS = [
     type: 'DEPT_SESSION_SEC',
     title: 'Department > Session > Section',
     subtitle: 'Higher Ed / University / Academy',
-    description: 'Direct enrollment into academic Departments and Sessions / Semesters without rigid grade levels.',
+    description: 'Direct enrollment into academic Departments and Sessions / Batches without rigid grade levels.',
     path: ['Department', 'Session (Batch/Year)', 'Section (optional)'],
     primary_col: 'department',
     config: {
@@ -96,6 +100,29 @@ const HIERARCHY_PRESETS = [
       require_department: true,
       use_session: true,
       require_session: true,
+      use_semester: false,
+      require_semester: false,
+      use_class: false,
+      require_class: false,
+      use_section: true,
+      require_section: false,
+    },
+  },
+  {
+    type: 'DEPT_SEMESTER_SEC',
+    title: 'Department > Session > Semester',
+    subtitle: 'University / Polytechnic Semester Track',
+    description: 'Track students, subjects, and tuition billing by Department, Academic Session, and Semester term.',
+    path: ['Department', 'Session', 'Semester', 'Section (optional)'],
+    primary_col: 'department',
+    config: {
+      primary_col: 'department',
+      use_department: true,
+      require_department: true,
+      use_session: true,
+      require_session: true,
+      use_semester: true,
+      require_semester: true,
       use_class: false,
       require_class: false,
       use_section: true,
@@ -115,7 +142,8 @@ const HIERARCHY_PRESETS = [
 const ACADEMIC_DIMENSIONS_META = [
   { key: 'department', useKey: 'use_department', reqKey: 'require_department', title: 'Department', desc: 'Faculty, Shift, or Academic Version group.' },
   { key: 'session', useKey: 'use_session', reqKey: 'require_session', title: 'Session / Year', desc: 'Academic batch (e.g., 2026-2027).' },
-  { key: 'class', useKey: 'use_class', reqKey: 'require_class', title: 'Class / Grade', desc: 'Standard class level or semester.' },
+  { key: 'semester', useKey: 'use_semester', reqKey: 'require_semester', title: 'Semester', desc: 'Academic semester or term cycle (e.g., 1st Sem, Fall).' },
+  { key: 'class', useKey: 'use_class', reqKey: 'require_class', title: 'Class / Grade', desc: 'Standard class level or grade.' },
   { key: 'section', useKey: 'use_section', reqKey: 'require_section', title: 'Section / Group', desc: 'Subdivision batch or stream.' },
 ];
 
@@ -130,6 +158,8 @@ function hydrateHierarchyState(c: any) {
       ? 'department'
       : c.use_session
       ? 'session'
+      : c.use_semester
+      ? 'semester'
       : 'section');
 
   return {
@@ -137,15 +167,18 @@ function hydrateHierarchyState(c: any) {
     primary_col: resolvedPrimary,
     use_department: Boolean(c.use_department),
     use_session: Boolean(c.use_session),
+    use_semester: Boolean(c.use_semester),
     use_class: Boolean(c.use_class),
     use_section: Boolean(c.use_section),
     require_department: Boolean(c.require_department),
     require_session: Boolean(c.require_session),
+    require_semester: Boolean(c.require_semester),
     require_class: Boolean(c.require_class),
     require_section: Boolean(c.require_section),
     labels: {
       department: c.labels?.department || 'Department',
       session: c.labels?.session || 'Academic Year',
+      semester: c.labels?.semester || 'Semester',
       class: c.labels?.class || 'Class',
       section: c.labels?.section || 'Section',
     },
@@ -285,7 +318,7 @@ export default function SystemManagementPage() {
       const nextVal = !prev[key];
       const updated: any = { ...prev, [key]: nextVal };
       if (key.startsWith('use_') && !nextVal) {
-        const anyLeft = ['department', 'class', 'session', 'section'].some((d) => Boolean(updated[`use_${d}`]));
+        const anyLeft = ['department', 'class', 'session', 'semester', 'section'].some((d) => Boolean(updated[`use_${d}`]));
         if (!anyLeft) {
           showToast('At least one academic dimension must remain enabled.', true);
           return prev;
@@ -294,7 +327,7 @@ export default function SystemManagementPage() {
         updated[`require_${dimName}`] = false;
         if (updated.primary_col === dimName) {
           const fallbackPrimary =
-            ['department', 'class', 'session', 'section'].find((d) => Boolean(updated[`use_${d}`])) || 'class';
+            ['department', 'class', 'session', 'semester', 'section'].find((d) => Boolean(updated[`use_${d}`])) || 'class';
           updated.primary_col = fallbackPrimary;
           updated[`require_${fallbackPrimary}`] = true;
         }
@@ -339,6 +372,7 @@ export default function SystemManagementPage() {
     const hasAny =
       Boolean(hierarchyConfig.use_department) ||
       Boolean(hierarchyConfig.use_session) ||
+      Boolean(hierarchyConfig.use_semester) ||
       Boolean(hierarchyConfig.use_class) ||
       Boolean(hierarchyConfig.use_section);
     if (!hasAny) {
@@ -577,7 +611,7 @@ export default function SystemManagementPage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
               {HIERARCHY_PRESETS.filter((p) => p.type !== 'CUSTOM').map((preset) => {
                 const isSelected = hierarchyConfig.hierarchy_type === preset.type;
                 return (
@@ -678,7 +712,7 @@ export default function SystemManagementPage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {ACADEMIC_DIMENSIONS_META.map((dim) => {
                   const isUsed = Boolean(hierarchyConfig[dim.useKey]);
                   const isRequired = Boolean(hierarchyConfig[dim.reqKey]);
@@ -757,8 +791,8 @@ export default function SystemManagementPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {(['department', 'session', 'class', 'section'] as const).map((fieldKey) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                {(['department', 'session', 'semester', 'class', 'section'] as const).map((fieldKey) => (
                   <div key={fieldKey}>
                     <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1 capitalize">
                       {fieldKey} Label
@@ -929,7 +963,7 @@ export default function SystemManagementPage() {
               <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2">
                 Social Media Channels
               </h4>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                 {[
                   { name: 'facebook_url', label: 'Facebook URL' },
                   { name: 'twitter_url', label: 'Twitter / X URL' },

@@ -4,10 +4,11 @@ import {
   getWebsiteContextFromCache,
 } from 'src/lib/redis/redisClient';
 
-export type AcademicDimension = 'department' | 'class' | 'session' | 'section';
+export type AcademicDimension = 'department' | 'class' | 'session' | 'semester' | 'section';
 
 export const VALID_ACADEMIC_HIERARCHIES = [
   'DEPT_SESSION_SEC',
+  'DEPT_SEMESTER_SEC',
   'CLASS_SEC',
   'DEPT_CLASS_SEC',
   'CUSTOM',
@@ -16,6 +17,7 @@ export const VALID_ACADEMIC_HIERARCHIES = [
 export const VALID_ACADEMIC_DIMENSIONS: AcademicDimension[] = [
   'department',
   'session',
+  'semester',
   'class',
   'section',
 ];
@@ -23,6 +25,7 @@ export const VALID_ACADEMIC_DIMENSIONS: AcademicDimension[] = [
 export const DEFAULT_ACADEMIC_LABELS: Record<AcademicDimension, string> = {
   department: 'Department',
   session: 'Academic Year',
+  semester: 'Semester',
   class: 'Class',
   section: 'Section',
 };
@@ -34,6 +37,21 @@ export const ACADEMIC_HIERARCHY_PRESETS: Record<string, any> = {
     require_department: true,
     use_session: true,
     require_session: true,
+    use_semester: false,
+    require_semester: false,
+    use_class: false,
+    require_class: false,
+    use_section: true,
+    require_section: false,
+  },
+  DEPT_SEMESTER_SEC: {
+    primary_col: 'department' as AcademicDimension,
+    use_department: true,
+    require_department: true,
+    use_session: true,
+    require_session: true,
+    use_semester: true,
+    require_semester: true,
     use_class: false,
     require_class: false,
     use_section: true,
@@ -45,6 +63,8 @@ export const ACADEMIC_HIERARCHY_PRESETS: Record<string, any> = {
     require_department: false,
     use_session: true,
     require_session: true,
+    use_semester: false,
+    require_semester: false,
     use_class: true,
     require_class: true,
     use_section: true,
@@ -56,6 +76,8 @@ export const ACADEMIC_HIERARCHY_PRESETS: Record<string, any> = {
     require_department: true,
     use_session: true,
     require_session: true,
+    use_semester: false,
+    require_semester: false,
     use_class: true,
     require_class: true,
     use_section: true,
@@ -68,10 +90,12 @@ export const DEFAULT_ACADEMIC_CONFIG = {
   primary_col: 'class' as AcademicDimension,
   use_department: false,
   use_session: true,
+  use_semester: false,
   use_class: true,
   use_section: true,
   require_department: false,
   require_session: true,
+  require_semester: false,
   require_class: true,
   require_section: false,
   labels: { ...DEFAULT_ACADEMIC_LABELS },
@@ -90,6 +114,7 @@ function parseLabels(rawLabels: any) {
   return {
     department: String(obj.department || DEFAULT_ACADEMIC_LABELS.department).trim() || DEFAULT_ACADEMIC_LABELS.department,
     session: String(obj.session || DEFAULT_ACADEMIC_LABELS.session).trim() || DEFAULT_ACADEMIC_LABELS.session,
+    semester: String(obj.semester || DEFAULT_ACADEMIC_LABELS.semester).trim() || DEFAULT_ACADEMIC_LABELS.semester,
     class: String(obj.class || DEFAULT_ACADEMIC_LABELS.class).trim() || DEFAULT_ACADEMIC_LABELS.class,
     section: String(obj.section || DEFAULT_ACADEMIC_LABELS.section).trim() || DEFAULT_ACADEMIC_LABELS.section,
   };
@@ -100,12 +125,14 @@ export function resolvePrimaryCol(raw: {
   hierarchy_type?: any;
   use_department?: boolean;
   use_session?: boolean;
+  use_semester?: boolean;
   use_class?: boolean;
   use_section?: boolean;
 }): AcademicDimension {
   const flags: Record<AcademicDimension, boolean> = {
     department: Boolean(raw.use_department),
     session: Boolean(raw.use_session),
+    semester: Boolean(raw.use_semester),
     class: Boolean(raw.use_class),
     section: Boolean(raw.use_section),
   };
@@ -117,7 +144,7 @@ export function resolvePrimaryCol(raw: {
   if (hType === 'CLASS_SEC' && flags.class) {
     return 'class';
   }
-  const priorityOrder: AcademicDimension[] = ['department', 'class', 'session', 'section'];
+  const priorityOrder: AcademicDimension[] = ['department', 'class', 'semester', 'session', 'section'];
   for (const dim of priorityOrder) {
     if (flags[dim]) return dim;
   }
@@ -134,6 +161,8 @@ export function buildAcademicConfigPayload(raw: any) {
   let require_department = Boolean(raw?.require_department);
   let use_session = raw?.use_session === undefined ? true : Boolean(raw.use_session);
   let require_session = raw?.require_session === undefined ? true : Boolean(raw.require_session);
+  let use_semester = Boolean(raw?.use_semester);
+  let require_semester = Boolean(raw?.require_semester);
   let use_class = raw?.use_class === undefined ? true : Boolean(raw.use_class);
   let require_class = raw?.require_class === undefined ? true : Boolean(raw.require_class);
   let use_section = raw?.use_section === undefined ? true : Boolean(raw.use_section);
@@ -146,6 +175,8 @@ export function buildAcademicConfigPayload(raw: any) {
     require_department = preset.require_department;
     use_session = preset.use_session;
     require_session = preset.require_session;
+    use_semester = Boolean(preset.use_semester);
+    require_semester = Boolean(preset.require_semester);
     use_class = preset.use_class;
     require_class = preset.require_class;
     use_section = preset.use_section;
@@ -153,7 +184,7 @@ export function buildAcademicConfigPayload(raw: any) {
     primaryCandidate = primaryCandidate || preset.primary_col;
   }
 
-  const hasAnyEnabled = use_department || use_session || use_class || use_section;
+  const hasAnyEnabled = use_department || use_session || use_semester || use_class || use_section;
   if (!hasAnyEnabled) {
     use_class = true;
     require_class = true;
@@ -164,12 +195,14 @@ export function buildAcademicConfigPayload(raw: any) {
     hierarchy_type: resolvedHierarchy,
     use_department,
     use_session,
+    use_semester,
     use_class,
     use_section,
   });
 
   if (primary_col === 'department') require_department = true;
   if (primary_col === 'session') require_session = true;
+  if (primary_col === 'semester') require_semester = true;
   if (primary_col === 'class') require_class = true;
   if (primary_col === 'section') require_section = true;
 
@@ -178,10 +211,12 @@ export function buildAcademicConfigPayload(raw: any) {
     primary_col,
     use_department,
     use_session,
+    use_semester,
     use_class,
     use_section,
     require_department: use_department ? require_department : false,
     require_session: use_session ? require_session : false,
+    require_semester: use_semester ? require_semester : false,
     require_class: use_class ? require_class : false,
     require_section: use_section ? require_section : false,
     labels: parseLabels(raw?.labels),
@@ -194,6 +229,7 @@ export function normalizeAcademicConfig(raw: any) {
   }
   const use_department = Boolean(raw.use_department);
   const use_session = raw.use_session === undefined ? true : Boolean(raw.use_session);
+  const use_semester = Boolean(raw.use_semester);
   const use_class = raw.use_class === undefined ? true : Boolean(raw.use_class);
   const use_section = raw.use_section === undefined ? true : Boolean(raw.use_section);
   const primary_col = resolvePrimaryCol({
@@ -201,6 +237,7 @@ export function normalizeAcademicConfig(raw: any) {
     hierarchy_type: raw.hierarchy_type,
     use_department,
     use_session,
+    use_semester,
     use_class,
     use_section,
   });
@@ -211,10 +248,12 @@ export function normalizeAcademicConfig(raw: any) {
     primary_col,
     use_department,
     use_session,
+    use_semester,
     use_class,
     use_section,
     require_department: use_department ? (Boolean(raw.require_department) || primary_col === 'department') : false,
     require_session: use_session ? (raw.require_session === undefined ? true : Boolean(raw.require_session) || primary_col === 'session') : false,
+    require_semester: use_semester ? (Boolean(raw.require_semester) || primary_col === 'semester') : false,
     require_class: use_class ? (raw.require_class === undefined ? true : Boolean(raw.require_class) || primary_col === 'class') : false,
     require_section: use_section ? (Boolean(raw.require_section) || primary_col === 'section') : false,
     labels: parseLabels(raw.labels),
@@ -254,6 +293,7 @@ export async function verifyAcademicDimensionEnabled(
     department: Boolean(config.use_department),
     class: Boolean(config.use_class),
     session: Boolean(config.use_session),
+    semester: Boolean(config.use_semester),
     section: Boolean(config.use_section),
   };
   const label = config.labels?.[dimension] || DEFAULT_ACADEMIC_LABELS[dimension];
@@ -276,6 +316,7 @@ export function getEnabledAcademicDimensions(config: any): AcademicDimension[] {
   const dims: AcademicDimension[] = [];
   if (c.use_department) dims.push('department');
   if (c.use_session) dims.push('session');
+  if (c.use_semester) dims.push('semester');
   if (c.use_class) dims.push('class');
   if (c.use_section) dims.push('section');
   return dims;

@@ -1,9 +1,10 @@
 'use client';
 import { useContext } from 'react';
 import Link from 'next/link';
-import { SITE_ADDRESS, SITE_CONTACT, SITE_MAIL, SITE_NAME, } from 'src/lib/database/secret';
+import { FB_LINK, IG_LINK, SITE_ADDRESS, SITE_CONTACT, SITE_MAIL, SITE_NAME, YT_LINK, } from 'src/lib/database/secret';
 import { Context } from 'src/component/helper/Context';
 import SubscribeForm from './SubscribeForm';
+import { CgFacebook, CgInstagram, CgYoutube } from 'react-icons/cg';
 const Footer = () => {
   const {
     theme = 'light',
@@ -157,7 +158,7 @@ const Footer = () => {
         </div>
       </div>
       <div className="space-y-1 flex flex-col items-center justify-center">
-        <Link href="/" className="text-7xl sm:text-[150px] lg:text-[300px] uppercase font-semibold tracking-tight text-white hover:text-slate-200 transition-colors inline-block">
+        <Link href="/" className="text-5xl sm:text-[130px] lg:text-[250px] uppercase font-semibold tracking-tight text-white hover:text-slate-200 transition-colors inline-block">
           {SITE_NAME}
         </Link>
         <p className="text-center text-lg lg:text-4xl">
@@ -165,11 +166,22 @@ const Footer = () => {
         </p>
       </div>
       <div className="w-full flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400 pt-2">
-        <p className="order-2 md:order-1 text-center md:text-left font-normal">
+        <p className="text-center md:text-left font-normal">
           &copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
         </p>
+        <div className='w-auto flex flex-row items-center text-base sm:text-xl md:text-2xl justify-center gap-4'>
+          <Link href={FB_LINK} className="hover:text-white transition-colors">
+            <CgFacebook />
+          </Link>
+          <Link href={IG_LINK} className="hover:text-white transition-colors">
+            <CgInstagram />
+          </Link>
+          <Link href={YT_LINK} className="hover:text-white transition-colors">
+            <CgYoutube />
+          </Link>
 
-        <div className="order-1 md:order-2 flex flex-wrap items-center justify-center gap-4">
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-4">
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-medium text-slate-400">Currency</span>
             <select

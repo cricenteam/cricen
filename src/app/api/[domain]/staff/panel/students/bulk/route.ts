@@ -40,16 +40,19 @@ export async function POST(request: any, context: any) {
         const classLabel = config.labels?.class || 'Class';
         const sectionLabel = config.labels?.section || 'Section';
         const sessionLabel = config.labels?.session || 'Session';
-        const [deptsRes, classesRes, sectionsRes, sessionsRes] = await Promise.all([
+        const semesterLabel = config.labels?.semester || 'Semester';
+        const [deptsRes, classesRes, sectionsRes, sessionsRes, semestersRes] = await Promise.all([
             queryDb(`SELECT id, name, code FROM website_departments WHERE website_id = $1`, [website.id]),
             queryDb(`SELECT id, name, code FROM website_classes WHERE website_id = $1`, [website.id]),
             queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1`, [website.id]),
             queryDb(`SELECT id, name FROM website_sessions WHERE website_id = $1`, [website.id]),
+            queryDb(`SELECT id, name, code FROM website_semesters WHERE website_id = $1`, [website.id]),
         ]);
         const deptsList = deptsRes.rows;
         const classesList = classesRes.rows;
         const sectionsList = sectionsRes.rows;
         const sessionsList = sessionsRes.rows;
+        const semestersList = semestersRes.rows;
         const pickCell = (row: any, keys: string[]) => {
             for (const key of keys) {
                 if (row[key] !== undefined && row[key] !== null && String(row[key]).trim() !== '') {
@@ -93,6 +96,13 @@ export async function POST(request: any, context: any) {
             const found = sessionsList.find((s: any) => s.name.toLowerCase() === str || String(s.id) === str);
             return found ? found.id : null;
         };
+        const findSemesterId = (val: any) => {
+            if (!val)
+                return null;
+            const str = String(val).trim().toLowerCase();
+            const found = semestersList.find((s: any) => (s.code && s.code.toLowerCase() === str) || s.name.toLowerCase() === str || String(s.id) === str);
+            return found ? found.id : null;
+        };
         const results: { total: number; successful: number; failed: number; created: any[]; errors: any[] } = {
             total: rawRows.length,
             successful: 0,
@@ -109,6 +119,7 @@ export async function POST(request: any, context: any) {
             const classInput = pickCell(row, [classLabel, 'Class', 'Class Code', 'Class Name', 'class_id', 'class']);
             const sectionInput = pickCell(row, [sectionLabel, 'Section', 'Section Name', 'section_id', 'section']);
             const sessionInput = pickCell(row, [sessionLabel, 'Academic Year', 'Session', 'Session Name', 'session_id', 'session']);
+            const semesterInput = pickCell(row, [semesterLabel, 'Semester', 'Semester Name', 'Semester Code', 'semester_id', 'semester']);
             const rollNo = String(pickCell(row, ['Roll No', 'Roll Number', 'Roll', 'roll_no']) || '').trim() || null;
             if (!rawReg) {
                 results.failed++;
@@ -150,6 +161,18 @@ export async function POST(request: any, context: any) {
                 results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${sessionLabel} is required.` });
                 continue;
             }
+            const explicitSemesterId = config.use_semester ? findSemesterId(semesterInput) : null;
+            if (config.use_semester && semesterInput && !explicitSemesterId) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${semesterLabel} "${semesterInput}" could not be matched.` });
+                continue;
+            }
+            const resolvedSemesterId = config.use_semester ? explicitSemesterId : null;
+            if (config.use_semester && config.require_semester && !resolvedSemesterId) {
+                results.failed++;
+                results.errors.push({ row: rowIdx, registration_no: rawReg, error: `${semesterLabel} is required.` });
+                continue;
+            }
             const resolvedSectionId = config.use_section ? findSectionId(sectionInput) : null;
             if (config.use_section && sectionInput && !resolvedSectionId) {
                 results.failed++;
@@ -183,17 +206,18 @@ export async function POST(request: any, context: any) {
             seenRegistrations.add(normReg);
             try {
                 const insertRes = await queryDb(`INSERT INTO website_students (
-              website_id, department_id, session_id, class_id, section_id,
+              website_id, department_id, session_id, semester_id, class_id, section_id,
               registration_no, roll_no, is_completed
            )
            VALUES (
-              $1, $2, $3, $4, $5,
-              $6, $7, FALSE
+              $1, $2, $3, $4, $5, $6,
+              $7, $8, FALSE
            )
-           RETURNING id, registration_no, roll_no, department_id, class_id, section_id, session_id, is_completed`, [
+           RETURNING id, registration_no, roll_no, department_id, class_id, section_id, session_id, semester_id, is_completed`, [
                     website.id,
                     resolvedDeptId,
                     resolvedSessionId,
+                    resolvedSemesterId,
                     resolvedClassId,
                     resolvedSectionId,
                     regNo,

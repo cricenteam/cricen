@@ -19,10 +19,13 @@ export async function GET(request: any, context: any) {
 
     const [circularsRes, feesRes] = await Promise.all([
       queryDb(
-        `SELECT id, title, academic_year_id, status, application_deadline
-         FROM website_admissions
-         WHERE website_id = $1
-         ORDER BY created_at DESC`,
+        `SELECT a.id, a.title, a.session_id, s.name AS session_name, a.semester_id, sem.name AS semester_name,
+                a.status, a.end_date AS application_deadline
+         FROM website_admissions a
+         LEFT JOIN website_sessions s ON s.id = a.session_id
+         LEFT JOIN website_semesters sem ON sem.id = a.semester_id
+         WHERE a.website_id = $1
+         ORDER BY a.created_at DESC`,
         [websiteId]
       ),
       queryDb(

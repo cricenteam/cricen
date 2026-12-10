@@ -1,25 +1,32 @@
 import { NextResponse } from 'next/server';
-import crypto from 'crypto';
 import { queryDb } from 'src/lib/database/db';
 import { verifyEducationFeeAccess } from 'src/lib/middleware/education_fee_auth';
+import { syncAutoEducationFees } from 'src/lib/fees/educationFeeEngine';
+
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyEducationFeeAccess(request, context, 'view');
         if (!auth.allowed) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
-        const { website } = auth;
+        const { website, actor } = auth;
+        await syncAutoEducationFees(website.id, { actorName: actor?.name || 'System Auto-Apply' });
+
         const { searchParams } = new URL(request.url);
         const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
         const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20', 10)));
         const offset = (page - 1) * limit;
         const status = searchParams.get('status') || 'all';
+        const departmentId = searchParams.get('department_id');
         const classId = searchParams.get('class_id');
         const sectionId = searchParams.get('section_id');
+        const sessionId = searchParams.get('session_id');
+        const semesterId = searchParams.get('semester_id');
+        const feeType = searchParams.get('fee_type');
         const monthName = searchParams.get('month_name');
         const search = searchParams.get('search')?.trim();
         const whereClauses = ['p.website_id = $1'];
-        const params = [website.id];
+        const params: any[] = [website.id];
         let idx = 2;
         if (status && status !== 'all') {
             if (status === 'unpaid') {
@@ -30,6 +37,10 @@ export async function GET(request: any, context: any) {
                 params.push(status);
             }
         }
+        if (departmentId && departmentId !== 'all') {
+            whereClauses.push(`p.department_id = $${idx++}`);
+            params.push(departmentId);
+        }
         if (classId && classId !== 'all') {
             whereClauses.push(`p.class_id = $${idx++}`);
             params.push(classId);
@@ -37,6 +48,18 @@ export async function GET(request: any, context: any) {
         if (sectionId && sectionId !== 'all') {
             whereClauses.push(`p.section_id = $${idx++}`);
             params.push(sectionId);
+        }
+        if (sessionId && sessionId !== 'all') {
+            whereClauses.push(`p.session_id = $${idx++}`);
+            params.push(sessionId);
+        }
+        if (semesterId && semesterId !== 'all') {
+            whereClauses.push(`p.semester_id = $${idx++}`);
+            params.push(semesterId);
+        }
+        if (feeType && feeType !== 'all') {
+            whereClauses.push(`p.fee_type = $${idx++}`);
+            params.push(feeType);
         }
         if (monthName && monthName !== 'all') {
             whereClauses.push(`p.month_name = $${idx++}`);
@@ -81,9 +104,13 @@ export async function GET(request: any, context: any) {
         };
         const dataQuery = `
       SELECT p.*,
+             d.name AS department_name,
              c.name AS class_name,
              sec.name AS section_name,
              sess.name AS session_name,
+             sem.name AS semester_name,
+             ft.name AS fee_type_name,
+             f.apply_mode AS rule_apply_mode,
              s.roll_no,
              s.registration_no,
              COALESCE(i.name, i.data->>'name') AS student_name,
@@ -92,9 +119,13 @@ export async function GET(request: any, context: any) {
       FROM website_education_fee_payments p
       JOIN website_students s ON s.id = p.student_id AND s.website_id = p.website_id
       LEFT JOIN website_student_info i ON i.student_id = s.id
+      LEFT JOIN website_departments d ON d.id = p.department_id AND d.website_id = p.website_id
       LEFT JOIN website_classes c ON c.id = p.class_id AND c.website_id = p.website_id
       LEFT JOIN website_sections sec ON sec.id = p.section_id AND sec.website_id = p.website_id
       LEFT JOIN website_sessions sess ON sess.id = p.session_id AND sess.website_id = p.website_id
+      LEFT JOIN website_semesters sem ON sem.id = p.semester_id AND sem.website_id = p.website_id
+      LEFT JOIN website_education_fee_types ft ON ft.id = p.fee_type_id AND ft.website_id = p.website_id
+      LEFT JOIN website_education_fees f ON f.id = p.education_fee_id AND f.website_id = p.website_id
       WHERE ${whereString}
       ORDER BY p.id DESC
       LIMIT $${idx++} OFFSET $${idx++}
