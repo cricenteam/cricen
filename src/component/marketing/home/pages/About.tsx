@@ -22,7 +22,7 @@ export default function About() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {data.map((item: any) => {
             const Icon = item.icon || BiCube;
-            return (<div key={item.id} className="group relative rounded-3xl p-6 sm:p-8 bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 hover:border-purple-300 dark:hover:border-purple-600 hover:shadow-lg transition-all duration-300 flex flex-col items-center text-center">
+            return (<div key={item.id} className="group relative rounded-xl p-6 sm:p-8 bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 hover:border-secondary dark:hover:border-secondary-dark hover:shadow-lg transition-all duration-300 flex flex-col items-center text-center">
                 <div className={`w-12 h-12 rounded-2xl bg-linear-to-br ${item.accent} text-white flex items-center justify-center text-2xl shadow-md mb-4 group-hover:scale-110 transition-transform duration-300`}>
                   <Icon />
                 </div>
