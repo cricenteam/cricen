@@ -8,16 +8,20 @@ import Main from 'src/component/marketing/home/pages/Main';
 import HomePromos from 'src/component/marketing/home/pages/HomePromos';
 import VisualEditor from '@/component/marketing/home/pages/VisualEditor';
 import HowWorks from '@/component/marketing/home/pages/HowWorks';
+import AcademicSystem from '@/component/marketing/home/pages/AcademicSystem';
+import FinanceSystem from '@/component/marketing/home/pages/FinanceSystem';
 
 const page = () => {
   return (<div className='w-full flex flex-col'>
     <Main />
     <Hero />
     <HowWorks/>
+    <AcademicSystem/>
+    <FinanceSystem/>
+    <HomePromos />
     <About />
     <VisualEditor/>
     <LearnMore />
-    <HomePromos />
     <Partners />
     <Reviews />
   </div>);
