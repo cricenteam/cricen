@@ -170,7 +170,7 @@ function CreatorRecoveryForm() {
     return (
         <div className="w-full bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-4 text-xs text-slate-800 shadow-xs">
             <div>
-                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Password Recovery</h1>
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Recover You Account</h1>
                 <p className="text-slate-500 text-xs mt-1 leading-relaxed">
                     Step {step} of 3 &middot; {step === 1 ? 'Enter Email or Phone' : step === 2 ? 'Verify & Reset' : 'Completed'}
                 </p>

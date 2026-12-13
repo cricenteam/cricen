@@ -2,6 +2,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { SITE_NAME } from 'src/lib/database/secret';
+import Image from 'next/image';
 export default function CreatorAuthLayout({ headline = 'Creator Studio', description = 'Educational portfolio website builder and creator management workspace.', features = [
     'Subdomain and custom domain routing',
     'Drag-and-drop website editor',
@@ -19,9 +20,7 @@ export default function CreatorAuthLayout({ headline = 'Creator Studio', descrip
         </div>
 
         <div className="space-y-4 my-auto max-w-sm">
-          <h2 className="text-xl font-semibold text-white leading-snug">
-            {headline}
-          </h2>
+          
           <p className="text-slate-400 text-xs leading-normal">
             {description}
           </p>
@@ -32,19 +31,18 @@ export default function CreatorAuthLayout({ headline = 'Creator Studio', descrip
                 <span>{feature}</span>
               </div>))}
           </div>
+          <Image src={'/images/creator.png'} alt='creator png by vecteezy' width={400} height={400} loading='eager'/>
         </div>
 
         <div className="text-[11px] text-slate-500">
-          Educational SaaS Multi-Tenant Platform
+          Edtech Managment Platform
         </div>
       </div>
 
       <div className="flex-1 flex flex-col justify-center items-center px-4 py-8 sm:px-6 lg:p-10 bg-slate-50 w-full min-h-screen lg:min-h-0">
         <div className="w-full max-w-sm sm:max-w-md mx-auto my-auto flex flex-col justify-center">
           <div className="lg:hidden w-full mb-3 flex items-center justify-between px-1 shrink-0">
-            <Link href="/" className="text-sm sm:text-base font-bold tracking-tight text-slate-900 hover:text-secondary transition-colors">
-              {SITE_NAME}
-            </Link>
+            
             <Link href="/" className="text-[11px] font-medium text-slate-600 hover:text-slate-900 px-3 py-1 rounded-full border border-slate-200 bg-white shadow-2xs hover:bg-slate-100 transition-colors">
               Home
             </Link>

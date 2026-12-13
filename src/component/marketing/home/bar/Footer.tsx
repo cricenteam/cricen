@@ -6,6 +6,7 @@ import { Context } from 'src/component/helper/Context';
 import SubscribeForm from './SubscribeForm';
 import { CgFacebook, CgInstagram, CgMoon, CgSun, CgYoutube } from 'react-icons/cg';
 import { FaWhatsapp } from 'react-icons/fa';
+import Image from 'next/image';
 const Footer = () => {
   const {
     theme = 'light',
@@ -25,7 +26,6 @@ const Footer = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-slate-800">
-        {/* 1. Main Website Important Links */}
         <div className="space-y-3">
           <p className="text-sm font-semibold uppercase tracking-wider text-slate-300">
             Website
@@ -64,7 +64,6 @@ const Footer = () => {
           </ul>
         </div>
 
-        {/* 2. Resources About the Main Website */}
         <div className="space-y-3">
           <p className="text-sm font-semibold uppercase tracking-wider text-slate-300">
             Resources
@@ -93,7 +92,6 @@ const Footer = () => {
           </ul>
         </div>
 
-        {/* 3. Information About Tenant Websites */}
         <div className="space-y-3">
           <p className="text-sm font-semibold uppercase tracking-wider text-slate-300">
             Websites
@@ -122,7 +120,6 @@ const Footer = () => {
           </ul>
         </div>
 
-        {/* 4. Address & Contact Info About the Main Website */}
         <div className="space-y-3">
           <p className="text-sm font-semibold uppercase tracking-wider text-slate-300">
             Contact &amp; Address
@@ -156,7 +153,8 @@ const Footer = () => {
         </div>
       </div>
       <div className="space-y-1 flex flex-col items-center justify-center">
-        <Link href="/" className="text-5xl sm:text-[130px] lg:text-[250px] uppercase font-semibold tracking-tight text-white hover:text-slate-200 transition-colors inline-block">
+        <Image src={'/icon.png'} alt='cricen logo' width={500} height={500} className='w-20 md:w-48 lg:w-60'/>
+        <Link href="/" className="text-6xl sm:text-[130px] lg:text-[250px] uppercase font-semibold tracking-tight text-white hover:text-slate-200 transition-colors inline-block">
           {SITE_NAME}
         </Link>
       </div>

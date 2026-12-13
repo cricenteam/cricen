@@ -193,7 +193,7 @@ function CreatorLoginForm() {
     }
     return (<div className="w-full bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-4 text-xs text-slate-800 shadow-xs">
       <div>
-        <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Creator Login</h1>
+        <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Login</h1>
         <p className="text-slate-500 text-xs mt-1 leading-relaxed">
           {is2FARequired
             ? 'Two-Factor Authentication required to verify your identity.'
