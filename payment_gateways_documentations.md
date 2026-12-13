@@ -2,7 +2,6 @@
 
 > A curated reference guide containing verified official documentation, developer portals, and merchant onboarding resources for international and Bangladeshi payment gateways.
 
----
 
 ## 📊 Quick Overview & API Availability
 
