@@ -65,7 +65,7 @@ export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
           Stay Updated
         </h4>
       </div>
-      <p className="text-xs text-slate-300 dark:text-slate-400 leading-relaxed font-normal">
+      <p className="text-xs text-slate-300 dark:text-primary leading-relaxed font-normal">
         Get creator insights, new theme drops, and product release updates right to your inbox.
       </p>
     </div>
@@ -76,7 +76,7 @@ export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
           setEmail(e.target.value);
           if (status.type)
             setStatus({ type: '', message: '' });
-        }} aria-label="Email for newsletter subscription" className="flex-1 px-3 py-2 rounded bg-secondary-dark text-lg border border-slate-700 text-white placeholder-slate-400 font-normal focus:outline-none focus:border-slate-400 transition-colors" />
+        }} aria-label="Email for newsletter subscription" className="flex-1 px-3 py-2 rounded bg-secondary-dark text-lg border border-slate-700 text-white placeholder-primary font-normal focus:outline-none focus:border-primary transition-colors" />
 
         <button type="submit" disabled={loading} className="px-4 py-2 rounded bg-white hover:bg-slate-100 text-slate-900 text-xs font-semibold transition-colors disabled:opacity-60 cursor-pointer shrink-0">
           {loading ? 'Joining...' : 'Join Free →'}

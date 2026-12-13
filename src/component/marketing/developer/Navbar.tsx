@@ -8,6 +8,7 @@ import NotificationBellControl from 'src/component/common/NotificationBellContro
 import { getAllowedDeveloperLinks, getDeveloperModuleIcon } from 'src/component/marketing/developer/Sidebar';
 import { filterDeveloperModules } from 'src/lib/developer/navModules';
 import {
+    FiBox,
     FiLogOut,
     FiMenu,
     FiMoon,
@@ -210,7 +211,7 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
     };
 
     return (<header ref={searchContainerRef} className="w-full bg-white dark:bg-slate-900 sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800">
-        <nav className="w-full flex flex-row items-center justify-between gap-2 px-4 lg:px-6 h-12">
+        <nav className="w-full flex flex-row items-center justify-between gap-2 px-4 lg:px-6 h-16">
             <div className="flex items-center gap-2.5 shrink-0">
                 <button type="button" onClick={onToggleSidebar} className="md:hidden inline-flex items-center gap-1.5 text-xs font-normal text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 px-2 py-1 rounded hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer" aria-label="Toggle navigation">
                     <FiMenu className="w-3.5 h-3.5" />
@@ -218,9 +219,9 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
                 </button>
                 <Link href="/developer" className="inline-flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-white hover:opacity-90 transition-opacity">
                     <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shrink-0">
-                        <FiTerminal className="w-3.5 h-3.5" />
+                        <FiBox className="w-3.5 h-3.5" />
                     </span>
-                    <span className="truncate max-w-[140px] sm:max-w-none">{SITE_NAME} Developer</span>
+                    <span className="truncate max-w-[140px] sm:max-w-none">Developer</span>
                 </Link>
             </div>
 
@@ -285,9 +286,9 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
                     <span className="hidden md:inline">Settings</span>
                 </Link>
 
-                <button type="button" onClick={handleLogout} className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-900 text-xs font-normal transition-colors cursor-pointer" title="Sign Out" aria-label="Sign Out">
+                <button type="button" onClick={handleLogout} className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-900 text-xs font-normal transition-colors cursor-pointer" title="Log Out" aria-label="Log Out">
                     <FiLogOut className="w-3.5 h-3.5" />
-                    <span className="hidden md:inline">Sign Out</span>
+                    <span className="hidden md:inline">Log Out</span>
                 </button>
             </div>
         </nav>
