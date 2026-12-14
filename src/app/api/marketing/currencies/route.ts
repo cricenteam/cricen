@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 
-const SSLCOMMERZ_SUPPORTED_CURRENCIES = [
+const PAYSTATION_SUPPORTED_CURRENCIES = [
   { id: 1, code: 'BDT', name: 'Bangladeshi Taka', symbol: '৳', is_default: true },
 ];
 
@@ -13,7 +13,7 @@ export async function GET() {
        ORDER BY is_default DESC, id ASC`
     );
 
-    const rows = res.rows.length > 0 ? res.rows : SSLCOMMERZ_SUPPORTED_CURRENCIES;
+    const rows = res.rows.length > 0 ? res.rows : PAYSTATION_SUPPORTED_CURRENCIES;
 
     return NextResponse.json({
       success: true,
@@ -24,7 +24,7 @@ export async function GET() {
     return NextResponse.json({
       success: false,
       error: 'Failed to load supported currencies.',
-      currencies: SSLCOMMERZ_SUPPORTED_CURRENCIES,
+      currencies: PAYSTATION_SUPPORTED_CURRENCIES,
     }, { status: 500 });
   }
 }

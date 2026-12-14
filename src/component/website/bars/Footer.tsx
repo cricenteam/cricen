@@ -6,6 +6,7 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { ThemedFooterRenderer } from 'src/component/themes/ThemeRenderer';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
+import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 const Footer = () => {
     const { website, departments, websiteSettings, tenantUrl, isDark, toggleTheme, secondaryColor, } = useContext<any>(TenantWebsiteContext);
     const { hasCustomTheme, activeTheme } = useTenantTheme();
@@ -46,7 +47,7 @@ const Footer = () => {
         return <ThemedFooterRenderer data={activeTheme.footer_data} />;
     }
     return (<footer className="w-full text-white/90 border-t border-white/10 transition-colors" style={{ backgroundColor: footerBg }}>
-      <div className="w-full border-b border-white/10 bg-secondary-dark">
+      <div className="w-full border-b border-white/10 bg-black/15">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs sm:text-sm font-semibold tracking-wider uppercase text-white/90">
@@ -64,7 +65,7 @@ const Footer = () => {
           </div>
         </div>
       </div>
-      <div className="px-4 sm:px-6 lg:px-8 py-12 bg-secondary w-full flex flex-col items-start space-y-4">
+      <div className="px-4 sm:px-6 lg:px-8 py-12 bg-black/5 w-full flex flex-col items-start space-y-4">
         <div className="space-y-1.5">
           <span className="text-lg font-bold text-white tracking-tight">
             {schoolName}
@@ -91,12 +92,13 @@ const Footer = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-2">
+          <LanguageSwitcher scope="website" variant="navbar-transparent" />
           <button type="button" onClick={toggleTheme} className="px-3 py-1.5 text-xs font-semibold rounded-md border border-white/20 text-white/90 hover:bg-white/10 hover:text-white transition-all cursor-pointer flex items-center gap-1.5" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
             <span>{isDark ? '☀' : '☾'}</span>
           </button>
         </div>
       </div>
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-12 space-y-10 bg-secondary-dark">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-12 space-y-10 bg-black/20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-3">
             <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-white/15 pb-1.5">

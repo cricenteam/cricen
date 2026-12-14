@@ -1,6 +1,16 @@
 'use client';
 import { useRouter, usePathname } from "next/navigation";
-import React, { createContext, useState, useEffect, useCallback, useRef } from "react";
+import React, { createContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
+import I18nContext from "next-translate/context";
+import AutoDomTranslator from "src/component/common/AutoDomTranslator";
+import {
+    createNextTranslateFn,
+    DEFAULT_LOCALE,
+    getLanguageMeta,
+    normalizeLocale,
+    SUPPORTED_LANGUAGES,
+    SupportedLocale,
+} from "src/lib/i18n/dictionaries";
 export const Context = createContext<any>(null);
 const PLATFORM_RESERVED = new Set([
     '',
@@ -97,6 +107,7 @@ export const ContextProvider = ({ children }: any) => {
     const pathname = usePathname();
     const [sidebar, setSidebar] = useState<any>(false);
     const [theme, setThemeState] = useState<any>('light');
+    const [language, setLanguageState] = useState<SupportedLocale>(DEFAULT_LOCALE);
     const [user, setUser] = useState<any>(null);
     const [creator, setCreator] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
@@ -151,15 +162,59 @@ export const ContextProvider = ({ children }: any) => {
             if (storedTheme === 'dark' ||
                 (!storedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 setThemeState('dark');
-                document.documentElement.classList.add('dark');
+                if (!isTenantScope(pathnameRef.current || '')) {
+                    document.documentElement.classList.add('dark');
+                }
             }
             else {
                 setThemeState('light');
-                document.documentElement.classList.remove('dark');
+                if (!isTenantScope(pathnameRef.current || '')) {
+                    document.documentElement.classList.remove('dark');
+                }
             }
         }
         catch (_: any) { }
     }, []);
+    useEffect(() => {
+        try {
+            const storedLang = localStorage.getItem('platform_lang');
+            if (storedLang) {
+                const normalized = normalizeLocale(storedLang);
+                setLanguageState(normalized);
+                if (!isTenantScope(pathnameRef.current || '')) {
+                    const meta = getLanguageMeta(normalized);
+                    document.documentElement.lang = meta.code;
+                    document.documentElement.dir = meta.dir;
+                }
+            }
+        }
+        catch (_: any) { }
+    }, []);
+    const setLanguage = useCallback((nextLang: string) => {
+        const normalized = normalizeLocale(nextLang);
+        setLanguageState(normalized);
+        try {
+            localStorage.setItem('platform_lang', normalized);
+            if (!isTenantScope(pathnameRef.current || '')) {
+                const meta = getLanguageMeta(normalized);
+                document.documentElement.lang = meta.code;
+                document.documentElement.dir = meta.dir;
+            }
+        }
+        catch (_: any) { }
+    }, []);
+    const platformI18nValue = useMemo(() => ({
+        t: createNextTranslateFn(language, 'common'),
+        lang: language,
+    }), [language]);
+    const onTenantRoute = isTenantScope(pathname || '');
+    useEffect(() => {
+        if (onTenantRoute || typeof document === 'undefined')
+            return;
+        const meta = getLanguageMeta(language);
+        document.documentElement.lang = meta.code;
+        document.documentElement.dir = meta.dir;
+    }, [onTenantRoute, language]);
     const setTheme = useCallback((newTheme: any) => {
         setThemeState(newTheme);
         try {
@@ -288,12 +343,18 @@ export const ContextProvider = ({ children }: any) => {
             theme,
             setTheme,
             toggleTheme,
+            language,
+            setLanguage,
+            languages: SUPPORTED_LANGUAGES,
             currencies,
             setCurrencies,
             currency,
             currencySymbol,
             setCurrency,
         }}>
-      {children}
+      <I18nContext.Provider value={platformI18nValue as any}>
+        <AutoDomTranslator locale={language} active={!onTenantRoute} />
+        {children}
+      </I18nContext.Provider>
     </Context.Provider>);
 };

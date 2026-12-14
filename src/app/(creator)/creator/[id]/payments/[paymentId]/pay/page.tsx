@@ -59,13 +59,13 @@ export default function CreatorPaymentPayPage({ params }: any) {
     };
   }, [creatorId, paymentId]);
 
-  const handlePaySslcommerz = async () => {
+  const handlePayPaystation = async () => {
     if (!payment) return;
     setInitiating(true);
     setError('');
 
     try {
-      const res = await fetch('/api/payment/sslcommerz/initiate', {
+      const res = await fetch('/api/payment/paystation/initiate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -310,7 +310,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
               </p>
               <button
                 type="button"
-                onClick={handlePaySslcommerz}
+                onClick={handlePayPaystation}
                 disabled={initiating}
                 className="px-4 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
               >
@@ -347,7 +347,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
               <div className="flex justify-between text-slate-600">
                 <span>Method:</span>
                 <span className="font-mono uppercase text-slate-800">
-                  {String(payment.payment_method || '').toLowerCase() === 'sslcommerz' ? 'Online Payment' : (payment.payment_method || 'Online Payment')}
+                  {['sslcommerz', 'paystation'].includes(String(payment.payment_method || '').toLowerCase()) ? 'PayStation Online' : (payment.payment_method || 'PayStation Online')}
                 </span>
               </div>
             </div>

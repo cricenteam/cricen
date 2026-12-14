@@ -55,13 +55,13 @@ export default function PaymentGatewayCheckout({
     };
   }, [creatorId, paymentId, onSuccess]);
 
-  const handlePayOnlineSslcommerz = async () => {
+  const handlePayOnlinePaystation = async () => {
     if (!payment) return;
     setPaying(true);
     setError('');
 
     try {
-      const res = await fetch('/api/payment/sslcommerz/initiate', {
+      const res = await fetch('/api/payment/paystation/initiate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -231,7 +231,7 @@ export default function PaymentGatewayCheckout({
             )}
             <button
               type="button"
-              onClick={handlePayOnlineSslcommerz}
+              onClick={handlePayOnlinePaystation}
               disabled={paying}
               className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer disabled:opacity-50"
             >

@@ -70,6 +70,10 @@ function buildInitialFormData(initialData: any) {
         max_storage_mb: initialData?.max_storage_mb ?? 5120,
         is_available_student_panel: initialData?.is_available_student_panel !== false,
         is_available_teacher_panel: initialData?.is_available_teacher_panel !== false,
+        is_available_staff_panel: initialData?.is_available_staff_panel !== false,
+        is_available_officer_panel: initialData?.is_available_officer_panel !== false,
+        is_available_applicant_panel: initialData?.is_available_applicant_panel !== false,
+        is_available_learner_panel: initialData?.is_available_learner_panel !== false,
         is_available_custom_domain: Boolean(initialData?.is_available_custom_domain),
         is_sms_allowed: Boolean(initialData?.is_sms_allowed),
         monthly_sms_limit: initialData?.monthly_sms_limit ?? 0,
@@ -277,6 +281,10 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                 .filter((f: any) => Boolean(f.title)),
             is_available_student_panel: Boolean(formData.is_available_student_panel),
             is_available_teacher_panel: Boolean(formData.is_available_teacher_panel),
+            is_available_staff_panel: Boolean(formData.is_available_staff_panel),
+            is_available_officer_panel: Boolean(formData.is_available_officer_panel),
+            is_available_applicant_panel: Boolean(formData.is_available_applicant_panel),
+            is_available_learner_panel: Boolean(formData.is_available_learner_panel),
             is_available_custom_domain: Boolean(formData.is_available_custom_domain),
             is_sms_allowed: Boolean(formData.is_sms_allowed),
             monthly_sms_limit: formData.is_sms_allowed ? Math.max(0, parseInt(formData.monthly_sms_limit, 10) || 0) : 0,
@@ -588,6 +596,54 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   Grants teachers classroom attendance, assignments, and gradebooks.
+                </span>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input type="checkbox" checked={Boolean(formData.is_available_staff_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_staff_panel: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+              <div>
+                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                  Staff Admin Panel Access
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Grants staff control panel access for institution operations and records.
+                </span>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input type="checkbox" checked={Boolean(formData.is_available_officer_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_officer_panel: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+              <div>
+                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                  Officer Portal Access
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Grants campus officers library, hostel, finance counter, and events tools.
+                </span>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input type="checkbox" checked={Boolean(formData.is_available_applicant_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_applicant_panel: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+              <div>
+                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                  Applicant Portal Access
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Enables prospective admission applicants to track circulars, admit cards, and results.
+                </span>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input type="checkbox" checked={Boolean(formData.is_available_learner_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_learner_panel: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+              <div>
+                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                  Course Learner Portal
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Enables dedicated learner dashboard for video playlists, lessons, and chats.
                 </span>
               </div>
             </label>

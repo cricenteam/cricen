@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { queryDb } from 'src/lib/database/db';
 import { verifyStaffModuleAccess, getStaffModuleActionPermissions } from 'src/lib/middleware/staff';
 import { fetchDocumentsCache, invalidateDocumentsCache } from 'src/lib/redis/redisClient';
+import { resolveWebsiteTemplateIdForTask } from 'src/lib/templates/documentPuckService';
 
 const OFFICER_ID_MODULES = ['documents', 'officers', 'officer-id-card-download', 'officer-id-card-templates', 'officer-id-card', 'staff-payroll', 'sis'];
 
@@ -154,7 +155,13 @@ export async function POST(request: any, context: any) {
                 const expiryDate = item.expiry_date || body.expiry_date || null;
                 const validUpto = item.valid_upto || body.valid_upto || null;
                 const barcodeData = item.barcode_data || autoCardNo;
-                const templateId = item.template_id || body.template_id || null;
+                const resolvedBatchTplId = await resolveWebsiteTemplateIdForTask(
+                    Number(website.id),
+                    'officer_id_card',
+                    item.template_id || body.template_id,
+                    staffId ? Number(staffId) : null
+                );
+                const templateId = resolvedBatchTplId;
                 const department = item.department || null;
                 const designation = item.designation || null;
                 const customData = item.custom_data || {};
@@ -208,6 +215,12 @@ export async function POST(request: any, context: any) {
         const finalBarcode = barcode_data?.trim() || finalCardNo;
         const finalDept = department || offInfo.department;
         const finalDesig = designation || offInfo.designation;
+        const resolvedSingleTplId = await resolveWebsiteTemplateIdForTask(
+            Number(website.id),
+            'officer_id_card',
+            template_id,
+            staffId ? Number(staffId) : null
+        );
         const insertRes = await queryDb(`INSERT INTO website_officer_ids (
          website_id, officer_id, card_number, template_id,
          department, designation, issue_date, expiry_date,
@@ -233,7 +246,7 @@ export async function POST(request: any, context: any) {
             website.id,
             officer_id,
             finalCardNo,
-            template_id || null,
+            resolvedSingleTplId,
             finalDept,
             finalDesig,
             issue_date || new Date().toISOString().split('T')[0],

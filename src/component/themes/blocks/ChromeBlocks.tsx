@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ComponentConfig } from '@puckeditor/core';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle, useTenantTheme } from 'src/component/themes/TenantThemeContext';
+import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
 import { isHomePathAllowed } from 'src/lib/modules/homeModuleAccess';
 import {
@@ -250,7 +251,7 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
             </Link>
 
             {hasDropdown && open && (
-                <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-96 sm:w-[440px]' : 'w-52'}`}>
+                <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-52'}`}>
                     <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
                         {group === 'about' && (
                             <div className="p-1.5 space-y-0.5">
@@ -503,7 +504,7 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                         </Link>
 
                         {hasDropdown && openDropdown === item.group && (
-                            <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-96 sm:w-[440px]' : 'w-52'}`}>
+                            <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-52'}`}>
                                 <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
                                     {item.group === 'about' && (
                                         <div className="p-1.5 space-y-0.5">
@@ -648,6 +649,7 @@ export const NavbarActionsElement: ComponentConfig<any> = {
         const wrapCls = resolveItemWrapperClasses(layoutProps, 'inline-flex items-center gap-2 shrink-0');
         return (
             <div ref={puck?.dragRef} className={wrapCls}>
+                <LanguageSwitcher scope="website" variant="navbar-transparent" />
                 {showThemeToggle && (
                     <button
                         type="button"
@@ -985,6 +987,9 @@ function NavbarHeaderRenderer({
                         {hasLegacyRow1 && (
                             <div className="flex items-center gap-2 shrink-0">
                                 {showThemeToggle && (
+                                    <LanguageSwitcher scope="website" variant="navbar-transparent" />
+                                )}
+                                {showThemeToggle && (
                                     <button
                                         type="button"
                                         onClick={nav.toggleTheme}
@@ -1083,7 +1088,7 @@ function NavbarHeaderRenderer({
                                                 </Link>
 
                                                 {hasDropdown && openDropdown === item.group && (
-                                                    <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-96 sm:w-[440px]' : 'w-52'}`}>
+                                                    <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-52'}`}>
                                                         <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
                                                             {item.group === 'about' && (
                                                                 <div className="p-1.5 space-y-0.5">
@@ -1878,12 +1883,12 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
             <aside
                 ref={puck?.dragRef}
                 style={drawerBox.style}
-                className={`w-full max-w-xs h-full min-h-[480px] flex flex-col justify-between border shadow-xl ${isDarkSurface
+                className={`w-full max-w-xs h-full flex flex-col justify-between overflow-hidden border shadow-xl ${isDarkSurface
                         ? 'bg-slate-900 text-slate-100 border-slate-800'
                         : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-800'
                     } ${drawerBox.className}`}
             >
-                <div>
+                <div className="flex flex-col flex-1 min-h-0">
                     {typeof HeaderSlot === 'function' ? (
                         <HeaderSlot minEmptyHeight={40} collisionAxis="y" className="w-full" />
                     ) : (
@@ -1929,7 +1934,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                         </div>
                     )}
 
-                    <nav className="py-2 space-y-2 overflow-y-auto max-h-[60vh]">
+                    <nav className="py-2 space-y-2 flex-1 min-h-0 overflow-y-auto">
                         {typeof BodySlot === 'function' ? (
                             <BodySlot minEmptyHeight={80} collisionAxis="y" className="flex flex-col gap-2" />
                         ) : null}

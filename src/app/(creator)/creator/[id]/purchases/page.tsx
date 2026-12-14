@@ -12,7 +12,7 @@ export default function CreatorPurchasesPage() {
     const [modalMode, setModalMode] = useState<'renew' | 'upgrade'>('renew');
     const [selectedPackageId, setSelectedPackageId] = useState<number | null>(null);
     const [renewalCycle, setRenewalCycle] = useState<any>('monthly');
-    const [renewalGateway, setRenewalGateway] = useState<any>('sslcommerz');
+    const [renewalGateway, setRenewalGateway] = useState<any>('paystation');
     const [creatingOrder, setCreatingOrder] = useState<any>(false);
     const [activePaymentId, setActivePaymentId] = useState<any>(null);
     const [renewalError, setRenewalError] = useState<any>('');
@@ -327,9 +327,9 @@ export default function CreatorPurchasesPage() {
                 const isCompleted = p.status === 'completed' || ['successful', 'completed', 'paid'].includes(String(p.payment_status || '').toLowerCase());
                 const isPending = !isCompleted;
                 const displayStatus = isCompleted ? 'paid' : 'unpaid';
-                const gatewayLabel = String(p.payment_method || '').toLowerCase() === 'sslcommerz'
-                    ? 'Online Payment'
-                    : (p.payment_method || 'Online Payment');
+                const gatewayLabel = ['sslcommerz', 'paystation'].includes(String(p.payment_method || '').toLowerCase())
+                    ? 'PayStation Online'
+                    : (p.payment_method || 'PayStation Online');
                 return (<tr key={p.id} className="hover:bg-slate-50">
                       <td className="py-2.5 font-mono text-slate-900 font-medium">
                         {p.purchase_code || String(p.id)}
@@ -460,10 +460,10 @@ export default function CreatorPurchasesPage() {
                   Billing Currency &amp; Payment Gateway
                 </label>
                 <div className="grid grid-cols-1 gap-2">
-                  <button type="button" onClick={() => setRenewalGateway('sslcommerz')} className="p-3 rounded-xl border border-secondary bg-secondary/10 ring-1 ring-secondary/30 font-semibold text-slate-900 text-left cursor-pointer">
+                  <button type="button" onClick={() => setRenewalGateway('paystation')} className="p-3 rounded-xl border border-secondary bg-secondary/10 ring-1 ring-secondary/30 font-semibold text-slate-900 text-left cursor-pointer">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="block text-xs font-semibold text-slate-900">Online Payment Gateway</span>
+                        <span className="block text-xs font-semibold text-slate-900">PayStation Payment Gateway</span>
                         <span className="block text-[10px] text-slate-500">bKash, Nagad, Rocket, Bank Cards, &amp; Net Banking (BDT)</span>
                       </div>
                       <span className="font-mono text-xs font-bold text-slate-900">

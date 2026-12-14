@@ -312,6 +312,7 @@ export default function TenantTransactionsAndAccountsPage() {
               className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
             >
               <option value="all">All Gateways</option>
+              <option value="paystation">PayStation</option>
               <option value="bkash">bKash</option>
               <option value="nagad">Nagad</option>
               <option value="eps">EPS</option>
@@ -551,6 +552,7 @@ export default function TenantTransactionsAndAccountsPage() {
                 onChange={(e) => setNewAcc({ ...newAcc, gatewayCode: e.target.value })}
                 className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 text-xs"
               >
+                <option value="paystation">PayStation</option>
                 <option value="surjopay">shurjoPay</option>
                 <option value="paypal">PayPal</option>
                 <option value="paddle">Paddle</option>

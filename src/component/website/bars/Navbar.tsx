@@ -2,6 +2,8 @@
 import React, { useContext, useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import useTranslation from 'next-translate/useTranslation';
+import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { ThemedNavbarRenderer } from 'src/component/themes/ThemeRenderer';
@@ -10,6 +12,7 @@ import { isHomePathAllowed } from 'src/lib/modules/homeModuleAccess';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 const Navbar = () => {
     const { website, slug, departments, classes, sessions, sections, academicConfig, clubs, sidebar, setSidebar, websiteSettings, tenantUrl, isDark, toggleTheme, primaryColor, } = useContext<any>(TenantWebsiteContext);
+    const { t } = useTranslation('common');
     const checkAllowed = (path: string) => isHomePathAllowed(
         path,
         website?.allowed_home_module_paths,
@@ -100,16 +103,17 @@ const Navbar = () => {
           </Link>
 
           <div className="flex items-center gap-2 shrink-0">
+            <LanguageSwitcher scope="website" variant="navbar-transparent" />
             <button type="button" onClick={toggleTheme} className="px-2.5 py-1 text-xs font-semibold rounded-md border border-white/30 text-white/95 hover:bg-white/15 hover:text-white transition-all cursor-pointer flex items-center gap-1.5" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`} aria-label={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
-              <span>{isDark ? '☀ Light' : '☾ Dark'}</span>
+              <span>{isDark ? `☀ ${t('controls.light')}` : `☾ ${t('controls.dark')}`}</span>
             </button>
 
             <div className="hidden lg:flex items-center gap-2 pl-1">
               <Link href={tenantUrl('/auth/student')} className="px-2.5 py-1 rounded-md text-xs font-semibold text-white/90 hover:text-white hover:bg-white/15 transition-all">
-                Student Portal
+                {t('nav.studentPortal')}
               </Link>
               <Link href={tenantUrl('/auth/access')} className="px-3 py-1 rounded-md bg-white hover:bg-white/90 text-slate-900 font-bold text-xs transition-all shadow-xs">
-                Login
+                {t('nav.login')}
               </Link>
             </div>
 
@@ -126,13 +130,13 @@ const Navbar = () => {
         <nav className="flex items-center justify-between h-11 gap-1.5 relative">
           <div className="flex items-center gap-1 h-full">
             <Link href={tenantUrl('/')} className={navLinkClass('/')}>
-              Home
+              {t('nav.home')}
             </Link>
 
             {aboutDropdownLinks.length > 0 && (
               <div className="relative h-full flex items-center group" ref={aboutRef} onMouseEnter={() => setAboutOpen(true)} onMouseLeave={() => setAboutOpen(false)}>
                 <button type="button" onClick={() => setAboutOpen(!aboutOpen)} className={dropdownTriggerClass(aboutOpen)} aria-haspopup="true" aria-expanded={aboutOpen}>
-                  <span>About</span>
+                  <span>{t('nav.about')}</span>
                   <span className="text-[9px] opacity-80">▾</span>
                 </button>
 
@@ -155,7 +159,7 @@ const Navbar = () => {
               </button>
 
               {deptOpen && (<div className="absolute top-full left-0 z-50 pt-1">
-                  <div id="primary-academic-box" className="w-96 sm:w-[460px] bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+                  <div id="primary-academic-box" className="w-[min(24rem,calc(100vw-2rem))] sm:w-[460px] bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
                     <div className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                         {primaryNav.triggerLabel} List ({primaryNav.items.length})
@@ -234,37 +238,37 @@ const Navbar = () => {
             )}
 
             {checkAllowed('/teachers') && (<Link href={tenantUrl('/teachers')} className={navLinkClass('/teachers')}>
-                Faculty
+                {t('nav.faculty')}
               </Link>)}
             {checkAllowed('/courses') && (<Link href={tenantUrl('/courses')} className={navLinkClass('/courses')}>
-                Courses
+                {t('nav.courses')}
               </Link>)}
             {checkAllowed('/notices') && (<Link href={tenantUrl('/notices')} className={navLinkClass('/notices')}>
-                Notices
+                {t('nav.notices')}
               </Link>)}
             {checkAllowed('/events') && (<Link href={tenantUrl('/events')} className={navLinkClass('/events')}>
-                Events
+                {t('nav.events')}
               </Link>)}
             {checkAllowed('/news') && (<Link href={tenantUrl('/news')} className={navLinkClass('/news')}>
-                News
+                {t('nav.news')}
               </Link>)}
             {checkAllowed('/results') && (<Link href={tenantUrl('/results')} className={navLinkClass('/results')}>
-                Results
+                {t('nav.results')}
               </Link>)}
             {checkAllowed('/admission') && (<Link href={tenantUrl('/admission')} className={navLinkClass('/admission')}>
-                Admission
+                {t('nav.admission')}
               </Link>)}
             {checkAllowed('/contact') && (<Link href={tenantUrl('/contact')} className={navLinkClass('/contact')}>
-                Contact
+                {t('nav.contact')}
               </Link>)}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {checkAllowed('/pay') && (<Link href={tenantUrl('/pay')} className="px-3 py-1 rounded-md border border-secondary/60 bg-secondary/20 hover:bg-secondary text-white font-bold text-xs transition-all shadow-xs">
-                Pay Online
+                {t('nav.payOnline')}
               </Link>)}
             {checkAllowed('/admission/apply') && (<Link href={tenantUrl('/admission/apply')} className="px-3 py-1 rounded-md border border-white/40 bg-white/15 hover:bg-white text-white hover:text-slate-900 font-bold text-xs transition-all shadow-xs">
-                Apply Online
+                {t('nav.applyOnline')}
               </Link>)}
           </div>
         </nav>

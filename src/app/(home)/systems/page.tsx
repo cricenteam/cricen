@@ -15,7 +15,7 @@ const SYSTEM_PILLARS = [
     icon: BiCreditCard,
     title: 'Payment Gateways & Counter Finance',
     description:
-      'Configure encrypted institutional merchant gateways (bKash, Nagad, SSLCommerz, shurjoPay, EPS, Stripe, PayPal, Paddle) alongside purpose-based fee routing and manual counter collection.',
+      'Configure encrypted institutional merchant gateways (PayStation, bKash, Nagad, shurjoPay, EPS, Stripe, PayPal, Paddle) alongside purpose-based fee routing and manual counter collection.',
     href: '/systems/payment-handlers',
     cta: 'Explore Payment Handlers',
   },

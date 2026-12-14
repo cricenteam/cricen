@@ -13,12 +13,10 @@ import { fetchTemplatesCache, invalidateTemplatesCache } from 'src/lib/redis/red
 const TEMPLATE_MODULES = [
     'documents',
     'student-id-card-templates',
-    'student-id-card-templets',
     'student-id-card-download',
     'admission-admit-card-templates',
     'admission-admit-card-download',
     'admit-card-templates',
-    'admit-card-templets',
     'exam-admit-cards',
     'exam-admit-card-download',
     'teacher-id-card-templates',

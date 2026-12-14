@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCreator } from '../../layout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import { SUPPORTED_LANGUAGES } from 'src/lib/i18n/dictionaries';
 const INSTITUTION_TYPES = [
     { value: 'school', label: 'School' },
     { value: 'university', label: 'University' },
@@ -70,6 +71,7 @@ export default function WebsiteManagePage() {
     const [favicon, setFavicon] = useState<any>('');
     const [faviconId, setFaviconId] = useState<any>('');
     const [currency, setCurrency] = useState<any>('BDT');
+    const [defaultLanguage, setDefaultLanguage] = useState<string>('en');
     const [isMaintenanceMode, setIsMaintenanceMode] = useState<any>(false);
     const [maintenanceMessage, setMaintenanceMessage] = useState<any>('Our campus portal is temporarily under scheduled maintenance. Please check back shortly.');
     const [verificationStatus, setVerificationStatus] = useState<any>('pending');
@@ -140,6 +142,8 @@ export default function WebsiteManagePage() {
     const [staffActionMsg, setStaffActionMsg] = useState<any>({ type: '', text: '' });
     const [workspaceMyThemes, setWorkspaceMyThemes] = useState<any[]>([]);
     const [workspacePublishedThemes, setWorkspacePublishedThemes] = useState<any[]>([]);
+    const [themeSearch, setThemeSearch] = useState<string>('');
+    const [syncThemeColorsOnApply, setSyncThemeColorsOnApply] = useState<boolean>(true);
     const [loadingThemes, setLoadingThemes] = useState<any>(false);
     const [applyingThemeId, setApplyingThemeId] = useState<any>(null);
     const [themeActionMsg, setThemeActionMsg] = useState<any>({ type: '', text: '' });
@@ -307,6 +311,7 @@ export default function WebsiteManagePage() {
                     name: `${sourceTheme.name} — ${website.name}`,
                     website_id: Number(website.id),
                     apply_immediately: true,
+                    sync_website_colors: syncThemeColorsOnApply,
                 }),
             });
             const json = await res.json();
@@ -383,6 +388,7 @@ export default function WebsiteManagePage() {
                 setFavicon(w.favicon || '');
                 setFaviconId(w.favicon_id || '');
                 setCurrency(w.currency || 'BDT');
+                setDefaultLanguage(w.default_language || 'en');
                 setIsMaintenanceMode(Boolean(w.is_maintenance_mode));
                 setMaintenanceMessage(w.maintenance_message ||
                     'Our campus portal is temporarily under scheduled maintenance. Please check back shortly.');
@@ -737,6 +743,7 @@ export default function WebsiteManagePage() {
                 favicon: faviconPreview || favicon.trim(),
                 favicon_id: faviconId,
                 currency: currency,
+                default_language: defaultLanguage,
                 is_maintenance_mode: isMaintenanceMode,
                 maintenance_message: maintenanceMessage.trim(),
                 is_published: !isMaintenanceMode,
@@ -4556,6 +4563,18 @@ export default function WebsiteManagePage() {
                 <p className="text-[10px] text-slate-400 mt-0.5">Applied to student fees, invoices, salary scales, and payments.</p>
               </div>
 
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Default Website Language *</label>
+                <select value={defaultLanguage} onChange={(e: any) => setDefaultLanguage(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
+                  {SUPPORTED_LANGUAGES.map((langOpt) => (
+                    <option key={langOpt.code} value={langOpt.code}>
+                      {langOpt.name} · {langOpt.nativeLabel} ({langOpt.shortLabel}{langOpt.dir === 'rtl' ? ' · RTL' : ''})
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-slate-400 mt-0.5">Initial language loaded for visitors before they switch locally.</p>
+              </div>
+
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-slate-700 mb-1">Motto / Tagline Statement</label>
                 <input type="text" value={tagline} onChange={(e: any) => setTagline(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
@@ -4821,11 +4840,41 @@ export default function WebsiteManagePage() {
 
             {/* Platform Published Themes -> Preview & Extract+Apply */}
             <div className="space-y-2.5 pt-3 border-t border-slate-100">
-              <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
-                Platform Theme Library — Preview &amp; Apply ({workspacePublishedThemes.length})
-              </h4>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
+                  Platform Frontend Theme Library — Preview &amp; Extract ({workspacePublishedThemes.length})
+                </h4>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={syncThemeColorsOnApply}
+                      onChange={(e) => setSyncThemeColorsOnApply(e.target.checked)}
+                      className="rounded border-slate-300"
+                    />
+                    <span>Sync theme colors to portal</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={themeSearch}
+                    onChange={(e) => setThemeSearch(e.target.value)}
+                    placeholder="Filter frontend themes..."
+                    className="bg-white border border-slate-300 rounded px-2.5 py-1 text-xs text-slate-900 focus:outline-none focus:border-slate-800"
+                  />
+                </div>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {workspacePublishedThemes.map((pt: any) => {
+                {workspacePublishedThemes
+                  .filter((pt: any) => {
+                    if (!themeSearch.trim()) return true;
+                    const q = themeSearch.trim().toLowerCase();
+                    return (
+                      String(pt.name || '').toLowerCase().includes(q) ||
+                      String(pt.category || '').toLowerCase().includes(q) ||
+                      String(pt.description || '').toLowerCase().includes(q)
+                    );
+                  })
+                  .map((pt: any) => {
                   const pCol = pt.design_tokens?.primaryColor || '#1e3a8a';
                   const sCol = pt.design_tokens?.secondaryColor || '#0f172a';
                   return (
@@ -4838,6 +4887,10 @@ export default function WebsiteManagePage() {
                               Default
                             </span>
                           )}
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] text-slate-500">
+                          <span>{pt.category || 'Academic'}</span>
+                          <span className="font-mono">{pt.pages_count ?? 0} Pages</span>
                         </div>
                         <p className="text-[11px] text-slate-600 line-clamp-2 min-h-[1.75rem]">
                           {pt.description || 'Responsive Puck theme with customizable bars, cards & pages.'}

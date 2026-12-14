@@ -8,6 +8,7 @@ import { invalidateWebsiteCache } from "@/lib/middleware/creator";
 export const dynamic = "force-dynamic";
 
 const VALID_GATEWAYS = [
+  "paystation",
   "bkash",
   "nagad",
   "eps",
@@ -124,6 +125,23 @@ export async function GET(request: any, context: any) {
   const website = auth.website;
   const client = await pool.connect();
   try {
+    await client.query(
+      `INSERT INTO website_payment_gateways (
+         code, name, category, description, logo_icon, website_url, supported_currencies, credential_schema, is_active
+       ) VALUES (
+         'paystation',
+         'PayStation Merchant Gateway',
+         'aggregator',
+         'Bangladeshi payment gateway supporting bKash, Nagad, Rocket, Upay, cards, and internet banking in BDT.',
+         '/icons/gateways/paystation.svg',
+         'https://paystation.com.bd',
+         ARRAY['BDT']::varchar[],
+         '[{"key":"merchant_id","type":"text","label":"Merchant ID","secret":false,"required":true},{"key":"password","type":"password","label":"Merchant Password","secret":true,"required":true},{"key":"charge_for_customer","type":"text","label":"Charge Bearer (0=Merchant, 1=Customer)","secret":false,"required":false}]'::jsonb,
+         TRUE
+       )
+       ON CONFLICT (code) DO NOTHING`
+    ).catch(() => {});
+
     const [gatewaysRes, accountsRes, purposesRes, currenciesRes, hostelsRes] = await Promise.all([
       client.query(
         `SELECT code, name, category, description, supported_currencies, credential_schema, logo_icon, website_url

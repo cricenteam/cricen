@@ -1,12 +1,13 @@
 'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw, FiExternalLink, FiPrinter } from 'react-icons/fi';
 export default function TransferCertificatePage() {
-    const { website, getApiEndpoint } = useTenantWebsite();
+    const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [activeTab, setActiveTab] = useState<any>('issue');
     const [students, setStudents] = useState<any>([]);
     const [selectedStudent, setSelectedStudent] = useState<any>(null);
@@ -244,9 +245,9 @@ export default function TransferCertificatePage() {
             </button>
           </div>
 
-          <a href="/staff-panel/tc-templates" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
+          <Link href={tenantUrl('/staff-panel/tc-templates')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
             Change Template
-          </a>
+          </Link>
         </div>
       </div>
 

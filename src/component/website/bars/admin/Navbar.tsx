@@ -4,10 +4,13 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import Link from 'next/link';
+import useTranslation from 'next-translate/useTranslation';
+import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import NotificationBellControl from 'src/component/common/NotificationBellControl';
 import { FiLayout, FiLogOut, FiMenu, FiMoon, FiSearch, FiSun, FiUser } from 'react-icons/fi';
 const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: any) => {
     const router = useRouter();
+    const { t } = useTranslation('common');
     const { adminSidebar, setAdminSidebar, setStaffSidebar, website, tenantUrl, getApiEndpoint, theme, toggleTheme } = useContext<any>(TenantWebsiteContext);
     const isDark = theme === 'dark';
     const [staff, setStaff] = useState<any>(staffUser);
@@ -75,11 +78,11 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
       </div>
 
       <div className="flex items-center gap-2">
-        
+        <LanguageSwitcher scope="website" variant="compact" />
 
         <button type="button" onClick={toggleTheme} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
-          {isDark ? <FiSun className="w-3.5 h-3.5 text-amber-400"/> : <FiMoon className="w-3.5 h-3.5 text-slate-500"/>}
-          <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
+          {isDark ? <FiSun className="w-3.5 h-3.5 text-primary"/> : <FiMoon className="w-3.5 h-3.5 text-slate-500"/>}
+          <span className="hidden sm:inline">{isDark ? t('controls.light') : t('controls.dark')}</span>
         </button>
 
         <NotificationBellControl
@@ -96,7 +99,7 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
           <span className="max-w-[120px] truncate">{staff ? staff.name : 'Staff Profile'}</span>
         </Link>
 
-        <button type="button" onClick={handleLogout} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-xs font-medium transition-colors cursor-pointer">
+        <button type="button" onClick={handleLogout} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-secondary/30 bg-secondary/10 text-secondary hover:bg-secondary/20 text-xs font-medium transition-colors cursor-pointer">
           <FiLogOut className="w-3.5 h-3.5"/>
           <span className="hidden sm:inline">Logout</span>
         </button>

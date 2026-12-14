@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { hasModulePermission } from 'src/lib/middleware/developer';
-import { processSuccessfulPayment } from 'src/lib/sslcommerz/gateway';
+import { processSuccessfulPayment } from 'src/lib/paystation/gateway';
 import { queryDb } from 'src/lib/database/db';
 
 export async function POST(request: any) {

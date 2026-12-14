@@ -9,6 +9,7 @@ import {
     invalidateStudentsCache,
     invalidateStudentIdsCache,
 } from 'src/lib/redis/redisClient';
+import { resolveWebsiteTemplateIdForTask } from 'src/lib/templates/documentPuckService';
 
 export async function GET(request: any, context: any) {
     try {
@@ -160,6 +161,12 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
         }
         const student = stuRes.rows[0];
+        const resolvedTemplateId = await resolveWebsiteTemplateIdForTask(
+            Number(website.id),
+            'tc',
+            template_id,
+            staffId ? Number(staffId) : null
+        );
         const generatedTcNo = tc_number?.trim() || `TC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
         await client.query('BEGIN');
         const tcRes = await client.query(`INSERT INTO website_student_tcs (
@@ -190,7 +197,7 @@ export async function POST(request: any, context: any) {
             website.id,
             student_id,
             generatedTcNo,
-            template_id || null,
+            resolvedTemplateId,
             admission_date || student.stu_admission_date || null,
             leaving_date,
             last_class_id || student.class_id || null,
@@ -232,9 +239,9 @@ export async function POST(request: any, context: any) {
         await client.query(`UPDATE website_students SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND website_id = $2`, [student_id, website.id]);
         try {
             await client.query(
-                `INSERT INTO website_issued_documents (website_id, template_id, task_type, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
-                 VALUES ($1, $2, 'tc', 'student_tc', $3, 'student', $4, $5, $6)`,
-                [website.id, template_id || null, generatedTcNo, student_id, JSON.stringify({ leaving_date, reason_for_leaving, destination_school, last_class_passed: last_class_passed || student.class_name }), staffId]
+                `INSERT INTO website_issued_documents (website_id, template_id, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
+                 VALUES ($1, $2, 'student_tc', $3, 'student', $4, $5, $6)`,
+                [website.id, resolvedTemplateId, generatedTcNo, student_id, JSON.stringify({ leaving_date, reason_for_leaving, destination_school, last_class_passed: last_class_passed || student.class_name }), staffId]
             );
         } catch {}
         await client.query('COMMIT');

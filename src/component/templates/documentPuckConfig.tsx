@@ -16,6 +16,7 @@ import { createColorPickerField } from 'src/component/themes/puckFields';
 import { InlinePuckText } from 'src/component/themes/blocks/InlinePuckText';
 import { createShapeBlockConfig } from 'src/component/puck/ShapeBlock';
 import { toCardPixels } from 'src/lib/templates/idCardPuckStarter';
+import { generateQrMatrix } from 'src/lib/templates/qrGenerator';
 
 export const DOCUMENT_PUCK_VIEWPORTS: Viewports = [
     { width: 794, height: 'auto', label: 'A4 Portrait (210×297 mm)' },
@@ -84,34 +85,8 @@ function isRenderableImageUrl(src?: string): boolean {
     return clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('/') || clean.startsWith('data:image/');
 }
 
-function buildDocQrMatrix(seedText: string, size = 13): boolean[][] {
-    const str = String(seedText || 'DOC-VERIFY');
-    let hash = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-        hash ^= str.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-    }
-    const grid: boolean[][] = [];
-    for (let r = 0; r < size; r++) {
-        const row: boolean[] = [];
-        for (let c = 0; c < size; c++) {
-            const inTL = r < 4 && c < 4;
-            const inTR = r < 4 && c >= size - 4;
-            const inBL = r >= size - 4 && c < 4;
-            if (inTL || inTR || inBL) {
-                const rr = r >= size - 4 ? r - (size - 4) : r;
-                const cc = c >= size - 4 ? c - (size - 4) : c;
-                const border = rr === 0 || rr === 3 || cc === 0 || cc === 3;
-                const center = rr >= 1 && rr <= 2 && cc >= 1 && cc <= 2 && (rr === 1 || cc === 1);
-                row.push(border || center);
-            } else {
-                hash = Math.imul(hash ^ (r * 31 + c * 17), 16777619);
-                row.push(((hash >>> 0) % 10) < 5);
-            }
-        }
-        grid.push(row);
-    }
-    return grid;
+function buildDocQrMatrix(seedText: string): boolean[][] {
+    return generateQrMatrix(seedText || 'DOC-VERIFY');
 }
 
 const DOC_API_FIELD_OPTIONS = [
@@ -986,7 +961,8 @@ export const DocQrVerifyBlock: ComponentConfig<any> = {
         const replacements = props.puck?.metadata?.previewReplacements;
         const resolvedVal = interpolateDocumentText(props.value, replacements);
         const resolvedCaption = interpolateDocumentText(props.caption, replacements);
-        const grid = buildDocQrMatrix(resolvedVal, 13);
+        const grid = buildDocQrMatrix(resolvedVal);
+        const gridSize = grid.length || 21;
         const sz = Number(props.sizePx) || 54;
         const fg = props.fgColor || '#0f172a';
         const justify = props.align === 'left' ? 'flex-start' : props.align === 'right' ? 'flex-end' : 'center';
@@ -996,8 +972,8 @@ export const DocQrVerifyBlock: ComponentConfig<any> = {
             <div ref={props.puck?.dragRef} className={wrapCls} style={{ display: 'flex', justifyContent: justify, padding: '4px' }}>
                 <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}>
                     <div style={{ width: `${sz}px`, height: `${sz}px`, padding: '3px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '4px' }}>
-                        <svg viewBox="0 0 13 13" style={{ width: '100%', height: '100%', shapeRendering: 'crispEdges' }}>
-                            <rect width="13" height="13" fill="#ffffff" />
+                        <svg viewBox={`0 0 ${gridSize} ${gridSize}`} style={{ width: '100%', height: '100%', shapeRendering: 'crispEdges' }}>
+                            <rect width={gridSize} height={gridSize} fill="#ffffff" />
                             {grid.map((row, r) =>
                                 row.map((cell, c) =>
                                     cell ? <rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" fill={fg} /> : null

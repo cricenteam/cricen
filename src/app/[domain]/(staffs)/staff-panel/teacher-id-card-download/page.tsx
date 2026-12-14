@@ -664,29 +664,29 @@ export default function TeacherIdCardDownloadPage() {
             )}
 
             {cardToDelete && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-sm w-full p-5 space-y-4 shadow-xl">
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete Faculty ID Card</h3>
+                <div className="bg-white dark:bg-slate-900 border border-secondary/35 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                    <div className="space-y-0.5">
+                        <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Confirm Delete Faculty ID Card</h3>
                         <p className="text-xs text-slate-600 dark:text-slate-400">
-                            Are you sure you want to delete the issued ID card record #{cardToDelete.card_number} for {cardToDelete.teacher_name}?
+                            Delete issued ID card #{cardToDelete.card_number} for {cardToDelete.teacher_name}?
                         </p>
-                        <div className="flex justify-end gap-2 pt-2">
-                            <button
-                                type="button"
-                                onClick={() => setCardToDelete(null)}
-                                className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="button"
-                                disabled={deletingCard}
-                                onClick={handleDeleteIssuedFacultyCard}
-                                className="px-3 py-1.5 rounded text-xs bg-primary hover:bg-primary/90 text-white font-medium disabled:opacity-50 cursor-pointer"
-                            >
-                                {deletingCard ? 'Deleting...' : 'Delete Card'}
-                            </button>
-                        </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => setCardToDelete(null)}
+                            className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            disabled={deletingCard}
+                            onClick={handleDeleteIssuedFacultyCard}
+                            className="px-3 py-1.5 rounded text-xs bg-secondary hover:bg-secondary/90 text-white font-medium disabled:opacity-50 cursor-pointer"
+                        >
+                            {deletingCard ? 'Deleting...' : 'Confirm Delete'}
+                        </button>
                     </div>
                 </div>
             )}

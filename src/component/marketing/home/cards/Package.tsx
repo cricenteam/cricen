@@ -173,6 +173,26 @@ export default function Package({
                     </div>
                 </div>
 
+                <div className="flex flex-wrap gap-1.5">
+                    {[
+                        { label: 'Staff Panel', on: pkg.is_available_staff_panel !== false },
+                        { label: 'Teacher Panel', on: pkg.is_available_teacher_panel !== false },
+                        { label: 'Student Panel', on: pkg.is_available_student_panel !== false },
+                        { label: 'Officer Panel', on: pkg.is_available_officer_panel !== false },
+                        { label: 'Applicant Panel', on: pkg.is_available_applicant_panel !== false },
+                        { label: 'Learner Panel', on: pkg.is_available_learner_panel !== false },
+                    ]
+                        .filter((p) => p.on)
+                        .map((p) => (
+                            <span
+                                key={p.label}
+                                className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary dark:text-primary-light border border-primary/20"
+                            >
+                                {p.label}
+                            </span>
+                        ))}
+                </div>
+
                 {displayFeatures.length > 0 && (
                     <div className="border-t border-slate-100 dark:border-slate-800 pt-5 space-y-3">
                         <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">

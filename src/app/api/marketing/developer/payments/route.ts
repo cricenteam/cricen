@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb, withTransaction } from 'src/lib/database/db';
 import { hasModulePermission } from 'src/lib/middleware/developer';
-import { processSuccessfulPayment } from 'src/lib/sslcommerz/gateway';
+import { processSuccessfulPayment } from 'src/lib/paystation/gateway';
 
 export async function GET(request: any) {
   try {
@@ -263,7 +263,7 @@ export async function PUT(request: any) {
 
     if (isBecomingPaid) {
       const rawMethod = String(data.payment_method || existing.payment_method || 'manual_payment');
-      const resolvedMethod = rawMethod === 'directpay' || rawMethod === 'sslcommerz' ? 'manual_payment' : rawMethod;
+      const resolvedMethod = rawMethod === 'directpay' || rawMethod === 'sslcommerz' || rawMethod === 'paystation' ? 'manual_payment' : rawMethod;
       const notes = data.manual_payment_notes || body.manual_payment_notes || existing.manual_payment_notes || 'Manual payment received by developer';
       const manualTxn = existing.transaction_id || `MANUAL-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 

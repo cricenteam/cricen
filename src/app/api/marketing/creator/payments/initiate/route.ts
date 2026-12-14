@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import {
-  getSslcommerzConfig,
-  initiateSslcommerzPayment,
+  getPaystationConfig,
+  initiatePaystationPayment,
   upsertUnpaidPackageOrder,
-} from 'src/lib/sslcommerz/gateway';
+} from 'src/lib/paystation/gateway';
 import { getCreatorSession } from 'src/lib/middleware/creator';
 
 export async function POST(request: any) {
@@ -33,15 +33,15 @@ export async function POST(request: any) {
       return NextResponse.json({ error: 'packageId is required' }, { status: 400 });
     }
 
-    const sslConfig = getSslcommerzConfig();
-    if (!createOnly && !sslConfig.isConfigured) {
+    const psConfig = getPaystationConfig();
+    if (!createOnly && !psConfig.isConfigured) {
       return NextResponse.json(
         {
           success: false,
           code: 'MERCHANT_NOT_CONFIGURED',
           merchantConfigured: false,
           supportPath: `/creator/${creatorId}/tickets`,
-          error: 'Online payment merchant gateway is not configured yet. Please contact support panel to complete your payment.',
+          error: 'PayStation payment gateway is not configured yet. Please contact the support panel to complete your payment.',
         },
         { status: 503 }
       );
@@ -130,7 +130,7 @@ export async function POST(request: any) {
       discountAmount,
       totalAmount,
       promoId: promoRecord ? Number(promoRecord.id) : null,
-      paymentMethod: 'sslcommerz',
+      paymentMethod: 'paystation',
       payerEmail: creator.email || null,
       payerPhone: creator.phone || null,
       notes: `Checkout order for ${pkg.name} (${normalizedCycle})`,
@@ -139,7 +139,8 @@ export async function POST(request: any) {
     if (createOnly) {
       return NextResponse.json({
         success: true,
-        merchantConfigured: sslConfig.isConfigured,
+        gateway: 'paystation',
+        merchantConfigured: psConfig.isConfigured,
         paymentId: payment.id,
         purchaseId: purchase.id,
         invoiceNo: payment.invoice_no,
@@ -149,7 +150,7 @@ export async function POST(request: any) {
       });
     }
 
-    const sslSession = await initiateSslcommerzPayment({
+    const psSession = await initiatePaystationPayment({
       paymentId: payment.id,
       purchaseId: purchase.id,
       creatorId,
@@ -160,19 +161,18 @@ export async function POST(request: any) {
       customerEmail: creator.email,
       customerPhone: creator.phone,
       customerAddress: creator.address,
-      customerCity: creator.city,
-      customerCountry: creator.country,
       productName: `${pkg.name} (${normalizedCycle}) Plan`,
       request,
     });
 
     return NextResponse.json({
       success: true,
-      gateway: 'sslcommerz',
-      gatewayUrl: sslSession.gatewayUrl,
+      gateway: 'paystation',
+      gatewayUrl: psSession.gatewayUrl,
       paymentId: payment.id,
       purchaseId: purchase.id,
-      tranId: sslSession.tranId,
+      invoiceNumber: psSession.invoiceNumber,
+      tranId: psSession.tranId,
       amount: totalAmount,
       currency: finalCurrency,
     });

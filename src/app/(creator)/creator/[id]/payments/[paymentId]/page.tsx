@@ -246,7 +246,7 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
               <div className="flex justify-between">
                 <span>Payment Gateway:</span>
                 <strong className="text-slate-800 font-mono uppercase">
-                  {String(payment.payment_method || '').toLowerCase() === 'sslcommerz' ? 'Online Payment' : (payment.payment_method || 'Online Payment')}
+                  {['sslcommerz', 'paystation'].includes(String(payment.payment_method || '').toLowerCase()) ? 'PayStation Online' : (payment.payment_method || 'PayStation Online')}
                 </strong>
               </div>
               <div className="flex justify-between">

@@ -1,5 +1,6 @@
 import { normalizePuckData, PuckDataShape } from '../themes/types';
 import { generateStarterIdCardPuckData, isIdCardTaskKey } from './idCardPuckStarter';
+import { isLayeredCanvasData } from './layeredCanvas';
 
 const REMOVED_LEGACY_BLOCK_TYPES = new Set([
     'IdShapeBox',
@@ -19,6 +20,7 @@ const REMOVED_LEGACY_BLOCK_TYPES = new Set([
 ]);
 
 export function hasValidPuckContent(raw: any): boolean {
+    if (isLayeredCanvasData(raw)) return true;
     const parsed = normalizePuckData(raw);
     if (!Array.isArray(parsed.content) || parsed.content.length === 0) return false;
     return !parsed.content.some((item: any) => REMOVED_LEGACY_BLOCK_TYPES.has(String(item?.type || '')));

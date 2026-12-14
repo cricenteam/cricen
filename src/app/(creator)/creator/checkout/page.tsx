@@ -219,7 +219,7 @@ function CheckoutContent() {
     setError('');
 
     try {
-      const res = await fetch('/api/payment/sslcommerz/initiate', {
+      const res = await fetch('/api/payment/paystation/initiate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

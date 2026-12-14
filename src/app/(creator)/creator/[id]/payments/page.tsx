@@ -141,9 +141,9 @@ function PaymentsContent() {
                 {filtered.map((p: any) => {
                 const isSuccessful = ['successful', 'completed', 'paid'].includes(p.status?.toLowerCase());
                 const isPending = !isSuccessful;
-                const gatewayLabel = String(p.payment_method || '').toLowerCase() === 'sslcommerz'
-                    ? 'Online Payment'
-                    : (p.payment_method || 'Online Payment');
+                const gatewayLabel = ['sslcommerz', 'paystation'].includes(String(p.payment_method || '').toLowerCase())
+                    ? 'PayStation Online'
+                    : (p.payment_method || 'PayStation Online');
                 return (<tr key={p.id} className="hover:bg-slate-50">
                       <td className="py-2.5 font-mono text-slate-900 font-medium">
                         {p.transaction_id || p.id}

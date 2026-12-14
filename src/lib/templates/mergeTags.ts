@@ -19,6 +19,7 @@ export const COMPREHENSIVE_STUDENT_TAGS: TemplateMergeTag[] = [
   { tag: '{{section_name}}', label: 'Section', category: 'academic', sample: 'Science-A' },
   { tag: '{{session_name}}', label: 'Academic Session', category: 'academic', sample: '2026-2027' },
   { tag: '{{department_name}}', label: 'Department / Group', category: 'academic', sample: 'Science' },
+  { tag: '{{semester_name}}', label: 'Semester', category: 'academic', sample: '1st Semester' },
   { tag: '{{admission_date}}', label: 'Admission Date', category: 'academic', sample: '12 Jan 2024' },
   { tag: '{{card_number}}', label: 'Card Serial Number', category: 'academic', sample: 'STU-2026-00109' },
   { tag: '{{valid_upto}}', label: 'Valid Upto Date', category: 'academic', sample: '31 Dec 2027' },
@@ -193,6 +194,52 @@ export const COMPREHENSIVE_CLUB_MEMBER_TAGS: TemplateMergeTag[] = [
   { tag: '{{qr_code}}', label: 'QR Code Data', category: 'academic', sample: 'https://alpha.edu/verify/CLB-2026-0109' },
 ];
 
+export const COMPREHENSIVE_CERTIFICATE_TAGS: TemplateMergeTag[] = [
+  { tag: '{{certificate_no}}', label: 'Certificate Serial No', category: 'certificate', sample: 'CERT-2026-0842' },
+  { tag: '{{cert_no}}', label: 'Certificate ID Alias', category: 'certificate', sample: 'CERT-2026-0842' },
+  { tag: '{{award_title}}', label: 'Award / Distinction Title', category: 'certificate', sample: 'Certificate of Academic Excellence' },
+  { tag: '{{certificate_type}}', label: 'Certificate Type', category: 'certificate', sample: 'Academic Excellence' },
+  { tag: '{{achievement_description}}', label: 'Achievement Citation', category: 'certificate', sample: 'For securing First Rank with Outstanding Performance and exemplary dedication.' },
+  { tag: '{{recipient_name}}', label: 'Recipient Full Name', category: 'certificate', sample: 'Tanvir Hossain' },
+  { tag: '{{recipient_designation}}', label: 'Class / Role / Designation', category: 'certificate', sample: 'Class 10 • Science-A' },
+  { tag: '{{event_date}}', label: 'Event / Convocation Date', category: 'certificate', sample: '07 Dec 2026' },
+  { tag: '{{issue_date}}', label: 'Date of Issue', category: 'certificate', sample: '07 Dec 2026' },
+  { tag: '{{school_name}}', label: 'Institution / School Name', category: 'institution', sample: 'Alpha International Academy' },
+  { tag: '{{school_address}}', label: 'Campus Address', category: 'institution', sample: 'Plot 18, Block B, Main Campus' },
+  ...COMPREHENSIVE_STUDENT_TAGS,
+];
+
+export const COMPREHENSIVE_ADMIT_CARD_TAGS: TemplateMergeTag[] = [
+  { tag: '{{exam_title}}', label: 'Examination Name', category: 'certificate', sample: 'Annual Term Examination 2026' },
+  { tag: '{{circular_title}}', label: 'Admission Circular Title', category: 'certificate', sample: 'Fall 2026 Intake Exam' },
+  { tag: '{{exam_roll}}', label: 'Exam / Seat Roll', category: 'certificate', sample: 'EXM-260418' },
+  { tag: '{{application_no}}', label: 'Application Serial', category: 'certificate', sample: 'ADM-2026-9921' },
+  { tag: '{{applicant_name}}', label: 'Candidate / Applicant Name', category: 'certificate', sample: 'Tanvir Hossain' },
+  { tag: '{{exam_date}}', label: 'Exam Date', category: 'certificate', sample: '18 Dec 2026' },
+  { tag: '{{exam_time}}', label: 'Exam Time / Shift', category: 'certificate', sample: '10:00 AM - 01:00 PM' },
+  { tag: '{{exam_venue}}', label: 'Exam Hall / Venue', category: 'certificate', sample: 'Main Campus Auditorium, Hall B' },
+  { tag: '{{candidate_photo}}', label: 'Candidate Photo URL', category: 'personal', sample: '/default-avatar.png' },
+  { tag: '{{school_name}}', label: 'Institution Name', category: 'institution', sample: 'Alpha International Academy' },
+  { tag: '{{school_address}}', label: 'Campus Address', category: 'institution', sample: 'Plot 18, Block B, Main Campus' },
+  ...COMPREHENSIVE_STUDENT_TAGS,
+];
+
+export const COMPREHENSIVE_PAYMENT_RECEIPT_TAGS: TemplateMergeTag[] = [
+  { tag: '{{receipt_no}}', label: 'Receipt Number', category: 'certificate', sample: 'REC-2026-4109' },
+  { tag: '{{payment_date}}', label: 'Payment Date', category: 'certificate', sample: '07 Dec 2026' },
+  { tag: '{{fee_month}}', label: 'Fee Cycle / Month', category: 'certificate', sample: 'December 2026' },
+  { tag: '{{fee_title}}', label: 'Fee Description', category: 'certificate', sample: 'Monthly Tuition & Lab Fee' },
+  { tag: '{{total_amount}}', label: 'Total Assessed Amount', category: 'certificate', sample: '৳ 12,500' },
+  { tag: '{{discount}}', label: 'Discount Applied', category: 'certificate', sample: '৳ 1,500' },
+  { tag: '{{paid_amount}}', label: 'Net Paid Amount', category: 'certificate', sample: '৳ 11,000' },
+  { tag: '{{due_balance}}', label: 'Remaining Due', category: 'certificate', sample: '৳ 0' },
+  { tag: '{{payment_method}}', label: 'Payment Method / Gateway', category: 'certificate', sample: 'PayStation / Counter' },
+  { tag: '{{transaction_id}}', label: 'Transaction Reference', category: 'certificate', sample: 'PS-2026-99812' },
+  { tag: '{{school_name}}', label: 'Institution Name', category: 'institution', sample: 'Alpha International Academy' },
+  { tag: '{{school_address}}', label: 'Campus Address', category: 'institution', sample: 'Plot 18, Block B, Main Campus' },
+  ...COMPREHENSIVE_STUDENT_TAGS,
+];
+
 export function getDefaultMergeTagsForTask(taskKey?: string | null): TemplateMergeTag[] {
   const k = String(taskKey || '').toLowerCase();
   if (k.includes('developer')) return COMPREHENSIVE_DEVELOPER_TAGS;
@@ -201,6 +248,9 @@ export function getDefaultMergeTagsForTask(taskKey?: string | null): TemplateMer
   if (k.includes('club')) return COMPREHENSIVE_CLUB_MEMBER_TAGS;
   if (k.includes('tc')) return COMPREHENSIVE_TC_TAGS;
   if (k.includes('testimonial')) return COMPREHENSIVE_TESTIMONIAL_TAGS;
+  if (k.includes('certificate')) return COMPREHENSIVE_CERTIFICATE_TAGS;
+  if (k.includes('admit')) return COMPREHENSIVE_ADMIT_CARD_TAGS;
+  if (k.includes('receipt')) return COMPREHENSIVE_PAYMENT_RECEIPT_TAGS;
   return COMPREHENSIVE_STUDENT_TAGS;
 }
 

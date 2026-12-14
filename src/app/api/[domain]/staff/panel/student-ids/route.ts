@@ -6,6 +6,7 @@ import {
     fetchStudentIdsCache,
     invalidateStudentIdsCache,
 } from 'src/lib/redis/redisClient';
+import { resolveWebsiteTemplateIdForTask } from 'src/lib/templates/documentPuckService';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyStudentStaffAccess(request, context, 'view');
@@ -183,6 +184,12 @@ export async function POST(request: any, context: any) {
             exp.setFullYear(exp.getFullYear() + 1);
             return exp.toISOString().split('T')[0];
         })();
+        const resolvedTemplateId = await resolveWebsiteTemplateIdForTask(
+            Number(website.id),
+            'student_id_card',
+            template_id,
+            staffId
+        );
         const issuedCards: any[] = [];
         for (const stu of studentsRes.rows) {
             const cardNumber = `ID-${stu.registration_no || stu.student_unique_id || stu.id}`;
@@ -212,7 +219,7 @@ export async function POST(request: any, context: any) {
                 website.id,
                 stu.id,
                 cardNumber,
-                template_id || null,
+                resolvedTemplateId,
                 stu.session_id || null,
                 stu.class_id || null,
                 stu.section_id || null,

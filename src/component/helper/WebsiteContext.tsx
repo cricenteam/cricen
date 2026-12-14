@@ -1,6 +1,15 @@
 'use client';
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import I18nContext from 'next-translate/context';
+import AutoDomTranslator from 'src/component/common/AutoDomTranslator';
+import {
+    createNextTranslateFn,
+    getLanguageMeta,
+    normalizeLocale,
+    SUPPORTED_LANGUAGES,
+    SupportedLocale,
+} from 'src/lib/i18n/dictionaries';
 export const TenantWebsiteContext = createContext<any>(null);
 export function useTenantWebsite() {
     const context = useContext<any>(TenantWebsiteContext);
@@ -80,6 +89,9 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
     const [loading, setLoading] = useState<any>(!initialWebsite && !!activeSlug);
     const [error, setError] = useState<any>(null);
     const [theme, setThemeState] = useState<any>('light');
+    const [language, setLanguageState] = useState<SupportedLocale>(() =>
+        normalizeLocale(initialWebsite?.default_language)
+    );
     useEffect(() => {
         const timer = setTimeout(() => {
             try {
@@ -98,11 +110,40 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         }, 0);
         return () => clearTimeout(timer);
     }, []);
+    useEffect(() => {
+        try {
+            const scopedKey = activeSlug ? `tenant_lang_${activeSlug}` : null;
+            const stored = (scopedKey ? localStorage.getItem(scopedKey) : null) || localStorage.getItem('tenant_lang');
+            const resolved = normalizeLocale(stored || website?.default_language || initialWebsite?.default_language || 'en');
+            setLanguageState(resolved);
+            const meta = getLanguageMeta(resolved);
+            document.documentElement.lang = meta.code;
+            document.documentElement.dir = meta.dir;
+        }
+        catch (_: any) { }
+    }, [activeSlug, website?.default_language, initialWebsite?.default_language]);
+    const setLanguage = useCallback((nextLang: string) => {
+        const normalized = normalizeLocale(nextLang);
+        setLanguageState(normalized);
+        try {
+            localStorage.setItem('tenant_lang', normalized);
+            if (activeSlug) {
+                localStorage.setItem(`tenant_lang_${activeSlug}`, normalized);
+            }
+            const meta = getLanguageMeta(normalized);
+            document.documentElement.lang = meta.code;
+            document.documentElement.dir = meta.dir;
+        }
+        catch (_: any) { }
+    }, [activeSlug]);
+    const tenantI18nValue = useMemo(() => ({
+        t: createNextTranslateFn(language, 'common'),
+        lang: language,
+    }), [language]);
     const setTheme = useCallback((newTheme: any) => {
         setThemeState(newTheme);
         try {
             localStorage.setItem('tenant_theme', newTheme);
-            localStorage.setItem('theme', newTheme);
             if (newTheme === 'dark') {
                 document.documentElement.classList.add('dark');
             }
@@ -117,7 +158,6 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
             const next = prev === 'dark' ? 'light' : 'dark';
             try {
                 localStorage.setItem('tenant_theme', next);
-                localStorage.setItem('theme', next);
                 if (next === 'dark') {
                     document.documentElement.classList.add('dark');
                 }
@@ -351,6 +391,9 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         isDark: theme === 'dark',
         setTheme,
         toggleTheme,
+        language,
+        setLanguage,
+        languages: SUPPORTED_LANGUAGES,
         goBack,
         sidebar,
         setSidebar,
@@ -392,6 +435,10 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         allowedControlModulePaths: website?.allowed_control_module_paths || [],
         isAvailableStudentPanel: website?.is_available_student_panel ?? true,
         isAvailableTeacherPanel: website?.is_available_teacher_panel ?? true,
+        isAvailableStaffPanel: website?.is_available_staff_panel ?? true,
+        isAvailableOfficerPanel: website?.is_available_officer_panel ?? true,
+        isAvailableApplicantPanel: website?.is_available_applicant_panel ?? true,
+        isAvailableLearnerPanel: website?.is_available_learner_panel ?? true,
         isAvailableCustomDomain: website?.is_available_custom_domain ?? false,
         hasModuleAllowance: (slug: any) => {
             if (!slug)
@@ -411,6 +458,8 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         theme,
         setTheme,
         toggleTheme,
+        language,
+        setLanguage,
         sidebar,
         adminSidebar,
         teacherSidebar,
@@ -430,6 +479,13 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         getApiEndpoint,
         goBack,
     ]);
-    return <TenantWebsiteContext.Provider value={value}>{children}</TenantWebsiteContext.Provider>;
+    return (
+        <TenantWebsiteContext.Provider value={value}>
+            <I18nContext.Provider value={tenantI18nValue as any}>
+                <AutoDomTranslator locale={language} active={true} />
+                {children}
+            </I18nContext.Provider>
+        </TenantWebsiteContext.Provider>
+    );
 }
 export default TenantWebsiteContext;

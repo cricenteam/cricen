@@ -8,7 +8,7 @@ import {
     invalidateSubscriptionModulesCache,
     invalidateWebsiteModulesCache,
 } from 'src/lib/redis/redisClient';
-import { upsertUnpaidPackageOrder, getPublicMerchantGatewayStatus } from 'src/lib/sslcommerz/gateway';
+import { upsertUnpaidPackageOrder, getPublicMerchantGatewayStatus } from 'src/lib/paystation/gateway';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -142,7 +142,7 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
     if (action === 'purchase_subscription' || action === 'purchase') {
         return NextResponse.json({
             success: false,
-            error: 'Direct unpaid subscription activation is disabled. Please proceed through SSLCommerz checkout.',
+            error: 'Direct unpaid subscription activation is disabled. Please proceed through PayStation checkout.',
         }, { status: 400 });
     }
     if (action === 'renew' || action === 'renew_subscription') {
@@ -184,7 +184,7 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
             discountAmount: 0,
             totalAmount: baseAmount,
             promoId: null,
-            paymentMethod: 'sslcommerz',
+            paymentMethod: 'paystation',
             payerEmail: creatorRow.email || null,
             payerPhone: creatorRow.phone || null,
             notes: `Renewal order for ${sub.package_name}`,

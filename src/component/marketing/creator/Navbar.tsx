@@ -3,10 +3,13 @@ import { useState, useContext } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Context } from 'src/component/helper/Context';
+import useTranslation from 'next-translate/useTranslation';
+import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import NotificationBellControl from 'src/component/common/NotificationBellControl';
 export default function CreatorNavbar({ creator, websites = [], activeSubscription = null, unreadUpdatesCount = 0, onToggleSidebar, onOpenCreateWebsite, }: any) {
     const router = useRouter();
     const { setCreator, fetchCurrentUser } = useContext<any>(Context) || {};
+    const { t } = useTranslation('common');
     const [profileDropdownOpen, setProfileDropdownOpen] = useState<any>(false);
     const [websiteDropdownOpen, setWebsiteDropdownOpen] = useState<any>(false);
     const creatorId = creator?.id;
@@ -86,18 +89,19 @@ export default function CreatorNavbar({ creator, websites = [], activeSubscripti
       </div>
 
       <div className="flex items-center gap-2">
+        <LanguageSwitcher scope="platform" variant="compact" />
         {hasActiveSub ? (<button type="button" onClick={onOpenCreateWebsite} className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer">
-            New Website
+            {t('nav.newWebsite')}
           </button>) : (<Link href={`/creator/${creatorId}/purchases`} className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors">
-            Select Plan
+            {t('nav.selectPlan')}
           </Link>)}
 
-        {primaryWebsite && (<a href={`/sites/${primaryWebsite.subdomain}`} target="_blank" rel="noopener noreferrer" className="hidden lg:inline-block px-2.5 py-1 rounded border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors">
-            Live Site
+        {primaryWebsite && (<a href={`/${primaryWebsite.subdomain}`} target="_blank" rel="noopener noreferrer" className="hidden lg:inline-block px-2.5 py-1 rounded border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors">
+            {t('nav.liveSite')}
           </a>)}
 
         <Link href={`/creator/${creatorId}/updates`} className="px-2 py-1 rounded border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors inline-flex items-center gap-1.5" title="Product Updates">
-          <span>Updates</span>
+          <span>{t('nav.updates')}</span>
           {unreadUpdatesCount > 0 && (
             <span className="px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20 text-[10px] font-medium">
               {unreadUpdatesCount}

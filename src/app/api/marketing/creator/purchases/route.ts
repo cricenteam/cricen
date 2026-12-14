@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb, withTransaction } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
-import { upsertUnpaidPackageOrder, getPublicMerchantGatewayStatus } from 'src/lib/sslcommerz/gateway';
+import { upsertUnpaidPackageOrder, getPublicMerchantGatewayStatus } from 'src/lib/paystation/gateway';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -102,7 +102,8 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
         const packageId = Number(body.packageId);
         const subscriptionId = body.subscriptionId ? Number(body.subscriptionId) : null;
         const websiteId = body.websiteId ? Number(body.websiteId) : null;
-        const paymentMethod = String(body.paymentMethod || 'sslcommerz').toLowerCase();
+        const rawMethod = String(body.paymentMethod || 'paystation').toLowerCase();
+        const paymentMethod = rawMethod === 'sslcommerz' ? 'paystation' : rawMethod;
         const billingCycle: 'monthly' | 'yearly' = (body.billingInterval || body.billingCycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
         const subdomain = (body.subdomain || '').trim().toLowerCase();
         const websiteName = (body.websiteName || '').trim();

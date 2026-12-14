@@ -1,5 +1,7 @@
+'use client';
 import React from 'react';
 import Link from 'next/link';
+import useTranslation from 'next-translate/useTranslation';
 import {
   BiUserPlus,
   BiCalendar,
@@ -12,17 +14,18 @@ import {
 } from 'react-icons/bi';
 
 export default function AcademicSystem() {
+  const { t } = useTranslation('common');
   return (
     <section className="w-full py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 transition-colors">
       <div className="w-full space-y-12">
         {/* Centered Header */}
         <div className="text-center space-y-4 max-w-3xl mx-auto">
           <h2 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 dark:text-white tracking-tight leading-snug">
-            Complete academic system built for modern institutions
+            {t('home.academicTitle')}
           </h2>
 
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            Manage admissions, dynamic class routines, digital course content, and automated examination results seamlessly from a single unified platform.
+            {t('home.academicSubtitle')}
           </p>
         </div>
 

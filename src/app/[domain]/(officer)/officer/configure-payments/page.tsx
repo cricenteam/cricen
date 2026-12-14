@@ -17,6 +17,7 @@ import {
 } from 'react-icons/fi';
 
 const GATEWAY_NAMES: Record<string, string> = {
+  paystation: 'PayStation Merchant Gateway',
   bkash: 'bKash Tokenized Checkout',
   nagad: 'Nagad Merchant Checkout',
   eps: 'Easy Payment System (EPS)',
@@ -30,6 +31,7 @@ const GATEWAY_NAMES: Record<string, string> = {
 };
 
 const GATEWAY_BADGES: Record<string, string> = {
+  paystation: 'bg-primary/10 text-primary border-primary/20',
   bkash: 'bg-primary/10 text-primary border-primary/20',
   nagad: 'bg-secondary/10 text-secondary-dark border-secondary/20',
   eps: 'bg-primary/10 text-primary border-primary/20',
@@ -989,7 +991,7 @@ export default function ConfigurePaymentsPage() {
             <div className="bg-white dark:bg-slate-900 rounded-xl p-10 text-center border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white">No Merchant Gateway Accounts Configured</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                Connect your institutional merchant accounts for bKash, Nagad, EPS, SSLCommerz, shurjoPay, Sonali Bank, Pubali Bank, Stripe, PayPal, or Paddle.
+                Connect your institutional merchant accounts for PayStation, bKash, Nagad, EPS, SSLCommerz, shurjoPay, Sonali Bank, Pubali Bank, Stripe, PayPal, or Paddle.
               </p>
               <button
                 type="button"

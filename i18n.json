@@ -1,0 +1,8 @@
+{
+  "locales": ["en", "bn", "ar", "hi", "ur", "es", "fr", "tr", "id", "ms"],
+  "defaultLocale": "en",
+  "localesToIgnore": [],
+  "pages": {
+    "*": ["common"]
+  }
+}

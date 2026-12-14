@@ -2,6 +2,7 @@
 import { useContext } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import useTranslation from 'next-translate/useTranslation';
 import {
     FiBarChart2,
     FiGlobe,
@@ -70,6 +71,7 @@ export const CREATOR_NAV_SECTIONS = [
     },
 ];
 export default function CreatorSidebar({ isOpen, onClose, creator, activeSubscription, subscriptions = [], purchases = [], websites = [], stats = {}, unreadUpdatesCount = 0 }: any) {
+    const { t } = useTranslation('common');
     const pathname = usePathname();
     const router = useRouter();
     const { setCreator, fetchCurrentUser } = useContext<any>(Context) || {};
@@ -107,19 +109,19 @@ export default function CreatorSidebar({ isOpen, onClose, creator, activeSubscri
     const navContent = (<div className="flex flex-col h-full overflow-y-auto bg-white text-slate-800 text-xs">
       <div className="h-12 px-4 flex items-center justify-between border-b border-slate-200 bg-white sticky top-0 z-10">
         <Link href={basePath} className="font-semibold text-slate-900 tracking-tight text-sm">
-          Creator
+          {t('Creator')}
         </Link>
 
-        {onClose && (<button type="button" onClick={onClose} className="md:hidden inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 px-2 py-1 border border-slate-200 rounded cursor-pointer" aria-label="Close menu">
+        {onClose && (<button type="button" onClick={onClose} className="md:hidden inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 px-2 py-1 border border-slate-200 rounded cursor-pointer" aria-label={t('Close')}>
             <FiX className="w-3.5 h-3.5" />
-            <span>Close</span>
+            <span>{t('Close')}</span>
           </button>)}
       </div>
 
       <div className="p-2 space-y-4 flex-1">
         {CREATOR_NAV_SECTIONS.map((section: any) => (<div key={section.title} className="space-y-0.5">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-2.5 py-1">
-              {section.title}
+              {t(section.title)}
             </div>
             {section.links.map((link: any) => {
                 const active = isLinkActive(link);
@@ -130,7 +132,7 @@ export default function CreatorSidebar({ isOpen, onClose, creator, activeSubscri
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-normal'}`}>
                   <span className="flex items-center gap-2 min-w-0">
                     {Icon && <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-slate-900' : 'text-slate-400'}`} />}
-                    <span className="truncate">{link.label}</span>
+                    <span className="truncate">{t(link.label)}</span>
                   </span>
 
                   {link.href === '/workspace' && websitesCount > 0 && (<span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 border border-slate-200">
@@ -166,11 +168,11 @@ export default function CreatorSidebar({ isOpen, onClose, creator, activeSubscri
           </span>
           {hasActivePlan || hasPurchaseHistory ? (
             <Link href={`${basePath}/purchases`} className="text-slate-800 font-semibold hover:underline">
-              Renew / Change
+              {t('Renew / Change')}
             </Link>
           ) : (
             <Link href="/packages" className="text-slate-800 font-semibold hover:underline">
-              Purchase Plan
+              {t('Purchase Plan')}
             </Link>
           )}
         </div>
@@ -179,11 +181,11 @@ export default function CreatorSidebar({ isOpen, onClose, creator, activeSubscri
       <div className="p-2 border-t border-slate-200 bg-white space-y-1 sticky bottom-0">
         <Link href="/" onClick={onClose} className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium transition-colors">
           <FiHome className="w-3.5 h-3.5 shrink-0" />
-          <span>Home</span>
+          <span>{t('Home')}</span>
         </Link>
         <button type="button" onClick={handleLogout} className="w-full flex items-center justify-center gap-1.5 border border-slate-300 text-slate-700 hover:bg-slate-100 py-1.5 px-3 rounded font-medium transition-colors text-xs cursor-pointer">
           <FiLogOut className="w-3.5 h-3.5 shrink-0" />
-          <span>Logout</span>
+          <span>{t('Logout')}</span>
         </button>
       </div>
     </div>);

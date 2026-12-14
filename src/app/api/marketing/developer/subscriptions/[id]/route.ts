@@ -6,7 +6,7 @@ import { ALL_SUBSCRIPTION_STATUSES, ensureLifecycleSynced, enforceSubscriptionMa
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import { invalidateSubscriptionModulesCache, invalidateWebsiteModulesCache } from 'src/lib/redis/redisClient';
 import { getPackageModulesBundle } from 'src/lib/modules/packageModulesService';
-import { processSuccessfulPayment } from 'src/lib/sslcommerz/gateway';
+import { processSuccessfulPayment } from 'src/lib/paystation/gateway';
 import { withTransaction } from 'src/lib/database/db';
 async function fetchFullSubscription(idNum: any) {
     let subRes = await queryDb(`SELECT s.*,
@@ -407,7 +407,7 @@ export async function POST(request: any, { params }: any) {
             const transactionId = (body.transaction_id || `TXN-${generateToken(12).toUpperCase()}`).trim();
             const rawMethod = String(body.payment_method || '').toUpperCase();
             let paymentMethod = 'manual_payment';
-            let paymentGateway = isPaid ? 'manual_payment' : 'sslcommerz';
+            let paymentGateway = isPaid ? 'manual_payment' : 'paystation';
             if (rawMethod === 'MANUAL_USD' || rawMethod === 'EPS' || rawMethod === 'PADDLE') {
                 paymentMethod = 'manual_usd';
             }
@@ -497,7 +497,7 @@ export async function POST(request: any, { params }: any) {
                     paymentId: Number(newPayment.id),
                     purchaseId: Number(newPurchase.id),
                     tranId: transactionId,
-                    processedByDeveloperId: actorDevId ? Number(actorDevId) : null,
+                    processedByDeveloperId: actorDevId ? Number(actorDevId) : undefined,
                     paymentMethod,
                     manualNotes: notes,
                 });
@@ -616,7 +616,7 @@ export async function POST(request: any, { params }: any) {
                 paymentId,
                 purchaseId: payRecord.purchase_id ? Number(payRecord.purchase_id) : undefined,
                 tranId: payRecord.transaction_id || undefined,
-                processedByDeveloperId: actorDevId ? Number(actorDevId) : null,
+                processedByDeveloperId: actorDevId ? Number(actorDevId) : undefined,
                 paymentMethod: payRecord.payment_method || 'manual_payment',
                 manualNotes: body.notes || 'Manually settled from subscription management panel',
             });

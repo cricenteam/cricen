@@ -7,7 +7,7 @@ import { notifyCreator, notifyDeveloperAllowed } from 'src/lib/notifications/ser
 import { getPackageModulesBundle } from 'src/lib/modules/packageModulesService';
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import { invalidateSubscriptionModulesCache, invalidateWebsiteModulesCache } from 'src/lib/redis/redisClient';
-import { processSuccessfulPayment } from 'src/lib/sslcommerz/gateway';
+import { processSuccessfulPayment } from 'src/lib/paystation/gateway';
 import { withTransaction } from 'src/lib/database/db';
 export async function GET(request: any) {
     try {
@@ -171,10 +171,10 @@ export async function POST(request: any) {
             Boolean(data.is_paid) === true;
         const paymentMethod = isPaid
             ? (data.payment_method || 'manual_grant')
-            : 'sslcommerz';
+            : 'paystation';
         const paymentGateway = isPaid
             ? 'manual_payment'
-            : 'sslcommerz';
+            : 'paystation';
         const notes = (data.notes || (isPaid ? 'Developer grant - Paid' : 'Developer custom subscription - Awaiting payment')).trim();
         const websiteIdInput = data.website_id ? Number(data.website_id) : null;
         const actorDevId = auth.developer?.id || auth.user?.id || auth.staff?.id || null;
@@ -236,7 +236,7 @@ export async function POST(request: any) {
                 paymentId: Number(payment.id),
                 purchaseId: Number(purchase.id),
                 tranId: transactionId,
-                processedByDeveloperId: actorDevId ? Number(actorDevId) : null,
+                processedByDeveloperId: actorDevId ? Number(actorDevId) : undefined,
                 paymentMethod,
                 manualNotes: notes,
             });

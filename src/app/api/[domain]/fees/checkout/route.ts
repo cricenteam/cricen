@@ -8,16 +8,24 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Educational institution portal not found.' }, { status: 404 });
         }
         const body = await request.json().catch(() => ({}));
-        const { purpose = 'education_fees', hostel_id, amount, currency, invoice_ref, student_id, payer = {}, return_url } = body;
+        const { purpose = 'education_fees', hostel_id, gateway_account_id, amount, currency, invoice_ref, student_id, payer = {}, return_url } = body;
         const numAmount = parseFloat(amount);
         if (isNaN(numAmount) || numAmount <= 0) {
             return NextResponse.json({ success: false, error: 'A valid payment amount greater than zero is required.' }, { status: 400 });
         }
         const finalCurrency = String(currency || website.currency || 'BDT').toUpperCase().trim();
+        const resolvedParams = context?.params
+            ? typeof context.params.then === 'function'
+                ? await context.params
+                : context.params
+            : {};
+        const institutionDomain = resolvedParams?.domain || website.subdomain || website.domain;
         const result = await initiatePaymentForPurpose({
             websiteId: website.id,
+            domain: institutionDomain,
             purpose,
             hostelId: hostel_id ? parseInt(hostel_id, 10) : null,
+            gatewayAccountId: gateway_account_id ? parseInt(gateway_account_id, 10) : null,
             amount: numAmount,
             currency: finalCurrency,
             invoiceRef: invoice_ref,
@@ -37,7 +45,16 @@ export async function POST(request: any, context: any) {
     }
     catch (error: any) {
         console.error('Error in POST /fees/checkout:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        const msg = String(error?.message || 'Checkout failed.');
+        if (/no .*payment gateway|not configured/i.test(msg)) {
+            return NextResponse.json({
+                success: false,
+                gatewayNotConfigured: true,
+                contactCampus: true,
+                error: msg,
+            }, { status: 503 });
+        }
+        return NextResponse.json({ success: false, error: msg }, { status: 500 });
     }
 }
 export async function GET(request: any, context: any) {

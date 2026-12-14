@@ -3,6 +3,8 @@ import { useContext } from 'react';
 import Link from 'next/link';
 import { FB_LINK, IG_LINK, SITE_ADDRESS, SITE_CONTACT, SITE_MAIL, SITE_NAME, WA_LINK, YT_LINK, } from 'src/lib/database/secret';
 import { Context } from 'src/component/helper/Context';
+import useTranslation from 'next-translate/useTranslation';
+import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import SubscribeForm from './SubscribeForm';
 import { CgFacebook, CgInstagram, CgMoon, CgSun, CgYoutube } from 'react-icons/cg';
 import { FaWhatsapp } from 'react-icons/fa';
@@ -17,6 +19,7 @@ const Footer = () => {
     currency = 'BDT',
     setCurrency,
   } = useContext<any>(Context);
+  const { t } = useTranslation('common');
   const isDark = theme === 'dark';
   return (<footer className="w-full bg-secondary dark:bg-secondary-dark px-4 sm:px-6 lg:px-8 py-10 sm:py-14 text-dark transition-colors ">
     <div className="w-full flex flex-col space-y-20">
@@ -160,7 +163,7 @@ const Footer = () => {
       </div>
       <div className="w-full flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-white pt-2">
         <p className="text-center md:text-left font-normal">
-          &copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
+          &copy; {new Date().getFullYear()} {SITE_NAME}. {t('footer.allRightsReserved')}
         </p>
         <div className='w-auto flex flex-row items-center text-base sm:text-xl md:text-3xl justify-center gap-4'>
           <Link href={WA_LINK} className=" transition-colors">
@@ -179,6 +182,7 @@ const Footer = () => {
 
         </div>
         <div className="flex flex-wrap items-center justify-center gap-4">
+          <LanguageSwitcher scope="platform" variant="navbar-transparent" />
           <div className="inline-flex items-center  p-0.5 text-sm">
             <button type="button" onClick={() => (typeof setTheme === 'function' ? setTheme('light') : typeof toggleTheme === 'function' ? toggleTheme() : null)} className={`px-2.5 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${!isDark ? 'bg-white text-slate-900 font-semibold' : 'text-white '}`} title="Light Mode">
               <CgSun/>

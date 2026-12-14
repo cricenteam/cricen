@@ -2,6 +2,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import useTranslation from 'next-translate/useTranslation';
 import { FiChevronRight, FiDollarSign } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 
@@ -57,6 +58,7 @@ const FINANCE_CATEGORIES = [
 ];
 
 export default function OfficerSidebar({ isOpen, onClose }: any) {
+  const { t } = useTranslation('common');
   const pathname = usePathname();
   const { website, tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const [officer, setOfficer] = useState<any>(null);
@@ -159,7 +161,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
 
           <div className="space-y-0.5">
             <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-2.5 pt-1 pb-1">
-              Operations
+              {t('Operations')}
             </p>
             <nav className="flex flex-col space-y-0.5">
               {coreLinks.map((link: any) => {
@@ -176,7 +178,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                         : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
                     }`}
                   >
-                    <span>{link.label}</span>
+                    <span>{t(link.label)}</span>
                   </Link>
                 );
               })}
@@ -186,7 +188,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
           {moduleLinks.length > 0 && (
             <div className="space-y-0.5 pt-1">
               <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-2.5 pt-1 pb-1">
-                Modules
+                {t('Modules')}
               </p>
               <nav className="flex flex-col space-y-0.5">
                 {moduleLinks.map((link: any) => {
@@ -203,7 +205,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                           : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
                       }`}
                     >
-                      <span>{link.label}</span>
+                      <span>{t(link.label)}</span>
                     </Link>
                   );
                 })}
@@ -220,7 +222,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
               >
                 <span className="flex items-center gap-1.5">
                   <FiDollarSign className="w-3.5 h-3.5 text-primary" />
-                  <span>Finance</span>
+                  <span>{t('Finance')}</span>
                 </span>
                 <FiChevronRight className={`w-3.5 h-3.5 transition-transform ${financeOpen ? 'rotate-90 text-primary' : 'text-slate-400'}`} />
               </button>
@@ -243,7 +245,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40'
                           }`}
                         >
-                          <span className="truncate">{cat.label}</span>
+                          <span className="truncate">{t(cat.label)}</span>
                           <FiChevronRight className={`w-3 h-3 shrink-0 transition-transform ${catExpanded ? 'rotate-90 text-primary' : 'text-slate-400'}`} />
                         </button>
                         {catExpanded && (
@@ -262,7 +264,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                                   }`}
                                 >
-                                  {it.label}
+                                  {t(it.label)}
                                 </Link>
                               );
                             })}
@@ -278,7 +280,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
 
           <div className="space-y-0.5 pt-1">
             <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-2.5 pt-1 pb-1">
-              Account
+              {t('Account')}
             </p>
             <nav className="flex flex-col space-y-0.5">
               {accountLinks.map((link: any) => {
@@ -295,7 +297,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                         : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
                     }`}
                   >
-                    <span>{link.label}</span>
+                    <span>{t(link.label)}</span>
                   </Link>
                 );
               })}

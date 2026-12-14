@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb, withTransaction } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
-import { initiateSslcommerzPayment, processSuccessfulPayment, getSslcommerzConfig, getPublicMerchantGatewayStatus } from 'src/lib/sslcommerz/gateway';
+import { initiatePaystationPayment, processSuccessfulPayment, getPaystationConfig, getPublicMerchantGatewayStatus } from 'src/lib/paystation/gateway';
 import { USD_TO_BDT_RATE } from 'src/lib/database/secret';
 
 export async function GET(request: any) {
@@ -65,12 +65,12 @@ export async function GET(request: any) {
         return NextResponse.json({ success: false, error: 'Payment record not found' }, { status: 404 });
       }
 
-      const sslConfig = getSslcommerzConfig();
+      const psConfig = getPaystationConfig();
       return NextResponse.json({
         success: true,
         payment: singleRes.rows[0],
-        mode: sslConfig.mode,
-        merchantConfigured: sslConfig.isConfigured,
+        mode: psConfig.mode,
+        merchantConfigured: psConfig.isConfigured,
         supportPath: `/creator/${creatorId}/tickets`,
       });
     }
@@ -162,15 +162,15 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
       });
     }
 
-    const sslConfig = getSslcommerzConfig();
-    if (!sslConfig.isConfigured) {
+    const psConfig = getPaystationConfig();
+    if (!psConfig.isConfigured) {
       return NextResponse.json(
         {
           success: false,
           code: 'MERCHANT_NOT_CONFIGURED',
           merchantConfigured: false,
           supportPath: `/creator/${creatorId}/tickets`,
-          error: 'Online payment merchant gateway is not configured yet. Please contact the support panel to complete your payment.',
+          error: 'PayStation payment gateway is not configured yet. Please contact the support panel to complete your payment.',
         },
         { status: 503 }
       );
@@ -201,7 +201,7 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
       }
     }
 
-    const sslSession = await initiateSslcommerzPayment({
+    const psSession = await initiatePaystationPayment({
       paymentId: payment.id,
       purchaseId: payment.purchase_id,
       creatorId,
@@ -212,17 +212,17 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
       customerEmail: payment.creator_email || 'creator@cricen.com',
       customerPhone: payment.creator_phone || '01700000000',
       customerAddress: payment.creator_address || 'Dhaka',
-      customerCity: payment.creator_city || 'Dhaka',
       productName: `${payment.package_name || 'SaaS'} Subscription`,
       request,
     });
 
     return NextResponse.json({
       success: true,
-      checkoutUrl: sslSession.gatewayUrl,
-      gatewayUrl: sslSession.gatewayUrl,
-      sessionKey: sslSession.sessionKey,
-      tranId: sslSession.tranId,
+      gateway: 'paystation',
+      checkoutUrl: psSession.gatewayUrl,
+      gatewayUrl: psSession.gatewayUrl,
+      invoiceNumber: psSession.invoiceNumber,
+      tranId: psSession.tranId,
       amount: finalAmount,
       currency: finalCurrency,
     });
@@ -231,7 +231,7 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
   if (action === 'confirm_payment' || action === 'complete_payment') {
     return NextResponse.json({
       success: false,
-      error: 'Direct payment confirmation is not permitted. Complete checkout through SSLCommerz or contact a developer for manual settlement.',
+      error: 'Direct payment confirmation is not permitted. Complete checkout through PayStation or contact a developer for manual settlement.',
     }, { status: 403 });
   }
 

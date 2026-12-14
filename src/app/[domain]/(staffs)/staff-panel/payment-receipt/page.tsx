@@ -22,13 +22,15 @@ export default function PaymentReceiptPage() {
     const [paymentDate, setPaymentDate] = useState<any>(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
     const [isExporting, setIsExporting] = useState<any>(false);
     const [activeTemplate, setActiveTemplate] = useState<any>(null);
+    const [recentTransactions, setRecentTransactions] = useState<any>([]);
     const printDocRef = useRef<any>(null);
     useEffect(() => {
         async function initData() {
             try {
-                const [tplRes, stuRes] = await Promise.all([
+                const [tplRes, stuRes, payRes] = await Promise.all([
                     fetch(getApiEndpoint('staff/panel/templates?category=payment_receipt')),
                     fetch(getApiEndpoint('staff/panel/students?limit=50')),
+                    fetch(getApiEndpoint('staff/panel/finance/payments?limit=30')).catch(() => null),
                 ]);
                 const tplData = await tplRes.json();
                 if (tplRes.ok && tplData.success && tplData.active_template) {
@@ -44,6 +46,11 @@ export default function PaymentReceiptPage() {
                         setRegNo(list[0].registration_no || list[0].student_unique_id || '');
                         setClassName([list[0].class_name, list[0].section_name ? `(${list[0].section_name})` : ''].filter(Boolean).join(' '));
                     }
+                }
+                if (payRes && payRes.ok) {
+                    const payData = await payRes.json();
+                    const txList = payData.payments || payData.transactions || payData.records || payData.payload?.payments || [];
+                    if (Array.isArray(txList)) setRecentTransactions(txList);
                 }
             }
             catch (e: any) {
@@ -150,6 +157,38 @@ export default function PaymentReceiptPage() {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
               Receipt Particulars
             </h3>
+
+            {recentTransactions.length > 0 && (
+              <div className="text-xs">
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">Load From Fee Transaction Ledger</label>
+                <select
+                  value=""
+                  onChange={(e: any) => {
+                    const tx = recentTransactions.find((p: any) => String(p.id) === e.target.value);
+                    if (tx) {
+                      setReceiptNo(tx.receipt_no || tx.transaction_id || tx.invoice_no || `REC-${tx.id}`);
+                      setStudentName(tx.student_name || tx.payer_name || studentName);
+                      setRegNo(tx.registration_no || tx.student_unique_id || regNo);
+                      setTotalAmount(String(tx.total_amount ?? tx.amount ?? ''));
+                      setPaidAmount(String(tx.paid_amount ?? tx.amount ?? ''));
+                      setDiscount(String(tx.discount_amount ?? '0.00'));
+                      setPaymentMethod(tx.payment_method || tx.gateway_code || 'Online / Counter');
+                      if (tx.paid_at || tx.payment_date || tx.created_at) {
+                        setPaymentDate(new Date(tx.paid_at || tx.payment_date || tx.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
+                      }
+                    }
+                  }}
+                  className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                >
+                  <option value="">-- Select Paid Ledger Record ({recentTransactions.length}) --</option>
+                  {recentTransactions.map((tx: any) => (
+                    <option key={tx.id} value={String(tx.id)}>
+                      #{tx.transaction_id || tx.id} · {tx.student_name || tx.payer_name || 'Student'} · {tx.amount ?? tx.paid_amount ?? 0} ({tx.status})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {students.length > 0 && (
               <div className="text-xs">

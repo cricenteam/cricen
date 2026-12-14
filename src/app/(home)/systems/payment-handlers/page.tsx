@@ -39,6 +39,13 @@ const GATEWAY_INTEGRATIONS = [
     desc: 'Connects institutional portals directly to local Bangladeshi bank accounts and MFS wallets using signed HMAC request headers and instant settlement verification.',
   },
   {
+    name: 'PayStation Payment Gateway',
+    category: 'Payment Aggregator',
+    currencies: ['BDT'],
+    setupNeeds: 'Merchant ID & Merchant Password',
+    desc: 'Delivers fast, multi-channel hosted checkout supporting bKash, Nagad, Rocket, Upay, and bank cards alongside real-time server transaction verification.',
+  },
+  {
     name: 'SSLCommerz Payment Gateway',
     category: 'Payment Aggregator',
     currencies: ['BDT', 'USD', 'EUR', 'GBP'],

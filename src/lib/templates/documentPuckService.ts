@@ -1,9 +1,64 @@
 import { queryDb } from '../database/db';
 import { normalizePuckData } from '../themes/types';
-import { TaskTemplateConfig } from './templateTables';
+import { resolveTaskConfig, TaskTemplateConfig } from './templateTables';
 import { generateStarterDocumentPuckData, hasValidPuckContent } from './documentPuckStarter';
+import { isLayeredCanvasData } from './layeredCanvas';
 
 export { generateStarterDocumentPuckData, hasValidPuckContent };
+
+export async function resolveWebsiteTemplateIdForTask(
+    websiteId: number,
+    taskKeyOrCategory: string,
+    hintedTemplateId?: number | string | null,
+    staffId?: number | null
+): Promise<number | null> {
+    const task = resolveTaskConfig(taskKeyOrCategory);
+    if (!task?.websiteTable || !task?.systemTable) return null;
+
+    const numId = hintedTemplateId ? Number(hintedTemplateId) : null;
+    if (numId && !Number.isNaN(numId)) {
+        const directWeb = await queryDb(
+            `SELECT id FROM ${task.websiteTable} WHERE website_id = $1 AND id = $2 LIMIT 1`,
+            [websiteId, numId]
+        );
+        if (directWeb.rows.length > 0) return Number(directWeb.rows[0].id);
+
+        const linkedWeb = await queryDb(
+            `SELECT id FROM ${task.websiteTable} WHERE website_id = $1 AND system_template_id = $2 LIMIT 1`,
+            [websiteId, numId]
+        );
+        if (linkedWeb.rows.length > 0) return Number(linkedWeb.rows[0].id);
+    }
+
+    const defaultWeb = await queryDb(
+        `SELECT id FROM ${task.websiteTable} WHERE website_id = $1 ORDER BY is_default DESC, id DESC LIMIT 1`,
+        [websiteId]
+    );
+    if (!numId && defaultWeb.rows.length > 0) return Number(defaultWeb.rows[0].id);
+
+    const sysQuery = numId
+        ? `SELECT * FROM ${task.systemTable} WHERE id = $1 LIMIT 1`
+        : `SELECT * FROM ${task.systemTable} WHERE is_active = TRUE ORDER BY is_system_default DESC, id ASC LIMIT 1`;
+    const sysRes = await queryDb(sysQuery, numId ? [numId] : []);
+    if (sysRes.rows.length > 0) {
+        const sys = sysRes.rows[0];
+        try {
+            const provisioned = await extractDocumentTemplateForWebsite({
+                websiteId,
+                task,
+                systemTemplateId: Number(sys.id),
+                staffId: staffId || null,
+                customName: sys.name,
+                setDefault: defaultWeb.rows.length === 0,
+            });
+            if (provisioned?.id) return Number(provisioned.id);
+        } catch {
+            // Fall through to defaultWeb check
+        }
+    }
+
+    return defaultWeb.rows[0]?.id ? Number(defaultWeb.rows[0].id) : null;
+}
 
 export async function extractDocumentTemplateForWebsite(params: {
     websiteId: number;
@@ -38,13 +93,17 @@ export async function extractDocumentTemplateForWebsite(params: {
         await queryDb(`UPDATE ${params.task.websiteTable} SET is_default = FALSE WHERE website_id = $1`, [params.websiteId]);
     }
 
-    const puckFront = hasValidPuckContent(sys.puck_data)
-        ? normalizePuckData(sys.puck_data)
-        : generateStarterDocumentPuckData(params.task.key, 'front');
+    const puckFront = isLayeredCanvasData(sys.puck_data)
+        ? sys.puck_data
+        : hasValidPuckContent(sys.puck_data)
+            ? normalizePuckData(sys.puck_data)
+            : generateStarterDocumentPuckData(params.task.key, 'front');
     const puckBack = params.task.supportsBackSide
-        ? (hasValidPuckContent(sys.puck_back_data)
-            ? normalizePuckData(sys.puck_back_data)
-            : generateStarterDocumentPuckData(params.task.key, 'back'))
+        ? (isLayeredCanvasData(sys.puck_back_data)
+            ? sys.puck_back_data
+            : hasValidPuckContent(sys.puck_back_data)
+                ? normalizePuckData(sys.puck_back_data)
+                : generateStarterDocumentPuckData(params.task.key, 'back'))
         : { root: { props: {} }, content: [], zones: {} };
 
     const ins = await queryDb(

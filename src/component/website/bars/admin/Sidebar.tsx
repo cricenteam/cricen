@@ -2,6 +2,7 @@
 import React, { useContext, useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import useTranslation from 'next-translate/useTranslation';
 import {
     FiAward,
     FiBarChart2,
@@ -205,6 +206,7 @@ function AccessBadge({ accessLevel }: { accessLevel: string }) {
     </span>);
 }
 const SubCollapsibleGroup = ({ group, pathname, onCloseMobile, forceOpenState = null, parentIcon }: any) => {
+    const { t } = useTranslation('common');
     const isInitiallyActive = useMemo(() => hasActiveChild(group, pathname), [group, pathname]);
     const [userToggled, setUserToggled] = useState<any>(null);
     const [prevSync, setPrevSync] = useState<any>({ isInitiallyActive, forceOpenState });
@@ -220,7 +222,7 @@ const SubCollapsibleGroup = ({ group, pathname, onCloseMobile, forceOpenState = 
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/40'}`}>
         <span className="flex items-center gap-1.5 truncate pr-1">
           <GroupIcon className="w-3 h-3 shrink-0 opacity-80"/>
-          <span className="truncate">{group.title}</span>
+          <span className="truncate">{t(group.title)}</span>
         </span>
         <FiChevronRight className={`w-3 h-3 transition-transform duration-150 shrink-0 ${isOpen ? 'rotate-90 text-primary' : 'text-slate-400 dark:text-slate-500'}`}/>
       </button>
@@ -233,7 +235,7 @@ const SubCollapsibleGroup = ({ group, pathname, onCloseMobile, forceOpenState = 
                 const target = getStaffUrl(child.path);
                 const isActive = checkIsActive(child.path, pathname);
                 const ChildIcon = getSidebarItemIcon(child, GroupIcon);
-                const label = child.displayTitle || child.title;
+                const label = t(child.displayTitle || child.title);
                 return (<Link key={child.path || idx} href={target} onClick={onCloseMobile} className={`flex items-center justify-between gap-1.5 px-2 py-1 rounded text-[11px] transition-colors ${isActive
                         ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold border-l-2 border-primary'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/40 font-normal'}`} title={label}>
@@ -248,6 +250,7 @@ const SubCollapsibleGroup = ({ group, pathname, onCloseMobile, forceOpenState = 
     </div>);
 };
 const NavModuleAccordion = ({ module, pathname, onCloseMobile, forceOpenState = null }: any) => {
+    const { t } = useTranslation('common');
     const isInitiallyActive = useMemo(() => hasActiveChild(module, pathname), [module, pathname]);
     const [userToggled, setUserToggled] = useState<any>(null);
     const [prevSync, setPrevSync] = useState<any>({ isInitiallyActive, forceOpenState });
@@ -260,7 +263,7 @@ const NavModuleAccordion = ({ module, pathname, onCloseMobile, forceOpenState = 
     if (module.path && (!module.children || module.children.length === 0)) {
         const target = getStaffUrl(module.path);
         const isActive = checkIsActive(module.path, pathname);
-        const label = module.displayTitle || module.title;
+        const label = t(module.displayTitle || module.title);
         return (<Link href={target} onClick={onCloseMobile} className={`flex items-center justify-between gap-2 w-full px-2.5 py-1.5 rounded text-xs transition-colors cursor-pointer ${isActive
                 ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold border-l-2 border-primary'
                 : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 font-medium'}`} title={label}>
@@ -277,7 +280,7 @@ const NavModuleAccordion = ({ module, pathname, onCloseMobile, forceOpenState = 
             : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 font-medium'}`}>
         <span className="flex items-center gap-2 truncate pr-1">
           <ModuleIcon className={`w-3.5 h-3.5 shrink-0 ${isInitiallyActive ? 'text-primary' : 'text-slate-400 dark:text-slate-500'}`}/>
-          <span className="truncate">{module.title}</span>
+          <span className="truncate">{t(module.title)}</span>
         </span>
         <FiChevronRight className={`w-3.5 h-3.5 transition-transform duration-150 shrink-0 ${isOpen ? 'rotate-90 text-primary' : 'text-slate-400 dark:text-slate-500'}`}/>
       </button>
@@ -290,7 +293,7 @@ const NavModuleAccordion = ({ module, pathname, onCloseMobile, forceOpenState = 
                 const target = getStaffUrl(item.path);
                 const isActive = checkIsActive(item.path, pathname);
                 const ItemIcon = getSidebarItemIcon(item, ModuleIcon);
-                const label = item.displayTitle || item.title;
+                const label = t(item.displayTitle || item.title);
                 return (<Link key={item.path || idx} href={target} onClick={onCloseMobile} className={`flex items-center justify-between gap-1.5 px-2.5 py-1 rounded text-xs transition-colors ${isActive
                         ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold border-l-2 border-primary'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/50 font-normal'}`} title={label}>
@@ -305,6 +308,7 @@ const NavModuleAccordion = ({ module, pathname, onCloseMobile, forceOpenState = 
     </div>);
 };
 const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = false, staffPermissions = null }: any) => {
+    const { t } = useTranslation('common');
     const pathname = usePathname();
     const router = useRouter();
     const context = useContext<any>(TenantWebsiteContext) || {};
@@ -577,7 +581,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
                 : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 font-medium'}`}>
                   <span className="flex items-center gap-2">
                     <FiHome className={`w-3.5 h-3.5 shrink-0 ${isDashboardActive ? 'text-primary' : 'text-slate-400 dark:text-slate-500'}`}/>
-                    <span>Overview</span>
+                    <span>{t('Overview')}</span>
                   </span>
                   <span className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded font-semibold ${isDashboardActive
                 ? 'bg-primary text-white'
@@ -590,7 +594,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
               <div className="pt-2 space-y-1">
                 <div className="flex items-center justify-between px-2 pb-1">
                   <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                    Modules ({filteredNavData.length})
+                    {t('Modules')} ({filteredNavData.length})
                   </p>
                   <button type="button" onClick={toggleAllAccordions} className="text-[10px] text-slate-400 hover:text-primary dark:hover:text-primary-light transition-colors cursor-pointer">
                     {globalExpandState === true ? 'Collapse All' : 'Expand All'}
@@ -605,7 +609,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
         <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 shrink-0">
           <Link href={typeof tenantUrl === 'function' ? tenantUrl('/') : '/'} className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:border-primary/50 transition-colors">
             <FiExternalLink className="w-3.5 h-3.5 text-slate-400"/>
-            <span>Portal</span>
+            <span>{t('Portal')}</span>
           </Link>
         </div>
       </aside>

@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { verifyStudentStaffAccess, getStudentActionPermissions } from 'src/lib/middleware/student-auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { fetchDocumentsCache, invalidateDocumentsCache } from 'src/lib/redis/redisClient';
+import { resolveWebsiteTemplateIdForTask } from 'src/lib/templates/documentPuckService';
 
 export async function GET(request: any, context: any) {
     try {
@@ -28,13 +29,14 @@ export async function GET(request: any, context: any) {
              COALESCE(cert.recipient_type, 'student') AS recipient_type,
              cert.certificate_no,
              cert.template_id, cert.certificate_type, cert.award_title,
-             cert.achievement_description, cert.recipient_name,
+             cert.achievement_description,
+             cert.custom_data->>'recipient_name' AS recipient_name,
              cert.recipient_designation, cert.recipient_email, cert.recipient_phone,
              cert.event_date, cert.issue_date,
              cert.status, cert.issued_by_staff_id, cert.custom_data,
              cert.created_at, cert.updated_at,
              s.registration_no, s.roll_no, i.student_unique_id, COALESCE(i.is_active, FALSE) AS student_is_active,
-             COALESCE(NULLIF(cert.recipient_name, ''), i.name, i.data->>'name', t.name, o.name, 'Recipient') AS student_name,
+             COALESCE(NULLIF(cert.custom_data->>'recipient_name', ''), i.name, i.data->>'name', t.name, o.name, 'Recipient') AS student_name,
              t.name AS teacher_name,
              o.name AS officer_name,
              COALESCE(cert.recipient_designation, tdesig.title, o.designation) AS resolved_designation,
@@ -95,7 +97,7 @@ export async function GET(request: any, context: any) {
         COALESCE(i.name, i.data->>'name', '') ILIKE $${pIdx} OR
         COALESCE(t.name, '') ILIKE $${pIdx} OR
         COALESCE(o.name, '') ILIKE $${pIdx} OR
-        COALESCE(cert.recipient_name, '') ILIKE $${pIdx} OR
+        COALESCE(cert.custom_data->>'recipient_name', '') ILIKE $${pIdx} OR
         cert.certificate_no ILIKE $${pIdx} OR
         cert.award_title ILIKE $${pIdx}
       )`);
@@ -187,22 +189,31 @@ export async function POST(request: any, context: any) {
         if (!award_title?.trim()) {
             return NextResponse.json({ success: false, error: 'Award title is required.' }, { status: 400 });
         }
+        const resolvedTemplateId = await resolveWebsiteTemplateIdForTask(
+            Number(website.id),
+            'certificate',
+            template_id,
+            staffId ? Number(staffId) : null
+        );
         const generatedCertNo = certificate_no?.trim() || `CERT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const mergedCustomData = {
+            ...(custom_data && typeof custom_data === 'object' ? custom_data : {}),
+            ...(recipient_name?.trim() ? { recipient_name: recipient_name.trim() } : {}),
+        };
         const insertRes = await queryDb(`INSERT INTO website_student_certificates (
           website_id, student_id, teacher_id, officer_id, recipient_type,
-          recipient_name, recipient_designation, recipient_email, recipient_phone,
+          recipient_designation, recipient_email, recipient_phone,
           certificate_no, template_id,
           certificate_type, award_title, achievement_description,
           event_date, issue_date, status, issued_by_staff_id, custom_data
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
        ON CONFLICT (website_id, certificate_no)
        DO UPDATE SET
           recipient_type = EXCLUDED.recipient_type,
           student_id = EXCLUDED.student_id,
           teacher_id = EXCLUDED.teacher_id,
           officer_id = EXCLUDED.officer_id,
-          recipient_name = EXCLUDED.recipient_name,
           recipient_designation = EXCLUDED.recipient_designation,
           recipient_email = EXCLUDED.recipient_email,
           recipient_phone = EXCLUDED.recipient_phone,
@@ -222,12 +233,11 @@ export async function POST(request: any, context: any) {
             cleanType === 'teacher' && teacher_id ? Number(teacher_id) : null,
             cleanType === 'officer' && officer_id ? Number(officer_id) : null,
             cleanType,
-            recipient_name?.trim() || null,
             recipient_designation?.trim() || null,
             recipient_email?.trim() || null,
             recipient_phone?.trim() || null,
             generatedCertNo,
-            template_id || null,
+            resolvedTemplateId,
             certificate_type,
             award_title,
             achievement_description,
@@ -235,14 +245,14 @@ export async function POST(request: any, context: any) {
             issue_date,
             status,
             staffId,
-            JSON.stringify(custom_data),
+            JSON.stringify(mergedCustomData),
         ]);
         const targetRecipientId = cleanType === 'student' ? (student_id ? Number(student_id) : null) : cleanType === 'teacher' ? (teacher_id ? Number(teacher_id) : null) : cleanType === 'officer' ? (officer_id ? Number(officer_id) : null) : null;
         try {
             await queryDb(
-                `INSERT INTO website_issued_documents (website_id, template_id, task_type, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
-                 VALUES ($1, $2, 'certificate', 'student_certificate', $3, $4, $5, $6, $7)`,
-                [website.id, template_id || null, generatedCertNo, cleanType, targetRecipientId, JSON.stringify({ recipient_name, recipient_designation, award_title, certificate_type, event_date, issue_date }), staffId]
+                `INSERT INTO website_issued_documents (website_id, template_id, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
+                 VALUES ($1, $2, 'certificate', $3, $4, $5, $6, $7)`,
+                [website.id, resolvedTemplateId, generatedCertNo, cleanType, targetRecipientId, JSON.stringify({ recipient_name, recipient_designation, award_title, certificate_type, event_date, issue_date }), staffId]
             );
         } catch {}
         await invalidateDocumentsCache(website.id);

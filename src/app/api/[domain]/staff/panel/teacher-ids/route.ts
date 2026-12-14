@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { getTeacherActionPermissions, verifyTeacherStaffAccess } from 'src/lib/middleware/teacher-auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { fetchTeacherSettingsCache } from 'src/lib/redis/redisClient';
+import { resolveWebsiteTemplateIdForTask } from 'src/lib/templates/documentPuckService';
 
 const TEACHER_ID_MODULES = ['documents', 'teacher-id-card-download', 'teacher-id-card-templates', 'teacher-id-card'];
 
@@ -173,6 +174,12 @@ export async function POST(request: any, context: any) {
             getWebsiteAcademicConfig(website),
             getIdCardPrefix(website.id),
         ]);
+        const resolvedTemplateId = await resolveWebsiteTemplateIdForTask(
+            Number(website.id),
+            'teacher_id_card',
+            template_id,
+            staffId ? Number(staffId) : null
+        );
         const issuedCards: any[] = [];
         for (const t of teachersRes.rows) {
             const cardNumber = `${idPrefix}${t.id}`;
@@ -201,7 +208,7 @@ export async function POST(request: any, context: any) {
                 website.id,
                 t.id,
                 cardNumber,
-                template_id || null,
+                resolvedTemplateId,
                 academicConfig.use_department ? (t.department_id || null) : null,
                 t.designation_id || null,
                 issue_date,

@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import useTranslation from 'next-translate/useTranslation';
 import {
     FiTerminal,
     FiBarChart2,
@@ -115,6 +116,7 @@ export const DEVELOPER_NAV_SECTIONS = ADMIN_NAV_SECTIONS;
 export { isDeveloperLinkAllowed, getAllowedDeveloperLinks };
 
 export default function DeveloperSidebar({ isOpen, onClose, currentUser = null }: any) {
+    const { t } = useTranslation('common');
     const pathname = usePathname();
     const router = useRouter();
     const isLinkAllowed = (link: any) => isDeveloperLinkAllowed(link, currentUser);
@@ -141,10 +143,10 @@ export default function DeveloperSidebar({ isOpen, onClose, currentUser = null }
     };
     const navContent = (<div className="flex flex-col h-full overflow-y-auto">
       {onClose && (<div className="h-12 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 md:hidden sticky top-0 z-10">
-          <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Navigation</span>
-          <button type="button" onClick={onClose} className="inline-flex items-center gap-1 text-xs font-normal text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 cursor-pointer" aria-label="Close navigation">
+          <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{t('Navigation')}</span>
+          <button type="button" onClick={onClose} className="inline-flex items-center gap-1 text-xs font-normal text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 cursor-pointer" aria-label={t('Close')}>
             <FiX className="w-3.5 h-3.5"/>
-            <span>Close</span>
+            <span>{t('Close')}</span>
           </button>
         </div>)}
 
@@ -155,7 +157,7 @@ export default function DeveloperSidebar({ isOpen, onClose, currentUser = null }
                 return null;
             return (<div key={section.title} className="space-y-0.5">
               <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 px-2.5 py-1">
-                {section.title}
+                {t(section.title)}
               </div>
               {visibleLinks.map((link: any) => {
                     const active = isLinkActive(link);
@@ -164,7 +166,7 @@ export default function DeveloperSidebar({ isOpen, onClose, currentUser = null }
                             ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-medium'
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 font-normal'}`}>
                     {Icon && <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}/>}
-                    <span className="truncate">{link.label}</span>
+                    <span className="truncate">{t(link.label)}</span>
                   </Link>);
                 })}
             </div>);
@@ -174,11 +176,11 @@ export default function DeveloperSidebar({ isOpen, onClose, currentUser = null }
       <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 sticky bottom-0">
         <Link href="/" onClick={onClose} className="flex items-center justify-center gap-1.5 w-full py-1.5 px-3 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-normal transition-colors">
           <FiHome className="w-3.5 h-3.5 shrink-0"/>
-          <span>Home</span>
+          <span>{t('Home')}</span>
         </Link>
         <button type="button" onClick={handleLogout} className="flex items-center justify-center gap-1.5 w-full py-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-900 text-xs font-normal transition-colors cursor-pointer">
           <FiLogOut className="w-3.5 h-3.5 shrink-0"/>
-          <span>Logout</span>
+          <span>{t('Logout')}</span>
         </button>
       </div>
     </div>);

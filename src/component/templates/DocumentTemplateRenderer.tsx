@@ -4,6 +4,8 @@ import { Render } from '@puckeditor/core';
 import { DOCUMENT_PUCK_CONFIG, interpolateDocumentText, interpolatePuckData } from './documentPuckConfig';
 import { ID_CARD_PUCK_CONFIG, interpolateIdCardPuckData } from './idCardPuckConfig';
 import { isIdCardPuckLayout, toCardPixels } from 'src/lib/templates/idCardPuckStarter';
+import { isLayeredCanvasData } from 'src/lib/templates/layeredCanvas';
+import LayeredCanvasRenderer from './LayeredCanvasRenderer';
 import { normalizePuckData } from 'src/lib/themes/types';
 
 export function hasDocumentPuckLayout(template: any, side: 'front' | 'back' = 'front'): boolean {
@@ -11,6 +13,7 @@ export function hasDocumentPuckLayout(template: any, side: 'front' | 'back' = 'f
     const raw = side === 'back'
         ? (template.custom_puck_back_data || template.puck_back_data)
         : (template.custom_puck_data || template.puck_data);
+    if (isLayeredCanvasData(raw)) return true;
     const parsed = normalizePuckData(raw);
     return Array.isArray(parsed.content) && parsed.content.length > 0;
 }
@@ -35,6 +38,18 @@ export default function DocumentTemplateRenderer({
     const rawPuck = side === 'back'
         ? (template.custom_puck_back_data || template.puck_back_data)
         : (template.custom_puck_data || template.puck_data);
+
+    if (isLayeredCanvasData(rawPuck)) {
+        return (
+            <LayeredCanvasRenderer
+                canvasData={rawPuck}
+                replacements={replacements}
+                className={className}
+                style={style}
+            />
+        );
+    }
+
     const parsedPuck = normalizePuckData(rawPuck);
 
     if (Array.isArray(parsedPuck.content) && parsedPuck.content.length > 0) {

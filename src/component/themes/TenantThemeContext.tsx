@@ -115,10 +115,10 @@ export function useThemeCardStyle() {
         }
 
         const radius = variant === 'editorial' ? '0px' : (cardStyles.borderRadius || designTokens.borderRadius || '16px');
-        const inlineStyle: React.CSSProperties = {
+        const inlineStyle: React.CSSProperties & Record<string, any> = {
             borderRadius: radius,
         };
-        if (cardStyles.backgroundColor) inlineStyle.backgroundColor = cardStyles.backgroundColor;
+        if (cardStyles.backgroundColor) inlineStyle['--theme-card-bg'] = cardStyles.backgroundColor;
         if (cardStyles.borderColor) inlineStyle.borderColor = cardStyles.borderColor;
         if (variant === 'accent-top' && (cardStyles.accentColor || designTokens.primaryColor)) {
             inlineStyle.borderTopColor = cardStyles.accentColor || designTokens.primaryColor;
@@ -248,7 +248,27 @@ export function TenantThemeProvider({
             --theme-border: ${designTokens.borderColor || '#e2e8f0'};
             --theme-radius: ${designTokens.borderRadius || '16px'};
             --theme-btn-radius: ${designTokens.buttonRadius || '12px'};
+            background-color: var(--theme-bg);
+            color: var(--theme-text);
             font-family: ${bodyStack};
+          }
+          html.dark .tenant-home-theme-scope {
+            --theme-bg: #020617;
+            --theme-surface: #0f172a;
+            --theme-text: #f1f5f9;
+            --theme-muted: #94a3b8;
+            --theme-border: #1e293b;
+            background-color: #020617;
+            color: #f1f5f9;
+          }
+          .tenant-home-theme-scope .tenant-themed-card {
+            background-color: var(--theme-card-bg, var(--theme-surface));
+            border-color: var(--theme-border);
+          }
+          html.dark .tenant-home-theme-scope .tenant-themed-card {
+            background-color: #0f172a;
+            border-color: #1e293b;
+            color: #f1f5f9;
           }
           .tenant-home-theme-scope h1,
           .tenant-home-theme-scope h2,

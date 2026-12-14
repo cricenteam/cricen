@@ -110,6 +110,41 @@ export function resolveControlMetadata(slug: string, panelType = 'staff'): Contr
     };
   }
 
+  if (panelType === 'learner') {
+    const learnerDescriptions: Record<string, string> = {
+      'learner-dashboard': 'Enrolled courses overview, video playlists, study materials, and progress',
+      'learner-payments': 'Course fee invoices, receipts, and payment transactions',
+      'learner-course-chat': 'Direct instructor discussions and course community threads',
+      'learner-profile': 'Learner personal credentials, bio, and enrolled cohort settings',
+    };
+    const cleanName = slug.replace(/^learner-?/, '').trim() || 'Dashboard';
+    const name = `Learner ${toTitleCase(cleanName)}`;
+    return {
+      name,
+      category: 'Learner Panel',
+      icon: 'BiBookReader',
+      description: learnerDescriptions[slug] || `Learner portal for ${toTitleCase(cleanName).toLowerCase()}`,
+    };
+  }
+
+  if (panelType === 'applicant') {
+    const applicantDescriptions: Record<string, string> = {
+      'applicant-dashboard': 'Admission application tracking, status alerts, and admission results',
+      'applicant-circulars': 'Browse active admission circulars and submit online applications',
+      'applicant-payments': 'Admission application fee & enrollment fee payments',
+      'applicant-admit-cards': 'Download printed admission exam admit cards and seat allocations',
+      'applicant-profile': 'Applicant personal details, guardian contacts, and academic transcripts',
+    };
+    const cleanName = slug.replace(/^applicant-?/, '').trim() || 'Dashboard';
+    const name = `Applicant ${toTitleCase(cleanName)}`;
+    return {
+      name,
+      category: 'Applicant Panel',
+      icon: 'BiUserPlus',
+      description: applicantDescriptions[slug] || `Applicant portal for ${toTitleCase(cleanName).toLowerCase()}`,
+    };
+  }
+
   let category = 'General Management';
   let icon = 'BiGridAlt';
 
@@ -321,6 +356,62 @@ export async function seedControlModules(): Promise<{ success: boolean; control_
       });
     }
     console.log(`-> Discovered ${officerSubDirs.length + 1} officer panel modules from (officer)/officer/*`);
+  }
+
+  const learnerDir = path.resolve(process.cwd(), 'src/app/[domain]/(learner)/learner');
+  if (fs.existsSync(learnerDir)) {
+    allModulesToInsert.push({
+      slug: 'learner-dashboard',
+      ...resolveControlMetadata('learner-dashboard', 'learner'),
+      path: '/learner',
+    });
+
+    const entries = fs.readdirSync(learnerDir, { withFileTypes: true });
+    const learnerSubDirs = entries
+      .filter((e) => e.isDirectory() && !e.name.startsWith('['))
+      .map((e) => e.name);
+
+    for (const sub of learnerSubDirs) {
+      const slug = `learner-${sub}`;
+      const meta = resolveControlMetadata(slug, 'learner');
+      allModulesToInsert.push({
+        slug,
+        name: meta.name,
+        path: `/learner/${sub}`,
+        category: meta.category,
+        description: meta.description,
+        icon: meta.icon,
+      });
+    }
+    console.log(`-> Discovered ${learnerSubDirs.length + 1} learner panel modules from (learner)/learner/*`);
+  }
+
+  const applicantDir = path.resolve(process.cwd(), 'src/app/[domain]/(applicant)/applicant');
+  if (fs.existsSync(applicantDir)) {
+    allModulesToInsert.push({
+      slug: 'applicant-dashboard',
+      ...resolveControlMetadata('applicant-dashboard', 'applicant'),
+      path: '/applicant',
+    });
+
+    const entries = fs.readdirSync(applicantDir, { withFileTypes: true });
+    const applicantSubDirs = entries
+      .filter((e) => e.isDirectory() && !e.name.startsWith('['))
+      .map((e) => e.name);
+
+    for (const sub of applicantSubDirs) {
+      const slug = `applicant-${sub}`;
+      const meta = resolveControlMetadata(slug, 'applicant');
+      allModulesToInsert.push({
+        slug,
+        name: meta.name,
+        path: `/applicant/${sub}`,
+        category: meta.category,
+        description: meta.description,
+        icon: meta.icon,
+      });
+    }
+    console.log(`-> Discovered ${applicantSubDirs.length + 1} applicant panel modules from (applicant)/applicant/*`);
   }
 
   console.log(`-> Total control modules to insert/update: ${allModulesToInsert.length}`);

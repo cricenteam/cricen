@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { verifyStaffModuleAccess, getStaffModuleActionPermissions } from 'src/lib/middleware/staff';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { fetchDocumentsCache, invalidateClubsCache, invalidateDocumentsCache } from 'src/lib/redis/redisClient';
+import { resolveWebsiteTemplateIdForTask } from 'src/lib/templates/documentPuckService';
 
 const CLUB_CARD_MODULES = [
     'documents',
@@ -199,6 +200,12 @@ export async function POST(request: any, context: any) {
             return exp.toISOString().split('T')[0];
         })();
 
+        const resolvedTemplateId = await resolveWebsiteTemplateIdForTask(
+            Number(website.id),
+            'club_member_card',
+            template_id,
+            staffId ? Number(staffId) : null
+        );
         const issuedCards: any[] = [];
         for (const m of membersRes.rows) {
             const cardNumber = `CLB-${m.club_id}-${m.registration_no || m.student_id}`;
@@ -228,7 +235,7 @@ export async function POST(request: any, context: any) {
                     m.club_id,
                     m.student_id,
                     cardNumber,
-                    template_id || null,
+                    resolvedTemplateId,
                     m.role || 'member',
                     issue_date,
                     defaultExpiry,
@@ -242,9 +249,9 @@ export async function POST(request: any, context: any) {
             issuedCards.push(ins.rows[0]);
             try {
                 await queryDb(
-                    `INSERT INTO website_issued_documents (website_id, template_id, task_type, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
-                     VALUES ($1, $2, 'club_member_card', 'club_member_card', $3, 'club_member', $4, $5, $6)`,
-                    [website.id, template_id || null, cardNumber, m.student_id, JSON.stringify({ club_name: m.club_name, role: m.role, valid_upto }), staffId]
+                    `INSERT INTO website_issued_documents (website_id, template_id, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
+                     VALUES ($1, $2, 'club_member_card', $3, 'club_member', $4, $5, $6)`,
+                    [website.id, resolvedTemplateId, cardNumber, m.student_id, JSON.stringify({ club_name: m.club_name, role: m.role, valid_upto }), staffId]
                 );
             } catch {}
         }

@@ -200,7 +200,7 @@ export default function AdminPaymentsPage() {
               </span>)}
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Monitor SSLCommerz transactions, collect developer manual payments, and manage instant subscription provisioning.
+            Monitor PayStation transactions, collect developer manual payments, and manage instant subscription provisioning.
           </p>
         </div>
 

@@ -224,6 +224,10 @@ export async function POST(request: any) {
         const maxStorageMb = data.max_storage_mb !== undefined ? Math.max(100, Number(data.max_storage_mb)) : 5120;
         const isAvailableStudentPanel = data.is_available_student_panel !== undefined ? Boolean(data.is_available_student_panel) : true;
         const isAvailableTeacherPanel = data.is_available_teacher_panel !== undefined ? Boolean(data.is_available_teacher_panel) : true;
+        const isAvailableStaffPanel = data.is_available_staff_panel !== undefined ? Boolean(data.is_available_staff_panel) : true;
+        const isAvailableOfficerPanel = data.is_available_officer_panel !== undefined ? Boolean(data.is_available_officer_panel) : true;
+        const isAvailableApplicantPanel = data.is_available_applicant_panel !== undefined ? Boolean(data.is_available_applicant_panel) : true;
+        const isAvailableLearnerPanel = data.is_available_learner_panel !== undefined ? Boolean(data.is_available_learner_panel) : true;
         const isAvailableCustomDomain = data.is_available_custom_domain !== undefined ? Boolean(data.is_available_custom_domain) : false;
         const isSmsAllowed = data.is_sms_allowed !== undefined ? Boolean(data.is_sms_allowed) : false;
         const monthlySmsLimit = isSmsAllowed ? Math.max(0, Number(data.monthly_sms_limit ?? 0) || 0) : 0;
@@ -266,7 +270,9 @@ export async function POST(request: any) {
         bdt_per_month, usd_per_month, eur_per_month, gbp_per_month, aud_per_month, cad_per_month,
         discount_percentage,
         max_students, max_teachers, max_staff, max_storage_mb,
-        is_available_student_panel, is_available_teacher_panel, is_available_custom_domain,
+        is_available_student_panel, is_available_teacher_panel,
+        is_available_staff_panel, is_available_officer_panel, is_available_applicant_panel, is_available_learner_panel,
+        is_available_custom_domain,
         is_sms_allowed, monthly_sms_limit, monthly_mail_limit, is_course_allowed, max_courses,
         features, is_popular, is_public, is_active, grace_period, sort_order
       ) VALUES (
@@ -274,16 +280,20 @@ export async function POST(request: any) {
         $6, $7, $8, $9, $10, $11,
         $12,
         $13, $14, $15, $16,
-        $17, $18, $19,
-        $20, $21, $22, $23, $24,
-        $25::jsonb, $26, $27, $28, $29, $30
+        $17, $18,
+        $19, $20, $21, $22,
+        $23,
+        $24, $25, $26, $27, $28,
+        $29::jsonb, $30, $31, $32, $33, $34
       )
       RETURNING *`, [
             name, slug, shortDescription, tagline, description,
             bdtPerMonth, usdPerMonth, eurPerMonth, gbpPerMonth, audPerMonth, cadPerMonth,
             discountPercentage,
             maxStudents, maxTeachers, maxStaff, maxStorageMb,
-            isAvailableStudentPanel, isAvailableTeacherPanel, isAvailableCustomDomain,
+            isAvailableStudentPanel, isAvailableTeacherPanel,
+            isAvailableStaffPanel, isAvailableOfficerPanel, isAvailableApplicantPanel, isAvailableLearnerPanel,
+            isAvailableCustomDomain,
             isSmsAllowed, monthlySmsLimit, monthlyMailLimit, isCourseAllowed, maxCourses,
             features, isPopular, isPublic, isActive, gracePeriod, sortOrder
         ]);
@@ -383,6 +393,18 @@ export async function PUT(request: any) {
         const isAvailableTeacherPanel = data.is_available_teacher_panel !== undefined
             ? Boolean(data.is_available_teacher_panel)
             : (current.is_available_teacher_panel !== undefined ? Boolean(current.is_available_teacher_panel) : true);
+        const isAvailableStaffPanel = data.is_available_staff_panel !== undefined
+            ? Boolean(data.is_available_staff_panel)
+            : (current.is_available_staff_panel !== undefined ? Boolean(current.is_available_staff_panel) : true);
+        const isAvailableOfficerPanel = data.is_available_officer_panel !== undefined
+            ? Boolean(data.is_available_officer_panel)
+            : (current.is_available_officer_panel !== undefined ? Boolean(current.is_available_officer_panel) : true);
+        const isAvailableApplicantPanel = data.is_available_applicant_panel !== undefined
+            ? Boolean(data.is_available_applicant_panel)
+            : (current.is_available_applicant_panel !== undefined ? Boolean(current.is_available_applicant_panel) : true);
+        const isAvailableLearnerPanel = data.is_available_learner_panel !== undefined
+            ? Boolean(data.is_available_learner_panel)
+            : (current.is_available_learner_panel !== undefined ? Boolean(current.is_available_learner_panel) : true);
         const isAvailableCustomDomain = data.is_available_custom_domain !== undefined
             ? Boolean(data.is_available_custom_domain)
             : (current.is_available_custom_domain !== undefined ? Boolean(current.is_available_custom_domain) : false);
@@ -431,25 +453,31 @@ export async function PUT(request: any) {
            max_storage_mb = $16,
            is_available_student_panel = $17,
            is_available_teacher_panel = $18,
-           is_available_custom_domain = $19,
-           is_sms_allowed = $20,
-           monthly_sms_limit = $21,
-           monthly_mail_limit = $22,
-           is_course_allowed = $23,
-           max_courses = $24,
-           features = $25::jsonb,
-           is_popular = $26,
-           is_public = $27,
-           is_active = $28,
-           grace_period = $29,
-           sort_order = $30,
+           is_available_staff_panel = $19,
+           is_available_officer_panel = $20,
+           is_available_applicant_panel = $21,
+           is_available_learner_panel = $22,
+           is_available_custom_domain = $23,
+           is_sms_allowed = $24,
+           monthly_sms_limit = $25,
+           monthly_mail_limit = $26,
+           is_course_allowed = $27,
+           max_courses = $28,
+           features = $29::jsonb,
+           is_popular = $30,
+           is_public = $31,
+           is_active = $32,
+           grace_period = $33,
+           sort_order = $34,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $31`, [
+       WHERE id = $35`, [
             name, slug, shortDescription, tagline, description,
             bdtPerMonth, usdPerMonth, eurPerMonth, gbpPerMonth, audPerMonth, cadPerMonth,
             discountPercentage,
             maxStudents, maxTeachers, maxStaff, maxStorageMb,
-            isAvailableStudentPanel, isAvailableTeacherPanel, isAvailableCustomDomain,
+            isAvailableStudentPanel, isAvailableTeacherPanel,
+            isAvailableStaffPanel, isAvailableOfficerPanel, isAvailableApplicantPanel, isAvailableLearnerPanel,
+            isAvailableCustomDomain,
             isSmsAllowed, monthlySmsLimit, monthlyMailLimit, isCourseAllowed, maxCourses,
             featuresJson, isPopular, isPublic, isActive, gracePeriod, sortOrder,
             Number(id)

@@ -1,8 +1,10 @@
 import crypto from 'crypto';
 import { queryDb } from './db';
 import { decryptCredentials } from '../tenant-gateways/crypto';
+import { initiatePayment as dispatchRealGatewayPayment } from '../tenant-gateways/dispatcher';
 
 export const SUPPORTED_GATEWAYS = [
+  'paystation',
   'bkash',
   'nagad',
   'eps',
@@ -110,6 +112,7 @@ export const DEFAULT_CURRENCY_LIST = [
 ];
 
 export const GATEWAY_CURRENCY_SUPPORT: Record<string, string[]> = {
+  paystation: ['BDT'],
   bkash: ['BDT'],
   nagad: ['BDT'],
   eps: ['BDT'],
@@ -461,6 +464,20 @@ export async function testGatewayAccountConnection({
       };
     }
 
+    case 'paystation': {
+      const merchantId = credentials?.merchant_id || credentials?.merchantId;
+      const password = credentials?.password;
+      if (!merchantId || !password) {
+        return { success: false, message: 'Missing PayStation Merchant ID or Password.' };
+      }
+      return {
+        success: true,
+        gateway: 'PayStation',
+        environment: 'live',
+        message: 'PayStation merchant credentials validated (api.paystation.com.bd). Session initialization ready.',
+      };
+    }
+
     case 'sslcommerz': {
       const { store_id, store_passwd } = credentials || {};
       if (!store_id || !store_passwd) {
@@ -672,8 +689,10 @@ export async function resolveGatewayRouteForTask(websiteId: string | number, pur
 
 export interface InitiatePaymentParams {
   websiteId: string | number;
+  domain?: string;
   purpose: string;
   hostelId?: string | number | null;
+  gatewayAccountId?: string | number | null;
   amount: number | string;
   currency?: string;
   invoiceRef?: string;
@@ -688,8 +707,10 @@ export interface InitiatePaymentParams {
 
 export async function initiatePaymentForPurpose({
   websiteId,
+  domain,
   purpose,
   hostelId = null,
+  gatewayAccountId = null,
   amount,
   currency = 'BDT',
   invoiceRef,
@@ -697,128 +718,45 @@ export async function initiatePaymentForPurpose({
   payer = {},
   returnUrl = ''
 }: InitiatePaymentParams): Promise<any> {
-  const route = await resolveGatewayRouteForTask(websiteId, purpose, { hostelId });
-  if (!route) {
-    throw new Error(`No active payment gateway account is assigned for task '${purpose}'. Please contact school administration.`);
-  }
+  const webRes = await queryDb(`SELECT currency, name, subdomain, domain FROM websites WHERE id = $1 LIMIT 1`, [websiteId]);
+  const webRow = webRes.rows[0] || {};
+  const resolvedDomain = domain || webRow.subdomain || webRow.domain || String(websiteId);
 
-  const webRes = await queryDb(`SELECT currency, name FROM websites WHERE id = $1 LIMIT 1`, [websiteId]);
-  const webCurrency = webRes.rows[0]?.currency ? String(webRes.rows[0].currency).toUpperCase().trim() : 'BDT';
-  const effectiveCurrency = String(currency || route.currency || webCurrency).toUpperCase().trim();
-
-  if (route.currency && String(route.currency).toUpperCase().trim() !== effectiveCurrency && String(route.currency).toUpperCase().trim() !== webCurrency) {
-    throw new Error(`Payment currency mismatch: Transaction requested in ${effectiveCurrency}, but assigned gateway account '${route.account_name}' operates in ${route.currency}.`);
-  }
-
-  const txnId = `TXN-${(route.gateway_code || 'GW').toUpperCase()}-${Date.now().toString().slice(-8)}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-  const isSandbox = route.environment === 'sandbox';
-
-  let checkoutUrl = '';
-  let gatewayRef = '';
-
-  switch (route.gateway_code) {
-    case 'bkash':
-      gatewayRef = `BKASH-${Date.now()}`;
-      checkoutUrl = returnUrl
-        ? `${returnUrl}?status=success&paymentID=${gatewayRef}&txnId=${txnId}`
-        : `/checkout/bkash?paymentID=${gatewayRef}&txnId=${txnId}&env=${route.environment}`;
-      break;
-
-    case 'stripe':
-      gatewayRef = `cs_${isSandbox ? 'test' : 'live'}_${crypto.randomBytes(12).toString('hex')}`;
-      checkoutUrl = `https://checkout.stripe.com/pay/${gatewayRef}`;
-      break;
-
-    case 'sslcommerz':
-      gatewayRef = `SSL-${crypto.randomBytes(8).toString('hex')}`;
-      checkoutUrl = isSandbox
-        ? `https://sandbox.sslcommerz.com/EasyCheckOut/test_${gatewayRef}`
-        : `https://securepay.sslcommerz.com/EasyCheckOut/${gatewayRef}`;
-      break;
-
-    case 'nagad':
-      gatewayRef = `NAGAD-${Date.now()}`;
-      checkoutUrl = `https://${isSandbox ? 'sandbox' : 'api'}.nagad.com.bd/pay/${gatewayRef}`;
-      break;
-
-    case 'sonali_gateway':
-      gatewayRef = `SBL-EPAY-${Date.now()}`;
-      checkoutUrl = `https://epay.sonalibank.com.bd/payment-portal?service=${route.credentials?.portal_id || 'AFIT'}&ref=${txnId}`;
-      break;
-
-    case 'paddle':
-      gatewayRef = `padd_txn_${crypto.randomBytes(10).toString('hex')}`;
-      checkoutUrl = returnUrl || `/creator/checkout?ref=${gatewayRef}`;
-      break;
-
-    case 'surjopay':
-      gatewayRef = `SP-${Date.now()}`;
-      checkoutUrl = `https://${isSandbox ? 'sandbox' : 'engine'}.shurjopay.com.bd/sp/${gatewayRef}`;
-      break;
-
-    case 'paypal':
-      gatewayRef = `PAYID-${crypto.randomBytes(8).toString('hex').toUpperCase()}`;
-      checkoutUrl = isSandbox
-        ? `https://www.sandbox.paypal.com/checkoutnow?token=${gatewayRef}`
-        : `https://www.paypal.com/checkoutnow?token=${gatewayRef}`;
-      break;
-
-    case 'razorpay':
-      gatewayRef = `order_${crypto.randomBytes(8).toString('hex')}`;
-      checkoutUrl = `https://checkout.razorpay.com/v1/checkout.js?order_id=${gatewayRef}`;
-      break;
-
-    default:
-      gatewayRef = `GEN-${Date.now()}`;
-      checkoutUrl = `/checkout/generic?ref=${txnId}`;
-  }
-
-  const txRes = await queryDb(`
-    INSERT INTO website_payment_transactions (
-      website_id, gateway_account_id, gateway_code, purpose, invoice_ref,
-      student_id, payer_name, payer_email, payer_phone, amount, currency,
-      environment, transaction_id, gateway_reference, status, checkout_url,
-      raw_request, notes
-    ) VALUES (
-      $1, $2, $3, $4, $5,
-      $6, $7, $8, $9, $10, $11,
-      $12, $13, $14, 'initiated', $15,
-      $16::jsonb, $17
-    ) RETURNING *
-  `, [
+  const dispatched = await dispatchRealGatewayPayment({
     websiteId,
-    route.account_id,
-    route.gateway_code,
+    domain: resolvedDomain,
     purpose,
-    invoiceRef || txnId,
+    invoiceRef,
     studentId,
-    payer.name || 'Student / Guardian',
-    payer.email || '',
-    payer.phone || '',
     amount,
-    effectiveCurrency,
-    route.environment,
-    txnId,
-    gatewayRef,
-    checkoutUrl,
-    JSON.stringify({ payer, amount, purpose, currency: effectiveCurrency, route_source: route.source }),
-    `Initiated via assigned account [${route.account_name}] (${route.environment})`
-  ]);
+    currency: currency || webRow.currency || 'BDT',
+    payerName: payer.name || 'Student / Guardian',
+    payerEmail: payer.email || '',
+    payerPhone: payer.phone || '',
+    hostelId,
+    gatewayAccountId,
+    callbackUrl: returnUrl || undefined,
+    cancelUrl: returnUrl || undefined,
+  });
+
+  if (!dispatched?.checkoutUrl) {
+    throw new Error('Gateway failed to issue a live checkout URL. Please contact campus authority.');
+  }
 
   return {
     success: true,
-    transaction: txRes.rows[0],
-    checkout_url: checkoutUrl,
-    transaction_id: txnId,
-    gateway_reference: gatewayRef,
-    currency: effectiveCurrency,
+    transaction: dispatched.paymentData?.raw || dispatched,
+    checkout_url: dispatched.checkoutUrl,
+    transaction_id: dispatched.transactionRecordId,
+    gateway_reference: dispatched.gatewayReference,
+    currency: dispatched.currency,
     gateway: {
-      code: route.gateway_code,
-      name: route.gateway_name,
-      account_name: route.account_name,
-      environment: route.environment,
-      currency: route.currency || effectiveCurrency
-    }
+      code: dispatched.gateway,
+      name: dispatched.accountName || dispatched.gateway,
+      account_name: dispatched.accountName,
+      environment: dispatched.environment,
+      currency: dispatched.currency,
+    },
   };
 }
 

@@ -4,8 +4,11 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import Link from 'next/link';
+import useTranslation from 'next-translate/useTranslation';
+import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 const Navbar = () => {
     const router = useRouter();
+    const { t } = useTranslation('common');
     const { studentSidebar, setStudentSidebar, website, tenantUrl, getApiEndpoint, theme, isDark, toggleTheme, } = useContext<any>(TenantWebsiteContext);
     const [student, setStudent] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
@@ -60,17 +63,18 @@ const Navbar = () => {
       </div>
 
       <div className="flex items-center gap-2">
+        <LanguageSwitcher scope="website" variant="compact" />
 
         <button type="button" onClick={toggleTheme} className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
-          {isDark ? 'Light' : 'Dark'}
+          {isDark ? t('controls.light') : t('controls.dark')}
         </button>
 
         <Link href={tenantUrl('/student/profile')} className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
           {student ? student.name : 'Student Profile'}
         </Link>
 
-        <button type="button" onClick={handleLogout} className="px-2.5 py-1 rounded border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-xs font-medium transition-colors cursor-pointer">
-          Sign Out
+        <button type="button" onClick={handleLogout} className="px-2.5 py-1 rounded border border-secondary/30 bg-secondary/10 text-secondary hover:bg-secondary/20 text-xs font-medium transition-colors cursor-pointer">
+          {t('nav.signOut')}
         </button>
       </div>
     </nav>);

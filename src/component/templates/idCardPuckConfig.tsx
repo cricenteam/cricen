@@ -3,6 +3,7 @@ import React from 'react';
 import { ComponentConfig, Config } from '@puckeditor/core';
 import { normalizePuckData, PuckDataShape } from 'src/lib/themes/types';
 import { toCardPixels } from 'src/lib/templates/idCardPuckStarter';
+import { generateQrMatrix } from 'src/lib/templates/qrGenerator';
 import { createColorPickerField } from 'src/component/themes/puckFields';
 import { InlinePuckText } from 'src/component/themes/blocks/InlinePuckText';
 import { createShapeBlockConfig } from 'src/component/puck/ShapeBlock';
@@ -81,34 +82,8 @@ function parsePipeRows(text: string): Array<{ label: string; value: string }> {
         });
 }
 
-function buildDeterministicMatrix(seedText: string, size = 13): boolean[][] {
-    const str = String(seedText || 'ID-VERIFY');
-    let hash = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-        hash ^= str.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-    }
-    const grid: boolean[][] = [];
-    for (let r = 0; r < size; r++) {
-        const row: boolean[] = [];
-        for (let c = 0; c < size; c++) {
-            const inTL = r < 4 && c < 4;
-            const inTR = r < 4 && c >= size - 4;
-            const inBL = r >= size - 4 && c < 4;
-            if (inTL || inTR || inBL) {
-                const rr = r >= size - 4 ? r - (size - 4) : r;
-                const cc = c >= size - 4 ? c - (size - 4) : c;
-                const border = rr === 0 || rr === 3 || cc === 0 || cc === 3;
-                const center = rr >= 1 && rr <= 2 && cc >= 1 && cc <= 2 && (rr === 1 || cc === 1);
-                row.push(border || center);
-            } else {
-                hash = Math.imul(hash ^ (r * 31 + c * 17), 16777619);
-                row.push(((hash >>> 0) % 10) < 5);
-            }
-        }
-        grid.push(row);
-    }
-    return grid;
+function buildDeterministicMatrix(seedText: string): boolean[][] {
+    return generateQrMatrix(seedText || 'ID-VERIFY');
 }
 
 function buildBarcodeBars(seedText: string): Array<{ x: number; w: number }> {
@@ -886,7 +861,8 @@ export const IdQrCode: ComponentConfig<any> = {
     render: (props: any) => {
         const replacements = props.puck?.metadata?.previewReplacements;
         const resolvedVal = interpolateIdText(props.value, replacements);
-        const grid = buildDeterministicMatrix(resolvedVal, 13);
+        const grid = buildDeterministicMatrix(resolvedVal);
+        const gridSize = grid.length || 21;
         const sz = Number(props.sizePx || props.width) || 48;
         const fg = props.fgColor || '#0f172a';
         const bg = props.bgColor || '#ffffff';
@@ -911,8 +887,8 @@ export const IdQrCode: ComponentConfig<any> = {
                         boxSizing: 'border-box',
                     }}
                 >
-                    <svg viewBox="0 0 13 13" style={{ width: '100%', height: props.showCaption ? '82%' : '100%', shapeRendering: 'crispEdges' }}>
-                        <rect width="13" height="13" fill={bg} />
+                    <svg viewBox={`0 0 ${gridSize} ${gridSize}`} style={{ width: '100%', height: props.showCaption ? '82%' : '100%', shapeRendering: 'crispEdges' }}>
+                        <rect width={gridSize} height={gridSize} fill={bg} />
                         {grid.map((row, r) =>
                             row.map((cell, c) =>
                                 cell ? <rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" fill={fg} /> : null

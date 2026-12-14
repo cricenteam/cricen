@@ -4,11 +4,14 @@ import React, { useContext, useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
+import useTranslation from 'next-translate/useTranslation';
+import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 
 export default function LearnerShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { t } = useTranslation('common');
   const { website, tenantUrl, getApiEndpoint, isDark, toggleTheme } = useContext<any>(TenantWebsiteContext);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -69,12 +72,13 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
           </Link>
         </div>
         <div className="flex items-center gap-2">
+          <LanguageSwitcher scope="website" variant="compact" />
           <button
             type="button"
             onClick={toggleTheme}
             className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium cursor-pointer"
           >
-            {isDark ? 'Light' : 'Dark'}
+            {isDark ? t('controls.light') : t('controls.dark')}
           </button>
           <Link
             href={tenantUrl('/learner/profile')}

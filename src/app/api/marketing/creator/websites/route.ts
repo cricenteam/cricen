@@ -1891,6 +1891,15 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       updates.push(`currency = $${idx++}`);
       values.push(String(body.currency).trim().toUpperCase());
     }
+    const rawLang = body.default_language ?? body.defaultLanguage;
+    if (rawLang !== undefined) {
+      const normalizedLang = String(rawLang).trim().toLowerCase();
+      const allowedLang = ['en', 'bn', 'ar', 'hi', 'ur', 'es', 'fr', 'tr', 'id', 'ms'].includes(normalizedLang)
+        ? normalizedLang
+        : 'en';
+      updates.push(`default_language = $${idx++}`);
+      values.push(allowedLang);
+    }
     if (body.maintenance_message !== undefined) {
       updates.push(`maintenance_message = $${idx++}`);
       values.push(String(body.maintenance_message).trim());
@@ -1988,6 +1997,7 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       message: "Website updated successfully.",
       website: {
         ...updated,
+        default_language: updated.default_language || 'en',
         is_published: updated.status === "active" && !updated.is_maintenance_mode,
         theme_config: {
           primaryColor: updated.primary_color || "#1e40af",

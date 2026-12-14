@@ -1,5 +1,7 @@
+'use client';
 import React from 'react';
 import Link from 'next/link';
+import useTranslation from 'next-translate/useTranslation';
 import {
   BiLockAlt,
   BiShuffle,
@@ -12,7 +14,7 @@ const SUMMARY_CARDS = [
   {
     icon: <BiCreditCard />,
     title: '10 Domestic & Global Gateways',
-    desc: 'Connect bKash, Nagad, EPS, SSLCommerz, shurjoPay, Sonali Bank, Pubali Bank & Bangla QR, Stripe, PayPal, and Paddle.',
+    desc: 'Connect PayStation, bKash, Nagad, EPS, SSLCommerz, shurjoPay, Sonali Bank, Pubali Bank & Bangla QR, Stripe, PayPal, and Paddle.',
   },
   {
     icon: <BiLockAlt />,
@@ -32,16 +34,17 @@ const SUMMARY_CARDS = [
 ];
 
 const FinanceSystem: React.FC = () => {
+  const { t } = useTranslation('common');
   return (
     <section className="w-full py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 transition-colors">
       <div className="w-full space-y-12">
         <div className="text-center space-y-4 max-w-3xl mx-auto">
           <h2 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 dark:text-white tracking-tight leading-snug">
-            Multi-national finance &amp; payment handlers
+            {t('home.financeTitle')}
           </h2>
 
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            Connect institutional merchant accounts directly—encrypted at rest, routed by fee purpose, and verified before settlement.
+            {t('home.financeSubtitle')}
           </p>
         </div>
 
@@ -69,14 +72,14 @@ const FinanceSystem: React.FC = () => {
             href="/systems/payment-handlers"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-light font-bold text-xs shadow-md transition-all"
           >
-            <span>Explore Payment Handlers</span>
+            <span>{t('home.explorePaymentHandlers')}</span>
             <BiRightArrowAlt className="text-base" />
           </Link>
           <Link
             href="/packages"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-secondary hover:bg-secondary-dark text-white font-bold text-xs shadow-md transition-all"
           >
-            <span>Explore Packages</span>
+            <span>{t('home.explorePackages')}</span>
           </Link>
         </div>
       </div>

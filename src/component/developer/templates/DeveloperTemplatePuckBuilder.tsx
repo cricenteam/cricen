@@ -3,7 +3,9 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import PuckDocumentStudio from 'src/component/templates/PuckDocumentStudio';
 import IdCardPuckStudio from 'src/component/templates/IdCardPuckStudio';
+import LayeredTemplateStudio from 'src/component/templates/LayeredTemplateStudio';
 import { isIdCardTaskKey } from 'src/lib/templates/idCardPuckStarter';
+import { isLayeredCanvasData } from 'src/lib/templates/layeredCanvas';
 
 export default function DeveloperTemplatePuckBuilder({
     taskKey,
@@ -21,6 +23,7 @@ export default function DeveloperTemplatePuckBuilder({
     const [template, setTemplate] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [studioMode, setStudioMode] = useState<'layered' | 'puck'>('layered');
 
     useEffect(() => {
         if (!id) return;
@@ -32,6 +35,13 @@ export default function DeveloperTemplatePuckBuilder({
                 if (cancelled) return;
                 if (data.success && data.record) {
                     setTemplate(data.record);
+                    // Default to Layered Canvas Studio for ID cards & certificates (unless saved Puck layout explicitly requested)
+                    const hasLayered = isLayeredCanvasData(data.record.puck_data);
+                    const hasLegacyPuck =
+                        !hasLayered &&
+                        Array.isArray(data.record.puck_data?.content) &&
+                        data.record.puck_data.content.length > 0;
+                    setStudioMode(hasLegacyPuck ? 'puck' : 'layered');
                 } else {
                     setError(data.error || `${title} not found`);
                 }
@@ -57,13 +67,16 @@ export default function DeveloperTemplatePuckBuilder({
         if (!res.ok || !data.success) {
             throw new Error(data.error || 'Failed to save template');
         }
+        if (data.record) {
+            setTemplate(data.record);
+        }
     };
 
     if (loading) {
         return (
             <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 text-slate-300 text-xs gap-2">
                 <span className="font-mono uppercase tracking-wider text-primary">{title}</span>
-                <span>Loading Puck Document Studio...</span>
+                <span>Loading Template Studio...</span>
             </div>
         );
     }
@@ -75,11 +88,23 @@ export default function DeveloperTemplatePuckBuilder({
                 <button
                     type="button"
                     onClick={() => router.push(exitUrl)}
-                    className="px-3 py-1.5 rounded bg-primary hover:bg-primary text-white font-medium text-xs cursor-pointer"
+                    className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium text-xs cursor-pointer"
                 >
                     Return to Templates
                 </button>
             </div>
+        );
+    }
+
+    if (studioMode === 'layered') {
+        return (
+            <LayeredTemplateStudio
+                initialTemplate={template}
+                taskKey={taskKey}
+                onSave={handleSave}
+                onExitUrl={exitUrl}
+                onSwitchLegacyPuck={() => setStudioMode('puck')}
+            />
         );
     }
 

@@ -372,6 +372,16 @@ export default function AdminPackagesPage() {
 
                       <td className="py-2.5">
                         <div className="flex flex-wrap items-center gap-1 max-w-xs">
+                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_staff_panel !== false
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                            Staff
+                          </span>
+                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_officer_panel !== false
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                            Officer
+                          </span>
                           <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_student_panel !== false
                     ? 'bg-primary/10 text-primary border-primary/25'
                     : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
@@ -381,6 +391,16 @@ export default function AdminPackagesPage() {
                     ? 'bg-primary/10 text-primary border-primary/25'
                     : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
                             Teacher
+                          </span>
+                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_applicant_panel !== false
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                            Applicant
+                          </span>
+                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_learner_panel !== false
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                            Learner
                           </span>
                           <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_custom_domain
                     ? 'bg-secondary/10 text-secondary border-secondary/25'

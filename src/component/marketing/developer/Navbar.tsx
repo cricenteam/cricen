@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { SITE_NAME } from 'src/lib/database/secret';
 import { useRouter } from 'next/navigation';
 import { Context } from 'src/component/helper/Context';
+import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import NotificationBellControl from 'src/component/common/NotificationBellControl';
 import { getAllowedDeveloperLinks, getDeveloperModuleIcon } from 'src/component/marketing/developer/Sidebar';
 import { filterDeveloperModules } from 'src/lib/developer/navModules';
@@ -263,6 +264,7 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
                     <FiSearch className="w-3.5 h-3.5" />
                 </button>
 
+                <LanguageSwitcher scope="platform" variant="compact" />
                 <button type="button" onClick={toggleTheme} className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-normal cursor-pointer" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`} aria-label={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
                     {isDark ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
                     <span className="hidden lg:inline">{isDark ? 'Light' : 'Dark'}</span>

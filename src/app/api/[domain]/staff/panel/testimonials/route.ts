@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { verifyStudentStaffAccess, getStudentActionPermissions } from 'src/lib/middleware/student-auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { fetchDocumentsCache, invalidateDocumentsCache } from 'src/lib/redis/redisClient';
+import { resolveWebsiteTemplateIdForTask } from 'src/lib/templates/documentPuckService';
 
 export async function GET(request: any, context: any) {
     try {
@@ -134,6 +135,12 @@ export async function POST(request: any, context: any) {
         if (!student_id) {
             return NextResponse.json({ success: false, error: 'Student is required.' }, { status: 400 });
         }
+        const resolvedTemplateId = await resolveWebsiteTemplateIdForTask(
+            Number(website.id),
+            'testimonial',
+            template_id,
+            staffId ? Number(staffId) : null
+        );
         const generatedTestimonialNo = testimonial_no?.trim() || `TEST-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
         const insertRes = await queryDb(`INSERT INTO website_student_testimonials (
           website_id, student_id, testimonial_no, certificate_number,
@@ -148,7 +155,7 @@ export async function POST(request: any, context: any) {
             student_id,
             generatedTestimonialNo,
             generatedTestimonialNo,
-            template_id || null,
+            resolvedTemplateId,
             certificate_type,
             purpose,
             examination_name,
@@ -167,9 +174,9 @@ export async function POST(request: any, context: any) {
         ]);
         try {
             await queryDb(
-                `INSERT INTO website_issued_documents (website_id, template_id, task_type, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
-                 VALUES ($1, $2, 'testimonial', 'student_testimonial', $3, 'student', $4, $5, $6)`,
-                [website.id, template_id || null, generatedTestimonialNo, student_id, JSON.stringify({ certificate_type, purpose, examination_name, passing_year, gpa, conduct, issue_date }), staffId]
+                `INSERT INTO website_issued_documents (website_id, template_id, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
+                 VALUES ($1, $2, 'student_testimonial', $3, 'student', $4, $5, $6)`,
+                [website.id, resolvedTemplateId, generatedTestimonialNo, student_id, JSON.stringify({ certificate_type, purpose, examination_name, passing_year, gpa, conduct, issue_date }), staffId]
             );
         } catch {}
         await invalidateDocumentsCache(website.id);

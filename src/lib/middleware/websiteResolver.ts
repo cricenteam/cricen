@@ -297,6 +297,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
            w.subscription_expires_at,
            COALESCE(w.maintenance_message, 'Our campus portal is temporarily under scheduled maintenance. Please check back shortly.') AS maintenance_message,
            COALESCE(w.currency, 'BDT') AS currency,
+           COALESCE(NULLIF(LOWER(TRIM(w.default_language)), ''), 'en') AS default_language,
            w.logo, w.logo_id, w.favicon, w.favicon_id,
            (w.status = 'active') AS is_active,
            (w.status = 'active' AND NOT COALESCE(w.is_maintenance_mode, FALSE)) AS is_published
@@ -362,7 +363,10 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
                 p.short_description, p.description, p.tagline,
                 p.bdt_per_month, p.usd_per_month, p.eur_per_month, p.gbp_per_month, p.aud_per_month, p.cad_per_month, p.discount_percentage,
                 p.max_students, p.max_teachers, p.max_staff, p.max_storage_mb,
-                p.is_available_student_panel, p.is_available_teacher_panel, p.is_available_custom_domain,
+                p.is_available_student_panel, p.is_available_teacher_panel,
+                p.is_available_staff_panel, p.is_available_officer_panel,
+                p.is_available_applicant_panel, p.is_available_learner_panel,
+                p.is_available_custom_domain,
                 p.features, p.grace_period,
                 s.id AS subscription_id, s.status AS subscription_status,
                 s.billing_cycle AS subscription_billing_cycle, s.current_period_end AS subscription_period_end,
@@ -513,6 +517,10 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
             max_storage_mb: pRow.max_storage_mb,
             is_available_student_panel: pRow.is_available_student_panel ?? true,
             is_available_teacher_panel: pRow.is_available_teacher_panel ?? true,
+            is_available_staff_panel: pRow.is_available_staff_panel ?? true,
+            is_available_officer_panel: pRow.is_available_officer_panel ?? true,
+            is_available_applicant_panel: pRow.is_available_applicant_panel ?? true,
+            is_available_learner_panel: pRow.is_available_learner_panel ?? true,
             is_available_custom_domain: pRow.is_available_custom_domain ?? false,
             features: pRow.features || [],
             grace_period: pRow.grace_period,
@@ -633,8 +641,12 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
     website.package_name = packageInfo?.name || null;
     website.package_slug = packageInfo?.slug || null;
 
-    website.is_available_student_panel = packageInfo ? Boolean(packageInfo.is_available_student_panel) : true;
-    website.is_available_teacher_panel = packageInfo ? Boolean(packageInfo.is_available_teacher_panel) : true;
+    website.is_available_student_panel = packageInfo ? (packageInfo.is_available_student_panel !== false) : true;
+    website.is_available_teacher_panel = packageInfo ? (packageInfo.is_available_teacher_panel !== false) : true;
+    website.is_available_staff_panel = packageInfo ? (packageInfo.is_available_staff_panel !== false) : true;
+    website.is_available_officer_panel = packageInfo ? (packageInfo.is_available_officer_panel !== false) : true;
+    website.is_available_applicant_panel = packageInfo ? (packageInfo.is_available_applicant_panel !== false) : true;
+    website.is_available_learner_panel = packageInfo ? (packageInfo.is_available_learner_panel !== false) : true;
     website.is_available_custom_domain = packageInfo ? Boolean(packageInfo.is_available_custom_domain) : false;
 
     website._resolverVersion = 2;

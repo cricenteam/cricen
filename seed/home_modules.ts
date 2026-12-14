@@ -34,6 +34,7 @@ export const HOME_META_MAP: Record<string, HomeModuleMeta> = {
   clubs: { name: 'Campus Clubs', category: 'Academic', description: 'Science, debate, cultural, robotics, and sports club member rosters and executive councils', icon: 'BiCompass' },
   collaborations: { name: 'Collaborations & Partners', category: 'Academic', description: 'Academic partnerships, institutional affiliations, university linkages, and MoUs', icon: 'BiNetworkChart' },
   contact: { name: 'Contact & Location', category: 'General', description: 'Campus location map, inquiry form, institutional phone contacts, and physical address', icon: 'BiPhone' },
+  courses: { name: 'Online Courses & LMS', category: 'Academic', description: 'Browse institutional courses, live playlists, pricing, and online enrollment checkout', icon: 'BiVideo' },
   departments: { name: 'Academic Departments', category: 'Academic', description: 'Faculty departments, subjects offered, head of departments, and syllabi guidelines', icon: 'BiBuilding' },
   events: { name: 'Campus Events', category: 'Media', description: 'Annual sports, science fairs, cultural festivals, academic seminars, and event calendar', icon: 'BiCalendarEvent' },
   facilities: { name: 'Campus Facilities', category: 'Campus', description: 'Modern laboratories, library halls, computer rooms, auditorium, sports playgrounds, and hostels', icon: 'BiBuildingHouse' },

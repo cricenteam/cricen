@@ -20,6 +20,7 @@ const CURRENCIES = [
     { code: 'SGD', symbol: 'S$', label: 'SGD ($) - Singapore Dollar' },
 ];
 const KNOWN_GATEWAYS = [
+    { code: 'paystation', name: 'PayStation Merchant Gateway', category: 'aggregator', supported_currencies: ['BDT'] },
     { code: 'bkash', name: 'bKash Tokenized Checkout', category: 'mobile_banking', supported_currencies: ['BDT'] },
     { code: 'nagad', name: 'Nagad Direct Gateway', category: 'mobile_banking', supported_currencies: ['BDT'] },
     { code: 'stripe', name: 'Stripe Payments', category: 'card_international', supported_currencies: ['USD', 'EUR', 'BDT', 'GBP', 'CAD', 'AUD', 'SGD'] },

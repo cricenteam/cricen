@@ -321,13 +321,17 @@ export const META_PHONE_NUMBER_ID = process.env.META_PHONE_NUMBER_ID || '';
 export const META_WABA_ID = process.env.META_WABA_ID || '';
 export const META_WEBHOOK_VERIFY_TOKEN = cleanEnv(process.env.META_WEBHOOK_VERIFY_TOKEN);
 
-export const SSLCOMMERZ_STORE_ID = cleanEnv(process.env.SSLCOMMERZ_STORE_ID);
-export const SSLCOMMERZ_STORE_PASSWORD = cleanEnv(process.env.SSLCOMMERZ_STORE_PASSWORD);
-export const SSLCOMMERZ_MODE =
-  cleanEnv(process.env.SSLCOMMERZ_MODE).toLowerCase() ||
-  (cleanEnv(process.env.SSLCOMMERZ_IS_LIVE).toLowerCase() === 'true' ? 'live' : 'unconfigured');
-export const SSLCOMMERZ_IS_LIVE =
-  cleanEnv(process.env.SSLCOMMERZ_IS_LIVE).toLowerCase() === 'true' || SSLCOMMERZ_MODE === 'live';
+export const PAYSTATION_MERCHANT_ID = cleanEnv(process.env.PAYSTATION_MERCHANT_ID);
+export const PAYSTATION_PASSWORD = cleanEnv(process.env.PAYSTATION_PASSWORD);
+export const PAYSTATION_MODE =
+  cleanEnv(process.env.PAYSTATION_MODE).toLowerCase() ||
+  (PAYSTATION_MERCHANT_ID && PAYSTATION_PASSWORD ? 'live' : 'unconfigured');
+export const PAYSTATION_IS_LIVE =
+  cleanEnv(process.env.PAYSTATION_IS_LIVE).toLowerCase() === 'true' ||
+  PAYSTATION_MODE === 'live' ||
+  Boolean(PAYSTATION_MERCHANT_ID && PAYSTATION_PASSWORD);
+export const PAYSTATION_CHARGE_FOR_CUSTOMER =
+  cleanEnv(process.env.PAYSTATION_CHARGE_FOR_CUSTOMER) === '1' ? 1 : 0;
 
 export const USD_TO_BDT_RATE = parseFloat(process.env.USD_TO_BDT_RATE || '120');
 

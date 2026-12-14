@@ -4,6 +4,7 @@ import { appendQueryParams } from './urlHelper';
 import * as bkashGateway from './bkash';
 import * as nagadGateway from './nagad';
 import * as epsGateway from './eps';
+import * as paystationGateway from './paystation';
 import * as sslcommerzGateway from './sslcommerz';
 import * as surjopayGateway from './surjopay';
 import * as sonaliGateway from './sonali';
@@ -18,6 +19,7 @@ import {
 } from '@/lib/courses/settlement';
 
 export const GATEWAY_DRIVERS: Record<string, any> = {
+  paystation: paystationGateway,
   bkash: bkashGateway,
   nagad: nagadGateway,
   eps: epsGateway,
@@ -338,6 +340,17 @@ export async function verifyPaymentResponse({
       query,
     });
   }
+  if (gatewayCode === 'paystation' && typeof driver.verifyPayment === 'function') {
+    return await driver.verifyPayment({
+      credentials: plainCredentials,
+      environment,
+      invoiceNumber: query.invoice_number || body?.invoice_number || orderId || tranId || transactionId,
+      tranId: tranId || query.tran_id || query.invoice_number,
+      transactionId,
+      query,
+      body,
+    });
+  }
   if (gatewayCode === 'sslcommerz' && typeof driver.verifyPayment === 'function') {
     return await driver.verifyPayment({
       credentials: plainCredentials,
@@ -429,6 +442,7 @@ export async function checkGatewayTransactionStatus({
           environment: tx.environment || 'sandbox',
           paymentId: tx.gateway_reference,
           orderId: tx.gateway_reference,
+          invoiceNumber: tx.gateway_reference,
           sessionId: tx.gateway_reference,
           tranId: tx.gateway_reference,
           spgTxnId: tx.gateway_reference,

@@ -60,6 +60,20 @@ export async function POST(request: any) {
             customName: body.name,
             applyImmediately: Boolean(websiteId && body.apply_immediately),
         });
+        if (websiteId && body.apply_immediately && body.sync_website_colors && extracted?.design_tokens) {
+            const pCol = extracted.design_tokens.primaryColor;
+            const sCol = extracted.design_tokens.secondaryColor;
+            if (pCol || sCol) {
+                await queryDb(
+                    `UPDATE websites
+                     SET primary_color = COALESCE($1, primary_color),
+                         secondary_color = COALESCE($2, secondary_color),
+                         updated_at = CURRENT_TIMESTAMP
+                     WHERE id = $3 AND creator_id = $4`,
+                    [pCol || null, sCol || null, websiteId, Number(creator.id)]
+                ).catch(() => {});
+            }
+        }
         return NextResponse.json({ success: true, theme: extracted }, { status: 201 });
     } catch (error: any) {
         console.error('Creator themes POST (extract) error:', error);
