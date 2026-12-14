@@ -71,6 +71,11 @@ function buildInitialFormData(initialData: any) {
         is_available_student_panel: initialData?.is_available_student_panel !== false,
         is_available_teacher_panel: initialData?.is_available_teacher_panel !== false,
         is_available_custom_domain: Boolean(initialData?.is_available_custom_domain),
+        is_sms_allowed: Boolean(initialData?.is_sms_allowed),
+        monthly_sms_limit: initialData?.monthly_sms_limit ?? 0,
+        monthly_mail_limit: initialData?.monthly_mail_limit ?? 1000,
+        is_course_allowed: Boolean(initialData?.is_course_allowed),
+        max_courses: initialData?.max_courses ?? 0,
         grace_period: initialData?.grace_period !== undefined ? Number(initialData.grace_period) : 3,
         is_popular: Boolean(initialData?.is_popular),
         is_public: initialData?.is_public !== undefined ? Boolean(initialData.is_public) : true,
@@ -273,6 +278,11 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
             is_available_student_panel: Boolean(formData.is_available_student_panel),
             is_available_teacher_panel: Boolean(formData.is_available_teacher_panel),
             is_available_custom_domain: Boolean(formData.is_available_custom_domain),
+            is_sms_allowed: Boolean(formData.is_sms_allowed),
+            monthly_sms_limit: formData.is_sms_allowed ? Math.max(0, parseInt(formData.monthly_sms_limit, 10) || 0) : 0,
+            monthly_mail_limit: Math.max(0, parseInt(formData.monthly_mail_limit, 10) || 0),
+            is_course_allowed: Boolean(formData.is_course_allowed),
+            max_courses: formData.is_course_allowed ? Math.max(0, parseInt(formData.max_courses, 10) || 0) : 0,
             grace_period: Math.max(0, parseInt(formData.grace_period, 10) || 3),
             sort_order: parseInt(formData.sort_order, 10) || 0,
             is_popular: Boolean(formData.is_popular),
@@ -519,6 +529,32 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
               </div>
             </div>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Monthly SMS Quota
+              </label>
+              <input type="number" min={0} disabled={!formData.is_sms_allowed} value={formData.is_sms_allowed ? formData.monthly_sms_limit : 0} onChange={(e: any) => setFormData({ ...formData, monthly_sms_limit: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-slate-800"/>
+              <span className="text-[10px] text-slate-400 mt-0.5 block">Requires SMS Dispatch toggle</span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Monthly Mail Quota
+              </label>
+              <input type="number" min={0} value={formData.monthly_mail_limit} onChange={(e: any) => setFormData({ ...formData, monthly_mail_limit: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+              <span className="text-[10px] text-slate-400 mt-0.5 block">Fallback &amp; transactional emails</span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Max Courses
+              </label>
+              <input type="number" min={0} disabled={!formData.is_course_allowed} value={formData.is_course_allowed ? formData.max_courses : 0} onChange={(e: any) => setFormData({ ...formData, max_courses: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-slate-800"/>
+              <span className="text-[10px] text-slate-400 mt-0.5 block">Requires Course Module toggle</span>
+            </div>
+          </div>
         </div>
 
         <div className="p-4 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
@@ -564,6 +600,30 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   Enables institutions to attach their custom domain name.
+                </span>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input type="checkbox" checked={Boolean(formData.is_sms_allowed)} onChange={(e: any) => setFormData({ ...formData, is_sms_allowed: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+              <div>
+                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                  SMS Dispatch Allowance
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Enables institutional SMS sending up to monthly quota (auto-falls back to Email when off).
+                </span>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input type="checkbox" checked={Boolean(formData.is_course_allowed)} onChange={(e: any) => setFormData({ ...formData, is_course_allowed: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+              <div>
+                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                  Online Course &amp; LMS Allowance
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Allows creating paid/free courses and enrolling learners up to max course limit.
                 </span>
               </div>
             </label>

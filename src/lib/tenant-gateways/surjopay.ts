@@ -109,32 +109,17 @@ export async function createPayment({
           raw: spOrderData,
         };
       }
-      if (isLive) {
-        return {
-          success: false,
-          gateway: 'surjopay',
-          error: spOrderData.message || 'shurjoPay checkout initialization failed.',
-          raw: spOrderData,
-        };
-      }
-    } else if (isLive) {
-      return { success: false, gateway: 'surjopay', error: tokenData?.message || 'shurjoPay token generation failed.' };
+      return {
+        success: false,
+        gateway: 'surjopay',
+        error: spOrderData.message || 'shurjoPay checkout initialization failed.',
+        raw: spOrderData,
+      };
     }
+    return { success: false, gateway: 'surjopay', error: tokenData?.message || 'shurjoPay token generation failed.' };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'surjopay', error: `shurjoPay API error: ${err.message}` };
-    }
+    return { success: false, gateway: 'surjopay', error: `shurjoPay API error: ${err.message}` };
   }
-
-  const orderId = `${merchant_prefix || 'SP'}-${Date.now()}`;
-  return {
-    success: true,
-    gateway: 'surjopay',
-    orderId,
-    gatewayReference: orderId,
-    checkoutUrl: appendQueryParams(callbackUrl, { sp_order_id: orderId, status: 'simulated' }),
-    isSimulated: true,
-  };
 }
 
 export async function checkStatus({ credentials = {}, environment = 'sandbox', orderId }: any): Promise<any> {
@@ -170,16 +155,6 @@ export async function verifyPayment({ credentials = {}, environment = 'sandbox',
   const effectiveOrderId = orderId || query.sp_order_id || query.order_id;
   if (!effectiveOrderId) {
     return { success: false, gateway: 'surjopay', error: 'Missing shurjoPay order_id for verification.' };
-  }
-  if (environment !== 'live' && query.status === 'simulated') {
-    return {
-      success: true,
-      gateway: 'surjopay',
-      transactionId: `SPTRX-${effectiveOrderId}`,
-      amount: null,
-      currency: 'BDT',
-      isSimulated: true,
-    };
   }
 
   try {

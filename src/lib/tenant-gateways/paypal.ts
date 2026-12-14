@@ -106,27 +106,12 @@ export async function createPayment({
           raw: orderData,
         };
       }
-      if (isLive) {
-        return { success: false, gateway: 'paypal', error: orderData.message || 'PayPal order creation failed.', raw: orderData };
-      }
-    } else if (isLive) {
-      return { success: false, gateway: 'paypal', error: tokenData?.error_description || 'PayPal OAuth token failed.' };
+      return { success: false, gateway: 'paypal', error: orderData.message || 'PayPal order creation failed.', raw: orderData };
     }
+    return { success: false, gateway: 'paypal', error: tokenData?.error_description || 'PayPal OAuth token failed.' };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'paypal', error: `PayPal API error: ${err.message}` };
-    }
+    return { success: false, gateway: 'paypal', error: `PayPal API error: ${err.message}` };
   }
-
-  const orderId = `PAYPAL-SIM-${Date.now()}`;
-  return {
-    success: true,
-    gateway: 'paypal',
-    orderId,
-    gatewayReference: orderId,
-    checkoutUrl: appendQueryParams(callbackUrl, { token: orderId, status: 'simulated' }),
-    isSimulated: true,
-  };
 }
 
 export async function checkStatus({ credentials = {}, environment = 'sandbox', orderId }: any): Promise<any> {
@@ -155,16 +140,6 @@ export async function checkStatus({ credentials = {}, environment = 'sandbox', o
 
 export async function capturePayment({ credentials = {}, environment = 'sandbox', orderId, query = {} }: any): Promise<any> {
   const effectiveOrderId = orderId || query.token;
-  if (environment !== 'live' && (String(effectiveOrderId || '').startsWith('PAYPAL-SIM-') || query.status === 'simulated')) {
-    return {
-      success: true,
-      gateway: 'paypal',
-      transactionId: effectiveOrderId || `PPTX-${Date.now()}`,
-      amount: null,
-      currency: 'USD',
-      isSimulated: true,
-    };
-  }
   if (!effectiveOrderId) {
     return { success: false, gateway: 'paypal', error: 'Missing PayPal order token.' };
   }

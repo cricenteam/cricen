@@ -123,9 +123,11 @@ export async function GET(request: any, context: any) {
             const appRes = await queryDb(`
         SELECT a.id, a.application_no, a.applicant_name, a.email, a.phone,
                a.status, a.admission_id, adm.title AS circular_title,
-               adm.fee_amount, adm.fee_currency
+               COALESCE(af.amount, 0) AS fee_amount,
+               COALESCE(af.currency, 'BDT') AS fee_currency
         FROM website_admission_applicants a
         LEFT JOIN website_admissions adm ON adm.id = a.admission_id
+        LEFT JOIN website_admission_fees af ON af.admission_id = adm.id AND af.website_id = a.website_id AND af.status = 'active'
         WHERE a.website_id = $1
           AND (
             a.application_no = $2 OR
@@ -179,10 +181,11 @@ export async function GET(request: any, context: any) {
         }
         if (student && (type === 'all' || type === 'exam')) {
             const examRes = await queryDb(`
-        SELECT p.id, p.invoice_no, p.title, p.amount, p.currency, p.payment_status,
+        SELECT p.id, p.invoice_no, COALESCE(f.fee_title, p.notes, 'Examination Fee') AS title, p.amount, p.currency, p.payment_status,
                e.name AS exam_name, p.amount AS net_due
         FROM website_exam_fee_payments p
         LEFT JOIN website_exams e ON e.id = p.exam_id
+        LEFT JOIN website_exam_fees f ON f.id = p.fee_id
         WHERE p.website_id = $1 AND p.student_id = $2
           AND p.payment_status IN ('pending', 'unpaid')
         ORDER BY p.id ASC

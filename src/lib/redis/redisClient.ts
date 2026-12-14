@@ -270,37 +270,40 @@ export async function recordSentSms({
     console.error('Error inserting into website_sent_sms:', err.message);
   }
 
-  try {
-    await queryDb(
-      `INSERT INTO website_monthly_usages (website_id, year_month, mail_count, sms_count)
-       VALUES ($1, $2, 0, $3)
-       ON CONFLICT (website_id, year_month)
-       DO UPDATE SET
-         sms_count = website_monthly_usages.sms_count + EXCLUDED.sms_count,
-         updated_at = CURRENT_TIMESTAMP`,
-      [websiteId, yearMonth, count]
-    );
-  } catch (err: any) {
-    console.error('Error updating monthly usage for SMS:', err.message);
-  }
-
-  try {
-    const client = getRedisClient();
-    if (client && isRedisConnected()) {
-      const monthKey = `tenant:${websiteId}:sms:${yearMonth}`;
-      const roleKey = `tenant:${websiteId}:sms:${yearMonth}:roles`;
-      const typeKey = `tenant:${websiteId}:sms:${yearMonth}:types`;
-
-      await Promise.all([
-        client.incrby(monthKey, count),
-        client.hincrby(roleKey, normalizedRole, count),
-        client.hincrby(typeKey, normalizedType, count),
-        client.expire(monthKey, 60 * 24 * 60 * 60),
-        client.expire(roleKey, 60 * 24 * 60 * 60),
-        client.expire(typeKey, 60 * 24 * 60 * 60),
-      ]);
+  const isCountableSuccess = String(status || '').toLowerCase() === 'sent';
+  if (isCountableSuccess) {
+    try {
+      await queryDb(
+        `INSERT INTO website_monthly_usages (website_id, year_month, mail_count, sms_count)
+         VALUES ($1, $2, 0, $3)
+         ON CONFLICT (website_id, year_month)
+         DO UPDATE SET
+           sms_count = website_monthly_usages.sms_count + EXCLUDED.sms_count,
+           updated_at = CURRENT_TIMESTAMP`,
+        [websiteId, yearMonth, count]
+      );
+    } catch (err: any) {
+      console.error('Error updating monthly usage for SMS:', err.message);
     }
-  } catch { }
+
+    try {
+      const client = getRedisClient();
+      if (client && isRedisConnected()) {
+        const monthKey = `tenant:${websiteId}:sms:${yearMonth}`;
+        const roleKey = `tenant:${websiteId}:sms:${yearMonth}:roles`;
+        const typeKey = `tenant:${websiteId}:sms:${yearMonth}:types`;
+
+        await Promise.all([
+          client.incrby(monthKey, count),
+          client.hincrby(roleKey, normalizedRole, count),
+          client.hincrby(typeKey, normalizedType, count),
+          client.expire(monthKey, 60 * 24 * 60 * 60),
+          client.expire(roleKey, 60 * 24 * 60 * 60),
+          client.expire(typeKey, 60 * 24 * 60 * 60),
+        ]);
+      }
+    } catch { }
+  }
 
   return insertedRow;
 }
@@ -367,37 +370,40 @@ export async function recordSentMail({
     console.error('Error inserting into website_sent_mails:', err.message);
   }
 
-  try {
-    await queryDb(
-      `INSERT INTO website_monthly_usages (website_id, year_month, mail_count, sms_count)
-       VALUES ($1, $2, 1, 0)
-       ON CONFLICT (website_id, year_month)
-       DO UPDATE SET
-         mail_count = website_monthly_usages.mail_count + EXCLUDED.mail_count,
-         updated_at = CURRENT_TIMESTAMP`,
-      [websiteId, yearMonth]
-    );
-  } catch (err: any) {
-    console.error('Error updating monthly usage for Mail:', err.message);
-  }
-
-  try {
-    const client = getRedisClient();
-    if (client && isRedisConnected()) {
-      const monthKey = `tenant:${websiteId}:mail:${yearMonth}`;
-      const roleKey = `tenant:${websiteId}:mail:${yearMonth}:roles`;
-      const typeKey = `tenant:${websiteId}:mail:${yearMonth}:types`;
-
-      await Promise.all([
-        client.incrby(monthKey, 1),
-        client.hincrby(roleKey, normalizedRole, 1),
-        client.hincrby(typeKey, normalizedType, 1),
-        client.expire(monthKey, 60 * 24 * 60 * 60),
-        client.expire(roleKey, 60 * 24 * 60 * 60),
-        client.expire(typeKey, 60 * 24 * 60 * 60),
-      ]);
+  const isCountableMailSuccess = String(status || '').toLowerCase() === 'sent';
+  if (isCountableMailSuccess) {
+    try {
+      await queryDb(
+        `INSERT INTO website_monthly_usages (website_id, year_month, mail_count, sms_count)
+         VALUES ($1, $2, 1, 0)
+         ON CONFLICT (website_id, year_month)
+         DO UPDATE SET
+           mail_count = website_monthly_usages.mail_count + EXCLUDED.mail_count,
+           updated_at = CURRENT_TIMESTAMP`,
+        [websiteId, yearMonth]
+      );
+    } catch (err: any) {
+      console.error('Error updating monthly usage for Mail:', err.message);
     }
-  } catch { }
+
+    try {
+      const client = getRedisClient();
+      if (client && isRedisConnected()) {
+        const monthKey = `tenant:${websiteId}:mail:${yearMonth}`;
+        const roleKey = `tenant:${websiteId}:mail:${yearMonth}:roles`;
+        const typeKey = `tenant:${websiteId}:mail:${yearMonth}:types`;
+
+        await Promise.all([
+          client.incrby(monthKey, 1),
+          client.hincrby(roleKey, normalizedRole, 1),
+          client.hincrby(typeKey, normalizedType, 1),
+          client.expire(monthKey, 60 * 24 * 60 * 60),
+          client.expire(roleKey, 60 * 24 * 60 * 60),
+          client.expire(typeKey, 60 * 24 * 60 * 60),
+        ]);
+      }
+    } catch { }
+  }
 
   return insertedRow;
 }
@@ -405,7 +411,7 @@ export async function recordSentMail({
 export async function getMonthlySmsAnalytics(websiteId: string | number, targetYearMonth: string | null = null): Promise<any> {
   const yearMonth = targetYearMonth || getCurrentYearMonth();
   const limits = await getWebsiteMonthlyUsageAndLimits(websiteId);
-  const monthlyQuota = limits.monthlySms || 200;
+  const monthlyQuota = limits.monthlySms;
   const packageName = limits.packageName || 'Standard';
 
   let usedSms = 0;
@@ -505,6 +511,8 @@ export async function getMonthlySmsAnalytics(websiteId: string | number, targetY
   return {
     yearMonth,
     packageName,
+    isSmsAllowed: limits.isSmsAllowed,
+    canSendSms: limits.canSendSms,
     monthlyQuota,
     usedSms,
     remainingSms,

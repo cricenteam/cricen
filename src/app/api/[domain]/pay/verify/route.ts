@@ -29,11 +29,21 @@ async function handleVerify(request: any, context: any, rawBody: string | null =
     return NextResponse.json({ success: false, error: 'Transaction identifier is required for verification.' }, { status: 400 });
   }
 
+  const sanitizedBodyQuery: Record<string, any> =
+    body?.gatewayQuery && typeof body.gatewayQuery === 'object' ? { ...body.gatewayQuery } : {};
+  if (String(sanitizedBodyQuery.status || '').toLowerCase() === 'simulated') {
+    delete sanitizedBodyQuery.status;
+  }
+  const sanitizedQueryObj: Record<string, any> = { ...queryObj };
+  if (String(sanitizedQueryObj.status || '').toLowerCase() === 'simulated') {
+    delete sanitizedQueryObj.status;
+  }
+
   const result = await verifyAndSettleTransaction({
     websiteId: website.id,
     txId: txId ? Number(txId) : null,
     invoiceRef,
-    gatewayQuery: { ...queryObj, ...(body.gatewayQuery || {}) },
+    gatewayQuery: { ...sanitizedQueryObj, ...sanitizedBodyQuery },
     bodyParams: body.bodyParams || body,
     rawBody,
     headers: request.headers,

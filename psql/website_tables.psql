@@ -418,6 +418,96 @@ CREATE OR REPLACE TRIGGER update_website_semesters_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
+-- 14C. WEBSITE EMAIL VERIFICATIONS TABLE (OTP Verification Codes)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_email_verifications (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    email VARCHAR(255) NOT NULL,
+    purpose VARCHAR(50) NOT NULL DEFAULT 'general',
+    otp_code VARCHAR(20) NOT NULL,
+    is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_email_verif_lookup ON website_email_verifications(website_id, LOWER(email), purpose, is_verified);
+CREATE OR REPLACE TRIGGER update_website_email_verifications_updated_at
+    BEFORE UPDATE ON website_email_verifications
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 14D. WEBSITE APPLICANT ACCOUNTS & SESSIONS TABLES
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_applicant_accounts (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    phone VARCHAR(50),
+    password TEXT NOT NULL,
+    email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    verification_token VARCHAR(255),
+    verification_token_expires TIMESTAMPTZ,
+    recovery_token VARCHAR(255),
+    recovery_token_expires TIMESTAMPTZ,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    failed_login_attempts INT NOT NULL DEFAULT 0,
+    locked_until TIMESTAMPTZ,
+    last_login_at TIMESTAMPTZ,
+    profile_data JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, email)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_applicant_acc_lower_email ON website_applicant_accounts(website_id, LOWER(TRIM(email)));
+CREATE INDEX IF NOT EXISTS idx_ws_applicant_acc_web ON website_applicant_accounts(website_id);
+CREATE OR REPLACE TRIGGER update_website_applicant_accounts_updated_at
+    BEFORE UPDATE ON website_applicant_accounts
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS website_applicant_sessions (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    applicant_account_id BIGINT NOT NULL REFERENCES website_applicant_accounts(id) ON DELETE CASCADE,
+    token TEXT UNIQUE NOT NULL,
+    ip_address VARCHAR(100),
+    user_agent TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    last_active_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_applicant_sess_tok ON website_applicant_sessions(token);
+CREATE INDEX IF NOT EXISTS idx_ws_applicant_sess_acc ON website_applicant_sessions(website_id, applicant_account_id, is_active);
+
+-- ----------------------------------------------------------------------------
+-- 14E. WEBSITE ZOOM SETTINGS TABLE (Encrypted Institutional Zoom Credentials)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_zoom_settings (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL UNIQUE REFERENCES websites(id) ON DELETE CASCADE,
+    account_name VARCHAR(150) NOT NULL DEFAULT 'Institutional Zoom',
+    account_email VARCHAR(255),
+    zoom_account_id TEXT NOT NULL,
+    client_id TEXT NOT NULL,
+    client_secret TEXT NOT NULL,
+    sdk_key TEXT,
+    sdk_secret TEXT,
+    default_host_email VARCHAR(255),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    last_verified_at TIMESTAMPTZ,
+    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_zoom_settings_web ON website_zoom_settings(website_id);
+CREATE OR REPLACE TRIGGER update_website_zoom_settings_updated_at
+    BEFORE UPDATE ON website_zoom_settings
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
 -- 15. WEBSITE SUBJECTS TABLE (Independent Subject / Course Catalog)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_subjects (
@@ -3420,6 +3510,11 @@ CREATE TABLE IF NOT EXISTS website_students (
     section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     is_completed BOOLEAN NOT NULL DEFAULT FALSE,
+    student_type VARCHAR(20) NOT NULL DEFAULT 'regular' CHECK (student_type IN ('regular', 'irregular')),
+    admission_fee_required BOOLEAN NOT NULL DEFAULT FALSE,
+    admission_fee_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (admission_fee_amount >= 0),
+    admission_fee_paid BOOLEAN NOT NULL DEFAULT FALSE,
+    admission_fee_payment_id BIGINT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
@@ -3736,6 +3831,11 @@ CREATE TABLE IF NOT EXISTS website_exams (
     name VARCHAR(255) NOT NULL,
     term VARCHAR(100) NOT NULL,
     exam_category VARCHAR(20) NOT NULL DEFAULT 'offline' CHECK (exam_category IN ('offline', 'online')),
+    exam_type VARCHAR(30) NOT NULL DEFAULT 'regular' CHECK (exam_type IN ('regular', 'improvement', 'retake', 'supplementary')),
+    allow_irregular BOOLEAN NOT NULL DEFAULT FALSE,
+    target_session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    target_class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    target_semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
     application_start_date DATE,
@@ -3796,12 +3896,13 @@ CREATE TABLE IF NOT EXISTS website_exam_routines (
     pass_marks NUMERIC(6, 2) NOT NULL DEFAULT 33.00 CHECK (pass_marks >= 0.00),
     instructions TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(website_id, exam_id, subject_id)
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_ws_exam_routines_web ON website_exam_routines(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_exam_routines_exam ON website_exam_routines(website_id, exam_id);
 CREATE INDEX IF NOT EXISTS idx_ws_exam_routines_acad_subj ON website_exam_routines(website_id, academic_subject_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ws_exam_routines_acad_subj ON website_exam_routines(website_id, exam_id, academic_subject_id) WHERE academic_subject_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ws_exam_routines_subj_fallback ON website_exam_routines(website_id, exam_id, subject_id) WHERE academic_subject_id IS NULL;
 CREATE INDEX IF NOT EXISTS idx_ws_exam_routines_date ON website_exam_routines(website_id, exam_date);
 CREATE OR REPLACE TRIGGER update_website_exam_routines_updated_at
     BEFORE UPDATE ON website_exam_routines
@@ -3813,7 +3914,10 @@ CREATE TABLE IF NOT EXISTS website_exam_fees (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     exam_id BIGINT NOT NULL REFERENCES website_exams(id) ON DELETE CASCADE,
     fee_title VARCHAR(255) NOT NULL,
+    fee_kind VARCHAR(30) NOT NULL DEFAULT 'base' CHECK (fee_kind IN ('base', 'per_subject', 'combined', 'late', 'practical')),
+    exam_type VARCHAR(30) NOT NULL DEFAULT 'all' CHECK (exam_type IN ('all', 'regular', 'improvement', 'retake', 'supplementary')),
     amount NUMERIC(10, 2) NOT NULL CHECK (amount >= 0),
+    per_subject_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (per_subject_amount >= 0),
     late_fee NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (late_fee >= 0),
     due_date DATE,
     description TEXT,
@@ -3836,11 +3940,17 @@ CREATE TABLE IF NOT EXISTS website_exam_candidates (
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
     roll_no VARCHAR(50),
     registration_no VARCHAR(100),
+    exam_type VARCHAR(30) NOT NULL DEFAULT 'regular' CHECK (exam_type IN ('regular', 'improvement', 'retake', 'supplementary')),
+    is_irregular BOOLEAN NOT NULL DEFAULT FALSE,
+    target_session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    target_class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    target_semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     candidate_status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (candidate_status IN ('pending', 'approved', 'rejected', 'admit_issued')),
     admit_card_number VARCHAR(100),
     applied_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     approved_by BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
     approved_at TIMESTAMPTZ,
+    fee_breakdown JSONB NOT NULL DEFAULT '{}'::jsonb,
     remarks TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -3853,6 +3963,22 @@ CREATE INDEX IF NOT EXISTS idx_ws_candidates_stat ON website_exam_candidates(web
 CREATE OR REPLACE TRIGGER update_website_exam_candidates_updated_at
     BEFORE UPDATE ON website_exam_candidates
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- 4B. Exam Candidate Registered Subjects (Supports Improvement/Retake & Per-Subject Fees)
+CREATE TABLE IF NOT EXISTS website_exam_candidate_subjects (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    exam_id BIGINT NOT NULL REFERENCES website_exams(id) ON DELETE CASCADE,
+    candidate_id BIGINT NOT NULL REFERENCES website_exam_candidates(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
+    subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
+    subject_fee NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (subject_fee >= 0),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(candidate_id, subject_id)
+);
+CREATE INDEX IF NOT EXISTS idx_ws_cand_subj_exam ON website_exam_candidate_subjects(website_id, exam_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_cand_subj_cand ON website_exam_candidate_subjects(candidate_id);
 
 -- 5. Exam Fee Payments Table (Tracking candidate fee payments: exam, fee, student id)
 CREATE TABLE IF NOT EXISTS website_exam_fee_payments (
@@ -4246,6 +4372,7 @@ CREATE TABLE IF NOT EXISTS website_admission_applicants (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     admission_id BIGINT NOT NULL REFERENCES website_admissions(id) ON DELETE CASCADE,
+    applicant_account_id BIGINT REFERENCES website_applicant_accounts(id) ON DELETE SET NULL,
     application_no VARCHAR(100) NOT NULL,
     exam_roll VARCHAR(50),
     applicant_name VARCHAR(255) NOT NULL,
@@ -4274,12 +4401,13 @@ CREATE TABLE IF NOT EXISTS website_admission_applicants (
     last_class_grade NUMERIC(6, 2),
     last_institution VARCHAR(255) DEFAULT 'N/A',
     UNIQUE(website_id, application_no),
-    UNIQUE(website_id, email)
+    UNIQUE(website_id, admission_id, email)
 );
 CREATE INDEX IF NOT EXISTS idx_ws_adm_app_web ON website_admission_applicants(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_adm_app_adm ON website_admission_applicants(admission_id);
+CREATE INDEX IF NOT EXISTS idx_ws_adm_app_acc ON website_admission_applicants(website_id, applicant_account_id);
 CREATE INDEX IF NOT EXISTS idx_ws_adm_app_stat ON website_admission_applicants(website_id, status);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_website_admission_applicants_unique_lower_email ON website_admission_applicants (website_id, LOWER(TRIM(email))) WHERE email IS NOT NULL AND TRIM(email) != '';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_website_admission_applicants_circ_email ON website_admission_applicants (website_id, admission_id, LOWER(TRIM(email))) WHERE email IS NOT NULL AND TRIM(email) != '';
 CREATE INDEX IF NOT EXISTS idx_ws_adm_app_email ON website_admission_applicants(website_id, email);
 CREATE INDEX IF NOT EXISTS idx_ws_adm_app_exam_roll ON website_admission_applicants(admission_id, exam_roll);
 CREATE OR REPLACE TRIGGER update_website_admission_applicants_updated_at
@@ -4428,7 +4556,7 @@ CREATE TABLE IF NOT EXISTS website_admission_fee_payments (
     amount NUMERIC(10, 2) NOT NULL CHECK (amount >= 0),
     currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
     transaction_id VARCHAR(100),
-    payment_status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (payment_status IN ('pending', 'paid', 'failed')),
+    payment_status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (payment_status IN ('pending', 'unpaid', 'paid', 'failed')),
     paid_date TIMESTAMPTZ,
     invoice_no VARCHAR(100),
     notes TEXT,
@@ -5244,6 +5372,7 @@ CREATE TABLE IF NOT EXISTS website_student_promotions (
     previous_roll VARCHAR(50),
     new_roll VARCHAR(50),
     promotion_status VARCHAR(50) DEFAULT 'promoted' CHECK (promotion_status IN ('promoted', 'retained', 'graduated', 'transferred')),
+    promotion_type VARCHAR(30) DEFAULT 'regular' CHECK (promotion_type IN ('regular', 'irregular', 'repeat', 'merit', 'general')),
     remarks TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -5414,7 +5543,10 @@ CREATE INDEX IF NOT EXISTS idx_website_video_assets_lesson_id ON website_video_a
 CREATE TABLE IF NOT EXISTS website_live_classes (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    target_type VARCHAR(20) NOT NULL DEFAULT 'course' CHECK (target_type IN ('course', 'classroom', 'general')),
     course_id BIGINT REFERENCES website_courses(id) ON DELETE SET NULL,
+    classroom_id BIGINT REFERENCES website_classrooms(id) ON DELETE CASCADE,
+    academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
     department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
@@ -5423,8 +5555,10 @@ CREATE TABLE IF NOT EXISTS website_live_classes (
     title VARCHAR(255) NOT NULL,
     provider VARCHAR(50) DEFAULT 'zoom' CHECK (provider IN ('zoom', 'google_meet', 'agora', 'jitsi')),
     meeting_id VARCHAR(255),
+    zoom_meeting_id VARCHAR(120),
     meeting_password VARCHAR(255),
     join_url VARCHAR(500) NOT NULL,
+    start_url TEXT,
     start_time TIMESTAMPTZ NOT NULL,
     duration_minutes INT DEFAULT 45,
     status VARCHAR(50) DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'live', 'ended', 'cancelled')),
@@ -5433,6 +5567,8 @@ CREATE TABLE IF NOT EXISTS website_live_classes (
 );
 CREATE INDEX IF NOT EXISTS idx_website_live_classes_website_id ON website_live_classes(website_id);
 CREATE INDEX IF NOT EXISTS idx_website_live_classes_status ON website_live_classes(status);
+CREATE INDEX IF NOT EXISTS idx_website_live_classes_course_id ON website_live_classes(website_id, course_id);
+CREATE INDEX IF NOT EXISTS idx_website_live_classes_classroom_id ON website_live_classes(website_id, classroom_id);
 CREATE INDEX IF NOT EXISTS idx_website_live_classes_dept_id ON website_live_classes(website_id, department_id);
 CREATE INDEX IF NOT EXISTS idx_website_live_classes_session_id ON website_live_classes(website_id, session_id);
 CREATE INDEX IF NOT EXISTS idx_website_live_classes_semester_id ON website_live_classes(website_id, semester_id);

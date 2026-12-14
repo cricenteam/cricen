@@ -100,24 +100,10 @@ export async function createPayment({
         raw: data,
       };
     }
-    if (isLive) {
-      return { success: false, gateway: 'stripe', error: data.error?.message || 'Stripe Checkout session failed.', raw: data };
-    }
+    return { success: false, gateway: 'stripe', error: data.error?.message || 'Stripe Checkout session failed.', raw: data };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'stripe', error: `Stripe API error: ${err.message}` };
-    }
+    return { success: false, gateway: 'stripe', error: `Stripe API error: ${err.message}` };
   }
-
-  const simId = `cs_sim_${Date.now()}`;
-  return {
-    success: true,
-    gateway: 'stripe',
-    sessionId: simId,
-    gatewayReference: simId,
-    checkoutUrl: appendQueryParams(callbackUrl, { session_id: simId, status: 'simulated' }),
-    isSimulated: true,
-  };
 }
 
 export async function checkStatus({ credentials = {}, sessionId }: any): Promise<any> {
@@ -174,16 +160,6 @@ export function verifyWebhookSignature({
 
 export async function verifyPayment({ credentials = {}, environment = 'sandbox', sessionId, query = {} }: any): Promise<any> {
   const effectiveSessionId = sessionId || query.session_id;
-  if (environment !== 'live' && (String(effectiveSessionId || '').startsWith('cs_sim_') || query.status === 'simulated')) {
-    return {
-      success: true,
-      gateway: 'stripe',
-      transactionId: effectiveSessionId || `STRPTX-${Date.now()}`,
-      amount: null,
-      currency: 'USD',
-      isSimulated: true,
-    };
-  }
   if (!effectiveSessionId) {
     return { success: false, gateway: 'stripe', error: 'Missing Stripe Checkout session_id.' };
   }

@@ -1,0 +1,150 @@
+import { sendSms, normalizePhoneNumber } from '../database/smsSender';
+import { sendEmail, buildStyledEmail } from '../database/mailer';
+import { getWebsiteMonthlyUsageAndLimits } from '../database/usageLimiter';
+import { ZENDSMS_API_KEY } from '../database/secret';
+
+export interface SmartNotifyParams {
+  websiteId: number | string;
+  websiteName?: string;
+  phone?: string | null;
+  email?: string | null;
+  recipientName?: string | null;
+  recipientType?: 'student' | 'applicant' | 'teacher' | 'officer' | 'staff' | 'other';
+  recipientId?: number | string | null;
+  purpose: string;
+  smsMessage: string;
+  emailSubject: string;
+  emailParagraphs: string[];
+  actionUrl?: string;
+  actionText?: string;
+  ip?: string | null;
+}
+
+export interface SmartNotifyResult {
+  channel: 'sms' | 'email' | 'none';
+  smsAttempted: boolean;
+  smsSent: boolean;
+  emailSent: boolean;
+  fallbackUsed: boolean;
+  reason?: string;
+}
+
+/**
+ * Send notification via SMS when package allowance, quota, gateway config, and phone permit;
+ * otherwise automatically fall back to Mailer so notifications are reliably delivered.
+ */
+export async function notifyRecipientWithSmsFallback(
+  params: SmartNotifyParams
+): Promise<SmartNotifyResult> {
+  const {
+    websiteId,
+    websiteName = 'Campus Portal',
+    phone,
+    email,
+    recipientName = 'Recipient',
+    recipientType = 'student',
+    recipientId = null,
+    purpose,
+    smsMessage,
+    emailSubject,
+    emailParagraphs,
+    actionUrl,
+    actionText,
+    ip = null,
+  } = params;
+
+  const cleanPhone = normalizePhoneNumber(phone || '');
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const hasSmsGateway = Boolean(ZENDSMS_API_KEY || process.env.ZENDSMS_API_KEY || process.env.SMS_API_KEY);
+
+  let fallbackReason = '';
+  let smsAttempted = false;
+
+  if (cleanPhone && hasSmsGateway) {
+    try {
+      const limits = await getWebsiteMonthlyUsageAndLimits(websiteId);
+      if (!limits.isSmsAllowed || limits.monthlySms <= 0) {
+        fallbackReason = 'SMS not included in current package';
+      } else if (!limits.canSendSms) {
+        fallbackReason = `Monthly SMS limit reached (${limits.smsCount}/${limits.monthlySms})`;
+      } else {
+        smsAttempted = true;
+        await sendSms({
+          to: cleanPhone,
+          message: smsMessage,
+          purpose,
+          userId: recipientId,
+          userType: recipientType,
+          recipientName,
+          ip,
+          websiteId,
+        });
+        return {
+          channel: 'sms',
+          smsAttempted: true,
+          smsSent: true,
+          emailSent: false,
+          fallbackUsed: false,
+        };
+      }
+    } catch (smsErr: any) {
+      fallbackReason = smsErr?.message || 'SMS dispatch failed';
+    }
+  } else if (!cleanPhone) {
+    fallbackReason = 'No phone number provided';
+  } else {
+    fallbackReason = 'SMS gateway not configured';
+  }
+
+  if (cleanEmail && cleanEmail.includes('@')) {
+    try {
+      const html = buildStyledEmail({
+        title: emailSubject,
+        subtitle: websiteName,
+        recipientName: recipientName || 'Student / Applicant',
+        bodyParagraphs: emailParagraphs,
+        actionUrl,
+        actionText,
+        footerNote: `Sent automatically by ${websiteName}.`,
+      });
+      await sendEmail({
+        to: cleanEmail,
+        toName: recipientName || cleanEmail,
+        subject: emailSubject,
+        html,
+        text: emailParagraphs.map((p) => p.replace(/<[^>]+>/g, '')).join('\n\n'),
+        websiteId,
+        recipientType,
+        recipientId,
+        purpose,
+        ip,
+      });
+      return {
+        channel: 'email',
+        smsAttempted,
+        smsSent: false,
+        emailSent: true,
+        fallbackUsed: true,
+        reason: fallbackReason,
+      };
+    } catch (mailErr: any) {
+      return {
+        channel: 'none',
+        smsAttempted,
+        smsSent: false,
+        emailSent: false,
+        fallbackUsed: true,
+        reason: `${fallbackReason}; email fallback failed: ${mailErr?.message || 'error'}`,
+      };
+    }
+  }
+
+  return {
+    channel: 'none',
+    smsAttempted,
+    smsSent: false,
+    emailSent: false,
+    fallbackUsed: false,
+    reason: fallbackReason || 'No valid phone or email available',
+  };
+}

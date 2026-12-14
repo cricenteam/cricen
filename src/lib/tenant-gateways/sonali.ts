@@ -88,17 +88,6 @@ export async function checkStatus({ credentials = {}, environment = 'sandbox', s
 
 export async function verifyPayment({ credentials = {}, environment = 'sandbox', spgTxnId, query = {} }: any): Promise<any> {
   const effectiveTxn = spgTxnId || query.txn_id || query.spg_txn_id;
-  if (environment !== 'live' && query.status === 'simulated') {
-    return {
-      success: true,
-      gateway: 'sonali_gateway',
-      transactionId: query.sonali_ref || effectiveTxn || `SPGTX-${Date.now()}`,
-      amount: query.amount ? Number(query.amount) : null,
-      currency: 'BDT',
-      isSimulated: true,
-    };
-  }
-
   const mode = String(query.Mode || query.status || query.spg_status || '').toLowerCase();
   if (mode === 'failed' || mode === 'cancel' || mode === 'cancelled') {
     return { success: false, gateway: 'sonali_gateway', error: `Sonali SPG returned status: ${mode}` };
@@ -107,14 +96,12 @@ export async function verifyPayment({ credentials = {}, environment = 'sandbox',
   if (effectiveTxn) {
     const checked = await checkStatus({ credentials, environment, spgTxnId: effectiveTxn });
     if (checked.success) return checked;
-    if (environment === 'live') {
-      return {
-        success: false,
-        gateway: 'sonali_gateway',
-        error: checked.error || `Sonali SPG verification failed (${checked.status}).`,
-        raw: checked.raw,
-      };
-    }
+    return {
+      success: false,
+      gateway: 'sonali_gateway',
+      error: checked.error || `Sonali SPG verification failed (${checked.status}).`,
+      raw: checked.raw,
+    };
   }
 
   return {

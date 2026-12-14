@@ -151,7 +151,7 @@ export async function resolveTenantGatewayForTask(
     }
   }
 
-  throw new Error('No gateway found. Contact the counter.');
+  throw new Error('No online payment gateway is configured for this fee. Please contact campus authority.');
 }
 
 export async function testGatewayAccount(gatewayCode: string, credentials: any, environment = 'sandbox'): Promise<any> {
@@ -296,7 +296,7 @@ export async function initiatePayment({
     amount: grossAmount,
     gatewayReference: gatewayRef,
     checkoutUrl: paymentInit.checkoutUrl,
-    isSimulated: Boolean(paymentInit.isSimulated),
+    isSimulated: false,
     paymentData: paymentInit,
   };
 }
@@ -571,6 +571,18 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
            updated_at = NOW()
        WHERE website_id = $4 AND (invoice_no = ANY($5::text[]) OR id::text = ANY($5::text[]))`,
       [txRow.gateway_code, txRow.gateway_account_id, settledTxnId, txRow.website_id, refs]
+    ).catch(() => {});
+
+    await client.query(
+      `UPDATE website_students ws
+       SET admission_fee_paid = TRUE, updated_at = NOW()
+       FROM website_education_fee_payments p
+       WHERE ws.website_id = $1
+         AND p.website_id = $1
+         AND p.student_id = ws.id
+         AND (p.invoice_no = ANY($2::text[]) OR p.id::text = ANY($2::text[]))
+         AND (ws.admission_fee_payment_id = p.id OR LOWER(COALESCE(p.fee_type, '')) = 'admission')`,
+      [txRow.website_id, refs]
     ).catch(() => {});
   }
 

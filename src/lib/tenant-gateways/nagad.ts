@@ -155,41 +155,22 @@ export async function createPayment({
           raw: { initData, compData },
         };
       }
-      if (isLive) {
-        return {
-          success: false,
-          gateway: 'nagad',
-          error: compData.message || compData.devMessage || 'Nagad payment completion failed.',
-          raw: { initData, compData },
-        };
-      }
-    } else if (isLive) {
       return {
         success: false,
         gateway: 'nagad',
-        error: initData.message || initData.devMessage || 'Nagad payment initialization failed.',
-        raw: initData,
+        error: compData.message || compData.devMessage || 'Nagad payment completion failed.',
+        raw: { initData, compData },
       };
     }
+    return {
+      success: false,
+      gateway: 'nagad',
+      error: initData.message || initData.devMessage || 'Nagad payment initialization failed.',
+      raw: initData,
+    };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'nagad', error: `Nagad API error: ${err.message}` };
-    }
+    return { success: false, gateway: 'nagad', error: `Nagad API error: ${err.message}` };
   }
-
-  return {
-    success: true,
-    gateway: 'nagad',
-    orderId,
-    paymentId: orderId,
-    gatewayReference: orderId,
-    checkoutUrl: appendQueryParams(callbackUrl, {
-      order_id: orderId,
-      payment_ref_id: orderId,
-      status: 'simulated',
-    }),
-    isSimulated: true,
-  };
 }
 
 export async function checkStatus({
@@ -234,18 +215,6 @@ export async function verifyPayment({
   query = {},
 }: any): Promise<any> {
   const ref = paymentId || query.payment_ref_id || query.paymentRefId || orderId || query.order_id;
-  if (environment !== 'live' && query.status === 'simulated') {
-    return {
-      success: true,
-      gateway: 'nagad',
-      transactionId: `NGDTX-${ref || Date.now()}`,
-      orderId: orderId || query.order_id || ref,
-      amount: query.amount ? Number(query.amount) : null,
-      currency: 'BDT',
-      isSimulated: true,
-    };
-  }
-
   const stParam = String(query.status || '').toLowerCase();
   if (['failed', 'cancelled', 'cancel', 'aborted'].includes(stParam)) {
     return { success: false, gateway: 'nagad', error: `Nagad returned status: ${stParam}` };

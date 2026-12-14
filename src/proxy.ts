@@ -176,14 +176,14 @@ export function proxy(request: any) {
     }
 
     const KNOWN_TENANT_API_SEGMENTS = new Set([
-      'abouts', 'admissions', 'announcements', 'authorities', 'awards', 'board-members',
+      'abouts', 'admissions', 'applicant', 'authorities', 'awards', 'board-members',
       'academic-config', 'academic-subject', 'academic-subject-teachers',
       'campus-data', 'classes', 'club-news',
       'clubs', 'collaborations', 'contact', 'courses', 'departments', 'designations', 'events',
-      'exams', 'facilities', 'faqs', 'fees', 'gallery', 'histories', 'home', 'hostels',
+      'exams', 'facilities', 'faqs', 'fees', 'finance', 'gallery', 'histories', 'home', 'hostels',
       'infrastructure', 'institutional', 'learner', 'library', 'milestones', 'missions', 'modules',
-      'news', 'notices', 'officer', 'pay', 'policies', 'public', 'staff', 'stats',
-      'student', 'teacher', 'teachers', 'visions', 'website-settings'
+      'news', 'notices', 'officer', 'pay', 'policies', 'public', 'semesters', 'staff', 'stats',
+      'student', 'teacher', 'teachers', 'visions', 'website-settings', 'zoom'
     ]);
 
     if (pathname.startsWith('/api')) {
@@ -272,6 +272,7 @@ export function proxy(request: any) {
       candidateTenant &&
       (pathname === '/staff-panel' || pathname.startsWith('/staff-panel/') ||
        pathname === '/student' || pathname.startsWith('/student/') ||
+       pathname === '/applicant' || pathname.startsWith('/applicant/') ||
        pathname === '/learner' || pathname.startsWith('/learner/') ||
        pathname === '/courses' || pathname.startsWith('/courses/') ||
        pathname === '/course-chat' || pathname.startsWith('/course-chat/') ||

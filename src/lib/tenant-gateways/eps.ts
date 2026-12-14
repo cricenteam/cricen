@@ -74,23 +74,10 @@ export async function createPayment({
         raw: data,
       };
     }
-    if (isLive) {
-      return { success: false, gateway: 'eps', error: data.message || 'EPS payment initiation failed.', raw: data };
-    }
+    return { success: false, gateway: 'eps', error: data.message || 'EPS payment initiation failed.', raw: data };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'eps', error: `EPS API error: ${err.message}` };
-    }
+    return { success: false, gateway: 'eps', error: `EPS API error: ${err.message}` };
   }
-
-  return {
-    success: true,
-    gateway: 'eps',
-    orderId,
-    gatewayReference: orderId,
-    checkoutUrl: appendQueryParams(callbackUrl, { order_id: orderId, status: 'simulated' }),
-    isSimulated: true,
-  };
 }
 
 export async function checkStatus({ credentials = {}, environment = 'sandbox', orderId }: any): Promise<any> {
@@ -120,17 +107,6 @@ export async function checkStatus({ credentials = {}, environment = 'sandbox', o
 
 export async function verifyPayment({ credentials = {}, environment = 'sandbox', orderId, query = {} }: any): Promise<any> {
   const effectiveOrderId = orderId || query.order_id || query.merchantTransactionId;
-  if (environment !== 'live' && query.status === 'simulated') {
-    return {
-      success: true,
-      gateway: 'eps',
-      transactionId: `EPSTX-${effectiveOrderId || Date.now()}`,
-      orderId: effectiveOrderId,
-      amount: null,
-      currency: 'BDT',
-      isSimulated: true,
-    };
-  }
   if (!effectiveOrderId) {
     return { success: false, gateway: 'eps', error: 'Missing EPS merchantTransactionId / order_id.' };
   }

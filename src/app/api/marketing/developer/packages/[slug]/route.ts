@@ -189,6 +189,21 @@ export async function PUT(request: any, { params }: any) {
         const isAvailableCustomDomain = data.is_available_custom_domain !== undefined
             ? Boolean(data.is_available_custom_domain)
             : (current.is_available_custom_domain !== undefined ? Boolean(current.is_available_custom_domain) : false);
+        const isSmsAllowed = data.is_sms_allowed !== undefined
+            ? Boolean(data.is_sms_allowed)
+            : Boolean(current.is_sms_allowed);
+        const monthlySmsLimit = data.monthly_sms_limit !== undefined
+            ? (isSmsAllowed ? Math.max(0, Number(data.monthly_sms_limit) || 0) : 0)
+            : (isSmsAllowed ? Number(current.monthly_sms_limit ?? 0) : 0);
+        const monthlyMailLimit = data.monthly_mail_limit !== undefined
+            ? Math.max(0, Number(data.monthly_mail_limit) || 0)
+            : Number(current.monthly_mail_limit ?? 1000);
+        const isCourseAllowed = data.is_course_allowed !== undefined
+            ? Boolean(data.is_course_allowed)
+            : Boolean(current.is_course_allowed);
+        const maxCourses = data.max_courses !== undefined
+            ? (isCourseAllowed ? Math.max(0, Number(data.max_courses) || 0) : 0)
+            : (isCourseAllowed ? Number(current.max_courses ?? 0) : 0);
         const isPopular = data.is_popular !== undefined ? Boolean(data.is_popular) : Boolean(current.is_popular);
         const isPublic = data.is_public !== undefined ? Boolean(data.is_public) : (current.is_public !== undefined ? Boolean(current.is_public) : true);
         const isActive = data.is_active !== undefined ? Boolean(data.is_active) : Boolean(current.is_active);
@@ -220,19 +235,25 @@ export async function PUT(request: any, { params }: any) {
            is_available_student_panel = $17,
            is_available_teacher_panel = $18,
            is_available_custom_domain = $19,
-           features = $20::jsonb,
-           is_popular = $21,
-           is_public = $22,
-           is_active = $23,
-           grace_period = $24,
-           sort_order = $25,
+           is_sms_allowed = $20,
+           monthly_sms_limit = $21,
+           monthly_mail_limit = $22,
+           is_course_allowed = $23,
+           max_courses = $24,
+           features = $25::jsonb,
+           is_popular = $26,
+           is_public = $27,
+           is_active = $28,
+           grace_period = $29,
+           sort_order = $30,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $26`, [
+       WHERE id = $31`, [
             name, newSlug, shortDescription, tagline, description,
             bdtPerMonth, usdPerMonth, eurPerMonth, gbpPerMonth, audPerMonth, cadPerMonth,
             discountPercentage,
             maxStudents, maxTeachers, maxStaff, maxStorageMb,
             isAvailableStudentPanel, isAvailableTeacherPanel, isAvailableCustomDomain,
+            isSmsAllowed, monthlySmsLimit, monthlyMailLimit, isCourseAllowed, maxCourses,
             featuresJson, isPopular, isPublic, isActive, gracePeriod, sortOrder,
             current.id
         ]);

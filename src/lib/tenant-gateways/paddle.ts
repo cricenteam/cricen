@@ -91,24 +91,10 @@ export async function createPayment({
         raw: data,
       };
     }
-    if (isLive) {
-      return { success: false, gateway: 'paddle', error: data.error?.detail || 'Paddle transaction creation failed.', raw: data };
-    }
+    return { success: false, gateway: 'paddle', error: data.error?.detail || 'Paddle transaction creation failed.', raw: data };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'paddle', error: `Paddle API error: ${err.message}` };
-    }
+    return { success: false, gateway: 'paddle', error: `Paddle API error: ${err.message}` };
   }
-
-  const txnId = `txn_sim_${Date.now()}`;
-  return {
-    success: true,
-    gateway: 'paddle',
-    transactionId: txnId,
-    gatewayReference: txnId,
-    checkoutUrl: appendQueryParams(callbackUrl, { txn_id: txnId, status: 'simulated' }),
-    isSimulated: true,
-  };
 }
 
 export async function checkStatus({ credentials = {}, environment = 'sandbox', transactionId }: any): Promise<any> {
@@ -165,16 +151,6 @@ export function verifyWebhookSignature({
 
 export async function verifyPayment({ credentials = {}, environment = 'sandbox', transactionId, orderId, query = {} }: any): Promise<any> {
   const effectiveTxnId = transactionId || orderId || query.txn_id;
-  if (environment !== 'live' && (String(effectiveTxnId || '').startsWith('txn_sim_') || query.status === 'simulated')) {
-    return {
-      success: true,
-      gateway: 'paddle',
-      transactionId: effectiveTxnId || `PADDLETX-${Date.now()}`,
-      amount: null,
-      currency: query.currency || 'USD',
-      isSimulated: true,
-    };
-  }
   if (!effectiveTxnId) {
     return { success: false, gateway: 'paddle', error: 'Missing Paddle transaction ID.' };
   }

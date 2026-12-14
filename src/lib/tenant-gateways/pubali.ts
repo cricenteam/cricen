@@ -92,32 +92,15 @@ export async function createPayment({
         raw: data,
       };
     }
-    if (isLive) {
-      return {
-        success: false,
-        gateway: 'pubali_bank',
-        error: data.message || 'Pubali Bank e-Payment initiation failed.',
-        raw: data,
-      };
-    }
+    return {
+      success: false,
+      gateway: 'pubali_bank',
+      error: data.message || 'Pubali Bank e-Payment initiation failed.',
+      raw: data,
+    };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'pubali_bank', error: `Pubali Bank API error: ${err.message}` };
-    }
+    return { success: false, gateway: 'pubali_bank', error: `Pubali Bank API error: ${err.message}` };
   }
-
-  return {
-    success: true,
-    gateway: 'pubali_bank',
-    orderId,
-    gatewayReference: orderId,
-    checkoutUrl: appendQueryParams(callbackUrl, {
-      order_id: orderId,
-      tran_id: orderId,
-      status: 'simulated',
-    }),
-    isSimulated: true,
-  };
 }
 
 export async function checkStatus({
@@ -171,18 +154,6 @@ export async function verifyPayment({
   query = {},
 }: any): Promise<any> {
   const ref = tranId || query.tran_id || orderId || query.order_id;
-  if (environment !== 'live' && query.status === 'simulated') {
-    return {
-      success: true,
-      gateway: 'pubali_bank',
-      transactionId: `PBLTX-${ref || Date.now()}`,
-      orderId: ref,
-      amount: query.amount ? Number(query.amount) : null,
-      currency: 'BDT',
-      isSimulated: true,
-    };
-  }
-
   const stParam = String(query.status || '').toLowerCase();
   if (['failed', 'cancelled', 'cancel'].includes(stParam)) {
     return { success: false, gateway: 'pubali_bank', error: `Pubali Bank returned status: ${stParam}` };

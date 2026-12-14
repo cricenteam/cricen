@@ -17,7 +17,6 @@ export default function ResidentialFeesPayPage() {
     const [payerPhone, setPayerPhone] = useState<string>('');
     const [payerEmail, setPayerEmail] = useState<string>('');
     const [paying, setPaying] = useState<boolean>(false);
-    const [simSession, setSimSession] = useState<any>(null);
     const [checkoutError, setCheckoutError] = useState<string>('');
     const handleSearch = async (e: any) => {
         if (e)
@@ -56,7 +55,6 @@ export default function ResidentialFeesPayPage() {
         setPayerName(data?.student?.name || '');
         setPayerPhone(data?.student?.phone || '');
         setPayerEmail(data?.student?.email || '');
-        setSimSession(null);
         setCheckoutError('');
         setCheckoutOpen(true);
     };
@@ -65,7 +63,7 @@ export default function ResidentialFeesPayPage() {
         if (!activeInvoice) return;
         const gws = data?.available_gateways || [];
         if (gws.length === 0) {
-            setCheckoutError('No gateway found. Contact the counter.');
+            setCheckoutError('No online payment gateway is configured. Please contact campus authority.');
             return;
         }
         const chosen = gws.find((g: any) => `${g.gateway_type || g.code}::${g.id || ''}` === selectedGatewayKey) || gws[0];
@@ -92,47 +90,16 @@ export default function ResidentialFeesPayPage() {
             });
             const resJson = await res.json();
             if (!res.ok || !resJson.success) {
-                throw new Error(resJson.error || 'No gateway found. Contact the counter.');
+                throw new Error(resJson.error || 'No online payment gateway is configured. Please contact campus authority.');
             }
-            if (resJson.checkoutUrl && !resJson.isSimulated) {
+            if (resJson.checkoutUrl) {
                 window.location.href = resJson.checkoutUrl;
                 return;
             }
-            setSimSession(resJson);
-            toast.success('Sandbox checkout initialized. Confirm below to complete.');
+            throw new Error('Checkout URL was not provided by the payment gateway. Please contact campus authority.');
         } catch (err: any) {
-            setCheckoutError(err.message || 'Payment initiation failed.');
+            setCheckoutError(err.message || 'Payment initiation failed. Please contact campus authority.');
             toast.error(err.message || 'Payment initiation failed.');
-        } finally {
-            setPaying(false);
-        }
-    };
-    const handleConfirmSandbox = async () => {
-        if (!simSession?.transactionRecordId) return;
-        setPaying(true);
-        setCheckoutError('');
-        try {
-            const verifyUrl = domain ? `/api/${domain}/pay/verify` : '/api/pay/verify';
-            const res = await fetch(verifyUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    txId: simSession.transactionRecordId,
-                    gatewayQuery: { status: 'simulated', tran_id: simSession.invoiceRef },
-                }),
-            });
-            const resJson = await res.json();
-            if (!res.ok || !resJson.success) {
-                throw new Error(resJson.error || 'Verification failed.');
-            }
-            toast.success('Residential hall fee settled!');
-            setCheckoutOpen(false);
-            setActiveInvoice(null);
-            setSimSession(null);
-            handleSearch(null);
-        } catch (err: any) {
-            setCheckoutError(err.message || 'Verification failed.');
-            toast.error(err.message || 'Verification failed.');
         } finally {
             setPaying(false);
         }
@@ -277,23 +244,14 @@ export default function ResidentialFeesPayPage() {
                   Payable Amount: <strong className="font-mono text-secondary">৳{parseFloat(activeInvoice.net_due || activeInvoice.amount || 0).toFixed(2)} {activeInvoice.currency || 'BDT'}</strong>
                 </p>
               </div>
-              <button type="button" onClick={() => { setCheckoutOpen(false); setSimSession(null); }} className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer self-start sm:self-auto">
+              <button type="button" onClick={() => setCheckoutOpen(false)} className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer self-start sm:self-auto">
                 Close Checkout
               </button>
             </div>
             {checkoutError && (<div className="p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-medium">{checkoutError}</div>)}
             {(!data?.available_gateways || data.available_gateways.length === 0) ? (<div className="p-5 rounded-2xl border border-secondary/30 bg-secondary/5 text-center space-y-1">
-                <div className="text-sm font-semibold text-secondary">No gateway found. Contact the counter.</div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Online payment is not enabled for Residential Fees on this site.</p>
-              </div>) : simSession ? (<div className="p-5 rounded-2xl border border-primary/25 bg-primary/5 space-y-4">
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Sandbox Checkout Ready ({simSession.accountName || simSession.gateway})</div>
-                <div className="text-xs text-slate-600 dark:text-slate-300 font-mono">Reference: {simSession.gatewayReference || simSession.invoiceRef} &bull; Amount: {simSession.amount} {simSession.currency}</div>
-                <div className="flex flex-wrap gap-3">
-                  <button type="button" disabled={paying} onClick={handleConfirmSandbox} className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[160px]">
-                    {paying ? <div className="loader loader-sm loader-white" /> : 'Confirm & Settle Fee'}
-                  </button>
-                  <button type="button" onClick={() => setSimSession(null)} className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Change Gateway</button>
-                </div>
+                <div className="text-sm font-semibold text-secondary">No gateway found. Please contact campus authority.</div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Online payment is not enabled for Residential Fees. Visit the counter or <Link href="/contact" className="underline text-primary font-semibold">contact campus authority</Link>.</p>
               </div>) : (<form onSubmit={handleInitiatePayment} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>

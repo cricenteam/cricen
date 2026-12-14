@@ -5,7 +5,13 @@ const IV_LENGTH = 12;
 const TAG_LENGTH = 16;
 
 function getEncryptionKey(): Buffer {
-  const secret = process.env.TENANT_GATEWAY_ENCRYPTION_KEY || process.env.JWT_SECRET || 'tenant-secure-gateway-salt-key-enterprise-2026';
+  const secret = process.env.TENANT_GATEWAY_ENCRYPTION_KEY || process.env.JWT_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('TENANT_GATEWAY_ENCRYPTION_KEY or JWT_SECRET must be set in production.');
+    }
+    return crypto.createHash('sha256').update('dev-local-gateway-encryption-key').digest();
+  }
   return crypto.createHash('sha256').update(secret).digest();
 }
 

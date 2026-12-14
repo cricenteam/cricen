@@ -80,27 +80,20 @@ export async function createPayment({
         raw: data,
       };
     }
-    if (isLive) {
-      return {
-        success: false,
-        gateway: 'sslcommerz',
-        error: data.failedreason || 'SSLCommerz session initiation failed.',
-        raw: data,
-      };
-    }
+    return {
+      success: false,
+      gateway: 'sslcommerz',
+      error: data.failedreason || 'SSLCommerz session initiation failed.',
+      raw: data,
+    };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'sslcommerz', error: `SSLCommerz API error: ${err.message}` };
-    }
+    return { success: false, gateway: 'sslcommerz', error: `SSLCommerz API error: ${err.message}` };
   }
 
   return {
-    success: true,
+    success: false,
     gateway: 'sslcommerz',
-    tranId,
-    gatewayReference: tranId,
-    checkoutUrl: appendQueryParams(callbackUrl, { tran_id: tranId, status: 'simulated' }),
-    isSimulated: true,
+    error: 'Unable to initialize SSLCommerz payment session. Please verify gateway credentials or contact campus authority.',
   };
 }
 
@@ -156,18 +149,6 @@ export async function checkStatus({ credentials = {}, environment = 'sandbox', v
 export async function verifyPayment({ credentials = {}, environment = 'sandbox', valId, tranId, query = {} }: any): Promise<any> {
   if (query.sslc_result === 'fail' || query.sslc_result === 'cancel' || query.status === 'FAILED' || query.status === 'CANCELLED') {
     return { success: false, gateway: 'sslcommerz', error: `SSLCommerz transaction ${query.sslc_result || query.status}.` };
-  }
-
-  if (environment !== 'live' && query.status === 'simulated') {
-    return {
-      success: true,
-      gateway: 'sslcommerz',
-      transactionId: tranId || `SSLCTX-${Date.now()}`,
-      amount: null,
-      currency: 'BDT',
-      riskLevel: '0',
-      isSimulated: true,
-    };
   }
 
   const effectiveValId = valId || query.val_id;

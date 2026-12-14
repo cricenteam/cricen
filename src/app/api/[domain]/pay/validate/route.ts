@@ -50,10 +50,13 @@ export async function POST(request: any, context: any) {
     const txRow = txRes.rows[0];
     const plainCredentials = txRow.account_credentials ? decryptCredentials(txRow.account_credentials) : {};
     const environment = txRow.account_environment || txRow.environment || 'sandbox';
-    const gatewayQuery = body.gatewayQuery || queryObj || {};
+    const gatewayQuery = body.gatewayQuery && typeof body.gatewayQuery === 'object' ? { ...body.gatewayQuery } : { ...queryObj };
+    if (String(gatewayQuery.status || '').toLowerCase() === 'simulated') {
+      delete gatewayQuery.status;
+    }
     const bodyParams = body.bodyParams || body || {};
 
-    const verification = body.verification || (await verifyPaymentResponse({
+    const verification = await verifyPaymentResponse({
       gatewayCode: txRow.gateway_code,
       credentials: plainCredentials,
       environment,
@@ -65,7 +68,7 @@ export async function POST(request: any, context: any) {
       sessionId: gatewayQuery.session_id || txRow.gateway_reference,
       valId: gatewayQuery.val_id,
       transactionId: gatewayQuery.txn_id || txRow.gateway_reference,
-    }));
+    });
 
     const validation = validateTransactionIntegrity({
       txRow,

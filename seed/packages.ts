@@ -20,6 +20,11 @@ export const SEED_PACKAGES = [
     is_available_student_panel: true,
     is_available_teacher_panel: true,
     is_available_custom_domain: false,
+    is_sms_allowed: false,
+    monthly_sms_limit: 0,
+    monthly_mail_limit: 500,
+    is_course_allowed: false,
+    max_courses: 0,
     grace_period: 3,
     sort_order: 1,
     is_popular: false,
@@ -47,6 +52,11 @@ export const SEED_PACKAGES = [
     is_available_student_panel: true,
     is_available_teacher_panel: true,
     is_available_custom_domain: true,
+    is_sms_allowed: true,
+    monthly_sms_limit: 1000,
+    monthly_mail_limit: 5000,
+    is_course_allowed: true,
+    max_courses: 25,
     grace_period: 5,
     sort_order: 2,
     is_popular: true,
@@ -74,6 +84,11 @@ export const SEED_PACKAGES = [
     is_available_student_panel: true,
     is_available_teacher_panel: true,
     is_available_custom_domain: true,
+    is_sms_allowed: true,
+    monthly_sms_limit: 10000,
+    monthly_mail_limit: 25000,
+    is_course_allowed: true,
+    max_courses: 500,
     grace_period: 7,
     sort_order: 3,
     is_popular: false,
@@ -108,6 +123,7 @@ export async function seedPackages(): Promise<{ success: boolean; packages_seede
          discount_percentage,
          max_students, max_teachers, max_staff, max_storage_mb,
          is_available_student_panel, is_available_teacher_panel, is_available_custom_domain,
+         is_sms_allowed, monthly_sms_limit, monthly_mail_limit, is_course_allowed, max_courses,
          grace_period, sort_order, is_popular, is_public, is_active,
          updated_at
        ) VALUES (
@@ -117,6 +133,7 @@ export async function seedPackages(): Promise<{ success: boolean; packages_seede
          $12, $13, $14, $15,
          $16, $17, $18,
          $19, $20, $21, $22, $23,
+         $24, $25, $26, $27, $28,
          CURRENT_TIMESTAMP
        )
        ON CONFLICT (slug) DO UPDATE SET
@@ -137,6 +154,11 @@ export async function seedPackages(): Promise<{ success: boolean; packages_seede
          is_available_student_panel = EXCLUDED.is_available_student_panel,
          is_available_teacher_panel = EXCLUDED.is_available_teacher_panel,
          is_available_custom_domain = EXCLUDED.is_available_custom_domain,
+         is_sms_allowed = EXCLUDED.is_sms_allowed,
+         monthly_sms_limit = EXCLUDED.monthly_sms_limit,
+         monthly_mail_limit = EXCLUDED.monthly_mail_limit,
+         is_course_allowed = EXCLUDED.is_course_allowed,
+         max_courses = EXCLUDED.max_courses,
          grace_period = EXCLUDED.grace_period,
          sort_order = EXCLUDED.sort_order,
          is_popular = EXCLUDED.is_popular,
@@ -150,6 +172,7 @@ export async function seedPackages(): Promise<{ success: boolean; packages_seede
         pkg.discount_percentage,
         pkg.max_students, pkg.max_teachers, pkg.max_staff, pkg.max_storage_mb,
         pkg.is_available_student_panel, pkg.is_available_teacher_panel, pkg.is_available_custom_domain,
+        pkg.is_sms_allowed, pkg.monthly_sms_limit, pkg.monthly_mail_limit, pkg.is_course_allowed, pkg.max_courses,
         pkg.grace_period, pkg.sort_order, pkg.is_popular, pkg.is_public, pkg.is_active
       ]
     );

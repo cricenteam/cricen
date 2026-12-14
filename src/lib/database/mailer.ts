@@ -5,7 +5,7 @@ import {
   BREVO_SENDER_NAME,
   BREVO_URL,
 } from './secret';
-import { checkAndIncrementMailUsage } from './usageLimiter';
+import { checkMailQuota } from './usageLimiter';
 import { recordSentMail } from '../redis/redisClient';
 
 export function maskApiKey(key: string | null | undefined): string {
@@ -274,7 +274,7 @@ export async function sendEmail({
   const finalText = text || (html ? html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '');
 
   if (websiteId) {
-    await checkAndIncrementMailUsage(websiteId, 1);
+    await checkMailQuota(websiteId, 1);
   }
 
   const apiKey = BREVO_API_KEY || process.env.BREVO_API_KEY || '';

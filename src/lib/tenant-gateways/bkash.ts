@@ -117,37 +117,26 @@ export async function createPayment({
           raw: createData,
         };
       }
-      if (isLive) {
-        return {
-          success: false,
-          gateway: 'bkash',
-          error: createData.statusMessage || createData.errorMessage || 'bKash checkout creation rejected.',
-          raw: createData,
-        };
-      }
+      return {
+        success: false,
+        gateway: 'bkash',
+        error: createData.statusMessage || createData.errorMessage || 'bKash checkout creation rejected.',
+        raw: createData,
+      };
     }
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'bkash', error: `bKash API error: ${err.message}` };
-    }
+    return { success: false, gateway: 'bkash', error: `bKash API error: ${err.message}` };
   }
 
-  const simId = `BKASH-SIM-${Date.now()}`;
   return {
-    success: true,
+    success: false,
     gateway: 'bkash',
-    paymentId: simId,
-    gatewayReference: simId,
-    checkoutUrl: appendQueryParams(callbackUrl, { paymentID: simId, status: 'simulated' }),
-    isSimulated: true,
+    error: 'Unable to initialize bKash payment session. Please verify gateway credentials or contact campus authority.',
   };
 }
 
 export async function checkStatus({ credentials = {}, environment = 'sandbox', paymentId }: any): Promise<any> {
   if (!paymentId) return { success: false, status: 'unknown', error: 'paymentId is required for bKash query.' };
-  if (environment !== 'live' && String(paymentId).startsWith('BKASH-SIM-')) {
-    return { success: true, gateway: 'bkash', status: 'Completed', paymentId, transactionId: `BKTRX-${paymentId.slice(-6)}`, isSimulated: true };
-  }
   const { app_key } = credentials;
   const { data: tokenData, baseUrl } = await grantBkashToken(credentials, environment);
   if (!tokenData?.id_token) {
@@ -183,16 +172,6 @@ export async function executePayment({ credentials = {}, environment = 'sandbox'
   }
   if (query?.status === 'failure' || query?.status === 'cancel') {
     return { success: false, gateway: 'bkash', error: `bKash payment ${query.status}.` };
-  }
-  if (environment !== 'live' && String(paymentId).startsWith('BKASH-SIM-')) {
-    return {
-      success: true,
-      gateway: 'bkash',
-      transactionId: `BKTRX-${Date.now().toString(36).toUpperCase()}`,
-      amount: null,
-      currency: 'BDT',
-      isSimulated: true,
-    };
   }
 
   try {
