@@ -68,7 +68,7 @@ const PANELS = [
 export default function SystemsPanelsPage() {
   return (
     <div className="w-full min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 transition-colors">
-      <div className="max-w-6xl mx-auto space-y-12">
+      <div className="w-full space-y-12">
         <div className="max-w-3xl space-y-4">
           <span className="text-xs font-semibold uppercase tracking-widest text-primary">
             Role-Scoped Portals • {SITE_NAME}

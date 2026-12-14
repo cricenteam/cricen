@@ -536,13 +536,13 @@ export default function LiveChatPopup() {
             <div className="bg-primary px-4 py-3.5 text-white flex items-center justify-between border-b border-primary-dark shrink-0">
                 <div className="flex items-center gap-2.5 ">
                     <div className="relative">
-                        <div className="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                        <div className="w-8 h-8 rounded-full bg-white text-secondary flex items-center justify-center font-bold text-sm shadow-sm">
                             <BiSupport className="text-lg" />
                         </div>
                         <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-secondary-light border-2 border-primary-dark rounded-full" />
                     </div>
                     <div>
-                        <h3 className="text-sm font-bold leading-tight">Support</h3>
+                        <h3 className="text-sm font-bold leading-tight">Live Chat</h3>
 
                     </div>
                 </div>

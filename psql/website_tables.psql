@@ -398,6 +398,26 @@ CREATE OR REPLACE TRIGGER update_website_sections_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
+-- 14B. WEBSITE SEMESTERS TABLE (Academic Semesters / Term Cycles)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_semesters (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    name VARCHAR(150) NOT NULL,
+    code VARCHAR(50),
+    order_no INT NOT NULL DEFAULT 1,
+    description TEXT,
+    status VARCHAR(30) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'archived', 'upcoming')),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, name)
+);
+CREATE INDEX IF NOT EXISTS idx_ws_semesters_web ON website_semesters(website_id, status, order_no);
+CREATE OR REPLACE TRIGGER update_website_semesters_updated_at
+    BEFORE UPDATE ON website_semesters
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
 -- 15. WEBSITE SUBJECTS TABLE (Independent Subject / Course Catalog)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_subjects (
@@ -762,6 +782,7 @@ CREATE TABLE IF NOT EXISTS website_academic_head (
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE CASCADE,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE CASCADE,
     section_id BIGINT REFERENCES website_sections(id) ON DELETE CASCADE,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE CASCADE,
     role VARCHAR(120) NOT NULL DEFAULT 'Head of Department',
     remarks TEXT,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -773,6 +794,7 @@ CREATE TABLE IF NOT EXISTS website_academic_head (
         OR session_id IS NOT NULL
         OR class_id IS NOT NULL
         OR section_id IS NOT NULL
+        OR semester_id IS NOT NULL
     )
 );
 CREATE INDEX IF NOT EXISTS idx_ws_academic_head_web ON website_academic_head(website_id);
@@ -781,13 +803,15 @@ CREATE INDEX IF NOT EXISTS idx_ws_academic_head_dept ON website_academic_head(we
 CREATE INDEX IF NOT EXISTS idx_ws_academic_head_session ON website_academic_head(website_id, session_id);
 CREATE INDEX IF NOT EXISTS idx_ws_academic_head_class ON website_academic_head(website_id, class_id);
 CREATE INDEX IF NOT EXISTS idx_ws_academic_head_section ON website_academic_head(website_id, section_id);
+CREATE INDEX IF NOT EXISTS idx_ws_academic_head_semester ON website_academic_head(website_id, semester_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_academic_head_scope_unique
     ON website_academic_head (
         website_id,
         COALESCE(department_id, 0),
         COALESCE(session_id, 0),
         COALESCE(class_id, 0),
-        COALESCE(section_id, 0)
+        COALESCE(section_id, 0),
+        COALESCE(semester_id, 0)
     );
 CREATE OR REPLACE TRIGGER update_website_academic_head_updated_at
     BEFORE UPDATE ON website_academic_head
@@ -960,6 +984,7 @@ CREATE TABLE IF NOT EXISTS website_notices (
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     published_date DATE DEFAULT CURRENT_DATE,
     expiry_date DATE,
     views_count INT DEFAULT 0,
@@ -973,7 +998,8 @@ CREATE TABLE IF NOT EXISTS website_notices (
 CREATE INDEX IF NOT EXISTS idx_ws_notices_website ON website_notices(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_notices_active ON website_notices(website_id, is_active, published_date DESC);
 CREATE INDEX IF NOT EXISTS idx_ws_notices_pinned ON website_notices(website_id, is_pinned DESC, published_date DESC);
-CREATE INDEX IF NOT EXISTS idx_ws_notices_scope ON website_notices(website_id, department_id, class_id, session_id, section_id);
+CREATE INDEX IF NOT EXISTS idx_ws_notices_semester ON website_notices(website_id, semester_id);
+CREATE INDEX IF NOT EXISTS idx_ws_notices_scope ON website_notices(website_id, department_id, class_id, session_id, semester_id, section_id);
 CREATE OR REPLACE TRIGGER update_website_notices_updated_at
     BEFORE UPDATE ON website_notices
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -3257,26 +3283,9 @@ CREATE OR REPLACE TRIGGER update_website_balance_withdraws_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================================
--- SECTION 17: WEBSITE SEMESTERS & MULTI-DIMENSIONAL AUTO/MANUAL EDUCATION FEES
+-- SECTION 17: WEBSITE ACADEMIC SUBJECTS, ROUTINES & TEACHER ACADEMICS
+-- (website_semesters moved to Section 3 (14B) right after website_sections)
 -- ============================================================================
-
--- 17A. Website Semesters Table (Part of Academic Config Dimension System)
-CREATE TABLE IF NOT EXISTS website_semesters (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    name VARCHAR(150) NOT NULL,
-    code VARCHAR(50),
-    order_no INT NOT NULL DEFAULT 1,
-    description TEXT,
-    status VARCHAR(30) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'archived', 'upcoming')),
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(website_id, name)
-);
-CREATE INDEX IF NOT EXISTS idx_ws_semesters_web ON website_semesters(website_id, status, order_no);
-CREATE OR REPLACE TRIGGER update_website_semesters_updated_at
-    BEFORE UPDATE ON website_semesters
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
 -- 16. WEBSITE ACADEMIC SUBJECTS TABLE (Unified Subject Mapping to Active Dimensions)
@@ -3372,6 +3381,7 @@ CREATE TABLE IF NOT EXISTS website_teacher_academics (
         OR class_id IS NOT NULL
         OR section_id IS NOT NULL
         OR subject_id IS NOT NULL
+        OR semester_id IS NOT NULL
     )
 );
 CREATE INDEX IF NOT EXISTS idx_ws_teacher_academics_web_teacher ON website_teacher_academics(website_id, teacher_id);
@@ -3389,7 +3399,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_teacher_academics_unique
         COALESCE(session_id, 0),
         COALESCE(class_id, 0),
         COALESCE(section_id, 0),
-        COALESCE(subject_id, 0)
+        COALESCE(subject_id, 0),
+        COALESCE(semester_id, 0)
     );
 CREATE INDEX IF NOT EXISTS idx_ws_teacher_academics_semester ON website_teacher_academics(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_teacher_academics_updated_at
@@ -3525,9 +3536,11 @@ CREATE TABLE IF NOT EXISTS website_student_attendances (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     date DATE NOT NULL,
     status VARCHAR(50) NOT NULL DEFAULT 'present' CHECK (status IN ('present', 'absent', 'late', 'leave', 'holiday')),
     in_time TIME,
@@ -3539,6 +3552,8 @@ CREATE TABLE IF NOT EXISTS website_student_attendances (
 );
 CREATE INDEX IF NOT EXISTS idx_ws_student_att_lookup ON website_student_attendances(website_id, student_id, date);
 CREATE INDEX IF NOT EXISTS idx_ws_student_att_class ON website_student_attendances(website_id, class_id, date);
+CREATE INDEX IF NOT EXISTS idx_ws_student_att_dept ON website_student_attendances(website_id, department_id, date);
+CREATE INDEX IF NOT EXISTS idx_ws_student_att_sem ON website_student_attendances(website_id, semester_id, date);
 CREATE OR REPLACE TRIGGER update_website_student_attendances_updated_at
     BEFORE UPDATE ON website_student_attendances
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -3946,8 +3961,10 @@ CREATE TABLE IF NOT EXISTS website_classroom_syllabus (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     classroom_id BIGINT NOT NULL REFERENCES website_classrooms(id) ON DELETE CASCADE,
     academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     pdf_url TEXT,
@@ -3960,6 +3977,8 @@ CREATE TABLE IF NOT EXISTS website_classroom_syllabus (
 CREATE INDEX IF NOT EXISTS idx_ws_syllabus_web ON website_classroom_syllabus(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_syllabus_cr ON website_classroom_syllabus(website_id, classroom_id);
 CREATE INDEX IF NOT EXISTS idx_ws_syllabus_subj ON website_classroom_syllabus(website_id, subject_id);
+CREATE INDEX IF NOT EXISTS idx_ws_syllabus_dept ON website_classroom_syllabus(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_ws_syllabus_sem ON website_classroom_syllabus(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_classroom_syllabus_updated_at
     BEFORE UPDATE ON website_classroom_syllabus
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -3972,8 +3991,10 @@ CREATE TABLE IF NOT EXISTS website_classroom_assignments (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     classroom_id BIGINT NOT NULL REFERENCES website_classrooms(id) ON DELETE CASCADE,
     academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
     topic_name VARCHAR(255) NOT NULL,
     description TEXT,
@@ -3987,6 +4008,8 @@ CREATE TABLE IF NOT EXISTS website_classroom_assignments (
 CREATE INDEX IF NOT EXISTS idx_ws_assignments_web ON website_classroom_assignments(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_assignments_cr ON website_classroom_assignments(website_id, classroom_id);
 CREATE INDEX IF NOT EXISTS idx_ws_assignments_subj ON website_classroom_assignments(website_id, subject_id);
+CREATE INDEX IF NOT EXISTS idx_ws_assignments_dept ON website_classroom_assignments(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_ws_assignments_sem ON website_classroom_assignments(website_id, semester_id);
 CREATE INDEX IF NOT EXISTS idx_ws_assignments_subm ON website_classroom_assignments(website_id, submission_date);
 CREATE OR REPLACE TRIGGER update_website_classroom_assignments_updated_at
     BEFORE UPDATE ON website_classroom_assignments
@@ -4000,8 +4023,10 @@ CREATE TABLE IF NOT EXISTS website_classroom_lectures (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     classroom_id BIGINT NOT NULL REFERENCES website_classrooms(id) ON DELETE CASCADE,
     academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     pdf_url TEXT,
@@ -4014,6 +4039,8 @@ CREATE TABLE IF NOT EXISTS website_classroom_lectures (
 CREATE INDEX IF NOT EXISTS idx_ws_lectures_web ON website_classroom_lectures(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_lectures_cr ON website_classroom_lectures(website_id, classroom_id);
 CREATE INDEX IF NOT EXISTS idx_ws_lectures_subj ON website_classroom_lectures(website_id, subject_id);
+CREATE INDEX IF NOT EXISTS idx_ws_lectures_dept ON website_classroom_lectures(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_ws_lectures_sem ON website_classroom_lectures(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_classroom_lectures_updated_at
     BEFORE UPDATE ON website_classroom_lectures
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -4026,8 +4053,10 @@ CREATE TABLE IF NOT EXISTS website_classroom_notes (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     classroom_id BIGINT NOT NULL REFERENCES website_classrooms(id) ON DELETE CASCADE,
     academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     description TEXT,
@@ -4040,6 +4069,8 @@ CREATE TABLE IF NOT EXISTS website_classroom_notes (
 CREATE INDEX IF NOT EXISTS idx_ws_notes_web ON website_classroom_notes(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_notes_cr ON website_classroom_notes(website_id, classroom_id);
 CREATE INDEX IF NOT EXISTS idx_ws_notes_subj ON website_classroom_notes(website_id, subject_id);
+CREATE INDEX IF NOT EXISTS idx_ws_notes_dept ON website_classroom_notes(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_ws_notes_sem ON website_classroom_notes(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_classroom_notes_updated_at
     BEFORE UPDATE ON website_classroom_notes
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -4484,6 +4515,7 @@ CREATE TABLE IF NOT EXISTS website_student_exam_marks (
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     marks_obtained NUMERIC(6, 2) NOT NULL DEFAULT 0.00 CHECK (marks_obtained >= 0.00),
     full_marks NUMERIC(6, 2) NOT NULL DEFAULT 100.00 CHECK (full_marks >= 0.00),
     pass_marks NUMERIC(6, 2) NOT NULL DEFAULT 33.00 CHECK (pass_marks >= 0.00),
@@ -4503,6 +4535,7 @@ CREATE INDEX IF NOT EXISTS idx_ws_sem_exam ON website_student_exam_marks(website
 CREATE INDEX IF NOT EXISTS idx_ws_sem_stu ON website_student_exam_marks(website_id, student_id);
 CREATE INDEX IF NOT EXISTS idx_ws_sem_subj ON website_student_exam_marks(website_id, subject_id);
 CREATE INDEX IF NOT EXISTS idx_ws_sem_acad_subj ON website_student_exam_marks(website_id, academic_subject_id);
+CREATE INDEX IF NOT EXISTS idx_ws_sem_semester ON website_student_exam_marks(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_student_exam_marks_updated_at
     BEFORE UPDATE ON website_student_exam_marks
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -4519,6 +4552,7 @@ CREATE TABLE IF NOT EXISTS website_student_exam_results (
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     total_subjects INT NOT NULL DEFAULT 0,
     total_marks NUMERIC(8, 2) NOT NULL DEFAULT 0.00,
     obtained_marks NUMERIC(8, 2) NOT NULL DEFAULT 0.00,
@@ -4539,6 +4573,7 @@ CREATE INDEX IF NOT EXISTS idx_ws_ser_web ON website_student_exam_results(websit
 CREATE INDEX IF NOT EXISTS idx_ws_ser_exam ON website_student_exam_results(website_id, exam_id);
 CREATE INDEX IF NOT EXISTS idx_ws_ser_stu ON website_student_exam_results(website_id, student_id);
 CREATE INDEX IF NOT EXISTS idx_ws_ser_status ON website_student_exam_results(website_id, result_status);
+CREATE INDEX IF NOT EXISTS idx_ws_ser_semester ON website_student_exam_results(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_student_exam_results_updated_at
     BEFORE UPDATE ON website_student_exam_results
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -4556,6 +4591,7 @@ CREATE TABLE IF NOT EXISTS website_exam_mark_sheet (
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     subjects_marks JSONB NOT NULL DEFAULT '[]'::jsonb,
     total_subjects INT NOT NULL DEFAULT 0,
     total_full_marks NUMERIC(8, 2) NOT NULL DEFAULT 0.00,
@@ -4580,6 +4616,7 @@ CREATE INDEX IF NOT EXISTS idx_ws_mark_sheet_exam ON website_exam_mark_sheet(web
 CREATE INDEX IF NOT EXISTS idx_ws_mark_sheet_stu ON website_exam_mark_sheet(website_id, student_id);
 CREATE INDEX IF NOT EXISTS idx_ws_mark_sheet_pos ON website_exam_mark_sheet(website_id, exam_id, position);
 CREATE INDEX IF NOT EXISTS idx_ws_mark_sheet_pub ON website_exam_mark_sheet(website_id, exam_id, is_published);
+CREATE INDEX IF NOT EXISTS idx_ws_mark_sheet_semester ON website_exam_mark_sheet(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_exam_mark_sheet_updated_at
     BEFORE UPDATE ON website_exam_mark_sheet
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -4682,9 +4719,11 @@ CREATE TABLE IF NOT EXISTS website_student_ids (
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
     card_number VARCHAR(100) NOT NULL,
     template_id BIGINT REFERENCES website_student_id_templates(id) ON DELETE SET NULL,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
     expiry_date DATE,
     valid_upto VARCHAR(50),
@@ -4700,6 +4739,8 @@ CREATE INDEX IF NOT EXISTS idx_ws_student_ids_web ON website_student_ids(website
 CREATE INDEX IF NOT EXISTS idx_ws_student_ids_student ON website_student_ids(website_id, student_id);
 CREATE INDEX IF NOT EXISTS idx_ws_student_ids_card_no ON website_student_ids(website_id, card_number);
 CREATE INDEX IF NOT EXISTS idx_ws_student_ids_status ON website_student_ids(website_id, card_status);
+CREATE INDEX IF NOT EXISTS idx_ws_student_ids_dept ON website_student_ids(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_ids_semester ON website_student_ids(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_student_ids_updated_at
     BEFORE UPDATE ON website_student_ids
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -4715,7 +4756,10 @@ CREATE TABLE IF NOT EXISTS website_student_tcs (
     template_id BIGINT REFERENCES website_student_tc_templates(id) ON DELETE SET NULL,
     admission_date DATE,
     leaving_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    last_department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     last_class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    last_session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    last_semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     last_class_passed VARCHAR(100),
     promoted_class VARCHAR(100),
     reason_for_leaving TEXT NOT NULL,
@@ -4735,6 +4779,7 @@ CREATE INDEX IF NOT EXISTS idx_ws_student_tcs_web ON website_student_tcs(website
 CREATE INDEX IF NOT EXISTS idx_ws_student_tcs_student ON website_student_tcs(website_id, student_id);
 CREATE INDEX IF NOT EXISTS idx_ws_student_tcs_no ON website_student_tcs(website_id, tc_number);
 CREATE INDEX IF NOT EXISTS idx_ws_student_tcs_status ON website_student_tcs(website_id, status);
+CREATE INDEX IF NOT EXISTS idx_ws_student_tcs_semester ON website_student_tcs(website_id, last_semester_id);
 CREATE OR REPLACE TRIGGER update_website_student_tcs_updated_at
     BEFORE UPDATE ON website_student_tcs
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -4787,9 +4832,11 @@ CREATE TABLE IF NOT EXISTS website_student_exits (
     reason TEXT,
     destination_institution VARCHAR(255),
     destination_address TEXT,
+    last_department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     last_class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     last_section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
     last_session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    last_semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     tc_id BIGINT REFERENCES website_student_tcs(id) ON DELETE SET NULL,
     financial_clearance BOOLEAN DEFAULT TRUE,
     library_clearance BOOLEAN DEFAULT TRUE,
@@ -4797,13 +4844,13 @@ CREATE TABLE IF NOT EXISTS website_student_exits (
     clearance_notes TEXT,
     recorded_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    last_semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_ws_student_exits_web ON website_student_exits(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_student_exits_student ON website_student_exits(website_id, student_id);
 CREATE INDEX IF NOT EXISTS idx_ws_student_exits_type ON website_student_exits(website_id, exit_type);
 CREATE INDEX IF NOT EXISTS idx_ws_student_exits_date ON website_student_exits(website_id, exit_date);
+CREATE INDEX IF NOT EXISTS idx_ws_student_exits_semester ON website_student_exits(website_id, last_semester_id);
 CREATE OR REPLACE TRIGGER update_website_student_exits_updated_at
     BEFORE UPDATE ON website_student_exits
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -4894,6 +4941,7 @@ CREATE TABLE IF NOT EXISTS website_exam_papers (
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
     subject_id BIGINT REFERENCES website_subjects(id) ON DELETE SET NULL,
     exam_category VARCHAR(20) NOT NULL DEFAULT 'offline' CHECK (exam_category IN ('offline', 'online')),
@@ -4915,6 +4963,7 @@ CREATE INDEX IF NOT EXISTS idx_website_exam_papers_exam_id ON website_exam_paper
 CREATE INDEX IF NOT EXISTS idx_website_exam_papers_teacher_id ON website_exam_papers(website_id, teacher_id);
 CREATE INDEX IF NOT EXISTS idx_website_exam_papers_visibility ON website_exam_papers(website_id, visibility);
 CREATE INDEX IF NOT EXISTS idx_website_exam_papers_status ON website_exam_papers(status);
+CREATE INDEX IF NOT EXISTS idx_website_exam_papers_semester_id ON website_exam_papers(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_exam_papers_updated_at
     BEFORE UPDATE ON website_exam_papers
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -5028,6 +5077,8 @@ CREATE TABLE IF NOT EXISTS website_fee_structures (
 );
 CREATE INDEX IF NOT EXISTS idx_website_fee_structures_website_id ON website_fee_structures(website_id);
 CREATE INDEX IF NOT EXISTS idx_website_fee_structures_class_id ON website_fee_structures(class_id);
+CREATE INDEX IF NOT EXISTS idx_website_fee_structures_dept_id ON website_fee_structures(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_website_fee_structures_sem_id ON website_fee_structures(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_fee_structures_updated_at
     BEFORE UPDATE ON website_fee_structures
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -5064,7 +5115,10 @@ CREATE TABLE IF NOT EXISTS website_student_invoices (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
     invoice_no VARCHAR(100) NOT NULL UNIQUE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     month VARCHAR(20),
     subtotal NUMERIC(12,2) NOT NULL DEFAULT 0.00,
     waiver_total NUMERIC(12,2) DEFAULT 0.00,
@@ -5080,6 +5134,9 @@ CREATE TABLE IF NOT EXISTS website_student_invoices (
 CREATE INDEX IF NOT EXISTS idx_website_student_invoices_website_id ON website_student_invoices(website_id);
 CREATE INDEX IF NOT EXISTS idx_website_student_invoices_student_id ON website_student_invoices(student_id);
 CREATE INDEX IF NOT EXISTS idx_website_student_invoices_status ON website_student_invoices(status);
+CREATE INDEX IF NOT EXISTS idx_website_student_invoices_dept ON website_student_invoices(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_website_student_invoices_cls ON website_student_invoices(website_id, class_id);
+CREATE INDEX IF NOT EXISTS idx_website_student_invoices_sem ON website_student_invoices(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_student_invoices_updated_at
     BEFORE UPDATE ON website_student_invoices
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -5174,12 +5231,16 @@ CREATE TABLE IF NOT EXISTS website_student_promotions (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    from_department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    to_department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     from_session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     to_session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     from_class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     to_class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
     from_section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
     to_section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    from_semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
+    to_semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     previous_roll VARCHAR(50),
     new_roll VARCHAR(50),
     promotion_status VARCHAR(50) DEFAULT 'promoted' CHECK (promotion_status IN ('promoted', 'retained', 'graduated', 'transferred')),
@@ -5188,6 +5249,7 @@ CREATE TABLE IF NOT EXISTS website_student_promotions (
 );
 CREATE INDEX IF NOT EXISTS idx_website_student_promotions_student_id ON website_student_promotions(student_id);
 CREATE INDEX IF NOT EXISTS idx_website_student_promotions_website_id ON website_student_promotions(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_promo_sem ON website_student_promotions(website_id, from_semester_id, to_semester_id);
 
 -- ----------------------------------------------------------------------------
 -- 27. WEBSITE SUBJECT REGISTRATIONS TABLE
@@ -5197,8 +5259,10 @@ CREATE TABLE IF NOT EXISTS website_subject_registrations (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     subject_id BIGINT NOT NULL REFERENCES website_subjects(id) ON DELETE CASCADE,
     is_optional BOOLEAN DEFAULT FALSE,
     is_4th_subject BOOLEAN DEFAULT FALSE,
@@ -5207,6 +5271,8 @@ CREATE TABLE IF NOT EXISTS website_subject_registrations (
 );
 CREATE INDEX IF NOT EXISTS idx_website_subject_registrations_student_id ON website_subject_registrations(student_id);
 CREATE INDEX IF NOT EXISTS idx_website_subject_registrations_subject_id ON website_subject_registrations(subject_id);
+CREATE INDEX IF NOT EXISTS idx_website_subject_registrations_dept ON website_subject_registrations(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_website_subject_registrations_semester ON website_subject_registrations(website_id, semester_id);
 
 -- ----------------------------------------------------------------------------
 -- 30. WEBSITE ALUMNI RECORDS TABLE
@@ -5251,7 +5317,10 @@ CREATE TABLE IF NOT EXISTS website_courses (
     slug VARCHAR(255) NOT NULL,
     subject_id BIGINT REFERENCES website_subjects(id) ON DELETE SET NULL,
     academic_subject_id BIGINT REFERENCES website_academic_subject(id) ON DELETE SET NULL,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     instructor_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     description TEXT,
     syllabus TEXT,
@@ -5272,6 +5341,9 @@ CREATE TABLE IF NOT EXISTS website_courses (
     CONSTRAINT uq_website_courses_slug UNIQUE (website_id, slug)
 );
 CREATE INDEX IF NOT EXISTS idx_website_courses_website_id ON website_courses(website_id);
+CREATE INDEX IF NOT EXISTS idx_website_courses_dept_id ON website_courses(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_website_courses_session_id ON website_courses(website_id, session_id);
+CREATE INDEX IF NOT EXISTS idx_website_courses_semester_id ON website_courses(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_courses_updated_at
     BEFORE UPDATE ON website_courses
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -5343,7 +5415,10 @@ CREATE TABLE IF NOT EXISTS website_live_classes (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     course_id BIGINT REFERENCES website_courses(id) ON DELETE SET NULL,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     title VARCHAR(255) NOT NULL,
     provider VARCHAR(50) DEFAULT 'zoom' CHECK (provider IN ('zoom', 'google_meet', 'agora', 'jitsi')),
@@ -5358,6 +5433,9 @@ CREATE TABLE IF NOT EXISTS website_live_classes (
 );
 CREATE INDEX IF NOT EXISTS idx_website_live_classes_website_id ON website_live_classes(website_id);
 CREATE INDEX IF NOT EXISTS idx_website_live_classes_status ON website_live_classes(status);
+CREATE INDEX IF NOT EXISTS idx_website_live_classes_dept_id ON website_live_classes(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_website_live_classes_session_id ON website_live_classes(website_id, session_id);
+CREATE INDEX IF NOT EXISTS idx_website_live_classes_semester_id ON website_live_classes(website_id, semester_id);
 CREATE OR REPLACE TRIGGER update_website_live_classes_updated_at
     BEFORE UPDATE ON website_live_classes
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -6038,13 +6116,15 @@ CREATE OR REPLACE FUNCTION fn_enroll_admission_applicant(
     p_student_unique_id VARCHAR(100),
     p_setup_token VARCHAR(255),
     p_setup_token_expires TIMESTAMPTZ,
-    p_staff_id BIGINT
+    p_staff_id BIGINT,
+    p_semester_id BIGINT DEFAULT NULL
 ) RETURNS BIGINT
 LANGUAGE plpgsql
 AS $$
 DECLARE
     v_applicant RECORD;
     v_new_student_id BIGINT;
+    v_resolved_semester_id BIGINT;
     v_raw_info JSONB := '{}'::jsonb;
     v_carry_over_info JSONB := '{}'::jsonb;
     v_admission_snapshot JSONB := '{}'::jsonb;
@@ -6079,6 +6159,13 @@ BEGIN
         RAISE EXCEPTION 'DUPLICATE_REGISTRATION_NO: Registration number % already exists', p_registration_no;
     END IF;
 
+    v_resolved_semester_id := p_semester_id;
+    IF v_resolved_semester_id IS NULL THEN
+        SELECT semester_id INTO v_resolved_semester_id
+        FROM website_admissions
+        WHERE id = v_applicant.admission_id AND website_id = p_website_id;
+    END IF;
+
     -- 3. Insert Core Student Record (is_completed = FALSE until student finishes portal setup)
     INSERT INTO website_students (
         website_id,
@@ -6086,6 +6173,7 @@ BEGIN
         class_id,
         section_id,
         session_id,
+        semester_id,
         registration_no,
         roll_no,
         is_completed,
@@ -6097,6 +6185,7 @@ BEGIN
         p_class_id,
         p_section_id,
         p_session_id,
+        v_resolved_semester_id,
         p_registration_no,
         p_roll_no,
         FALSE,

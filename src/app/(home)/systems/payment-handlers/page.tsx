@@ -222,7 +222,7 @@ export default function PaymentHandlersPage() {
             variants={fadeUp}
             className="text-4xl sm:text-5xl lg:text-8xl font-semibold leading-[1.05] tracking-tight text-slate-900 dark:text-white mb-10"
           >
-            Multi-Tenant
+            Multi-Currency
             <br />
             <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
               Payment Handlers

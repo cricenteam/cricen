@@ -32,7 +32,7 @@ const SYSTEM_PILLARS = [
 export default function SystemsOverviewPage() {
   return (
     <div className="w-full min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 transition-colors">
-      <div className="max-w-6xl mx-auto space-y-14">
+      <div className="w-full space-y-14">
         <div className="max-w-3xl space-y-4">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
             <BiShieldQuarter className="text-base" />
