@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getClientIp, inspectMalwareAndAttacks, checkRateLimit, } from 'src/lib/security/shield';
+import { getClientIp, inspectMalwareAndAttacks, checkRateLimit } from 'src/lib/security/shield';
+import { invalidateDeveloperCache } from 'src/lib/redis/redisClient';
 export const dynamic = 'force-dynamic';
 export async function GET(request: any) {
     try {
@@ -26,13 +27,11 @@ export async function GET(request: any) {
         if (!rateCheck.isAllowed) {
             return NextResponse.redirect(new URL('/developer-auth/verify?error=rate_limited', request.url));
         }
-        const whereConditions = ['(verification_token = $1 OR two_factor_code = $1)'];
-        const params = [token];
-        if (email) {
-            params.push(email);
-            whereConditions.push(`LOWER(email) = $${params.length}`);
-        }
-        const devRes = await queryDb(`SELECT id, name, email, email_verified, verification_token, verification_token_expires, two_factor_code, two_factor_expires
+        const whereConditions = email
+            ? ['(verification_token = $1 OR two_factor_code = $1)', 'LOWER(email) = $2']
+            : ['verification_token = $1', 'LENGTH(verification_token) > 8'];
+        const params = email ? [token, email] : [token];
+        const devRes = await queryDb(`SELECT id, name, email, is_active, email_verified, verification_token, verification_token_expires, two_factor_code, two_factor_expires
        FROM developers 
        WHERE ${whereConditions.join(' AND ')}
        LIMIT 1`, params);
@@ -40,6 +39,9 @@ export async function GET(request: any) {
             return NextResponse.redirect(new URL(`/developer-auth/verify?error=invalid_token&email=${encodeURIComponent(email || '')}`, request.url));
         }
         const dev = devRes.rows[0];
+        if (dev.is_active === false) {
+            return NextResponse.redirect(new URL('/developer-auth/verify?error=account_disabled', request.url));
+        }
         const expiry = dev.verification_token_expires || dev.two_factor_expires;
         if (expiry && new Date(expiry) < new Date()) {
             return NextResponse.redirect(new URL(`/developer-auth/verify?error=expired_token&email=${encodeURIComponent(dev.email)}`, request.url));
@@ -52,9 +54,9 @@ export async function GET(request: any) {
            two_factor_expires = NULL,
            failed_login_attempts = 0,
            locked_until = NULL,
-           is_active = TRUE,
            updated_at = CURRENT_TIMESTAMP 
        WHERE id = $1`, [dev.id]);
+        await invalidateDeveloperCache(dev.id, dev.email);
         return NextResponse.redirect(new URL('/developer-auth/login?verified=true', request.url));
     }
     catch (error: any) {
@@ -74,6 +76,9 @@ export async function POST(request: any) {
         if (!token) {
             return NextResponse.json({ success: false, error: 'Verification token or code is required.' }, { status: 400 });
         }
+        if (!email && (!token || token.length <= 8)) {
+            return NextResponse.json({ success: false, error: 'Email address is required when verifying with a short code.' }, { status: 400 });
+        }
         const rateCheck = await checkRateLimit({
             ip,
             identifier: email || token,
@@ -85,13 +90,11 @@ export async function POST(request: any) {
         if (!rateCheck.isAllowed) {
             return NextResponse.json({ success: false, error: rateCheck.error }, { status: 429 });
         }
-        const whereConditions = ['(verification_token = $1 OR two_factor_code = $1)'];
-        const params = [token];
-        if (email) {
-            params.push(email);
-            whereConditions.push(`LOWER(email) = $${params.length}`);
-        }
-        const devRes = await queryDb(`SELECT id, name, email, email_verified, verification_token, verification_token_expires, two_factor_code, two_factor_expires
+        const whereConditions = email
+            ? ['(verification_token = $1 OR two_factor_code = $1)', 'LOWER(email) = $2']
+            : ['verification_token = $1', 'LENGTH(verification_token) > 8'];
+        const params = email ? [token, email] : [token];
+        const devRes = await queryDb(`SELECT id, name, email, is_active, email_verified, verification_token, verification_token_expires, two_factor_code, two_factor_expires
        FROM developers 
        WHERE ${whereConditions.join(' AND ')}
        LIMIT 1`, params);
@@ -110,6 +113,9 @@ export async function POST(request: any) {
             return NextResponse.json({ success: false, error: 'Invalid verification token or code. Please check your link or request a new one.' }, { status: 400 });
         }
         const dev = devRes.rows[0];
+        if (dev.is_active === false) {
+            return NextResponse.json({ success: false, error: 'This developer account has been deactivated.' }, { status: 403 });
+        }
         const expiry = dev.verification_token_expires || dev.two_factor_expires;
         if (expiry && new Date(expiry) < new Date()) {
             return NextResponse.json({ success: false, error: 'This verification link has expired. Please request a new verification link.', expired: true }, { status: 400 });
@@ -122,9 +128,9 @@ export async function POST(request: any) {
            two_factor_expires = NULL,
            failed_login_attempts = 0,
            locked_until = NULL,
-           is_active = TRUE,
            updated_at = CURRENT_TIMESTAMP 
        WHERE id = $1`, [dev.id]);
+        await invalidateDeveloperCache(dev.id, dev.email);
         return NextResponse.json({
             success: true,
             email: dev.email,

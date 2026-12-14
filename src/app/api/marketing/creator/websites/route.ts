@@ -482,7 +482,27 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
     const folder = `school/verification/${creatorId}/${docType}`;
     const oldPublicId = body.oldPublicId || body.old_public_id || null;
     if (oldPublicId) {
-      await deleteImage(String(oldPublicId)).catch(() => {});
+      const pid = String(oldPublicId).trim();
+      const ownsOld =
+        pid.startsWith(`school/verification/${creatorId}/`) ||
+        (
+          await queryDb(
+            `SELECT 1 FROM websites w
+             LEFT JOIN website_information wi ON wi.website_id = w.id
+             WHERE w.creator_id = $1
+               AND ($2 IN (w.logo_id, w.favicon_id)
+                    OR wi.creator_nid_front_image_id = $2
+                    OR wi.creator_nid_back_image_id = $2
+                    OR wi.eiin_certificate_image_id = $2
+                    OR wi.ugc_certificate_id = $2
+                    OR wi.additional_certificate_id = $2)
+             LIMIT 1`,
+            [creatorId, pid]
+          )
+        ).rows.length > 0;
+      if (ownsOld) {
+        await deleteImage(pid).catch(() => {});
+      }
     }
     try {
       const uploadRes = await uploadImage(fileInput, folder);
@@ -509,6 +529,26 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
     const publicId = String(body.publicId || body.public_id || "").trim();
     if (!publicId) {
       return NextResponse.json({ success: false, error: "publicId is required." }, { status: 400 });
+    }
+    const ownsAsset =
+      publicId.startsWith(`school/verification/${effectiveCreatorId}/`) ||
+      (
+        await queryDb(
+          `SELECT 1 FROM websites w
+           LEFT JOIN website_information wi ON wi.website_id = w.id
+           WHERE w.creator_id = $1
+             AND ($2 IN (w.logo_id, w.favicon_id)
+                  OR wi.creator_nid_front_image_id = $2
+                  OR wi.creator_nid_back_image_id = $2
+                  OR wi.eiin_certificate_image_id = $2
+                  OR wi.ugc_certificate_id = $2
+                  OR wi.additional_certificate_id = $2)
+           LIMIT 1`,
+          [effectiveCreatorId, publicId]
+        )
+      ).rows.length > 0;
+    if (!ownsAsset) {
+      return NextResponse.json({ success: false, error: "Unauthorized asset reference." }, { status: 403 });
     }
     try {
       await deleteImage(publicId);
@@ -1147,14 +1187,29 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
 
       const sectionMap = new Map<string, number>();
       for (const sec of cleanSections) {
-        const secRes = await client.query(
-          `INSERT INTO website_sections (website_id, name, capacity, room_number)
-           VALUES ($1, $2, $3, $4)
-           ON CONFLICT (website_id, name) DO UPDATE SET capacity = EXCLUDED.capacity
-           RETURNING id`,
-          [newWebsite.id, sec.name, sec.capacity, sec.room_number]
+        const existingSecRes = await client.query(
+          `SELECT id FROM website_sections WHERE website_id = $1 AND LOWER(name) = LOWER($2) LIMIT 1`,
+          [newWebsite.id, sec.name]
         );
-        const secId = Number(secRes.rows[0].id);
+        let secId: number;
+        if (existingSecRes.rows.length > 0) {
+          const updSecRes = await client.query(
+            `UPDATE website_sections
+             SET capacity = $1, room_number = COALESCE($2, room_number), updated_at = CURRENT_TIMESTAMP
+             WHERE id = $3
+             RETURNING id`,
+            [sec.capacity, sec.room_number, existingSecRes.rows[0].id]
+          );
+          secId = Number(updSecRes.rows[0].id);
+        } else {
+          const insSecRes = await client.query(
+            `INSERT INTO website_sections (website_id, name, capacity, room_number)
+             VALUES ($1, $2, $3, $4)
+             RETURNING id`,
+            [newWebsite.id, sec.name, sec.capacity, sec.room_number]
+          );
+          secId = Number(insSecRes.rows[0].id);
+        }
         sectionMap.set(sec.name.toLowerCase(), secId);
       }
 
@@ -1417,9 +1472,11 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
 
     const ownershipCheck = await queryDb(
       `SELECT w.id, w.slug, w.logo_id, w.favicon_id, w.status, w.subscription_id,
-              s.status AS sub_status, s.current_period_end AS sub_period_end
+              s.status AS sub_status, s.current_period_end AS sub_period_end,
+              COALESCE(p.grace_period, 0) AS sub_grace_period
        FROM websites w
        LEFT JOIN subscriptions s ON s.id = w.subscription_id
+       LEFT JOIN packages p ON s.package_id = p.id
        WHERE w.id = $1 AND w.creator_id = $2
        LIMIT 1`,
       [id, creatorId]
@@ -1848,7 +1905,11 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
     if (finalMaintenanceMode === false) {
       const subActive =
         Boolean(currentSite.subscription_id) &&
-        isSubscriptionActiveRecord({ status: currentSite.sub_status, current_period_end: currentSite.sub_period_end });
+        isSubscriptionActiveRecord({
+          status: currentSite.sub_status,
+          current_period_end: currentSite.sub_period_end,
+          grace_period: currentSite.sub_grace_period,
+        });
       if (!subActive) {
         return NextResponse.json(
           {
@@ -2186,6 +2247,10 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
     const id = Number(body.id || body.websiteId);
     if (!id) {
       return NextResponse.json({ success: false, error: "Website ID is required." }, { status: 400 });
+    }
+    const ownCheck = await queryDb(`SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1`, [id, effectiveCreatorId]);
+    if (ownCheck.rows.length === 0) {
+      return NextResponse.json({ success: false, error: "Website not found or unauthorized." }, { status: 404 });
     }
     await queryDb(`DELETE FROM website_domains WHERE website_id = $1 AND domain_type = 'custom_domain'`, [id]);
     await queryDb(`UPDATE website_domains SET is_primary = TRUE WHERE website_id = $1 AND domain_type = 'subdomain'`, [id]);

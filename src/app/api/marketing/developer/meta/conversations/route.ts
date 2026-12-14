@@ -50,7 +50,7 @@ export async function GET(request: any) {
 }
 export async function PATCH(request: any) {
     try {
-        const auth = await hasModulePermission(request, META_PERMISSIONS);
+        const auth = await hasModulePermission(request, META_PERMISSIONS, 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status });
         }
@@ -105,7 +105,7 @@ export async function PATCH(request: any) {
 export const PUT = PATCH;
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, META_PERMISSIONS);
+        const auth = await hasModulePermission(request, META_PERMISSIONS, 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status });
         }
@@ -132,7 +132,7 @@ export async function DELETE(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, META_PERMISSIONS);
+        const auth = await hasModulePermission(request, META_PERMISSIONS, 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status });
         }

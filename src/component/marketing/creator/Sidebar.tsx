@@ -133,10 +133,10 @@ export default function CreatorSidebar({ isOpen, onClose, creator, activeSubscri
                     <span className="truncate">{link.label}</span>
                   </span>
 
-                  {(link.href === '/workspace' || link.href === '/webites') && websitesCount > 0 && (<span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                  {link.href === '/workspace' && websitesCount > 0 && (<span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 border border-slate-200">
                       {websitesCount}
                     </span>)}
-                  {link.href === '/updates' && unreadUpdatesCount > 0 && (<span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  {link.href === '/updates' && unreadUpdatesCount > 0 && (<span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20">
                       {unreadUpdatesCount}
                     </span>)}
                 </Link>);

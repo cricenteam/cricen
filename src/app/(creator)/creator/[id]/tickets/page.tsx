@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useCreator } from '../layout';
 export default function CreatorTicketsPage() {
@@ -15,18 +15,32 @@ export default function CreatorTicketsPage() {
     const [msg, setMsg] = useState<any>('');
     const [err, setErr] = useState<any>('');
     const [searchTerm, setSearchTerm] = useState<any>('');
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const sp = new URLSearchParams(window.location.search);
+            const initialSubject = sp.get('subject') || '';
+            if (initialSubject) {
+                setSubject(initialSubject);
+                if (initialSubject.toLowerCase().includes('payment') || initialSubject.toLowerCase().includes('invoice')) {
+                    setCategory('BILLING');
+                }
+                setShowCreateForm(true);
+            }
+        }
+    }, []);
     const handleImageSelect = (e: any) => {
         const file = e.target.files?.[0];
         if (!file)
             return;
         if (!file.type.startsWith('image/')) {
-            console.warn('Please select a valid image file (PNG, JPG, WEBP, GIF).');
+            setErr('Please select a valid image file (PNG, JPG, WEBP, GIF).');
             return;
         }
         if (file.size > 10 * 1024 * 1024) {
-            console.warn('Image size exceeds 10MB limit.');
+            setErr('Image size exceeds 10MB limit.');
             return;
         }
+        setErr('');
         setSelectedImage(file);
         const reader = new FileReader();
         reader.onload = (event: any) => {
@@ -134,10 +148,10 @@ export default function CreatorTicketsPage() {
         </div>
       </div>
 
-      {msg && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+      {msg && (<div className="p-3 rounded bg-primary/10 border border-primary/20 text-primary font-medium">
           {msg}
         </div>)}
-      {err && (<div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+      {err && (<div className="p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
           {err}
         </div>)}
 
@@ -192,7 +206,7 @@ export default function CreatorTicketsPage() {
                       </p>
                     </div>
                   </div>
-                  <button type="button" onClick={removeSelectedImage} className="text-slate-400 hover:text-rose-600 p-1.5 rounded hover:bg-slate-200/60 cursor-pointer" title="Remove attachment">
+                  <button type="button" onClick={removeSelectedImage} className="text-slate-400 hover:text-secondary p-1.5 rounded hover:bg-slate-200/60 cursor-pointer" title="Remove attachment">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -257,10 +271,10 @@ export default function CreatorTicketsPage() {
                       </span>
                     </td>
                     <td className="py-2.5">
-                      <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border ${t.status === 'RESOLVED' || t.status === 'CLOSED'
+                      <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border uppercase ${['resolved', 'closed'].includes(String(t.status || '').toLowerCase())
                     ? 'bg-slate-100 text-slate-600 border-slate-200'
-                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>
-                        {t.status || 'OPEN'}
+                    : 'bg-primary/10 text-primary border-primary/20'}`}>
+                        {t.status || 'open'}
                       </span>
                     </td>
                     <td className="py-2.5 text-slate-500 font-mono text-[11px]">

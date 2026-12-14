@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb, withTransaction } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
-import { upsertUnpaidPackageOrder } from 'src/lib/sslcommerz/gateway';
+import { upsertUnpaidPackageOrder, getPublicMerchantGatewayStatus } from 'src/lib/sslcommerz/gateway';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -16,7 +16,10 @@ export async function GET(request: any) {
             return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
         }
         if (purchaseIdParam) {
-            const singleRes = await queryDb(`SELECT pu.*, 
+            const singleRes = await queryDb(`SELECT pu.id, pu.creator_id, pu.package_id, pu.website_id, pu.promo_id,
+                pu.purchase_code, pu.billing_cycle, pu.currency, pu.base_amount, pu.discount_amount,
+                pu.tax_amount, pu.total_amount, pu.status, pu.period_start, pu.period_end,
+                pu.invoice_pdf_url, pu.created_at, pu.updated_at,
                 p.name AS package_name, 
                 p.slug AS package_slug, 
                 p.description AS package_description,
@@ -36,9 +39,19 @@ export async function GET(request: any) {
             if (singleRes.rows.length === 0) {
                 return NextResponse.json({ success: false, error: 'Purchase not found.' }, { status: 404 });
             }
-            return NextResponse.json({ success: true, purchase: singleRes.rows[0] });
+            const gatewayStatus = getPublicMerchantGatewayStatus();
+            return NextResponse.json({
+                success: true,
+                purchase: singleRes.rows[0],
+                merchantConfigured: gatewayStatus.merchantConfigured,
+                mode: gatewayStatus.mode,
+                supportPath: `/creator/${creatorId}/tickets`,
+            });
         }
-        const res = await queryDb(`SELECT pu.*, 
+        const res = await queryDb(`SELECT pu.id, pu.creator_id, pu.package_id, pu.website_id, pu.promo_id,
+              pu.purchase_code, pu.billing_cycle, pu.currency, pu.base_amount, pu.discount_amount,
+              pu.tax_amount, pu.total_amount, pu.status, pu.period_start, pu.period_end,
+              pu.invoice_pdf_url, pu.created_at, pu.updated_at,
               p.name AS package_name, 
               p.slug AS package_slug, 
               1 AS max_websites,
@@ -62,7 +75,14 @@ export async function GET(request: any) {
        ) pay ON TRUE
        WHERE pu.creator_id = $1
        ORDER BY pu.id DESC`, [creatorId]).catch(() => ({ rows: [] }));
-        return NextResponse.json({ success: true, purchases: res.rows });
+        const gatewayStatus = getPublicMerchantGatewayStatus();
+        return NextResponse.json({
+            success: true,
+            purchases: res.rows,
+            merchantConfigured: gatewayStatus.merchantConfigured,
+            mode: gatewayStatus.mode,
+            supportPath: `/creator/${creatorId}/tickets`,
+        });
     }
     catch (error: any) {
         console.error('Purchases GET API error:', error);
@@ -80,10 +100,13 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
     }
     if (action === 'create_order' || !action) {
         const packageId = Number(body.packageId);
+        const subscriptionId = body.subscriptionId ? Number(body.subscriptionId) : null;
+        const websiteId = body.websiteId ? Number(body.websiteId) : null;
         const paymentMethod = String(body.paymentMethod || 'sslcommerz').toLowerCase();
         const billingCycle: 'monthly' | 'yearly' = (body.billingInterval || body.billingCycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
         const subdomain = (body.subdomain || '').trim().toLowerCase();
         const websiteName = (body.websiteName || '').trim();
+        const promoCode = body.promoCode ? String(body.promoCode).trim().toUpperCase() : null;
         const notes = body.notes || '';
         if (!packageId) {
             return NextResponse.json({ success: false, error: 'Package ID is required' }, { status: 400 });
@@ -97,26 +120,63 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
         const currency = 'BDT';
         const monthlyRate = Number(pkg.bdt_per_month ?? 0);
         const baseAmount = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
+        let promoId: number | null = null;
+        let discountAmount = 0;
+        if (promoCode) {
+            const promoRes = await queryDb(`SELECT * FROM promos WHERE UPPER(code) = UPPER($1) AND is_active = TRUE LIMIT 1`, [promoCode]);
+            const promo = promoRes.rows[0];
+            if (!promo) {
+                return NextResponse.json({ success: false, error: 'Invalid or disabled promo code.' }, { status: 400 });
+            }
+            const now = new Date();
+            if ((promo.start_date && new Date(promo.start_date) > now) || (promo.ending_date && new Date(promo.ending_date) < now)) {
+                return NextResponse.json({ success: false, error: 'This promo code is not currently valid or has expired.' }, { status: 400 });
+            }
+            if (promo.max_total_uses !== null && promo.max_total_uses !== undefined) {
+                const totalUsageRes = await queryDb(
+                    `SELECT COUNT(*)::int AS count FROM promo_usages pu LEFT JOIN payments pay ON pay.id = pu.payment_id WHERE pu.promo_id = $1 AND (pay.id IS NULL OR LOWER(pay.status) IN ('successful', 'completed', 'paid'))`,
+                    [promo.id]
+                );
+                if (Number(totalUsageRes.rows[0]?.count || 0) >= Number(promo.max_total_uses)) {
+                    return NextResponse.json({ success: false, error: 'This promo code has reached its global usage limit.' }, { status: 400 });
+                }
+            }
+            const userUsageRes = await queryDb(
+                `SELECT COUNT(*)::int AS count FROM promo_usages pu LEFT JOIN payments pay ON pay.id = pu.payment_id WHERE pu.promo_id = $1 AND pu.creator_id = $2 AND (pay.id IS NULL OR LOWER(pay.status) IN ('successful', 'completed', 'paid'))`,
+                [promo.id, creatorId]
+            );
+            if (Number(userUsageRes.rows[0]?.count || 0) >= Number(promo.max_uses_per_creator || 1)) {
+                return NextResponse.json({ success: false, error: 'You have reached the usage limit for this promo code.' }, { status: 400 });
+            }
+            promoId = Number(promo.id);
+            discountAmount = Number(((baseAmount * Number(promo.discount_percentage || 0)) / 100).toFixed(2));
+        }
+        const totalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
         const purchaseNotes = notes || `Package checkout (${pkg.name}${subdomain ? ` - ${subdomain}` : ''}${websiteName ? ` / ${websiteName}` : ''})`;
         const creatorRes = await queryDb(`SELECT email, phone FROM creators WHERE id = $1 LIMIT 1`, [creatorId]);
         const creatorRow = creatorRes.rows[0] || {};
         const { purchase, payment, overwritten } = await upsertUnpaidPackageOrder({
             creatorId,
             packageId,
+            subscriptionId,
+            websiteId,
             billingCycle,
             currency,
             baseAmount,
-            discountAmount: 0,
-            totalAmount: baseAmount,
-            promoId: null,
+            discountAmount,
+            totalAmount,
+            promoId,
             paymentMethod,
             payerEmail: creatorRow.email || null,
             payerPhone: creatorRow.phone || null,
             notes: purchaseNotes,
         });
+        const gatewayStatus = getPublicMerchantGatewayStatus();
         return NextResponse.json({
             success: true,
             overwritten,
+            merchantConfigured: gatewayStatus.merchantConfigured,
+            supportPath: `/creator/${creatorId}/tickets`,
             message: overwritten ? 'Updated your existing unpaid order. Ready for payment.' : 'Order created successfully. Ready for payment.',
             purchase: {
                 ...purchase,

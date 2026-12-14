@@ -1,31 +1,34 @@
 import { NextResponse } from 'next/server';
-import { getDeveloperSession } from 'src/lib/middleware/developer';
+import { hasModulePermission } from 'src/lib/middleware/developer';
 import { queryDb } from 'src/lib/database/db';
 export async function GET(request: any) {
     try {
-        const session = await getDeveloperSession(request);
-        let currentDeveloper = null;
-        if (session && session.id) {
-            let roleName = 'Developer';
-            let roleSlug = 'developer';
-            if (session.roleId) {
-                const roleRes = await queryDb('SELECT name, slug FROM developer_roles WHERE id = $1', [session.roleId]).catch(() => ({ rows: [] }));
-                if (roleRes.rows.length > 0) {
-                    roleName = roleRes.rows[0].name;
-                    roleSlug = roleRes.rows[0].slug;
-                }
-            }
-            const isOwner = Number(session.id) === 1 || String(session.email).toLowerCase() === 'tanvir004006@gmail.com';
-            currentDeveloper = {
-                id: session.id,
-                name: session.name,
-                email: session.email,
-                roleId: session.roleId,
-                roleName,
-                roleSlug,
-                isOwner,
-            };
+        const auth = await hasModulePermission(request, ['notice-board', 'notices'], 'view');
+        if (!auth.success || !auth.developer?.id) {
+            return NextResponse.json(
+                { success: false, error: auth.message || 'Unauthorized: Developer authentication required.' },
+                { status: auth.status || 401 }
+            );
         }
+        const session = auth.developer;
+        let roleName = session.roleName || 'Developer';
+        let roleSlug = session.role || 'developer';
+        if (session.roleId) {
+            const roleRes = await queryDb('SELECT name, slug FROM developer_roles WHERE id = $1', [session.roleId]).catch(() => ({ rows: [] }));
+            if (roleRes.rows.length > 0) {
+                roleName = roleRes.rows[0].name;
+                roleSlug = roleRes.rows[0].slug;
+            }
+        }
+        const currentDeveloper = {
+            id: session.id,
+            name: session.name,
+            email: session.email,
+            roleId: session.roleId,
+            roleName,
+            roleSlug,
+            isOwner: Boolean(auth.isOwner),
+        };
         const { searchParams } = new URL(request.url);
         const roleParam = searchParams.get('role');
         const categoryParam = searchParams.get('category');

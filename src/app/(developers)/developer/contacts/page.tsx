@@ -11,6 +11,7 @@ export default function AdminContactsPage() {
     const canDelete = permissions.includes('contacts') || permissions.includes('contact') || permissions.includes('*') || Number(user?.id) === 1 || String(user?.email).toLowerCase() === 'tanvir004006@gmail.com' || user?.role === 'admin' || user?.role === 'manager';
     const [contacts, setContacts] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [statusFilter, setStatusFilter] = useState<any>('ALL');
     const [deletingId, setDeletingId] = useState<any>(null);
@@ -46,8 +47,7 @@ export default function AdminContactsPage() {
             notify('Permission denied: contacts permission required to delete inquiries.', 'error');
             return;
         }
-        if (!true)
-            return;
+        
         setDeletingId(id);
         try {
             const res = await fetch(`/api/marketing/developer/contacts/${id}`, {
@@ -91,23 +91,23 @@ export default function AdminContactsPage() {
     const getStatusBadge = (status: any) => {
         const s = String(status || 'new').toLowerCase();
         if (s === 'replied' || s === 'resolved') {
-            return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800';
+            return 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary';
         }
         if (s === 'in_progress') {
-            return 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950 dark:text-indigo-300 dark:border-indigo-800';
+            return 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary';
         }
         if (s === 'read') {
-            return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800';
+            return 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary';
         }
         if (s === 'closed') {
             return 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
         }
-        return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800';
+        return 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary';
     };
     return (<div className="w-full space-y-4">
       {actionNotice.text && (<div className={`p-3 rounded flex items-center justify-between text-xs font-medium transition-all ${actionNotice.type === 'error'
-                ? 'bg-rose-50 border border-rose-200 text-rose-800 dark:bg-rose-950 dark:border-rose-900 dark:text-rose-300'
-                : 'bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-950 dark:border-emerald-900 dark:text-emerald-300'}`}>
+                ? 'bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+                : 'bg-primary/10 border border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
           <span>{actionNotice.text}</span>
           <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-slate-500 hover:text-slate-700 cursor-pointer">
             Dismiss
@@ -143,18 +143,18 @@ export default function AdminContactsPage() {
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-blue-600 dark:text-blue-400">New / Unread</span>
-          <div className="text-xl font-semibold text-blue-600 dark:text-blue-400">{newCount}</div>
+          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">New / Unread</span>
+          <div className="text-xl font-semibold text-primary dark:text-primary">{newCount}</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-indigo-600 dark:text-indigo-400">In Progress</span>
-          <div className="text-xl font-semibold text-indigo-600 dark:text-indigo-400">{inProgressCount}</div>
+          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">In Progress</span>
+          <div className="text-xl font-semibold text-primary dark:text-primary">{inProgressCount}</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-emerald-600 dark:text-emerald-400">Replied / Closed</span>
-          <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">{repliedCount}</div>
+          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">Replied / Closed</span>
+          <div className="text-xl font-semibold text-primary dark:text-primary">{repliedCount}</div>
         </div>
       </div>
 
@@ -235,7 +235,7 @@ export default function AdminContactsPage() {
                         {c.created_at ? new Date(c.created_at).toLocaleDateString() : '—'}
                       </td>
                       <td className="px-4 py-2.5 max-w-xs text-[11px]">
-                        {isReplied ? (<div className="text-emerald-700 dark:text-emerald-400 truncate font-medium">
+                        {isReplied ? (<div className="text-primary dark:text-primary truncate font-medium">
                             Replied by: {c.replied_by_name || 'Staff'}
                           </div>) : (<span className="text-slate-400 italic">Awaiting response</span>)}
                       </td>
@@ -245,9 +245,9 @@ export default function AdminContactsPage() {
                             {isReplied ? 'View' : 'Reply'}
                           </Link>
 
-                          {canDelete && (<button type="button" disabled={deletingId === c.id} onClick={(e: any) => handleDelete(c.id, e)} className="text-rose-600 hover:text-rose-800 px-2 py-1 text-xs font-medium transition-colors cursor-pointer">
+                          {canDelete && (confirmInlineDeleteKey === (c.id) ? (<span className="inline-flex items-center gap-1" onClick={(e: any) => e.stopPropagation()}><button type="button" onClick={(e: any) => { handleDelete(c.id, e); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(c.id); }} className="text-secondary hover:text-secondary px-2 py-1 text-xs font-medium transition-colors cursor-pointer">
                               Delete
-                            </button>)}
+                            </button>))}
                         </div>
                       </td>
                     </tr>);
@@ -282,9 +282,9 @@ export default function AdminContactsPage() {
                       <Link href={`/developer/contacts/${c.id}`} className="text-xs font-medium text-slate-800 dark:text-slate-200 hover:underline">
                         {isReplied ? 'View' : 'Reply'}
                       </Link>
-                      {canDelete && (<button type="button" disabled={deletingId === c.id} onClick={(e: any) => handleDelete(c.id, e)} className="text-xs font-medium text-rose-600 hover:text-rose-800 cursor-pointer">
+                      {canDelete && (confirmInlineDeleteKey === (c.id) ? (<span className="inline-flex items-center gap-1" onClick={(e: any) => e.stopPropagation()}><button type="button" onClick={(e: any) => { handleDelete(c.id, e); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(c.id); }} className="text-xs font-medium text-secondary hover:text-secondary cursor-pointer">
                           Delete
-                        </button>)}
+                        </button>))}
                     </div>
                   </div>
                 </div>);

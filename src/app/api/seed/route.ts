@@ -1,9 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { runAllSeeds } from 'seed/index';
+import { getDeveloperSession } from 'src/lib/middleware/developer';
 
-export async function GET(): Promise<NextResponse> {
+async function isAuthorizedSeedRequest(request: NextRequest, allowEmptyBootstrap = false): Promise<boolean> {
+  const seedSecret = (process.env.SEED_SECRET || '').trim();
+  const headerSecret = (request.headers.get('x-seed-secret') || '').trim();
+  if (seedSecret && headerSecret && seedSecret === headerSecret) {
+    return true;
+  }
+
+  const session = await getDeveloperSession(request).catch(() => null);
+  if (session?.isActive && (Number(session.id) === 1 || String(session.role || '').toLowerCase() === 'super-admin')) {
+    return true;
+  }
+
+  if (process.env.NODE_ENV !== 'production') {
+    return true;
+  }
+
+  if (allowEmptyBootstrap) {
+    const devRes = await queryDb('SELECT count(*)::int AS count FROM developers').catch(() => ({ rows: [{ count: 1 }] }));
+    if (Number(devRes.rows[0]?.count || 0) === 0 && seedSecret && headerSecret === seedSecret) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
+    const allowed = await isAuthorizedSeedRequest(request);
+    if (!allowed) {
+      return NextResponse.json({ success: false, error: 'Unauthorized: Seed diagnostics restricted.' }, { status: 401 });
+    }
     const [tablesRes, devsRes, modsRes, hmodsRes, cmodsRes] = await Promise.all([
       queryDb("SELECT count(*)::int as count FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'").catch(() => ({ rows: [{ count: 0 }] })),
       queryDb('SELECT count(*)::int as count FROM developers').catch(() => ({ rows: [{ count: 0 }] })),
@@ -47,6 +78,14 @@ export async function GET(): Promise<NextResponse> {
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
+    const allowed = await isAuthorizedSeedRequest(request, true);
+    if (!allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Forbidden: Super Admin session or valid x-seed-secret required.' },
+        { status: 403 }
+      );
+    }
+
     let body = {};
     try {
       body = await request.json();

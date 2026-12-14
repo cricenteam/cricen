@@ -23,11 +23,11 @@ async function handleIpn(request: any) {
     const validation = await validateSslcommerzPayment(valId);
 
     if (!validation.isValid) {
-      if (paymentId) {
+      if (paymentId && tranId) {
         await queryDb(
           `UPDATE payments SET status = 'unpaid', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
-           WHERE id = $2 AND status NOT IN ('successful', 'completed', 'paid')`,
-          [JSON.stringify(validation.raw || bodyData), paymentId]
+           WHERE id = $2 AND transaction_id = $3 AND status NOT IN ('successful', 'completed', 'paid')`,
+          [JSON.stringify(validation.raw || bodyData), paymentId, tranId]
         );
       }
       return NextResponse.json({ success: false, message: 'Validation failed', status: validation.status }, { status: 400 });

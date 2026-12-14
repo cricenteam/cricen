@@ -44,6 +44,7 @@ function CheckoutContent() {
 
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
+  const [merchantConfigured, setMerchantConfigured] = useState<boolean>(true);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -83,8 +84,15 @@ function CheckoutContent() {
           setCreator(authData.creator);
 
           try {
-            const wishRes = await fetch(`/api/marketing/creator/wishlist?creatorId=${authData.creator.id}`);
+            const [wishRes, payMetaRes] = await Promise.all([
+              fetch(`/api/marketing/creator/wishlist?creatorId=${authData.creator.id}`),
+              fetch(`/api/marketing/creator/payments?creatorId=${authData.creator.id}`),
+            ]);
             const wishData = await wishRes.json();
+            const payMeta = await payMetaRes.json().catch(() => ({}));
+            if (typeof payMeta.merchantConfigured === 'boolean') {
+              setMerchantConfigured(payMeta.merchantConfigured);
+            }
             if (wishData.success && Array.isArray(wishData.wishlists) && wishData.wishlists.length > 0) {
               setWishlistPackages(wishData.wishlists);
               setSelectedPkgId(Number(wishData.wishlists[0].package_id));
@@ -225,6 +233,9 @@ function CheckoutContent() {
       });
 
       const data = await res.json();
+      if (typeof data.merchantConfigured === 'boolean') {
+        setMerchantConfigured(data.merchantConfigured);
+      }
       if (data.success && data.paymentId) {
         router.push(`/creator/${creator.id}/payments/${data.paymentId}/pay`);
         return;
@@ -317,7 +328,7 @@ function CheckoutContent() {
             </div>
 
             {error && (
-              <div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+              <div className="p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
                 {error}
               </div>
             )}
@@ -352,8 +363,14 @@ function CheckoutContent() {
                   <h1 className="text-base font-semibold text-slate-900">
                     Subscription Checkout
                   </h1>
-                  <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-medium">
-                    Online Payment Ready
+                  <span
+                    className={`px-2 py-0.5 rounded border text-[10px] font-medium ${
+                      merchantConfigured
+                        ? 'bg-primary/10 border-primary/20 text-primary'
+                        : 'bg-secondary/10 border-secondary/30 text-secondary'
+                    }`}
+                  >
+                    {merchantConfigured ? 'Online Payment Ready' : 'Support Assisted Settlement'}
                   </span>
                 </div>
                 <p className="text-slate-500 text-xs mt-0.5">
@@ -378,7 +395,7 @@ function CheckoutContent() {
             </div>
 
             {error && (
-              <div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+              <div className="p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
                 {error}
               </div>
             )}
@@ -428,7 +445,7 @@ function CheckoutContent() {
                                     {pkg.name}
                                   </span>
                                   {pkg.is_popular && (
-                                    <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-medium">
+                                    <span className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-medium">
                                       Popular
                                     </span>
                                   )}
@@ -539,7 +556,7 @@ function CheckoutContent() {
                   <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                     <h2 className="text-sm font-semibold text-slate-900">Promo Code</h2>
                     {appliedPromo && (
-                      <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-medium">
+                      <span className="px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-medium">
                         {appliedPromo.discount_percentage}% Discount Applied
                       </span>
                     )}
@@ -569,21 +586,21 @@ function CheckoutContent() {
                         </button>
                       </div>
                       {promoError && (
-                        <p className="text-[11px] font-medium text-rose-600">{promoError}</p>
+                        <p className="text-[11px] font-medium text-secondary">{promoError}</p>
                       )}
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between p-2.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900">
+                    <div className="flex items-center justify-between p-2.5 rounded bg-primary/5 border border-primary/20 text-slate-900">
                       <div>
                         <span className="font-mono font-semibold">{appliedPromo.code}</span>
-                        <span className="text-[11px] text-emerald-700 block">
+                        <span className="text-[11px] text-primary block">
                           {appliedPromo.name} ({appliedPromo.discount_percentage}% off)
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={handleRemovePromo}
-                        className="px-2.5 py-1 rounded border border-emerald-300 bg-white text-emerald-800 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-[11px] font-medium cursor-pointer transition-colors"
+                        className="px-2.5 py-1 rounded border border-primary/30 bg-white text-primary hover:bg-secondary/10 hover:text-secondary hover:border-secondary/30 text-[11px] font-medium cursor-pointer transition-colors"
                       >
                         Remove
                       </button>
@@ -591,7 +608,7 @@ function CheckoutContent() {
                   )}
 
                   {promoMessage && !promoError && (
-                    <p className="text-[11px] font-medium text-emerald-700">{promoMessage}</p>
+                    <p className="text-[11px] font-medium text-primary">{promoMessage}</p>
                   )}
                 </div>
               </div>
@@ -628,7 +645,7 @@ function CheckoutContent() {
                   </div>
 
                   {appliedPromo && discountAmount > 0 && (
-                    <div className="flex justify-between text-emerald-700">
+                    <div className="flex justify-between text-primary">
                       <span>Discount ({appliedPromo.discount_percentage}%)</span>
                       <span className="font-mono font-medium">
                         -{currencySymbol}{discountAmount.toLocaleString()} {activeCurrency}
@@ -644,18 +661,46 @@ function CheckoutContent() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full py-2.5 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    {loading ? 'Preparing Checkout...' : 'Proceed to Payment →'}
-                  </button>
-                  <p className="text-[11px] text-slate-500 text-center leading-relaxed">
-                    Supports bKash, Nagad, Rocket, Visa, Mastercard, and Internet Banking.
-                  </p>
-                </div>
+                {!merchantConfigured ? (
+                  <div className="p-3.5 rounded bg-secondary/5 border border-secondary/30 space-y-2.5">
+                    <div className="space-y-1">
+                      <h3 className="text-xs font-semibold text-slate-900">
+                        Online Merchant Not Set Up
+                      </h3>
+                      <p className="text-[11px] text-slate-600 leading-relaxed">
+                        Direct online gateway checkout is currently offline. Save your invoice and contact the Support Panel so our team can assist with payment and activation.
+                      </p>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full py-2 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {loading ? 'Creating Invoice...' : 'Generate Invoice & View Support Details →'}
+                      </button>
+                      <Link
+                        href={`/creator/${creator.id}/tickets?subject=${encodeURIComponent(`Subscription Payment Inquiry - ${selectedPkg?.name || 'Package'}`)}`}
+                        className="w-full py-2 px-4 rounded border border-primary text-primary hover:bg-primary/5 font-medium text-xs text-center transition-colors"
+                      >
+                        Contact Support Panel Directly &rarr;
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full py-2.5 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {loading ? 'Preparing Checkout...' : 'Proceed to Payment →'}
+                    </button>
+                    <p className="text-[11px] text-slate-500 text-center leading-relaxed">
+                      Supports bKash, Nagad, Rocket, Visa, Mastercard, and Internet Banking.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </form>

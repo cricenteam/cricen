@@ -3,7 +3,8 @@ import { queryDb } from 'src/lib/database/db';
 import { hashPassword } from 'src/lib/middleware/developer';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { SITE_NAME, getBaseUrl } from 'src/lib/database/secret';
-import { getClientIp, inspectMalwareAndAttacks, checkRateLimit, checkOtpDispatchRateLimit, recordOtpDispatch, generateSecureOtp, } from 'src/lib/security/shield';
+import { getClientIp, inspectMalwareAndAttacks, checkRateLimit, checkOtpDispatchRateLimit, recordOtpDispatch, generateSecureOtp } from 'src/lib/security/shield';
+import { invalidateDeveloperCache, invalidateDeveloperLoginSessionCache } from 'src/lib/redis/redisClient';
 export async function POST(request: any) {
     try {
         const body = await request.json().catch(() => ({}));
@@ -47,6 +48,9 @@ export async function POST(request: any) {
             if (adminRes.rows.length === 0) {
                 return NextResponse.json({ success: false, error: 'Invalid or expired recovery token.' }, { status: 400 });
             }
+            if (adminRes.rows[0].is_active === false) {
+                return NextResponse.json({ success: false, error: 'This developer account has been deactivated.' }, { status: 403 });
+            }
             const hashedPassword = await hashPassword(newPassword.trim());
             await queryDb(`UPDATE developers 
          SET password = $1, 
@@ -59,11 +63,12 @@ export async function POST(request: any) {
              failed_login_attempts = 0,
              locked_until = NULL,
              email_verified = TRUE,
-             is_active = TRUE,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $2`, [hashedPassword, adminRes.rows[0].id]);
             try {
                 await queryDb('UPDATE developer_login_sessions SET is_active = FALSE WHERE developer_id = $1', [adminRes.rows[0].id]);
+                await invalidateDeveloperLoginSessionCache(adminRes.rows[0].id);
+                await invalidateDeveloperCache(adminRes.rows[0].id, adminRes.rows[0].email);
             }
             catch (_: any) { }
             return NextResponse.json({

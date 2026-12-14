@@ -16,7 +16,8 @@ export async function GET(request: any) {
         if (creatorIdParam && Number(creatorIdParam) !== creatorId) {
             return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
         }
-        const res = await queryDb(`SELECT s.*,
+        const res = await queryDb(`SELECT s.id, s.ticket_number, s.creator_id, s.subject, s.priority, s.status,
+              s.last_message_at, s.created_at, s.updated_at,
               c.name AS creator_name,
               c.email AS creator_email
        FROM supports s
@@ -53,11 +54,11 @@ export async function handleSupportAction(body: any, sessionCreator: any) {
         const cleanPriority = validPriorities.includes(String(priority).toLowerCase()) ? String(priority).toLowerCase() : 'medium';
         const ticketRes = await queryDb(`INSERT INTO supports (ticket_number, creator_id, subject, priority, status)
        VALUES ($1, $2, $3, $4, 'open')
-       RETURNING *`, [ticketNumber, creatorId, subject.trim(), cleanPriority]);
+       RETURNING id, ticket_number, creator_id, subject, priority, status, last_message_at, created_at, updated_at`, [ticketNumber, creatorId, subject.trim(), cleanPriority]);
         const ticket = ticketRes.rows[0];
         const msgRes = await queryDb(`INSERT INTO support_messages (support_id, sender_type, sender_id, message)
        VALUES ($1, 'creator', $2, $3)
-       RETURNING *`, [ticket.id, creatorId, message.trim()]);
+       RETURNING id, support_id, sender_type, sender_id, message, created_at`, [ticket.id, creatorId, message.trim()]);
         const initialMsg = msgRes.rows[0];
         let finalImageUrl = providedImageUrl || null;
         let imageId = null;
@@ -94,9 +95,13 @@ export async function handleSupportAction(body: any, sessionCreator: any) {
         if (!ticketId || !message) {
             return NextResponse.json({ success: false, error: 'Ticket ID and message are required.' }, { status: 400 });
         }
+        const ownTicket = await queryDb(`SELECT id FROM supports WHERE id = $1 AND creator_id = $2 LIMIT 1`, [Number(ticketId), creatorId]);
+        if (ownTicket.rows.length === 0) {
+            return NextResponse.json({ success: false, error: 'Support ticket not found or unauthorized.' }, { status: 404 });
+        }
         const msgRes = await queryDb(`INSERT INTO support_messages (support_id, sender_type, sender_id, message)
        VALUES ($1, 'creator', $2, $3)
-       RETURNING *`, [Number(ticketId), creatorId, message.trim()]);
+       RETURNING id, support_id, sender_type, sender_id, message, created_at`, [Number(ticketId), creatorId, message.trim()]);
         await queryDb(`UPDATE supports SET last_message_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = $1`, [Number(ticketId)]);
         emitSupportMessage({
             ticketId: Number(ticketId),

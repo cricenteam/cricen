@@ -50,7 +50,7 @@ export async function GET(request: any, { params }: any) {
 }
 export async function PUT(request: any, { params }: any) {
     try {
-        const authCheck = await hasModulePermission(request, 'updates');
+        const authCheck = await hasModulePermission(request, 'updates', 'edit');
         if (!authCheck.success) {
             return NextResponse.json({ success: false, error: authCheck.message }, { status: authCheck.status || 403 });
         }
@@ -90,7 +90,7 @@ export async function PUT(request: any, { params }: any) {
 }
 export async function DELETE(request: any, { params }: any) {
     try {
-        const authCheck = await hasModulePermission(request, 'updates');
+        const authCheck = await hasModulePermission(request, 'updates', 'delete');
         if (!authCheck.success) {
             return NextResponse.json({ success: false, error: authCheck.message }, { status: authCheck.status || 403 });
         }

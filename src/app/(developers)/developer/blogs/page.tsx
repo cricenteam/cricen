@@ -34,6 +34,7 @@ export default function AdminBlogsPage() {
     const { canView, canCreate, canEdit, canDelete } = getModulePermissions(user, ['blogs', 'blog']);
     const [blogs, setBlogs] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [filterTab, setFilterTab] = useState<any>('ALL');
     const [selectedCategory, setSelectedCategory] = useState<any>('ALL');
@@ -69,8 +70,7 @@ export default function AdminBlogsPage() {
             setActionError('Access denied: Delete permission required for blogs.');
             return;
         }
-        if (!true)
-            return;
+        
         setDeletingId(id);
         setActionError('');
         try {
@@ -141,16 +141,16 @@ export default function AdminBlogsPage() {
         return titleMatch || categoryMatch || authorMatch;
     });
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900">
+            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
               Platform Blogs &amp; Articles
             </h1>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 text-slate-700 border-slate-200">
+            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
               Content
             </span>
-            {!canCreate && !canEdit && !canDelete && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-amber-50 text-amber-700 border-amber-200">
+            {!canCreate && !canEdit && !canDelete && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
                 Read-Only
               </span>)}
           </div>
@@ -160,7 +160,7 @@ export default function AdminBlogsPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={fetchBlogs} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
+          <button type="button" onClick={fetchBlogs} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
             Refresh
           </button>
           {canCreate && (<Link href="/developer/blogs/create" className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors self-start sm:self-auto">
@@ -169,25 +169,25 @@ export default function AdminBlogsPage() {
         </div>
       </div>
 
-      {!canCreate && !canEdit && !canDelete && (<div className="bg-amber-50 border border-amber-200 text-amber-800 rounded p-3 text-xs">
+      {!canCreate && !canEdit && !canDelete && (<div className="bg-secondary/10 border border-secondary/25 text-secondary rounded p-3 text-xs">
           You are currently viewing blogs in read-only mode.
         </div>)}
 
-      {actionError && (<div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded font-medium flex items-center justify-between">
+      {actionError && (<div className="p-3 bg-secondary/10 border border-secondary/25 text-secondary text-xs rounded font-medium flex items-center justify-between">
           <span>{actionError}</span>
-          <button type="button" onClick={() => setActionError('')} className="text-rose-600 hover:underline font-medium cursor-pointer">
+          <button type="button" onClick={() => setActionError('')} className="text-secondary hover:underline font-medium cursor-pointer">
             Dismiss
           </button>
         </div>)}
 
-      <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
               Search Articles
             </label>
             <div className="relative">
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">
                   ✕
                 </button>)}
@@ -195,21 +195,21 @@ export default function AdminBlogsPage() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap self-end">
-            {categories.length > 0 && (<select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
+            {categories.length > 0 && (<select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800">
                 <option value="ALL">All Categories</option>
                 {categories.map((c: any) => (<option key={c} value={c}>
                     {c}
                   </option>))}
               </select>)}
 
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded">
+            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded">
               {[
             { key: 'ALL', label: `All (${blogs.length})` },
             { key: 'PUBLISHED', label: `Published (${blogs.filter((b: any) => b.is_published).length})` },
             { key: 'DRAFTS', label: `Drafts (${blogs.filter((b: any) => !b.is_published).length})` },
         ].map((tab: any) => (<button key={tab.key} type="button" onClick={() => setFilterTab(tab.key)} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${filterTab === tab.key
-                ? 'bg-white text-slate-900 font-medium shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'}`}>
+                ? 'bg-white dark:bg-slate-900 text-slate-900 font-medium shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
                   {tab.label}
                 </button>))}
             </div>
@@ -219,7 +219,7 @@ export default function AdminBlogsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-semibold">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
                 <th className="pb-2 w-12">#</th>
                 <th className="pb-2 w-14">Image</th>
                 <th className="pb-2">Title &amp; Category</th>
@@ -229,7 +229,7 @@ export default function AdminBlogsPage() {
                 <th className="pb-2 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
               {loading ? (<tr>
                   <td colSpan={7}>
                     <LoadingScreen fullScreen={false} size="sm" label="Loading articles..."/>
@@ -253,7 +253,7 @@ export default function AdminBlogsPage() {
                       </td>
 
                       <td className="py-2.5">
-                        <div className="w-10 h-7 rounded overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center">
+                        <div className="w-10 h-7 rounded overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 flex items-center justify-center">
                           {blog.image ? (<img src={blog.image} alt="" className="w-full h-full object-cover" onError={(e: any) => {
                         e.currentTarget.style.display = 'none';
                     }}/>) : (<span className="text-[9px] text-slate-400 font-mono">N/A</span>)}
@@ -263,10 +263,10 @@ export default function AdminBlogsPage() {
                       <td className="py-2.5">
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <Link href={`/developer/blogs/${blog.id}`} className="text-xs font-semibold text-slate-900 hover:underline">
+                            <Link href={`/developer/blogs/${blog.id}`} className="text-xs font-semibold text-slate-900 dark:text-white hover:underline">
                               {blog.title}
                             </Link>
-                            {blog.category && (<span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-slate-50 text-slate-600 border-slate-200">
+                            {blog.category && (<span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-slate-50 dark:bg-slate-950 text-slate-600 border-slate-200">
                                 {blog.category}
                               </span>)}
                           </div>
@@ -277,14 +277,14 @@ export default function AdminBlogsPage() {
                       </td>
 
                       <td className="py-2.5 hidden lg:table-cell">
-                        <div className="text-xs text-slate-700">{blog.author_name || 'Staff'}</div>
+                        <div className="text-xs text-slate-700 dark:text-slate-300">{blog.author_name || 'Staff'}</div>
                         <div className="text-[10px] text-slate-400 capitalize">{blog.author_role || 'Developer'}</div>
                       </td>
 
                       <td className="py-2.5 text-center">
                         <button type="button" disabled={isBeingToggled || !canEdit} onClick={() => handleTogglePublish(blog)} className={`text-[9px] font-medium px-1.5 py-0.5 rounded border transition-colors cursor-pointer disabled:opacity-50 ${blog.is_published
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                    : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'}`}>
+                    ? 'bg-primary/10 text-primary border-primary/25 hover:bg-primary/10'
+                    : 'bg-secondary/10 text-secondary border-secondary/25 hover:bg-secondary/10'}`}>
                           {blog.is_published ? 'Published' : 'Draft'}
                         </button>
                       </td>
@@ -295,17 +295,17 @@ export default function AdminBlogsPage() {
 
                       <td className="py-2.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {blog.is_published && (<a href={`/blogs/${blog.slug}`} target="_blank" rel="noopener noreferrer" className="px-2 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">
+                          {blog.is_published && (<a href={`/blogs/${blog.slug}`} target="_blank" rel="noopener noreferrer" className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
                               View
                             </a>)}
 
-                          <Link href={`/developer/blogs/${blog.id}`} className="px-2 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">
+                          <Link href={`/developer/blogs/${blog.id}`} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
                             {canEdit ? 'Edit' : 'View'}
                           </Link>
 
-                          {canDelete && (<button type="button" disabled={deletingId === blog.id} onClick={() => handleDelete(blog.id, blog.title)} className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium cursor-pointer disabled:opacity-50">
+                          {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(blog.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(blog.id, blog.title); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(blog.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer disabled:opacity-50">
                               Delete
-                            </button>)}
+                            </button>))}
                         </div>
                       </td>
                     </tr>);

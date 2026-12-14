@@ -39,6 +39,7 @@ export default function DeveloperIdTemplateTable() {
     const [newHeight, setNewHeight] = useState<any>(54);
     const [newUnit, setNewUnit] = useState<'mm' | 'px' | 'in'>('mm');
     const [isCreating, setIsCreating] = useState(false);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | number | null>(null);
 
     // Issue & Download Developer IDs state
     const [developers, setDevelopers] = useState<any[]>([]);
@@ -143,6 +144,7 @@ export default function DeveloperIdTemplateTable() {
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteId(null);
                 toast.success(`Duplicated "${name}" successfully.`);
                 fetchTemplates();
             } else {
@@ -160,6 +162,7 @@ export default function DeveloperIdTemplateTable() {
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteId(null);
                 toast.success(`Deleted template "${name}".`);
                 fetchTemplates();
             } else {
@@ -193,6 +196,7 @@ export default function DeveloperIdTemplateTable() {
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteId(null);
                 toast.success('Developer ID template created! Opening ID Studio...');
                 setIsNewModalOpen(false);
                 setNewName('');
@@ -403,7 +407,7 @@ export default function DeveloperIdTemplateTable() {
                             onClick={() => setActiveTab('templates')}
                             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded font-medium cursor-pointer ${
                                 activeTab === 'templates'
-                                    ? 'bg-slate-900 text-white dark:bg-sky-600'
+                                    ? 'bg-slate-900 text-white dark:bg-primary'
                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
@@ -415,7 +419,7 @@ export default function DeveloperIdTemplateTable() {
                             onClick={() => setActiveTab('issue')}
                             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded font-medium cursor-pointer ${
                                 activeTab === 'issue'
-                                    ? 'bg-slate-900 text-white dark:bg-sky-600'
+                                    ? 'bg-slate-900 text-white dark:bg-primary'
                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
@@ -428,7 +432,7 @@ export default function DeveloperIdTemplateTable() {
                         <button
                             type="button"
                             onClick={() => setIsNewModalOpen(true)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition-colors cursor-pointer shadow-xs"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium transition-colors cursor-pointer shadow-xs"
                         >
                             <FiPlus className="w-3.5 h-3.5" />
                             <span>Create Developer ID</span>
@@ -447,7 +451,7 @@ export default function DeveloperIdTemplateTable() {
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 placeholder="Search developer ID templates..."
-                                className="w-full pl-8 pr-3 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                                className="w-full pl-8 pr-3 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-primary"
                             />
                         </div>
                         <span className="text-xs text-slate-500 font-mono">
@@ -467,7 +471,7 @@ export default function DeveloperIdTemplateTable() {
                             <button
                                 type="button"
                                 onClick={() => setIsNewModalOpen(true)}
-                                className="px-3.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium cursor-pointer"
+                                className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium cursor-pointer"
                             >
                                 Create First Developer ID Template
                             </button>
@@ -491,7 +495,7 @@ export default function DeveloperIdTemplateTable() {
                                                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                                                     ID #{tpl.id}
                                                 </span>
-                                                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
+                                                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/25">
                                                     {w} × {h} {unit} ({w >= h ? 'Landscape' : 'Portrait'})
                                                 </span>
                                             </div>
@@ -529,18 +533,37 @@ export default function DeveloperIdTemplateTable() {
                                                 >
                                                     Duplicate
                                                 </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDelete(tpl.id, tpl.name)}
-                                                    className="px-2 py-1 text-[11px] rounded border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950 cursor-pointer"
-                                                >
-                                                    Delete
-                                                </button>
+                                                {confirmDeleteId === tpl.id ? (
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDelete(tpl.id, tpl.name)}
+                                                            className="px-2 py-1 text-[11px] rounded bg-secondary text-white font-medium cursor-pointer"
+                                                        >
+                                                            Confirm
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setConfirmDeleteId(null)}
+                                                            className="px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                    </span>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setConfirmDeleteId(tpl.id)}
+                                                        className="px-2 py-1 text-[11px] rounded border border-secondary/25 dark:border-secondary text-secondary hover:bg-secondary/10 cursor-pointer"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                )}
                                             </div>
 
                                             <Link
                                                 href={`/developer/templates/developer-id-card/builder/${tpl.id}`}
-                                                className="inline-flex items-center gap-1 px-3 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium"
+                                                className="inline-flex items-center gap-1 px-3 py-1 rounded bg-primary hover:bg-primary text-white text-xs font-medium"
                                             >
                                                 <FiEdit3 className="w-3 h-3" />
                                                 <span>Open ID Studio</span>
@@ -585,7 +608,7 @@ export default function DeveloperIdTemplateTable() {
                                         onClick={() => setSideView(mode)}
                                         className={`px-2.5 py-1 rounded capitalize cursor-pointer ${
                                             sideView === mode
-                                                ? 'bg-sky-600 text-white font-medium'
+                                                ? 'bg-primary text-white font-medium'
                                                 : 'text-slate-600 dark:text-slate-300'
                                         }`}
                                     >
@@ -616,7 +639,7 @@ export default function DeveloperIdTemplateTable() {
                                 type="button"
                                 disabled={issuing || selectedDevIds.length === 0}
                                 onClick={handleIssueSelected}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                             >
                                 <FiSave className="w-3.5 h-3.5" />
                                 <span>{issuing ? 'Issuing...' : `Issue Selected (${selectedDevIds.length})`}</span>
@@ -625,7 +648,7 @@ export default function DeveloperIdTemplateTable() {
                                 type="button"
                                 disabled={exporting || selectedDevIds.length === 0}
                                 onClick={handleBatchExportPdf}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                             >
                                 <FiDownload className="w-3.5 h-3.5" />
                                 <span>{exporting ? 'Exporting...' : 'Batch Export PDF'}</span>
@@ -675,8 +698,8 @@ export default function DeveloperIdTemplateTable() {
                                                         <span
                                                             className={`text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded ${
                                                                 dev.card_status === 'active'
-                                                                    ? 'bg-emerald-500/10 text-emerald-500'
-                                                                    : 'bg-amber-500/10 text-amber-500'
+                                                                    ? 'bg-primary text-primary'
+                                                                    : 'bg-secondary text-secondary'
                                                             }`}
                                                         >
                                                             {dev.card_status || 'unissued'}
@@ -832,8 +855,7 @@ export default function DeveloperIdTemplateTable() {
 
             {/* Create New Developer ID Modal */}
             {isNewModalOpen && (
-                <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-md w-full p-5 space-y-4 shadow-xl">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 space-y-4 shadow-xs">
                         <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                                 Create Developer ID Card Template
@@ -945,14 +967,13 @@ export default function DeveloperIdTemplateTable() {
                                 <button
                                     type="submit"
                                     disabled={isCreating}
-                                    className="px-3.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer disabled:opacity-50"
+                                    className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white font-medium cursor-pointer disabled:opacity-50"
                                 >
                                     {isCreating ? 'Creating...' : 'Create & Open ID Studio'}
                                 </button>
                             </div>
                         </form>
                     </div>
-                </div>
             )}
         </div>
     );

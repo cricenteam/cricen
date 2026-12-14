@@ -21,6 +21,7 @@ export default function CreatorPurchasesPage() {
     const [deletingPurchaseId, setDeletingPurchaseId] = useState<number | null>(null);
     const [deleteError, setDeleteError] = useState<string>('');
     const [deleteSuccess, setDeleteSuccess] = useState<string>('');
+    const [merchantConfigured, setMerchantConfigured] = useState<boolean>(true);
     const daysRemaining = stats?.daysRemaining || 0;
     const isPlanActive = Boolean(activeSubscription && (stats?.hasActivePackage || daysRemaining > 0));
     const handleDeletePurchase = async (purchaseId: number) => {
@@ -54,6 +55,9 @@ export default function CreatorPurchasesPage() {
         try {
             const res = await fetch(`/api/marketing/creator/purchases?creatorId=${creatorId}`);
             const json = await res.json();
+            if (typeof json.merchantConfigured === 'boolean') {
+                setMerchantConfigured(json.merchantConfigured);
+            }
             if (json.success && Array.isArray(json.purchases)) {
                 setPurchasesList(json.purchases);
             }
@@ -69,7 +73,11 @@ export default function CreatorPurchasesPage() {
         fetch(`/api/marketing/creator/purchases?creatorId=${creatorId}`)
             .then((res: any) => res.json())
             .then((json: any) => {
-            if (isMounted && json.success && Array.isArray(json.purchases)) {
+            if (!isMounted) return;
+            if (typeof json.merchantConfigured === 'boolean') {
+                setMerchantConfigured(json.merchantConfigured);
+            }
+            if (json.success && Array.isArray(json.purchases)) {
                 setPurchasesList(json.purchases);
             }
         })
@@ -114,6 +122,8 @@ export default function CreatorPurchasesPage() {
                     action: 'create_order',
                     creatorId: Number(creatorId),
                     packageId: Number(packageId),
+                    subscriptionId: activeSubscription?.id ? Number(activeSubscription.id) : null,
+                    websiteId: activeSubscription?.website_id ? Number(activeSubscription.website_id) : null,
                     paymentMethod: renewalGateway,
                     billingCycle: renewalCycle,
                     currency: renewalCurrency,
@@ -123,6 +133,9 @@ export default function CreatorPurchasesPage() {
                 }),
             });
             const json = await res.json();
+            if (typeof json.merchantConfigured === 'boolean') {
+                setMerchantConfigured(json.merchantConfigured);
+            }
             if (json.success && json.payment?.id) {
                 setActivePaymentId(json.payment.id);
             }
@@ -186,13 +199,13 @@ export default function CreatorPurchasesPage() {
         </div>
       </div>
 
-      {renewalSuccess && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+      {renewalSuccess && (<div className="p-3 rounded bg-primary/5 border border-primary/20 text-primary font-medium">
           {renewalSuccess}
         </div>)}
-      {deleteSuccess && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+      {deleteSuccess && (<div className="p-3 rounded bg-primary/5 border border-primary/20 text-primary font-medium">
           {deleteSuccess}
         </div>)}
-      {deleteError && (<div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+      {deleteError && (<div className="p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
           {deleteError}
         </div>)}
 
@@ -203,8 +216,8 @@ export default function CreatorPurchasesPage() {
               Active Purchased Plan
             </span>
             <span className={`text-[10px] font-medium px-2 py-0.2 rounded border ${isPlanActive
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+            ? 'bg-primary/10 text-primary border-primary/20'
+            : 'bg-secondary/10 text-secondary border-secondary/30'}`}>
               {isPlanActive ? 'Active Duration' : 'Expired / Inactive'}
             </span>
           </div>
@@ -341,8 +354,8 @@ export default function CreatorPurchasesPage() {
                       </td>
                       <td className="py-2.5">
                         <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border uppercase ${isCompleted
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                        ? 'bg-primary/10 text-primary border-primary/20'
+                        : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                           {displayStatus}
                         </span>
                       </td>
@@ -353,20 +366,20 @@ export default function CreatorPurchasesPage() {
                         {p.transaction_id || '—'}
                       </td>
                       <td className="py-2.5 text-right whitespace-nowrap space-x-2">
-                        {isPending && p.payment_id && (<Link href={`/creator/${creatorId}/payments/${p.payment_id}/pay`} className="text-emerald-700 hover:underline font-semibold">
-                            Pay Now
+                        {isPending && p.payment_id && (<Link href={`/creator/${creatorId}/payments/${p.payment_id}/pay`} className="text-primary hover:underline font-semibold">
+                            {merchantConfigured ? 'Pay Now' : 'Settle / Support'}
                           </Link>)}
                         {p.payment_id ? (<Link href={`/creator/${creatorId}/payments/${p.payment_id}`} className="text-slate-800 hover:underline font-medium">
                             View Invoice
                           </Link>) : null}
                         {isPending && (confirmDeleteId === Number(p.id) ? (<span className="inline-flex items-center gap-1 ml-1">
-                            <button type="button" disabled={deletingPurchaseId === Number(p.id)} onClick={() => handleDeletePurchase(Number(p.id))} className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-medium cursor-pointer disabled:opacity-50">
+                            <button type="button" disabled={deletingPurchaseId === Number(p.id)} onClick={() => handleDeletePurchase(Number(p.id))} className="px-2 py-0.5 rounded bg-secondary hover:bg-secondary/90 text-white text-[10px] font-medium cursor-pointer disabled:opacity-50">
                               {deletingPurchaseId === Number(p.id) ? 'Deleting...' : 'Confirm'}
                             </button>
                             <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 text-[10px] cursor-pointer">
                               Cancel
                             </button>
-                          </span>) : (<button type="button" onClick={() => setConfirmDeleteId(Number(p.id))} className="text-rose-600 hover:underline font-medium cursor-pointer">
+                          </span>) : (<button type="button" onClick={() => setConfirmDeleteId(Number(p.id))} className="text-secondary hover:underline font-medium cursor-pointer">
                             Delete
                           </button>))}
                       </td>
@@ -394,7 +407,7 @@ export default function CreatorPurchasesPage() {
             </button>
           </div>
 
-          {renewalError && (<div className="p-2.5 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+          {renewalError && (<div className="p-2.5 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
               {renewalError}
             </div>)}
 
@@ -487,7 +500,11 @@ export default function CreatorPurchasesPage() {
                   Cancel
                 </button>
                 <button type="button" onClick={handleStartRenewalPayment} disabled={creatingOrder} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer disabled:opacity-50">
-                  {creatingOrder ? 'Initiating Gateway...' : 'Proceed to Payment Gateway'}
+                  {creatingOrder
+                    ? 'Creating Invoice...'
+                    : merchantConfigured
+                        ? 'Proceed to Payment Gateway'
+                        : 'Create Invoice & View Support Details'}
                 </button>
               </div>
             </div>) : (<div className="space-y-3">

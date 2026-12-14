@@ -9,7 +9,7 @@ export default function CreatorThemeEditorPage() {
     const themeId = Number(params?.themeId);
 
     if (!themeId) {
-        return <div className="p-6 text-xs text-rose-500">Invalid Theme ID</div>;
+        return <div className="p-6 text-xs text-secondary">Invalid Theme ID</div>;
     }
 
     return (

@@ -147,8 +147,8 @@ export async function GET(request: any) {
             const formatted = await fetchPackageByIdOrSlug(identifier, async () => {
                 const isNum = !isNaN(Number(identifier));
                 const filterClause = isNum
-                    ? `WHERE (p.id = $1 OR p.slug = $2) AND p.is_active = TRUE LIMIT 1`
-                    : `WHERE p.slug = $1 AND p.is_active = TRUE LIMIT 1`;
+                    ? `WHERE (p.id = $1 OR p.slug = $2) AND p.is_active = TRUE AND p.is_public = TRUE LIMIT 1`
+                    : `WHERE p.slug = $1 AND p.is_active = TRUE AND p.is_public = TRUE LIMIT 1`;
                 const params = isNum ? [Number(identifier), String(identifier)] : [String(identifier)];
                 const res = await queryDb(`${baseQuery} ${filterClause}`, params);
                 if (res.rows.length === 0) return null;

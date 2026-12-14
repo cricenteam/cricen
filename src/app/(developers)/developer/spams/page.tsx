@@ -67,7 +67,7 @@ export default function AdminSpamModerationPage() {
           </div>) : (spams.map((s: any) => (<div key={s.id} className="p-4 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[10px] font-medium uppercase">
+                  <span className="px-2 py-0.5 rounded bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 border border-secondary/25 dark:border-secondary text-[10px] font-medium uppercase">
                     {s.targetType} SPAM
                   </span>
                   <span className="text-xs font-mono text-slate-500 dark:text-slate-400">IP: {s.reporterIp || 'Hidden'}</span>
@@ -75,10 +75,10 @@ export default function AdminSpamModerationPage() {
 
                 <div className="flex items-center gap-2">
                   <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider ${s.status === 'BLOCKED'
-                ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+                ? 'bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 border border-secondary/25 dark:border-secondary'
                 : s.status === 'RESOLVED'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                    : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'}`}>
+                    ? 'bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 border border-primary/25 dark:border-primary'
+                    : 'bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 border border-secondary/25 dark:border-secondary'}`}>
                     {s.status}
                   </span>
                   <span className="text-[11px] text-slate-400">
@@ -88,7 +88,7 @@ export default function AdminSpamModerationPage() {
               </div>
 
               <div className="space-y-1.5">
-                <div className="text-xs font-normal text-rose-600 dark:text-rose-400">
+                <div className="text-xs font-normal text-secondary dark:text-secondary">
                   Detection Reason: <span className="text-slate-700 dark:text-slate-300">{s.reason}</span>
                 </div>
                 <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 font-mono break-all">
@@ -100,10 +100,10 @@ export default function AdminSpamModerationPage() {
                 <button type="button" onClick={() => handleAction('resolve_spam', s.id)} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-normal transition-colors cursor-pointer">
                   Dismiss / Mark Safe
                 </button>
-                <button type="button" onClick={() => handleAction('block_spam', s.id)} className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium transition-colors cursor-pointer">
+                <button type="button" onClick={() => handleAction('block_spam', s.id)} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary text-white text-xs font-medium transition-colors cursor-pointer">
                   Block Target &amp; Blacklist IP
                 </button>
-                <button type="button" onClick={() => handleAction('delete_spam', s.id)} className="px-3 py-1.5 rounded text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-xs font-medium transition-colors cursor-pointer">
+                <button type="button" onClick={() => handleAction('delete_spam', s.id)} className="px-3 py-1.5 rounded text-secondary dark:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 border border-secondary/25 dark:border-secondary text-xs font-medium transition-colors cursor-pointer">
                   Purge Log
                 </button>
               </div>

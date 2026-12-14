@@ -68,7 +68,7 @@ export default function CreatorNavbar({ creator, websites = [], activeSubscripti
                             </p>
                           </div>
                           <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border ${w.is_published
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        ? 'bg-primary/10 text-primary border-primary/20'
                         : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                             {w.is_published ? 'Live' : 'Draft'}
                           </span>
@@ -99,7 +99,7 @@ export default function CreatorNavbar({ creator, websites = [], activeSubscripti
         <Link href={`/creator/${creatorId}/updates`} className="px-2 py-1 rounded border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors inline-flex items-center gap-1.5" title="Product Updates">
           <span>Updates</span>
           {unreadUpdatesCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-medium">
+            <span className="px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20 text-[10px] font-medium">
               {unreadUpdatesCount}
             </span>
           )}
@@ -147,7 +147,7 @@ export default function CreatorNavbar({ creator, websites = [], activeSubscripti
                 </div>
 
                 <div className="pt-1 border-t border-slate-100">
-                  <button type="button" onClick={handleLogout} className="w-full text-left px-2 py-1 rounded text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                  <button type="button" onClick={handleLogout} className="w-full text-left px-2 py-1 rounded text-xs font-medium text-secondary hover:bg-secondary/10 transition-colors cursor-pointer">
                     Sign Out
                   </button>
                 </div>

@@ -511,8 +511,8 @@ export default function WebsiteDetailsPage({ params }: any) {
     };
     if (!isAuthorized && user) {
         return (<div className="min-h-[60vh] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/40 rounded p-6 text-center">
-          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center text-xl">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiShield />
           </div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Access Restricted</h2>
@@ -531,7 +531,7 @@ export default function WebsiteDetailsPage({ params }: any) {
     if (error || !data?.website) {
         return (<div className="w-full space-y-4 py-12">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-8 text-center space-y-4">
-          <div className="w-12 h-12 mx-auto rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center text-xl">
+          <div className="w-12 h-12 mx-auto rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiAlertCircle />
           </div>
           <div>
@@ -565,8 +565,8 @@ export default function WebsiteDetailsPage({ params }: any) {
       </div>
 
       {feedback && (<div className={`p-3 rounded text-xs font-medium border flex items-center justify-between ${feedback.type === 'error'
-                ? 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300'
-                : 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300'}`}>
+                ? 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+                : 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
           <div className="flex items-center gap-2">
             {feedback.type === 'error' ? <FiAlertCircle /> : <FiCheckCircle />}
             <span>{feedback.msg}</span>
@@ -585,17 +585,17 @@ export default function WebsiteDetailsPage({ params }: any) {
               </span>
 
               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${website.status === 'active'
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900'
+            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary dark:border-primary'
             : website.status === 'suspended'
-                ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900'
-                : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900'}`}>
+                ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
+                : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'}`}>
                 <span className="w-1.5 h-1.5 rounded-full bg-current"/>
                 {website.status}
               </span>
 
               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${isOnline
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400'
-            : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400'}`}>
+            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary'
+            : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary'}`}>
                 {isOnline ? 'Online / Public' : 'Maintenance Mode'}
               </span>
 
@@ -604,10 +604,10 @@ export default function WebsiteDetailsPage({ params }: any) {
                 </span>)}
 
               {wiData?.verification_status && (<span className={`text-[10px] px-2 py-0.5 rounded border uppercase font-semibold ${wiData.verification_status === 'approved'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40'
+                ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90'
                 : wiData.verification_status === 'rejected'
-                    ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40'
-                    : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40'}`}>
+                    ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90'
+                    : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90'}`}>
                   Verification: {wiData.verification_status}
                 </span>)}
             </div>
@@ -627,7 +627,7 @@ export default function WebsiteDetailsPage({ params }: any) {
               </span>
               {website.custom_domain && (<span className="flex items-center gap-1 text-slate-700 dark:text-slate-300">
                   &bull; {website.custom_domain}
-                  {website.custom_domain_verified ? (<span className="text-[9px] text-emerald-600 uppercase font-bold">(Verified)</span>) : (<span className="text-[9px] text-amber-600 uppercase font-bold">(Unverified)</span>)}
+                  {website.custom_domain_verified ? (<span className="text-[9px] text-primary uppercase font-bold">(Verified)</span>) : (<span className="text-[9px] text-secondary uppercase font-bold">(Unverified)</span>)}
                 </span>)}
             </div>
           </div>
@@ -639,16 +639,16 @@ export default function WebsiteDetailsPage({ params }: any) {
               <FiExternalLink className="text-[11px]"/>
             </a>
 
-            {canDelete && (website.deletion_scheduled_at ? (<button type="button" disabled={quickStatusLoading} onClick={handleCancelScheduledDeletion} className="px-2.5 py-1.5 rounded border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-medium cursor-pointer transition-colors">
+            {canDelete && (website.deletion_scheduled_at ? (<button type="button" disabled={quickStatusLoading} onClick={handleCancelScheduledDeletion} className="px-2.5 py-1.5 rounded border border-secondary/40 bg-secondary/10 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer transition-colors">
                   Cancel 30-Day Deletion
-                </button>) : (<button type="button" onClick={() => setShowScheduleDeleteModal(true)} className="p-1.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium cursor-pointer transition-colors" title="Schedule 30-Day Website Deletion">
+                </button>) : (<button type="button" onClick={() => setShowScheduleDeleteModal(true)} className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer transition-colors" title="Schedule 30-Day Website Deletion">
                   <FiTrash2 />
                 </button>))}
           </div>
         </div>
 
-        {website.deletion_scheduled_at && (<div className="p-3 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="text-rose-800 dark:text-rose-200">
+        {website.deletion_scheduled_at && (<div className="p-3 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="text-secondary dark:text-secondary/80">
               <span className="font-semibold">Scheduled Deletion Active:</span> This website will be permanently deleted automatically on{' '}
               <span className="font-mono font-semibold">{new Date(website.deletion_scheduled_at).toLocaleDateString()}</span>
               {website.deletion_requested_by ? ` (requested by ${website.deletion_requested_by}).` : '.'}
@@ -684,15 +684,15 @@ export default function WebsiteDetailsPage({ params }: any) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {website.status === 'active' ? (<button type="button" disabled={quickStatusLoading} onClick={() => handleQuickStatusChange('suspended')} className="px-2.5 py-1 rounded border border-rose-200 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/40 text-xs font-medium cursor-pointer transition-colors disabled:opacity-50">
+            {website.status === 'active' ? (<button type="button" disabled={quickStatusLoading} onClick={() => handleQuickStatusChange('suspended')} className="px-2.5 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 dark:border-secondary dark:text-secondary/80 dark:hover:bg-secondary/90 text-xs font-medium cursor-pointer transition-colors disabled:opacity-50">
                 Suspend Website
-              </button>) : (<button type="button" disabled={quickStatusLoading} onClick={() => handleQuickStatusChange('active')} className="px-2.5 py-1 rounded border border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-950/40 text-xs font-medium cursor-pointer transition-colors disabled:opacity-50">
+              </button>) : (<button type="button" disabled={quickStatusLoading} onClick={() => handleQuickStatusChange('active')} className="px-2.5 py-1 rounded border border-primary/25 text-primary hover:bg-primary/10 dark:border-primary dark:text-primary/80 dark:hover:bg-primary/90 text-xs font-medium cursor-pointer transition-colors disabled:opacity-50">
                 Activate Website
               </button>)}
 
             <button type="button" disabled={quickStatusLoading} onClick={handleQuickModeToggle} className={`px-2.5 py-1 rounded border text-xs font-medium cursor-pointer transition-colors disabled:opacity-50 ${isMaintenance
-            ? 'border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300'
-            : 'border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300'}`}>
+            ? 'border-primary/25 text-primary hover:bg-primary/10 dark:border-primary dark:text-primary/80'
+            : 'border-secondary/25 text-secondary hover:bg-secondary/10 dark:border-secondary dark:text-secondary/80'}`}>
               {isMaintenance ? 'Publish & Go Live' : 'Put In Maintenance'}
             </button>
 
@@ -730,10 +730,10 @@ export default function WebsiteDetailsPage({ params }: any) {
             <div className="text-xs font-mono font-semibold text-slate-900 dark:text-white">
               {website.subscription_expires_at ? new Date(website.subscription_expires_at).toLocaleDateString() : 'Active'}
               {website.days_remaining !== null && (<span className={`ml-1 text-[10px] ${website.days_remaining < 0
-                ? 'text-rose-600'
+                ? 'text-secondary'
                 : website.days_remaining < 10
-                    ? 'text-amber-600'
-                    : 'text-emerald-600'}`}>
+                    ? 'text-secondary'
+                    : 'text-primary'}`}>
                   ({website.days_remaining > 0 ? `${website.days_remaining}d left` : 'Expired'})
                 </span>)}
             </div>
@@ -813,7 +813,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                   <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">Custom Domain Mapping</span>
                   <div className="font-mono text-slate-800 dark:text-slate-200">
                     {website.custom_domain || 'Not configured'}
-                    {website.custom_domain && (<span className={`ml-1 text-[10px] uppercase font-bold ${website.custom_domain_verified ? 'text-emerald-600' : 'text-amber-600'}`}>
+                    {website.custom_domain && (<span className={`ml-1 text-[10px] uppercase font-bold ${website.custom_domain_verified ? 'text-primary' : 'text-secondary'}`}>
                         ({website.custom_domain_verified ? 'Verified' : 'Unverified'})
                       </span>)}
                   </div>
@@ -892,7 +892,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                     <span className="text-slate-400 text-[10px] block">Storage Quota</span>
                     <span className="text-sm font-semibold text-slate-900 dark:text-white font-mono">{pkg.max_storage_mb ?? 5120} MB</span>
                   </div>
-                </div>) : (<div className="p-4 rounded border border-amber-200 bg-amber-50 text-amber-800 text-xs">
+                </div>) : (<div className="p-4 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs">
                   No package plan currently mapped. Update website data to assign an active package tier.
                 </div>)}
             </div>
@@ -929,7 +929,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                       <button type="button" onClick={() => handleCopy(creator.email, 'c_email')} className="cursor-pointer opacity-60 hover:opacity-100">
                         <FiCopy className="text-[10px]"/>
                       </button>
-                      {copiedKey === 'c_email' && <span className="text-[9px] text-emerald-600">Copied</span>}
+                      {copiedKey === 'c_email' && <span className="text-[9px] text-primary">Copied</span>}
                     </div>
                   </div>
 
@@ -947,7 +947,7 @@ export default function WebsiteDetailsPage({ params }: any) {
 
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
                     <span className="text-slate-400">Account Active:</span>
-                    <span className={`font-semibold ${creator.is_active ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    <span className={`font-semibold ${creator.is_active ? 'text-primary' : 'text-secondary'}`}>
                       {creator.is_active ? 'Active' : 'Disabled'}
                     </span>
                   </div>
@@ -957,7 +957,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                       Manage Owner &amp; Transfer
                     </button>
                   </div>
-                </div>) : (<div className="text-xs text-rose-600">No creator associated with this website container.</div>)}
+                </div>) : (<div className="text-xs text-secondary">No creator associated with this website container.</div>)}
             </div>
 
             {subscription && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-3">
@@ -965,7 +965,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                   <h3 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                     <FiCreditCard /> Active Subscription
                   </h3>
-                  <Link href={`/developer/subscriptions/${subscription.id}`} className="text-xs text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1">
+                  <Link href={`/developer/subscriptions/${subscription.id}`} className="text-xs text-primary hover:text-primary font-medium inline-flex items-center gap-1">
                     Inspect Plan <FiExternalLink />
                   </Link>
                 </div>
@@ -973,7 +973,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                 <div className="space-y-1.5 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">Status:</span>
-                    <span className="font-semibold uppercase text-emerald-600">{subscription.status}</span>
+                    <span className="font-semibold uppercase text-primary">{subscription.status}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">Billing Cycle:</span>
@@ -1131,7 +1131,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Linked Subscription
                     </label>
-                    {websiteForm.subscription_id && (<Link href={`/developer/subscriptions/${websiteForm.subscription_id}`} className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 font-medium">
+                    {websiteForm.subscription_id && (<Link href={`/developer/subscriptions/${websiteForm.subscription_id}`} className="text-[10px] text-primary dark:text-primary hover:underline inline-flex items-center gap-1 font-medium">
                         Sub #{websiteForm.subscription_id} <FiExternalLink />
                       </Link>)}
                   </div>
@@ -1296,12 +1296,12 @@ export default function WebsiteDetailsPage({ params }: any) {
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => {
                 setVerificationForm({ ...verificationForm, verification_status: 'approved' });
-            }} className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+            }} className="px-3 py-1 rounded bg-primary hover:bg-primary text-white text-xs font-semibold cursor-pointer">
                 Set Approved
               </button>
               <button type="button" onClick={() => {
                 setVerificationForm({ ...verificationForm, verification_status: 'rejected' });
-            }} className="px-3 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">
+            }} className="px-3 py-1 rounded bg-secondary hover:bg-secondary text-white text-xs font-semibold cursor-pointer">
                 Set Rejected
               </button>
             </div>
@@ -1489,7 +1489,7 @@ export default function WebsiteDetailsPage({ params }: any) {
               <p className="text-xs text-slate-500">Reassign this hosted website container to a different client</p>
             </div>
 
-            <div className="p-3.5 rounded bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-1">
+            <div className="p-3.5 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-xs text-secondary dark:text-secondary/80 space-y-1">
               <span className="font-semibold block">Important Notice:</span>
               <p className="text-[11px] leading-relaxed">
                 Reassigning ownership moves website management permissions to the new creator account. The previous creator will no longer have access to this portal in their client dashboard.
@@ -1509,7 +1509,7 @@ export default function WebsiteDetailsPage({ params }: any) {
               </div>
 
               <div className="pt-2">
-                <button type="button" disabled={saving || Number(websiteForm.creator_id) === Number(creator?.id)} onClick={handleSaveWebsite} className="w-full py-2 rounded bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 transition-colors">
+                <button type="button" disabled={saving || Number(websiteForm.creator_id) === Number(creator?.id)} onClick={handleSaveWebsite} className="w-full py-2 rounded bg-secondary hover:bg-secondary text-white text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 transition-colors">
                   <FiCheckCircle />
                   <span>Transfer Ownership to Selected Creator</span>
                 </button>
@@ -1534,10 +1534,10 @@ export default function WebsiteDetailsPage({ params }: any) {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {control_modules.length === 0 ? (<div className="col-span-full py-6 text-center text-slate-400 text-xs">
                   No control modules attached. Link an active package subscription to entitle modules.
-                </div>) : (control_modules.map((cm: any) => (<div key={cm.id} className="p-3.5 rounded border border-emerald-200 dark:border-emerald-900/50 bg-slate-50/60 dark:bg-slate-800/40 space-y-1">
+                </div>) : (control_modules.map((cm: any) => (<div key={cm.id} className="p-3.5 rounded border border-primary/25 dark:border-primary bg-slate-50/60 dark:bg-slate-800/40 space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-slate-900 dark:text-white">{cm.name}</span>
-                      <span className="px-1.5 py-0.2 rounded text-[8px] font-bold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                      <span className="px-1.5 py-0.2 rounded text-[8px] font-bold uppercase bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80">
                         Entitled
                       </span>
                     </div>
@@ -1562,10 +1562,10 @@ export default function WebsiteDetailsPage({ params }: any) {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {home_modules.length === 0 ? (<div className="col-span-full py-6 text-center text-slate-400 text-xs">
                   No home modules attached. Link an active package subscription to entitle modules.
-                </div>) : (home_modules.map((hm: any) => (<div key={hm.id} className="p-3.5 rounded border border-blue-200 dark:border-blue-900/50 bg-slate-50/60 dark:bg-slate-800/40 space-y-1">
+                </div>) : (home_modules.map((hm: any) => (<div key={hm.id} className="p-3.5 rounded border border-primary/25 dark:border-primary bg-slate-50/60 dark:bg-slate-800/40 space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-slate-900 dark:text-white">{hm.name}</span>
-                      <span className="px-1.5 py-0.2 rounded text-[8px] font-bold uppercase bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+                      <span className="px-1.5 py-0.2 rounded text-[8px] font-bold uppercase bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80">
                         Active
                       </span>
                     </div>
@@ -1582,7 +1582,7 @@ export default function WebsiteDetailsPage({ params }: any) {
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Financial &amp; Contract Ledger</h3>
               <p className="text-xs text-slate-500">Subscription cycles, orders, and payment records tied to this container</p>
             </div>
-            {subscription && (<Link href={`/developer/subscriptions/${subscription.id}`} className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+            {subscription && (<Link href={`/developer/subscriptions/${subscription.id}`} className="px-3 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-semibold inline-flex items-center gap-1.5">
                 <span>Manage / Renew Subscription</span>
                 <FiExternalLink />
               </Link>)}
@@ -1618,8 +1618,8 @@ export default function WebsiteDetailsPage({ params }: any) {
                       </td>
                       <td className="py-2.5">
                         <span className={`px-2 py-0.5 rounded text-[9px] font-semibold uppercase border ${pu.status === 'completed'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                           {pu.status}
                         </span>
                       </td>
@@ -1634,8 +1634,7 @@ export default function WebsiteDetailsPage({ params }: any) {
           </div>
         </div>)}
 
-      {showScheduleDeleteModal && (<div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-md w-full p-5 space-y-4">
+      {showScheduleDeleteModal && (<div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded w-full p-5 space-y-4 shadow-xs">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Schedule 30-Day Website Deletion
             </h3>
@@ -1646,11 +1645,10 @@ export default function WebsiteDetailsPage({ params }: any) {
               <button type="button" onClick={() => setShowScheduleDeleteModal(false)} className="px-3 py-1.5 rounded border border-slate-300 text-xs text-slate-700 cursor-pointer">
                 Cancel
               </button>
-              <button type="button" disabled={quickStatusLoading} onClick={handleDeleteWebsite} className="px-3.5 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium cursor-pointer disabled:opacity-50">
+              <button type="button" disabled={quickStatusLoading} onClick={handleDeleteWebsite} className="px-3.5 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white text-xs font-medium cursor-pointer disabled:opacity-50">
                 {quickStatusLoading ? 'Scheduling...' : 'Schedule Deletion (30 Days)'}
               </button>
             </div>
-          </div>
         </div>)}
     </div>);
 }

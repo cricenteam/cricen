@@ -159,37 +159,37 @@ export default function AdminLoginForm() {
         </p>
       </div>
 
-      {verifiedSuccess && (<div className="p-3 rounded border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-normal space-y-0.5">
+      {verifiedSuccess && (<div className="p-3 rounded border border-primary/40 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs font-normal space-y-0.5">
           <p className="font-medium">Account verified successfully.</p>
           <p>Your administrator account is now active. Please login below.</p>
         </div>)}
 
-      {unverifiedInfo && (<div className="p-3 rounded border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs font-normal space-y-2">
+      {unverifiedInfo && (<div className="p-3 rounded border border-secondary/40 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 text-xs font-normal space-y-2">
           <p>{unverifiedInfo.message}</p>
 
-          {resendNotice ? (<p className="text-emerald-700 dark:text-emerald-300 font-medium">
+          {resendNotice ? (<p className="text-primary dark:text-primary/80 font-medium">
               {resendNotice}
             </p>) : (<div className="flex items-center gap-3 pt-1">
-              <button type="button" onClick={handleResendLink} disabled={resending} className="px-3 py-1.5 rounded border border-amber-600 bg-amber-600 text-white text-xs font-medium hover:bg-amber-700 disabled:opacity-50 cursor-pointer">
+              <button type="button" onClick={handleResendLink} disabled={resending} className="px-3 py-1.5 rounded border border-secondary bg-secondary text-white text-xs font-medium hover:bg-secondary disabled:opacity-50 cursor-pointer">
                 {resending ? 'Sending Link...' : 'Resend Verification Link'}
               </button>
 
-              <Link href={`/developer-auth/verify?email=${encodeURIComponent(unverifiedInfo.email)}`} className="text-xs text-amber-800 dark:text-amber-300 hover:underline font-normal">
+              <Link href={`/developer-auth/verify?email=${encodeURIComponent(unverifiedInfo.email)}`} className="text-xs text-secondary dark:text-secondary/80 hover:underline font-normal">
                 Enter code manually
               </Link>
             </div>)}
         </div>)}
 
-      {error && !unverifiedInfo && (<div className="p-3 rounded border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 text-xs font-normal">
+      {error && !unverifiedInfo && (<div className="p-3 rounded border border-secondary/40 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 text-xs font-normal">
           {error}
         </div>)}
 
-      {resendNotice && twoFactorRequired && !error && (<div className="p-3 rounded border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-normal">
+      {resendNotice && twoFactorRequired && !error && (<div className="p-3 rounded border border-primary/40 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs font-normal">
           {resendNotice}
         </div>)}
 
       {twoFactorRequired ? (<form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
-          <div className="p-3 rounded border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-900 dark:text-indigo-200 text-xs space-y-1">
+          <div className="p-3 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs space-y-1">
             <p className="font-medium">
               Email Code Dispatched
             </p>

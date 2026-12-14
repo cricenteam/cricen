@@ -10,6 +10,7 @@ export default function AdminReportsPage() {
     const canDelete = permissions.includes('reports') || permissions.includes('report') || permissions.includes('*') || Number(user?.id) === 1 || String(user?.email).toLowerCase() === 'tanvir004006@gmail.com' || ['admin', 'manager'].includes((user?.role || '').toLowerCase());
     const [reports, setReports] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [showForm, setShowForm] = useState<any>(false);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [statusFilter, setStatusFilter] = useState<any>('ALL');
@@ -94,8 +95,7 @@ export default function AdminReportsPage() {
             notify('Permission denied: delete permission required.', 'error');
             return;
         }
-        if (!true)
-            return;
+        
         setDeletingId(id);
         try {
             const res = await fetch(`/api/marketing/developer/reports?id=${id}`, {
@@ -139,8 +139,8 @@ export default function AdminReportsPage() {
     const resolvedReports = reports.filter((r: any) => r.status?.toUpperCase() === 'RESOLVED').length;
     return (<div className="w-full space-y-4">
       {actionNotice.text && (<div className={`p-3 rounded flex items-center justify-between text-xs font-medium transition-all ${actionNotice.type === 'error'
-                ? 'bg-rose-50 border border-rose-200 text-rose-800 dark:bg-rose-950 dark:border-rose-900 dark:text-rose-300'
-                : 'bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-950 dark:border-emerald-900 dark:text-emerald-300'}`}>
+                ? 'bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+                : 'bg-primary/10 border border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
           <span>{actionNotice.text}</span>
           <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-slate-500 hover:text-slate-700 cursor-pointer">
             Dismiss
@@ -178,16 +178,16 @@ export default function AdminReportsPage() {
           <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{totalReports}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <div className="text-[10px] uppercase font-semibold text-amber-600 dark:text-amber-400">Open Pending</div>
-          <div className="text-xl font-semibold text-amber-600 dark:text-amber-400">{openReports}</div>
+          <div className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary">Open Pending</div>
+          <div className="text-xl font-semibold text-secondary dark:text-secondary">{openReports}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <div className="text-[10px] uppercase font-semibold text-blue-600 dark:text-blue-400">In Progress</div>
-          <div className="text-xl font-semibold text-blue-600 dark:text-blue-400">{inProgressReports}</div>
+          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary">In Progress</div>
+          <div className="text-xl font-semibold text-primary dark:text-primary">{inProgressReports}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <div className="text-[10px] uppercase font-semibold text-emerald-600 dark:text-emerald-400">Resolved</div>
-          <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">{resolvedReports}</div>
+          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary">Resolved</div>
+          <div className="text-xl font-semibold text-primary dark:text-primary">{resolvedReports}</div>
         </div>
       </div>
 
@@ -344,18 +344,18 @@ export default function AdminReportsPage() {
                     </td>
                     <td className="px-4 py-2.5">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium uppercase border ${r.priority === 'HIGH' || r.priority === 'URGENT'
-                ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950 dark:text-rose-400 dark:border-rose-900'
+                ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
                 : r.priority === 'MEDIUM'
-                    ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-400 dark:border-amber-900'
+                    ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
                     : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
                         {r.priority}
                       </span>
                     </td>
                     <td className="px-4 py-2.5">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium uppercase border ${r.status === 'OPEN'
-                ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-900'
+                ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
                 : r.status === 'RESOLVED'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-400 dark:border-emerald-900'
+                    ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary dark:border-primary'
                     : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
                         {r.status}
                       </span>
@@ -368,9 +368,9 @@ export default function AdminReportsPage() {
                         <button type="button" onClick={() => openReviewModal(r)} className="text-slate-800 dark:text-slate-200 hover:underline font-medium text-xs cursor-pointer">
                           Review
                         </button>
-                        {canDelete && (<button type="button" disabled={deletingId === r.id} onClick={() => handleDelete(r.id)} className="text-rose-600 hover:text-rose-800 font-medium text-xs cursor-pointer">
+                        {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(r.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(r.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(r.id))} className="text-secondary hover:text-secondary font-medium text-xs cursor-pointer">
                             Delete
-                          </button>)}
+                          </button>))}
                       </div>
                     </td>
                   </tr>)))}
@@ -391,15 +391,15 @@ export default function AdminReportsPage() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border uppercase ${r.status === 'OPEN'
-                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                ? 'bg-primary/10 text-primary border-primary/25'
                 : r.status === 'RESOLVED'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    ? 'bg-primary/10 text-primary border-primary/25'
                     : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                       {r.status}
                     </span>
                     <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border uppercase ${r.priority === 'HIGH' || r.priority === 'URGENT'
-                ? 'bg-rose-50 text-rose-700 border-rose-200'
-                : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                ? 'bg-secondary/10 text-secondary border-secondary/25'
+                : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                       {r.priority}
                     </span>
                   </div>
@@ -419,9 +419,9 @@ export default function AdminReportsPage() {
                     <button type="button" onClick={() => openReviewModal(r)} className="text-xs font-medium text-slate-800 dark:text-slate-200 hover:underline cursor-pointer">
                       Review
                     </button>
-                    {canDelete && (<button type="button" disabled={deletingId === r.id} onClick={() => handleDelete(r.id)} className="text-xs font-medium text-rose-600 hover:text-rose-800 cursor-pointer">
+                    {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(r.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(r.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(r.id))} className="text-xs font-medium text-secondary hover:text-secondary cursor-pointer">
                         Delete
-                      </button>)}
+                      </button>))}
                   </div>
                 </div>
               </div>)))}

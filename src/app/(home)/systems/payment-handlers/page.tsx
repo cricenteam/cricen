@@ -250,7 +250,7 @@ export default function PaymentHandlersPage() {
 
           <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
             <Link
-              href="/academics"
+              href="/systems/academics"
               className="inline-flex items-center justify-center px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-full hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all duration-300 shadow-md"
             >
               Explore Academic Architecture &rarr;

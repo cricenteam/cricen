@@ -295,8 +295,8 @@ export function getTenantTokenKey(
   return domain ? `${domain}-${role}` : `site-${role}`;
 }
 
-export const DEVELOPER_TOKEN: string = cleanEnv(process.env.DEVELOPER_TOKEN);
-export const CREATOR_TOKEN: string = cleanEnv(process.env.CREATOR_TOKEN);
+export const DEVELOPER_TOKEN: string = cleanEnv(process.env.DEVELOPER_TOKEN) || 'developer_token';
+export const CREATOR_TOKEN: string = cleanEnv(process.env.CREATOR_TOKEN) || 'creator_token';
 export const getTeacherToken = (requestOrDomain?: any, explicitDomain?: string | null): string =>
   getTenantTokenKey('teacher', requestOrDomain, explicitDomain);
 export const getStaffToken = (requestOrDomain?: any, explicitDomain?: string | null): string =>
@@ -317,12 +317,15 @@ export const META_PAGE_ACCESS_TOKEN = process.env.META_PAGE_ACCESS_TOKEN || '';
 export const META_INSTAGRAM_ACCOUNT_ID = process.env.META_INSTAGRAM_ACCOUNT_ID || '';
 export const META_PHONE_NUMBER_ID = process.env.META_PHONE_NUMBER_ID || '';
 export const META_WABA_ID = process.env.META_WABA_ID || '';
-export const META_WEBHOOK_VERIFY_TOKEN = process.env.META_WEBHOOK_VERIFY_TOKEN || 'sii_meta_secure_verify_token_2026';
+export const META_WEBHOOK_VERIFY_TOKEN = cleanEnv(process.env.META_WEBHOOK_VERIFY_TOKEN);
 
-export const SSLCOMMERZ_STORE_ID = cleanEnv(process.env.SSLCOMMERZ_STORE_ID) || 'testbox';
-export const SSLCOMMERZ_STORE_PASSWORD = cleanEnv(process.env.SSLCOMMERZ_STORE_PASSWORD) || 'qwerty';
-export const SSLCOMMERZ_MODE = cleanEnv(process.env.SSLCOMMERZ_MODE).toLowerCase() || (cleanEnv(process.env.SSLCOMMERZ_IS_LIVE).toLowerCase() === 'true' ? 'live' : 'sandbox');
-export const SSLCOMMERZ_IS_LIVE = cleanEnv(process.env.SSLCOMMERZ_IS_LIVE).toLowerCase() === 'true' || SSLCOMMERZ_MODE === 'live';
+export const SSLCOMMERZ_STORE_ID = cleanEnv(process.env.SSLCOMMERZ_STORE_ID);
+export const SSLCOMMERZ_STORE_PASSWORD = cleanEnv(process.env.SSLCOMMERZ_STORE_PASSWORD);
+export const SSLCOMMERZ_MODE =
+  cleanEnv(process.env.SSLCOMMERZ_MODE).toLowerCase() ||
+  (cleanEnv(process.env.SSLCOMMERZ_IS_LIVE).toLowerCase() === 'true' ? 'live' : 'unconfigured');
+export const SSLCOMMERZ_IS_LIVE =
+  cleanEnv(process.env.SSLCOMMERZ_IS_LIVE).toLowerCase() === 'true' || SSLCOMMERZ_MODE === 'live';
 
 export const USD_TO_BDT_RATE = parseFloat(process.env.USD_TO_BDT_RATE || '120');
 

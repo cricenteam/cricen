@@ -40,7 +40,7 @@ export async function GET(request: any) {
         await queryDb(`INSERT INTO subscriptions (creator_id, package_id, purchase_id, status, billing_cycle, current_period_start, current_period_end)
        SELECT pu.creator_id, pu.package_id, pu.id, 'active', pu.billing_cycle, COALESCE(pu.period_start, pu.created_at), COALESCE(pu.period_end, pu.created_at + INTERVAL '30 days')
        FROM purchases pu
-       WHERE pu.creator_id = $1 AND pu.status IN ('completed', 'active')
+       WHERE pu.creator_id = $1 AND pu.status = 'completed'
          AND pu.package_id IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.purchase_id = pu.id)`, [creatorId]).catch(() => { });
         const [allSubsRes, pendingSubRes, pendingPurchaseRes, websitesRes, paymentsRes, packagesRes, ticketsRes, purchasesRes, updatesRes,] = await Promise.all([
@@ -63,7 +63,7 @@ export async function GET(request: any) {
                 COALESCE(p.cad_per_month, 0) AS cad_per_month,
                 COALESCE(p.usd_per_month, 0) AS price,
                 (COALESCE(p.usd_per_month, 0) * 100)::int AS price_in_cents,
-                'USD' AS currency,
+                COALESCE(pu.currency, 'BDT') AS currency,
                 1 AS max_websites,
                 COALESCE(p.max_teachers, 0) AS max_teachers,
                 COALESCE(p.max_students, 0) AS max_students,
@@ -83,27 +83,31 @@ export async function GET(request: any) {
          LEFT JOIN purchases pu ON s.purchase_id = pu.id
          WHERE s.creator_id = $1
          ORDER BY s.id DESC`, [creatorId]).catch(() => ({ rows: [] })),
-            queryDb(`SELECT pu.*, 
+            queryDb(`SELECT pu.id, pu.purchase_code, pu.creator_id, pu.package_id, pu.website_id, pu.promo_id,
+                pu.billing_cycle, pu.currency, pu.base_amount, pu.discount_amount, pu.total_amount,
+                pu.status, pu.period_start, pu.period_end, pu.created_at, pu.updated_at,
                 pu.period_start AS current_period_start,
                 pu.period_end AS current_period_end,
                 p.name AS package_name, 
                 p.slug AS package_slug, 
                 p.description AS package_description, 
-                COALESCE(p.usd_per_month, 0) AS price,
-                (COALESCE(p.usd_per_month, 0) * 100)::int AS price_in_cents, 
-                'USD' AS currency, 
+                COALESCE(p.bdt_per_month, 0) AS price,
+                (COALESCE(p.bdt_per_month, 0) * 100)::int AS price_in_cents, 
+                COALESCE(pu.currency, 'BDT') AS currency, 
                 pu.billing_cycle AS billing_interval
          FROM purchases pu
          JOIN packages p ON pu.package_id = p.id
-         WHERE pu.creator_id = $1 AND pu.status IN ('pending', 'UNPAID')
+         WHERE pu.creator_id = $1 AND LOWER(pu.status) = 'pending'
          ORDER BY pu.id DESC LIMIT 1`, [creatorId]).catch(() => ({ rows: [] })),
-            queryDb(`SELECT pu.*, 
+            queryDb(`SELECT pu.id, pu.purchase_code, pu.creator_id, pu.package_id, pu.website_id, pu.promo_id,
+                pu.billing_cycle, pu.currency, pu.base_amount, pu.discount_amount, pu.total_amount,
+                pu.status, pu.period_start, pu.period_end, pu.created_at, pu.updated_at,
                 p.name AS package_name, 
                 p.slug AS package_slug, 
-                (COALESCE(p.usd_per_month, 0) * 100)::int AS price_in_cents
+                (COALESCE(p.bdt_per_month, 0) * 100)::int AS price_in_cents
          FROM purchases pu
          JOIN packages p ON pu.package_id = p.id
-         WHERE pu.creator_id = $1 AND pu.status IN ('pending', 'UNPAID')
+         WHERE pu.creator_id = $1 AND LOWER(pu.status) = 'pending'
          ORDER BY pu.id DESC LIMIT 1`, [creatorId]).catch(() => ({ rows: [] })),
             queryDb(`SELECT w.id, w.name, w.slug,
                 COALESCE(
@@ -121,7 +125,11 @@ export async function GET(request: any) {
          LEFT JOIN subscriptions sub ON w.subscription_id = sub.id LEFT JOIN packages p ON sub.package_id = p.id
          WHERE w.creator_id = $1
          ORDER BY w.id DESC LIMIT 50`, [creatorId]).catch(() => ({ rows: [] })),
-            queryDb(`SELECT pay.*, 
+            queryDb(`SELECT pay.id, pay.purchase_id, pay.creator_id,
+                (SELECT sub.id FROM subscriptions sub WHERE sub.payment_id = pay.id OR (pay.purchase_id IS NOT NULL AND sub.purchase_id = pay.purchase_id) LIMIT 1) AS subscription_id,
+                pay.amount,
+                pay.currency, pay.payment_method, pay.payment_gateway, pay.transaction_id, pay.status,
+                pay.billing_cycle, pay.payment_date, pay.created_at, pay.updated_at,
                 (pay.amount * 100)::bigint AS amount_in_cents,
                 COALESCE(pay.package_id, pu.package_id) AS package_id,
                 p.name AS package_name, 
@@ -132,6 +140,9 @@ export async function GET(request: any) {
                 COALESCE(p.max_staff, 0) AS max_staff,
                 COALESCE(p.max_storage_mb, 5120) AS max_storage_mb,
                 pu.purchase_code,
+                pu.base_amount,
+                pu.discount_amount,
+                pu.total_amount,
                 pu.period_start,
                 pu.period_end,
                 COALESCE(pay.billing_cycle, pu.billing_cycle, 'monthly') AS billing_interval
@@ -168,13 +179,15 @@ export async function GET(request: any) {
          WHERE p.is_active = TRUE AND p.is_public = TRUE
          ORDER BY p.sort_order ASC, p.bdt_per_month ASC, p.id ASC`).catch(() => ({ rows: [] })),
             queryDb(`SELECT s.id, s.creator_id, s.ticket_number, s.subject, s.status, s.priority,
-                'General' AS category, s.created_at, s.updated_at,
-                (SELECT COUNT(*)::int FROM support_messages WHERE support_id = s.id) AS message_count,
-                (SELECT message FROM support_messages WHERE support_id = s.id ORDER BY id DESC LIMIT 1) AS last_message
+                s.created_at, s.updated_at,
+                (SELECT COUNT(*)::int FROM support_messages WHERE support_id = s.id AND COALESCE(is_internal_note, FALSE) = FALSE) AS message_count,
+                (SELECT message FROM support_messages WHERE support_id = s.id AND COALESCE(is_internal_note, FALSE) = FALSE ORDER BY id DESC LIMIT 1) AS last_message
          FROM supports s
          WHERE s.creator_id = $1
          ORDER BY s.id DESC LIMIT 20`, [creatorId]).catch(() => ({ rows: [] })),
-            queryDb(`SELECT pu.*, 
+            queryDb(`SELECT pu.id, pu.purchase_code, pu.creator_id, pu.package_id, pu.website_id, pu.promo_id,
+                pu.billing_cycle, pu.currency, pu.base_amount, pu.discount_amount, pu.total_amount,
+                pu.status, pu.period_start, pu.period_end, pu.created_at, pu.updated_at,
                 (pu.total_amount * 100)::bigint AS amount_in_cents, 
                 p.name AS package_name, 
                 p.slug AS package_slug
@@ -233,8 +246,8 @@ export async function GET(request: any) {
                     package_slug: pendingPurchaseRes.rows[0].package_slug,
                     price_in_cents: pendingPurchaseRes.rows[0].price_in_cents,
                     status: pendingPurchaseRes.rows[0].status || 'pending',
-                    currency: 'USD',
-                    billing_interval: 'monthly',
+                    currency: pendingPurchaseRes.rows[0].currency || 'BDT',
+                    billing_interval: pendingPurchaseRes.rows[0].billing_cycle || 'monthly',
                 }
                 : null);
         const websites = websitesRes.rows || [];
@@ -310,7 +323,24 @@ export async function POST(request: any) {
         if (!sessionCreator?.id) {
             return NextResponse.json({ success: false, error: 'Unauthorized: Valid creator session required' }, { status: 401 });
         }
-        const websiteActions = ['create_website', 'setup_website', 'update_website', 'delete_website', 'check_domain'];
+        const websiteActions = [
+            'create_website',
+            'setup_website',
+            'update_website',
+            'delete_website',
+            'schedule_deletion',
+            'cancel_delete_website',
+            'upload_document',
+            'upload_pdf',
+            'upload_verification',
+            'delete_uploaded_asset',
+            'remove_verification_doc',
+            'upload_branding',
+            'verify_dns',
+            'connect_custom_domain',
+            'disconnect_custom_domain',
+            'check_domain',
+        ];
         if (websiteActions.includes(action)) {
             return await handleWebsitesAction(body, sessionCreator, request);
         }
@@ -322,11 +352,11 @@ export async function POST(request: any) {
         if (paymentActions.includes(action)) {
             return await handlePaymentsAction(body, sessionCreator, request);
         }
-        const subscriptionActions = ['purchase_subscription', 'cancel'];
+        const subscriptionActions = ['purchase_subscription', 'renew', 'renew_subscription', 'cancel'];
         if (subscriptionActions.includes(action)) {
             return await handleSubscriptionsAction(body, sessionCreator);
         }
-        const profileActions = ['update_profile', 'change_password', 'toggle_2fa', 'list_sessions', 'revoke_session', 'revoke_other_sessions'];
+        const profileActions = ['update_profile', 'change_password', 'toggle_2fa', 'list_sessions', 'list_activities', 'revoke_session', 'revoke_other_sessions'];
         if (profileActions.includes(action)) {
             return await handleProfileAction(body, sessionCreator, request);
         }

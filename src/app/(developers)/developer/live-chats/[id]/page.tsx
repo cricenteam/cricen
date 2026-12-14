@@ -21,6 +21,7 @@ export default function SingleLiveChatPage() {
     const [statusLoading, setStatusLoading] = useState<any>(false);
     const [assignLoading, setAssignLoading] = useState<any>(false);
     const [deleting, setDeleting] = useState<any>(false);
+    const [confirmDeleteEntity, setConfirmDeleteEntity] = useState<boolean>(false);
     const [refreshing, setRefreshing] = useState<any>(false);
     const [actionNotice, setActionNotice] = useState<any>({ text: '', type: '' });
     const notify = (text: any, type: any = 'success') => {
@@ -239,8 +240,7 @@ export default function SingleLiveChatPage() {
         }
     };
     const handleDeleteChat = async () => {
-        if (!true)
-            return;
+        
         setDeleting(true);
         try {
             const res = await fetch(`/api/marketing/developer/live_chats?id=${chatId}`, {
@@ -288,8 +288,8 @@ export default function SingleLiveChatPage() {
         }))} activeId={chatId}/>
 
       {actionNotice.text && (<div className={`p-3 rounded flex items-center justify-between text-xs font-medium transition-all ${actionNotice.type === 'error'
-                ? 'bg-rose-50 border border-rose-200 text-rose-800 dark:bg-rose-950 dark:border-rose-900 dark:text-rose-300'
-                : 'bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-950 dark:border-emerald-900 dark:text-emerald-300'}`}>
+                ? 'bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+                : 'bg-primary/10 border border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
           <span>{actionNotice.text}</span>
           <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-slate-500 hover:text-slate-700 cursor-pointer">
             Dismiss
@@ -310,11 +310,11 @@ export default function SingleLiveChatPage() {
                 #{chat.id}
               </span>
               <span className={`text-[9px] font-medium uppercase px-1.5 py-0.5 rounded border ${status === 'ACTIVE'
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'
+            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
             : status === 'OPEN'
-                ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800'
+                ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
                 : status === 'RESOLVED'
-                    ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800'
+                    ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
                     : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
                 {status}
               </span>
@@ -365,9 +365,9 @@ export default function SingleLiveChatPage() {
             {refreshing ? 'Syncing...' : 'Refresh'}
           </button>
 
-          <button type="button" disabled={deleting} onClick={handleDeleteChat} className="px-2.5 py-1 rounded border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+          {confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDeleteChat} className="px-2.5 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">Confirm Delete</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="px-2.5 py-1 rounded border border-slate-300 text-slate-600 text-xs cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
             {deleting ? 'Deleting...' : 'Delete'}
-          </button>
+          </button>)}
         </div>
       </div>
 

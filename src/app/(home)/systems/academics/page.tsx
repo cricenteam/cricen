@@ -216,7 +216,7 @@ export default function AcademicsPage() {
 
           <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
             <Link
-              href="/payment-handlers"
+              href="/systems/payment-handlers"
               className="inline-flex items-center justify-center px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-full hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all duration-300 shadow-md"
             >
               Explore Payment Handlers &rarr;
@@ -356,7 +356,7 @@ export default function AcademicsPage() {
           {ACADEMIC_DOMAINS.map((domain) => (
             <div
               key={domain.title}
-              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all space-y-3"
+              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-secondary/60 dark:hover:border-secondary/60 transition-all space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">

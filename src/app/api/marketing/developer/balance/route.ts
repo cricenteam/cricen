@@ -4,7 +4,7 @@ import { hasModulePermission } from 'src/lib/middleware/developer';
 
 export async function GET(request: any) {
   try {
-    const auth = await hasModulePermission(request, 'cashflow');
+    const auth = await hasModulePermission(request, 'cashflow', 'edit');
     if (!auth.success) {
       return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
     }
@@ -44,7 +44,7 @@ export async function GET(request: any) {
 
 export async function POST(request: any) {
   try {
-    const auth = await hasModulePermission(request, 'cashflow');
+    const auth = await hasModulePermission(request, 'cashflow', 'edit');
     if (!auth.success) {
       return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
     }
@@ -58,7 +58,7 @@ export async function POST(request: any) {
 
       for (const cur of currencies) {
         const paySum = await queryDb(
-          `SELECT COALESCE(SUM(amount), 0) AS total FROM payments WHERE currency = $1 AND status = 'successful'`,
+          `SELECT COALESCE(SUM(amount), 0) AS total FROM payments WHERE currency = $1 AND status IN ('successful', 'completed')`,
           [cur]
         );
         const withSum = await queryDb(
@@ -66,11 +66,11 @@ export async function POST(request: any) {
           [cur]
         );
         const adjInflow = await queryDb(
-          `SELECT COALESCE(SUM(amount), 0) AS total FROM cashflows WHERE currency = $1 AND flow_type = 'inflow' AND reference_type = 'manual_adjustment'`,
+          `SELECT COALESCE(SUM(amount), 0) AS total FROM cashflows WHERE currency = $1 AND flow_type = 'inflow' AND reference_type IN ('manual_adjustment', 'manual_entry')`,
           [cur]
         );
         const adjOutflow = await queryDb(
-          `SELECT COALESCE(SUM(amount), 0) AS total FROM cashflows WHERE currency = $1 AND flow_type = 'outflow' AND reference_type = 'manual_adjustment'`,
+          `SELECT COALESCE(SUM(amount), 0) AS total FROM cashflows WHERE currency = $1 AND flow_type = 'outflow' AND reference_type IN ('manual_adjustment', 'manual_entry')`,
           [cur]
         );
 

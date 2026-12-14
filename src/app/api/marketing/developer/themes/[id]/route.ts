@@ -25,7 +25,13 @@ export async function GET(request: any, context: any) {
         let websites: any[] = [];
         try {
             const wRes = await queryDb(
-                `SELECT id, name, slug, domain FROM websites ORDER BY updated_at DESC, id DESC LIMIT 25`
+                `SELECT w.id, w.name, w.slug,
+                        COALESCE(
+                            (SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1),
+                            w.slug
+                        ) AS domain
+                 FROM websites w
+                 ORDER BY w.updated_at DESC, w.id DESC LIMIT 25`
             );
             websites = wRes.rows || [];
         } catch {

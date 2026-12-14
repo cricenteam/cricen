@@ -225,8 +225,8 @@ export default function CustomEmailPage() {
         <div
           className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded border text-xs font-normal ${
             notice.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-300'
-              : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/30 dark:border-rose-800 dark:text-rose-300'
+              ? 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
+              : 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -337,7 +337,7 @@ export default function CustomEmailPage() {
                     <button
                       type="button"
                       onClick={() => handleRemoveAttachment(idx)}
-                      className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                      className="text-slate-400 hover:text-secondary cursor-pointer"
                     >
                       <FiX className="w-3.5 h-3.5" />
                     </button>
@@ -443,10 +443,10 @@ export default function CustomEmailPage() {
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border ${
                             isSuccess
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                              ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
                               : isSim
-                              ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800'
-                              : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'
+                              ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
+                              : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
                           }`}
                         >
                           {item.status}
@@ -470,7 +470,7 @@ export default function CustomEmailPage() {
                               type="button"
                               disabled={deletingId === item.id}
                               onClick={() => handleDelete(item.id)}
-                              className="inline-flex items-center gap-1 text-rose-600 hover:text-rose-700 cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 text-secondary hover:text-secondary cursor-pointer disabled:opacity-50"
                             >
                               <FiTrash2 className="w-3.5 h-3.5" />
                               <span>Delete</span>
@@ -488,8 +488,7 @@ export default function CustomEmailPage() {
       </div>
 
       {selectedEmail && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded max-w-lg w-full p-5 space-y-4 shadow-lg">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 space-y-4 shadow-xs">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="space-y-1">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -536,7 +535,7 @@ export default function CustomEmailPage() {
             )}
 
             {selectedEmail.failure_reason && (
-              <div className="p-2.5 rounded bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-[11px]">
+              <div className="p-2.5 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80 text-[11px]">
                 Error: {selectedEmail.failure_reason}
               </div>
             )}
@@ -549,7 +548,6 @@ export default function CustomEmailPage() {
                   : '—'}
               </span>
             </div>
-          </div>
         </div>
       )}
     </div>

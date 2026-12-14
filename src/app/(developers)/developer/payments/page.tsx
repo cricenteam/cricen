@@ -176,16 +176,16 @@ export default function AdminPaymentsPage() {
     });
     const unpaidCount = payments.filter((p: any) => ['unpaid', 'pending', 'due'].includes(String(p.status || '').toLowerCase())).length;
     return (<div className="w-full space-y-4 text-xs">
-      {toastMessage && (<div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
+      {toastMessage && (<div className="p-3.5 rounded-xl bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80 flex items-center justify-between">
           <span className="font-medium">{toastMessage}</span>
-          <button type="button" onClick={() => setToastMessage('')} className="text-emerald-700 hover:underline font-bold cursor-pointer">
+          <button type="button" onClick={() => setToastMessage('')} className="text-primary hover:underline font-bold cursor-pointer">
             Dismiss
           </button>
         </div>)}
 
-      {errorMessage && (<div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 flex items-center justify-between">
+      {errorMessage && (<div className="p-3.5 rounded-xl bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80 flex items-center justify-between">
           <span className="font-medium">{errorMessage}</span>
-          <button type="button" onClick={() => setErrorMessage('')} className="text-rose-700 hover:underline font-bold cursor-pointer">
+          <button type="button" onClick={() => setErrorMessage('')} className="text-secondary hover:underline font-bold cursor-pointer">
             Dismiss
           </button>
         </div>)}
@@ -195,7 +195,7 @@ export default function AdminPaymentsPage() {
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-base font-bold text-slate-900 dark:text-white">Platform Payment Management</h1>
 
-            {unpaidCount > 0 && (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:border-amber-800 dark:text-amber-300">
+            {unpaidCount > 0 && (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-secondary/10 text-secondary border border-secondary/25 dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80">
                 {unpaidCount} Awaiting Settlement
               </span>)}
           </div>
@@ -213,7 +213,7 @@ export default function AdminPaymentsPage() {
           </Link>
           <button type="button" onClick={() => setShowForm(!showForm)} className={`px-4 py-2 rounded-xl font-bold transition-colors cursor-pointer ${showForm
             ? 'border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
-            : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'}`}>
+            : 'bg-primary hover:bg-primary text-white shadow-sm'}`}>
             {showForm ? 'Hide Form' : 'Take Manual Payment'}
           </button>
         </div>
@@ -231,7 +231,7 @@ export default function AdminPaymentsPage() {
               <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                 Search Payments
               </label>
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-indigo-600"/>
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"/>
             </div>
 
             <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 text-xs">
@@ -316,17 +316,17 @@ export default function AdminPaymentsPage() {
 
                       <td className="py-3">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isCompleted
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-400'
+                    ? 'bg-primary/10 text-primary border border-primary/25 dark:bg-primary/90 dark:border-primary dark:text-primary'
                     : isUnpaid
-                        ? 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-400'
-                        : 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:border-rose-800 dark:text-rose-400'}`}>
+                        ? 'bg-secondary/10 text-secondary border border-secondary/25 dark:bg-secondary/90 dark:border-secondary dark:text-secondary'
+                        : 'bg-secondary/10 text-secondary border border-secondary/25 dark:bg-secondary/90 dark:border-secondary dark:text-secondary'}`}>
                           {p.status}
                         </span>
                       </td>
 
                       <td className="py-3">
                         {p.developer_name || p.processed_by_developer_id ? (<div>
-                            <span className="font-medium text-indigo-600 dark:text-indigo-400">
+                            <span className="font-medium text-primary dark:text-primary">
                               {p.developer_name || `Developer #${p.processed_by_developer_id}`}
                             </span>
                             <span className="block text-[10px] text-slate-400 font-mono">
@@ -345,7 +345,7 @@ export default function AdminPaymentsPage() {
                         setConfirmPaidTarget(p);
                         setConfirmPaidMethod('manual_payment');
                         setConfirmPaidNotes(`Manual payment collected and verified by developer`);
-                    }} className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer shadow-xs">
+                    }} className="px-2.5 py-1 rounded-lg bg-primary hover:bg-primary text-white text-xs font-bold transition cursor-pointer shadow-xs">
                               Take Manual Pay
                             </button>)}
 
@@ -357,7 +357,7 @@ export default function AdminPaymentsPage() {
                             Status
                           </button>
 
-                          <button type="button" onClick={() => setConfirmDeleteTarget(p)} className="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/60 dark:hover:bg-rose-950/40 text-xs font-medium transition cursor-pointer">
+                          <button type="button" onClick={() => setConfirmDeleteTarget(p)} className="px-2 py-1 rounded-lg border border-secondary/25 text-secondary hover:bg-secondary/10 dark:border-secondary dark:hover:bg-secondary/90 text-xs font-medium transition cursor-pointer">
                             Delete
                           </button>
                         </div>
@@ -369,8 +369,7 @@ export default function AdminPaymentsPage() {
         </div>
       </div>
 
-      {confirmPaidTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 border border-slate-200 dark:border-slate-800">
+      {confirmPaidTarget && (<div className="bg-white dark:bg-slate-900 rounded border border-primary/30 p-5 w-full shadow-xs space-y-4">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Confirm Manual Payment Settlement</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -382,7 +381,7 @@ export default function AdminPaymentsPage() {
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Manual Payment Method
               </label>
-              <select value={confirmPaidMethod} onChange={(e: any) => setConfirmPaidMethod(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600">
+              <select value={confirmPaidMethod} onChange={(e: any) => setConfirmPaidMethod(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-primary">
                 <option value="manual_payment">Manual Payment (General)</option>
                 <option value="manual_cash">Cash Payment</option>
                 <option value="manual_bank_transfer">Bank Wire / Transfer</option>
@@ -396,22 +395,20 @@ export default function AdminPaymentsPage() {
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Manual Payment Notes / Settlement Reference
               </label>
-              <textarea rows={3} value={confirmPaidNotes} onChange={(e: any) => setConfirmPaidNotes(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600"/>
+              <textarea rows={3} value={confirmPaidNotes} onChange={(e: any) => setConfirmPaidNotes(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={() => setConfirmPaidTarget(null)} className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 transition cursor-pointer">
                 Cancel
               </button>
-              <button type="button" disabled={updatingId === confirmPaidTarget.id} onClick={handleExecuteMarkAsPaid} className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition disabled:opacity-50 cursor-pointer shadow-md">
+              <button type="button" disabled={updatingId === confirmPaidTarget.id} onClick={handleExecuteMarkAsPaid} className="px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-white transition disabled:opacity-50 cursor-pointer shadow-md">
                 {updatingId === confirmPaidTarget.id ? 'Activating...' : 'Confirm Paid & Activate'}
               </button>
             </div>
-          </div>
         </div>)}
 
-      {confirmDeleteTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4 border border-slate-200 dark:border-slate-800">
+      {confirmDeleteTarget && (<div className="bg-white dark:bg-slate-900 rounded border border-secondary/30 p-5 w-full shadow-xs space-y-4">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Delete Payment Record</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -423,15 +420,13 @@ export default function AdminPaymentsPage() {
               <button type="button" onClick={() => setConfirmDeleteTarget(null)} className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 transition cursor-pointer">
                 Cancel
               </button>
-              <button type="button" disabled={deletingId === confirmDeleteTarget.id} onClick={handleExecuteDelete} className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition disabled:opacity-50 cursor-pointer shadow-md">
+              <button type="button" disabled={deletingId === confirmDeleteTarget.id} onClick={handleExecuteDelete} className="px-4 py-2 rounded-xl text-xs font-bold bg-secondary hover:bg-secondary/90 text-white transition disabled:opacity-50 cursor-pointer shadow-md">
                 {deletingId === confirmDeleteTarget.id ? 'Deleting...' : 'Delete Permanently'}
               </button>
             </div>
-          </div>
         </div>)}
 
-      {editingPayment && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 border border-slate-200 dark:border-slate-800">
+      {editingPayment && (<div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-5 w-full shadow-xs space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">Update Payment Status</h3>
@@ -445,7 +440,7 @@ export default function AdminPaymentsPage() {
             <form onSubmit={handleSaveModalStatus} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Status</label>
-                <select value={editStatus} onChange={(e: any) => setEditStatus(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600">
+                <select value={editStatus} onChange={(e: any) => setEditStatus(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-primary">
                   <option value="UNPAID">UNPAID (Pending Customer Payment)</option>
                   <option value="PENDING">PENDING (Processing)</option>
                   <option value="COMPLETED">COMPLETED (Paid &amp; Activate Subscription)</option>
@@ -458,10 +453,10 @@ export default function AdminPaymentsPage() {
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Manual Payment Notes
                 </label>
-                <input type="text" value={editNotes} onChange={(e: any) => setEditNotes(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600"/>
+                <input type="text" value={editNotes} onChange={(e: any) => setEditNotes(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
               </div>
 
-              {editStatus === 'COMPLETED' && !editingPayment.subscription_id && (<div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs leading-relaxed">
+              {editStatus === 'COMPLETED' && !editingPayment.subscription_id && (<div className="p-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs leading-relaxed">
                   Notice: Setting status to COMPLETED will automatically generate and activate the creator&apos;s subscription.
                 </div>)}
 
@@ -469,12 +464,11 @@ export default function AdminPaymentsPage() {
                 <button type="button" onClick={() => setEditingPayment(null)} className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={updatingId === editingPayment.id} className="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition disabled:opacity-50 cursor-pointer shadow-md">
+                <button type="submit" disabled={updatingId === editingPayment.id} className="px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-white transition disabled:opacity-50 cursor-pointer shadow-md">
                   {updatingId === editingPayment.id ? 'Saving...' : 'Update Status'}
                 </button>
               </div>
             </form>
-          </div>
         </div>)}
     </div>);
 }

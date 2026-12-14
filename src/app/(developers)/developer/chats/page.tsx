@@ -8,12 +8,16 @@ import { useSocketRooms } from 'src/lib/realtime/useSocket';
 export default function DeveloperChatsPage() {
     const { user } = useContext<any>(Context);
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
-    const isOwner = Number(user?.id) === 1 || String(user?.email).toLowerCase() === 'tanvir004006@gmail.com' || permissions.includes('*');
+    const isOwner = Boolean(user?.is_owner) || Number(user?.id) === 1 || Number(user?.role_id) === 1 || permissions.includes('*');
     const isAuthorized = isOwner || permissions.includes('chats') || permissions.includes('chat');
     const [chats, setChats] = useState<any>([]);
     const [availableDevs, setAvailableDevs] = useState<any>([]);
     const [currentDevId, setCurrentDevId] = useState<any>(null);
     const [selectedChat, setSelectedChat] = useState<any>(null);
+    const selectedChatIdRef = useRef<any>(null);
+    useEffect(() => {
+        selectedChatIdRef.current = selectedChat?.id ?? null;
+    }, [selectedChat?.id]);
     const [messages, setMessages] = useState<any>([]);
     const [loadingChats, setLoadingChats] = useState<any>(true);
     const [loadingMessages, setLoadingMessages] = useState<any>(false);
@@ -39,8 +43,8 @@ export default function DeveloperChatsPage() {
                 setChats(data.chats || []);
                 setAvailableDevs(data.availableDevelopers || []);
                 setCurrentDevId(data.currentDeveloperId);
-                if (!selectedChat && data.chats && data.chats.length > 0) {
-                    setSelectedChat(data.chats[0]);
+                if (Array.isArray(data.chats) && data.chats.length > 0) {
+                    setSelectedChat((prev: any) => prev || data.chats[0]);
                 }
             }
         }
@@ -82,7 +86,7 @@ export default function DeveloperChatsPage() {
         ['internal_chats:list', selectedChat?.id ? `internal_chat:${selectedChat.id}` : null],
         {
             'internal_chat:message': (payload: any) => {
-                if (payload?.message && String(payload.chatId) === String(selectedChat?.id)) {
+                if (payload?.message && String(payload.chatId) === String(selectedChatIdRef.current)) {
                     setMessages((prev: any[]) =>
                         prev.some((m: any) => String(m.id) === String(payload.message.id))
                             ? prev
@@ -209,8 +213,8 @@ export default function DeveloperChatsPage() {
     });
     if (!isAuthorized && user) {
         return (<div className="min-h-[60vh] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/40 rounded p-6 text-center">
-          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center text-xl">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiShield />
           </div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Access Restricted</h2>

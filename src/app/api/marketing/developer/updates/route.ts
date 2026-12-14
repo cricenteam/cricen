@@ -154,7 +154,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const authCheck = await hasModulePermission(request, 'updates');
+        const authCheck = await hasModulePermission(request, 'updates', 'create');
         if (!authCheck.success) {
             return NextResponse.json({ success: false, error: authCheck.message || 'Access denied: Permission updates required.' }, { status: authCheck.status || 403 });
         }
@@ -193,7 +193,7 @@ export async function POST(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const authCheck = await hasModulePermission(request, 'updates');
+        const authCheck = await hasModulePermission(request, 'updates', 'edit');
         if (!authCheck.success) {
             return NextResponse.json({ success: false, error: authCheck.message || 'Access denied: Permission updates required.' }, { status: authCheck.status || 403 });
         }
@@ -239,7 +239,7 @@ export async function PUT(request: any) {
 }
 export async function PATCH(request: any) {
     try {
-        const authCheck = await hasModulePermission(request, 'updates');
+        const authCheck = await hasModulePermission(request, 'updates', 'edit');
         if (!authCheck.success) {
             return NextResponse.json({ success: false, error: authCheck.message || 'Access denied: Permission updates required.' }, { status: authCheck.status || 403 });
         }
@@ -273,7 +273,7 @@ export async function PATCH(request: any) {
 }
 export async function DELETE(request: any) {
     try {
-        const authCheck = await hasModulePermission(request, 'updates');
+        const authCheck = await hasModulePermission(request, 'updates', 'delete');
         if (!authCheck.success) {
             return NextResponse.json({ success: false, error: authCheck.message || 'Access denied: Permission updates required.' }, { status: authCheck.status || 403 });
         }

@@ -77,10 +77,10 @@ export default function CreatorProfilePage() {
         </p>
       </div>
 
-      {msg && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+      {msg && (<div className="p-3 rounded bg-primary/10 border border-primary/25 text-primary font-medium">
           {msg}
         </div>)}
-      {err && (<div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+      {err && (<div className="p-3 rounded bg-secondary/10 border border-secondary/25 text-secondary font-medium">
           {err}
         </div>)}
 
@@ -138,7 +138,7 @@ export default function CreatorProfilePage() {
             <textarea rows={2} value={address} onChange={(e: any) => setAddress(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
           </div>
 
-          {otpRequired ? (<div className="p-3.5 rounded border border-indigo-200 bg-indigo-50/70 text-indigo-900 space-y-2">
+          {otpRequired ? (<div className="p-3.5 rounded border border-primary/25 bg-primary/10 text-primary space-y-2">
               <p className="font-semibold text-xs">Security Verification Code Required</p>
               <p className="text-[11px] text-slate-600">
                 A 6-digit verification code has been dispatched to your email address to confirm updating your contact email or phone number.
@@ -150,7 +150,7 @@ export default function CreatorProfilePage() {
                 <input type="text" required maxLength={6} value={otpCode} onChange={(e: any) => setOtpCode(e.target.value.replace(/\D/g, ''))} className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-center text-base tracking-widest font-mono font-medium text-slate-900 focus:outline-none focus:border-slate-800"/>
               </div>
               <div className="flex items-center gap-2 pt-1">
-                <button type="submit" disabled={saving || otpCode.length < 6} className="px-3.5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-medium cursor-pointer disabled:opacity-50">
+                <button type="submit" disabled={saving || otpCode.length < 6} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white font-medium cursor-pointer disabled:opacity-50">
                   {saving ? 'Verifying...' : 'Verify OTP & Save Profile'}
                 </button>
                 <button type="button" onClick={() => {

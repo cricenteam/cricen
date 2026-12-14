@@ -3,7 +3,7 @@ import { hasModulePermission } from 'src/lib/middleware/developer';
 import { queryDb } from 'src/lib/database/db';
 export async function PUT(request: any, { params }: any) {
     try {
-        const auth = await hasModulePermission(request, 'tutorials');
+        const auth = await hasModulePermission(request, 'tutorials', 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Forbidden: Permission tutorials required to edit tutorials.' }, { status: auth.status || 403 });
         }
@@ -37,7 +37,7 @@ export async function PUT(request: any, { params }: any) {
 }
 export async function DELETE(request: any, { params }: any) {
     try {
-        const auth = await hasModulePermission(request, 'tutorials');
+        const auth = await hasModulePermission(request, 'tutorials', 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Forbidden: Permission tutorials required to delete tutorials.' }, { status: auth.status || 403 });
         }

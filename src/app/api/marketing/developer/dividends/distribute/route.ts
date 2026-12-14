@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 import { recalculateCapTable, SHARE_NOMINAL_PRICE } from 'src/lib/equity/capTableEngine';
 import { generateToken } from 'src/lib/utils/random';
@@ -38,9 +38,8 @@ export async function POST(request: any) {
     }
     const shareholder = shRes.rows[0];
 
-    await queryDb('BEGIN');
-    try {
-      await queryDb(`
+    const result = await withTransaction(async (client: any) => {
+      await client.query(`
         INSERT INTO dividend_declarations (
           declaration_title, financial_period, total_declared_amount,
           currency, declared_by_developer_id, status, notes
@@ -55,11 +54,11 @@ export async function POST(request: any) {
       ]);
 
       if (action === 'payout') {
-        const balRes = await queryDb('SELECT available_balance FROM platform_balances WHERE currency = $1 LIMIT 1', [currency]);
+        const balRes = await client.query('SELECT available_balance FROM platform_balances WHERE currency = $1 FOR UPDATE', [currency]);
         const currentBal = balRes.rows.length > 0 ? Number(balRes.rows[0].available_balance) : 0;
         const newBal = currentBal - amount;
 
-        await queryDb(`
+        await client.query(`
           INSERT INTO platform_balances (currency, total_revenue, available_balance, pending_balance, total_withdrawn)
           VALUES ($1, 0.00, $2, 0.00, $3)
           ON CONFLICT (currency) DO UPDATE 
@@ -69,7 +68,7 @@ export async function POST(request: any) {
         `, [currency, newBal, amount]);
 
         const txRef = `DIV-${period.replace('-', '')}-${generateToken(5).toUpperCase()}`;
-        const withdrawRes = await queryDb(`
+        const withdrawRes = await client.query(`
           INSERT INTO withdraws (
             requested_by_id, shareholder_id, withdraw_type, amount, currency,
             net_amount, method, account_details, status, processed_by_developer_id,
@@ -87,7 +86,7 @@ export async function POST(request: any) {
           notes || `Profit distribution payout for ${period}`,
         ]);
 
-        await queryDb(`
+        await client.query(`
           INSERT INTO cashflows (
             title, category, flow_type, amount, currency, balance_after,
             reference_type, reference_id, developer_id, payment_method, metadata
@@ -103,27 +102,26 @@ export async function POST(request: any) {
           JSON.stringify({ shareholder_id: shareholderId, period, reference: txRef }),
         ]);
 
-        await queryDb(`
+        await client.query(`
           UPDATE shareholders
           SET total_withdrawn = COALESCE(total_withdrawn, 0) + $1,
               updated_at = CURRENT_TIMESTAMP
           WHERE id = $2
         `, [amount, shareholderId]);
 
-        await queryDb('COMMIT');
-        return NextResponse.json({
+        return {
           success: true,
           message: `Dividend payout of ${amount} ${currency} disbursed to ${shareholder.name}.`,
           withdrawal: withdrawRes.rows[0],
-        });
+        };
       } else {
-        const scRes = await queryDb("SELECT id FROM share_classes WHERE class_code = 'ORD-A' LIMIT 1");
+        const scRes = await client.query("SELECT id FROM share_classes WHERE class_code = 'ORD-A' LIMIT 1");
         const shareClassId = scRes.rows.length > 0 ? Number(scRes.rows[0].id) : null;
         const sharesAllocated = Math.max(1, Math.round(amount / SHARE_NOMINAL_PRICE));
         const roundName = `Dividend Reinvestment (${period})`;
         const refCode = `REINV-${period.replace('-', '')}-${generateToken(5).toUpperCase()}`;
 
-        const invRes = await queryDb(`
+        const invRes = await client.query(`
           INSERT INTO investments (
             round_name, shareholder_id, share_class_id, investment_amount, currency,
             shares_allocated, investment_date, payment_method, payment_reference,
@@ -143,7 +141,7 @@ export async function POST(request: any) {
 
         if (shareClassId) {
           const certNum = `CERT-REINV-${new Date().getFullYear()}-${generateToken(5).toUpperCase()}`;
-          await queryDb(`
+          await client.query(`
             INSERT INTO shares (
               certificate_number, shareholder_id, share_class_id, number_of_shares,
               issue_price_per_share, total_amount_paid, currency, issue_date, status, notes
@@ -160,31 +158,28 @@ export async function POST(request: any) {
           ]);
         }
 
-        await queryDb(`
+        await client.query(`
           UPDATE shareholders
           SET total_invested = COALESCE(total_invested, 0) + $1,
               updated_at = CURRENT_TIMESTAMP
           WHERE id = $2
         `, [amount, shareholderId]);
 
-        const capSummary = await recalculateCapTable();
+        const capSummary = await recalculateCapTable(client);
 
-        const updatedSh = await queryDb('SELECT share_percentage FROM shareholders WHERE id = $1', [shareholderId]);
+        const updatedSh = await client.query('SELECT share_percentage FROM shareholders WHERE id = $1', [shareholderId]);
         const newPct = Number(updatedSh.rows[0]?.share_percentage || 0);
-        await queryDb('UPDATE investments SET share_percentage = $1 WHERE id = $2', [newPct, invRes.rows[0].id]);
+        await client.query('UPDATE investments SET share_percentage = $1 WHERE id = $2', [newPct, invRes.rows[0].id]);
 
-        await queryDb('COMMIT');
-        return NextResponse.json({
+        return {
           success: true,
           message: `Profit of ${amount} ${currency} reinvested into equity for ${shareholder.name}. New share equity: ${newPct}%.`,
           investment: { ...invRes.rows[0], share_percentage: newPct },
           capSummary,
-        });
+        };
       }
-    } catch (err: any) {
-      await queryDb('ROLLBACK');
-      throw err;
-    }
+    });
+    return NextResponse.json(result);
   } catch (error: any) {
     console.error('Dividend distribute POST error:', error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

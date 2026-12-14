@@ -89,9 +89,9 @@ export default function CreatorReviewsPage() {
         }
     };
     const handleDeleteReview = async () => {
-        if (!true)
-            return;
         setSubmitting(true);
+        setErrorMsg('');
+        setSuccessMsg('');
         try {
             const res = await fetch('/api/marketing/creator/reviews', {
                 method: 'POST',
@@ -104,18 +104,21 @@ export default function CreatorReviewsPage() {
                 setTitle('');
                 setReviewText('');
                 setFormOpen(false);
+                setConfirmDeleteReview(false);
+                setSuccessMsg('Review deleted.');
             }
             else {
-                console.warn(data.error || 'Failed to delete review.');
+                setErrorMsg(data.error || 'Failed to delete review.');
             }
         }
         catch {
-            console.warn('Network error deleting review.');
+            setErrorMsg('Network error deleting review.');
         }
         finally {
             setSubmitting(false);
         }
     };
+    const [confirmDeleteReview, setConfirmDeleteReview] = useState<boolean>(false);
     return (<div className="w-full space-y-4 text-xs text-slate-800">
       <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -138,10 +141,10 @@ export default function CreatorReviewsPage() {
         </div>
       </div>
 
-      {successMsg && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+      {successMsg && (<div className="p-3 rounded bg-primary/10 border border-primary/20 text-primary font-medium">
           {successMsg}
         </div>)}
-      {errorMsg && (<div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+      {errorMsg && (<div className="p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
           {errorMsg}
         </div>)}
 
@@ -214,7 +217,7 @@ export default function CreatorReviewsPage() {
         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
           <h2 className="text-sm font-semibold text-slate-900">Your Testimonial</h2>
           {review && (<span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border ${review.is_published
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                ? 'bg-primary/10 text-primary border-primary/20'
                 : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
               {review.is_published ? 'Featured on Website' : 'Pending Approval'}
             </span>)}
@@ -252,9 +255,16 @@ export default function CreatorReviewsPage() {
                 <button type="button" onClick={() => setFormOpen(true)} className="text-slate-800 hover:underline font-medium cursor-pointer">
                   Edit
                 </button>
-                <button type="button" onClick={handleDeleteReview} disabled={submitting} className="text-rose-600 hover:underline font-medium cursor-pointer">
-                  Delete
-                </button>
+                {confirmDeleteReview ? (<span className="inline-flex items-center gap-1.5">
+                    <button type="button" onClick={handleDeleteReview} disabled={submitting} className="px-2 py-0.5 rounded bg-secondary hover:bg-secondary/90 text-white text-[10px] font-medium cursor-pointer disabled:opacity-50">
+                      {submitting ? 'Deleting...' : 'Confirm Delete'}
+                    </button>
+                    <button type="button" onClick={() => setConfirmDeleteReview(false)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 text-[10px] cursor-pointer">
+                      Cancel
+                    </button>
+                  </span>) : (<button type="button" onClick={() => setConfirmDeleteReview(true)} disabled={submitting} className="text-secondary hover:underline font-medium cursor-pointer">
+                    Delete
+                  </button>)}
               </div>
             </div>
           </div>)}

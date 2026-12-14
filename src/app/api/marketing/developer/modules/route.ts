@@ -193,7 +193,14 @@ export async function GET(request: any) {
                 const countRes = await queryDb(`SELECT COUNT(*)::int AS count FROM "${safeTableName}"`);
                 rowCount = countRes.rows[0]?.count || 0;
                 const sampleRes = await queryDb(`SELECT * FROM "${safeTableName}" LIMIT 5`);
-                sampleRows = sampleRes.rows || [];
+                const sensitiveColRegex = /(password|passwd|secret|token|hash|two_factor_code|otp|api_key|private_key|gateway_response|credential)/i;
+                sampleRows = (sampleRes.rows || []).map((row: Record<string, any>) => {
+                    const sanitized: Record<string, any> = {};
+                    for (const [col, val] of Object.entries(row)) {
+                        sanitized[col] = sensitiveColRegex.test(col) && val != null && val !== '' ? '[REDACTED]' : val;
+                    }
+                    return sanitized;
+                });
             }
             catch (err: any) {
                 console.warn(`Could not fetch rows for table ${safeTableName}:`, err.message);

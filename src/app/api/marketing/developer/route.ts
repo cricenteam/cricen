@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser, hashPassword, comparePassword } from 'src/lib/middleware/developer';
 import { queryDb } from 'src/lib/database/db';
+import { invalidateDeveloperCache } from 'src/lib/redis/redisClient';
 export async function GET(request: any) {
     try {
         const authUser = await getAuthenticatedUser(request);
@@ -63,17 +64,18 @@ export async function PUT(request: any) {
         if (!newName) {
             return NextResponse.json({ success: false, error: 'Full name cannot be empty.' }, { status: 400 });
         }
-        const newEmail = data.email !== undefined ? data.email.trim().toLowerCase() : currentDev.email;
-        if (!newEmail) {
-            return NextResponse.json({ success: false, error: 'Email address cannot be empty.' }, { status: 400 });
+        if (data.email !== undefined && String(data.email).trim().toLowerCase() !== String(currentDev.email || '').toLowerCase()) {
+            return NextResponse.json(
+                { success: false, error: 'Changing email requires OTP verification via /developer/profile.' },
+                { status: 400 }
+            );
         }
-        if (newEmail !== currentDev.email.toLowerCase()) {
-            const emailCheck = await queryDb('SELECT id FROM developers WHERE LOWER(email) = $1 AND id != $2 LIMIT 1', [newEmail, authUser.id]);
-            if (emailCheck.rows.length > 0) {
-                return NextResponse.json({ success: false, error: 'This email address is already in use by another developer.' }, { status: 400 });
-            }
+        if (data.phone !== undefined && String(data.phone || '').trim() !== String(currentDev.phone || '').trim()) {
+            return NextResponse.json(
+                { success: false, error: 'Changing phone number requires OTP verification via /developer/profile.' },
+                { status: 400 }
+            );
         }
-        const newPhone = data.phone !== undefined ? data.phone.trim() : currentDev.phone;
         const newBio = data.bio !== undefined ? data.bio.trim() : currentDev.bio;
         const newGithub = data.github_profile !== undefined ? data.github_profile.trim() : currentDev.github_profile;
         const newLinkedin = data.linkedin_profile !== undefined ? data.linkedin_profile.trim() : currentDev.linkedin_profile;
@@ -94,21 +96,20 @@ export async function PUT(request: any) {
         }
         const updateRes = await queryDb(`UPDATE developers
        SET name = $1,
-           email = $2,
-           phone = $3,
-           bio = $4,
-           github_profile = $5,
-           linkedin_profile = $6,
-           password = $7,
+           bio = $2,
+           github_profile = $3,
+           linkedin_profile = $4,
+           password = $5,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $8
-       RETURNING id, name, email, phone, bio, github_profile, linkedin_profile, is_active, last_login_at, created_at, updated_at`, [newName, newEmail, newPhone, newBio, newGithub, newLinkedin, newPasswordHash, authUser.id]);
+       WHERE id = $6
+       RETURNING id, name, email, phone, bio, github_profile, linkedin_profile, is_active, last_login_at, created_at, updated_at`, [newName, newBio, newGithub, newLinkedin, newPasswordHash, authUser.id]);
+        await invalidateDeveloperCache(authUser.id, currentDev.email);
         const updatedDev: any = {
             ...updateRes.rows[0],
             role: currentDev.role_slug || 'developer',
             role_name: currentDev.role_name || 'Developer',
         };
-        const response = NextResponse.json({
+        return NextResponse.json({
             success: true,
             message: 'Developer profile updated successfully.',
             developer: {
@@ -133,21 +134,6 @@ export async function PUT(request: any) {
                 isVerified: true,
             },
         });
-        if (newEmail !== currentDev.email.toLowerCase()) {
-            try {
-                const { generateToken, setDeveloperSessionCookie } = await import('src/lib/middleware/developer');
-                const refreshedToken = generateToken({ id: updatedDev.id, email: newEmail }, '7d');
-                await queryDb('UPDATE developer_login_sessions SET token = $1 WHERE developer_id = $2 AND is_active = TRUE', [
-                    refreshedToken,
-                    updatedDev.id,
-                ]).catch(() => { });
-                await setDeveloperSessionCookie(response, refreshedToken);
-            }
-            catch (cErr: any) {
-                console.warn('Could not refresh session cookie in api/developer/route.js:', cErr);
-            }
-        }
-        return response;
     }
     catch (error: any) {
         console.error('Error updating developer profile:', error);

@@ -11,6 +11,10 @@ import { clearWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import slugify from 'slugify';
 export async function GET(request: any) {
     try {
+        const auth = await hasModulePermission(request, ['modules', 'packages', 'features'], 'view');
+        if (!auth.success) {
+            return NextResponse.json({ success: false, error: auth.message || 'Unauthorized' }, { status: auth.status || 401 });
+        }
         const { searchParams } = new URL(request.url);
         const search = searchParams.get('search');
         const includeInactive = searchParams.get('include_inactive') === 'true';
@@ -97,7 +101,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'packages');
+        const auth = await hasModulePermission(request, ['modules', 'packages'], 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -141,7 +145,7 @@ export async function POST(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'packages');
+        const auth = await hasModulePermission(request, ['modules', 'packages'], 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -182,7 +186,7 @@ export async function PUT(request: any) {
 }
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'packages');
+        const auth = await hasModulePermission(request, ['modules', 'packages'], 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }

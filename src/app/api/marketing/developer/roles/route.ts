@@ -76,12 +76,13 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, ['roles', 'developers', 'modules']);
+        const body = await request.json();
+        const action = body.action || 'create_role';
+        const requiredAction = action === 'update_permissions' || action === 'assign_developer' ? 'edit' : 'create';
+        const auth = await hasModulePermission(request, ['roles', 'developers', 'modules'], requiredAction);
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
-        const body = await request.json();
-        const action = body.action || 'create_role';
         if (action === 'update_permissions') {
             const roleId = body.role_id || body.roleId;
             const permissions = body.permissions || {};
@@ -171,7 +172,7 @@ export async function POST(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const auth = await hasModulePermission(request, ['roles', 'developers', 'modules']);
+        const auth = await hasModulePermission(request, ['roles', 'developers', 'modules'], 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -223,7 +224,7 @@ export async function PUT(request: any) {
 }
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, ['roles', 'developers', 'modules']);
+        const auth = await hasModulePermission(request, ['roles', 'developers', 'modules'], 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }

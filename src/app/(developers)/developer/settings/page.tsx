@@ -343,8 +343,8 @@ export default function DeveloperSettingsPage() {
     }
     return (<div className="w-full space-y-4">
       {feedback && (<div className={`p-3 rounded border text-xs font-normal flex items-center justify-between ${feedbackType === 'error'
-                ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
-                : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'}`}>
+                ? 'bg-secondary/10 dark:bg-secondary/90 border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80'
+                : 'bg-primary/10 dark:bg-primary/90 border-primary/25 dark:border-primary text-primary dark:text-primary/80'}`}>
           <span>{feedback}</span>
           <button type="button" onClick={() => setFeedback(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 cursor-pointer">
             Dismiss
@@ -409,7 +409,7 @@ export default function DeveloperSettingsPage() {
               <textarea rows={2} value={profile.bio} onChange={(e: any) => setProfile({ ...profile, bio: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
             </div>
 
-            {profileOtpRequired ? (<div className="p-3.5 rounded border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-900 dark:text-indigo-200 text-xs space-y-2.5">
+            {profileOtpRequired ? (<div className="p-3.5 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs space-y-2.5">
                 <p className="font-medium">Verification Code Sent</p>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300">
                   A 6-digit security verification code has been dispatched to your registered email ({profile.email}) to confirm updating your contact details.
@@ -419,7 +419,7 @@ export default function DeveloperSettingsPage() {
                   <input type="text" required maxLength={6} value={profileOtpCode} onChange={(e: any) => setProfileOtpCode(e.target.value.replace(/\D/g, ''))} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-center text-base tracking-widest font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-500"/>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="submit" disabled={savingProfile || profileOtpCode.length < 6} className="px-3.5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
+                  <button type="submit" disabled={savingProfile || profileOtpCode.length < 6} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
                     {savingProfile ? 'Verifying...' : 'Verify OTP & Save Profile'}
                   </button>
                   <button type="button" onClick={handleResendOtp} disabled={savingProfile} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50">
@@ -483,7 +483,7 @@ export default function DeveloperSettingsPage() {
                 </p>
               </div>
               <span className={`text-[10px] font-medium px-2 py-0.5 rounded border ${profile.two_factor_enabled
-            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400'
+            ? 'bg-primary/10 dark:bg-primary/90 border-primary/40 dark:border-primary text-primary dark:text-primary'
             : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}`}>
                 {profile.two_factor_enabled ? 'Enabled' : 'Disabled'}
               </span>
@@ -493,7 +493,7 @@ export default function DeveloperSettingsPage() {
                 Email verification code upon login
               </span>
               <button type="button" onClick={handleToggle2FA} disabled={toggling2fa} className={`px-3 py-1.5 rounded text-xs font-medium cursor-pointer transition-colors disabled:opacity-50 ${profile.two_factor_enabled
-            ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 dark:text-rose-400 dark:border-rose-900/50'
+            ? 'bg-secondary/10 hover:bg-secondary/10 text-secondary border border-secondary/25 dark:bg-secondary/90 dark:hover:bg-secondary/90 dark:text-secondary dark:border-secondary'
             : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900'}`}>
                 {toggling2fa ? 'Updating...' : profile.two_factor_enabled ? 'Disable 2FA' : 'Enable 2FA'}
               </button>
@@ -516,7 +516,7 @@ export default function DeveloperSettingsPage() {
                 </p>
               </div>
 
-              {sessionsList.length > 1 && (<button type="button" onClick={() => handleRevokeSession(null, true)} disabled={revokingSessionId === 'others'} className="inline-flex items-center px-2.5 py-1 rounded border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-xs font-normal transition-colors disabled:opacity-50 cursor-pointer shrink-0">
+              {sessionsList.length > 1 && (<button type="button" onClick={() => handleRevokeSession(null, true)} disabled={revokingSessionId === 'others'} className="inline-flex items-center px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 hover:bg-secondary/10 dark:hover:bg-secondary/90 text-xs font-normal transition-colors disabled:opacity-50 cursor-pointer shrink-0">
                   <span>{revokingSessionId === 'others' ? 'Logging out...' : 'Log Out Other Devices'}</span>
                 </button>)}
             </div>
@@ -525,7 +525,7 @@ export default function DeveloperSettingsPage() {
               {sessionsList.length === 0 ? (<p className="text-xs text-slate-400 font-normal py-2 text-center">No active sessions found.</p>) : (sessionsList.map((sess: any) => {
             const uaInfo = parseUserAgent(sess.user_agent);
             return (<div key={sess.id} className={`p-3 rounded border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${sess.is_current
-                    ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/20'
+                    ? 'border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90'
                     : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'}`}>
                       <div className="flex items-start gap-3 min-w-0">
                         <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 shrink-0 self-start mt-0.5">
@@ -537,7 +537,7 @@ export default function DeveloperSettingsPage() {
                             <span className="font-medium text-slate-900 dark:text-white truncate">
                               {uaInfo.label}
                             </span>
-                            {sess.is_current && (<span className="inline-flex items-center text-[10px] font-normal px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
+                            {sess.is_current && (<span className="inline-flex items-center text-[10px] font-normal px-1.5 py-0.5 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80">
                                 This Device
                               </span>)}
                             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500">
@@ -551,9 +551,9 @@ export default function DeveloperSettingsPage() {
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                        {sess.is_current ? (<span className="text-[11px] font-normal text-emerald-700 dark:text-emerald-400">
+                        {sess.is_current ? (<span className="text-[11px] font-normal text-primary dark:text-primary">
                             Current Session
-                          </span>) : (<button type="button" disabled={revokingSessionId === sess.id} onClick={() => handleRevokeSession(sess.id)} className="inline-flex items-center px-2.5 py-1 rounded border border-rose-200 dark:border-rose-900 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-normal transition-colors disabled:opacity-50 cursor-pointer">
+                          </span>) : (<button type="button" disabled={revokingSessionId === sess.id} onClick={() => handleRevokeSession(sess.id)} className="inline-flex items-center px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary bg-white dark:bg-slate-800 hover:bg-secondary/10 dark:hover:bg-secondary/90 text-secondary dark:text-secondary text-xs font-normal transition-colors disabled:opacity-50 cursor-pointer">
                             <span>{revokingSessionId === sess.id ? 'Logging out...' : 'Log Out'}</span>
                           </button>)}
                       </div>

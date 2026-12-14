@@ -80,10 +80,10 @@ function PaymentsContent() {
         </div>
       </div>
 
-      {orderPlaced && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+      {orderPlaced && (<div className="p-3 rounded bg-primary/10 border border-primary/25 text-primary font-medium">
           Order placed successfully. Complete your payment below to activate.
         </div>)}
-      {actionError && (<div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+      {actionError && (<div className="p-3 rounded bg-secondary/10 border border-secondary/25 text-secondary font-medium">
           {actionError}
         </div>)}
 
@@ -165,8 +165,8 @@ function PaymentsContent() {
                       </td>
                       <td className="py-2.5">
                         <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border uppercase ${isSuccessful
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                        ? 'bg-primary/10 text-primary border-primary/25'
+                        : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                           {isSuccessful ? 'paid' : 'unpaid'}
                         </span>
                       </td>
@@ -176,10 +176,10 @@ function PaymentsContent() {
                         : '—'}
                       </td>
                       <td className="py-2.5 text-right space-x-2.5 whitespace-nowrap">
-                        {isPending && (<Link href={`/creator/${creator?.id}/payments/${p.id}/pay`} className="text-emerald-700 hover:underline font-semibold">
+                        {isPending && (<Link href={`/creator/${creator?.id}/payments/${p.id}/pay`} className="text-primary hover:underline font-semibold">
                             Pay Now
                           </Link>)}
-                        <Link href={`/creator/${creator?.id}/payments/${p.id}`} className="text-slate-800 hover:text-blue-600 hover:underline font-medium">
+                        <Link href={`/creator/${creator?.id}/payments/${p.id}`} className="text-slate-800 hover:text-primary hover:underline font-medium">
                           View Receipt
                         </Link>
                         <button type="button" onClick={() => {
@@ -197,17 +197,17 @@ function PaymentsContent() {
                             period_start: p.period_start,
                             period_end: p.period_end,
                         });
-                    }} className="text-blue-600 hover:text-blue-800 hover:underline font-medium cursor-pointer">
+                    }} className="text-primary hover:text-primary hover:underline font-medium cursor-pointer">
                           Print
                         </button>
                         {isPending && (confirmDeleteId === Number(p.id) ? (<span className="inline-flex items-center gap-1 ml-1">
-                            <button type="button" disabled={deletingId === Number(p.id)} onClick={() => handleDeleteUnpaidInvoice(Number(p.id))} className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-medium cursor-pointer disabled:opacity-50">
+                            <button type="button" disabled={deletingId === Number(p.id)} onClick={() => handleDeleteUnpaidInvoice(Number(p.id))} className="px-2 py-0.5 rounded bg-secondary hover:bg-secondary text-white text-[10px] font-medium cursor-pointer disabled:opacity-50">
                               {deletingId === Number(p.id) ? 'Deleting...' : 'Confirm'}
                             </button>
                             <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 text-[10px] cursor-pointer">
                               Cancel
                             </button>
-                          </span>) : (<button type="button" onClick={() => setConfirmDeleteId(Number(p.id))} className="text-rose-600 hover:underline font-medium cursor-pointer">
+                          </span>) : (<button type="button" onClick={() => setConfirmDeleteId(Number(p.id))} className="text-secondary hover:underline font-medium cursor-pointer">
                             Delete
                           </button>))}
                       </td>

@@ -60,7 +60,7 @@ export default function LeadForm({ onSuccess, onCancel, apiEndpoint = '/api/mark
           </button>)}
       </div>
 
-      {error && (<div className="p-3 rounded border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium">
+      {error && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs font-medium">
           {error}
         </div>)}
 

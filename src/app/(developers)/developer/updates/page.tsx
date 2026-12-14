@@ -7,6 +7,7 @@ export default function DeveloperUpdatesPage() {
     const { user } = useContext<any>(Context);
     const [updates, setUpdates] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [statusFilter, setStatusFilter] = useState<any>('ALL');
     const [isEditorOpen, setIsEditorOpen] = useState<any>(false);
@@ -184,8 +185,7 @@ export default function DeveloperUpdatesPage() {
         }
     };
     const handleDelete = async (id: any, title: any, version: any) => {
-        if (!true)
-            return;
+        
         setDeletingId(id);
         try {
             const res = await fetch(`/api/marketing/developer/updates?id=${id}`, {
@@ -228,13 +228,13 @@ export default function DeveloperUpdatesPage() {
     const publishedCount = updates.filter((u: any) => u.is_published !== false).length;
     const draftCount = totalCount - publishedCount;
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900">
+            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
               Product Updates &amp; Changelog
             </h1>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 text-slate-700 border-slate-200">
+            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
               Releases
             </span>
           </div>
@@ -244,7 +244,7 @@ export default function DeveloperUpdatesPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={fetchUpdates} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
+          <button type="button" onClick={fetchUpdates} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
             Refresh
           </button>
 
@@ -262,17 +262,17 @@ export default function DeveloperUpdatesPage() {
       </div>
 
       {feedback.message && (<div className={`p-3 rounded flex items-center justify-between text-xs font-normal ${feedback.type === 'error'
-                ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+                ? 'bg-secondary/10 text-secondary border border-secondary/25'
+                : 'bg-primary/10 text-primary border border-primary/25'}`}>
           <span>{feedback.message}</span>
           <button type="button" onClick={() => setFeedback({ type: '', message: '' })} className="text-slate-500 hover:text-slate-800 font-medium cursor-pointer">
             ✕
           </button>
         </div>)}
 
-      {isEditorOpen && (<div ref={editorRef} className="bg-white border border-slate-200 rounded p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">
+      {isEditorOpen && (<div ref={editorRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
               {editingUpdate ? `Edit Update: ${editingUpdate.version} - "${editingUpdate.title}"` : 'Post New Product Release / Update'}
             </h2>
             <button type="button" onClick={closeEditor} className="text-slate-400 hover:text-slate-600 text-sm cursor-pointer">
@@ -283,30 +283,30 @@ export default function DeveloperUpdatesPage() {
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div className="sm:col-span-4">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Version Tag <span className="text-rose-600">*</span>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Version Tag <span className="text-secondary">*</span>
                 </label>
-                <input type="text" required value={formData.version} onChange={(e: any) => setFormData({ ...formData, version: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 font-mono focus:outline-none focus:border-slate-800"/>
+                <input type="text" required value={formData.version} onChange={(e: any) => setFormData({ ...formData, version: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800"/>
               </div>
 
               <div className="sm:col-span-4">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Release Date
                 </label>
-                <input type="date" value={formData.release_date} onChange={(e: any) => setFormData({ ...formData, release_date: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 font-mono focus:outline-none focus:border-slate-800"/>
+                <input type="date" value={formData.release_date} onChange={(e: any) => setFormData({ ...formData, release_date: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800"/>
               </div>
 
               <div className="sm:col-span-4 flex flex-col justify-end gap-1.5 pb-1">
                 <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                  <input type="checkbox" checked={formData.is_published} onChange={(e: any) => setFormData({ ...formData, is_published: e.target.checked })} className="rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
-                  <span className="text-xs text-slate-700 font-normal">
+                  <input type="checkbox" checked={formData.is_published} onChange={(e: any) => setFormData({ ...formData, is_published: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+                  <span className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                     Publish publicly on platform
                   </span>
                 </label>
                 {formData.is_published && (
                   <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" checked={Boolean(formData.notify_creators)} onChange={(e: any) => setFormData({ ...formData, notify_creators: e.target.checked })} className="rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
-                    <span className="text-xs text-slate-700 font-normal">
+                    <input type="checkbox" checked={Boolean(formData.notify_creators)} onChange={(e: any) => setFormData({ ...formData, notify_creators: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+                    <span className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                       Deliver &amp; email all active creators (Redis)
                     </span>
                   </label>
@@ -315,28 +315,28 @@ export default function DeveloperUpdatesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Release Title <span className="text-rose-600">*</span>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Release Title <span className="text-secondary">*</span>
               </label>
-              <input type="text" required value={formData.title} onChange={(e: any) => setFormData({ ...formData, title: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+              <input type="text" required value={formData.title} onChange={(e: any) => setFormData({ ...formData, title: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Release Summary / Overview
               </label>
-              <textarea rows={3} value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full bg-white border border-slate-300 rounded p-3 text-xs text-slate-900 focus:outline-none focus:border-slate-800 leading-relaxed font-sans"/>
+              <textarea rows={3} value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800 leading-relaxed font-sans"/>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Changelog / Release Notes
               </label>
-              <textarea rows={5} value={formData.changelog} onChange={(e: any) => setFormData({ ...formData, changelog: e.target.value })} className="w-full bg-white border border-slate-300 rounded p-3 text-xs text-slate-900 font-mono focus:outline-none focus:border-slate-800 leading-relaxed"/>
+              <textarea rows={5} value={formData.changelog} onChange={(e: any) => setFormData({ ...formData, changelog: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800 leading-relaxed"/>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-              <button type="button" onClick={closeEditor} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button type="button" onClick={closeEditor} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
                 Cancel
               </button>
               <button type="submit" disabled={submitting} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
@@ -346,23 +346,23 @@ export default function DeveloperUpdatesPage() {
           </form>
         </div>)}
 
-      <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
             {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">
                 ✕
               </button>)}
           </div>
 
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded">
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded">
             {[
             { key: 'ALL', label: `All (${totalCount})` },
             { key: 'PUBLISHED', label: `Published (${publishedCount})` },
             { key: 'DRAFT', label: `Drafts (${draftCount})` },
         ].map((tab: any) => (<button key={tab.key} type="button" onClick={() => setStatusFilter(tab.key)} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${statusFilter === tab.key
-                ? 'bg-white text-slate-900 font-medium shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'}`}>
+                ? 'bg-white dark:bg-slate-900 text-slate-900 font-medium shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
                 {tab.label}
               </button>))}
           </div>
@@ -371,7 +371,7 @@ export default function DeveloperUpdatesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-semibold">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
                 <th className="pb-2 w-12">#</th>
                 <th className="pb-2 w-20">Version</th>
                 <th className="pb-2">Update Title &amp; Summary</th>
@@ -380,7 +380,7 @@ export default function DeveloperUpdatesPage() {
                 <th className="pb-2 text-right w-28">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
               {loading ? (<tr>
                   <td colSpan={6} className="py-8 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading product releases..."/>
@@ -398,13 +398,13 @@ export default function DeveloperUpdatesPage() {
                     year: 'numeric',
                 })
                 : '—';
-            return (<tr key={update.id} className={`hover:bg-slate-50 transition-colors ${isCurrentlyEditing ? 'bg-slate-50 font-medium' : ''}`}>
+            return (<tr key={update.id} className={`hover:bg-slate-50 transition-colors ${isCurrentlyEditing ? 'bg-slate-50 dark:bg-slate-950 font-medium' : ''}`}>
                       <td className="py-2.5 font-mono text-[11px] text-slate-400">
                         #{update.id}
                       </td>
 
                       <td className="py-2.5">
-                        <span className="font-mono text-xs font-medium text-slate-900">
+                        <span className="font-mono text-xs font-medium text-slate-900 dark:text-white">
                           {update.version || 'v1.0.0'}
                         </span>
                       </td>
@@ -412,12 +412,12 @@ export default function DeveloperUpdatesPage() {
                       <td className="py-2.5">
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            {canManage ? (<button type="button" onClick={() => openEditInPage(update)} className="text-xs font-semibold text-slate-900 hover:underline text-left cursor-pointer">
+                            {canManage ? (<button type="button" onClick={() => openEditInPage(update)} className="text-xs font-semibold text-slate-900 dark:text-white hover:underline text-left cursor-pointer">
                                 {update.title}
-                              </button>) : (<span className="text-xs font-semibold text-slate-900">
+                              </button>) : (<span className="text-xs font-semibold text-slate-900 dark:text-white">
                                 {update.title}
                               </span>)}
-                            {isCurrentlyEditing && (<span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-slate-100 text-slate-700 border-slate-200">
+                            {isCurrentlyEditing && (<span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
                                 Editing
                               </span>)}
                           </div>
@@ -432,8 +432,8 @@ export default function DeveloperUpdatesPage() {
 
                       <td className="py-2.5 text-center">
                         <button type="button" onClick={() => canManage && handleToggleStatus(update)} disabled={!canManage} className={`text-[9px] font-medium px-1.5 py-0.5 rounded border transition-colors ${canManage ? 'cursor-pointer' : 'cursor-default'} ${update.is_published !== false
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                    : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}`}>
+                    ? 'bg-primary/10 text-primary border-primary/25 hover:bg-primary/10'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 border-slate-200 hover:bg-slate-200'}`}>
                           {update.is_published !== false ? 'Published' : 'Draft'}
                         </button>
                       </td>
@@ -444,17 +444,17 @@ export default function DeveloperUpdatesPage() {
 
                       <td className="py-2.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          <Link href={update.slug ? `/updates/${update.slug}` : '/updates'} target="_blank" rel="noreferrer" className="px-2 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">
+                          <Link href={update.slug ? `/updates/${update.slug}` : '/updates'} target="_blank" rel="noreferrer" className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
                             View
                           </Link>
 
                           {canManage && (<>
-                              <button type="button" onClick={() => openEditInPage(update)} className="px-2 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
+                              <button type="button" onClick={() => openEditInPage(update)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
                                 Edit
                               </button>
-                              <button type="button" disabled={deletingId === update.id} onClick={() => handleDelete(update.id, update.title, update.version)} className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium cursor-pointer disabled:opacity-50">
+                              {confirmInlineDeleteKey === ("handleDelete:" + String(update.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(update.id, update.title, update.version); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(update.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer disabled:opacity-50">
                                 Delete
-                              </button>
+                              </button>)}
                             </>)}
                         </div>
                       </td>

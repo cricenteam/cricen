@@ -2,13 +2,13 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getCreatorSession, invalidateWebsiteCache } from 'src/lib/middleware/creator';
 import { generateToken } from 'src/lib/utils/random';
-import { ensureLifecycleSynced } from 'src/lib/database/websiteLifecycle';
+import { ensureLifecycleSynced, enforceSubscriptionMaintenanceForWebsite } from 'src/lib/database/websiteLifecycle';
 import { getPackageModulesBundle } from 'src/lib/modules/packageModulesService';
 import {
     invalidateSubscriptionModulesCache,
     invalidateWebsiteModulesCache,
 } from 'src/lib/redis/redisClient';
-import { upsertUnpaidPackageOrder } from 'src/lib/sslcommerz/gateway';
+import { upsertUnpaidPackageOrder, getPublicMerchantGatewayStatus } from 'src/lib/sslcommerz/gateway';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -25,7 +25,7 @@ export async function GET(request: any) {
         await queryDb(`INSERT INTO subscriptions (creator_id, package_id, purchase_id, status, billing_cycle, current_period_start, current_period_end)
        SELECT pu.creator_id, pu.package_id, pu.id, 'active', pu.billing_cycle, COALESCE(pu.period_start, pu.created_at), COALESCE(pu.period_end, pu.created_at + INTERVAL '30 days')
        FROM purchases pu
-       WHERE pu.creator_id = $1 AND pu.status IN ('completed', 'active')
+       WHERE pu.creator_id = $1 AND pu.status = 'completed'
          AND pu.package_id IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.purchase_id = pu.id)`, [creatorId]).catch(() => { });
         const subsRes = await queryDb(`SELECT s.id, s.creator_id, s.package_id, s.purchase_id, s.website_id, s.status,
@@ -38,9 +38,11 @@ export async function GET(request: any) {
               p.slug AS package_slug, 
               p.tagline AS package_tagline,
               p.description AS package_description, 
-              COALESCE(p.usd_per_month, 0) AS price,
-              (COALESCE(p.usd_per_month, 0) * 100)::int AS price_in_cents, 
-              'USD' AS currency, 
+              COALESCE(p.bdt_per_month, 0) AS bdt_per_month,
+              COALESCE(p.usd_per_month, 0) AS usd_per_month,
+              COALESCE(pu.total_amount, p.bdt_per_month, 0) AS price,
+              (COALESCE(pu.total_amount, p.bdt_per_month, 0) * 100)::int AS price_in_cents, 
+              COALESCE(pu.currency, 'BDT') AS currency, 
               1 AS max_websites,
               COALESCE(p.max_teachers, 0) AS max_teachers,
               COALESCE(p.max_students, 0) AS max_students,
@@ -109,6 +111,7 @@ export async function GET(request: any) {
         });
         const activeSubscriptions = allSubscriptions.filter((s: any) => s.is_active);
         const activeSub = activeSubscriptions[0] || allSubscriptions[0] || null;
+        const gatewayStatus = getPublicMerchantGatewayStatus();
         return NextResponse.json({
             success: true,
             activeSubscription: activeSub,
@@ -117,6 +120,9 @@ export async function GET(request: any) {
             subscriptions: allSubscriptions,
             daysRemaining: activeSub?.daysRemaining || 0,
             hasActivePackage: activeSubscriptions.length > 0,
+            merchantConfigured: gatewayStatus.merchantConfigured,
+            mode: gatewayStatus.mode,
+            supportPath: `/creator/${creatorId}/tickets`,
         });
     }
     catch (error: any) {
@@ -170,6 +176,8 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
         const { purchase, payment } = await upsertUnpaidPackageOrder({
             creatorId,
             packageId: Number(sub.package_id),
+            subscriptionId: Number(sub.id),
+            websiteId: sub.website_id ? Number(sub.website_id) : null,
             billingCycle,
             currency,
             baseAmount,
@@ -181,9 +189,12 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
             payerPhone: creatorRow.phone || null,
             notes: `Renewal order for ${sub.package_name}`,
         });
+        const gatewayStatus = getPublicMerchantGatewayStatus();
         return NextResponse.json({
             success: true,
             requiresPayment: true,
+            merchantConfigured: gatewayStatus.merchantConfigured,
+            supportPath: `/creator/${creatorId}/tickets`,
             paymentId: payment.id,
             purchaseId: purchase.id,
             payment,
@@ -198,14 +209,20 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
         if (res.rows[0]?.purchase_id) {
             await queryDb(`UPDATE purchases SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND creator_id = $2`, [res.rows[0].purchase_id, creatorId]).catch(() => { });
         }
-        if (res.rows[0]?.website_id) {
-            await Promise.all([
-                invalidateSubscriptionModulesCache(res.rows[0].id),
-                invalidateWebsiteModulesCache(res.rows[0].website_id),
-                invalidateWebsiteCache(res.rows[0].website_id),
-            ]).catch(() => {});
+        const cancelledSub = res.rows[0];
+        if (cancelledSub) {
+            await invalidateSubscriptionModulesCache(cancelledSub.id).catch(() => {});
+            const linkedSitesRes = await queryDb(
+                `SELECT id FROM websites WHERE (subscription_id = $1 OR ($2::bigint IS NOT NULL AND id = $2::bigint)) AND creator_id = $3`,
+                [cancelledSub.id, cancelledSub.website_id || null, creatorId]
+            ).catch(() => ({ rows: [] }));
+            for (const lw of linkedSitesRes.rows || []) {
+                await enforceSubscriptionMaintenanceForWebsite(Number(lw.id)).catch(() => {});
+                await invalidateWebsiteModulesCache(Number(lw.id)).catch(() => {});
+                await invalidateWebsiteCache(lw.id).catch(() => {});
+            }
         }
-        return NextResponse.json({ success: true, subscription: res.rows[0] });
+        return NextResponse.json({ success: true, subscription: cancelledSub });
     }
     return NextResponse.json({ success: false, error: `Unknown subscription action: ${action}` }, { status: 400 });
 }

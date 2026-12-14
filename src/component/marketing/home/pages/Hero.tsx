@@ -12,11 +12,11 @@ export default function Hero() {
       <div className=" space-y-6 text-center lg:text-left">
 
 
-        <h1 className="text-4xl md:text-6xl lg:text-8xl font-semibold text-light dark:text-dark tracking-tight leading-tight sm:leading-none">
+        <h1 className="text-4xl md:text-6xl lg:text-8xl font-semibold text-white tracking-tight leading-tight sm:leading-none">
           Build Institutional Identity With {SITE_NAME} Beyond Limits.
         </h1>
 
-        <p className="text-base sm:text-lg text-light max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+        <p className="text-base sm:text-lg text-white/90 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
           Effortlessly build, modify, and upgrade institutional website, systems in minutes.
           Intuitive drag-and-drop studio paired with powerful business operations.
         </p>

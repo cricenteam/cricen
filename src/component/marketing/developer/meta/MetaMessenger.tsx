@@ -296,11 +296,11 @@ export default function MetaMessenger({
             <span
               className={`inline-flex items-center gap-1 text-[9px] font-medium px-1.5 py-0.5 rounded border ${
                 socketConnected
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                  ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
                   : 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
               }`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${socketConnected ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${socketConnected ? 'bg-primary' : 'bg-slate-400'}`} />
               {socketConnected ? 'Live' : 'Syncing'}
             </span>
           </div>
@@ -416,7 +416,7 @@ export default function MetaMessenger({
                   <span
                     className={`text-[9px] font-medium uppercase px-1.5 py-0.5 rounded border ${
                       selectedConv.status === 'OPEN'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'
+                        ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
                         : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
                     }`}
                   >
@@ -442,7 +442,7 @@ export default function MetaMessenger({
                 disabled={statusUpdating}
                 className={`px-2.5 py-1 text-xs font-medium rounded border transition-colors cursor-pointer ${
                   selectedConv.status === 'OPEN'
-                    ? 'text-emerald-700 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'
+                    ? 'text-primary border-primary/25 bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
                     : 'text-slate-700 border-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
                 }`}
               >
@@ -460,7 +460,7 @@ export default function MetaMessenger({
                 <button
                   type="button"
                   onClick={() => setDeleteConfirmModal(selectedConv)}
-                  className="px-2 py-1 text-xs font-medium rounded border border-rose-200 dark:border-rose-900 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  className="px-2 py-1 text-xs font-medium rounded border border-secondary/25 dark:border-secondary text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 transition-colors cursor-pointer"
                 >
                   Delete
                 </button>
@@ -469,12 +469,12 @@ export default function MetaMessenger({
           </div>
 
           {apiNotice && (
-            <div className="mx-4 mt-2.5 p-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded text-xs text-amber-800 dark:text-amber-200 flex items-center justify-between gap-2">
+            <div className="mx-4 mt-2.5 p-2 bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary rounded text-xs text-secondary dark:text-secondary/80 flex items-center justify-between gap-2">
               <span>{apiNotice}</span>
               <button
                 type="button"
                 onClick={() => setApiNotice(null)}
-                className="text-amber-700 font-semibold cursor-pointer"
+                className="text-secondary font-semibold cursor-pointer"
               >
                 Dismiss
               </button>
@@ -558,8 +558,7 @@ export default function MetaMessenger({
       ) : null}
 
       {deleteConfirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-sm w-full p-5 space-y-3 shadow-xl">
+        <div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded w-full p-5 space-y-3 shadow-xs">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Delete Conversation
             </h3>
@@ -582,12 +581,11 @@ export default function MetaMessenger({
                 type="button"
                 disabled={isDeleting}
                 onClick={handleConfirmDelete}
-                className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
+                className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
               >
                 {isDeleting ? 'Deleting...' : 'Delete Thread'}
               </button>
             </div>
-          </div>
         </div>
       )}
     </div>

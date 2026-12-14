@@ -8,11 +8,21 @@ export async function GET() {
       const res = await queryDb(`
         SELECT id, name, code, description, discount_percentage,
                max_uses_per_creator, max_total_uses, start_date, ending_date
-        FROM promos
+        FROM promos p
         WHERE is_public = TRUE
           AND is_active = TRUE
           AND (start_date IS NULL OR start_date <= CURRENT_TIMESTAMP)
           AND (ending_date IS NULL OR ending_date >= CURRENT_TIMESTAMP)
+          AND (
+            p.max_total_uses IS NULL OR
+            (
+              SELECT COUNT(*)::int
+              FROM promo_usages pu
+              LEFT JOIN payments pay ON pay.purchase_id = pu.purchase_id
+              WHERE pu.promo_id = p.id
+                AND (pay.id IS NULL OR LOWER(pay.status) IN ('successful', 'completed', 'paid'))
+            ) < p.max_total_uses
+          )
         ORDER BY discount_percentage DESC, id DESC
       `);
 

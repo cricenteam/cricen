@@ -28,7 +28,7 @@ export async function GET(request: any, { params }: any) {
             queryDb(`SELECT pu.id, pu.creator_id, pu.website_id, pu.package_id, pu.purchase_code,
                 pu.billing_cycle, pu.base_amount, pu.discount_amount, pu.tax_amount, pu.total_amount,
                 (pu.total_amount * 100)::bigint AS price_in_cents,
-                'USD' AS currency,
+                COALESCE(pu.currency, 'BDT') AS currency,
                 pu.status, pu.period_start, pu.period_end, pu.invoice_pdf_url, pu.notes,
                 pu.created_at, pu.updated_at,
                 p.name AS package_name, p.slug AS package_slug,
@@ -45,7 +45,7 @@ export async function GET(request: any, { params }: any) {
                 p.name AS package_name, p.slug AS package_slug,
                 COALESCE(p.usd_per_month, p.bdt_per_month, 0) AS price,
                 (COALESCE(p.usd_per_month, p.bdt_per_month, 0) * 100)::bigint AS price_in_cents,
-                'USD' AS currency,
+                COALESCE(pu.currency, 'BDT') AS currency,
                 w.name AS website_name,
                 pu.purchase_code
          FROM subscriptions s
@@ -68,14 +68,14 @@ export async function GET(request: any, { params }: any) {
          FROM websites w
          WHERE w.creator_id = $1
          ORDER BY w.id DESC`, [creatorId]).catch(() => ({ rows: [] })),
-            queryDb(`SELECT pay.id, pay.purchase_id, pay.creator_id, pay.website_id,
+            queryDb(`SELECT pay.id, pay.purchase_id, pay.creator_id, pu.website_id,
                 pay.transaction_id, pay.amount, (pay.amount * 100)::bigint AS amount_in_cents,
                 pay.currency, pay.payment_method, pay.payment_gateway,
                 pay.status, pay.payment_date, pay.created_at, pay.updated_at,
                 pu.purchase_code, p.name AS package_name
          FROM payments pay
          LEFT JOIN purchases pu ON pay.purchase_id = pu.id
-         LEFT JOIN packages p ON pu.package_id = p.id
+         LEFT JOIN packages p ON COALESCE(pay.package_id, pu.package_id) = p.id
          WHERE pay.creator_id = $1
          ORDER BY pay.id DESC`, [creatorId]).catch(() => ({ rows: [] })),
             queryDb(`SELECT s.id, s.creator_id, s.website_id, s.assigned_developer_id,

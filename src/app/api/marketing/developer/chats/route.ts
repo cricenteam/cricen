@@ -68,7 +68,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'chats');
+        const auth = await hasModulePermission(request, 'chats', 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Unauthorized' }, { status: auth.status || 401 });
         }

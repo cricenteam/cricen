@@ -62,7 +62,7 @@ export default function DeveloperTemplatePuckBuilder({
     if (loading) {
         return (
             <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 text-slate-300 text-xs gap-2">
-                <span className="font-mono uppercase tracking-wider text-sky-400">{title}</span>
+                <span className="font-mono uppercase tracking-wider text-primary">{title}</span>
                 <span>Loading Puck Document Studio...</span>
             </div>
         );
@@ -75,7 +75,7 @@ export default function DeveloperTemplatePuckBuilder({
                 <button
                     type="button"
                     onClick={() => router.push(exitUrl)}
-                    className="px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs cursor-pointer"
+                    className="px-3 py-1.5 rounded bg-primary hover:bg-primary text-white font-medium text-xs cursor-pointer"
                 >
                     Return to Templates
                 </button>

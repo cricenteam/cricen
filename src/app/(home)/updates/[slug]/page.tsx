@@ -42,7 +42,7 @@ export default function SingleUpdatePage({ params }: any) {
   }
   if (error || !update) {
     return (<div className="w-full min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center px-4">
-      <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-3xl">
+      <div className="w-16 h-16 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center text-3xl">
         <BiBell />
       </div>
       <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-200">Update Not Found</h2>

@@ -94,23 +94,23 @@ export default function MySalariesPage() {
                 <div className="p-4 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
                     <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">Total Received</span>
                     <div className="text-xl font-semibold text-slate-900 dark:text-white">
-                        ${Number(stats.total_paid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        ৳{Number(stats.total_paid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </div>
-                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Successfully disbursed to you</div>
+                    <div className="text-[11px] text-primary font-medium">Successfully disbursed to you</div>
                 </div>
 
                 <div className="p-4 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
                     <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">Pending Payout</span>
                     <div className="text-xl font-semibold text-slate-900 dark:text-white">
-                        ${Number(stats.pending_payout || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        ৳{Number(stats.pending_payout || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </div>
-                    <div className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">Awaiting payment cycle</div>
+                    <div className="text-[11px] text-secondary font-medium">Awaiting payment cycle</div>
                 </div>
 
                 <div className="p-4 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
                     <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">Lifetime Earnings</span>
                     <div className="text-xl font-semibold text-slate-900 dark:text-white">
-                        ${Number(stats.total_earned || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        ৳{Number(stats.total_earned || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Gross allocated net total</div>
                 </div>
@@ -203,21 +203,21 @@ export default function MySalariesPage() {
                                                 {new Date(s.pay_period_start).toLocaleDateString()} – {new Date(s.pay_period_end).toLocaleDateString()}
                                             </div>
                                         </td>
-                                        <td className="px-4 py-3 font-medium">${Number(s.base_salary).toFixed(2)}</td>
-                                        <td className="px-4 py-3 text-emerald-600 dark:text-emerald-400 font-medium">
-                                            {Number(s.bonus) > 0 ? `+$${Number(s.bonus).toFixed(2)}` : '—'}
+                                        <td className="px-4 py-3 font-medium">৳{Number(s.base_salary).toFixed(2)}</td>
+                                        <td className="px-4 py-3 text-primary font-medium">
+                                            {Number(s.bonus) > 0 ? `+৳${Number(s.bonus).toFixed(2)}` : '—'}
                                         </td>
-                                        <td className="px-4 py-3 text-rose-600 dark:text-rose-400 font-medium">
-                                            {Number(s.deductions) > 0 ? `-$${Number(s.deductions).toFixed(2)}` : '—'}
+                                        <td className="px-4 py-3 text-secondary font-medium">
+                                            {Number(s.deductions) > 0 ? `-৳${Number(s.deductions).toFixed(2)}` : '—'}
                                         </td>
                                         <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
-                                            ${Number(s.net_salary).toFixed(2)}
+                                            ৳{Number(s.net_salary).toFixed(2)}
                                         </td>
                                         <td className="px-4 py-3">
                                             <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider ${
                                                 s.payment_status === 'PAID'
-                                                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                                                    : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                                                    ? 'bg-primary/10 text-primary border border-primary/25'
+                                                    : 'bg-secondary/10 text-secondary border border-secondary/25'
                                             }`}>
                                                 {s.payment_status}
                                             </span>

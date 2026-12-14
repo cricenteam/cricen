@@ -94,7 +94,7 @@ export default function HomePromos() {
                 <div className="flex flex-col items-center justify-center w-auto sm:flex-row sm:items-center gap-4 text-left">
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-0.5 shadow-lg shadow-secondary/25 shrink-0 flex items-center justify-center">
                     <div className="w-full h-full bg-slate-950 rounded-full flex flex-col items-center justify-center text-center p-1">
-                      <span className="text-xl sm:text-2xl text-white font-semibold font-mono text-secondary leading-none">
+                      <span className="text-xl sm:text-2xl font-semibold font-mono text-white leading-none">
                         {promo.discount_percentage}%
                       </span>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
@@ -137,8 +137,8 @@ export default function HomePromos() {
                     >
                       {copiedCode === promo.code ? (
                         <>
-                          <BiCheck className="text-emerald-400 text-sm" />
-                          <span className="text-emerald-400">Copied</span>
+                          <BiCheck className="text-primary text-sm" />
+                          <span className="text-primary">Copied</span>
                         </>
                       ) : (
                         <>
@@ -151,7 +151,7 @@ export default function HomePromos() {
 
                   <Link
                     href={`/packages?promo=${encodeURIComponent(promo.code)}`}
-                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-secondary/20 cursor-pointer w-full sm:w-auto"
+                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-secondary/20 cursor-pointer w-full sm:w-auto"
                   >
                     <span>Claim Deal</span>
                     <BiRightArrowAlt className="text-base" />

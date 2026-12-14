@@ -58,8 +58,9 @@ export async function PUT(request: any, { params }: any) {
         const { id } = await params;
         const body = await request.json();
         const perms = Array.isArray(currentStaff?.permissions) ? currentStaff.permissions : [];
-        const isOwner = Number(currentStaff?.id) === 1 || String(currentStaff?.email).toLowerCase() === 'tanvir004006@gmail.com' || perms.includes('*');
-        const isElevated = isOwner || perms.includes('tasks');
+        const isOwner = Boolean(auth.isOwner) || Number(currentStaff?.id) === 1 || String(currentStaff?.email).toLowerCase() === 'tanvir004006@gmail.com' || perms.includes('*');
+        const canEditTasks = Boolean(currentStaff?.permissionsMap?.tasks?.can_edit || currentStaff?.directPermissionsMap?.tasks?.can_edit);
+        const isElevated = isOwner || canEditTasks;
         const currentRes = await queryDb('SELECT * FROM developer_tasks WHERE id = $1', [id]).catch(() => ({ rows: [] }));
         if (currentRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Task not found.' }, { status: 404 });
@@ -147,7 +148,7 @@ export async function PUT(request: any, { params }: any) {
 export const PATCH = PUT;
 export async function DELETE(request: any, { params }: any) {
     try {
-        const auth = await hasModulePermission(request, 'tasks');
+        const auth = await hasModulePermission(request, 'tasks', 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Forbidden: Permission tasks required to delete tasks.' }, { status: auth.status || 403 });
         }

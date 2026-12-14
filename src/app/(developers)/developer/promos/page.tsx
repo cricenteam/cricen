@@ -389,7 +389,7 @@ export default function DeveloperPromosPage() {
     return (
       <div className="w-full p-6 flex items-center justify-center min-h-[500px]">
         <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center space-y-3">
-          <div className="inline-flex p-3 rounded-full bg-rose-50 text-rose-600 mb-1">
+          <div className="inline-flex p-3 rounded-full bg-secondary/10 text-secondary mb-1">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
@@ -423,7 +423,7 @@ export default function DeveloperPromosPage() {
               Marketing
             </span>
             {!canCreate && !canEdit && !canDelete && (
-              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-amber-50 text-amber-700 border-amber-200">
+              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
                 Read-Only
               </span>
             )}
@@ -457,8 +457,8 @@ export default function DeveloperPromosPage() {
         <div
           className={`p-3 rounded text-xs font-medium border ${
             feedback.type === 'error'
-              ? 'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300'
+              ? 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+              : 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
           }`}
         >
           {feedback.message}
@@ -480,7 +480,7 @@ export default function DeveloperPromosPage() {
           <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
             Active Codes
           </div>
-          <div className="text-base font-semibold text-emerald-600 dark:text-emerald-400 mt-1">
+          <div className="text-base font-semibold text-primary dark:text-primary mt-1">
             {stats.activePromos ?? promos.filter((p) => p.is_active).length}
           </div>
           <p className="text-[11px] text-slate-400 mt-0.5">Redeemable at checkout</p>
@@ -490,7 +490,7 @@ export default function DeveloperPromosPage() {
           <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
             Public Offers
           </div>
-          <div className="text-base font-semibold text-blue-600 dark:text-blue-400 mt-1">
+          <div className="text-base font-semibold text-primary dark:text-primary mt-1">
             {stats.publicPromos ?? promos.filter((p) => p.is_public).length}
           </div>
           <p className="text-[11px] text-slate-400 mt-0.5">Homepage sliders</p>
@@ -500,7 +500,7 @@ export default function DeveloperPromosPage() {
           <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
             Total Usages
           </div>
-          <div className="text-base font-semibold text-purple-600 dark:text-purple-400 mt-1">
+          <div className="text-base font-semibold text-secondary dark:text-secondary mt-1">
             {stats.totalUsages ?? usages.length}
           </div>
           <p className="text-[11px] text-slate-400 mt-0.5">Checkout redemptions</p>
@@ -510,7 +510,7 @@ export default function DeveloperPromosPage() {
           <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
             Discount Granted
           </div>
-          <div className="text-base font-semibold text-amber-600 dark:text-amber-400 mt-1 font-mono">
+          <div className="text-base font-semibold text-secondary dark:text-secondary mt-1 font-mono">
             ৳{Number(stats.totalDiscountGranted || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
           <p className="text-[11px] text-slate-400 mt-0.5">Total creator savings</p>
@@ -658,7 +658,7 @@ export default function DeveloperPromosPage() {
                               title="Copy code"
                             >
                               {isCopied ? (
-                                <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-3.5 h-3.5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                                 </svg>
                               ) : (
@@ -682,7 +682,7 @@ export default function DeveloperPromosPage() {
                         </td>
 
                         <td className="py-2.5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary border border-primary/25 dark:border-primary">
                             {promo.discount_percentage}% OFF
                           </span>
                         </td>
@@ -706,7 +706,7 @@ export default function DeveloperPromosPage() {
                               !canEdit ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
                             } ${
                               promo.is_public
-                                ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                                ? 'bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 border-primary/25 dark:border-primary'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
                             }`}
                             title={canEdit ? 'Click to toggle public visibility' : 'Edit permission required'}
@@ -724,7 +724,7 @@ export default function DeveloperPromosPage() {
                               !canEdit ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
                             } ${
                               promo.is_active
-                                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                                ? 'bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary border-primary/25 dark:border-primary'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
                             }`}
                             title={canEdit ? 'Click to toggle active status' : 'Edit permission required'}
@@ -738,7 +738,7 @@ export default function DeveloperPromosPage() {
                             {promo.ending_date ? new Date(promo.ending_date).toLocaleDateString() : 'Permanent'}
                           </div>
                           {isExpired && (
-                            <span className="inline-block text-[9px] font-semibold text-rose-600 dark:text-rose-400">
+                            <span className="inline-block text-[9px] font-semibold text-secondary dark:text-secondary">
                               Expired
                             </span>
                           )}
@@ -759,7 +759,7 @@ export default function DeveloperPromosPage() {
                               <button
                                 type="button"
                                 onClick={() => setDeleteConfirmModal(promo)}
-                                className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition-colors cursor-pointer"
+                                className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer"
                               >
                                 Delete
                               </button>
@@ -858,7 +858,7 @@ export default function DeveloperPromosPage() {
                           <span className="font-mono font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
                             {usage.promo_code}
                           </span>
-                          <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="text-[10px] font-semibold text-primary dark:text-primary">
                             {usage.discount_percentage}% OFF
                           </span>
                         </div>
@@ -903,7 +903,7 @@ export default function DeveloperPromosPage() {
                         )}
                       </td>
 
-                      <td className="py-2.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      <td className="py-2.5 text-right font-mono font-bold text-primary dark:text-primary">
                         ৳{Number(usage.discount_amount || 0).toFixed(2)}
                       </td>
                     </tr>
@@ -916,8 +916,7 @@ export default function DeveloperPromosPage() {
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-lg w-full p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 space-y-4 shadow-xs">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -937,7 +936,7 @@ export default function DeveloperPromosPage() {
             </div>
 
             {modalError && (
-              <div className="p-2.5 rounded bg-rose-50 border border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300 text-xs">
+              <div className="p-2.5 rounded bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80 text-xs">
                 {modalError}
               </div>
             )}
@@ -1108,13 +1107,11 @@ export default function DeveloperPromosPage() {
                 </button>
               </div>
             </form>
-          </div>
         </div>
       )}
 
       {deleteConfirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-sm w-full p-5 space-y-3 shadow-xl">
+        <div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded w-full p-5 space-y-3 shadow-xs">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Confirm Delete Promo Code
             </h3>
@@ -1137,12 +1134,11 @@ export default function DeveloperPromosPage() {
                 type="button"
                 disabled={isDeleting}
                 onClick={handleDeletePromo}
-                className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
+                className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
               >
                 {isDeleting ? 'Deleting...' : 'Delete Promo'}
               </button>
             </div>
-          </div>
         </div>
       )}
     </div>

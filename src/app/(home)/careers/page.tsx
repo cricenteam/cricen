@@ -189,7 +189,7 @@ export default function CareersPage() {
             return (
               <div
                 key={i}
-                className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all space-y-3"
+                className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-secondary/60 dark:hover:border-secondary/60 transition-all space-y-3"
               >
                 <div className="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 flex items-center justify-center text-primary text-2xl">
                   <Icon />

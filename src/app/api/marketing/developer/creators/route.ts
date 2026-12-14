@@ -65,18 +65,36 @@ export async function GET(request: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 }
+const SAFE_CREATOR_RETURN = `id, name, email, phone, country, city, address, bio, is_active, email_verified, is_verified, two_factor_enabled, failed_login_attempts, locked_until, last_login_at, created_at, updated_at`;
+const ALLOWED_CREATOR_COLUMNS = new Set([
+    'name',
+    'email',
+    'phone',
+    'country',
+    'city',
+    'address',
+    'bio',
+    'is_active',
+    'email_verified',
+    'is_verified',
+    'two_factor_enabled',
+]);
+
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'creators');
+        const auth = await hasModulePermission(request, 'creators', 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Access denied' }, { status: auth.status || 403 });
         }
         const body = await request.json();
         const data = body.data || body;
-        const keys = Object.keys(data).filter((k: any) => k !== 'id' && k !== 'action' && k !== 'role');
-        const values = keys.map((k: any) => (typeof data[k] === 'object' && data[k] !== null ? JSON.stringify(data[k]) : data[k]));
+        const keys = Object.keys(data).filter((k: string) => ALLOWED_CREATOR_COLUMNS.has(k));
+        if (keys.length === 0) {
+            return NextResponse.json({ success: false, error: 'No valid creator fields supplied.' }, { status: 400 });
+        }
+        const values = keys.map((k: string) => (typeof data[k] === 'object' && data[k] !== null ? JSON.stringify(data[k]) : data[k]));
         const placeholders = keys.map((_: any, i: any) => '$' + (i + 1));
-        const res = await queryDb(`INSERT INTO creators (${keys.map((k: any) => `"${k}"`).join(', ')}) VALUES (${placeholders.join(', ')}) RETURNING *`, values);
+        const res = await queryDb(`INSERT INTO creators (${keys.map((k: string) => `"${k}"`).join(', ')}) VALUES (${placeholders.join(', ')}) RETURNING ${SAFE_CREATOR_RETURN}`, values);
         return NextResponse.json({ success: true, record: res.rows[0], creator: res.rows[0] });
     }
     catch (error: any) {
@@ -85,7 +103,7 @@ export async function POST(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'creators');
+        const auth = await hasModulePermission(request, 'creators', 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Access denied' }, { status: auth.status || 403 });
         }
@@ -94,17 +112,17 @@ export async function PUT(request: any) {
         if (!id)
             return NextResponse.json({ success: false, error: 'Creator ID is required' }, { status: 400 });
         if (body.toggle_active !== undefined) {
-            const res = await queryDb('UPDATE creators SET is_active = NOT is_active WHERE id = $1 RETURNING *', [id]);
+            const res = await queryDb(`UPDATE creators SET is_active = NOT is_active, updated_at = CURRENT_TIMESTAMP WHERE id = $1 RETURNING ${SAFE_CREATOR_RETURN}`, [id]);
             return NextResponse.json({ success: true, creator: res.rows[0], record: res.rows[0] });
         }
         const data = body.data || body;
-        const keys = Object.keys(data).filter((k: any) => k !== 'id' && k !== 'creatorId' && k !== 'action' && k !== 'role' && k !== 'password');
+        const keys = Object.keys(data).filter((k: string) => ALLOWED_CREATOR_COLUMNS.has(k));
         if (keys.length === 0)
             return NextResponse.json({ success: true });
-        const values = keys.map((k: any) => (typeof data[k] === 'object' && data[k] !== null ? JSON.stringify(data[k]) : data[k]));
-        const setClauses = keys.map((k: any, i: any) => `"${k}" = $${i + 1}`);
+        const values = keys.map((k: string) => (typeof data[k] === 'object' && data[k] !== null ? JSON.stringify(data[k]) : data[k]));
+        const setClauses = keys.map((k: string, i: any) => `"${k}" = $${i + 1}`);
         values.push(id);
-        const res = await queryDb(`UPDATE creators SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`, values);
+        const res = await queryDb(`UPDATE creators SET ${setClauses.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = $${values.length} RETURNING ${SAFE_CREATOR_RETURN}`, values);
         return NextResponse.json({ success: true, creator: res.rows[0], record: res.rows[0] });
     }
     catch (error: any) {
@@ -113,7 +131,7 @@ export async function PUT(request: any) {
 }
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'creators');
+        const auth = await hasModulePermission(request, 'creators', 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Access denied' }, { status: auth.status || 403 });
         }

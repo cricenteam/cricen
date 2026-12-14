@@ -3,14 +3,16 @@ import { useState, useEffect, useContext } from 'react';
 import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import { sanitizeHtml } from 'src/lib/security/sanitizeHtml';
 import { FiBell, FiBookmark, FiShield, FiRefreshCw, FiCalendar, FiUser, FiCheckCircle, FiAlertCircle, FiFilter, FiTag, FiArrowRight, FiCopy, FiCheck, FiEdit3 } from 'react-icons/fi';
 export default function DeveloperNoticeBoardPage() {
     const { user } = useContext<any>(Context);
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
     const canManage = Boolean(permissions.includes('notices') ||
         permissions.includes('*') ||
-        Number(user?.id) === 1 ||
-        String(user?.email).toLowerCase() === 'tanvir004006@gmail.com');
+        user?.is_owner ||
+        Number(user?.role_id) === 1 ||
+        Number(user?.id) === 1);
     const [notices, setNotices] = useState<any>([]);
     const [currentDeveloper, setCurrentDeveloper] = useState<any>(null);
     const [roles, setRoles] = useState<any>([]);
@@ -83,17 +85,17 @@ export default function DeveloperNoticeBoardPage() {
     const categories = ['ALL', 'GENERAL', 'URGENT', 'MAINTENANCE', 'POLICY', 'RELEASE'];
     const priorities = ['ALL', 'NORMAL', 'HIGH', 'URGENT', 'LOW'];
     const priorityStyles: any = {
-        URGENT: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-800',
-        HIGH: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800',
-        NORMAL: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800',
+        URGENT: 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary',
+        HIGH: 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary',
+        NORMAL: 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary dark:border-primary',
         LOW: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
     };
     const categoryStyles: any = {
         GENERAL: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200',
-        URGENT: 'bg-red-100 text-red-800 dark:bg-red-900/60 dark:text-red-200',
-        MAINTENANCE: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200',
-        POLICY: 'bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200',
-        RELEASE: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200',
+        URGENT: 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80',
+        MAINTENANCE: 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80',
+        POLICY: 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80',
+        RELEASE: 'bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80',
     };
     const effectiveDev = currentDeveloper || user;
     return (<div className="w-full space-y-5">
@@ -178,7 +180,7 @@ export default function DeveloperNoticeBoardPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
             <span className="text-xs font-normal">Total Bulletins</span>
-            <FiBell className="text-blue-500 text-sm"/>
+            <FiBell className="text-primary text-sm"/>
           </div>
           <div className="text-xl font-medium text-slate-900 dark:text-white">
             {stats.total_notices}
@@ -189,7 +191,7 @@ export default function DeveloperNoticeBoardPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
             <span className="text-xs font-normal">Pinned Notices</span>
-            <FiBookmark className="text-amber-500 text-sm"/>
+            <FiBookmark className="text-secondary text-sm"/>
           </div>
           <div className="text-xl font-medium text-slate-900 dark:text-white">
             {stats.pinned_notices}
@@ -200,7 +202,7 @@ export default function DeveloperNoticeBoardPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
             <span className="text-xs font-normal">Urgent Alerts</span>
-            <FiAlertCircle className="text-red-500 text-sm"/>
+            <FiAlertCircle className="text-secondary text-sm"/>
           </div>
           <div className="text-xl font-medium text-slate-900 dark:text-white">
             {stats.urgent_notices}
@@ -211,7 +213,7 @@ export default function DeveloperNoticeBoardPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
             <span className="text-xs font-normal">Role Updates</span>
-            <FiUser className="text-emerald-500 text-sm"/>
+            <FiUser className="text-primary text-sm"/>
           </div>
           <div className="text-xl font-medium text-slate-900 dark:text-white">
             {stats.my_role_notices}
@@ -282,12 +284,12 @@ export default function DeveloperNoticeBoardPage() {
                     String(notice.target_role).toLowerCase() === String(effectiveDev.roleName).toLowerCase() ||
                     String(notice.target_role).toLowerCase() === String(effectiveDev.roleSlug).toLowerCase());
                 return (<div key={notice.id} className={`bg-white dark:bg-slate-900 border rounded shadow-xs p-5 transition-all space-y-3 ${isPinned
-                        ? 'border-amber-300 dark:border-amber-700/60 ring-1 ring-amber-200/50 dark:ring-amber-900/30'
+                        ? 'border-secondary/40 dark:border-secondary ring-1 ring-secondary/25 dark:ring-secondary'
                         : 'border-slate-200 dark:border-slate-800'}`}>
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {isPinned && (<span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 text-[10px] font-medium">
+                      {isPinned && (<span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 text-[10px] font-medium">
                           <FiBookmark className="text-[10px]"/>
                           <span>Pinned Announcement</span>
                         </span>)}
@@ -305,7 +307,7 @@ export default function DeveloperNoticeBoardPage() {
                         <span>Target: {notice.target_role || 'All Roles'}</span>
                       </span>
 
-                      {isTargetMyRole && (<span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 text-[10px] font-medium">
+                      {isTargetMyRole && (<span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary text-[10px] font-medium">
                           <FiCheck className="text-[10px]"/>
                           <span>For Your Role</span>
                         </span>)}
@@ -318,8 +320,8 @@ export default function DeveloperNoticeBoardPage() {
 
                   <button type="button" onClick={() => handleCopyNotice(notice)} className="self-start px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-normal transition-colors cursor-pointer flex items-center gap-1">
                     {copiedId === notice.id ? (<>
-                        <FiCheck className="text-emerald-500 text-xs"/>
-                        <span className="text-emerald-600">Copied</span>
+                        <FiCheck className="text-primary text-xs"/>
+                        <span className="text-primary">Copied</span>
                       </>) : (<>
                         <FiCopy className="text-xs"/>
                         <span>Copy</span>
@@ -327,7 +329,7 @@ export default function DeveloperNoticeBoardPage() {
                   </button>
                 </div>
 
-                <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal leading-relaxed prose prose-xs sm:prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: notice.content }}/>
+                <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal leading-relaxed prose prose-xs sm:prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeHtml(notice.content) }}/>
 
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400 font-normal">
                   <div className="flex items-center gap-2">
@@ -343,7 +345,7 @@ export default function DeveloperNoticeBoardPage() {
                       <span>{new Date(notice.created_at).toLocaleDateString()}</span>
                     </div>
 
-                    {notice.expires_at && (<div className="flex items-center gap-1 text-amber-500">
+                    {notice.expires_at && (<div className="flex items-center gap-1 text-secondary">
                         <FiAlertCircle className="text-xs"/>
                         <span>Valid until: {new Date(notice.expires_at).toLocaleDateString()}</span>
                       </div>)}

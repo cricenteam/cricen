@@ -8,7 +8,7 @@ import { emitSupportMessage } from 'src/lib/realtime/socketServer';
 import { notifyCreator } from 'src/lib/notifications/service';
 export async function POST(request: any, context: any) {
     try {
-        const auth = await hasModulePermission(request, 'support');
+        const auth = await hasModulePermission(request, 'support', 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Permission support required to send messages.' }, { status: auth.status || 403 });
         }

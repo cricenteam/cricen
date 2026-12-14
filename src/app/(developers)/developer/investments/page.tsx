@@ -224,7 +224,7 @@ export default function DeveloperInvestmentsPage() {
   return (
     <div className="w-full space-y-4 text-xs text-slate-800 dark:text-slate-200">
       {toastMessage && (
-        <div className="p-3 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-medium flex items-center justify-between">
+        <div className="p-3 rounded bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80 font-medium flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BiCheckCircle className="text-sm" />
             <span>{toastMessage}</span>
@@ -236,7 +236,7 @@ export default function DeveloperInvestmentsPage() {
       )}
 
       {errorMessage && (
-        <div className="p-3 rounded bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 font-medium flex items-center justify-between">
+        <div className="p-3 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80 font-medium flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BiInfoCircle className="text-sm" />
             <span>{errorMessage}</span>
@@ -272,7 +272,7 @@ export default function DeveloperInvestmentsPage() {
               setShowInvestPanel(false);
               setShowWithdrawPanel(!showWithdrawPanel);
             }}
-            className="px-3 py-1.5 rounded border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-medium cursor-pointer flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded border border-secondary/25 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 text-xs font-medium cursor-pointer flex items-center gap-1.5"
           >
             <BiMoneyWithdraw className="text-sm" />
             <span>{showWithdrawPanel ? 'Close Withdraw' : 'Withdraw Capital'}</span>
@@ -327,9 +327,9 @@ export default function DeveloperInvestmentsPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-normal">External Funding</span>
-            <BiTrendingUp className="text-sm text-emerald-500" />
+            <BiTrendingUp className="text-sm text-primary" />
           </div>
-          <div className="text-lg font-medium text-emerald-600 dark:text-emerald-400">
+          <div className="text-lg font-medium text-primary dark:text-primary">
             ৳{Number(stats.totalExternalCapital || 0).toLocaleString()}
           </div>
           <span className="text-[11px] text-slate-400 font-normal">{stats.investmentCount} recorded entries</span>
@@ -338,9 +338,9 @@ export default function DeveloperInvestmentsPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-normal">Reinvested Profits</span>
-            <BiCertification className="text-sm text-indigo-500" />
+            <BiCertification className="text-sm text-primary" />
           </div>
-          <div className="text-lg font-medium text-indigo-600 dark:text-indigo-400">
+          <div className="text-lg font-medium text-primary dark:text-primary">
             ৳{Number(stats.totalReinvestedDividends || 0).toLocaleString()}
           </div>
           <span className="text-[11px] text-slate-400 font-normal">Compounded Equity</span>
@@ -349,7 +349,7 @@ export default function DeveloperInvestmentsPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-normal">Platform Cash Balance</span>
-            <BiDollarCircle className="text-sm text-amber-500" />
+            <BiDollarCircle className="text-sm text-secondary" />
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
             ৳{Number(bdtBal?.available_balance || 0).toLocaleString()}
@@ -584,7 +584,7 @@ export default function DeveloperInvestmentsPage() {
             <button
               type="submit"
               disabled={withdrawing}
-              className="px-4 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+              className="px-4 py-1.5 rounded bg-secondary hover:bg-secondary text-white text-xs font-medium cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               {withdrawing && <BiLoaderAlt className="animate-spin text-sm" />}
               <span>Withdraw &amp; Adjust Shares</span>
@@ -697,7 +697,7 @@ export default function DeveloperInvestmentsPage() {
                         </td>
                         <td className="py-2.5 px-3">
                           {inv.is_dividend_reinvestment ? (
-                            <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-400">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/25 dark:bg-primary/90 dark:text-primary">
                               DIVIDEND REINVEST
                             </span>
                           ) : (
@@ -712,7 +712,7 @@ export default function DeveloperInvestmentsPage() {
                         <td className="py-2.5 px-3 text-right font-mono font-medium text-slate-900 dark:text-white">
                           {Number(inv.share_percentage || 0).toFixed(3)}%
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-medium text-emerald-600 dark:text-emerald-400">
+                        <td className="py-2.5 px-3 text-right font-mono font-medium text-primary dark:text-primary">
                           +{sym}{Number(inv.investment_amount || 0).toLocaleString()}
                         </td>
                         <td className="py-2.5 px-3 text-[11px] font-mono text-slate-500">
@@ -747,7 +747,7 @@ export default function DeveloperInvestmentsPage() {
                     <td className="py-2.5 px-3">{sh.class_name} ({sh.class_code})</td>
                     <td className="py-2.5 px-3 text-right font-mono font-medium">{Number(sh.number_of_shares).toLocaleString()}</td>
                     <td className="py-2.5 px-3 text-right font-mono">৳{Number(sh.issue_price_per_share).toFixed(2)}</td>
-                    <td className="py-2.5 px-3 text-right font-mono font-medium text-emerald-600 dark:text-emerald-400">৳{Number(sh.total_amount_paid).toLocaleString()}</td>
+                    <td className="py-2.5 px-3 text-right font-mono font-medium text-primary dark:text-primary">৳{Number(sh.total_amount_paid).toLocaleString()}</td>
                     <td className="py-2.5 px-3 text-slate-500">{new Date(sh.issue_date).toLocaleDateString()}</td>
                   </tr>
                 ))}

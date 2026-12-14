@@ -92,7 +92,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'tasks');
+        const auth = await hasModulePermission(request, 'tasks', 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Forbidden: Permission tasks required to create tasks.' }, { status: auth.status || 403 });
         }

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { hasModulePermission } from 'src/lib/middleware/developer';
-import { queryDb } from 'src/lib/database/db';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import { generateToken } from 'src/lib/utils/random';
 
 export async function GET(request: any) {
@@ -102,7 +102,7 @@ export async function GET(request: any) {
 
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'payroll');
+        const auth = await hasModulePermission(request, 'payroll', 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -129,9 +129,8 @@ export async function POST(request: any) {
         const txnRef = transaction_reference || `PAY-${generateToken(8).toUpperCase()}`;
         const devUserId = auth.staff?.id || auth.developer?.id || auth.user?.id || null;
 
-        await queryDb('BEGIN');
-        try {
-            const paymentRes = await queryDb(`INSERT INTO payroll_payments 
+        const { payment, expense } = await withTransaction(async (client: any) => {
+            const paymentRes = await client.query(`INSERT INTO payroll_payments 
            (developer_payroll_id, payroll_id, developer_id, amount, payment_method, transaction_reference, status, processed_by_developer_id, receipt_url, notes)
            VALUES ($1, $2, $3, $4, $5, $6, 'COMPLETED', $7, $8, $9)
            RETURNING *`, [
@@ -148,19 +147,19 @@ export async function POST(request: any) {
 
             const payrollPayment = paymentRes.rows[0];
 
-            await queryDb("UPDATE developer_payrolls SET payment_status = 'PAID' WHERE id = $1", [item.id]);
-            const unpaidCheck = await queryDb("SELECT COUNT(*)::int AS count FROM developer_payrolls WHERE payroll_id = $1 AND payment_status != 'PAID'", [item.payroll_id]);
+            await client.query("UPDATE developer_payrolls SET payment_status = 'PAID' WHERE id = $1", [item.id]);
+            const unpaidCheck = await client.query("SELECT COUNT(*)::int AS count FROM developer_payrolls WHERE payroll_id = $1 AND payment_status != 'PAID'", [item.payroll_id]);
             if (unpaidCheck.rows[0].count === 0) {
-                await queryDb("UPDATE payrolls SET status = 'PAID' WHERE id = $1", [item.payroll_id]);
+                await client.query("UPDATE payrolls SET status = 'PAID' WHERE id = $1", [item.payroll_id]);
             }
             else {
-                await queryDb("UPDATE payrolls SET status = 'APPROVED' WHERE id = $1 AND status = 'DRAFT'", [item.payroll_id]);
+                await client.query("UPDATE payrolls SET status = 'APPROVED' WHERE id = $1 AND status = 'DRAFT'", [item.payroll_id]);
             }
 
             const expenseCode = `EXP-SAL-${payrollPayment.id}-${generateToken(4).toUpperCase()}`;
             const expenseTitle = `Developer Salary: ${item.developer_name} (${item.payroll_title})`;
 
-            const expRes = await queryDb(`
+            const expRes = await client.query(`
               INSERT INTO expenses (
                 expense_code, title, category, amount, currency, expense_date,
                 status, payee_name, payee_type, developer_id, payroll_payment_id,
@@ -180,13 +179,13 @@ export async function POST(request: any) {
                 notes || `Salary payment disbursement ref ${txnRef}`,
             ]);
 
-            const expense = expRes.rows[0];
+            const expRow = expRes.rows[0];
 
-            const balRes = await queryDb('SELECT available_balance FROM platform_balances WHERE currency = $1 LIMIT 1', [currency]);
+            const balRes = await client.query('SELECT available_balance FROM platform_balances WHERE currency = $1 FOR UPDATE', [currency]);
             const currentBal = balRes.rows.length > 0 ? Number(balRes.rows[0].available_balance) : 0;
             const newBalance = currentBal - payAmount;
 
-            await queryDb(`
+            await client.query(`
               INSERT INTO platform_balances (currency, total_revenue, available_balance, pending_balance, total_withdrawn)
               VALUES ($1, 0.00, $2, 0.00, 0.00)
               ON CONFLICT (currency) DO UPDATE 
@@ -194,7 +193,7 @@ export async function POST(request: any) {
                   updated_at = CURRENT_TIMESTAMP
             `, [currency, newBalance, payAmount]);
 
-            const cfRes = await queryDb(`
+            const cfRes = await client.query(`
               INSERT INTO cashflows (
                 title, category, flow_type, amount, currency, balance_after,
                 reference_type, reference_id, developer_id, payment_method, metadata
@@ -205,7 +204,7 @@ export async function POST(request: any) {
                 payAmount,
                 currency,
                 newBalance,
-                expense.id,
+                expRow.id,
                 item.developer_id,
                 method,
                 JSON.stringify({
@@ -216,13 +215,13 @@ export async function POST(request: any) {
             ]);
 
             const expTxNumber = `EXPTXN-SAL-${payrollPayment.id}-${Date.now().toString().slice(-4)}`;
-            await queryDb(`
+            await client.query(`
               INSERT INTO expense_transactions (
                 expense_id, transaction_number, amount, currency, payment_method,
                 payment_reference, paid_by_developer_id, cashflow_id, notes
               ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
             `, [
-                expense.id,
+                expRow.id,
                 expTxNumber,
                 payAmount,
                 currency,
@@ -233,17 +232,15 @@ export async function POST(request: any) {
                 notes || `Auto-logged from Payroll Payment #${payrollPayment.id}`,
             ]);
 
-            await queryDb('COMMIT');
-            return NextResponse.json({
-                success: true,
-                payment: payrollPayment,
-                expense,
-                message: 'Salary payment recorded, expense transaction created, and platform balance updated.',
-            });
-        } catch (err: any) {
-            await queryDb('ROLLBACK');
-            throw err;
-        }
+            return { payment: payrollPayment, expense: expRow };
+        });
+
+        return NextResponse.json({
+            success: true,
+            payment,
+            expense,
+            message: 'Salary payment recorded, expense transaction created, and platform balance updated.',
+        });
     }
     catch (error: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -252,7 +249,7 @@ export async function POST(request: any) {
 
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'payroll');
+        const auth = await hasModulePermission(request, 'payroll', 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -261,43 +258,41 @@ export async function DELETE(request: any) {
         if (!id) {
             return NextResponse.json({ success: false, error: 'Payment ID is required.' }, { status: 400 });
         }
-        const payRes = await queryDb('SELECT developer_payroll_id, payroll_id, amount FROM payroll_payments WHERE id = $1', [id]);
-        if (payRes.rows.length === 0) {
-            return NextResponse.json({ success: false, error: 'Payment record not found.' }, { status: 404 });
-        }
-        const { developer_payroll_id, payroll_id, amount } = payRes.rows[0];
-
-        await queryDb('BEGIN');
-        try {
-            const expRes = await queryDb('SELECT id, currency FROM expenses WHERE payroll_payment_id = $1 LIMIT 1', [id]);
+        const notFound = await withTransaction(async (client: any) => {
+            const payRes = await client.query('SELECT developer_payroll_id, payroll_id, amount FROM payroll_payments WHERE id = $1 FOR UPDATE', [id]);
+            if (payRes.rows.length === 0) {
+                return true;
+            }
+            const { developer_payroll_id, payroll_id, amount } = payRes.rows[0];
+            const expRes = await client.query('SELECT id, currency FROM expenses WHERE payroll_payment_id = $1 LIMIT 1', [id]);
             if (expRes.rows.length > 0) {
                 const exp = expRes.rows[0];
                 const curr = exp.currency || 'BDT';
                 const payAmt = Number(amount || 0);
-                await queryDb(`
+                await client.query(`
                   UPDATE platform_balances
                   SET available_balance = available_balance + $1, updated_at = CURRENT_TIMESTAMP
                   WHERE currency = $2
                 `, [payAmt, curr]);
 
-                await queryDb('DELETE FROM expense_transactions WHERE expense_id = $1', [exp.id]);
-                await queryDb('DELETE FROM cashflows WHERE reference_type = $1 AND reference_id = $2', ['expense', exp.id]);
-                await queryDb('DELETE FROM expenses WHERE id = $1', [exp.id]);
+                await client.query('DELETE FROM expense_transactions WHERE expense_id = $1', [exp.id]);
+                await client.query('DELETE FROM cashflows WHERE reference_type = $1 AND reference_id = $2', ['expense', exp.id]);
+                await client.query('DELETE FROM expenses WHERE id = $1', [exp.id]);
             }
 
-            await queryDb('DELETE FROM payroll_payments WHERE id = $1', [id]);
-            await queryDb("UPDATE developer_payrolls SET payment_status = 'UNPAID' WHERE id = $1", [developer_payroll_id]);
-            await queryDb("UPDATE payrolls SET status = 'APPROVED' WHERE id = $1 AND status = 'PAID'", [payroll_id]);
+            await client.query('DELETE FROM payroll_payments WHERE id = $1', [id]);
+            await client.query("UPDATE developer_payrolls SET payment_status = 'UNPAID' WHERE id = $1", [developer_payroll_id]);
+            await client.query("UPDATE payrolls SET status = 'APPROVED' WHERE id = $1 AND status = 'PAID'", [payroll_id]);
+            return false;
+        });
 
-            await queryDb('COMMIT');
-            return NextResponse.json({
-                success: true,
-                message: 'Payment record and associated expense transaction reversed successfully.',
-            });
-        } catch (err: any) {
-            await queryDb('ROLLBACK');
-            throw err;
+        if (notFound) {
+            return NextResponse.json({ success: false, error: 'Payment record not found.' }, { status: 404 });
         }
+        return NextResponse.json({
+            success: true,
+            message: 'Payment record and associated expense transaction reversed successfully.',
+        });
     }
     catch (error: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });

@@ -5,6 +5,7 @@ import LoadingScreen from 'src/component/common/LoadingScreen';
 export default function PurchasesPage() {
     const [purchases, setPurchases] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [statusFilter, setStatusFilter] = useState<any>('ALL');
     const [editingPurchase, setEditingPurchase] = useState<any>(null);
@@ -80,8 +81,7 @@ export default function PurchasesPage() {
         }
     };
     const handleDelete = async (id: any) => {
-        if (!true)
-            return;
+        
         setDeletingId(id);
         try {
             const res = await fetch(`/api/marketing/developer/purchases?id=${id}`, {
@@ -136,9 +136,9 @@ export default function PurchasesPage() {
     const completedCount = purchases.filter((pu: any) => ['completed', 'active'].includes(String(pu.status || '').toLowerCase())).length;
     const unpaidCount = purchases.filter((pu: any) => ['unpaid', 'pending'].includes(String(pu.status || '').toLowerCase())).length;
     return (<div className="w-full space-y-4">
-      {toastMessage && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-normal flex items-center justify-between">
+      {toastMessage && (<div className="p-3 rounded bg-primary/10 border border-primary/25 text-primary text-xs font-normal flex items-center justify-between">
           <span>{toastMessage}</span>
-          <button type="button" onClick={() => setToastMessage('')} className="text-emerald-700 hover:underline text-xs font-medium cursor-pointer">
+          <button type="button" onClick={() => setToastMessage('')} className="text-primary hover:underline text-xs font-medium cursor-pointer">
             Dismiss
           </button>
         </div>)}
@@ -173,13 +173,13 @@ export default function PurchasesPage() {
           </p>
         </div>
         <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-emerald-600 dark:text-emerald-400">Completed Purchases</span>
-          <div className="text-base font-semibold text-emerald-700 dark:text-emerald-400">{completedCount}</div>
+          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">Completed Purchases</span>
+          <div className="text-base font-semibold text-primary dark:text-primary">{completedCount}</div>
           <p className="text-[11px] text-slate-400">Active and delivered orders</p>
         </div>
         <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-amber-600 dark:text-amber-400">Awaiting Payment</span>
-          <div className="text-base font-semibold text-amber-700 dark:text-amber-400">{unpaidCount}</div>
+          <span className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary">Awaiting Payment</span>
+          <div className="text-base font-semibold text-secondary dark:text-secondary">{unpaidCount}</div>
           <p className="text-[11px] text-slate-400">Unpaid invoices pending settlement</p>
         </div>
       </div>
@@ -265,10 +265,10 @@ export default function PurchasesPage() {
 
                       <td className="py-2.5">
                         <span className={`inline-flex items-center px-1.5 py-0.2 rounded border text-[9px] font-medium uppercase ${isComp
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    ? 'bg-primary/10 text-primary border-primary/25'
                     : isPend
-                        ? 'bg-amber-50 text-amber-700 border-amber-200'
-                        : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+                        ? 'bg-secondary/10 text-secondary border-secondary/25'
+                        : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                           {pu.status}
                         </span>
                       </td>
@@ -294,9 +294,9 @@ export default function PurchasesPage() {
                 }} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer" title="Edit order status">
                             Status
                           </button>
-                          <button type="button" disabled={deletingId === pu.id} onClick={() => handleDelete(pu.id)} className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition-colors cursor-pointer" title="Delete order">
+                          {confirmInlineDeleteKey === ("handleDelete:" + String(pu.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(pu.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(pu.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer" title="Delete order">
                             Delete
-                          </button>
+                          </button>)}
                         </div>
                       </td>
                     </tr>);
@@ -306,8 +306,7 @@ export default function PurchasesPage() {
         </div>
       </div>
 
-      {editingPurchase && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
-          <div className="bg-white dark:bg-slate-900 rounded p-4 max-w-md w-full shadow-lg space-y-4 border border-slate-200 dark:border-slate-800">
+      {editingPurchase && (<div className="bg-white dark:bg-slate-900 rounded p-4 w-full shadow-xs space-y-4 border border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Update Purchase Status</h3>
@@ -339,7 +338,6 @@ export default function PurchasesPage() {
                 </button>
               </div>
             </form>
-          </div>
         </div>)}
     </div>);
 }

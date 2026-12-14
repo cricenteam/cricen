@@ -10,6 +10,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
   const paymentId = resolvedParams?.paymentId;
 
   const [payment, setPayment] = useState<any>(null);
+  const [merchantConfigured, setMerchantConfigured] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
   const [initiating, setInitiating] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
@@ -34,6 +35,9 @@ export default function CreatorPaymentPayPage({ params }: any) {
         .then((res) => res.json())
         .then((data) => {
           if (!isMounted) return;
+          if (typeof data.merchantConfigured === 'boolean') {
+            setMerchantConfigured(data.merchantConfigured);
+          }
           if (data.success && data.payment) {
             setPayment(data.payment);
           } else {
@@ -71,6 +75,9 @@ export default function CreatorPaymentPayPage({ params }: any) {
       });
 
       const data = await res.json();
+      if (typeof data.merchantConfigured === 'boolean') {
+        setMerchantConfigured(data.merchantConfigured);
+      }
       if (data.success && data.gatewayUrl) {
         window.location.href = data.gatewayUrl;
         return;
@@ -104,7 +111,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
           </Link>
         </div>
 
-        <div className="p-4 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+        <div className="p-4 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
           {error || 'Invoice record not found.'}
         </div>
       </div>
@@ -139,10 +146,10 @@ export default function CreatorPaymentPayPage({ params }: any) {
             <span
               className={`text-[9px] font-medium px-1.5 py-0.2 rounded border uppercase ${
                 isAlreadyPaid
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  ? 'bg-primary/10 text-primary border-primary/20'
                   : isFailedOrCancelled
-                  ? 'bg-rose-50 text-rose-700 border-rose-200'
-                  : 'bg-amber-50 text-amber-700 border-amber-200'
+                  ? 'bg-secondary/10 text-secondary border-secondary/30'
+                  : 'bg-slate-100 text-slate-700 border-slate-200'
               }`}
             >
               {payment.status || 'unpaid'}
@@ -170,7 +177,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
       </div>
 
       {error && (
-        <div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+        <div className="p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
           {error}
         </div>
       )}
@@ -244,7 +251,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
               </span>
             </div>
             {discountAmount > 0 && (
-              <div className="flex justify-between text-emerald-700">
+              <div className="flex justify-between text-primary">
                 <span>Promo Discount</span>
                 <span className="font-mono font-medium">
                   -{symbol}{discountAmount.toLocaleString()} {currency}
@@ -260,19 +267,41 @@ export default function CreatorPaymentPayPage({ params }: any) {
           </div>
 
           {isAlreadyPaid ? (
-            <div className="p-4 rounded bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-4 rounded bg-primary/5 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p className="font-semibold text-emerald-900">Invoice Paid &amp; Verified</p>
-                <p className="text-[11px] text-emerald-700">
+                <p className="font-semibold text-primary">Invoice Paid &amp; Verified</p>
+                <p className="text-[11px] text-slate-600">
                   This invoice has already been settled and your subscription is active.
                 </p>
               </div>
               <Link
                 href={`/creator/${creatorId}/payments/${paymentId}`}
-                className="px-3 py-1.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-center transition-colors shrink-0"
+                className="px-3 py-1.5 rounded bg-primary hover:bg-primary/90 text-white font-medium text-center transition-colors shrink-0"
               >
                 View Official Receipt &rarr;
               </Link>
+            </div>
+          ) : !merchantConfigured ? (
+            <div className="p-4 rounded bg-secondary/5 border border-secondary/30 space-y-3">
+              <div className="space-y-1">
+                <h3 className="text-xs font-semibold text-slate-900">
+                  Merchant Gateway Not Configured — Contact Support Panel
+                </h3>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  Online payment merchant processing is not active on this server yet. Please contact the Support Panel and share Invoice Ref <strong className="font-mono text-slate-900">#{payment.invoice_no || payment.id}</strong> (Payment ID <strong className="font-mono text-slate-900">#{payment.id}</strong>) so our team can assist you with payment verification and activation.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-secondary/20">
+                <span className="text-[11px] font-mono text-slate-600">
+                  Amount Due: {symbol}{totalAmount.toLocaleString()} {currency}
+                </span>
+                <Link
+                  href={`/creator/${creatorId}/tickets?subject=${encodeURIComponent(`Payment Settlement Request - Invoice #${payment.invoice_no || payment.id}`)}`}
+                  className="px-4 py-2 rounded bg-primary hover:bg-primary/90 text-white font-medium text-xs transition-colors shrink-0"
+                >
+                  Open Support Ticket &rarr;
+                </Link>
+              </div>
             </div>
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">

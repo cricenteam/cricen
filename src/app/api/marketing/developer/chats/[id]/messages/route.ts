@@ -37,7 +37,7 @@ export async function GET(request: any, { params }: any) {
               'file_size', ci.file_size
             )
           ) FILTER (WHERE ci.id IS NOT NULL),
-          '[]'::jsonb
+          '[]'::json
         ) AS images
       FROM chat_messages m
       JOIN developers d ON m.sender_developer_id = d.id
@@ -60,7 +60,7 @@ export async function GET(request: any, { params }: any) {
 }
 export async function POST(request: any, { params }: any) {
     try {
-        const auth = await hasModulePermission(request, 'chats');
+        const auth = await hasModulePermission(request, 'chats', 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Unauthorized' }, { status: auth.status || 401 });
         }

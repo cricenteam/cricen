@@ -62,7 +62,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'payroll');
+        const auth = await hasModulePermission(request, 'payroll', 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }

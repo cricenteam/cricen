@@ -16,6 +16,7 @@ export default function ClubMemberCardTemplateTable() {
     const [newHeight, setNewHeight] = useState<any>(54);
     const [newUnit, setNewUnit] = useState<string>('mm');
     const [isCreating, setIsCreating] = useState<boolean>(false);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | number | null>(null);
 
     const fetchTemplates = async () => {
         setLoading(true);
@@ -49,6 +50,7 @@ export default function ClubMemberCardTemplateTable() {
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteId(null);
                 toast.success(`Duplicated "${name}" successfully.`);
                 fetchTemplates();
             } else {
@@ -66,6 +68,7 @@ export default function ClubMemberCardTemplateTable() {
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteId(null);
                 toast.success(`Deleted template "${name}".`);
                 fetchTemplates();
             } else {
@@ -99,6 +102,7 @@ export default function ClubMemberCardTemplateTable() {
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteId(null);
                 toast.success('Template created! Opening Studio...');
                 setIsNewModalOpen(false);
                 setNewName('');
@@ -215,13 +219,32 @@ export default function ClubMemberCardTemplateTable() {
                                     >
                                         Duplicate
                                     </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleDelete(tpl.id, tpl.name)}
-                                        className="px-2 py-1 text-[11px] rounded border border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 cursor-pointer"
-                                    >
-                                        Delete
-                                    </button>
+                                    {confirmDeleteId === tpl.id ? (
+                                        <span className="inline-flex items-center gap-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDelete(tpl.id, tpl.name)}
+                                                className="px-2 py-1 text-[11px] rounded bg-secondary text-white font-medium cursor-pointer"
+                                            >
+                                                Confirm
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setConfirmDeleteId(null)}
+                                                className="px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+                                            >
+                                                Cancel
+                                            </button>
+                                        </span>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => setConfirmDeleteId(tpl.id)}
+                                            className="px-2 py-1 text-[11px] rounded border border-secondary/30 text-secondary hover:bg-secondary/10 cursor-pointer"
+                                        >
+                                            Delete
+                                        </button>
+                                    )}
                                 </div>
 
                                 <Link
@@ -237,8 +260,7 @@ export default function ClubMemberCardTemplateTable() {
             )}
 
             {isNewModalOpen && (
-                <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-md w-full p-5 space-y-4 shadow-xl">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 space-y-4 shadow-xs">
                         <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                                 Create Club Member Card Template
@@ -357,7 +379,6 @@ export default function ClubMemberCardTemplateTable() {
                             </div>
                         </form>
                     </div>
-                </div>
             )}
         </div>
     );

@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { getAuthenticatedUser, hashPassword, comparePassword, generateToken, setDeveloperSessionCookie, } from 'src/lib/middleware/developer';
+import { getAuthenticatedUser, getDeveloperRequestToken, hashPassword, comparePassword, generateToken, setDeveloperSessionCookie } from 'src/lib/middleware/developer';
 import { queryDb } from 'src/lib/database/db';
-import { inspectMalwareAndAttacks, generateSecureOtp, checkOtpDispatchRateLimit, recordOtpDispatch, getClientIp, } from 'src/lib/security/shield';
+import { inspectMalwareAndAttacks, generateSecureOtp, checkOtpDispatchRateLimit, recordOtpDispatch, getClientIp } from 'src/lib/security/shield';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { SITE_NAME } from 'src/lib/database/secret';
+import { invalidateDeveloperCache, invalidateDeveloperLoginSessionCache } from 'src/lib/redis/redisClient';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export async function GET(request: any) {
     try {
@@ -23,7 +24,7 @@ export async function GET(request: any) {
             return NextResponse.json({ success: false, error: 'Developer account not found.' }, { status: 404 });
         }
         const developer = devRes.rows[0];
-        const currentToken = authUser.token || '';
+        const currentToken = (await getDeveloperRequestToken(request)) || '';
         const sessionRes = await queryDb(`SELECT id, ip_address, user_agent, expires_at, last_active_at, created_at,
               CASE WHEN token = $2 THEN true ELSE false END AS is_current
        FROM developer_login_sessions
@@ -43,8 +44,8 @@ export async function GET(request: any) {
        ORDER BY m.name ASC`, [developer.id]).catch(() => ({ rows: [] }));
         rolePermissions = permRes.rows || [];
         const statsRes = await queryDb(`SELECT 
-        (SELECT COUNT(*)::int FROM support_tickets WHERE assigned_developer_id = $1) AS assigned_tickets,
-        (SELECT COUNT(*)::int FROM ticket_replies WHERE developer_id = $1) AS ticket_replies_count
+        (SELECT COUNT(*)::int FROM supports WHERE assigned_developer_id = $1) AS assigned_tickets,
+        (SELECT COUNT(*)::int FROM support_messages WHERE sender_type = 'developer' AND sender_id = $1) AS ticket_replies_count
       `, [developer.id]).catch(() => ({ rows: [{ assigned_tickets: 0, ticket_replies_count: 0 }] }));
         const stats = statsRes.rows[0] || { assigned_tickets: 0, ticket_replies_count: 0 };
         return NextResponse.json({
@@ -242,6 +243,10 @@ export async function PUT(request: any) {
             role: currentDev.role_slug || 'developer',
             role_name: currentDev.role_name || 'Developer',
         };
+        await invalidateDeveloperCache(authUser.id, currentDev.email);
+        if (emailChanged && newEmail) {
+            await invalidateDeveloperCache(authUser.id, newEmail);
+        }
         const response = NextResponse.json({
             success: true,
             message: 'Developer profile updated successfully.',
@@ -272,11 +277,16 @@ export async function PUT(request: any) {
         });
         if (emailChanged) {
             try {
+                const oldToken = (await getDeveloperRequestToken(request)) || '';
                 const refreshedToken = generateToken({ id: updatedDev.id, email: newEmail }, '7d');
-                await queryDb('UPDATE developer_login_sessions SET token = $1 WHERE developer_id = $2 AND is_active = TRUE', [
-                    refreshedToken,
-                    updatedDev.id,
-                ]).catch(() => { });
+                if (oldToken) {
+                    await queryDb('UPDATE developer_login_sessions SET token = $1, updated_at = CURRENT_TIMESTAMP WHERE developer_id = $2 AND token = $3 AND is_active = TRUE', [
+                        refreshedToken,
+                        updatedDev.id,
+                        oldToken,
+                    ]).catch(() => { });
+                    await invalidateDeveloperLoginSessionCache(updatedDev.id, oldToken);
+                }
                 await setDeveloperSessionCookie(response, refreshedToken);
             }
             catch (cookieErr: any) {
@@ -300,16 +310,18 @@ export async function DELETE(request: any) {
         const sessionId = searchParams.get('sessionId');
         const revokeOthers = searchParams.get('revokeOthers') === 'true';
         if (revokeOthers) {
-            const currentToken = authUser.token || '';
+            const currentToken = (await getDeveloperRequestToken(request)) || '';
             await queryDb(`UPDATE developer_login_sessions
          SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP
          WHERE developer_id = $1 AND token != $2`, [authUser.id, currentToken]);
+            await invalidateDeveloperLoginSessionCache(authUser.id);
             return NextResponse.json({ success: true, message: 'All other active sessions revoked successfully.' });
         }
         if (sessionId) {
             await queryDb(`UPDATE developer_login_sessions
          SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP
          WHERE developer_id = $1 AND id = $2`, [authUser.id, sessionId]);
+            await invalidateDeveloperLoginSessionCache(authUser.id);
             return NextResponse.json({ success: true, message: 'Session revoked successfully.' });
         }
         return NextResponse.json({ success: false, error: 'Session ID or action required.' }, { status: 400 });

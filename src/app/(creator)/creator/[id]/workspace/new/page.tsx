@@ -138,7 +138,7 @@ function VerificationUploadCard({
   return (
     <div className="space-y-1.5">
       <label className="block text-xs font-medium text-slate-700">
-        {label} {required && <span className="text-rose-500">*</span>}
+        {label} {required && <span className="text-secondary">*</span>}
       </label>
       {helperText && <span className="block text-[10px] text-slate-500">{helperText}</span>}
 
@@ -160,7 +160,7 @@ function VerificationUploadCard({
           />
         </label>
       ) : (
-        <div className="p-2.5 border border-emerald-200 bg-emerald-50/50 rounded space-y-2">
+        <div className="p-2.5 border border-primary/25 bg-primary/10 rounded space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               {!asset.isPdf && asset.previewUrl ? (
@@ -170,13 +170,13 @@ function VerificationUploadCard({
                   className="w-10 h-10 rounded object-cover border border-slate-200 bg-white shrink-0"
                 />
               ) : (
-                <div className="w-10 h-10 rounded bg-rose-100 text-rose-700 flex items-center justify-center text-[10px] font-medium font-mono shrink-0">
+                <div className="w-10 h-10 rounded bg-secondary/10 text-secondary flex items-center justify-center text-[10px] font-medium font-mono shrink-0">
                   PDF
                 </div>
               )}
               <div className="min-w-0">
                 <div className="text-xs font-medium text-slate-900 truncate">{asset.name || 'Selected File'}</div>
-                <div className="text-[10px] text-emerald-700 font-mono truncate">
+                <div className="text-[10px] text-primary font-mono truncate">
                   Ready to upload {asset.size ? `• ${asset.size}` : ''}
                 </div>
               </div>
@@ -184,14 +184,14 @@ function VerificationUploadCard({
             <button
               type="button"
               onClick={onRemove}
-              className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px] font-medium cursor-pointer shrink-0"
+              className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-[11px] font-medium cursor-pointer shrink-0"
             >
               Remove
             </button>
           </div>
-          <div className="flex items-center justify-between border-t border-emerald-100 pt-1.5 text-[11px]">
+          <div className="flex items-center justify-between border-t border-primary/25 pt-1.5 text-[11px]">
             {asset.previewUrl ? (
-              <a href={asset.previewUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline font-medium">
+              <a href={asset.previewUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline font-medium">
                 Preview File
               </a>
             ) : (
@@ -213,7 +213,7 @@ function VerificationUploadCard({
           </div>
         </div>
       )}
-      {asset.error && <div className="text-[11px] text-rose-600 font-medium">{asset.error}</div>}
+      {asset.error && <div className="text-[11px] text-secondary font-medium">{asset.error}</div>}
     </div>
   );
 }
@@ -747,11 +747,11 @@ export default function CreateWebsitePage() {
       </div>
 
       {!hasAvailableSlot ? (
-        <div className="bg-amber-50 border border-amber-200 rounded p-6 text-center space-y-3">
-          <h2 className="text-sm font-semibold text-amber-900">
+        <div className="bg-secondary/10 border border-secondary/25 rounded p-6 text-center space-y-3">
+          <h2 className="text-sm font-semibold text-secondary">
             {activeSubs.length === 0 ? 'Active Subscription Package Required' : 'Website Quota Reached'}
           </h2>
-          <p className="text-xs text-amber-800 max-w-md mx-auto">
+          <p className="text-xs text-secondary max-w-md mx-auto">
             {activeSubs.length === 0
               ? 'You currently have no active paid subscription. Purchase a package before creating a website.'
               : 'All active subscription packages in your account have reached their website limits.'}
@@ -785,7 +785,7 @@ export default function CreateWebsitePage() {
                     currentStep === st.num
                       ? 'border-slate-900 bg-slate-900 text-white font-semibold cursor-pointer'
                       : currentStep > st.num
-                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800 cursor-pointer'
+                      ? 'border-primary/40 bg-primary/10 text-primary cursor-pointer'
                       : st.enabled
                       ? 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer'
                       : 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
@@ -799,13 +799,13 @@ export default function CreateWebsitePage() {
           </div>
 
           {createError && (
-            <div className="p-3 rounded border bg-rose-50 border-rose-200 text-rose-700 text-xs font-medium">
+            <div className="p-3 rounded border bg-secondary/10 border-secondary/25 text-secondary text-xs font-medium">
               {createError}
             </div>
           )}
 
           {createSuccess && (
-            <div className="p-3 rounded border bg-emerald-50 border-emerald-200 text-emerald-700 text-xs font-medium">
+            <div className="p-3 rounded border bg-primary/10 border-primary/25 text-primary text-xs font-medium">
               {createSuccess}
             </div>
           )}
@@ -825,7 +825,7 @@ export default function CreateWebsitePage() {
               <form onSubmit={handleStep1Next} className="space-y-6">
                 <div className="space-y-3">
                   <label className="block text-xs font-semibold text-slate-900">
-                    A. Subscription Package <span className="text-rose-500">*</span>
+                    A. Subscription Package <span className="text-secondary">*</span>
                   </label>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {activeSubs.map((sub: any) => {
@@ -866,11 +866,11 @@ export default function CreateWebsitePage() {
                               </div>
                             </div>
                             {isFull ? (
-                              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-amber-50 text-amber-700 border-amber-200">
+                              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
                                 Limit Full
                               </span>
                             ) : (
-                              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200">
+                              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/25">
                                 Available ({allowed - used})
                               </span>
                             )}
@@ -888,7 +888,7 @@ export default function CreateWebsitePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="sm:col-span-2 space-y-1">
                       <label className="block text-xs font-medium text-slate-700">
-                        Institution / Website Name <span className="text-rose-500">*</span>
+                        Institution / Website Name <span className="text-secondary">*</span>
                       </label>
                       <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800" />
                     </div>
@@ -910,19 +910,19 @@ export default function CreateWebsitePage() {
                     </div>
                     <div className="space-y-1">
                       <label className="block text-xs font-medium text-slate-700">
-                        Official Contact Email <span className="text-rose-500">*</span>
+                        Official Contact Email <span className="text-secondary">*</span>
                       </label>
                       <input type="email" required value={contactEmail} onChange={(e: any) => setContactEmail(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800" />
                     </div>
                     <div className="space-y-1">
                       <label className="block text-xs font-medium text-slate-700">
-                        Official Contact Phone <span className="text-rose-500">*</span>
+                        Official Contact Phone <span className="text-secondary">*</span>
                       </label>
                       <input type="text" required value={contactPhone} onChange={(e: any) => setContactPhone(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-800" />
                     </div>
                     <div className="sm:col-span-2 space-y-1">
                       <label className="block text-xs font-medium text-slate-700">
-                        Campus Physical Address <span className="text-rose-500">*</span>
+                        Campus Physical Address <span className="text-secondary">*</span>
                       </label>
                       <textarea rows={2} required value={address} onChange={(e: any) => setAddress(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800 resize-none" />
                     </div>
@@ -949,7 +949,7 @@ export default function CreateWebsitePage() {
                             if (logoData.startsWith('blob:')) URL.revokeObjectURL(logoData);
                             setLogoFile(null);
                             setLogoData('');
-                          }} className="text-[11px] text-rose-600 cursor-pointer">
+                          }} className="text-[11px] text-secondary cursor-pointer">
                             Clear
                           </button>
                         )}
@@ -971,7 +971,7 @@ export default function CreateWebsitePage() {
                             if (faviconData.startsWith('blob:')) URL.revokeObjectURL(faviconData);
                             setFaviconFile(null);
                             setFaviconData('');
-                          }} className="text-[11px] text-rose-600 cursor-pointer">
+                          }} className="text-[11px] text-secondary cursor-pointer">
                             Clear
                           </button>
                         )}
@@ -1116,7 +1116,7 @@ export default function CreateWebsitePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="block text-xs font-medium text-slate-700">
-                      Creator National ID (NID) Number <span className="text-rose-500">*</span>
+                      Creator National ID (NID) Number <span className="text-secondary">*</span>
                     </label>
                     <input type="text" required value={creatorNid} onChange={(e: any) => setCreatorNid(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-800" />
                   </div>
@@ -1348,7 +1348,7 @@ export default function CreateWebsitePage() {
                             <button
                               type="button"
                               onClick={() => setSessions((prev) => prev.filter((_, i) => i !== idx))}
-                              className="px-2 py-1 rounded border border-rose-200 text-rose-600 text-[11px] cursor-pointer"
+                              className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
                             >
                               Remove
                             </button>
@@ -1436,7 +1436,7 @@ export default function CreateWebsitePage() {
                               <button
                                 type="button"
                                 onClick={() => setDepartments((prev) => prev.filter((_, i) => i !== idx))}
-                                className="px-2 py-1 rounded border border-rose-200 text-rose-600 text-[11px] cursor-pointer"
+                                className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
                               >
                                 Remove
                               </button>
@@ -1569,7 +1569,7 @@ export default function CreateWebsitePage() {
                             <button
                               type="button"
                               onClick={() => setClassesList((prev) => prev.filter((_, i) => i !== idx))}
-                              className="px-2 py-1 rounded border border-rose-200 text-rose-600 text-[11px] cursor-pointer"
+                              className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
                             >
                               Remove
                             </button>
@@ -1663,7 +1663,7 @@ export default function CreateWebsitePage() {
                             <button
                               type="button"
                               onClick={() => setSectionsList((prev) => prev.filter((_, i) => i !== idx))}
-                              className="px-2 py-1 rounded border border-rose-200 text-rose-600 text-[11px] cursor-pointer"
+                              className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
                             >
                               Remove
                             </button>
@@ -1784,7 +1784,7 @@ export default function CreateWebsitePage() {
                           <button
                             type="button"
                             onClick={() => setSubjectsList((prev) => prev.filter((_, i) => i !== idx))}
-                            className="px-2 py-1 rounded border border-rose-200 text-rose-600 text-[11px] cursor-pointer"
+                            className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
                           >
                             Remove
                           </button>
@@ -1810,7 +1810,7 @@ export default function CreateWebsitePage() {
                         }
                         className={`px-3 py-1.5 rounded border text-xs font-medium cursor-pointer ${
                           day.status === 'on'
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                            ? 'border-primary/40 bg-primary/10 text-primary'
                             : 'border-slate-200 bg-white text-slate-400'
                         }`}
                       >
@@ -1885,7 +1885,7 @@ export default function CreateWebsitePage() {
                           <button
                             type="button"
                             onClick={() => setPeriodsList((prev) => prev.filter((_, i) => i !== idx))}
-                            className="px-2 py-1 rounded border border-rose-200 text-rose-600 text-[11px] cursor-pointer"
+                            className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
                           >
                             Remove
                           </button>
@@ -1922,7 +1922,7 @@ export default function CreateWebsitePage() {
               <form onSubmit={handleFinalSubmit} className="space-y-6">
                 <div className="space-y-3">
                   <label className="block text-xs font-semibold text-slate-900 border-b border-slate-100 pb-1">
-                    Available Platform Subdomain <span className="text-rose-500">*</span>
+                    Available Platform Subdomain <span className="text-secondary">*</span>
                   </label>
 
                   <div className="space-y-2">
@@ -1937,11 +1937,11 @@ export default function CreateWebsitePage() {
                         }}
                         className={`flex-1 bg-white border rounded-l px-3 py-1.5 text-xs font-mono text-slate-900 focus:outline-none ${
                           isSubdomainClaimed
-                            ? 'border-emerald-500 bg-emerald-50/30'
+                            ? 'border-primary bg-primary/10'
                             : domainStatus.state === 'available'
-                            ? 'border-blue-400 bg-blue-50/20'
+                            ? 'border-primary/40 bg-primary/10'
                             : domainStatus.state === 'taken' || domainStatus.state === 'invalid'
-                            ? 'border-rose-400 bg-rose-50/20'
+                            ? 'border-secondary/40 bg-secondary/10'
                             : 'border-slate-300'
                         }`}
                       />
@@ -1954,16 +1954,16 @@ export default function CreateWebsitePage() {
                       <div>
                         {domainStatus.state === 'checking' && <span className="text-[11px] text-slate-500 font-mono">Checking availability...</span>}
                         {!isSubdomainClaimed && domainStatus.state === 'available' && (
-                          <span className="text-[11px] text-emerald-700 font-medium">{domainStatus.message}</span>
+                          <span className="text-[11px] text-primary font-medium">{domainStatus.message}</span>
                         )}
                         {domainStatus.state === 'taken' && (
-                          <span className="text-[11px] text-rose-700 font-medium">{domainStatus.message}</span>
+                          <span className="text-[11px] text-secondary font-medium">{domainStatus.message}</span>
                         )}
                         {domainStatus.state === 'invalid' && (
-                          <span className="text-[11px] text-amber-700 font-medium">{domainStatus.message}</span>
+                          <span className="text-[11px] text-secondary font-medium">{domainStatus.message}</span>
                         )}
                         {isSubdomainClaimed && (
-                          <span className="text-[11px] font-semibold text-emerald-700">
+                          <span className="text-[11px] font-semibold text-primary">
                             Subdomain Claimed: {subdomain}.{baseDomain}
                           </span>
                         )}
@@ -1976,7 +1976,7 @@ export default function CreateWebsitePage() {
                             setIsSubdomainClaimed(true);
                             setCreateError('');
                           }}
-                          className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs cursor-pointer"
+                          className="px-3 py-1 rounded bg-primary hover:bg-primary text-white font-semibold text-xs cursor-pointer"
                         >
                           Claim This Subdomain
                         </button>
@@ -2010,7 +2010,7 @@ export default function CreateWebsitePage() {
                     </div>
                     <div>
                       <span className="text-slate-500 block">Subdomain</span>
-                      <span className="text-emerald-700 font-mono font-medium">{subdomain}.{baseDomain}</span>
+                      <span className="text-primary font-mono font-medium">{subdomain}.{baseDomain}</span>
                     </div>
                     <div>
                       <span className="text-slate-500 block">Primary Hierarchy</span>

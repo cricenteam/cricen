@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 import { recalculateCapTable, SHARE_NOMINAL_PRICE } from 'src/lib/equity/capTableEngine';
 import { generateToken } from 'src/lib/utils/random';
@@ -147,16 +147,15 @@ export async function POST(request: any) {
 
     const sharesAllocated = Math.max(1, Math.round(amount / SHARE_NOMINAL_PRICE));
 
-    await queryDb('BEGIN');
-    try {
+    const result = await withTransaction(async (client: any) => {
       let cashflowId: number | null = null;
 
       if (!isDividendReinvestment) {
-        const balRes = await queryDb('SELECT available_balance FROM platform_balances WHERE currency = $1 LIMIT 1', [currency]);
+        const balRes = await client.query('SELECT available_balance FROM platform_balances WHERE currency = $1 FOR UPDATE', [currency]);
         const currentBal = balRes.rows.length > 0 ? Number(balRes.rows[0].available_balance) : 0;
         const newBal = currentBal + amount;
 
-        await queryDb(`
+        await client.query(`
           INSERT INTO platform_balances (currency, total_revenue, available_balance, pending_balance, total_withdrawn)
           VALUES ($1, 0.00, $2, 0.00, 0.00)
           ON CONFLICT (currency) DO UPDATE 
@@ -164,7 +163,7 @@ export async function POST(request: any) {
               updated_at = CURRENT_TIMESTAMP
         `, [currency, newBal, amount]);
 
-        const cfRes = await queryDb(`
+        const cfRes = await client.query(`
           INSERT INTO cashflows (
             title, category, flow_type, amount, currency, balance_after,
             reference_type, reference_id, developer_id, payment_method, metadata
@@ -184,7 +183,7 @@ export async function POST(request: any) {
         cashflowId = Number(cfRes.rows[0].id);
       }
 
-      const invRes = await queryDb(`
+      const invRes = await client.query(`
         INSERT INTO investments (
           round_name, shareholder_id, share_class_id, investment_amount, currency,
           valuation_pre_money, valuation_post_money, shares_allocated,
@@ -213,7 +212,7 @@ export async function POST(request: any) {
 
       if (shareClassId) {
         const certNumber = `CERT-${new Date().getFullYear()}-${generateToken(6).toUpperCase()}`;
-        await queryDb(`
+        await client.query(`
           INSERT INTO shares (
             certificate_number, shareholder_id, share_class_id, number_of_shares,
             issue_price_per_share, total_amount_paid, currency, issue_date, status, notes
@@ -231,30 +230,27 @@ export async function POST(request: any) {
         ]);
       }
 
-      await queryDb(`
+      await client.query(`
         UPDATE shareholders
         SET total_invested = COALESCE(total_invested, 0) + $1,
             updated_at = CURRENT_TIMESTAMP
         WHERE id = $2
       `, [amount, shareholderId]);
 
-      const capSummary = await recalculateCapTable();
+      const capSummary = await recalculateCapTable(client);
 
-      const updatedShRes = await queryDb('SELECT share_percentage FROM shareholders WHERE id = $1', [shareholderId]);
+      const updatedShRes = await client.query('SELECT share_percentage FROM shareholders WHERE id = $1', [shareholderId]);
       const finalPct = Number(updatedShRes.rows[0]?.share_percentage || 0);
-      await queryDb('UPDATE investments SET share_percentage = $1 WHERE id = $2', [finalPct, investment.id]);
+      await client.query('UPDATE investments SET share_percentage = $1 WHERE id = $2', [finalPct, investment.id]);
 
-      await queryDb('COMMIT');
-      return NextResponse.json({
-        success: true,
-        message: `Investment of ${amount} ${currency} recorded for ${shareholder.name}. Cap table equity dynamically updated.`,
-        investment: { ...investment, share_percentage: finalPct },
-        capSummary,
-      }, { status: 201 });
-    } catch (err: any) {
-      await queryDb('ROLLBACK');
-      throw err;
-    }
+      return { investment: { ...investment, share_percentage: finalPct }, capSummary };
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: `Investment of ${amount} ${currency} recorded for ${shareholder.name}. Cap table equity dynamically updated.`,
+      ...result,
+    }, { status: 201 });
   } catch (error: any) {
     console.error('Investments POST error:', error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

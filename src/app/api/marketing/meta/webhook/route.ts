@@ -82,15 +82,13 @@ export async function POST(request: any) {
             }
             catch { }
         }
-        if (META_APP_SECRET || signature) {
-            if (!signature) {
-                console.warn('Meta webhook POST rejected: Missing X-Hub-Signature-256 header.');
-                return new Response('Forbidden: Signature required', { status: 403 });
-            }
-            if (!isSignatureValid) {
-                console.warn('Meta webhook POST rejected: Invalid signature.');
-                return new Response('Forbidden: Invalid signature', { status: 403 });
-            }
+        if (!signature) {
+            console.warn('Meta webhook POST rejected: Missing X-Hub-Signature-256 header.');
+            return new Response('Forbidden: Signature required', { status: 403 });
+        }
+        if (!isSignatureValid) {
+            console.warn('Meta webhook POST rejected: Invalid signature.');
+            return new Response('Forbidden: Invalid signature', { status: 403 });
         }
         const events = parseIncomingMetaWebhook(body);
         if (events.length === 0) {

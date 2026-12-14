@@ -40,6 +40,7 @@ export default function BlogDetailPage({ params }: any) {
     const [blog, setBlog] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
     const [deleting, setDeleting] = useState<any>(false);
+    const [confirmDeleteEntity, setConfirmDeleteEntity] = useState<boolean>(false);
     const [error, setError] = useState<any>('');
     const fetchBlog = async () => {
         try {
@@ -94,9 +95,7 @@ export default function BlogDetailPage({ params }: any) {
             console.warn('Access denied: Delete permission required for blogs.');
             return;
         }
-        if (!true) {
-            return;
-        }
+        
         try {
             setDeleting(true);
             const res = await fetch(`/api/marketing/developer/blogs/${encodeURIComponent(slug)}`, {
@@ -129,8 +128,8 @@ export default function BlogDetailPage({ params }: any) {
         return <LoadingScreen fullScreen={false} label="Loading article form..."/>;
     }
     if (error || !blog) {
-        return (<div className="w-full bg-white border border-slate-200 rounded p-6 text-center space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Article Not Found</h2>
+        return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center space-y-3">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Article Not Found</h2>
         <p className="text-xs text-slate-500 leading-relaxed">
           {error || 'The requested blog article was not found in the system.'}
         </p>
@@ -140,17 +139,17 @@ export default function BlogDetailPage({ params }: any) {
       </div>);
     }
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
             <Link href="/developer" className="hover:text-slate-800">Dashboard</Link>
             <span>/</span>
             <Link href="/developer/blogs" className="hover:text-slate-800">Blogs</Link>
             <span>/</span>
-            <span className="text-slate-900 font-medium truncate max-w-[200px]">{blog.title || 'Article'}</span>
+            <span className="text-slate-900 dark:text-white font-medium truncate max-w-[200px]">{blog.title || 'Article'}</span>
           </div>
 
-          <h1 className="text-base font-semibold text-slate-900">
+          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
             Edit Article
           </h1>
           <p className="text-xs text-slate-500 mt-0.5 truncate max-w-lg">
@@ -159,21 +158,21 @@ export default function BlogDetailPage({ params }: any) {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Link href="/developer/blogs" className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors">
+          <Link href="/developer/blogs" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors">
             All Blogs
           </Link>
 
-          {blog.is_published && (<a href={`/blogs/${blog.slug}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors">
+          {blog.is_published && (<a href={`/blogs/${blog.slug}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors">
               Public View
             </a>)}
 
-          {canDelete && (<button type="button" disabled={deleting} onClick={handleDelete} className="px-3 py-1.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+          {canDelete && (confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDelete} className="px-2.5 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">Confirm Delete</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-xs cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-3 py-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
               Delete
-            </button>)}
+            </button>))}
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded p-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <BlogForm blog={blog} initialData={blog} onSuccess={handleUpdateSuccess} onCancel={() => router.push('/developer/blogs')}/>
       </div>
     </div>);

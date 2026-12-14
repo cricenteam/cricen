@@ -112,9 +112,9 @@ export default function UpdatesPage() {
         </button>
       </div>
 
-      {error && (<div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center justify-between">
+      {error && (<div className="p-4 rounded-2xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-semibold flex items-center justify-between">
         <span>{error}</span>
-        <button type="button" onClick={fetchPublishedUpdates} className="text-rose-600 hover:underline font-semibold cursor-pointer">
+        <button type="button" onClick={fetchPublishedUpdates} className="text-secondary hover:underline font-semibold cursor-pointer">
           Retry
         </button>
       </div>)}

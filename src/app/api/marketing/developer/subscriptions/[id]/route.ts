@@ -6,6 +6,8 @@ import { ALL_SUBSCRIPTION_STATUSES, ensureLifecycleSynced, enforceSubscriptionMa
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import { invalidateSubscriptionModulesCache, invalidateWebsiteModulesCache } from 'src/lib/redis/redisClient';
 import { getPackageModulesBundle } from 'src/lib/modules/packageModulesService';
+import { processSuccessfulPayment } from 'src/lib/sslcommerz/gateway';
+import { withTransaction } from 'src/lib/database/db';
 async function fetchFullSubscription(idNum: any) {
     let subRes = await queryDb(`SELECT s.*,
             pu.id AS purchase_id,
@@ -322,7 +324,7 @@ export async function GET(request: any, { params }: any) {
 }
 export async function POST(request: any, { params }: any) {
     try {
-        const auth = await hasModulePermission(request, ['subscriptions', 'creators']);
+        const auth = await hasModulePermission(request, ['subscriptions', 'creators'], 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -382,7 +384,7 @@ export async function POST(request: any, { params }: any) {
                 monthsSpan = 1;
                 periodEnd.setMonth(periodEnd.getMonth() + 1);
             }
-            const currency = (body.currency || 'USD').toUpperCase();
+            const currency = (body.currency || 'BDT').toUpperCase();
             let calculatedAmount = 0;
             if (body.amount !== undefined && body.amount !== '' && !isNaN(Number(body.amount))) {
                 calculatedAmount = Math.max(0, Number(body.amount));
@@ -401,31 +403,29 @@ export async function POST(request: any, { params }: any) {
             }
             const isPaid = String(body.payment_status || '').toUpperCase() === 'PAID' ||
                 Boolean(body.is_paid) === true;
-            const purchaseCode = generateToken(12);
-            const transactionId = (body.transaction_id || generateToken(14)).trim();
+            const purchaseCode = `PUR-${generateToken(10).toUpperCase()}`;
+            const transactionId = (body.transaction_id || `TXN-${generateToken(12).toUpperCase()}`).trim();
             const rawMethod = String(body.payment_method || '').toUpperCase();
-            let paymentMethod = 'bKash';
-            let paymentGateway = 'BKASH';
+            let paymentMethod = 'manual_payment';
+            let paymentGateway = isPaid ? 'manual_payment' : 'sslcommerz';
             if (rawMethod === 'MANUAL_USD' || rawMethod === 'EPS' || rawMethod === 'PADDLE') {
-                paymentGateway = 'MANUAL';
-                paymentMethod = 'Manual USD';
+                paymentMethod = 'manual_usd';
             }
-            else {
-                paymentGateway = 'BKASH';
-                paymentMethod = 'bKash';
+            else if (rawMethod === 'BKASH') {
+                paymentMethod = 'manual_bkash';
             }
             const notes = (body.notes || `Subscription renewed for ${pkg.name} (${billingCycle})`).trim();
-            const purchaseStatus = isPaid ? 'completed' : 'pending';
-            const paymentStatus = isPaid ? 'successful' : 'pending';
-            const subStatus = isPaid ? 'active' : 'past_due';
+            const actualSubId = currentSub.subscription_table_id || currentSub.id || null;
+            const actorDevId = auth.developer?.id || auth.user?.id || null;
+
             const puRes = await queryDb(`INSERT INTO purchases (
           creator_id, website_id, package_id, purchase_code, billing_cycle,
-          base_amount, discount_amount, tax_amount, total_amount,
+          currency, base_amount, discount_amount, tax_amount, total_amount,
           status, period_start, period_end, notes
         ) VALUES (
           $1, $2, $3, $4, $5,
-          $6, 0.00, 0.00, $6,
-          $7, $8, $9, $10
+          $6, $7, 0.00, 0.00, $7,
+          'pending', $8, $9, $10
         )
         RETURNING *`, [
                 creatorId,
@@ -433,86 +433,106 @@ export async function POST(request: any, { params }: any) {
                 selectedPkgId,
                 purchaseCode,
                 billingCycle,
+                currency,
                 calculatedAmount,
-                purchaseStatus,
                 periodStart,
                 periodEnd,
                 notes,
             ]);
             const newPurchase = puRes.rows[0];
-            const payRes = await queryDb(`INSERT INTO payments (
-          purchase_id, creator_id, transaction_id, amount, currency,
-          payment_method, payment_gateway, status, payment_date
-        ) VALUES (
-          $1, $2, $3, $4, $5,
-          $6, $7, $8, $9
-        )
-        RETURNING *`, [
-                newPurchase.id,
-                creatorId,
-                transactionId,
-                calculatedAmount,
-                currency,
-                paymentMethod,
-                paymentGateway,
-                paymentStatus,
-                isPaid ? new Date() : null,
-            ]);
-            const newPayment = payRes.rows[0];
             let updatedSub = null;
-            if (currentSub.subscription_table_id || currentSub.id) {
-                const actualSubId = currentSub.subscription_table_id || currentSub.id;
-                const subRes = await queryDb(`UPDATE subscriptions
-           SET package_id = $1,
-               purchase_id = $2,
-               billing_cycle = $3,
-               status = CASE WHEN $4 = TRUE THEN 'active' ELSE status END,
-               current_period_start = CASE WHEN $4 = TRUE THEN $5 ELSE current_period_start END,
-               current_period_end = CASE WHEN $4 = TRUE THEN $6 ELSE current_period_end END,
-               cancel_at_period_end = FALSE,
-               updated_at = CURRENT_TIMESTAMP
-           WHERE id = $7
-           RETURNING *`, [selectedPkgId, newPurchase.id, billingCycle, isPaid, periodStart, periodEnd, actualSubId]);
-                updatedSub = subRes.rows[0];
-            }
-            else {
+            let targetSubId = actualSubId;
+            if (!targetSubId) {
                 const subRes = await queryDb(`INSERT INTO subscriptions (
             creator_id, package_id, website_id, purchase_id, status, billing_cycle,
             current_period_start, current_period_end, cancel_at_period_end
           ) VALUES (
-            $1, $2, $3, $4, $5, $6,
-            $7, $8, FALSE
+            $1, $2, $3, $4, 'past_due', $5,
+            $6, $7, FALSE
           )
           RETURNING *`, [
                     creatorId,
                     selectedPkgId,
                     currentSub.website_id || null,
                     newPurchase.id,
-                    subStatus,
                     billingCycle,
                     periodStart,
                     periodEnd,
                 ]);
                 updatedSub = subRes.rows[0];
+                targetSubId = updatedSub?.id || null;
+            }
+            const invoiceNo = `INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+            const payRes = await queryDb(`INSERT INTO payments (
+          purchase_id, creator_id, package_id, billing_cycle,
+          invoice_no, transaction_id, amount, base_amount, discount_amount, currency,
+          payment_method, payment_gateway, status, gateway_response
+        ) VALUES (
+          $1, $2, $3, $4,
+          $5, $6, $7, $7, 0.00, $8,
+          $9, $10, 'unpaid', $11::jsonb
+        )
+        RETURNING *`, [
+                newPurchase.id,
+                creatorId,
+                selectedPkgId,
+                billingCycle,
+                invoiceNo,
+                transactionId,
+                calculatedAmount,
+                currency,
+                paymentMethod,
+                paymentGateway,
+                targetSubId ? JSON.stringify({ target_subscription_id: Number(targetSubId) }) : null,
+            ]);
+            let newPayment = payRes.rows[0];
+            if (updatedSub?.id && newPayment?.id) {
+                await queryDb(
+                    `UPDATE subscriptions SET payment_id = COALESCE(payment_id, $1) WHERE id = $2`,
+                    [newPayment.id, updatedSub.id]
+                ).catch(() => {});
             }
             if (isPaid) {
-                if (currentSub.website_id) {
-                    await queryDb(`UPDATE websites
-             SET subscription_expires_at = $1, subscription_id = $2, updated_at = CURRENT_TIMESTAMP
-             WHERE id = $3`, [periodEnd, updatedSub?.id || null, currentSub.website_id]).catch(() => { });
-                    await invalidateWebsiteModulesCache(Number(currentSub.website_id)).catch(() => { });
-                    await invalidateWebsiteCache(currentSub.website_id).catch(() => { });
+                await processSuccessfulPayment({
+                    paymentId: Number(newPayment.id),
+                    purchaseId: Number(newPurchase.id),
+                    tranId: transactionId,
+                    processedByDeveloperId: actorDevId ? Number(actorDevId) : null,
+                    paymentMethod,
+                    manualNotes: notes,
+                });
+                if (durationType === 'multiple_years' || durationType === 'multiple_months' || durationType === 'custom' || extendFrom === 'period_end') {
+                    if (targetSubId) {
+                        await queryDb(
+                            `UPDATE subscriptions
+                             SET package_id = $1, billing_cycle = $2, status = 'active',
+                                 current_period_start = COALESCE(current_period_start, $3),
+                                 current_period_end = $4, cancel_at_period_end = FALSE,
+                                 updated_at = CURRENT_TIMESTAMP
+                             WHERE id = $5`,
+                            [selectedPkgId, billingCycle, periodStart, periodEnd, targetSubId]
+                        ).catch(() => {});
+                    }
+                    await queryDb(
+                        `UPDATE purchases SET period_start = $1, period_end = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3`,
+                        [periodStart, periodEnd, newPurchase.id]
+                    ).catch(() => {});
+                    if (currentSub.website_id) {
+                        await queryDb(
+                            `UPDATE websites SET subscription_expires_at = $1, subscription_id = COALESCE(subscription_id, $2), updated_at = CURRENT_TIMESTAMP WHERE id = $3`,
+                            [periodEnd, targetSubId, currentSub.website_id]
+                        ).catch(() => {});
+                    }
                 }
-                else {
-                    await queryDb(`UPDATE websites
-             SET subscription_expires_at = $1, subscription_id = $2, updated_at = CURRENT_TIMESTAMP
-             WHERE creator_id = $3`, [periodEnd, updatedSub?.id || null, creatorId]).catch(() => { });
-                    await invalidateWebsiteModulesCache().catch(() => { });
-                    await invalidateWebsiteCache().catch(() => { });
-                }
+                const refreshedPay = await queryDb(`SELECT * FROM payments WHERE id = $1 LIMIT 1`, [newPayment.id]);
+                if (refreshedPay.rows[0]) newPayment = refreshedPay.rows[0];
             }
-            if (updatedSub?.id) {
-                await invalidateSubscriptionModulesCache(Number(updatedSub.id)).catch(() => { });
+            if (currentSub.website_id) {
+                await invalidateWebsiteModulesCache(Number(currentSub.website_id)).catch(() => { });
+                await invalidateWebsiteCache(currentSub.website_id).catch(() => { });
+            }
+            if (targetSubId) {
+                await invalidateSubscriptionModulesCache(Number(targetSubId)).catch(() => { });
             }
             const refreshed = await fetchFullSubscription(subId);
             return NextResponse.json({
@@ -587,38 +607,19 @@ export async function POST(request: any, { params }: any) {
             if (!payRecord) {
                 return NextResponse.json({ success: false, error: 'Payment record not found' }, { status: 404 });
             }
-            await queryDb(`UPDATE payments
-         SET status = 'successful', payment_date = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`, [paymentId]);
-            let updatedPu = null;
-            if (payRecord.purchase_id) {
-                const puRes = await queryDb(`UPDATE purchases
-           SET status = 'completed', updated_at = CURRENT_TIMESTAMP
-           WHERE id = $1
-           RETURNING *`, [payRecord.purchase_id]);
-                updatedPu = puRes.rows[0];
-            }
-            const actualSubId = currentSub.subscription_table_id || currentSub.id;
+            const actorDevId = auth.developer?.id || auth.user?.id || null;
+            const actualSubId = currentSub.subscription_table_id || currentSub.id || null;
             if (actualSubId) {
-                await queryDb(`UPDATE subscriptions
-           SET status = 'active',
-               current_period_start = COALESCE($1, current_period_start),
-               current_period_end = COALESCE($2, current_period_end),
-               updated_at = CURRENT_TIMESTAMP
-           WHERE id = $3`, [updatedPu?.period_start || null, updatedPu?.period_end || null, actualSubId]);
+                await queryDb(`UPDATE subscriptions SET payment_id = COALESCE(payment_id, $1) WHERE id = $2`, [paymentId, actualSubId]).catch(() => {});
             }
-            if (updatedPu?.period_end) {
-                if (currentSub.website_id) {
-                    await queryDb(`UPDATE websites
-             SET subscription_expires_at = $1, status = 'active', updated_at = CURRENT_TIMESTAMP
-             WHERE id = $2`, [updatedPu.period_end, currentSub.website_id]).catch(() => { });
-                    await invalidateWebsiteModulesCache(Number(currentSub.website_id)).catch(() => { });
-                    await invalidateWebsiteCache(currentSub.website_id).catch(() => { });
-                }
-            }
-            if (actualSubId) {
-                await invalidateSubscriptionModulesCache(Number(actualSubId)).catch(() => { });
-            }
+            await processSuccessfulPayment({
+                paymentId,
+                purchaseId: payRecord.purchase_id ? Number(payRecord.purchase_id) : undefined,
+                tranId: payRecord.transaction_id || undefined,
+                processedByDeveloperId: actorDevId ? Number(actorDevId) : null,
+                paymentMethod: payRecord.payment_method || 'manual_payment',
+                manualNotes: body.notes || 'Manually settled from subscription management panel',
+            });
             const refreshed = await fetchFullSubscription(subId);
             return NextResponse.json({
                 success: true,
@@ -635,7 +636,7 @@ export async function POST(request: any, { params }: any) {
 }
 export async function PUT(request: any, { params }: any) {
     try {
-        const auth = await hasModulePermission(request, ['subscriptions', 'creators']);
+        const auth = await hasModulePermission(request, ['subscriptions', 'creators'], 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -716,7 +717,7 @@ export async function PUT(request: any, { params }: any) {
 }
 export async function DELETE(request: any, { params }: any) {
     try {
-        const auth = await hasModulePermission(request, ['subscriptions', 'creators']);
+        const auth = await hasModulePermission(request, ['subscriptions', 'creators'], 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -732,17 +733,23 @@ export async function DELETE(request: any, { params }: any) {
         }
         const purchaseId = currentSub.purchase_id;
         const actualSubId = currentSub.subscription_table_id || currentSub.id;
+        await withTransaction(async (txQuery) => {
+            if (actualSubId) {
+                await txQuery('DELETE FROM subscriptions WHERE id = $1', [actualSubId]).catch(() => { });
+            }
+            if (purchaseId) {
+                await txQuery('DELETE FROM promo_usages WHERE purchase_id = $1 OR payment_id IN (SELECT id FROM payments WHERE purchase_id = $1)', [purchaseId]).catch(() => { });
+                await txQuery('DELETE FROM payment_transactions WHERE payment_id IN (SELECT id FROM payments WHERE purchase_id = $1)', [purchaseId]).catch(() => { });
+                await txQuery('DELETE FROM payments WHERE purchase_id = $1', [purchaseId]).catch(() => { });
+                await txQuery('DELETE FROM purchases WHERE id = $1', [purchaseId]).catch(() => { });
+            }
+        });
         if (actualSubId) {
-            await queryDb('DELETE FROM subscriptions WHERE id = $1', [actualSubId]).catch(() => { });
             await invalidateSubscriptionModulesCache(Number(actualSubId)).catch(() => { });
         }
         if (currentSub.website_id) {
             await invalidateWebsiteModulesCache(Number(currentSub.website_id)).catch(() => { });
             await invalidateWebsiteCache(Number(currentSub.website_id)).catch(() => { });
-        }
-        if (purchaseId) {
-            await queryDb('DELETE FROM payments WHERE purchase_id = $1', [purchaseId]).catch(() => { });
-            await queryDb('DELETE FROM purchases WHERE id = $1', [purchaseId]).catch(() => { });
         }
         return NextResponse.json({ success: true, message: 'Subscription removed successfully' });
     }

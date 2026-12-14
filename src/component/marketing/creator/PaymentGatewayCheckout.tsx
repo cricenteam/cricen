@@ -16,6 +16,7 @@ export default function PaymentGatewayCheckout({
   const [error, setError] = useState<string>('');
   const [paymentSuccess, setPaymentSuccess] = useState<boolean>(false);
   const [confirmedTxnId, setConfirmedTxnId] = useState<string>('');
+  const [merchantConfigured, setMerchantConfigured] = useState<boolean>(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -27,9 +28,12 @@ export default function PaymentGatewayCheckout({
       .then((res) => res.json())
       .then((data) => {
         if (!isMounted) return;
+        if (typeof data.merchantConfigured === 'boolean') {
+          setMerchantConfigured(data.merchantConfigured);
+        }
         if (data.success && data.payment) {
           setPayment(data.payment);
-          if (data.payment.status === 'successful' || data.payment.status === 'COMPLETED') {
+          if (['successful', 'completed', 'paid'].includes(String(data.payment.status || '').toLowerCase())) {
             setPaymentSuccess(true);
             setConfirmedTxnId(data.payment.transaction_id || '');
             if (onSuccess) onSuccess(data.payment);
@@ -68,6 +72,9 @@ export default function PaymentGatewayCheckout({
       });
 
       const data = await res.json();
+      if (typeof data.merchantConfigured === 'boolean') {
+        setMerchantConfigured(data.merchantConfigured);
+      }
       if (data.success && data.gatewayUrl) {
         window.location.href = data.gatewayUrl;
       } else {
@@ -86,16 +93,16 @@ export default function PaymentGatewayCheckout({
 
   if (paymentSuccess) {
     return (
-      <div className="bg-emerald-50 border border-emerald-200 rounded p-4 space-y-3 text-xs">
+      <div className="bg-primary/5 border border-primary/20 rounded p-4 space-y-3 text-xs">
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-emerald-900">Invoice Completed</h3>
-          <p className="text-emerald-700">
+          <h3 className="text-sm font-semibold text-primary">Invoice Completed</h3>
+          <p className="text-slate-700">
             This invoice has been verified and settled. Your subscription duration is active.
           </p>
         </div>
 
         {confirmedTxnId && (
-          <div className="p-2.5 rounded bg-white border border-emerald-200 font-mono">
+          <div className="p-2.5 rounded bg-white border border-primary/20 font-mono">
             <span className="text-slate-400 block text-[10px] uppercase font-semibold">Transaction Ref</span>
             <span className="text-slate-900 font-semibold">{confirmedTxnId}</span>
           </div>
@@ -104,7 +111,7 @@ export default function PaymentGatewayCheckout({
         <div className="flex items-center gap-2">
           <Link
             href={`/creator/${creatorId}/payments/${paymentId}`}
-            className="px-3 py-1.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-medium transition-colors"
+            className="px-3 py-1.5 rounded bg-primary hover:bg-primary/90 text-white font-medium transition-colors"
           >
             View Receipt
           </Link>
@@ -112,7 +119,7 @@ export default function PaymentGatewayCheckout({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50 font-medium cursor-pointer"
+              className="px-3 py-1.5 rounded border border-primary/30 bg-white text-primary hover:bg-primary/5 font-medium cursor-pointer"
             >
               Done
             </button>
@@ -138,7 +145,7 @@ export default function PaymentGatewayCheckout({
   return (
     <div className="space-y-3 text-xs text-slate-800">
       {error && (
-        <div className="p-2.5 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+        <div className="p-2.5 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
           {error}
         </div>
       )}
@@ -165,42 +172,74 @@ export default function PaymentGatewayCheckout({
           <div className="font-mono font-semibold text-slate-900 text-sm">
             {currencySymbol}{displayAmount.toLocaleString()} {displayCurrency}
           </div>
-          <div className="text-[10px] text-slate-500">Online Payment Gateway</div>
-        </div>
-      </div>
-
-      <div className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-semibold text-slate-900">Supported Methods</span>
-          <div className="flex flex-wrap gap-1.5">
-            {['bKash', 'Nagad', 'Rocket', 'Visa', 'Mastercard', 'Net Banking'].map((m) => (
-              <span key={m} className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 text-[10px] font-medium">
-                {m}
-              </span>
-            ))}
+          <div className="text-[10px] text-slate-500">
+            {merchantConfigured ? 'Online Payment Gateway' : 'Manual Support Verification'}
           </div>
         </div>
+      </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-slate-200">
-          {typeof onClose === 'function' && (
+      {!merchantConfigured ? (
+        <div className="p-3.5 rounded bg-secondary/5 border border-secondary/30 space-y-2.5">
+          <div className="space-y-1">
+            <h4 className="text-xs font-semibold text-slate-900">
+              Online Merchant Gateway Not Set Up
+            </h4>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
+              Live online card/mobile wallet checkout is currently unavailable. Please contact the Support Panel with your Invoice Reference <strong className="font-mono text-slate-900">#{payment?.invoice_no || payment?.id}</strong> to complete manual payment and activate your subscription.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-secondary/20">
+            {typeof onClose === 'function' && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-3 py-1.5 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium cursor-pointer"
+              >
+                Back
+              </button>
+            )}
+            <Link
+              href={`/creator/${creatorId}/tickets?subject=${encodeURIComponent(`Payment Settlement Request - Invoice #${payment?.invoice_no || payment?.id || ''}`)}`}
+              className="px-4 py-1.5 rounded bg-primary hover:bg-primary/90 text-white font-medium transition-colors"
+            >
+              Contact Support Panel &rarr;
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-slate-900">Supported Methods</span>
+            <div className="flex flex-wrap gap-1.5">
+              {['bKash', 'Nagad', 'Rocket', 'Visa', 'Mastercard', 'Net Banking'].map((m) => (
+                <span key={m} className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 text-[10px] font-medium">
+                  {m}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-slate-200">
+            {typeof onClose === 'function' && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-3 py-1.5 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium cursor-pointer"
+              >
+                Back
+              </button>
+            )}
             <button
               type="button"
-              onClick={onClose}
-              className="px-3 py-1.5 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium cursor-pointer"
+              onClick={handlePayOnlineSslcommerz}
+              disabled={paying}
+              className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer disabled:opacity-50"
             >
-              Back
+              {paying ? 'Redirecting to Payment Gateway...' : 'Proceed to Payment →'}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={handlePayOnlineSslcommerz}
-            disabled={paying}
-            className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer disabled:opacity-50"
-          >
-            {paying ? 'Redirecting to Payment Gateway...' : 'Proceed to Payment →'}
-          </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <p className="text-[11px] text-slate-500">
         For offline bank deposit verification, share Payment ID <span className="font-mono font-semibold text-slate-800">#{payment?.id}</span> with platform support.

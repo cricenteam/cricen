@@ -71,7 +71,7 @@ export default function WebsiteForm({ onSuccess, onCancel }: any) {
           </button>)}
       </div>
 
-      {error && (<div className="p-3 mb-4 rounded border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 text-xs font-normal">
+      {error && (<div className="p-3 mb-4 rounded border border-secondary/25 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 text-xs font-normal">
           {error}
         </div>)}
 

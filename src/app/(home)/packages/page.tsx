@@ -23,15 +23,6 @@ export default function PackagesPage() {
     const [wishlistIds, setWishlistIds] = useState<any>([]);
     const [wishlistLoadingId, setWishlistLoadingId] = useState<any>(null);
     const [wishlistToast, setWishlistToast] = useState<any>('');
-    const [showInquiryModal, setShowInquiryModal] = useState<any>(false);
-    const [inquiryName, setInquiryName] = useState<any>('');
-    const [inquiryEmail, setInquiryEmail] = useState<any>('');
-    const [inquirySchool, setInquirySchool] = useState<any>('');
-    const [inquiryStudents, setInquiryStudents] = useState<any>('');
-    const [inquiryMessage, setInquiryMessage] = useState<any>('');
-    const [inquirySubmitting, setInquirySubmitting] = useState<any>(false);
-    const [inquirySuccess, setInquirySuccess] = useState<any>(false);
-    const [inquiryError, setInquiryError] = useState<any>('');
     const fetchPackages = async () => {
         try {
             setLoading(true);
@@ -74,8 +65,6 @@ export default function PackagesPage() {
             .then((data: any) => {
             if (data.success && data.creator) {
                 setCreator(data.creator);
-                setInquiryName(data.creator.name || '');
-                setInquiryEmail(data.creator.email || '');
                 fetchWishlist();
             }
         })
@@ -136,72 +125,9 @@ export default function PackagesPage() {
             return (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
         });
     }, [packages, billingCycle, currency]);
-    const handleInquirySubmit = async (e: any) => {
-        e.preventDefault();
-        setInquirySubmitting(true);
-        setInquiryError('');
-        setInquirySuccess(false);
-        try {
-            if (creator?.id) {
-                const res = await fetch('/api/marketing/creator', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'create_ticket',
-                        creatorId: Number(creator.id),
-                        subject: `Custom Package Request: ${inquirySchool || 'Enterprise Plan'}`,
-                        category: 'BILLING',
-                        priority: 'HIGH',
-                        message: `Custom Package Inquiry from Creator #${creator.id} (${creator.name} / ${creator.email}):
-Institution: ${inquirySchool || 'N/A'}
-Estimated Student Count: ${inquiryStudents || 'Not specified'}
-Requirements:
-${inquiryMessage}`,
-                    }),
-                });
-                const data = res.ok ? await res.json() : { success: false, error: 'Failed to submit support ticket.' };
-                if (data.success) {
-                    setInquirySuccess(true);
-                }
-                else {
-                    setInquiryError(data.error || 'Failed to submit support ticket.');
-                }
-            }
-            else {
-                const res = await fetch('/api/marketing/contact', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        name: inquiryName,
-                        email: inquiryEmail,
-                        subject: `Custom Package Inquiry: ${inquirySchool || 'Enterprise Plan'}`,
-                        message: `Custom Institutional Package Request:
-Institution / Organization: ${inquirySchool}
-Estimated Students: ${inquiryStudents}
-Contact Person: ${inquiryName} (${inquiryEmail})
-Requirements:
-${inquiryMessage}`,
-                    }),
-                });
-                const data = await res.json();
-                if (data.success) {
-                    setInquirySuccess(true);
-                }
-                else {
-                    setInquiryError(data.error || 'Failed to send inquiry.');
-                }
-            }
-        }
-        catch (err: any) {
-            setInquiryError('A network error occurred. Please try again.');
-        }
-        finally {
-            setInquirySubmitting(false);
-        }
-    };
     return (<div className="w-full px-4 sm:px-6 lg:px-8 py-16 space-y-16 relative">
       {wishlistToast && (<div className="fixed top-6 right-6 z-50 flex items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 text-xs font-semibold animate-fade-in">
-          <BiSolidHeart className="text-rose-500 text-base"/>
+          <BiSolidHeart className="text-primary text-base"/>
           <span>{wishlistToast}</span>
         </div>)}
 
@@ -317,7 +243,7 @@ ${inquiryMessage}`,
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-slate-900 via-slate-900 to-indigo-950 text-white p-8 sm:p-10 lg:p-12 shadow-2xl border border-indigo-500/20">
+      <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-slate-900 via-slate-900 to-secondary-dark text-white p-8 sm:p-10 lg:p-12 shadow-2xl border border-secondary/30">
         <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-secondary/20 blur-3xl pointer-events-none"/>
         <div className="absolute bottom-0 left-1/3 -mb-20 w-64 h-64 rounded-full bg-primary/20 blur-3xl pointer-events-none"/>
 
@@ -334,19 +260,19 @@ ${inquiryMessage}`,
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs text-slate-200">
               <div className="flex items-center gap-2">
-                <BiCheckCircle className="text-emerald-400 text-base shrink-0"/>
+                <BiCheckCircle className="text-primary text-base shrink-0"/>
                 <span>Custom Student, Teacher & Staff Quotas</span>
               </div>
               <div className="flex items-center gap-2">
-                <BiCheckCircle className="text-emerald-400 text-base shrink-0"/>
+                <BiCheckCircle className="text-primary text-base shrink-0"/>
                 <span>Dedicated High-Availability Server Clusters</span>
               </div>
               <div className="flex items-center gap-2">
-                <BiCheckCircle className="text-emerald-400 text-base shrink-0"/>
+                <BiCheckCircle className="text-primary text-base shrink-0"/>
                 <span>Bespoke Tenant Modules & API Integrations</span>
               </div>
               <div className="flex items-center gap-2">
-                <BiCheckCircle className="text-emerald-400 text-base shrink-0"/>
+                <BiCheckCircle className="text-primary text-base shrink-0"/>
                 <span>Direct 24/7 Creator Support & Dedicated SLA</span>
               </div>
             </div>
@@ -385,104 +311,5 @@ ${inquiryMessage}`,
           </div>
         </div>
       </div>
-
-      {showInquiryModal && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
-            <button type="button" onClick={() => {
-                setShowInquiryModal(false);
-                setInquirySuccess(false);
-                setInquiryError('');
-            }} className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-              <BiX className="text-2xl"/>
-            </button>
-
-            {inquirySuccess ? (<div className="text-center py-6 space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center text-3xl mx-auto">
-                  <BiCheckCircle />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                  Custom Request Received!
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-sm mx-auto">
-                  Thank you! Our Creator Support team has received your custom plan inquiry and will review your institution's specifications shortly.
-                </p>
-                {creator?.id && (<Link href={`/creator/${creator.id}/tickets`} className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl font-bold text-xs bg-secondary text-white hover:bg-secondary-dark transition-all">
-                    <span>View Support Tickets</span>
-                  </Link>)}
-                <div>
-                  <button type="button" onClick={() => {
-                    setShowInquiryModal(false);
-                    setInquirySuccess(false);
-                }} className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
-                    Close Window
-                  </button>
-                </div>
-              </div>) : (<form onSubmit={handleInquirySubmit} className="space-y-4">
-                <div className="space-y-1 pr-6">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-                    Creator Support Desk
-                  </span>
-                  <h3 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
-                    Custom Package Inquiry
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Let us know what limits, modules, and hosting capabilities your institution needs.
-                  </p>
-                </div>
-
-                {inquiryError && (<div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs">
-                    {inquiryError}
-                  </div>)}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                      Your Name *
-                    </label>
-                    <input type="text" required value={inquiryName} onChange={(e: any) => setInquiryName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-secondary"/>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                      Email Address *
-                    </label>
-                    <input type="email" required value={inquiryEmail} onChange={(e: any) => setInquiryEmail(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-secondary"/>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                      Institution Name
-                    </label>
-                    <input type="text" value={inquirySchool} onChange={(e: any) => setInquirySchool(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-secondary"/>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                      Estimated Students
-                    </label>
-                    <input type="text" value={inquiryStudents} onChange={(e: any) => setInquiryStudents(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-secondary"/>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                    Requirements & Modules Needed *
-                  </label>
-                  <textarea rows={4} required value={inquiryMessage} onChange={(e: any) => setInquiryMessage(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-secondary resize-none"/>
-                </div>
-
-                <div className="pt-2 flex items-center justify-end gap-2.5">
-                  <button type="button" onClick={() => setShowInquiryModal(false)} className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-                    Cancel
-                  </button>
-                  <button type="submit" disabled={inquirySubmitting} className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-secondary hover:bg-secondary-dark transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-secondary/25 min-w-[140px]">
-                    {inquirySubmitting ? (<div className="loader loader-sm loader-white"/>) : (<span>Send Inquiry to Support</span>)}
-                  </button>
-                </div>
-              </form>)}
-          </div>
-        </div>)}
     </div>);
 }

@@ -24,8 +24,11 @@ export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: cleanEmail, source }),
       });
-      const data = res.ok ? await res.json() : { success: false, message: 'Subscription request failed.' };
-      if (data.success) {
+      const data = await res.json().catch(() => ({
+        success: false,
+        error: 'Subscription request failed.',
+      }));
+      if (res.ok && data.success) {
         if (data.alreadySubscribed) {
           setStatus({
             type: 'info',
@@ -43,7 +46,7 @@ export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
       else {
         setStatus({
           type: 'error',
-          message: data.error || 'Something went wrong. Please try again.',
+          message: data.error || data.message || 'Something went wrong. Please try again.',
         });
       }
     }
@@ -84,10 +87,10 @@ export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
       </div>
 
       {status.message && (<div role="alert" className={`p-2.5 rounded text-xs flex items-start gap-2 border font-medium ${status.type === 'success'
-        ? 'bg-emerald-950/40 border-emerald-800 text-emerald-200'
+        ? 'bg-primary/20 border-primary/40 text-white'
         : status.type === 'info'
-          ? 'bg-sky-950/40 border-sky-800 text-sky-200'
-          : 'bg-rose-950/40 border-rose-800 text-rose-200'}`}>
+          ? 'bg-white/10 border-white/25 text-white'
+          : 'bg-secondary-dark/80 border-white/30 text-white'}`}>
         <span className="text-[10px] uppercase font-semibold px-1 py-0.2 rounded bg-white/10 shrink-0">
           {status.type === 'success' ? 'Success' : status.type === 'info' ? 'Info' : 'Alert'}
         </span>

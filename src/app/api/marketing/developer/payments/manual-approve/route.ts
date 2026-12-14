@@ -5,7 +5,7 @@ import { queryDb } from 'src/lib/database/db';
 
 export async function POST(request: any) {
   try {
-    const auth = await hasModulePermission(request, 'payments');
+    const auth = await hasModulePermission(request, 'payments', 'edit');
     if (!auth.success) {
       return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
     }

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 import { generateToken } from 'src/lib/utils/random';
 
@@ -126,11 +126,10 @@ export async function POST(request: any) {
 
     const expenseCode = `EXP-${new Date().getFullYear()}-${generateToken(6).toUpperCase()}`;
 
-    await queryDb('BEGIN');
-    try {
+    const { expense, transactionRecord } = await withTransaction(async (client: any) => {
       const initialStatus = payImmediately ? 'paid' : 'recorded';
 
-      const expRes = await queryDb(`
+      const expRes = await client.query(`
         INSERT INTO expenses (
           expense_code, title, category, amount, currency, expense_date,
           status, payee_name, payee_type, developer_id, created_by_developer_id,
@@ -153,15 +152,15 @@ export async function POST(request: any) {
         notes,
       ]);
 
-      const expense = expRes.rows[0];
-      let transactionRecord = null;
+      const expenseRow = expRes.rows[0];
+      let txRec = null;
 
       if (payImmediately) {
-        const balRes = await queryDb('SELECT available_balance FROM platform_balances WHERE currency = $1 LIMIT 1', [currency]);
+        const balRes = await client.query('SELECT available_balance FROM platform_balances WHERE currency = $1 FOR UPDATE', [currency]);
         const currentBal = balRes.rows.length > 0 ? Number(balRes.rows[0].available_balance) : 0;
         const newBalance = currentBal - amount;
 
-        await queryDb(`
+        await client.query(`
           INSERT INTO platform_balances (currency, total_revenue, available_balance, pending_balance, total_withdrawn)
           VALUES ($1, 0.00, $2, 0.00, 0.00)
           ON CONFLICT (currency) DO UPDATE 
@@ -169,7 +168,7 @@ export async function POST(request: any) {
               updated_at = CURRENT_TIMESTAMP
         `, [currency, newBalance, amount]);
 
-        const cfRes = await queryDb(`
+        const cfRes = await client.query(`
           INSERT INTO cashflows (
             title, category, flow_type, amount, currency, balance_after,
             reference_type, reference_id, developer_id, payment_method, metadata
@@ -180,21 +179,21 @@ export async function POST(request: any) {
           amount,
           currency,
           newBalance,
-          expense.id,
+          expenseRow.id,
           devId,
           paymentMethod,
           JSON.stringify({ expense_code: expenseCode, category, payee_name: payeeName, reference: paymentReference }),
         ]);
 
         const txNumber = `EXPTXN-${Date.now()}-${Math.floor(100 + Math.random() * 899)}`;
-        const txRes = await queryDb(`
+        const txRes = await client.query(`
           INSERT INTO expense_transactions (
             expense_id, transaction_number, amount, currency, payment_method,
             payment_reference, paid_by_developer_id, cashflow_id, notes
           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
           RETURNING *
         `, [
-          expense.id,
+          expenseRow.id,
           txNumber,
           amount,
           currency,
@@ -205,20 +204,18 @@ export async function POST(request: any) {
           notes,
         ]);
 
-        transactionRecord = txRes.rows[0];
+        txRec = txRes.rows[0];
       }
 
-      await queryDb('COMMIT');
-      return NextResponse.json({
-        success: true,
-        message: payImmediately ? 'Expense recorded and disbursed successfully.' : 'Expense recorded successfully.',
-        expense,
-        transaction: transactionRecord,
-      }, { status: 201 });
-    } catch (err: any) {
-      await queryDb('ROLLBACK');
-      throw err;
-    }
+      return { expense: expenseRow, transactionRecord: txRec };
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: payImmediately ? 'Expense recorded and disbursed successfully.' : 'Expense recorded successfully.',
+      expense,
+      transaction: transactionRecord,
+    }, { status: 201 });
   } catch (error: any) {
     console.error('Expenses POST error:', error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

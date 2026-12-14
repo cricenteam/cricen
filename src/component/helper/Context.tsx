@@ -21,6 +21,8 @@ const PLATFORM_RESERVED = new Set([
     'packages',
     'policies',
     'reviews',
+    'systems',
+    'themes',
     'tutorials',
     'updates',
     'help',

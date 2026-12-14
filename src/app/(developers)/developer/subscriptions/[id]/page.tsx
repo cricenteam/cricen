@@ -12,7 +12,8 @@ export default function SubscriptionDetailsPage({ params }: any) {
     const baseDomain = process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000';
     const { user } = useContext<any>(Context);
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
-    const isAuthorized = permissions.includes('subscriptions') || permissions.includes('creators');
+    const isOwner = Boolean(user?.is_owner) || Number(user?.id) === 1 || Number(user?.role_id) === 1 || permissions.includes('*');
+    const isAuthorized = isOwner || permissions.includes('subscriptions') || permissions.includes('creators');
     const [loading, setLoading] = useState<any>(true);
     const [error, setError] = useState<any>(null);
     const [data, setData] = useState<any>(null);
@@ -71,7 +72,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
             const json = await res.json();
             if (json.success) {
                 setData(json);
-                const subCurr = json.subscription?.payment_currency || (Number(json.subscription?.total_amount) > 500 ? 'BDT' : 'BDT');
+                const subCurr = json.subscription?.payment_currency || json.subscription?.currency || 'BDT';
                 const defaultMeth = subCurr === 'BDT' ? 'BKASH' : 'MANUAL_USD';
                 setRenewForm((prev: any) => ({
                     ...prev,
@@ -367,8 +368,8 @@ export default function SubscriptionDetailsPage({ params }: any) {
     };
     if (!isAuthorized && user) {
         return (<div className="min-h-[60vh] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/40 rounded p-6 text-center">
-          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center text-xl">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiShield />
           </div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Access Restricted</h2>
@@ -387,7 +388,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
     if (error || !data?.subscription) {
         return (<div className="w-full space-y-4 py-12">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-8 text-center space-y-4">
-          <div className="w-12 h-12 mx-auto rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center text-xl">
+          <div className="w-12 h-12 mx-auto rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiAlertCircle />
           </div>
           <div>
@@ -417,8 +418,8 @@ export default function SubscriptionDetailsPage({ params }: any) {
       </div>
 
       {feedback && (<div className={`p-3 rounded text-xs font-medium border flex items-center justify-between ${feedback.type === 'error'
-                ? 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300'
-                : 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300'}`}>
+                ? 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+                : 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
           <div className="flex items-center gap-2">
             {feedback.type === 'error' ? <FiAlertCircle /> : <FiCheckCircle />}
             <span>{feedback.msg}</span>
@@ -439,17 +440,17 @@ export default function SubscriptionDetailsPage({ params }: any) {
                   Ref: {subscription.purchase_code}
                 </span>)}
               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${isActive
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900'
+            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary dark:border-primary'
             : subscription.status === 'past_due'
-                ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900'
-                : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900'}`}>
+                ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
+                : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'}`}>
                 <span className="w-1.5 h-1.5 rounded-full bg-current"/>
                 {subscription.status || 'Active'}
               </span>
 
               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${isPaid
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400'
-            : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400'}`}>
+            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary'
+            : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary'}`}>
                 {isPaid ? `Paid • ${subscription.payment_method || 'Grant'}` : 'Unpaid Invoice'}
               </span>
             </div>
@@ -463,7 +464,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setRenewalModalOpen(true)} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs cursor-pointer transition-colors">
+            <button type="button" onClick={() => setRenewalModalOpen(true)} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-primary hover:bg-primary text-white text-xs font-semibold shadow-xs cursor-pointer transition-colors">
               <FiRepeat className="text-sm"/> Renew Subscription
             </button>
 
@@ -476,14 +477,14 @@ export default function SubscriptionDetailsPage({ params }: any) {
               <option value="cancelled">Status: Cancelled</option>
             </select>
 
-            {isActive ? (<button type="button" onClick={() => handleUpdateStatus('suspended')} className="px-3 py-2 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium cursor-pointer transition-colors">
+            {isActive ? (<button type="button" onClick={() => handleUpdateStatus('suspended')} className="px-3 py-2 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer transition-colors">
                 Suspend
-              </button>) : (<button type="button" onClick={() => handleUpdateStatus('active')} className="px-3 py-2 rounded border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-xs font-medium cursor-pointer transition-colors">
+              </button>) : (<button type="button" onClick={() => handleUpdateStatus('active')} className="px-3 py-2 rounded border border-primary/25 text-primary hover:bg-primary/10 text-xs font-medium cursor-pointer transition-colors">
                 Activate
               </button>)}
 
             <button type="button" onClick={handleToggleAutoRenew} className={`px-3 py-2 rounded border text-xs font-medium cursor-pointer transition-colors ${subscription.cancel_at_period_end
-            ? 'border-amber-200 text-amber-700 hover:bg-amber-50'
+            ? 'border-secondary/25 text-secondary hover:bg-secondary/10'
             : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300'}`}>
               {subscription.cancel_at_period_end ? 'Enable Auto-Renew' : 'Disable Auto-Renew'}
             </button>
@@ -521,10 +522,10 @@ export default function SubscriptionDetailsPage({ params }: any) {
           <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/80">
             <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Time Remaining</span>
             <div className={`text-xs font-semibold ${subscription.days_remaining <= 0
-            ? 'text-rose-600'
+            ? 'text-secondary'
             : subscription.days_remaining < 7
-                ? 'text-amber-600'
-                : 'text-emerald-600'}`}>
+                ? 'text-secondary'
+                : 'text-primary'}`}>
               {subscription.days_remaining > 0
             ? `${subscription.days_remaining} Days Remaining`
             : subscription.days_remaining === 0
@@ -615,7 +616,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                   <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-2">Included Features</span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {pkg.features.map((feat: any, idx: any) => (<div key={idx} className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-                        <FiCheck className="text-emerald-500 text-xs shrink-0"/>
+                        <FiCheck className="text-primary text-xs shrink-0"/>
                         <span>{typeof feat === 'string' ? feat : feat?.name || JSON.stringify(feat)}</span>
                       </div>))}
                   </div>
@@ -627,7 +628,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                     Connected Home Modules ({Array.isArray(pkg?.home_modules) ? pkg.home_modules.length : 0})
                   </span>
                   {Array.isArray(pkg?.home_modules) && pkg.home_modules.length > 0 ? (<div className="flex flex-wrap gap-1.5">
-                      {pkg.home_modules.map((hm: any) => (<span key={hm.id || hm.slug} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium">
+                      {pkg.home_modules.map((hm: any) => (<span key={hm.id || hm.slug} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80 text-[11px] font-medium">
                           <span>{hm.name}</span>
                           <span className="text-[10px] opacity-75 font-mono">{hm.path}</span>
                         </span>))}
@@ -758,12 +759,12 @@ export default function SubscriptionDetailsPage({ params }: any) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
                       <div className="flex items-center gap-4 pt-1">
                         <label className="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-slate-300">
-                          <input type="checkbox" checked={websiteForm.custom_domain_verified} onChange={(e: any) => setWebsiteForm({ ...websiteForm, custom_domain_verified: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-0"/>
+                          <input type="checkbox" checked={websiteForm.custom_domain_verified} onChange={(e: any) => setWebsiteForm({ ...websiteForm, custom_domain_verified: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-0"/>
                           <span>Domain Verified</span>
                         </label>
 
                         <label className="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-slate-300">
-                          <input type="checkbox" checked={websiteForm.is_maintenance_mode} onChange={(e: any) => setWebsiteForm({ ...websiteForm, is_maintenance_mode: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-amber-600 focus:ring-0"/>
+                          <input type="checkbox" checked={websiteForm.is_maintenance_mode} onChange={(e: any) => setWebsiteForm({ ...websiteForm, is_maintenance_mode: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-secondary focus:ring-0"/>
                           <span>Maintenance Mode</span>
                         </label>
                       </div>
@@ -772,7 +773,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                         <button type="button" onClick={() => setEditingWebsite(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                           Cancel
                         </button>
-                        <button type="submit" disabled={websiteUpdating} className="px-4 py-1.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5 transition-colors">
+                        <button type="submit" disabled={websiteUpdating} className="px-4 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5 transition-colors">
                           {websiteUpdating ? (<div className="loader loader-sm loader-white"/>) : (<>
                               <FiCheckCircle className="text-xs"/> Save Changes
                             </>)}
@@ -799,14 +800,14 @@ export default function SubscriptionDetailsPage({ params }: any) {
                         <div className="text-xs font-mono text-slate-800 dark:text-slate-200 truncate">
                           {website.custom_domain || 'None configured'}
                         </div>
-                        {website.custom_domain_verified && (<span className="text-[9px] text-emerald-600 font-semibold">&bull; Verified</span>)}
+                        {website.custom_domain_verified && (<span className="text-[9px] text-primary font-semibold">&bull; Verified</span>)}
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-500">
                       <div className="flex flex-wrap items-center gap-3">
                         <span>Status: <strong className="capitalize text-slate-700 dark:text-slate-300">{website.status || 'published'}</strong></span>
-                        <span>Mode: <strong className={website.is_maintenance_mode ? 'text-amber-600' : 'text-emerald-600'}>{website.is_maintenance_mode ? 'Maintenance' : 'Active'}</strong></span>
+                        <span>Mode: <strong className={website.is_maintenance_mode ? 'text-secondary' : 'text-primary'}>{website.is_maintenance_mode ? 'Maintenance' : 'Active'}</strong></span>
                         <span>Storage Consumed: <span className="font-mono font-medium text-slate-700 dark:text-slate-300">{website.storage_used_mb ?? 0} MB</span></span>
                         <div className="flex items-center gap-1.5 pl-1 border-l border-slate-200 dark:border-slate-700">
                           <span className="text-[11px] text-slate-400">Brand:</span>
@@ -823,7 +824,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                   {data?.creator_websites?.length > 0 ? (<div className="flex flex-col items-center gap-2">
                       <p className="text-[11px] text-slate-500">Attach one of this creator&apos;s existing websites:</p>
                       <div className="flex flex-wrap justify-center gap-2">
-                        {data.creator_websites.map((w: any) => (<button key={w.id} type="button" onClick={() => handleLinkWebsite(w.id)} disabled={linkingWebsite} className="px-2.5 py-1 rounded border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 text-xs font-mono cursor-pointer transition-colors">
+                        {data.creator_websites.map((w: any) => (<button key={w.id} type="button" onClick={() => handleLinkWebsite(w.id)} disabled={linkingWebsite} className="px-2.5 py-1 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 hover:bg-primary/10 text-xs font-mono cursor-pointer transition-colors">
                             + Attach Site #{w.id} ({w.name})
                           </button>))}
                       </div>
@@ -862,7 +863,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                     <button type="button" onClick={() => handleCopy(creator?.email, 'creator_email')} className="cursor-pointer opacity-60 hover:opacity-100">
                       <FiCopy className="text-[10px]"/>
                     </button>
-                    {copiedKey === 'creator_email' && <span className="text-[9px] text-emerald-600">Copied</span>}
+                    {copiedKey === 'creator_email' && <span className="text-[9px] text-primary">Copied</span>}
                   </div>
                 </div>
 
@@ -880,7 +881,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
 
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
                   <span className="text-slate-400">Account Status:</span>
-                  <span className={`font-semibold ${creator?.is_active ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  <span className={`font-semibold ${creator?.is_active ? 'text-primary' : 'text-secondary'}`}>
                     {creator?.is_active ? 'Active' : 'Disabled'}
                   </span>
                 </div>
@@ -890,12 +891,12 @@ export default function SubscriptionDetailsPage({ params }: any) {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-3">
               <h3 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">Developer Controls</h3>
               <div className="space-y-2">
-                <button type="button" onClick={() => setRenewalModalOpen(true)} className="w-full text-left px-3 py-2 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-300 text-xs font-semibold cursor-pointer transition-colors flex items-center justify-between">
+                <button type="button" onClick={() => setRenewalModalOpen(true)} className="w-full text-left px-3 py-2 rounded border border-primary/25 bg-primary/10 text-primary hover:bg-primary/10 dark:bg-primary/90 dark:border-primary dark:text-primary/80 text-xs font-semibold cursor-pointer transition-colors flex items-center justify-between">
                   <span>Renew Subscription</span>
                   <FiRepeat />
                 </button>
 
-                <button type="button" onClick={() => handleUpdateStatus('past_due')} className="w-full text-left px-3 py-2 rounded border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-300 text-xs font-medium cursor-pointer transition-colors flex items-center justify-between">
+                <button type="button" onClick={() => handleUpdateStatus('past_due')} className="w-full text-left px-3 py-2 rounded border border-secondary/25 bg-secondary/10 text-secondary hover:bg-secondary/10 dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80 text-xs font-medium cursor-pointer transition-colors flex items-center justify-between">
                   <span>Mark as Past Due / Awaiting Payment</span>
                   <FiClock />
                 </button>
@@ -949,8 +950,8 @@ export default function SubscriptionDetailsPage({ params }: any) {
                       </td>
                       <td className="py-2.5">
                         <span className={`px-2 py-0.5 rounded text-[9px] font-semibold uppercase border ${p.status === 'successful' || p.status === 'completed'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                           {p.status || 'Pending'}
                         </span>
                       </td>
@@ -958,7 +959,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                         {p.payment_date ? new Date(p.payment_date).toLocaleString() : '—'}
                       </td>
                       <td className="py-2.5 text-right">
-                        {(p.status === 'pending' || !p.status) && (<button type="button" onClick={() => handleSettlePayment(p.id)} className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-semibold cursor-pointer transition-colors">
+                        {(p.status === 'pending' || !p.status) && (<button type="button" onClick={() => handleSettlePayment(p.id)} className="px-2.5 py-1 rounded bg-primary/10 text-primary hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary text-[10px] font-semibold cursor-pointer transition-colors">
                             Mark Paid
                           </button>)}
                       </td>
@@ -1006,8 +1007,8 @@ export default function SubscriptionDetailsPage({ params }: any) {
                       </td>
                       <td className="py-2.5">
                         <span className={`px-2 py-0.5 rounded text-[9px] font-semibold uppercase border ${pu.status === 'completed'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                           {pu.status}
                         </span>
                       </td>
@@ -1022,12 +1023,11 @@ export default function SubscriptionDetailsPage({ params }: any) {
           </div>
         </div>)}
 
-      {renewalModalOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-2xl w-full p-6 shadow-2xl space-y-5 my-8">
+      {renewalModalOpen && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 shadow-xs space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <FiRepeat className="text-emerald-600"/> Renew Subscription Plan
+                  <FiRepeat className="text-primary"/> Renew Subscription Plan
                 </h3>
                 <p className="text-xs text-slate-500">
                   Process renewal order and handle payment transaction for client &ldquo;{creator?.name}&rdquo;
@@ -1246,7 +1246,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                 <input type="text" value={renewForm.notes} onChange={(e: any) => setRenewForm({ ...renewForm, notes: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
               </div>
 
-              <div className="p-3.5 rounded bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200 space-y-1">
+              <div className="p-3.5 rounded bg-primary/10 border border-primary/25 text-xs text-slate-900 dark:text-white space-y-1">
                 <div className="font-semibold flex items-center justify-between">
                   <span>Calculated Term Preview:</span>
                   <span className="font-mono">
@@ -1255,7 +1255,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                     {renewForm.currency}
                   </span>
                 </div>
-                <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-mono">
+                <div className="text-[11px] text-primary font-mono">
                   New Active Period: {preview.startDate} &rarr; {preview.endDate}
                 </div>
               </div>
@@ -1264,14 +1264,13 @@ export default function SubscriptionDetailsPage({ params }: any) {
                 <button type="button" onClick={() => setRenewalModalOpen(false)} className="px-4 py-2 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={renewalSubmitting} className="px-5 py-2 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5 transition-colors">
+                <button type="submit" disabled={renewalSubmitting} className="px-5 py-2 rounded bg-primary hover:bg-primary/90 text-white text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5 transition-colors">
                   {renewalSubmitting ? (<div className="loader loader-sm loader-white"/>) : (<>
                       <FiCheckCircle /> Confirm &amp; Apply Renewal
                     </>)}
                 </button>
               </div>
             </form>
-          </div>
         </div>)}
     </div>);
 }

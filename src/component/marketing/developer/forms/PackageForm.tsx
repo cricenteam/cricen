@@ -329,11 +329,11 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
           </button>)}
       </div>
 
-      {error && (<div className="p-3 rounded border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium">
+      {error && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs font-medium">
           {error}
         </div>)}
 
-      {successMessage && (<div className="p-3 rounded border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-medium">
+      {successMessage && (<div className="p-3 rounded border border-primary/25 bg-primary/10 text-primary text-xs font-medium">
           {successMessage}
         </div>)}
 
@@ -341,7 +341,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Package Name <span className="text-rose-500">*</span>
+              Package Name <span className="text-secondary">*</span>
             </label>
             <input type="text" required value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
           </div>
@@ -383,7 +383,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   BDT Monthly (৳)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-indigo-50 text-indigo-700 border-indigo-200">
+                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-primary/10 text-primary border-primary/25">
                   BDT / mo
                 </span>
               </div>
@@ -396,7 +396,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   USD Monthly ($)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-emerald-50 text-emerald-700 border-emerald-200">
+                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-primary/10 text-primary border-primary/25">
                   USD / mo
                 </span>
               </div>
@@ -409,7 +409,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   EUR Monthly (€)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-blue-50 text-blue-700 border-blue-200">
+                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-primary/10 text-primary border-primary/25">
                   EUR / mo
                 </span>
               </div>
@@ -422,7 +422,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   GBP Monthly (£)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-amber-50 text-amber-700 border-amber-200">
+                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-secondary/10 text-secondary border-secondary/25">
                   GBP / mo
                 </span>
               </div>
@@ -435,7 +435,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   AUD Monthly (A$)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-purple-50 text-purple-700 border-purple-200">
+                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-secondary/10 text-secondary border-secondary/25">
                   AUD / mo
                 </span>
               </div>
@@ -448,7 +448,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   CAD Monthly (C$)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-teal-50 text-teal-700 border-teal-200">
+                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-primary/10 text-primary border-primary/25">
                   CAD / mo
                 </span>
               </div>
@@ -609,7 +609,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                       <input type="checkbox" checked={feature.is_active !== false} onChange={(e: any) => handleFeatureChange(idx, 'is_active', e.target.checked)} className="rounded border-slate-300 cursor-pointer"/>
                       <span>Active</span>
                     </label>
-                    <button type="button" onClick={() => handleRemoveFeature(idx)} className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px] font-medium cursor-pointer">
+                    <button type="button" onClick={() => handleRemoveFeature(idx)} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-[11px] font-medium cursor-pointer">
                       Remove
                     </button>
                   </div>
@@ -675,7 +675,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                             : 'bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'}`}>
                         <div className="min-w-0 flex-1 pr-2">
                           <div className="font-medium text-xs truncate flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
                             <span>{mod.name}</span>
                           </div>
                           <span className="text-[9px] font-mono text-slate-400 block mt-0.5 truncate">
@@ -683,7 +683,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                           </span>
                         </div>
                         <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border shrink-0 ${isSelected
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            ? 'bg-primary/10 text-primary border-primary/25'
                             : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                           {isSelected ? 'Included' : 'Add'}
                         </span>
@@ -717,7 +717,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                             : 'bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'}`}>
                         <div className="min-w-0 flex-1 pr-2">
                           <div className="font-medium text-xs truncate flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
                             <span>{mod.name}</span>
                           </div>
                           <span className="text-[9px] font-mono text-slate-400 block mt-0.5 truncate">
@@ -725,7 +725,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                           </span>
                         </div>
                         <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border shrink-0 ${isSelected
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            ? 'bg-primary/10 text-primary border-primary/25'
                             : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                           {isSelected ? 'Included' : 'Add'}
                         </span>

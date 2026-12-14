@@ -7,6 +7,8 @@ import { notifyCreator, notifyDeveloperAllowed } from 'src/lib/notifications/ser
 import { getPackageModulesBundle } from 'src/lib/modules/packageModulesService';
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import { invalidateSubscriptionModulesCache, invalidateWebsiteModulesCache } from 'src/lib/redis/redisClient';
+import { processSuccessfulPayment } from 'src/lib/sslcommerz/gateway';
+import { withTransaction } from 'src/lib/database/db';
 export async function GET(request: any) {
     try {
         const auth = await hasModulePermission(request, ['subscriptions', 'creators']);
@@ -82,7 +84,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, ['subscriptions', 'creators']);
+        const auth = await hasModulePermission(request, ['subscriptions', 'creators'], 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -92,11 +94,11 @@ export async function POST(request: any) {
         const creatorIdInput = data.creator_id ? Number(data.creator_id) : null;
         let creator = null;
         if (creatorEmail) {
-            const cRes = await queryDb(`SELECT id, name, email, institution, is_active FROM creators WHERE LOWER(email) = $1 LIMIT 1`, [creatorEmail]);
+            const cRes = await queryDb(`SELECT id, name, email, is_active FROM creators WHERE LOWER(email) = $1 LIMIT 1`, [creatorEmail]);
             creator = cRes.rows[0];
         }
         else if (creatorIdInput) {
-            const cRes = await queryDb(`SELECT id, name, email, institution, is_active FROM creators WHERE id = $1 LIMIT 1`, [creatorIdInput]);
+            const cRes = await queryDb(`SELECT id, name, email, is_active FROM creators WHERE id = $1 LIMIT 1`, [creatorIdInput]);
             creator = cRes.rows[0];
         }
         if (!creator) {
@@ -146,7 +148,7 @@ export async function POST(request: any) {
             billingCycle = 'monthly';
             periodEnd.setMonth(periodEnd.getMonth() + 1);
         }
-        const currency = (data.currency || 'USD').toUpperCase();
+        const currency = (data.currency || 'BDT').toUpperCase();
         let calculatedAmount = 0;
         if (data.amount !== undefined && data.amount !== '' && !isNaN(Number(data.amount))) {
             calculatedAmount = Math.max(0, Number(data.amount));
@@ -163,62 +165,107 @@ export async function POST(request: any) {
                 calculatedAmount = monthlyRate * monthsSpan;
             }
         }
-        const purchaseCode = generateToken(12);
-        const transactionId = generateToken(14);
+        const purchaseCode = `PUR-${generateToken(10).toUpperCase()}`;
+        const transactionId = `TXN-${generateToken(12).toUpperCase()}`;
         const isPaid = String(data.payment_status || '').toUpperCase() === 'PAID' ||
             Boolean(data.is_paid) === true;
-        const purchaseStatus = isPaid ? 'completed' : 'pending';
-        const paymentStatus = isPaid ? 'successful' : 'pending';
-        const subscriptionStatus = isPaid ? 'active' : 'past_due';
         const paymentMethod = isPaid
-            ? (data.payment_method || 'DEVELOPER_GRANT')
-            : 'INVOICE';
+            ? (data.payment_method || 'manual_grant')
+            : 'sslcommerz';
         const paymentGateway = isPaid
-            ? 'DIRECT_GRANT'
-            : 'PENDING_PAYMENT';
+            ? 'manual_payment'
+            : 'sslcommerz';
         const notes = (data.notes || (isPaid ? 'Developer grant - Paid' : 'Developer custom subscription - Awaiting payment')).trim();
+        const websiteIdInput = data.website_id ? Number(data.website_id) : null;
+        const actorDevId = auth.developer?.id || auth.user?.id || auth.staff?.id || null;
+
         const puRes = await queryDb(`INSERT INTO purchases (
-        creator_id, package_id, purchase_code, billing_cycle,
-        base_amount, discount_amount, tax_amount, total_amount,
+        creator_id, website_id, package_id, purchase_code, billing_cycle,
+        currency, base_amount, discount_amount, tax_amount, total_amount,
         status, period_start, period_end, notes
       ) VALUES (
-        $1, $2, $3, $4,
-        $5, 0.00, 0.00, $5,
-        $6, $7, $8, $9
+        $1, $2, $3, $4, $5,
+        $6, $7, 0.00, 0.00, $7,
+        'pending', $8, $9, $10
       )
       RETURNING *`, [
-            creatorId, packageId, purchaseCode, billingCycle,
-            calculatedAmount, purchaseStatus, periodStart, periodEnd, notes
+            creatorId, websiteIdInput, packageId, purchaseCode, billingCycle,
+            currency, calculatedAmount, periodStart, periodEnd, notes
         ]);
         const purchase = puRes.rows[0];
-        const payRes = await queryDb(`INSERT INTO payments (
-        purchase_id, creator_id, transaction_id, amount, currency,
-        payment_method, payment_gateway, status, payment_date
-      ) VALUES (
-        $1, $2, $3, $4, $5,
-        $6, $7, $8, $9
-      )
-      RETURNING *`, [
-            purchase.id, creatorId, transactionId, calculatedAmount, currency,
-            paymentMethod, paymentGateway, paymentStatus, isPaid ? new Date() : null
-        ]);
-        const payment = payRes.rows[0];
-        const websiteIdInput = data.website_id ? Number(data.website_id) : null;
         let subscription = null;
         try {
             const subRes = await queryDb(`INSERT INTO subscriptions (
           creator_id, package_id, website_id, purchase_id, status, billing_cycle,
           current_period_start, current_period_end, cancel_at_period_end
         ) VALUES (
-          $1, $2, $3, $4, $5, $6,
-          $7, $8, FALSE
+          $1, $2, $3, $4, 'past_due', $5,
+          $6, $7, FALSE
         )
-        RETURNING *`, [creatorId, packageId, websiteIdInput, purchase.id, subscriptionStatus, billingCycle, periodStart, periodEnd]);
+        RETURNING *`, [creatorId, packageId, websiteIdInput, purchase.id, billingCycle, periodStart, periodEnd]);
             subscription = subRes.rows[0];
         }
         catch (subErr: any) {
             console.warn('Notice inserting subscription record:', subErr.message);
         }
+        const invoiceNo = `INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const payRes = await queryDb(`INSERT INTO payments (
+        purchase_id, creator_id, package_id, billing_cycle,
+        invoice_no, transaction_id, amount, base_amount, discount_amount, currency,
+        payment_method, payment_gateway, status, payer_email, gateway_response
+      ) VALUES (
+        $1, $2, $3, $4,
+        $5, $6, $7, $7, 0.00, $8,
+        $9, $10, 'unpaid', $11, $12::jsonb
+      )
+      RETURNING *`, [
+            purchase.id, creatorId, packageId, billingCycle,
+            invoiceNo, transactionId, calculatedAmount, currency,
+            paymentMethod, paymentGateway, creator.email || null,
+            subscription?.id ? JSON.stringify({ target_subscription_id: Number(subscription.id) }) : null
+        ]);
+        let payment = payRes.rows[0];
+        if (subscription?.id && payment?.id) {
+            await queryDb(
+                `UPDATE subscriptions SET payment_id = COALESCE(payment_id, $1) WHERE id = $2`,
+                [payment.id, subscription.id]
+            ).catch(() => {});
+        }
+        if (isPaid) {
+            await processSuccessfulPayment({
+                paymentId: Number(payment.id),
+                purchaseId: Number(purchase.id),
+                tranId: transactionId,
+                processedByDeveloperId: actorDevId ? Number(actorDevId) : null,
+                paymentMethod,
+                manualNotes: notes,
+            });
+            if (durationType === 'multiple_years' || durationType === 'multiple_months' || durationType === 'custom' || data.period_start || data.period_end) {
+                if (subscription?.id) {
+                    await queryDb(
+                        `UPDATE subscriptions SET current_period_start = $1, current_period_end = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3`,
+                        [periodStart, periodEnd, subscription.id]
+                    ).catch(() => {});
+                }
+                await queryDb(
+                    `UPDATE purchases SET period_start = $1, period_end = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3`,
+                    [periodStart, periodEnd, purchase.id]
+                ).catch(() => {});
+                if (websiteIdInput) {
+                    await queryDb(
+                        `UPDATE websites SET subscription_expires_at = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`,
+                        [periodEnd, websiteIdInput]
+                    ).catch(() => {});
+                }
+            }
+            const refreshedPay = await queryDb(`SELECT * FROM payments WHERE id = $1 LIMIT 1`, [payment.id]);
+            if (refreshedPay.rows[0]) payment = refreshedPay.rows[0];
+            if (subscription?.id) {
+                const refreshedSub = await queryDb(`SELECT * FROM subscriptions WHERE id = $1 LIMIT 1`, [subscription.id]);
+                if (refreshedSub.rows[0]) subscription = refreshedSub.rows[0];
+            }
+        }
+        const subscriptionStatus = isPaid ? 'active' : 'past_due';
         if (subscription?.id) {
             if (websiteIdInput) {
                 await queryDb(`UPDATE websites
@@ -243,39 +290,7 @@ export async function POST(request: any) {
                 ).catch(() => { });
             }
         }
-        const actorDevId = auth.developer?.id || auth.user?.id || auth.staff?.id || null;
-        if (isPaid) {
-            await notifyCreator({
-                creatorId,
-                websiteId: websiteIdInput,
-                type: 'payment_completed',
-                title: 'Payment Completed',
-                message: `Payment of ${currency} ${calculatedAmount} confirmed for ${pkg.name}.`,
-                link: `/creator/{creatorId}/payments/${payment?.id || ''}`,
-                referenceType: 'payment',
-                referenceId: payment?.id,
-            });
-            await notifyCreator({
-                creatorId,
-                websiteId: websiteIdInput,
-                type: 'subscription_started',
-                title: `Subscription Started (${pkg.name})`,
-                message: `Your ${billingCycle} subscription for ${pkg.name} is active until ${periodEnd.toISOString().slice(0, 10)}.`,
-                link: '/creator/{creatorId}/subscription',
-                referenceType: 'subscription',
-                referenceId: subscription?.id || purchase?.id,
-            });
-            await notifyDeveloperAllowed({
-                moduleSlug: 'payments',
-                excludeDeveloperId: actorDevId,
-                type: 'payment_completed',
-                title: 'Subscription Payment Recorded',
-                message: `${creator.name} paid ${currency} ${calculatedAmount} for ${pkg.name}.`,
-                link: '/developer/payments',
-                referenceType: 'payment',
-                referenceId: payment?.id,
-            });
-        } else {
+        if (!isPaid) {
             await notifyCreator({
                 creatorId,
                 websiteId: websiteIdInput,
@@ -286,17 +301,17 @@ export async function POST(request: any) {
                 referenceType: 'payment',
                 referenceId: payment?.id,
             });
+            await notifyDeveloperAllowed({
+                moduleSlug: 'subscriptions',
+                excludeDeveloperId: actorDevId,
+                type: 'subscription_started',
+                title: `New Subscription (${pkg.name})`,
+                message: `${billingCycle} subscription created for ${creator.name} (${subscriptionStatus}).`,
+                link: '/developer/subscriptions',
+                referenceType: 'subscription',
+                referenceId: subscription?.id || purchase?.id,
+            });
         }
-        await notifyDeveloperAllowed({
-            moduleSlug: 'subscriptions',
-            excludeDeveloperId: actorDevId,
-            type: 'subscription_started',
-            title: `New Subscription (${pkg.name})`,
-            message: `${billingCycle} subscription created for ${creator.name} (${subscriptionStatus}).`,
-            link: '/developer/subscriptions',
-            referenceType: 'subscription',
-            referenceId: subscription?.id || purchase?.id,
-        });
         return NextResponse.json({
             success: true,
             message: isPaid
@@ -315,7 +330,7 @@ export async function POST(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const auth = await hasModulePermission(request, ['subscriptions', 'creators']);
+        const auth = await hasModulePermission(request, ['subscriptions', 'creators'], 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -365,7 +380,7 @@ export async function PUT(request: any) {
 }
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, ['subscriptions', 'creators']);
+        const auth = await hasModulePermission(request, ['subscriptions', 'creators'], 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -377,9 +392,13 @@ export async function DELETE(request: any) {
         }
         if (!id)
             return NextResponse.json({ success: false, error: 'ID is required' }, { status: 400 });
-        await queryDb('DELETE FROM payments WHERE purchase_id = $1', [id]).catch(() => { });
-        await queryDb('DELETE FROM subscriptions WHERE purchase_id = $1', [id]).catch(() => { });
-        await queryDb('DELETE FROM purchases WHERE id = $1', [id]);
+        await withTransaction(async (txQuery) => {
+            await txQuery('DELETE FROM promo_usages WHERE purchase_id = $1 OR payment_id IN (SELECT id FROM payments WHERE purchase_id = $1)', [id]).catch(() => { });
+            await txQuery('DELETE FROM payment_transactions WHERE payment_id IN (SELECT id FROM payments WHERE purchase_id = $1)', [id]).catch(() => { });
+            await txQuery('DELETE FROM payments WHERE purchase_id = $1', [id]).catch(() => { });
+            await txQuery('DELETE FROM subscriptions WHERE purchase_id = $1', [id]).catch(() => { });
+            await txQuery('DELETE FROM purchases WHERE id = $1', [id]);
+        });
         return NextResponse.json({ success: true, message: 'Subscription and associated invoice removed.' });
     }
     catch (error: any) {

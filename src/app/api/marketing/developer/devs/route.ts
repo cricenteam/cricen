@@ -87,8 +87,12 @@ async function handleCreateAdmin(d: any, request: any) {
     }
     return newAdmin;
 }
-export async function GET() {
+export async function GET(request: any) {
     try {
+        const authCheck = await hasModulePermission(request, 'developers', 'view');
+        if (!authCheck.success) {
+            return NextResponse.json({ success: false, error: authCheck.message || 'Unauthorized' }, { status: authCheck.status || 401 });
+        }
         const devsRes = await queryDb(`
       SELECT d.id, d.name, d.email, d.phone,
              d.role_id, r.name AS role_name,
@@ -137,9 +141,15 @@ export async function POST(request: any) {
         const devCountRes = await queryDb('SELECT COUNT(*)::int AS count FROM developers');
         const devCount = devCountRes.rows[0]?.count || 0;
         if (devCount > 0) {
-            const authCheck = await hasModulePermission(request, 'developers');
+            const authCheck = await hasModulePermission(request, 'developers', 'create');
             if (!authCheck.success) {
                 return NextResponse.json({ success: false, error: authCheck.message }, { status: authCheck.status || 403 });
+            }
+        } else if (process.env.NODE_ENV === 'production') {
+            const seedSecret = (process.env.SEED_SECRET || '').trim();
+            const reqSecret = (request.headers?.get?.('x-seed-secret') || '').trim();
+            if (!seedSecret || reqSecret !== seedSecret) {
+                return NextResponse.json({ success: false, error: 'Unauthorized bootstrap request.' }, { status: 403 });
             }
         }
         const body = await request.json();
@@ -158,7 +168,7 @@ export async function POST(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const authCheck = await hasModulePermission(request, 'developers');
+        const authCheck = await hasModulePermission(request, 'developers', 'edit');
         if (!authCheck.success) {
             return NextResponse.json({ success: false, error: authCheck.message }, { status: authCheck.status || 403 });
         }
@@ -169,6 +179,14 @@ export async function PUT(request: any) {
         }
         const action = body.action;
         if (action === 'update_permissions' || body.permissions) {
+            const devRoleRes = await queryDb('SELECT role_id FROM developers WHERE id = $1 LIMIT 1', [targetId]);
+            if (devRoleRes.rows.length === 0) {
+                return NextResponse.json({ success: false, error: 'Developer not found.' }, { status: 404 });
+            }
+            const roleId = devRoleRes.rows[0]?.role_id;
+            if (!roleId) {
+                return NextResponse.json({ success: false, error: 'Assign a role to this developer before updating module permissions.' }, { status: 400 });
+            }
             const permissions = body.permissions || {};
             if (typeof permissions === 'object') {
                 const mods = await queryDb('SELECT id, slug FROM modules');
@@ -178,15 +196,15 @@ export async function PUT(request: any) {
                     const modId = modIdMap[slug];
                     if (!modId)
                         continue;
-                    await queryDb(`INSERT INTO module_permissions (developer_id, module_id, can_view, can_create, can_edit, can_delete)
-             VALUES ($1, $2, $3, $4, $5, $6)
-             ON CONFLICT (developer_id, module_id) DO UPDATE SET
+                    await queryDb(`INSERT INTO developer_role_permissions (role_id, module_id, can_view, can_create, can_edit, can_delete, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP)
+             ON CONFLICT (role_id, module_id) DO UPDATE SET
                can_view = EXCLUDED.can_view,
                can_create = EXCLUDED.can_create,
                can_edit = EXCLUDED.can_edit,
                can_delete = EXCLUDED.can_delete,
                updated_at = CURRENT_TIMESTAMP`, [
-                        targetId,
+                        roleId,
                         modId,
                         Boolean(p?.can_view ?? p?.view ?? false),
                         Boolean(p?.can_create ?? p?.create ?? false),
@@ -195,10 +213,10 @@ export async function PUT(request: any) {
                     ]);
                 }
             }
-            await invalidateDeveloperPermissionsCache(targetId);
+            await invalidateDeveloperPermissionsCache();
             return NextResponse.json({
                 success: true,
-                message: 'Developer module permissions updated successfully.',
+                message: 'Role module permissions updated successfully.',
             });
         }
         if (action === 'change_role' || body.role_id !== undefined || body.roleId !== undefined) {
@@ -300,7 +318,7 @@ export async function PUT(request: any) {
 }
 export async function DELETE(request: any) {
     try {
-        const authCheck = await hasModulePermission(request, 'developers');
+        const authCheck = await hasModulePermission(request, 'developers', 'delete');
         if (!authCheck.success) {
             return NextResponse.json({ success: false, error: authCheck.message }, { status: authCheck.status || 403 });
         }

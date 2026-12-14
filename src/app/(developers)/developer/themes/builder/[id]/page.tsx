@@ -20,7 +20,7 @@ export default function DeveloperThemeBuilderPage() {
     const themeId = Number(params?.id);
 
     if (!themeId) {
-        return <div className="p-6 text-xs text-rose-500">Invalid Theme ID</div>;
+        return <div className="p-6 text-xs text-secondary">Invalid Theme ID</div>;
     }
 
     return (

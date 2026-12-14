@@ -23,9 +23,15 @@ import {
   invalidateDeveloperPermissionsCache,
 } from '../redis/redisClient';
 
-const DEFAULT_JWT_SECRET = JWT_SECRET || 'developer_jwt_secret_key_2026';
-export const DEVELOPER_COOKIE_NAME = DEVELOPER_TOKEN;
-export const ADMIN_COOKIE_NAME = DEVELOPER_TOKEN;
+function getJwtSecret(): string {
+  if (JWT_SECRET) return JWT_SECRET;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET environment variable must be configured in production.');
+  }
+  return 'developer_jwt_secret_key_2026';
+}
+export const DEVELOPER_COOKIE_NAME = DEVELOPER_TOKEN || 'developer_token';
+export const ADMIN_COOKIE_NAME = DEVELOPER_COOKIE_NAME;
 
 async function getCookieStore() {
   try {
@@ -57,7 +63,7 @@ export async function comparePassword(password: string, hash: string): Promise<b
 }
 
 export function signJWT(payload: any, expiresIn: string | number = '7d'): string {
-  return jwt.sign(payload, DEFAULT_JWT_SECRET, { expiresIn: expiresIn as any });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: expiresIn as any });
 }
 
 export function generateToken(payload: any, expiresIn: string | number = '7d'): string {
@@ -67,10 +73,31 @@ export function generateToken(payload: any, expiresIn: string | number = '7d'): 
 
 export function verifyJWT(token: string): any {
   try {
-    return jwt.verify(token, DEFAULT_JWT_SECRET);
+    return jwt.verify(token, getJwtSecret());
   } catch {
     return null;
   }
+}
+
+export async function getDeveloperRequestToken(request?: any): Promise<string | null> {
+  if (request) {
+    const authHeader = request.headers?.get?.('authorization') || request.headers?.get?.('Authorization');
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      return authHeader.substring(7);
+    }
+    if (request.cookies?.get) {
+      const cookieVal = request.cookies.get(DEVELOPER_COOKIE_NAME)?.value || null;
+      if (cookieVal) return cookieVal;
+    }
+  }
+  try {
+    const cookieStore = await getCookieStore();
+    if (cookieStore) {
+      return cookieStore.get(DEVELOPER_COOKIE_NAME)?.value || null;
+    }
+  } catch {
+  }
+  return null;
 }
 
 export async function setDeveloperSessionCookie(response: any, token: string): Promise<void> {
@@ -114,26 +141,7 @@ export const clearAdminSessionCookie = clearDeveloperSessionCookie;
 
 export async function getDeveloperSession(request?: any): Promise<any> {
   try {
-    let token: string | null = null;
-
-    if (request) {
-      const authHeader = request.headers?.get?.('authorization') || request.headers?.get?.('Authorization');
-      if (authHeader && authHeader.startsWith('Bearer ')) {
-        token = authHeader.substring(7);
-      } else if (request.cookies?.get) {
-        token = request.cookies.get(DEVELOPER_COOKIE_NAME)?.value || null;
-      }
-    }
-
-    if (!token) {
-      try {
-        const cookieStore = await getCookieStore();
-        if (cookieStore) {
-          token = cookieStore.get(DEVELOPER_COOKIE_NAME)?.value || null;
-        }
-      } catch {
-      }
-    }
+    const token = await getDeveloperRequestToken(request);
 
     if (!token) return null;
 
@@ -163,13 +171,7 @@ export async function getDeveloperSession(request?: any): Promise<any> {
         );
 
         if (sessRes.rows.length === 0) {
-          await query(
-            `INSERT INTO developer_login_sessions (developer_id, token, ip_address, user_agent, expires_at, is_active)
-             VALUES ($1, $2, '127.0.0.1', 'Active Session', CURRENT_TIMESTAMP + INTERVAL '7 days', TRUE)
-             ON CONFLICT (token) DO UPDATE SET is_active = TRUE, expires_at = CURRENT_TIMESTAMP + INTERVAL '7 days', last_active_at = CURRENT_TIMESTAMP`,
-            [dev.id, token]
-          ).catch(() => {});
-          return { active: true };
+          return { active: false };
         }
 
         const s = sessRes.rows[0];
@@ -188,6 +190,7 @@ export async function getDeveloperSession(request?: any): Promise<any> {
       }
     } catch (e: any) {
       console.warn('Notice verifying developer session against database:', e.message);
+      return null;
     }
 
     const permBundle = await fetchDeveloperPermissions(dev.id, dev.role_id, async () => {
@@ -280,7 +283,6 @@ export async function getDeveloperSession(request?: any): Promise<any> {
       permissions,
       permissionsMap,
       directPermissionsMap,
-      token,
     };
 
     if (request) {
@@ -472,6 +474,7 @@ export async function hasModulePermission(request: any, moduleSlug: any, action 
     }
 
     const slugs = expandModuleAliases(rawSlugs);
+    let deniedCandidate: any = null;
 
     for (const slug of slugs) {
       const p = session.permissionsMap?.[slug];
@@ -497,18 +500,20 @@ export async function hasModulePermission(request: any, moduleSlug: any, action 
             canManage: Boolean(p.can_create && p.can_edit && p.can_delete),
           };
         }
-        return {
-          success: false,
-          user: session,
-          staff: session,
-          developer: session,
-          message: `Permission denied: ${action} privilege required for module.`,
-          status: 403,
-          canView: Boolean(p.can_view),
-          canCreate: Boolean(p.can_create),
-          canEdit: Boolean(p.can_edit),
-          canDelete: Boolean(p.can_delete),
-        };
+        if (!deniedCandidate) {
+          deniedCandidate = {
+            success: false,
+            user: session,
+            staff: session,
+            developer: session,
+            message: `Permission denied: ${action} privilege required for module.`,
+            status: 403,
+            canView: Boolean(p.can_view),
+            canCreate: Boolean(p.can_create),
+            canEdit: Boolean(p.can_edit),
+            canDelete: Boolean(p.can_delete),
+          };
+        }
       }
     }
 
@@ -536,18 +541,20 @@ export async function hasModulePermission(request: any, moduleSlug: any, action 
             canManage: Boolean(p.can_create && p.can_edit && p.can_delete),
           };
         }
-        return {
-          success: false,
-          user: session,
-          staff: session,
-          developer: session,
-          message: `Permission denied: ${action} privilege required for module.`,
-          status: 403,
-          canView: Boolean(p.can_view),
-          canCreate: Boolean(p.can_create),
-          canEdit: Boolean(p.can_edit),
-          canDelete: Boolean(p.can_delete),
-        };
+        if (!deniedCandidate) {
+          deniedCandidate = {
+            success: false,
+            user: session,
+            staff: session,
+            developer: session,
+            message: `Permission denied: ${action} privilege required for module.`,
+            status: 403,
+            canView: Boolean(p.can_view),
+            canCreate: Boolean(p.can_create),
+            canEdit: Boolean(p.can_edit),
+            canDelete: Boolean(p.can_delete),
+          };
+        }
       }
     }
 
@@ -567,6 +574,10 @@ export async function hasModulePermission(request: any, moduleSlug: any, action 
           canManage: false,
         };
       }
+    }
+
+    if (deniedCandidate) {
+      return deniedCandidate;
     }
 
     return {
@@ -705,6 +716,7 @@ export async function authenticateDeveloper(identifier: string, password: string
          WHERE id = $2`,
         [secureOtp, dev.id]
       );
+      await invalidateDeveloperCache(dev.id, raw);
 
       try {
         const emailHtml = buildStyledEmail({
@@ -793,6 +805,7 @@ export async function authenticateDeveloper(identifier: string, password: string
       `UPDATE developers SET two_factor_code = NULL, two_factor_expires = NULL WHERE id = $1`,
       [dev.id]
     );
+    await invalidateDeveloperCache(dev.id, raw);
   }
 
   if (dev.email_verified === false) {

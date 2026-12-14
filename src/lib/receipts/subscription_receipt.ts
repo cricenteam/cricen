@@ -7,11 +7,20 @@ import {
 } from '../database/secret';
 
 export const PLATFORM_INFO = {
-  SITE_NAME: SITE_NAME || 'Disibin',
-  SITE_MAIL: SITE_MAIL || 'support@disibin.com',
+  SITE_NAME: SITE_NAME || 'Cricen',
+  SITE_MAIL: SITE_MAIL || 'support@cricen.com',
   SITE_CONTACT: SITE_CONTACT || '+880 180 500 3886',
   SITE_ADDRESS: SITE_ADDRESS || 'Mymensingh, Bangladesh',
 };
+
+function escapeHtml(value: any): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 export function numberToWords(num: number | string, currency: string = 'USD'): string {
   const amount = Math.floor(Number(num) || 0);
@@ -66,18 +75,19 @@ export function numberToWords(num: number | string, currency: string = 'USD'): s
 }
 
 export function generateSubscriptionReceiptHTML(payment: any = {}, creator: any = {}, packageInfo: any = {}, purchase: any = {}): string {
-  const platformName = SITE_NAME || 'Disibin';
-  const brandName = SITE_NAME || 'Disibin';
-  const siteAddress = SITE_ADDRESS || 'Mymensingh, Bangladesh';
-  const siteContact = SITE_CONTACT || '+880 180 500 3886';
-  const siteEmail = SITE_MAIL || 'support@disibin.com';
-  const siteWebsite = getBaseUrl();
+  const platformName = escapeHtml(SITE_NAME || 'Cricen');
+  const brandName = escapeHtml(SITE_NAME || 'Cricen');
+  const siteAddress = escapeHtml(SITE_ADDRESS || 'Mymensingh, Bangladesh');
+  const siteContact = escapeHtml(SITE_CONTACT || '+880 180 500 3886');
+  const siteEmail = escapeHtml(SITE_MAIL || 'support@cricen.com');
+  const rawWebsite = String(getBaseUrl() || '');
+  const siteWebsite = escapeHtml(rawWebsite);
 
-  const receiptNo = payment.transaction_id || (payment.id ? `REC-PAY-${payment.id}` : 'REC-OFFICIAL');
-  const purchaseCode = purchase.purchase_code || payment.purchase_code || payment.order_code || 'N/A';
+  const receiptNo = escapeHtml(payment.transaction_id || (payment.id ? `REC-PAY-${payment.id}` : 'REC-OFFICIAL'));
+  const purchaseCode = escapeHtml(purchase.purchase_code || payment.purchase_code || payment.order_code || 'N/A');
 
-  const rawStatus = (payment.status || 'successful').toUpperCase();
-  const isPaid = ['SUCCESSFUL', 'COMPLETED', 'PAID'].includes(rawStatus);
+  const rawStatus = escapeHtml((payment.status || 'successful').toUpperCase());
+  const isPaid = ['SUCCESSFUL', 'COMPLETED', 'PAID'].includes(String(payment.status || 'successful').toUpperCase());
 
   const paymentDateStr = payment.payment_date || payment.created_at
     ? new Date(payment.payment_date || payment.created_at).toLocaleDateString('en-US', {
@@ -107,26 +117,35 @@ export function generateSubscriptionReceiptHTML(payment: any = {}, creator: any 
     })
     : 'Renews periodically';
 
-  const currency = (payment.currency || 'BDT').toUpperCase();
+  const currency = (payment.currency || purchase.currency || 'BDT').toUpperCase();
+  const formatMoney = (val: number) => currency === 'BDT' ? `৳${val.toLocaleString()}` : `$${val.toFixed(2)}`;
   const amountNumber = Number(payment.amount || 0);
-  const amountFormatted = currency === 'BDT' ? `৳${amountNumber.toLocaleString()}` : `$${amountNumber.toFixed(2)}`;
-  const amountWords = numberToWords(amountNumber, currency);
+  const baseNumber = Number(purchase.base_amount ?? payment.base_amount ?? amountNumber);
+  const discountNumber = Math.max(0, Number(purchase.discount_amount ?? payment.discount_amount ?? Math.max(0, baseNumber - amountNumber)));
+  const amountFormatted = escapeHtml(formatMoney(amountNumber));
+  const baseFormatted = escapeHtml(formatMoney(baseNumber));
+  const discountFormatted = escapeHtml(formatMoney(discountNumber));
+  const zeroTaxFormatted = escapeHtml(formatMoney(0));
+  const amountWords = escapeHtml(numberToWords(amountNumber, currency));
 
-  const packageName = packageInfo.name || payment.package_name || 'Academic Institution Plan';
-  const packageTagline = packageInfo.tagline || payment.package_tagline || 'Cloud Campus Multi-Tenant System';
-  const billingCycle = (payment.billing_interval || purchase.billing_cycle || payment.billing_cycle || 'monthly').toUpperCase();
+  const packageName = escapeHtml(packageInfo.name || payment.package_name || 'Academic Institution Plan');
+  const packageTagline = escapeHtml(packageInfo.tagline || payment.package_tagline || 'Cloud Campus Multi-Tenant System');
+  const billingCycle = escapeHtml((payment.billing_interval || purchase.billing_cycle || payment.billing_cycle || 'monthly').toUpperCase());
 
-  const maxWebsites = packageInfo.max_websites ?? payment.max_websites ?? 1;
-  const maxTeachers = packageInfo.max_teachers ?? payment.max_teachers ?? 'Standard';
-  const maxStudents = packageInfo.max_students ?? payment.max_students ?? 'Standard';
-  const maxStaff = packageInfo.max_staff ?? payment.max_staff ?? 'Standard';
-  const maxStorage = packageInfo.max_storage_mb ?? payment.max_storage_mb ?? 5120;
+  const maxWebsites = escapeHtml(packageInfo.max_websites ?? payment.max_websites ?? 1);
+  const maxTeachers = escapeHtml(packageInfo.max_teachers ?? payment.max_teachers ?? 'Standard');
+  const maxStudents = escapeHtml(packageInfo.max_students ?? payment.max_students ?? 'Standard');
+  const maxStaff = escapeHtml(packageInfo.max_staff ?? payment.max_staff ?? 'Standard');
+  const maxStorage = escapeHtml(packageInfo.max_storage_mb ?? payment.max_storage_mb ?? 5120);
 
-  const creatorName = creator.name || payment.creator_name || 'Valued Platform Creator';
-  const creatorEmail = creator.email || payment.creator_email || 'N/A';
-  const creatorPhone = creator.phone || payment.creator_phone || 'N/A';
-  const creatorInstitution = creator.institution || payment.creator_institution || 'Independent Educational Institution';
-  const creatorAddress = creator.address || creator.city || creator.country || 'Registered Account Address';
+  const creatorName = escapeHtml(creator.name || payment.creator_name || 'Valued Platform Creator');
+  const creatorEmail = escapeHtml(creator.email || payment.creator_email || 'N/A');
+  const creatorPhone = escapeHtml(creator.phone || payment.creator_phone || 'N/A');
+  const creatorInstitution = escapeHtml(creator.institution || payment.creator_institution || 'Independent Educational Institution');
+  const creatorAddress = escapeHtml(creator.address || creator.city || creator.country || 'Registered Account Address');
+  const safePaymentMethod = escapeHtml(payment.payment_method || 'Online');
+  const safeGateway = escapeHtml(payment.payment_gateway || payment.payment_method || 'Direct PGW');
+  const safeCurrency = escapeHtml(currency);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -525,7 +544,7 @@ export function generateSubscriptionReceiptHTML(payment: any = {}, creator: any 
             Issued Date: <strong>${paymentDateStr}</strong>
           </div>
           <div class="meta-line">
-            Payment Mode: <strong>${payment.payment_method || 'Online'}</strong>
+            Payment Mode: <strong>${safePaymentMethod}</strong>
           </div>
         </div>
       </div>
@@ -545,7 +564,7 @@ export function generateSubscriptionReceiptHTML(payment: any = {}, creator: any 
           <div class="party-info-row"><strong>Billing Cycle:</strong> ${billingCycle}</div>
           <div class="party-info-row"><strong>Period Start:</strong> ${periodStartStr}</div>
           <div class="party-info-row"><strong>Period End:</strong> ${periodEndStr}</div>
-          <div class="party-info-row"><strong>Payment Gateway:</strong> ${payment.payment_gateway || payment.payment_method || 'Direct PGW'}</div>
+          <div class="party-info-row"><strong>Payment Gateway:</strong> ${safeGateway}</div>
           <div class="party-info-row"><strong>Transaction Ref:</strong> <span style="font-family: monospace;">${receiptNo}</span></div>
         </div>
       </div>
@@ -593,19 +612,19 @@ export function generateSubscriptionReceiptHTML(payment: any = {}, creator: any 
         <tbody>
           <tr>
             <td class="label-col">Package Subtotal:</td>
-            <td class="val-col">${amountFormatted}</td>
+            <td class="val-col">${baseFormatted}</td>
           </tr>
           <tr>
             <td class="label-col">Discount Applied:</td>
-            <td class="val-col">${currency === 'BDT' ? '৳0.00' : '$0.00'}</td>
+            <td class="val-col">${discountNumber > 0 ? `- ${discountFormatted}` : discountFormatted}</td>
           </tr>
           <tr>
             <td class="label-col">Platform Taxes & Processing:</td>
-            <td class="val-col">${currency === 'BDT' ? '৳0.00' : '$0.00'}</td>
+            <td class="val-col">${zeroTaxFormatted}</td>
           </tr>
           <tr class="total-row">
             <td class="label-col">Total Paid:</td>
-            <td class="val-col">${amountFormatted} ${currency}</td>
+            <td class="val-col">${amountFormatted} ${safeCurrency}</td>
           </tr>
         </tbody>
       </table>

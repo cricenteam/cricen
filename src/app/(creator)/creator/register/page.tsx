@@ -140,11 +140,11 @@ export default function CreatorRegisterPage() {
                 </div>
 
                 {error && (
-                    <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-medium text-xs space-y-1.5">
+                    <div className="p-3 rounded-lg bg-secondary/10 border border-secondary/30 text-secondary font-medium text-xs space-y-1.5">
                         <div>{error}</div>
                         {(error.toLowerCase().includes('already exists') || error.toLowerCase().includes('log in')) && (
                             <div className="pt-0.5">
-                                <Link href="/creator/login" className="font-semibold text-rose-900 underline hover:text-rose-950 text-xs">
+                                <Link href="/creator/login" className="font-semibold text-primary underline hover:opacity-80 text-xs">
                                     Go to Login page &rarr;
                                 </Link>
                             </div>
@@ -153,7 +153,7 @@ export default function CreatorRegisterPage() {
                 )}
 
                 {resendMsg && (
-                    <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium text-xs">
+                    <div className="p-3 rounded-lg bg-primary/10 border border-primary/20 text-primary font-medium text-xs">
                         {resendMsg}
                     </div>
                 )}

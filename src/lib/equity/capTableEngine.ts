@@ -2,8 +2,11 @@ import { queryDb } from 'src/lib/database/db';
 
 export const SHARE_NOMINAL_PRICE = 10;
 
-export async function recalculateCapTable() {
-  const shRes = await queryDb(`
+export async function recalculateCapTable(client?: any) {
+  const exec = (sql: string, params?: any[]) =>
+    client && typeof client.query === 'function' ? client.query(sql, params) : queryDb(sql, params);
+
+  const shRes = await exec(`
     SELECT id, total_invested, share_percentage, total_shares
     FROM shareholders
     WHERE is_active = true
@@ -27,7 +30,7 @@ export async function recalculateCapTable() {
       const shares = Math.max(0, Math.round(invested / SHARE_NOMINAL_PRICE));
       totalIssuedShares += shares;
 
-      await queryDb(
+      await exec(
         `UPDATE shareholders
          SET share_percentage = $1,
              total_shares = $2,
@@ -37,7 +40,7 @@ export async function recalculateCapTable() {
       );
     }
 
-    await queryDb(
+    await exec(
       `UPDATE share_classes
        SET issued_shares = $1,
            updated_at = CURRENT_TIMESTAMP

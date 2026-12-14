@@ -197,16 +197,36 @@ export async function POST(request: any) {
       });
     }
 
-    const keys = Object.keys(data).filter(
-      (k: any) => k !== 'id' && k !== 'action' && k !== 'creator_name' && k !== 'package_name' && k !== 'developer_name' && k !== 'developer_email'
-    );
-    if (!data.processed_by_developer_id && developerId) {
+    const ALLOWED_PAYMENT_COLUMNS = new Set([
+      'purchase_id',
+      'creator_id',
+      'package_id',
+      'subscription_id',
+      'amount',
+      'currency',
+      'payment_method',
+      'payment_gateway',
+      'transaction_id',
+      'status',
+      'billing_cycle',
+      'manual_payment_notes',
+      'processed_by_developer_id',
+      'payment_date',
+    ]);
+    const keys = Object.keys(data).filter((k: string) => ALLOWED_PAYMENT_COLUMNS.has(k));
+    if (!keys.includes('processed_by_developer_id') && developerId) {
       keys.push('processed_by_developer_id');
       data.processed_by_developer_id = developerId;
     }
-    const values = keys.map((k: any) => (typeof data[k] === 'object' && data[k] !== null ? JSON.stringify(data[k]) : data[k]));
+    if (data.status !== undefined) {
+      data.status = String(data.status).toLowerCase();
+    }
+    if (keys.length === 0) {
+      return NextResponse.json({ success: false, error: 'No valid payment columns provided.' }, { status: 400 });
+    }
+    const values = keys.map((k: string) => (typeof data[k] === 'object' && data[k] !== null ? JSON.stringify(data[k]) : data[k]));
     const placeholders = keys.map((_: any, i: any) => '$' + (i + 1));
-    const res = await queryDb(`INSERT INTO payments (${keys.map((k: any) => `"${k}"`).join(', ')}) VALUES (${placeholders.join(', ')}) RETURNING *`, values);
+    const res = await queryDb(`INSERT INTO payments (${keys.map((k: string) => `"${k}"`).join(', ')}) VALUES (${placeholders.join(', ')}) RETURNING *`, values);
     return NextResponse.json({ success: true, record: res.rows[0] });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 400 });
@@ -215,7 +235,7 @@ export async function POST(request: any) {
 
 export async function PUT(request: any) {
   try {
-    const auth = await hasModulePermission(request, 'payments');
+    const auth = await hasModulePermission(request, 'payments', 'edit');
     if (!auth.success) {
       return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
     }
@@ -277,15 +297,23 @@ export async function PUT(request: any) {
       });
     }
 
-    const updateData = { ...data };
-    delete updateData.id;
-    delete updateData.action;
-    delete updateData.creator_name;
-    delete updateData.package_name;
-    delete updateData.amount_in_cents;
-    delete updateData.developer_name;
-    delete updateData.developer_email;
-
+    const ALLOWED_PAYMENT_COLUMNS = new Set([
+      'amount',
+      'currency',
+      'payment_method',
+      'payment_gateway',
+      'transaction_id',
+      'status',
+      'billing_cycle',
+      'manual_payment_notes',
+      'payment_date',
+    ]);
+    const updateData: Record<string, any> = {};
+    for (const k of Object.keys(data)) {
+      if (ALLOWED_PAYMENT_COLUMNS.has(k)) {
+        updateData[k] = k === 'status' && data[k] !== undefined ? String(data[k]).toLowerCase() : data[k];
+      }
+    }
     if (body.manual_payment_notes !== undefined) {
       updateData.manual_payment_notes = body.manual_payment_notes;
     }
@@ -295,13 +323,40 @@ export async function PUT(request: any) {
       return NextResponse.json({ success: true, record: existing });
     }
 
-    const values = keys.map((k: any) => (typeof updateData[k] === 'object' && updateData[k] !== null ? JSON.stringify(updateData[k]) : updateData[k]));
-    const setClauses = keys.map((k: any, i: any) => `"${k}" = $${i + 1}`);
+    const values = keys.map((k: string) => (typeof updateData[k] === 'object' && updateData[k] !== null ? JSON.stringify(updateData[k]) : updateData[k]));
+    const setClauses = keys.map((k: string, i: any) => `"${k}" = $${i + 1}`);
     values.push(id);
     const res = await queryDb(
       `UPDATE payments SET ${setClauses.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = $${values.length} RETURNING *`,
       values
     );
+
+    if (wasAlreadyPaid && ['refunded', 'failed', 'cancelled'].includes(requestedStatus)) {
+      const revAmount = Number(existing.amount || 0);
+      const revCur = String(existing.currency || 'BDT').toUpperCase();
+      if (revAmount > 0) {
+        await queryDb(
+          `INSERT INTO cashflows (title, category, flow_type, amount, currency, balance_after, reference_type, reference_id, creator_id, developer_id, payment_method, metadata)
+           SELECT $1, 'refund', 'outflow', $2, $3, GREATEST(0, COALESCE((SELECT available_balance FROM platform_balances WHERE currency = $3 LIMIT 1), 0) - $2),
+                  'payment_reversal', $4, $5, $6, $7, $8
+           WHERE NOT EXISTS (SELECT 1 FROM cashflows WHERE reference_type = 'payment_reversal' AND reference_id = $4)`,
+          [
+            `Payment #${id} ${requestedStatus}`,
+            revAmount,
+            revCur,
+            id,
+            existing.creator_id || null,
+            developerId,
+            existing.payment_method || 'manual',
+            JSON.stringify({ status: requestedStatus }),
+          ]
+        ).catch(() => {});
+        await queryDb(
+          `UPDATE platform_balances SET available_balance = GREATEST(0, available_balance - $1), updated_at = CURRENT_TIMESTAMP WHERE currency = $2`,
+          [revAmount, revCur]
+        ).catch(() => {});
+      }
+    }
 
     return NextResponse.json({
       success: true,
@@ -316,7 +371,7 @@ export async function PUT(request: any) {
 
 export async function DELETE(request: any) {
   try {
-    const auth = await hasModulePermission(request, 'payments');
+    const auth = await hasModulePermission(request, 'payments', 'delete');
     if (!auth.success) {
       return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
     }
@@ -328,6 +383,14 @@ export async function DELETE(request: any) {
     }
     if (!id) {
       return NextResponse.json({ success: false, error: 'ID is required' }, { status: 400 });
+    }
+    const checkRes = await queryDb(`SELECT status FROM payments WHERE id = $1 LIMIT 1`, [id]);
+    const st = String(checkRes.rows[0]?.status || '').toLowerCase();
+    if (['successful', 'completed', 'paid'].includes(st)) {
+      return NextResponse.json(
+        { success: false, error: 'Settled payments cannot be deleted. Mark as refunded instead.' },
+        { status: 400 }
+      );
     }
     await queryDb('DELETE FROM payments WHERE id = $1', [id]);
     return NextResponse.json({ success: true });

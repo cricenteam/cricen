@@ -66,7 +66,7 @@ export default function BlogsPage() {
             (blog.app_title || '').toLowerCase().includes(q) ||
             (blog.slug || '').toLowerCase().includes(q));
     });
-    return (<main className="min-h-screen bg-slate-50/60 pb-24">
+    return (<main className="min-h-screen bg-slate-50 dark:bg-slate-950/60 pb-24">
       <section className="relative overflow-hidden bg-primary text-white pt-20 pb-20 px-4 lg:px-8 border-b border-white/10">
         <div className="absolute inset-0 bg-linear-to-b from-primary/10 via-transparent to-transparent pointer-events-none"/>
         <div className="max-w-6xl mx-auto text-center relative z-10 space-y-4">
@@ -82,8 +82,8 @@ export default function BlogsPage() {
           <div className="pt-6 max-w-xl mx-auto">
             <div className="relative">
               <BiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-lg"/>
-              <input type="text" value={search} onChange={(e: any) => setSearch(e.target.value)} className="w-full bg-white/10 border border-white/15 rounded-2xl pl-11 pr-4 py-3 text-sm text-white focus:outline-none focus:border-primary focus:bg-white/15 transition-all"/>
-              {search && (<button type="button" onClick={() => setSearch('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold hover:text-white px-2 py-1 rounded-md bg-white/10 cursor-pointer">
+              <input type="text" value={search} onChange={(e: any) => setSearch(e.target.value)} className="w-full bg-white dark:bg-slate-900/10 border border-white/15 rounded-2xl pl-11 pr-4 py-3 text-sm text-white focus:outline-none focus:border-primary focus:bg-white/15 transition-all"/>
+              {search && (<button type="button" onClick={() => setSearch('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold hover:text-white px-2 py-1 rounded-md bg-white dark:bg-slate-900/10 cursor-pointer">
                   Clear
                 </button>)}
             </div>
@@ -92,9 +92,9 @@ export default function BlogsPage() {
       </section>
 
       <section className="w-full px-4 lg:px-8 pt-12">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <h2 className="text-xl font-semibold text-slate-900 flex items-center gap-2">
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <BiBookOpen className="text-primary text-2xl"/> Latest Articles
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -102,26 +102,26 @@ export default function BlogsPage() {
             </p>
           </div>
 
-          <button type="button" onClick={fetchBlogs} disabled={loading} className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 text-slate-600 hover:text-slate-900 hover:bg-white text-xs font-semibold transition-colors cursor-pointer">
+          <button type="button" onClick={fetchBlogs} disabled={loading} className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 hover:text-slate-900 hover:bg-white text-xs font-semibold transition-colors cursor-pointer">
             <BiRefresh className={`text-sm ${loading ? 'animate-spin' : ''}`}/>
             <span>Refresh</span>
           </button>
         </div>
 
-        {error && (<div className="mt-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-between">
+        {error && (<div className="mt-6 p-4 rounded-2xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-semibold flex items-center justify-between">
             <span>{error}</span>
-            <button type="button" onClick={fetchBlogs} className="text-rose-600 hover:underline font-semibold cursor-pointer">
+            <button type="button" onClick={fetchBlogs} className="text-secondary hover:underline font-semibold cursor-pointer">
               Retry
             </button>
           </div>)}
 
         {loading ? (<div className="pt-8">
             <LoadingScreen fullScreen={false} label="Loading articles..."/>
-          </div>) : filteredBlogs.length === 0 ? (<div className="bg-white border border-slate-200 rounded-3xl p-12 text-center my-8 shadow-xs max-w-lg mx-auto">
+          </div>) : filteredBlogs.length === 0 ? (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center my-8 shadow-xs max-w-lg mx-auto">
             <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-3xl mx-auto mb-4">
               <BiBookOpen />
             </div>
-            <h3 className="text-base font-semibold text-slate-800">
+            <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
               {search ? 'No Matching Articles' : 'No Published Articles Found'}
             </h3>
             <p className="text-xs text-slate-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
@@ -129,7 +129,7 @@ export default function BlogsPage() {
                 ? `No articles matched "${search}". Try checking for typos or searching a different term.`
                 : 'Articles published in the developer portal will appear here.'}
             </p>
-            {search && (<button type="button" onClick={() => setSearch('')} className="mt-4 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+            {search && (<button type="button" onClick={() => setSearch('')} className="mt-4 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
                 Clear Search Filter
               </button>)}
           </div>) : (<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-8">

@@ -177,13 +177,13 @@ function CreatorRecoveryForm() {
             </div>
 
             {error && (
-                <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-medium text-xs space-y-1">
+                <div className="p-3 rounded-lg bg-secondary/10 border border-secondary/30 text-secondary font-medium text-xs space-y-1">
                     {error}
                 </div>
             )}
 
             {msg && (
-                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium text-xs">
+                <div className="p-3 rounded-lg bg-primary/10 border border-primary/20 text-primary font-medium text-xs">
                     {msg}
                 </div>
             )}

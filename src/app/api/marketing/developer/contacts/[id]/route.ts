@@ -52,7 +52,7 @@ export async function GET(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await hasModulePermission(request, 'contacts');
+        const auth = await hasModulePermission(request, 'contacts', 'delete');
         if (!auth.success) {
             return NextResponse.json({
                 success: false,

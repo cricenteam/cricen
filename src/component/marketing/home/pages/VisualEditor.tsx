@@ -399,7 +399,7 @@ const VisualEditor: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => removeElement(el.id)}
-                    className="p-1 rounded bg-white border border-slate-300 text-slate-500 hover:text-rose-600 hover:border-rose-300"
+                    className="p-1 rounded bg-white border border-slate-300 text-slate-500 hover:text-secondary hover:border-secondary/40"
                     title="Remove"
                   >
                     <FiTrash2 className="w-3 h-3" />

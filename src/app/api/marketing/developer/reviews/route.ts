@@ -68,7 +68,7 @@ export async function GET(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'reviews');
+        const auth = await hasModulePermission(request, 'reviews', 'edit');
         if (!auth.success) {
             return NextResponse.json({
                 success: false,
@@ -121,7 +121,7 @@ export async function PUT(request: any) {
 export const PATCH = PUT;
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'reviews');
+        const auth = await hasModulePermission(request, 'reviews', 'delete');
         if (!auth.success) {
             return NextResponse.json({
                 success: false,

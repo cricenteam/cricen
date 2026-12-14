@@ -137,15 +137,15 @@ export default function DeveloperPayrollPaymentsPage() {
             setSaving(false);
         }
     };
+    const [confirmDeleteId, setConfirmDeleteId] = useState<any>(null);
     const handleCancelPayment = async (id: any) => {
-        if (!true)
-            return;
         try {
             const res = await fetch(`/api/marketing/developer/payroll/payments?id=${id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteId(null);
                 showToastMsg('Payment record reversed.');
                 fetchPayments();
             }
@@ -171,8 +171,8 @@ export default function DeveloperPayrollPaymentsPage() {
     }
     return (<div className="w-full space-y-5">
       {toast && (<div className={`p-3 rounded border text-xs font-medium flex items-center justify-between ${toast.type === 'error'
-                ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-800'
-                : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'}`}>
+                ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
+                : 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary dark:border-primary'}`}>
           <span>{toast.msg}</span>
           <button type="button" onClick={() => setToast(null)} className="text-xs underline ml-4 cursor-pointer">
             Dismiss
@@ -219,10 +219,10 @@ export default function DeveloperPayrollPaymentsPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
             <span className="text-xs font-normal">Total Disbursed</span>
-            <FiCheckCircle className="text-emerald-500 text-sm"/>
+            <FiCheckCircle className="text-primary text-sm"/>
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
-            ${Number(stats.total_disbursed || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            ৳{Number(stats.total_disbursed || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
           <span className="text-[11px] text-slate-400 font-normal">Completed payouts</span>
         </div>
@@ -230,7 +230,7 @@ export default function DeveloperPayrollPaymentsPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
             <span className="text-xs font-normal">Paid Developers</span>
-            <FiUsers className="text-blue-500 text-sm"/>
+            <FiUsers className="text-primary text-sm"/>
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
             {Number(stats.paid_developers_count || 0)}
@@ -241,7 +241,7 @@ export default function DeveloperPayrollPaymentsPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
             <span className="text-xs font-normal">Total Records</span>
-            <FiCreditCard className="text-violet-500 text-sm"/>
+            <FiCreditCard className="text-secondary text-sm"/>
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
             {Number(stats.total_payment_records || 0)}
@@ -252,7 +252,7 @@ export default function DeveloperPayrollPaymentsPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
             <span className="text-xs font-normal">Pending Allocations</span>
-            <FiClock className="text-amber-500 text-sm"/>
+            <FiClock className="text-secondary text-sm"/>
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
             {pendingAllocations.length}
@@ -284,14 +284,14 @@ export default function DeveloperPayrollPaymentsPage() {
               <select required value={payForm.developer_payroll_id} onChange={(e: any) => handleSelectAllocation(e.target.value)} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400 cursor-pointer">
                 <option value="">Select Pending Allocation</option>
                 {pendingAllocations.map((a: any) => (<option key={a.id} value={a.id}>
-                    {a.developer_name} &bull; {a.payroll_title} &bull; ${Number(a.net_salary).toFixed(2)}
+                    {a.developer_name} &bull; {a.payroll_title} &bull; ৳{Number(a.net_salary).toFixed(2)}
                   </option>))}
               </select>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-normal text-slate-700 dark:text-slate-300">
-                Payment Amount ($)
+                Payment Amount (৳)
               </label>
               <input type="number" min="0" step="0.01" required value={payForm.amount} onChange={(e: any) => setPayForm({ ...payForm, amount: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"/>
             </div>
@@ -340,7 +340,7 @@ export default function DeveloperPayrollPaymentsPage() {
             <button type="button" onClick={() => setShowPayPanel(false)} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer">
               Cancel
             </button>
-            <button type="submit" disabled={saving} className="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-normal transition-colors cursor-pointer">
+            <button type="submit" disabled={saving} className="px-4 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-normal transition-colors cursor-pointer">
               {saving ? 'Recording...' : 'Confirm & Disburse'}
             </button>
           </div>
@@ -406,8 +406,8 @@ export default function DeveloperPayrollPaymentsPage() {
                         {new Date(p.pay_period_start).toLocaleDateString()} - {new Date(p.pay_period_end).toLocaleDateString()}
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-right font-medium text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                      ${Number(p.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    <td className="py-2.5 px-3 text-right font-medium text-primary whitespace-nowrap">
+                      ৳{Number(p.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </td>
                     <td className="py-2.5 px-3 text-[11px] font-normal whitespace-nowrap">
                       {p.payment_method}
@@ -417,8 +417,8 @@ export default function DeveloperPayrollPaymentsPage() {
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-normal ${p.status === 'COMPLETED'
-                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
-                : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'}`}>
+                ? 'bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary'
+                : 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary'}`}>
                         {p.status}
                       </span>
                     </td>
@@ -427,9 +427,16 @@ export default function DeveloperPayrollPaymentsPage() {
                           <FiExternalLink className="text-xs"/>
                         </a>)}
 
-                      {isAdmin && (<button type="button" onClick={() => handleCancelPayment(p.id)} className="p-1 rounded text-slate-400 hover:text-red-600 transition-colors cursor-pointer">
+                      {isAdmin && (confirmDeleteId === p.id ? (<span className="inline-flex items-center gap-1">
+                          <button type="button" onClick={() => handleCancelPayment(p.id)} className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-medium cursor-pointer">
+                            Confirm
+                          </button>
+                          <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 text-[10px] cursor-pointer">
+                            Cancel
+                          </button>
+                        </span>) : (<button type="button" onClick={() => setConfirmDeleteId(p.id)} className="p-1 rounded text-slate-400 hover:text-secondary transition-colors cursor-pointer">
                           <FiTrash2 className="text-xs"/>
-                        </button>)}
+                        </button>))}
                     </td>
                   </tr>)))}
             </tbody>

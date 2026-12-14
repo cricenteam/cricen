@@ -40,10 +40,10 @@ const formatDate = (val: any) => {
 const priorityClass = (priority: any) => {
     const p = String(priority || '').toLowerCase();
     if (p === 'urgent' || p === 'high') {
-        return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800';
+        return 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary';
     }
     if (p === 'medium') {
-        return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800';
+        return 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary';
     }
     return 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
 };
@@ -51,13 +51,13 @@ const priorityClass = (priority: any) => {
 const statusClass = (status: any) => {
     const s = String(status || '').toLowerCase();
     if (s === 'completed' || s === 'done' || s === 'success') {
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800';
+        return 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary';
     }
     if (s === 'in_progress' || s === 'in-progress' || s === 'review') {
-        return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800';
+        return 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary';
     }
     if (s === 'failed' || s === 'failed_login') {
-        return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800';
+        return 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary';
     }
     return 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
 };
@@ -138,8 +138,8 @@ export default function DeveloperConsolePage() {
                         <div className="flex flex-wrap items-center gap-2">
 
                             <span className={`text-[10px] font-medium px-2 py-0.5 rounded border ${isActive
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                                : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'}`}>
+                                ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
+                                : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'}`}>
                                 {isActive ? 'Active' : 'Inactive'}
                             </span>
                             {isVerified && (
@@ -299,7 +299,7 @@ export default function DeveloperConsolePage() {
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="font-medium text-slate-900 dark:text-white truncate">{chatTitle}</span>
                                             <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border shrink-0 ${Number(chat.unread_count || 0) > 0
-                                                ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800'
+                                                ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
                                                 : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
                                                 {Number(chat.unread_count || 0) > 0 ? `${chat.unread_count} unread` : 'Awaiting reply'}
                                             </span>
@@ -437,7 +437,7 @@ export default function DeveloperConsolePage() {
                                                 IP: {sess.ip_address || 'Unknown'}
                                             </span>
                                             {sess.is_current && (
-                                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">
+                                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary">
                                                     Current Session
                                                 </span>
                                             )}

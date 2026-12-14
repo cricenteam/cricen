@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { SITE_NAME, CREATOR_TOKEN, getBaseUrl } from 'src/lib/database/secret';
-import { authenticateCreator, getCreatorSession, clearCreatorSessionCookie, setCreatorSessionCookie, generateToken, hashPassword, } from 'src/lib/middleware/creator';
+import { authenticateCreator, getCreatorSession, getCreatorRequestToken, clearCreatorSessionCookie, setCreatorSessionCookie, generateToken, hashPassword } from 'src/lib/middleware/creator';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
-import { getClientIp, getUserAgent, inspectMalwareAndAttacks, checkRateLimit, checkOtpDispatchRateLimit, recordOtpDispatch, enforceOtpCooldown, generateSecureOtp, sanitizeInput, } from 'src/lib/security/shield';
+import { getClientIp, getUserAgent, inspectMalwareAndAttacks, checkRateLimit, checkOtpDispatchRateLimit, recordOtpDispatch, enforceOtpCooldown, generateSecureOtp, sanitizeInput } from 'src/lib/security/shield';
+import { invalidateCreatorCache, invalidatePanelSessionByToken, invalidatePanelSessionsByTag } from 'src/lib/redis/redisClient';
 export async function handleAuthAction(body: any, request: any) {
     const attackCheck = await inspectMalwareAndAttacks(request, body);
     if (attackCheck.isBlocked) {
@@ -206,6 +207,7 @@ export async function handleAuthAction(body: any, request: any) {
            locked_until = NULL,
            updated_at = CURRENT_TIMESTAMP 
        WHERE id = $1`, [creator.id]);
+        await invalidateCreatorCache(creator.id, creator.email);
         const sessionToken = generateToken({ id: Number(creator.id), email: creator.email, role: 'creator', type: 'creator' }, '7d');
         await queryDb(`INSERT INTO creator_login_sessions (creator_id, token, ip_address, user_agent, expires_at)
        VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP + INTERVAL '7 days')`, [creator.id, sessionToken, ip, userAgent]).catch(() => { });
@@ -278,6 +280,7 @@ export async function handleAuthAction(body: any, request: any) {
         await queryDb(`UPDATE creators 
        SET verification_token = $1, verification_token_expires = CURRENT_TIMESTAMP + INTERVAL '24 hours', updated_at = CURRENT_TIMESTAMP 
        WHERE id = $2`, [newCode, creator.id]);
+        await invalidateCreatorCache(creator.id, creator.email);
         const targetEmail = creator.email;
         const targetPhone = creator.phone;
         const verifyUrl = `${getBaseUrl(request)}/creator/verify?token=${encodeURIComponent(newCode)}&email=${encodeURIComponent(targetEmail)}`;
@@ -370,6 +373,8 @@ export async function handleAuthAction(body: any, request: any) {
                 requires2FA: Boolean(authErr.requires2FA || authErr.twoFactorRequired),
                 twoFactorInvalid: Boolean(authErr.twoFactorInvalid),
                 unverified: Boolean(authErr.unverified),
+                requiresVerification: Boolean(authErr.unverified),
+                email: authErr.email || null,
                 deactivated: Boolean(authErr.deactivated),
                 locked: Boolean(authErr.locked),
                 rateLimited: Boolean(authErr.rateLimited),
@@ -381,10 +386,10 @@ export async function handleAuthAction(body: any, request: any) {
         }
     }
     if (action === 'logout') {
-        const token = request?.cookies?.get?.(CREATOR_TOKEN)?.value ||
-            request?.headers?.get?.('authorization')?.replace('Bearer ', '');
+        const token = await getCreatorRequestToken(request);
         if (token) {
             await queryDb(`UPDATE creator_login_sessions SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP WHERE token = $1`, [token]).catch(() => { });
+            await invalidatePanelSessionByToken('creator', token);
         }
         const response = NextResponse.json({ success: true, message: 'Logged out successfully.' });
         await clearCreatorSessionCookie(response);
@@ -539,6 +544,9 @@ export async function handleAuthAction(body: any, request: any) {
            locked_until = NULL,
            updated_at = CURRENT_TIMESTAMP 
        WHERE id = $2`, [hashedPassword, creator.id]);
+        await queryDb(`UPDATE creator_login_sessions SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP WHERE creator_id = $1`, [creator.id]).catch(() => { });
+        await invalidateCreatorCache(creator.id, creator.email);
+        await invalidatePanelSessionsByTag('creator', `creator:${creator.id}`);
         return NextResponse.json({
             success: true,
             message: 'Your password has been successfully reset. You can now log in with your new password.',

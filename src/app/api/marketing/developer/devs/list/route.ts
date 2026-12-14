@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getAuthenticatedUser, hasModulePermission, hashPassword } from 'src/lib/middleware/developer';
+import { hasModulePermission, hashPassword } from 'src/lib/middleware/developer';
+import { invalidateDeveloperPermissionsCache, invalidateDeveloperCache } from 'src/lib/redis/redisClient';
 async function checkLastActiveAdminGuard(targetId: any, willDeactivateOrDelete: any = true) {
     if (!willDeactivateOrDelete)
         return null;
@@ -27,7 +28,11 @@ async function checkLastActiveAdminGuard(targetId: any, willDeactivateOrDelete: 
 }
 export async function GET(request: any) {
     try {
-        const auth = await getAuthenticatedUser(request);
+        const authCheck = await hasModulePermission(request, ['developers', 'roles'], 'view');
+        if (!authCheck.success || !authCheck.developer) {
+            return NextResponse.json({ success: false, error: authCheck.message || 'Unauthorized' }, { status: authCheck.status || 401 });
+        }
+        const auth = authCheck.developer;
         const [devsRes, modsRes, permsRes, rolePermsRes, rolesRes] = await Promise.all([
             queryDb(`
         SELECT d.id, d.name, d.email, d.phone,
@@ -122,7 +127,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const authCheck = await hasModulePermission(request, 'developers');
+        const authCheck = await hasModulePermission(request, 'developers', 'edit');
         if (!authCheck.success) {
             return NextResponse.json({ success: false, error: authCheck.message || 'Forbidden: developers permission required.' }, { status: authCheck.status || 403 });
         }
@@ -133,6 +138,14 @@ export async function POST(request: any) {
             return NextResponse.json({ success: false, error: 'Admin ID is required.' }, { status: 400 });
         }
         if (action === 'update_permissions') {
+            const devRoleRes = await queryDb('SELECT role_id FROM developers WHERE id = $1 LIMIT 1', [targetId]);
+            if (devRoleRes.rows.length === 0) {
+                return NextResponse.json({ success: false, error: 'Developer not found.' }, { status: 404 });
+            }
+            const roleId = devRoleRes.rows[0]?.role_id;
+            if (!roleId) {
+                return NextResponse.json({ success: false, error: 'Assign a role to this developer before updating module permissions.' }, { status: 400 });
+            }
             const { permissions } = body;
             if (permissions && typeof permissions === 'object') {
                 const mods = await queryDb('SELECT id, slug FROM modules');
@@ -142,15 +155,15 @@ export async function POST(request: any) {
                     const modId = modIdMap[slug];
                     if (!modId)
                         continue;
-                    await queryDb(`INSERT INTO module_permissions (developer_id, module_id, can_view, can_create, can_edit, can_delete)
-             VALUES ($1, $2, $3, $4, $5, $6)
-             ON CONFLICT (developer_id, module_id) DO UPDATE SET
+                    await queryDb(`INSERT INTO developer_role_permissions (role_id, module_id, can_view, can_create, can_edit, can_delete, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP)
+             ON CONFLICT (role_id, module_id) DO UPDATE SET
                can_view = EXCLUDED.can_view,
                can_create = EXCLUDED.can_create,
                can_edit = EXCLUDED.can_edit,
                can_delete = EXCLUDED.can_delete,
                updated_at = CURRENT_TIMESTAMP`, [
-                        targetId,
+                        roleId,
                         modId,
                         Boolean(p?.can_view ?? p?.view ?? true),
                         Boolean(p?.can_create ?? p?.create ?? false),
@@ -159,7 +172,8 @@ export async function POST(request: any) {
                     ]);
                 }
             }
-            return NextResponse.json({ success: true, message: 'Developer module permissions updated successfully.' });
+            await invalidateDeveloperPermissionsCache();
+            return NextResponse.json({ success: true, message: 'Role module permissions updated successfully.' });
         }
         if (action === 'change_role' || action === 'update_role') {
             return NextResponse.json({
@@ -256,7 +270,7 @@ export async function POST(request: any) {
 }
 export async function DELETE(request: any) {
     try {
-        const authCheck = await hasModulePermission(request, 'developers');
+        const authCheck = await hasModulePermission(request, 'developers', 'delete');
         if (!authCheck.success) {
             return NextResponse.json({ success: false, error: authCheck.message || 'Forbidden: developers permission required.' }, { status: authCheck.status || 403 });
         }
@@ -270,6 +284,8 @@ export async function DELETE(request: any) {
             return NextResponse.json({ success: false, error: guard.error }, { status: guard.status });
         }
         await queryDb('DELETE FROM developers WHERE id = $1', [id]);
+        await invalidateDeveloperCache(id);
+        await invalidateDeveloperPermissionsCache(id);
         return NextResponse.json({ success: true, message: 'Developer account deleted successfully.' });
     }
     catch (error: any) {

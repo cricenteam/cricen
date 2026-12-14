@@ -368,9 +368,12 @@ export async function GET(request: any) {
         } else if (clean.includes('teacher')) {
             tags = COMPREHENSIVE_TEACHER_TAGS;
             const teacherRes = await queryDb(`
-                SELECT t.id, t.name, t.email, t.phone, t.designation, t.employee_id, t.blood_group,
-                       t.joining_date, t.photo_url, w.name AS website_name, w.domain, w.logo_url, w.address
+                SELECT t.id, t.name, t.email, COALESCE(t.phone, t.number) AS phone,
+                       td.title AS designation, CONCAT('FAC-', t.id) AS employee_id, t.blood_group,
+                       t.joining_date, t.photo_url, w.name AS website_name, w.logo AS logo_url, w.address,
+                       COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1), w.slug) AS domain
                 FROM website_teachers t
+                LEFT JOIN website_teacher_designation td ON td.id = t.designation_id
                 LEFT JOIN websites w ON w.id = t.website_id
                 ORDER BY t.id DESC
                 LIMIT 10
@@ -407,8 +410,9 @@ export async function GET(request: any) {
         } else if (clean.includes('officer')) {
             tags = COMPREHENSIVE_OFFICER_TAGS;
             const officerRes = await queryDb(`
-                SELECT o.id, o.name, o.email, o.phone, o.designation, o.department, o.employee_id, o.blood_group,
-                       o.joining_date, o.photo_url, w.name AS website_name, w.domain, w.logo_url, w.address
+                SELECT o.id, o.name, o.email, o.phone, o.designation, o.department, CONCAT('OFF-', o.id) AS employee_id, o.blood_group,
+                       o.joining_date, o.photo_url, w.name AS website_name, w.logo AS logo_url, w.address,
+                       COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1), w.slug) AS domain
                 FROM website_officers o
                 LEFT JOIN websites w ON w.id = o.website_id
                 ORDER BY o.id DESC
@@ -453,7 +457,8 @@ export async function GET(request: any) {
                        c.name AS class_name, sec.name AS section_name,
                        p.image_url AS photo_url,
                        g.data->>'father_name' AS father_name,
-                       w.name AS website_name, w.domain, w.logo_url, w.address
+                       w.name AS website_name, w.logo AS logo_url, w.address,
+                       COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1), w.slug) AS domain
                 FROM website_students s
                 LEFT JOIN website_student_info i ON i.student_id = s.id
                 LEFT JOIN website_classes c ON c.id = s.class_id

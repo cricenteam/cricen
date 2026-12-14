@@ -238,7 +238,7 @@ export default function CreatorDetailsPage({ params }: any) {
     };
     if (!isAuthorized && user) {
         return (<div className="min-h-[70vh] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white border border-rose-200 rounded p-8 text-center shadow-sm">
+        <div className="max-w-md w-full bg-white border border-secondary/25 rounded p-8 text-center shadow-sm">
           <h2 className="text-xl font-medium text-slate-900 mb-2">Access Restricted</h2>
           <p className="text-sm text-slate-600 mb-6">
             Inspecting creator details requires the <span className="font-normal text-slate-800 font-mono">creators</span> permission.
@@ -258,7 +258,7 @@ export default function CreatorDetailsPage({ params }: any) {
           <span>Back to Creators Directory</span>
         </Link>
 
-        <div className="bg-white border border-rose-200 rounded p-12 text-center shadow-xs">
+        <div className="bg-white border border-secondary/25 rounded p-12 text-center shadow-xs">
           <h2 className="text-xl font-medium text-slate-900 mb-2">Creator Record Not Found</h2>
           <p className="text-xs text-slate-500 max-w-md mx-auto mb-6">
             {error || `Unable to locate creator account with ID #${creatorId}. The record might have been deleted.`}
@@ -299,16 +299,16 @@ export default function CreatorDetailsPage({ params }: any) {
               </span>
 
               <span className={`px-2.5 py-0.5 rounded text-[10px] font-medium uppercase border ${creator.is_active
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+            ? 'bg-primary/10 text-primary border-primary/25'
+            : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                 {creator.is_active ? 'Active' : 'Suspended'}
               </span>
 
-              {creator.is_verified && (<span className="px-2.5 py-0.5 rounded text-[10px] font-medium uppercase bg-blue-50 text-blue-700 border border-blue-200">
+              {creator.is_verified && (<span className="px-2.5 py-0.5 rounded text-[10px] font-medium uppercase bg-primary/10 text-primary border border-primary/25">
                   Verified
                 </span>)}
 
-              {creator.two_factor_enabled && (<span className="px-2.5 py-0.5 rounded text-[10px] font-medium uppercase bg-purple-50 text-purple-700 border border-purple-200">
+              {creator.two_factor_enabled && (<span className="px-2.5 py-0.5 rounded text-[10px] font-medium uppercase bg-secondary/10 text-secondary border border-secondary/25">
                   2FA Active
                 </span>)}
             </div>
@@ -355,8 +355,8 @@ export default function CreatorDetailsPage({ params }: any) {
             </button>
 
             <button type="button" onClick={handleToggleActive} disabled={actionLoading} className={`px-4 py-2 rounded text-xs font-medium transition-all cursor-pointer ${creator.is_active
-            ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
-            : 'bg-emerald-600 hover:bg-emerald-700 text-white'} disabled:opacity-50`}>
+            ? 'bg-secondary/10 hover:bg-secondary/10 text-secondary border border-secondary/25'
+            : 'bg-primary hover:bg-primary text-white'} disabled:opacity-50`}>
               {actionLoading ? 'Updating...' : creator.is_active ? 'Suspend Account' : 'Activate Account'}
             </button>
           </div>
@@ -375,10 +375,10 @@ export default function CreatorDetailsPage({ params }: any) {
             </button>
           </div>
 
-          {passwordMsg && (<div className="p-2.5 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+          {passwordMsg && (<div className="p-2.5 rounded bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80 text-xs font-medium">
               {passwordMsg}
             </div>)}
-          {passwordErr && (<div className="p-2.5 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-medium">
+          {passwordErr && (<div className="p-2.5 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80 text-xs font-medium">
               {passwordErr}
             </div>)}
 
@@ -425,10 +425,10 @@ export default function CreatorDetailsPage({ params }: any) {
             </button>
           </div>
 
-          {editMsg && (<div className="p-2.5 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+          {editMsg && (<div className="p-2.5 rounded bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80 text-xs font-medium">
               {editMsg}
             </div>)}
-          {editErr && (<div className="p-2.5 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-medium">
+          {editErr && (<div className="p-2.5 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80 text-xs font-medium">
               {editErr}
             </div>)}
 
@@ -518,7 +518,7 @@ export default function CreatorDetailsPage({ params }: any) {
               / {stats.maxWebsites ? `${stats.maxWebsites} max` : 'Unlimited'}
             </span>
           </div>
-          <div className="text-[11px] text-emerald-600 mt-0.5 font-medium">
+          <div className="text-[11px] text-primary mt-0.5 font-medium">
             {websites.filter((w: any) => w.is_published).length} Published site(s)
           </div>
         </div>
@@ -657,8 +657,8 @@ export default function CreatorDetailsPage({ params }: any) {
           <div className="flex justify-between items-center py-1.5 border-b border-slate-50">
             <span className="text-slate-500">Account Status:</span>
             <span className={`px-2 py-0.5 rounded font-medium uppercase text-[10px] ${creator.is_active
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-rose-50 text-rose-700 border border-rose-200'}`}>
+                ? 'bg-primary/10 text-primary border border-primary/25'
+                : 'bg-secondary/10 text-secondary border border-secondary/25'}`}>
               {creator.is_active ? 'Active Access' : 'Access Suspended'}
             </span>
           </div>
@@ -666,7 +666,7 @@ export default function CreatorDetailsPage({ params }: any) {
           <div className="flex justify-between items-center py-1.5 border-b border-slate-50">
             <span className="text-slate-500">Email Verification:</span>
             <span className={`px-2 py-0.5 rounded font-medium uppercase text-[10px] ${creator.is_verified
-                ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                ? 'bg-primary/10 text-primary border border-primary/25'
                 : 'bg-slate-100 text-slate-600 border border-slate-200'}`}>
               {creator.is_verified ? 'Verified Email' : 'Unverified'}
             </span>
@@ -675,7 +675,7 @@ export default function CreatorDetailsPage({ params }: any) {
           <div className="flex justify-between items-center py-1.5 border-b border-slate-50">
             <span className="text-slate-500">Two-Factor Authentication:</span>
             <span className={`px-2 py-0.5 rounded font-medium uppercase text-[10px] ${creator.two_factor_enabled
-                ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                ? 'bg-secondary/10 text-secondary border border-secondary/25'
                 : 'bg-slate-100 text-slate-600 border border-slate-200'}`}>
               {creator.two_factor_enabled ? '2FA Enabled' : 'Disabled'}
             </span>
@@ -751,7 +751,7 @@ export default function CreatorDetailsPage({ params }: any) {
                   </td>
                   <td className="py-3.5 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase border ${p.status === 'completed' || p.status === 'active'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    ? 'bg-primary/10 text-primary border-primary/25'
                     : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                       {p.status}
                     </span>
@@ -810,7 +810,7 @@ export default function CreatorDetailsPage({ params }: any) {
 
                   <td className="py-3.5 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase border ${s.status === 'active' || s.status === 'ACTIVE' || s.status === 'completed'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    ? 'bg-primary/10 text-primary border-primary/25'
                     : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                       {s.status}
                     </span>
@@ -828,8 +828,8 @@ export default function CreatorDetailsPage({ params }: any) {
 
                   <td className="py-3.5 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase border ${!s.cancel_at_period_end
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                       {!s.cancel_at_period_end ? 'Active Renew' : 'Canceling'}
                     </span>
                   </td>
@@ -895,8 +895,8 @@ export default function CreatorDetailsPage({ params }: any) {
 
                   <td className="py-3.5 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase border ${p.status === 'completed' || p.status === 'COMPLETED' || p.status === 'successful'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                       {p.status}
                     </span>
                   </td>
@@ -948,9 +948,9 @@ export default function CreatorDetailsPage({ params }: any) {
 
                   <td className="py-3.5 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase border ${t.priority === 'urgent'
-                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    ? 'bg-secondary/10 text-secondary border-secondary/25'
                     : t.priority === 'high'
-                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                        ? 'bg-secondary/10 text-secondary border-secondary/25'
                         : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                       {t.priority || 'Normal'}
                     </span>
@@ -958,9 +958,9 @@ export default function CreatorDetailsPage({ params }: any) {
 
                   <td className="py-3.5 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase border ${t.status === 'open'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    ? 'bg-primary/10 text-primary border-primary/25'
                     : t.status === 'resolved'
-                        ? 'bg-blue-50 text-blue-700 border-blue-200'
+                        ? 'bg-primary/10 text-primary border-primary/25'
                         : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                       {t.status || 'open'}
                     </span>
@@ -1019,8 +1019,8 @@ export default function CreatorDetailsPage({ params }: any) {
 
                   <td className="py-3.5 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase border ${w.status === 'active' || w.status === 'ACTIVE'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                       {w.status || 'ACTIVE'}
                     </span>
                   </td>
@@ -1031,7 +1031,7 @@ export default function CreatorDetailsPage({ params }: any) {
 
                   <td className="py-3.5 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase border ${w.is_published
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    ? 'bg-primary/10 text-primary border-primary/25'
                     : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                       {w.is_published ? 'Published' : 'Draft'}
                     </span>

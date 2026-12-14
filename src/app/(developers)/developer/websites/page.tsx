@@ -113,8 +113,8 @@ export default function AdminWebsitesPage() {
     };
     if (!canView && user) {
         return (<div className="min-h-[60vh] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/40 rounded p-6 text-center">
-          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center text-xl">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiShield />
           </div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Access Restricted</h2>
@@ -167,7 +167,7 @@ export default function AdminWebsitesPage() {
         </div>
       </div>
 
-      {actionFeedback && (<div className={`p-3 rounded border text-xs flex items-center justify-between ${actionFeedback.type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`}>
+      {actionFeedback && (<div className={`p-3 rounded border text-xs flex items-center justify-between ${actionFeedback.type === 'error' ? 'bg-secondary/10 border-secondary/25 text-secondary' : 'bg-primary/10 border-primary/25 text-primary'}`}>
           <span>{actionFeedback.text}</span>
           <button type="button" onClick={() => setActionFeedback(null)} className="text-xs font-medium hover:underline cursor-pointer">Dismiss</button>
         </div>)}
@@ -178,15 +178,15 @@ export default function AdminWebsitesPage() {
           <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{totalSites}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-xs">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600">Active Status</div>
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-primary">Active Status</div>
           <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{activeSites}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-xs">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-600">Public Online</div>
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-primary">Public Online</div>
           <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{onlineSites}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-xs">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-600">Maintenance Mode</div>
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-secondary">Maintenance Mode</div>
           <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{maintenanceSites}</div>
         </div>
       </div>
@@ -279,7 +279,7 @@ export default function AdminWebsitesPage() {
                         </div>
                         {w.custom_domain && (<div className="text-slate-500 flex items-center gap-1">
                             <span>{w.custom_domain}</span>
-                            {w.custom_domain_verified ? (<span className="text-[9px] text-emerald-600 font-bold uppercase">(Verified)</span>) : (<span className="text-[9px] text-amber-600 font-bold uppercase">(Pending)</span>)}
+                            {w.custom_domain_verified ? (<span className="text-[9px] text-primary font-bold uppercase">(Verified)</span>) : (<span className="text-[9px] text-secondary font-bold uppercase">(Pending)</span>)}
                           </div>)}
                       </div>
                     </td>
@@ -304,11 +304,11 @@ export default function AdminWebsitesPage() {
 
                     <td className="py-2.5">
                       <span className={`px-2 py-0.5 rounded border text-[9px] font-semibold uppercase ${String(w.status).toLowerCase() === 'active'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900'
+                ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary dark:border-primary'
                 : String(w.status).toLowerCase() === 'suspended'
-                    ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900'
+                    ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
                     : String(w.status).toLowerCase() === 'pending'
-                        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900'
+                        ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
                         : 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300'}`}>
                         {w.status || 'active'}
                       </span>
@@ -316,12 +316,12 @@ export default function AdminWebsitesPage() {
 
                     <td className="py-2.5">
                       <span className={`px-2 py-0.5 rounded border text-[9px] font-semibold uppercase ${w.is_published
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900'
-                : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900'}`}>
+                ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary dark:border-primary'
+                : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'}`}>
                         {w.is_published ? 'Online' : 'Maintenance'}
                       </span>
                       {w.deletion_scheduled_at && (<div className="mt-1">
-                          <span className="px-1.5 py-0.5 rounded border text-[9px] font-semibold bg-rose-50 text-rose-700 border-rose-200 block w-fit">
+                          <span className="px-1.5 py-0.5 rounded border text-[9px] font-semibold bg-secondary/10 text-secondary border-secondary/25 block w-fit">
                             Del: {new Date(w.deletion_scheduled_at).toLocaleDateString()}
                           </span>
                         </div>)}
@@ -334,9 +334,9 @@ export default function AdminWebsitesPage() {
                           <span>Control &amp; Manage</span>
                         </Link>
 
-                        {canDelete && (w.deletion_scheduled_at ? (<button type="button" disabled={deletingId === w.id} onClick={() => handleCancelDeletion(w.id)} className="px-2 py-1 rounded border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer">
+                        {canDelete && (w.deletion_scheduled_at ? (<button type="button" disabled={deletingId === w.id} onClick={() => handleCancelDeletion(w.id)} className="px-2 py-1 rounded border border-primary/25 text-primary hover:bg-primary/10 text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer">
                               Cancel Del
-                            </button>) : (<button type="button" disabled={deletingId === w.id} onClick={() => setScheduleTarget({ id: w.id, name: w.name })} className="p-1.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/40 dark:hover:bg-rose-950/40 text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer" title="Schedule 30-day deletion">
+                            </button>) : (<button type="button" disabled={deletingId === w.id} onClick={() => setScheduleTarget({ id: w.id, name: w.name })} className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 dark:border-secondary dark:hover:bg-secondary/90 text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer" title="Schedule 30-day deletion">
                               <FiTrash2 className="text-[11px]"/>
                             </button>))}
                       </div>
@@ -347,8 +347,7 @@ export default function AdminWebsitesPage() {
         </div>
       </div>
 
-      {scheduleTarget && (<div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-md w-full p-5 space-y-4">
+      {scheduleTarget && (<div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded w-full p-5 space-y-4 shadow-xs">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Schedule 30-Day Website Deletion
             </h3>
@@ -359,11 +358,10 @@ export default function AdminWebsitesPage() {
               <button type="button" onClick={() => setScheduleTarget(null)} className="px-3 py-1.5 rounded border border-slate-300 text-xs text-slate-700 cursor-pointer">
                 Cancel
               </button>
-              <button type="button" disabled={deletingId !== null} onClick={handleDelete} className="px-3.5 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium cursor-pointer disabled:opacity-50">
+              <button type="button" disabled={deletingId !== null} onClick={handleDelete} className="px-3.5 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white text-xs font-medium cursor-pointer disabled:opacity-50">
                 {deletingId !== null ? 'Scheduling...' : 'Schedule Deletion (30 Days)'}
               </button>
             </div>
-          </div>
         </div>)}
     </div>);
 }

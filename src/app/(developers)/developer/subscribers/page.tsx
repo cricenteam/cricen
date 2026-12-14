@@ -6,6 +6,7 @@ export default function AdminSubscribersPage() {
     const { user } = useContext<any>(Context);
     const [subs, setSubs] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [deletingId, setDeletingId] = useState<any>(null);
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
@@ -41,8 +42,7 @@ export default function AdminSubscribersPage() {
             console.warn('Access denied: subscribers permission required.');
             return;
         }
-        if (!true)
-            return;
+        
         setDeletingId(id);
         try {
             const res = await fetch(`/api/marketing/developer/subscribers?id=${id}`, {
@@ -65,7 +65,7 @@ export default function AdminSubscribersPage() {
     };
     if (!canView) {
         return (<div className="w-full min-h-[60vh] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900 rounded p-6 text-center space-y-2">
+        <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center space-y-2">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">Access Restricted</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Access requires the <span className="font-mono text-slate-700 dark:text-slate-300">subscribers</span> permission.
@@ -111,8 +111,8 @@ export default function AdminSubscribersPage() {
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <p className="text-[10px] uppercase font-semibold text-emerald-600 dark:text-emerald-400">Active Subscribed</p>
-          <p className="text-base font-semibold text-emerald-600 dark:text-emerald-400">{activeCount}</p>
+          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary">Active Subscribed</p>
+          <p className="text-base font-semibold text-primary dark:text-primary">{activeCount}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
@@ -157,7 +157,7 @@ export default function AdminSubscribersPage() {
                     <td className="py-2.5 font-mono text-slate-800 dark:text-slate-200 font-medium">{s.email}</td>
                     <td className="py-2.5">
                       <span className={`inline-flex items-center px-1.5 py-0.2 rounded border text-[9px] font-medium ${s.status === 'SUBSCRIBED'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                ? 'bg-primary/10 text-primary border-primary/25'
                 : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                         {s.status}
                       </span>
@@ -167,9 +167,9 @@ export default function AdminSubscribersPage() {
                       {s.subscribed_at ? new Date(s.subscribed_at).toLocaleDateString() : '—'}
                     </td>
                     {canDelete && (<td className="py-2.5 text-right whitespace-nowrap">
-                        <button type="button" disabled={deletingId === s.id} onClick={() => handleDelete(s.id)} className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+                        {confirmInlineDeleteKey === ("handleDelete:" + String(s.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(s.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(s.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
                           Delete
-                        </button>
+                        </button>)}
                       </td>)}
                   </tr>)))}
             </tbody>

@@ -33,7 +33,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, META_PERMISSIONS);
+        const auth = await hasModulePermission(request, META_PERMISSIONS, 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status });
         }

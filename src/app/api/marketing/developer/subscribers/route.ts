@@ -34,7 +34,7 @@ export async function POST() {
 }
 export async function PUT(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'subscribers');
+        const auth = await hasModulePermission(request, 'subscribers', 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -62,7 +62,7 @@ export async function PUT(request: any) {
 export const PATCH = PUT;
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'subscribers');
+        const auth = await hasModulePermission(request, 'subscribers', 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }

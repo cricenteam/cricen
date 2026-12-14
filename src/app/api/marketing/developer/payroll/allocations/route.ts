@@ -101,7 +101,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'payroll');
+        const auth = await hasModulePermission(request, 'payroll', 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -142,7 +142,7 @@ export async function POST(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'payroll');
+        const auth = await hasModulePermission(request, 'payroll', 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -184,7 +184,7 @@ export async function PUT(request: any) {
 export const PATCH = PUT;
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'payroll');
+        const auth = await hasModulePermission(request, 'payroll', 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }

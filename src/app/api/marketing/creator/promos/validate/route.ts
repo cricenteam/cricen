@@ -2,9 +2,26 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
 import { fetchPromoByCode } from 'src/lib/redis/redisClient';
+import { checkRateLimit, getClientIp } from 'src/lib/security/shield';
 
 export async function POST(request: any) {
   try {
+    const ip = getClientIp(request);
+    const rateCheck = await checkRateLimit({
+      ip,
+      identifier: String(ip),
+      action: 'promo_validate',
+      maxAttempts: 20,
+      windowSeconds: 300,
+      blockDurationSeconds: 600,
+    });
+    if (!rateCheck.isAllowed) {
+      return NextResponse.json(
+        { success: false, error: rateCheck.error || 'Too many promo validation attempts.' },
+        { status: 429 }
+      );
+    }
+
     const sessionCreator = await getCreatorSession(request);
     const body = await request.json().catch(() => ({}));
     const rawCode = (body.code || body.promoCode || '').toString().trim();
@@ -30,16 +47,9 @@ export async function POST(request: any) {
       return promoRes.rows[0] || null;
     });
 
-    if (!promo) {
+    if (!promo || !promo.is_active) {
       return NextResponse.json(
-        { success: false, error: 'Invalid promo code. Please check and try again.' },
-        { status: 404 }
-      );
-    }
-
-    if (!promo.is_active) {
-      return NextResponse.json(
-        { success: false, error: 'This promo code is currently disabled.' },
+        { success: false, error: 'Invalid or unavailable promo code. Please check and try again.' },
         { status: 400 }
       );
     }
@@ -61,7 +71,11 @@ export async function POST(request: any) {
 
     if (promo.max_total_uses !== null && promo.max_total_uses !== undefined) {
       const totalCountRes = await queryDb(
-        `SELECT COUNT(*)::int AS count FROM promo_usages WHERE promo_id = $1`,
+        `SELECT COUNT(*)::int AS count
+         FROM promo_usages pu
+         LEFT JOIN payments pay ON pay.id = pu.payment_id
+         WHERE pu.promo_id = $1
+           AND (pay.id IS NULL OR LOWER(pay.status) IN ('successful', 'completed', 'paid'))`,
         [promo.id]
       );
       const totalCount = Number(totalCountRes.rows[0]?.count || 0);
@@ -75,7 +89,11 @@ export async function POST(request: any) {
 
     if (creatorId) {
       const userCountRes = await queryDb(
-        `SELECT COUNT(*)::int AS count FROM promo_usages WHERE promo_id = $1 AND creator_id = $2`,
+        `SELECT COUNT(*)::int AS count
+         FROM promo_usages pu
+         LEFT JOIN payments pay ON pay.id = pu.payment_id
+         WHERE pu.promo_id = $1 AND pu.creator_id = $2
+           AND (pay.id IS NULL OR LOWER(pay.status) IN ('successful', 'completed', 'paid'))`,
         [promo.id, creatorId]
       );
       const userCount = Number(userCountRes.rows[0]?.count || 0);

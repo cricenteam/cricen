@@ -2065,8 +2065,8 @@ export default function WebsiteManagePage() {
             <span className="text-slate-300">/</span>
             <span className="font-semibold text-slate-900">{website.name}</span>
             <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border ${!isMaintenanceMode
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+            ? 'bg-primary/10 text-primary border-primary/25'
+            : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
               {!isMaintenanceMode ? 'Live' : 'Maintenance Mode'}
             </span>
           </div>
@@ -2090,16 +2090,16 @@ export default function WebsiteManagePage() {
         </div>
       </div>
 
-      {saveSuccess && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center justify-between">
+      {saveSuccess && (<div className="p-3 rounded bg-primary/10 border border-primary/25 text-primary text-xs font-medium flex items-center justify-between">
           <span>{saveSuccess}</span>
-          <button type="button" onClick={() => setSaveSuccess('')} className="text-emerald-700 hover:underline">
+          <button type="button" onClick={() => setSaveSuccess('')} className="text-primary hover:underline">
             Dismiss
           </button>
         </div>)}
 
-      {saveError && (<div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center justify-between">
+      {saveError && (<div className="p-3 rounded bg-secondary/10 border border-secondary/25 text-secondary text-xs font-medium flex items-center justify-between">
           <span>{saveError}</span>
-          <button type="button" onClick={() => setSaveError('')} className="text-rose-700 hover:underline">
+          <button type="button" onClick={() => setSaveError('')} className="text-secondary hover:underline">
             Dismiss
           </button>
         </div>)}
@@ -2128,7 +2128,7 @@ export default function WebsiteManagePage() {
           </button>))}
       </div>
 
-      {website?.deletion_scheduled_at && (<div className="p-3 rounded bg-amber-50 border border-amber-300 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+      {website?.deletion_scheduled_at && (<div className="p-3 rounded bg-secondary/10 border border-secondary/40 text-secondary text-xs flex flex-wrap items-center justify-between gap-2">
           <span>
             This website is scheduled for automatic permanent deletion on{' '}
             <span className="font-semibold">{new Date(website.deletion_scheduled_at).toLocaleDateString()}</span>.
@@ -2145,7 +2145,7 @@ export default function WebsiteManagePage() {
                 <h2 className="text-sm font-semibold text-slate-900">Institutional Subdomain</h2>
                 <p className="text-xs text-slate-500">Shared multi-tenant subdomain route on the SaaS host.</p>
               </div>
-              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200">
+              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/25">
                 Active & Routing
               </span>
             </div>
@@ -2160,8 +2160,8 @@ export default function WebsiteManagePage() {
               </div>
 
               {subdomainStatus.message && (<div className="text-[11px] font-medium">
-                  {subdomainStatus.state === 'available' && (<span className="text-emerald-700">{subdomainStatus.message}</span>)}
-                  {subdomainStatus.state === 'taken' && (<span className="text-rose-600">{subdomainStatus.message}</span>)}
+                  {subdomainStatus.state === 'available' && (<span className="text-primary">{subdomainStatus.message}</span>)}
+                  {subdomainStatus.state === 'taken' && (<span className="text-secondary">{subdomainStatus.message}</span>)}
                   {subdomainStatus.state === 'checking' && (<span className="text-slate-500">Checking availability...</span>)}
                   {subdomainStatus.state === 'idle' && (<span className="text-slate-400">{subdomainStatus.message}</span>)}
                 </div>)}
@@ -2185,9 +2185,9 @@ export default function WebsiteManagePage() {
               </div>
 
               {website.custom_domain && (<span className={`text-[10px] font-medium px-2 py-0.5 rounded border flex items-center gap-1.5 ${website.custom_domain_verified
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${website.custom_domain_verified ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}`}/>
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${website.custom_domain_verified ? 'bg-primary' : 'bg-secondary animate-pulse'}`}/>
                   {website.custom_domain_verified ? 'DNS Verified & Primary Live Domain' : 'DNS Setup & Propagation Pending'}
                 </span>)}
             </div>
@@ -2215,7 +2215,7 @@ export default function WebsiteManagePage() {
                 </span>
                 <span>Verify DNS</span>
               </div>
-              <div className={`flex items-center gap-2 p-1.5 rounded ${website.custom_domain_verified ? 'bg-white font-semibold text-emerald-900 shadow-xs' : 'text-slate-600'}`}>
+              <div className={`flex items-center gap-2 p-1.5 rounded ${website.custom_domain_verified ? 'bg-white font-semibold text-primary shadow-xs' : 'text-slate-600'}`}>
                 <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold">
                   4
                 </span>
@@ -2224,10 +2224,10 @@ export default function WebsiteManagePage() {
             </div>
 
             {domainFeedback.text && (<div className={`p-3 rounded border text-xs font-medium flex items-center justify-between ${domainFeedback.type === 'error'
-                    ? 'bg-rose-50 border-rose-200 text-rose-800'
+                    ? 'bg-secondary/10 border-secondary/25 text-secondary'
                     : domainFeedback.type === 'info'
-                        ? 'bg-amber-50 border-amber-200 text-amber-800'
-                        : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`}>
+                        ? 'bg-secondary/10 border-secondary/25 text-secondary'
+                        : 'bg-primary/10 border-primary/25 text-primary'}`}>
                 <div className="flex items-center gap-2">
                   <span>{domainFeedback.text}</span>
                 </div>
@@ -2236,66 +2236,66 @@ export default function WebsiteManagePage() {
                 </button>
               </div>)}
 
-            {website.custom_domain && website.custom_domain_verified && (<div className="bg-emerald-50/60 border border-emerald-200 rounded p-4 space-y-3">
+            {website.custom_domain && website.custom_domain_verified && (<div className="bg-primary/10 border border-primary/25 rounded p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div className="text-xs text-emerald-800 font-semibold uppercase tracking-wider">
+                    <div className="text-xs text-primary font-semibold uppercase tracking-wider">
                       Active Primary Custom Domain
                     </div>
-                    <div className="text-base font-bold font-mono text-emerald-950 mt-0.5">
+                    <div className="text-base font-bold font-mono text-primary mt-0.5">
                       {website.custom_domain}
                     </div>
-                    <p className="text-xs text-emerald-700 mt-0.5">
+                    <p className="text-xs text-primary mt-0.5">
                       SSL/TLS security certificate is active. All institutional traffic is served directly through this domain.
                     </p>
                   </div>
-                  <a href={`https://${website.custom_domain}`} target="_blank" rel="noopener noreferrer" className="px-3.5 py-1.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-xs cursor-pointer inline-flex items-center gap-1.5">
+                  <a href={`https://${website.custom_domain}`} target="_blank" rel="noopener noreferrer" className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary/90 text-white font-medium text-xs cursor-pointer inline-flex items-center gap-1.5">
                     <span>Visit Live Site</span>
                     <span>↗</span>
                   </a>
                 </div>
 
-                <div className="pt-2 border-t border-emerald-200/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 text-emerald-800">
+                <div className="pt-2 border-t border-primary/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 text-primary">
                     <span className="font-semibold">Security:</span>
-                    <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-mono">
+                    <span className="px-2 py-0.5 rounded bg-primary/10 text-primary text-[11px] font-mono">
                       TLS 1.3 / SSL Active
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => setShowDnsDetails((prev: any) => !prev)} className="px-2.5 py-1 rounded border border-emerald-300 text-emerald-900 bg-white hover:bg-emerald-50 font-medium text-xs cursor-pointer">
+                    <button type="button" onClick={() => setShowDnsDetails((prev: any) => !prev)} className="px-2.5 py-1 rounded border border-primary/40 text-primary bg-white hover:bg-primary/10 font-medium text-xs cursor-pointer">
                       {showDnsDetails ? 'Hide DNS Setup' : 'View DNS Records'}
                     </button>
-                    <button type="button" onClick={() => handleVerifyDns(false)} disabled={verifyingDns} className="px-2.5 py-1 rounded border border-emerald-300 text-emerald-900 bg-white hover:bg-emerald-50 font-medium text-xs cursor-pointer disabled:opacity-50">
+                    <button type="button" onClick={() => handleVerifyDns(false)} disabled={verifyingDns} className="px-2.5 py-1 rounded border border-primary/40 text-primary bg-white hover:bg-primary/10 font-medium text-xs cursor-pointer disabled:opacity-50">
                       {verifyingDns ? 'Checking...' : 'Re-check DNS Health'}
                     </button>
-                    <button type="button" onClick={() => setShowDisconnectConfirm(true)} className="px-2.5 py-1 rounded border border-rose-200 text-rose-700 bg-white hover:bg-rose-50 font-medium text-xs cursor-pointer">
+                    <button type="button" onClick={() => setShowDisconnectConfirm(true)} className="px-2.5 py-1 rounded border border-secondary/25 text-secondary bg-white hover:bg-secondary/10 font-medium text-xs cursor-pointer">
                       Disconnect Domain
                     </button>
                   </div>
                 </div>
               </div>)}
 
-            {website.package && website.package.is_available_custom_domain === false ? (<div className="bg-amber-50 border border-amber-200 rounded p-4 space-y-3 max-w-xl">
+            {website.package && website.package.is_available_custom_domain === false ? (<div className="bg-secondary/10 border border-secondary/25 rounded p-4 space-y-3 max-w-xl">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 text-sm font-bold">
+                  <div className="w-8 h-8 rounded-full bg-secondary/10 text-secondary flex items-center justify-center shrink-0 text-sm font-bold">
                     🔒
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-900">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary">
                       Custom Domain Locked in Current Plan
                     </h3>
-                    <p className="text-xs text-amber-800 leading-relaxed">
-                      Your current subscription plan <span className="font-semibold text-amber-950">{website.package?.name || 'Current Plan'}</span> does not include custom domain connectivity. Upgrade your package to connect your custom branded institutional domain with automated SSL.
+                    <p className="text-xs text-secondary leading-relaxed">
+                      Your current subscription plan <span className="font-semibold text-secondary">{website.package?.name || 'Current Plan'}</span> does not include custom domain connectivity. Upgrade your package to connect your custom branded institutional domain with automated SSL.
                     </p>
                   </div>
                 </div>
-                <div className="pt-2 border-t border-amber-200/80 flex items-center justify-between">
-                  <span className="text-[11px] text-amber-700">
+                <div className="pt-2 border-t border-secondary/25 flex items-center justify-between">
+                  <span className="text-[11px] text-secondary">
                     Active Plan: {website.package?.name}
                   </span>
-                  <Link href={`/creator/${creatorId}/workspace/new`} className="px-3 py-1.5 rounded bg-amber-700 hover:bg-amber-800 text-white font-medium text-xs cursor-pointer inline-flex items-center gap-1.5">
+                  <Link href={`/creator/${creatorId}/workspace/new`} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white font-medium text-xs cursor-pointer inline-flex items-center gap-1.5">
                     <span>Upgrade Package</span>
                     <span>→</span>
                   </Link>
@@ -2316,8 +2316,8 @@ export default function WebsiteManagePage() {
                   </div>
 
                   {customDomainStatus.message && (<div className="text-[11px] font-medium">
-                      {customDomainStatus.state === 'available' && (<span className="text-emerald-700">{customDomainStatus.message}</span>)}
-                      {customDomainStatus.state === 'taken' && (<span className="text-rose-600">{customDomainStatus.message}</span>)}
+                      {customDomainStatus.state === 'available' && (<span className="text-primary">{customDomainStatus.message}</span>)}
+                      {customDomainStatus.state === 'taken' && (<span className="text-secondary">{customDomainStatus.message}</span>)}
                       {customDomainStatus.state === 'invalid' && (<span className="text-slate-500">{customDomainStatus.message}</span>)}
                       {customDomainStatus.state === 'checking' && (<span className="text-slate-500">Checking availability...</span>)}
                     </div>)}
@@ -2383,10 +2383,10 @@ export default function WebsiteManagePage() {
                         {resolvedRecords.map((record: any, idx: any) => (<tr key={idx} className="hover:bg-slate-50/60">
                             <td className="py-2 px-3">
                               <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${record.type === 'CNAME'
-                        ? 'bg-purple-100 text-purple-800'
+                        ? 'bg-secondary/10 text-secondary'
                         : record.type === 'A'
-                            ? 'bg-blue-100 text-blue-800'
-                            : 'bg-amber-100 text-amber-800'}`}>
+                            ? 'bg-primary/10 text-primary'
+                            : 'bg-secondary/10 text-secondary'}`}>
                                 {record.type}
                               </span>
                             </td>
@@ -2433,26 +2433,26 @@ export default function WebsiteManagePage() {
                           {verifyingDns ? 'Checking DNS Records...' : 'Verify DNS Records'}
                         </button>
 
-                        {dnsVerificationResult?.canBypassInDev && (<button type="button" onClick={() => handleVerifyDns(true)} disabled={verifyingDns} className="px-3 py-1.5 rounded border border-indigo-300 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 font-medium text-xs cursor-pointer disabled:opacity-50">
+                        {dnsVerificationResult?.canBypassInDev && (<button type="button" onClick={() => handleVerifyDns(true)} disabled={verifyingDns} className="px-3 py-1.5 rounded border border-primary/40 text-primary bg-primary/10 hover:bg-primary/10 font-medium text-xs cursor-pointer disabled:opacity-50">
                             Simulate DNS Verified (Dev Mode)
                           </button>)}
                       </div>
                     </div>
 
-                    {dnsVerificationResult && !dnsVerificationResult.verified && (<div className="p-2.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                    {dnsVerificationResult && !dnsVerificationResult.verified && (<div className="p-2.5 rounded bg-secondary/10 border border-secondary/25 text-secondary text-xs">
                         {dnsVerificationResult.message}
                       </div>)}
 
-                    {dnsVerificationResult?.verified && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+                    {dnsVerificationResult?.verified && (<div className="p-3 rounded bg-primary/10 border border-primary/25 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <div className="text-xs font-semibold text-emerald-900">
+                          <div className="text-xs font-semibold text-primary">
                             DNS Records Verified for {targetDomain}
                           </div>
-                          <p className="text-[11px] text-emerald-800">
+                          <p className="text-[11px] text-primary">
                             Your domain ownership and DNS routing passed verification. Click below to add and activate this custom domain.
                           </p>
                         </div>
-                        <button type="button" onClick={handleConfirmCustomDomain} disabled={confirmingDomain} className="px-4 py-2 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs cursor-pointer disabled:opacity-50 shadow-xs">
+                        <button type="button" onClick={handleConfirmCustomDomain} disabled={confirmingDomain} className="px-4 py-2 rounded bg-primary hover:bg-primary/90 text-white font-semibold text-xs cursor-pointer disabled:opacity-50 shadow-xs">
                           {confirmingDomain ? 'Activating...' : 'Add & Activate Custom Domain'}
                         </button>
                       </div>)}
@@ -2460,13 +2460,13 @@ export default function WebsiteManagePage() {
               </div>);
             })()}
 
-            {showDisconnectConfirm && (<div className="p-3.5 rounded bg-rose-50 border border-rose-200 space-y-2 text-xs">
-                <div className="font-semibold text-rose-900">Disconnect Custom Domain?</div>
-                <p className="text-rose-700">
+            {showDisconnectConfirm && (<div className="p-3.5 rounded bg-secondary/10 border border-secondary/25 space-y-2 text-xs">
+                <div className="font-semibold text-secondary">Disconnect Custom Domain?</div>
+                <p className="text-secondary">
                   Are you sure you want to disconnect <code>{website.custom_domain}</code>? Incoming visitor traffic will automatically revert to your platform subdomain (<code>{subdomain}.{baseDomain}</code>).
                 </p>
                 <div className="flex items-center gap-2 pt-1">
-                  <button type="button" onClick={handleDisconnectCustomDomain} disabled={saving} className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+                  <button type="button" onClick={handleDisconnectCustomDomain} disabled={saving} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary text-white font-medium text-xs cursor-pointer disabled:opacity-50">
                     {saving ? 'Disconnecting...' : 'Yes, Disconnect Domain'}
                   </button>
                   <button type="button" onClick={() => setShowDisconnectConfirm(false)} className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-medium text-xs cursor-pointer">
@@ -2485,7 +2485,7 @@ export default function WebsiteManagePage() {
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Current Package Plan
                   </span>
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${website?.subscription_is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${website?.subscription_is_active ? 'bg-primary/10 text-primary' : 'bg-secondary/10 text-secondary'}`}>
                     {website?.subscription_status || website?.package?.subscription_status || 'Inactive'}
                   </span>
                 </div>
@@ -2559,43 +2559,43 @@ export default function WebsiteManagePage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className={`p-3 rounded border flex items-center justify-between gap-2 ${website?.package?.is_available_student_panel
-                ? 'bg-emerald-50/60 border-emerald-200 text-emerald-950'
+                ? 'bg-primary/10 border-primary/25 text-primary'
                 : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
                   <div className="space-y-0.5">
                     <div className="text-xs font-semibold">Student Portal</div>
                     <div className="text-[11px] opacity-80">Online student dashboard & grades</div>
                   </div>
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${website?.package?.is_available_student_panel
-                ? 'bg-emerald-100 text-emerald-800'
+                ? 'bg-primary/10 text-primary'
                 : 'bg-slate-200 text-slate-600'}`}>
                     {website?.package?.is_available_student_panel ? 'Included' : 'Locked'}
                   </span>
                 </div>
 
                 <div className={`p-3 rounded border flex items-center justify-between gap-2 ${website?.package?.is_available_teacher_panel
-                ? 'bg-emerald-50/60 border-emerald-200 text-emerald-950'
+                ? 'bg-primary/10 border-primary/25 text-primary'
                 : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
                   <div className="space-y-0.5">
                     <div className="text-xs font-semibold">Teacher Portal</div>
                     <div className="text-[11px] opacity-80">Faculty marks, routine & assignments</div>
                   </div>
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${website?.package?.is_available_teacher_panel
-                ? 'bg-emerald-100 text-emerald-800'
+                ? 'bg-primary/10 text-primary'
                 : 'bg-slate-200 text-slate-600'}`}>
                     {website?.package?.is_available_teacher_panel ? 'Included' : 'Locked'}
                   </span>
                 </div>
 
                 <div className={`p-3 rounded border flex items-center justify-between gap-2 ${website?.package?.is_available_custom_domain
-                ? 'bg-emerald-50/60 border-emerald-200 text-emerald-950'
-                : 'bg-amber-50/60 border-amber-200 text-amber-950'}`}>
+                ? 'bg-primary/10 border-primary/25 text-primary'
+                : 'bg-secondary/10 border-secondary/25 text-secondary'}`}>
                   <div className="space-y-0.5">
                     <div className="text-xs font-semibold">Custom Domain</div>
                     <div className="text-[11px] opacity-80">Institutional root domain & SSL</div>
                   </div>
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${website?.package?.is_available_custom_domain
-                ? 'bg-emerald-100 text-emerald-800'
-                : 'bg-amber-100 text-amber-800'}`}>
+                ? 'bg-primary/10 text-primary'
+                : 'bg-secondary/10 text-secondary'}`}>
                     {website?.package?.is_available_custom_domain ? 'Included' : 'Locked'}
                   </span>
                 </div>
@@ -2608,7 +2608,7 @@ export default function WebsiteManagePage() {
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {website.package.features.map((feat: any, idx: any) => (<span key={idx} className="px-2.5 py-1 rounded bg-slate-100 border border-slate-200 text-slate-700 text-xs inline-flex items-center gap-1.5">
-                      <span className="text-emerald-600 font-bold">✓</span>
+                      <span className="text-primary font-bold">✓</span>
                       <span>{typeof feat === 'string' ? feat : feat?.name || JSON.stringify(feat)}</span>
                     </span>))}
                 </div>
@@ -2671,7 +2671,7 @@ export default function WebsiteManagePage() {
             {(moduleViewType === 'all' || moduleViewType === 'home') && (<div className="space-y-3 pt-2">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-sky-500"></span>
+                    <span className="w-2 h-2 rounded-full bg-primary"></span>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
                       Public Institutional Website Modules
                     </h4>
@@ -2734,7 +2734,7 @@ export default function WebsiteManagePage() {
             {(moduleViewType === 'all' || moduleViewType === 'control') && (<div className="space-y-3 pt-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
+                    <span className="w-2 h-2 rounded-full bg-primary"></span>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
                       Administrative Staff Control Modules
                     </h4>
@@ -2772,10 +2772,10 @@ export default function WebsiteManagePage() {
                     .map((mod: any) => (<div key={mod.id || mod.path} className="bg-white border border-slate-200 rounded p-4 flex flex-col justify-between gap-3 hover:border-slate-300 transition-colors">
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-indigo-100 text-indigo-800">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-primary/10 text-primary">
                               {mod.category || 'Workstation'}
                             </span>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/25">
                               Active in Plan
                             </span>
                           </div>
@@ -2810,8 +2810,8 @@ export default function WebsiteManagePage() {
 
       {activeTab === 'staffs' && (<div className="space-y-4">
           {staffActionMsg.text && (<div className={`p-3 rounded border text-xs font-medium flex items-center justify-between ${staffActionMsg.type === 'error'
-                    ? 'bg-rose-50 border-rose-200 text-rose-800'
-                    : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`}>
+                    ? 'bg-secondary/10 border-secondary/25 text-secondary'
+                    : 'bg-primary/10 border-primary/25 text-primary'}`}>
               <span>{staffActionMsg.text}</span>
               <button type="button" onClick={() => setStaffActionMsg({ type: '', text: '' })} className="hover:underline">
                 Dismiss
@@ -2846,7 +2846,7 @@ export default function WebsiteManagePage() {
             </div>
             <div className="bg-white border border-slate-200 rounded p-3">
               <span className="text-[10px] uppercase font-semibold text-slate-400 block">Active Status</span>
-              <span className="text-base font-semibold text-emerald-700 block mt-0.5">
+              <span className="text-base font-semibold text-primary block mt-0.5">
                 {staffsList.filter((s: any) => s.is_active).length}
               </span>
               <span className="text-[10px] text-slate-500">Allowed system login</span>
@@ -2908,18 +2908,18 @@ export default function WebsiteManagePage() {
                           <td className="py-2.5">
                             <div className="flex flex-col gap-1 items-start">
                               <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border ${s.is_active
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+                        ? 'bg-primary/10 text-primary border-primary/25'
+                        : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                                 {s.is_active ? 'Active' : 'Inactive'}
                               </span>
 
-                              {s.locked_until && new Date(s.locked_until) > new Date() && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-rose-50 text-rose-700 border-rose-200">
+                              {s.locked_until && new Date(s.locked_until) > new Date() && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
                                   Account Locked
                                 </span>)}
 
                               <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border ${s.is_registered
                         ? 'bg-slate-100 text-slate-700 border-slate-200'
-                        : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                        : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                                 {s.is_registered ? 'Setup Complete' : 'Pending Verification'}
                               </span>
                             </div>
@@ -2930,7 +2930,7 @@ export default function WebsiteManagePage() {
                               <span className="text-xs font-medium text-slate-700">
                                 {s.activeSessions || 0} device(s)
                               </span>
-                              {s.activeSessions > 0 && (<button type="button" onClick={() => handleRevokeStaffSessions(s.id)} className="text-[10px] text-rose-600 hover:text-rose-800 font-medium underline cursor-pointer">
+                              {s.activeSessions > 0 && (<button type="button" onClick={() => handleRevokeStaffSessions(s.id)} className="text-[10px] text-secondary hover:text-secondary font-medium underline cursor-pointer">
                                   Revoke
                                 </button>)}
                             </div>
@@ -2962,12 +2962,12 @@ export default function WebsiteManagePage() {
                               </button>
 
                               <button type="button" onClick={() => handleToggleStaffActive(s.id)} className={`px-2 py-1 rounded font-medium text-[11px] cursor-pointer border ${s.is_active
-                        ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
-                        : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'}`}>
+                        ? 'bg-secondary/10 text-secondary border-secondary/25 hover:bg-secondary/10'
+                        : 'bg-primary/10 text-primary border-primary/25 hover:bg-primary/10'}`}>
                                 {s.is_active ? 'Deactivate' : 'Activate'}
                               </button>
 
-                              <button type="button" onClick={() => handleDeleteStaff(s.id, s.name)} className="px-2 py-1 rounded text-rose-600 hover:text-rose-800 text-[11px] font-medium cursor-pointer">
+                              <button type="button" onClick={() => handleDeleteStaff(s.id, s.name)} className="px-2 py-1 rounded text-secondary hover:text-secondary text-[11px] font-medium cursor-pointer">
                                 Delete
                               </button>
                             </div>
@@ -3305,8 +3305,8 @@ export default function WebsiteManagePage() {
 
       {activeTab === 'academics' && (<div className="space-y-4">
           {academicActionMsg.text && (<div className={`p-3 rounded border text-xs font-medium flex items-center justify-between ${academicActionMsg.type === 'error'
-                    ? 'bg-rose-50 border-rose-200 text-rose-800'
-                    : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`}>
+                    ? 'bg-secondary/10 border-secondary/25 text-secondary'
+                    : 'bg-primary/10 border-primary/25 text-primary'}`}>
               <span>{academicActionMsg.text}</span>
               <button type="button" onClick={() => setAcademicActionMsg({ type: '', text: '' })} className="hover:underline cursor-pointer">
                 Dismiss
@@ -3565,7 +3565,7 @@ export default function WebsiteManagePage() {
                         </div>) : (<>
                           <div className="flex items-center gap-2">
                             <span className="font-semibold text-slate-900">{s.name}</span>
-                            <span className={`px-1.5 py-0.5 rounded text-[10px] capitalize ${(s.status || 'active') === 'active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : s.status === 'upcoming' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-500'}`}>
+                            <span className={`px-1.5 py-0.5 rounded text-[10px] capitalize ${(s.status || 'active') === 'active' ? 'bg-primary/10 text-primary border border-primary/25' : s.status === 'upcoming' ? 'bg-primary/10 text-primary border border-primary/25' : 'bg-slate-100 text-slate-500'}`}>
                               {s.status || 'active'}
                             </span>
                           </div>
@@ -3574,7 +3574,7 @@ export default function WebsiteManagePage() {
                                 setEditingSessionId(s.id);
                                 setEditingSessionForm({ name: s.name, status: s.status || 'active' });
                             }} className="text-slate-600 hover:underline cursor-pointer">Edit</button>
-                            <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'session', id: s.id, name: s.name })} className="text-rose-600 hover:underline cursor-pointer">Delete</button>
+                            <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'session', id: s.id, name: s.name })} className="text-secondary hover:underline cursor-pointer">Delete</button>
                           </div>
                         </>)}
                     </div>))}
@@ -3596,10 +3596,10 @@ export default function WebsiteManagePage() {
                     {academicDays.map((d: any) => (<div key={d.id} className="py-1.5 flex items-center justify-between text-xs">
                         <span>{d.name} (#{d.day_order})</span>
                         <div className="flex items-center gap-2">
-                          <button type="button" onClick={() => handleToggleDayStatus(d)} className={`px-2 py-0.5 rounded text-[10px] font-medium cursor-pointer border ${d.status === 'off' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>
+                          <button type="button" onClick={() => handleToggleDayStatus(d)} className={`px-2 py-0.5 rounded text-[10px] font-medium cursor-pointer border ${d.status === 'off' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-primary/10 text-primary border-primary/25'}`}>
                             {d.status === 'off' ? 'Off Day' : 'Working'}
                           </button>
-                          <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'day', id: d.id, name: d.name })} className="text-rose-600 hover:underline cursor-pointer">Delete</button>
+                          <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'day', id: d.id, name: d.name })} className="text-secondary hover:underline cursor-pointer">Delete</button>
                         </div>
                       </div>))}
                   </div>
@@ -3648,7 +3648,7 @@ export default function WebsiteManagePage() {
                                   setEditingPeriodId(p.id);
                                   setEditingPeriodForm({ name: p.name, start_time: p.start_time, end_time: p.end_time, is_break: Boolean(p.is_break) });
                               }} className="text-slate-600 hover:underline cursor-pointer">Edit</button>
-                              <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'period', id: p.id, name: p.name })} className="text-rose-600 hover:underline cursor-pointer">Delete</button>
+                              <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'period', id: p.id, name: p.name })} className="text-secondary hover:underline cursor-pointer">Delete</button>
                             </div>
                           </>)}
                       </div>))}
@@ -3710,7 +3710,7 @@ export default function WebsiteManagePage() {
                             <td className="py-2 px-3">{r.teacher_name || 'Unassigned'}</td>
                             <td className="py-2 px-3 font-mono">{r.room_number || '—'}</td>
                             <td className="py-2 px-3 text-right">
-                              <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'routine', id: r.id, name: `${r.day_name} ${r.period_name} (${r.subject_name})` })} className="text-rose-600 hover:underline cursor-pointer">
+                              <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'routine', id: r.id, name: `${r.day_name} ${r.period_name} (${r.subject_name})` })} className="text-secondary hover:underline cursor-pointer">
                                 Remove
                               </button>
                             </td>
@@ -3729,7 +3729,7 @@ export default function WebsiteManagePage() {
                         description: '',
                         is_active: true,
                     });
-                }} className="text-xs text-blue-600 hover:underline cursor-pointer">
+                }} className="text-xs text-primary hover:underline cursor-pointer">
                     Add first academic department
                   </button>
                 </div>) : (<div className="overflow-x-auto">
@@ -3759,7 +3759,7 @@ export default function WebsiteManagePage() {
                             {dInfo?.motto && <div className="text-[10px] text-slate-500 truncate max-w-xs">Motto: {dInfo.motto}</div>}
                           </td>
                           <td className="py-2.5 px-3">
-                            <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${d.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'}`}>
+                            <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${d.is_active ? 'bg-primary/10 text-primary border border-primary/25' : 'bg-slate-100 text-slate-600'}`}>
                               {d.is_active ? 'Active' : 'Inactive'}
                             </span>
                           </td>
@@ -3781,7 +3781,7 @@ export default function WebsiteManagePage() {
                     }} className="px-2 py-0.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
                                 Edit
                               </button>
-                              <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'department', id: d.id, name: d.name })} className="px-2 py-0.5 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer">
+                              <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'department', id: d.id, name: d.name })} className="px-2 py-0.5 rounded text-secondary hover:text-secondary hover:bg-secondary/10 cursor-pointer">
                                 Delete
                               </button>
                             </div>
@@ -3801,7 +3801,7 @@ export default function WebsiteManagePage() {
                         max_seats: 40,
                         description: '',
                     });
-                }} className="text-xs text-blue-600 hover:underline cursor-pointer">
+                }} className="text-xs text-primary hover:underline cursor-pointer">
                     Add first {academicConfig.labels.class}
                   </button>
                 </div>) : (<div className="overflow-x-auto">
@@ -3834,7 +3834,7 @@ export default function WebsiteManagePage() {
                     }} className="px-2 py-0.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
                                 Edit
                               </button>
-                              <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'class', id: c.id, name: c.name })} className="px-2 py-0.5 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer">
+                              <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'class', id: c.id, name: c.name })} className="px-2 py-0.5 rounded text-secondary hover:text-secondary hover:bg-secondary/10 cursor-pointer">
                                 Delete
                               </button>
                             </div>
@@ -3851,7 +3851,7 @@ export default function WebsiteManagePage() {
                         capacity: 40,
                         room_number: '',
                     });
-                }} className="text-xs text-blue-600 hover:underline cursor-pointer">
+                }} className="text-xs text-primary hover:underline cursor-pointer">
                     Add first {academicConfig.labels.section}
                   </button>
                 </div>) : (<div className="overflow-x-auto">
@@ -3881,7 +3881,7 @@ export default function WebsiteManagePage() {
                     }} className="px-2 py-0.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
                                 Edit
                               </button>
-                              <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'section', id: s.id, name: s.name })} className="px-2 py-0.5 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer">
+                              <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'section', id: s.id, name: s.name })} className="px-2 py-0.5 rounded text-secondary hover:text-secondary hover:bg-secondary/10 cursor-pointer">
                                 Delete
                               </button>
                             </div>
@@ -3900,7 +3900,7 @@ export default function WebsiteManagePage() {
                             type: 'Theory',
                             description: '',
                         });
-                    }} className="text-xs text-blue-600 hover:underline cursor-pointer">
+                    }} className="text-xs text-primary hover:underline cursor-pointer">
                         Add first subject
                       </button>
                     </div>) : (<div className="overflow-x-auto">
@@ -3919,7 +3919,7 @@ export default function WebsiteManagePage() {
                               <td className="py-2.5 px-3 font-semibold text-slate-900">{sub.name}</td>
                               <td className="py-2.5 px-3 font-mono text-[10px]">{sub.code || '—'}</td>
                               <td className="py-2.5 px-3">
-                                <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-medium ${sub.type === 'Practical' ? 'bg-emerald-50 text-emerald-700' : sub.type === 'Both' ? 'bg-purple-50 text-purple-700' : sub.type === 'Optional' ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-700'}`}>
+                                <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-medium ${sub.type === 'Practical' ? 'bg-primary/10 text-primary' : sub.type === 'Both' ? 'bg-secondary/10 text-secondary' : sub.type === 'Optional' ? 'bg-secondary/10 text-secondary' : 'bg-primary/10 text-primary'}`}>
                                   {sub.type}
                                 </span>
                               </td>
@@ -3937,7 +3937,7 @@ export default function WebsiteManagePage() {
                         }} className="px-2 py-0.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
                                     Edit
                                   </button>
-                                  <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'subject', id: sub.id, name: sub.name })} className="px-2 py-0.5 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer">
+                                  <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'subject', id: sub.id, name: sub.name })} className="px-2 py-0.5 rounded text-secondary hover:text-secondary hover:bg-secondary/10 cursor-pointer">
                                     Delete
                                   </button>
                                 </div>
@@ -4036,7 +4036,7 @@ export default function WebsiteManagePage() {
                                 setEditingClassSubjectId(cs.id);
                                 setEditingClassSubjectMarks({ full_marks: cs.full_marks, pass_marks: cs.pass_marks, is_optional: Boolean(cs.is_optional) });
                             }} className="text-slate-600 hover:underline cursor-pointer">Edit</button>
-                                        <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'class_subject', id: cs.id, name: `${cs.subject_name}` })} className="text-rose-600 hover:underline cursor-pointer">Remove</button>
+                                        <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'class_subject', id: cs.id, name: `${cs.subject_name}` })} className="text-secondary hover:underline cursor-pointer">Remove</button>
                                       </div>)}
                                   </td>
                                 </tr>))}
@@ -4047,8 +4047,7 @@ export default function WebsiteManagePage() {
                 </div>)}
           </div>
 
-          {deptModal.open && (<div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white border border-slate-200 rounded-lg max-w-md w-full p-5 shadow-xl space-y-4">
+          {deptModal.open && (<div className="bg-white border border-slate-200 rounded p-4 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <h3 className="text-sm font-bold text-slate-900">
                     {deptModal.editing ? 'Edit Department' : 'Create Department'}
@@ -4099,11 +4098,9 @@ export default function WebsiteManagePage() {
                     </button>
                   </div>
                 </form>
-              </div>
             </div>)}
 
-          {classModal.open && (<div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white border border-slate-200 rounded-lg max-w-md w-full p-5 shadow-xl space-y-4">
+          {classModal.open && (<div className="bg-white border border-slate-200 rounded p-4 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <h3 className="text-sm font-semibold text-slate-900">
                     {classModal.editing ? 'Edit Class' : 'Create Class'}
@@ -4148,11 +4145,9 @@ export default function WebsiteManagePage() {
                     </button>
                   </div>
                 </form>
-              </div>
             </div>)}
 
-          {deptProfileModal.open && deptProfileModal.department && (<div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white border border-slate-200 rounded-lg max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+          {deptProfileModal.open && deptProfileModal.department && (<div className="bg-white border border-slate-200 rounded p-4 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <h3 className="text-sm font-semibold text-slate-900">
                     Department Info &amp; Head: {deptProfileModal.department.name}
@@ -4187,7 +4182,7 @@ export default function WebsiteManagePage() {
                   <div className="space-y-2 border border-slate-200 rounded p-3 bg-slate-50/50">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-slate-800">Academic Head (website_academic_head)</span>
-                      {deptProfileForm.head_id && (<button type="button" onClick={() => setAcademicDeleteTarget({ type: 'dept_head', id: deptProfileForm.head_id, name: deptProfileModal.department?.name || 'Department Head' })} className="text-[11px] text-rose-600 hover:underline cursor-pointer">
+                      {deptProfileForm.head_id && (<button type="button" onClick={() => setAcademicDeleteTarget({ type: 'dept_head', id: deptProfileForm.head_id, name: deptProfileModal.department?.name || 'Department Head' })} className="text-[11px] text-secondary hover:underline cursor-pointer">
                           Remove Head
                         </button>)}
                     </div>
@@ -4209,11 +4204,9 @@ export default function WebsiteManagePage() {
                     </button>
                   </div>
                 </form>
-              </div>
             </div>)}
 
-          {sectionModal.open && (<div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white border border-slate-200 rounded-lg max-w-md w-full p-5 shadow-xl space-y-4">
+          {sectionModal.open && (<div className="bg-white border border-slate-200 rounded p-4 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <h3 className="text-sm font-semibold text-slate-900">
                     {sectionModal.editing ? `Edit ${academicConfig.labels.section}` : `Create ${academicConfig.labels.section}`}
@@ -4252,11 +4245,9 @@ export default function WebsiteManagePage() {
                     </button>
                   </div>
                 </form>
-              </div>
             </div>)}
 
-          {subjectModal.open && (<div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white border border-slate-200 rounded-lg max-w-md w-full p-5 shadow-xl space-y-4">
+          {subjectModal.open && (<div className="bg-white border border-slate-200 rounded p-4 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <h3 className="text-sm font-semibold text-slate-900">
                     {subjectModal.editing ? 'Edit Subject' : 'Create Subject'}
@@ -4306,11 +4297,9 @@ export default function WebsiteManagePage() {
                     </button>
                   </div>
                 </form>
-              </div>
             </div>)}
 
-          {academicDeleteTarget && (<div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white border border-slate-200 rounded-lg max-w-sm w-full p-4 shadow-xl space-y-3">
+          {academicDeleteTarget && (<div className="bg-white border border-secondary/30 rounded p-4 shadow-xs space-y-3">
                 <h4 className="text-xs font-bold text-slate-900">
                   Delete {academicDeleteTarget.type.toUpperCase()}?
                 </h4>
@@ -4321,18 +4310,17 @@ export default function WebsiteManagePage() {
                   <button type="button" onClick={() => setAcademicDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs border border-slate-300 text-slate-700 cursor-pointer">
                     Cancel
                   </button>
-                  <button type="button" onClick={handleConfirmDeleteAcademic} disabled={deletingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-50">
+                  <button type="button" onClick={handleConfirmDeleteAcademic} disabled={deletingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-secondary hover:bg-secondary/90 text-white cursor-pointer disabled:opacity-50">
                     {deletingAcademic ? 'Deleting...' : 'Confirm Delete'}
                   </button>
                 </div>
-              </div>
             </div>)}
         </div>)}
 
       {activeTab === 'verification' && (<form onSubmit={handleSaveVerification} className="space-y-4">
           {verificationMsg.text && (<div className={`p-3 rounded border text-xs font-medium flex items-center justify-between ${verificationMsg.type === 'error'
-                    ? 'bg-rose-50 border-rose-200 text-rose-800'
-                    : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`}>
+                    ? 'bg-secondary/10 border-secondary/30 text-secondary'
+                    : 'bg-primary/10 border-primary/20 text-primary'}`}>
               <span>{verificationMsg.text}</span>
               <button type="button" onClick={() => setVerificationMsg({ type: '', text: '' })} className="hover:underline cursor-pointer">
                 Dismiss
@@ -4349,16 +4337,16 @@ export default function WebsiteManagePage() {
               </div>
               <span className={`px-2 py-0.5 rounded border text-[10px] font-semibold uppercase ${
                 isVerificationLocked
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  ? 'bg-primary/10 text-primary border-primary/20'
                   : verificationStatus === 'rejected'
-                  ? 'bg-rose-50 text-rose-700 border-rose-200'
-                  : 'bg-amber-50 text-amber-700 border-amber-200'
+                  ? 'bg-secondary/10 text-secondary border-secondary/30'
+                  : 'bg-slate-100 text-slate-700 border-slate-200'
               }`}>
                 Status: {verificationStatus || 'pending'}{isVerificationLocked ? ' (Locked)' : ''}
               </span>
             </div>
 
-            {isVerificationLocked && (<div className="p-3 rounded border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs">
+            {isVerificationLocked && (<div className="p-3 rounded border border-primary/25 bg-primary/10 text-primary text-xs">
                 Verified by platform administration. Your Verification &amp; KYC details and uploaded documents are locked and cannot be edited by the creator.
               </div>)}
 
@@ -4417,14 +4405,14 @@ export default function WebsiteManagePage() {
                     )}
                     {!isVerificationLocked ? (<div className="flex-1 space-y-1">
                         <input type="file" accept={docItem.accept} onChange={(e: any) => docItem.setFile(e.target.files?.[0] || null)} className="w-full text-[11px] text-slate-600"/>
-                        {docItem.file && <div className="text-[10px] text-emerald-700 font-mono truncate">Selected: {docItem.file.name}</div>}
-                      </div>) : (<span className="text-[11px] text-emerald-700 font-medium">Locked</span>)}
+                        {docItem.file && <div className="text-[10px] text-primary font-mono truncate">Selected: {docItem.file.name}</div>}
+                      </div>) : (<span className="text-[11px] text-primary font-medium">Locked</span>)}
                   </div>
                 </div>))}
             </div>
 
             <div className="pt-2 border-t border-slate-100 flex justify-end">
-              {isVerificationLocked ? (<span className="px-3 py-1.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+              {isVerificationLocked ? (<span className="px-3 py-1.5 rounded bg-primary/10 border border-primary/25 text-primary text-xs font-medium">
                   Verified &amp; Read-Only
                 </span>) : (<button type="submit" disabled={savingVerification} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
                   {savingVerification ? 'Saving...' : 'Save Verification Documents'}
@@ -4435,8 +4423,8 @@ export default function WebsiteManagePage() {
 
       {activeTab === 'general' && (<div className="space-y-4">
           {brandingMsg.text && (<div className={`p-3 rounded border text-xs font-medium flex items-center justify-between ${brandingMsg.type === 'error'
-                    ? 'bg-rose-50 border-rose-200 text-rose-800'
-                    : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`}>
+                    ? 'bg-secondary/10 border-secondary/25 text-secondary'
+                    : 'bg-primary/10 border-primary/25 text-primary'}`}>
               <span>{brandingMsg.text}</span>
               <button type="button" onClick={() => setBrandingMsg({ type: '', text: '' })} className="hover:underline">
                 Dismiss
@@ -4477,7 +4465,7 @@ export default function WebsiteManagePage() {
                           {uploadingLogo ? 'Uploading to Cloudinary...' : 'Upload Now'}
                         </button>)}
 
-                      {logo && !logoPreview && (<button type="button" onClick={handleRemoveLogo} disabled={uploadingLogo} className="px-2.5 py-1.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 font-medium text-xs cursor-pointer disabled:opacity-50">
+                      {logo && !logoPreview && (<button type="button" onClick={handleRemoveLogo} disabled={uploadingLogo} className="px-2.5 py-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 font-medium text-xs cursor-pointer disabled:opacity-50">
                           Remove Logo
                         </button>)}
                     </div>
@@ -4518,7 +4506,7 @@ export default function WebsiteManagePage() {
                           {uploadingFavicon ? 'Uploading to Cloudinary...' : 'Upload Now'}
                         </button>)}
 
-                      {favicon && !faviconPreview && (<button type="button" onClick={handleRemoveFavicon} disabled={uploadingFavicon} className="px-2.5 py-1.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 font-medium text-xs cursor-pointer disabled:opacity-50">
+                      {favicon && !faviconPreview && (<button type="button" onClick={handleRemoveFavicon} disabled={uploadingFavicon} className="px-2.5 py-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 font-medium text-xs cursor-pointer disabled:opacity-50">
                           Remove Favicon
                         </button>)}
                     </div>
@@ -4758,7 +4746,7 @@ export default function WebsiteManagePage() {
             {themeActionMsg.text && (
               <div className={`p-3 rounded border text-xs flex items-center justify-between ${
                 themeActionMsg.type === 'error'
-                  ? 'bg-rose-50 border-rose-200 text-rose-800'
+                  ? 'bg-secondary/10 border-secondary/25 text-secondary'
                   : 'bg-slate-100 border-primary text-slate-900'
               }`}>
                 <span>{themeActionMsg.text}</span>
@@ -4953,12 +4941,12 @@ export default function WebsiteManagePage() {
                   Toggle between Normal (Live) and Maintenance mode. If your subscription is not active, maintenance mode is automatically enforced and cannot be turned off.
                 </p>
               </div>
-              <span className={`px-2 py-0.5 rounded border text-[10px] font-semibold uppercase ${isSubActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+              <span className={`px-2 py-0.5 rounded border text-[10px] font-semibold uppercase ${isSubActive ? 'bg-primary/10 text-primary border-primary/25' : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                 Subscription: {website.subscription_status || 'Inactive'}
               </span>
             </div>
 
-            {!isSubActive && (<div className="p-3 rounded border border-rose-200 bg-rose-50 text-rose-800 text-xs">
+            {!isSubActive && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs">
                 Your subscription is currently <span className="font-semibold uppercase">{website.subscription_status || 'inactive'}</span>. The website is locked in Maintenance Mode until an active subscription is restored.
               </div>)}
 
@@ -4974,8 +4962,8 @@ export default function WebsiteManagePage() {
                 </span>
               </div>
               <button type="button" onClick={() => handleToggleMaintenanceMode(!isMaintenanceMode)} disabled={saving || (isMaintenanceMode && !isSubActive)} className={`px-3 py-1.5 rounded font-medium text-xs cursor-pointer border transition-colors disabled:opacity-50 ${isMaintenanceMode
-                ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
-                : 'bg-amber-500 text-white border-amber-500 hover:bg-amber-600'}`}>
+                ? 'bg-primary text-white border-primary hover:bg-primary'
+                : 'bg-secondary text-white border-secondary hover:bg-secondary'}`}>
                 {isMaintenanceMode ? 'Switch to Live Mode' : 'Enable Maintenance Mode'}
               </button>
             </div>
@@ -4993,20 +4981,20 @@ export default function WebsiteManagePage() {
             </div>
           </div>
 
-          <div className="bg-white border border-rose-200 rounded p-4 space-y-3">
-            <div className="border-b border-rose-100 pb-2">
-              <h2 className="text-sm font-semibold text-rose-900">Schedule Website Deletion (30-Day Grace Period)</h2>
+          <div className="bg-white border border-secondary/25 rounded p-4 space-y-3">
+            <div className="border-b border-secondary/25 pb-2">
+              <h2 className="text-sm font-semibold text-secondary">Schedule Website Deletion (30-Day Grace Period)</h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Websites are never deleted instantly. Scheduling deletion sets a 30-day countdown before permanent removal of all student records, notices, modules, and domains.
               </p>
             </div>
 
-            {scheduledDelDate ? (<div className="p-3 rounded border border-amber-300 bg-amber-50 flex flex-wrap items-center justify-between gap-3">
+            {scheduledDelDate ? (<div className="p-3 rounded border border-secondary/40 bg-secondary/10 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="text-xs font-semibold text-amber-950 block">
+                  <span className="text-xs font-semibold text-secondary block">
                     Scheduled for Automatic Deletion on {scheduledDelDate.toLocaleDateString()}
                   </span>
-                  <span className="text-[11px] text-amber-800">
+                  <span className="text-[11px] text-secondary">
                     All records will be permanently purged after the 30-day schedule unless cancelled before then.
                   </span>
                 </div>
@@ -5018,16 +5006,15 @@ export default function WebsiteManagePage() {
                 <button type="button" onClick={() => {
                 setDeleteWebsiteError('');
                 setShowDeleteWebsiteModal(true);
-            }} disabled={deleting} className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+            }} disabled={deleting} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
                   Schedule Deletion (30 Days)
                 </button>
               </div>)}
           </div>
 
-          {showDeleteWebsiteModal && (<div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-              <div className="bg-white rounded-xl shadow-2xl max-w-md w-full border border-slate-200 p-5 space-y-4">
+          {showDeleteWebsiteModal && (<div className="bg-white rounded border border-secondary/30 p-5 space-y-4 shadow-xs">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-200">
+                  <div className="w-10 h-10 rounded-full bg-secondary/10 text-secondary flex items-center justify-center shrink-0 border border-secondary/30">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                     </svg>
@@ -5042,7 +5029,7 @@ export default function WebsiteManagePage() {
                   </div>
                 </div>
 
-                {deleteWebsiteError && (<div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                {deleteWebsiteError && (<div className="p-2.5 rounded-lg bg-secondary/10 border border-secondary/30 text-secondary text-xs">
                     {deleteWebsiteError}
                   </div>)}
 
@@ -5053,11 +5040,10 @@ export default function WebsiteManagePage() {
                 }} className="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer disabled:opacity-50">
                     Cancel
                   </button>
-                  <button type="button" disabled={deleting} onClick={handleConfirmDeleteWebsite} className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-medium shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
+                  <button type="button" disabled={deleting} onClick={handleConfirmDeleteWebsite} className="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/90 text-white font-medium shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
                     <span>{deleting ? 'Scheduling...' : 'Confirm 30-Day Schedule'}</span>
                   </button>
                 </div>
-              </div>
             </div>)}
         </div>);
         })()}

@@ -89,7 +89,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, ['modules', 'developers']);
+        const auth = await hasModulePermission(request, ['modules', 'developers'], 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -100,7 +100,12 @@ export async function POST(request: any) {
             await invalidateDeveloperPermissionsCache(developerId);
             return NextResponse.json({ success: true, message: 'Developer role assigned successfully.' });
         }
-        if (roleId && moduleId) {
+        let targetRoleId = roleId;
+        if (!targetRoleId && developerId) {
+            const devRoleRes = await queryDb('SELECT role_id FROM developers WHERE id = $1 LIMIT 1', [developerId]);
+            targetRoleId = devRoleRes.rows[0]?.role_id || null;
+        }
+        if (targetRoleId && moduleId) {
             const insertRes = await queryDb(`INSERT INTO developer_role_permissions (role_id, module_id, can_view, can_create, can_edit, can_delete, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP)
          ON CONFLICT (role_id, module_id) DO UPDATE SET
@@ -109,7 +114,7 @@ export async function POST(request: any) {
            can_edit = EXCLUDED.can_edit,
            can_delete = EXCLUDED.can_delete,
            updated_at = CURRENT_TIMESTAMP
-         RETURNING *`, [roleId, moduleId, Boolean(can_view), Boolean(can_create), Boolean(can_edit), Boolean(can_delete)]);
+         RETURNING *`, [targetRoleId, moduleId, Boolean(can_view), Boolean(can_create), Boolean(can_edit), Boolean(can_delete)]);
             await invalidateDeveloperPermissionsCache();
             return NextResponse.json({
                 success: true,
@@ -117,24 +122,7 @@ export async function POST(request: any) {
                 message: 'Role module permission saved successfully.',
             });
         }
-        if (!developerId || !moduleId) {
-            return NextResponse.json({ success: false, error: 'developerId or roleId and moduleId are required.' }, { status: 400 });
-        }
-        const insertRes = await queryDb(`INSERT INTO module_permissions (developer_id, module_id, can_view, can_create, can_edit, can_delete)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       ON CONFLICT (developer_id, module_id) DO UPDATE SET
-         can_view = EXCLUDED.can_view,
-         can_create = EXCLUDED.can_create,
-         can_edit = EXCLUDED.can_edit,
-         can_delete = EXCLUDED.can_delete,
-         updated_at = CURRENT_TIMESTAMP
-       RETURNING *`, [developerId, moduleId, Boolean(can_view), Boolean(can_create), Boolean(can_edit), Boolean(can_delete)]);
-        await invalidateDeveloperPermissionsCache(developerId);
-        return NextResponse.json({
-            success: true,
-            record: insertRes.rows[0],
-            message: 'Developer module permission saved successfully.',
-        });
+        return NextResponse.json({ success: false, error: 'roleId (or developer with assigned role) and moduleId are required.' }, { status: 400 });
     }
     catch (error: any) {
         console.error('Error saving developer permission:', error);
@@ -143,7 +131,7 @@ export async function POST(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const auth = await hasModulePermission(request, ['modules', 'developers']);
+        const auth = await hasModulePermission(request, ['modules', 'developers'], 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -152,7 +140,7 @@ export async function PUT(request: any) {
         if (!id) {
             return NextResponse.json({ success: false, error: 'Permission ID is required.' }, { status: 400 });
         }
-        const updateRes = await queryDb(`UPDATE module_permissions
+        const updateRes = await queryDb(`UPDATE developer_role_permissions
        SET can_view = COALESCE($1, can_view),
            can_create = COALESCE($2, can_create),
            can_edit = COALESCE($3, can_edit),
@@ -164,7 +152,7 @@ export async function PUT(request: any) {
         return NextResponse.json({
             success: true,
             record: updateRes.rows[0],
-            message: 'Developer module permission updated successfully.',
+            message: 'Developer role module permission updated successfully.',
         });
     }
     catch (error: any) {
@@ -174,7 +162,7 @@ export async function PUT(request: any) {
 }
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, ['modules', 'developers']);
+        const auth = await hasModulePermission(request, ['modules', 'developers'], 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -183,7 +171,7 @@ export async function DELETE(request: any) {
         if (!id) {
             return NextResponse.json({ success: false, error: 'Permission ID is required.' }, { status: 400 });
         }
-        await queryDb('DELETE FROM module_permissions WHERE id = $1', [id]);
+        await queryDb('DELETE FROM developer_role_permissions WHERE id = $1', [id]);
         await invalidateDeveloperPermissionsCache();
         return NextResponse.json({
             success: true,

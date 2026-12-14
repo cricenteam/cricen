@@ -8,6 +8,7 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
     const creatorId = resolvedParams?.id;
     const paymentId = resolvedParams?.paymentId;
     const [payment, setPayment] = useState<any>(null);
+    const [merchantConfigured, setMerchantConfigured] = useState<boolean>(true);
     const [loading, setLoading] = useState<any>(true);
     const [error, setError] = useState<any>('');
     const [sslStatus, setSslStatus] = useState<string>('');
@@ -27,6 +28,9 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
                 .then((data: any) => {
                 if (!isMounted)
                     return;
+                if (typeof data.merchantConfigured === 'boolean') {
+                    setMerchantConfigured(data.merchantConfigured);
+                }
                 if (data.success && data.payment) {
                     setPayment(data.payment);
                 }
@@ -57,10 +61,10 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
     }
     if (error || !payment) {
         return (<div className="w-full py-12 text-center space-y-4 text-xs">
-        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+        <div className="p-4 rounded-xl bg-secondary/10 border border-secondary/25 text-secondary font-medium">
           {error || 'Subscription payment record not found.'}
         </div>
-        <Link href={`/creator/${creatorId}/payments`} className="inline-flex items-center gap-1.5 text-slate-800 font-semibold underline hover:text-blue-600">
+        <Link href={`/creator/${creatorId}/payments`} className="inline-flex items-center gap-1.5 text-slate-800 font-semibold underline hover:text-primary">
           &larr; Back to Billing & Invoices
         </Link>
       </div>);
@@ -128,7 +132,7 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
         </Link>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={handlePrint} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm transition-all cursor-pointer">
+          <button type="button" onClick={handlePrint} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary text-white font-semibold shadow-sm transition-all cursor-pointer">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
             </svg>
@@ -141,33 +145,41 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
         </div>
       </div>
 
-      {sslStatus === 'success' && isCompleted && (<div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      {sslStatus === 'success' && isCompleted && (<div className="p-4 rounded-2xl bg-primary/10 border border-primary/25 text-primary flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <p className="font-bold text-sm">Payment Verified &amp; Completed</p>
-            <p className="text-xs text-emerald-700">Your transaction is confirmed and your subscription is now active.</p>
+            <p className="text-xs text-primary">Your transaction is confirmed and your subscription is now active.</p>
           </div>
-          <Link href={`/creator/${creatorId}/subscription`} className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shrink-0">
+          <Link href={`/creator/${creatorId}/subscription`} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-white font-semibold text-xs shrink-0">
             View Subscription &rarr;
           </Link>
         </div>)}
 
-      {isPending && (<div className="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+      {isPending && (<div className="p-5 rounded-2xl bg-secondary/10 border border-secondary/25 text-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 font-bold text-sm text-amber-900">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+            <div className="flex items-center gap-2 font-bold text-sm text-secondary">
+              <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse" />
               <span>Unpaid Invoice Awaiting Settlement</span>
             </div>
-            <p className="text-xs text-amber-700 leading-relaxed">
-              This subscription invoice is pending. Settle online now or provide Payment ID #{paymentId} to an authorized developer.
+            <p className="text-xs text-secondary leading-relaxed">
+              {merchantConfigured
+                ? `This subscription invoice is pending. Settle online now or provide Payment ID #${paymentId} to platform support.`
+                : `Online payment merchant gateway is not set up yet. Contact the Support Panel with Payment ID #${paymentId} to settle this invoice.`}
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
-            <div className="font-mono text-base font-black text-amber-900">
+            <div className="font-mono text-base font-black text-secondary">
               {amountFormatted}
             </div>
-            <Link href={`/creator/${creatorId}/payments/${paymentId}/pay`} className="px-5 py-2.5 rounded-xl bg-secondary hover:bg-secondary-dark text-white font-bold text-xs uppercase tracking-wide transition shadow-lg shadow-secondary/25">
-              Pay Invoice Now &rarr;
-            </Link>
+            {merchantConfigured ? (
+              <Link href={`/creator/${creatorId}/payments/${paymentId}/pay`} className="px-5 py-2.5 rounded-xl bg-secondary hover:bg-secondary-dark text-white font-bold text-xs uppercase tracking-wide transition shadow-lg shadow-secondary/25">
+                Pay Invoice Now &rarr;
+              </Link>
+            ) : (
+              <Link href={`/creator/${creatorId}/tickets?subject=${encodeURIComponent(`Payment Settlement Request - Invoice #${payment.invoice_no || payment.id}`)}`} className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs uppercase tracking-wide transition shadow-lg">
+                Contact Support Panel &rarr;
+              </Link>
+            )}
           </div>
         </div>)}
 
@@ -175,7 +187,7 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 border-b border-slate-200 pb-6">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-3 h-3 rounded-full bg-blue-600 inline-block"/>
+              <span className="w-3 h-3 rounded-full bg-primary inline-block"/>
               <span className="text-xl font-bold tracking-tight text-slate-900">{PLATFORM_INFO.SITE_NAME}</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1 max-w-sm">{PLATFORM_INFO.SITE_ADDRESS}</p>
@@ -187,10 +199,10 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
 
           <div className="sm:text-right space-y-2">
             <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${isCompleted
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+            ? 'bg-primary/10 text-primary border-primary/40'
             : isPending
-                ? 'bg-amber-50 text-amber-700 border-amber-300'
-                : 'bg-rose-50 text-rose-700 border-rose-300'}`}>
+                ? 'bg-secondary/10 text-secondary border-secondary/40'
+                : 'bg-secondary/10 text-secondary border-secondary/40'}`}>
               {isCompleted ? '✓ PAID & VERIFIED' : payment.status?.toUpperCase() || 'UNPAID'}
             </span>
             <h1 className="text-sm font-bold text-slate-900 uppercase tracking-wide">
@@ -316,11 +328,11 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
 
         <div className="flex flex-col sm:flex-row justify-between items-start gap-6 pt-2">
           <div className="w-full sm:w-7/12 space-y-4">
-            <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-200/70">
-              <span className="text-[10px] uppercase font-bold text-blue-900 tracking-wider block mb-1">
+            <div className="p-4 rounded-xl bg-primary/10 border border-primary/25">
+              <span className="text-[10px] uppercase font-bold text-primary tracking-wider block mb-1">
                 Amount In Words:
               </span>
-              <p className="text-xs font-semibold text-blue-950 font-serif italic">
+              <p className="text-xs font-semibold text-primary font-serif italic">
                 &ldquo;{amountInWords}&rdquo;
               </p>
             </div>
@@ -347,7 +359,7 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
             </div>
             <div className="border-t border-slate-200 pt-3 flex justify-between items-baseline font-bold text-slate-900">
               <span className="text-sm">Total {isPending ? 'Payable' : 'Paid'}:</span>
-              <span className="text-base font-mono text-blue-700">{amountFormatted}</span>
+              <span className="text-base font-mono text-primary">{amountFormatted}</span>
             </div>
           </div>
         </div>
@@ -359,13 +371,13 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
           </div>
 
           <div className="p-3 rounded-lg border border-slate-200 bg-white text-center shadow-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">
               Authorized Digital Seal
             </span>
             <span className="text-xs font-bold text-slate-800 block">
               {PLATFORM_INFO.SITE_NAME} Billing
             </span>
-            <span className="text-[9px] font-mono text-emerald-600 font-semibold block mt-0.5">
+            <span className="text-[9px] font-mono text-primary font-semibold block mt-0.5">
               SECURE ELECTRONIC RECORD
             </span>
           </div>

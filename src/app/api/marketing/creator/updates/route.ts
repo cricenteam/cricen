@@ -2,27 +2,10 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
 
-async function ensureCreatorUpdatesTable() {
-    await queryDb(`
-        CREATE TABLE IF NOT EXISTS creator_updates (
-            id BIGSERIAL PRIMARY KEY,
-            creator_id BIGINT NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
-            update_id BIGINT NOT NULL REFERENCES updates(id) ON DELETE CASCADE,
-            is_read BOOLEAN DEFAULT FALSE,
-            read_at TIMESTAMPTZ,
-            emailed_at TIMESTAMPTZ,
-            created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE(creator_id, update_id)
-        )
-    `).catch(() => {});
-}
-
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
         const creatorId = sessionCreator?.id ? Number(sessionCreator.id) : null;
-
-        await ensureCreatorUpdatesTable();
 
         if (creatorId) {
             await queryDb(
@@ -31,7 +14,7 @@ export async function GET(request: any) {
                  WHERE COALESCE(u.is_published, TRUE) = TRUE
                  ON CONFLICT (creator_id, update_id) DO NOTHING`,
                 [creatorId]
-            ).catch(() => {});
+            ).catch(() => { });
 
             const res = await queryDb(
                 `SELECT u.id, u.version, u.title, u.slug, u.description, u.changelog, u.release_date, u.created_at,
@@ -80,7 +63,7 @@ export async function POST(request: any) {
         const body = await request.json().catch(() => ({}));
         const action = String(body.action || 'mark_read');
 
-        await ensureCreatorUpdatesTable();
+
 
         if (action === 'mark_all_read') {
             await queryDb(

@@ -174,7 +174,7 @@ function CreatorVerifyContent() {
                 {success ? (
                     <div className="space-y-4 py-2">
                         <div className="space-y-1">
-                            <span className="text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-medium">Verified</span>
+                            <span className="text-xs uppercase tracking-wider text-primary font-medium">Verified</span>
                             <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
                                 {alreadyVerified ? 'Account Already Verified' : 'Account Confirmed'}
                             </h1>
@@ -213,13 +213,13 @@ function CreatorVerifyContent() {
                         </div>
 
                         {resendMsg && (
-                            <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs">
+                            <div className="p-3 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs">
                                 {resendMsg}
                             </div>
                         )}
 
                         {error && (
-                            <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 text-xs">
+                            <div className="p-3 rounded-lg bg-secondary/10 border border-secondary/30 text-secondary text-xs">
                                 {error}
                             </div>
                         )}

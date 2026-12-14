@@ -25,8 +25,14 @@ import {
   invalidateCreatorCache,
 } from '../redis/redisClient';
 
-const DEFAULT_JWT_SECRET: string = JWT_SECRET || 'creator_jwt_secret_key_2026';
-const CREATOR_COOKIE_NAME = CREATOR_TOKEN;
+function getJwtSecret(): string {
+  if (JWT_SECRET) return JWT_SECRET;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET environment variable must be configured in production.');
+  }
+  return 'creator_jwt_secret_key_2026';
+}
+const CREATOR_COOKIE_NAME = CREATOR_TOKEN || 'creator_token';
 
 async function getCookieStore() {
   try {
@@ -50,7 +56,7 @@ export async function comparePassword(password: string, hash: string): Promise<b
 }
 
 export function signJWT(payload: any, expiresIn: string | number = '7d'): string {
-  return jwt.sign(payload, DEFAULT_JWT_SECRET, { expiresIn: expiresIn as any });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: expiresIn as any });
 }
 
 export function generateToken(payload: any, expiresIn: string | number = '7d'): string {
@@ -59,8 +65,27 @@ export function generateToken(payload: any, expiresIn: string | number = '7d'): 
 
 export function verifyJWT(token: string): any {
   try {
-    return jwt.verify(token, DEFAULT_JWT_SECRET);
+    return jwt.verify(token, getJwtSecret());
   } catch (error) {
+    return null;
+  }
+}
+
+export async function getCreatorRequestToken(request?: any): Promise<string | null> {
+  if (request) {
+    const authHeader = request.headers?.get?.('authorization') || request.headers?.get?.('Authorization');
+    if (authHeader?.startsWith('Bearer ')) {
+      return authHeader.substring(7);
+    }
+    if (request.cookies?.get) {
+      const cookieVal = request.cookies.get(CREATOR_COOKIE_NAME)?.value || null;
+      if (cookieVal) return cookieVal;
+    }
+  }
+  try {
+    const cookieStore = await getCookieStore();
+    return cookieStore?.get(CREATOR_COOKIE_NAME)?.value || null;
+  } catch {
     return null;
   }
 }
@@ -97,23 +122,7 @@ export async function clearCreatorSessionCookie(response: any): Promise<void> {
 
 export async function getCreatorSession(request?: any): Promise<any> {
   try {
-    let token: string | null = null;
-
-    if (request) {
-      const authHeader = request.headers?.get?.('authorization') || request.headers?.get?.('Authorization');
-      if (authHeader && authHeader.startsWith('Bearer ')) {
-        token = authHeader.substring(7);
-      } else if (request.cookies?.get) {
-        token = request.cookies.get(CREATOR_COOKIE_NAME)?.value || null;
-      }
-    }
-
-    if (!token) {
-      try {
-        const cookieStore = await getCookieStore();
-        token = cookieStore?.get(CREATOR_COOKIE_NAME)?.value || null;
-      } catch (e) {}
-    }
+    const token = await getCreatorRequestToken(request);
 
     if (!token) return null;
 
@@ -122,7 +131,9 @@ export async function getCreatorSession(request?: any): Promise<any> {
 
     const c = await fetchCreatorSessionById(decoded.id, async () => {
       const res = await query(
-        `SELECT *
+        `SELECT id, name, email, phone, country, city, address,
+                is_active, email_verified, two_factor_enabled,
+                last_login_at, created_at
          FROM creators
          WHERE id = $1 LIMIT 1`,
         [decoded.id]
@@ -166,6 +177,8 @@ export async function getCreatorSession(request?: any): Promise<any> {
       return null;
     }
 
+    const verifiedFlag = Boolean(c.email_verified ?? c.is_verified);
+
     return {
       id: Number(c.id),
       name: c.name,
@@ -175,12 +188,14 @@ export async function getCreatorSession(request?: any): Promise<any> {
       city: c.city || null,
       address: c.address || null,
       isActive: c.is_active,
-      isVerified: c.is_verified || c.email_verified || false,
+      isVerified: verifiedFlag,
+      email_verified: verifiedFlag,
+      is_verified: verifiedFlag,
       two_factor_enabled: Boolean(c.two_factor_enabled),
+      last_login_at: c.last_login_at || null,
       createdAt: c.created_at,
-      token,
-      is_admin: Boolean(c.is_admin || c.role === 'admin'),
-      role: c.role || 'creator',
+      created_at: c.created_at,
+      role: 'creator',
     };
   } catch (error) {
     console.error('Error getting creator session:', error);
@@ -299,6 +314,7 @@ export async function authenticateCreator(identifier: string, password: string, 
          WHERE id = $2`,
         [secureOtp, creator.id]
       );
+      await invalidateCreatorCache(creator.id, raw);
 
       try {
         const emailHtml = buildStyledEmail({
@@ -387,6 +403,7 @@ export async function authenticateCreator(identifier: string, password: string, 
       `UPDATE creators SET two_factor_code = NULL, two_factor_expires = NULL WHERE id = $1`,
       [creator.id]
     );
+    await invalidateCreatorCache(creator.id, raw);
   }
 
   const isVerified = Boolean(creator.email_verified || creator.is_verified);
@@ -440,12 +457,12 @@ export async function authenticateCreator(identifier: string, password: string, 
 export const WEBSITE_AUTH_COOKIE = 'website_user_token';
 
 export function generateWebsiteToken(payload: any, expiresIn: string | number = '7d'): string {
-  return jwt.sign(payload, DEFAULT_JWT_SECRET, { expiresIn: expiresIn as any });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: expiresIn as any });
 }
 
 export function verifyWebsiteToken(token: string): any {
   try {
-    return jwt.verify(token, DEFAULT_JWT_SECRET);
+    return jwt.verify(token, getJwtSecret());
   } catch {
     return null;
   }

@@ -94,8 +94,8 @@ export default function CreatorDashboardPage() {
                 {greeting}
               </span>
               <span className={`text-[10px] font-medium px-2 py-0.5 rounded border ${isVerified
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+            ? 'bg-primary/10 text-primary border-primary/20'
+            : 'bg-secondary/10 text-secondary border-secondary/30'}`}>
                 {isVerified ? 'Verified Creator' : 'Verification Pending'}
               </span>
               {twoFactorEnabled && (<span className="text-[10px] font-medium px-2 py-0.5 rounded border bg-slate-100 text-slate-700 border-slate-200">
@@ -111,7 +111,7 @@ export default function CreatorDashboardPage() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap shrink-0">
-            <Link href={hasActivePackage ? `/creator/${effectiveCreatorId}/workspace?setup=true` : '/packages'} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors">
+            <Link href={hasActivePackage ? `/creator/${effectiveCreatorId}/workspace/new` : '/packages'} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors">
               {hasActivePackage ? 'Create Website' : 'Select Package'}
             </Link>
             <Link href={`/creator/${effectiveCreatorId}/profile`} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">
@@ -228,8 +228,8 @@ export default function CreatorDashboardPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-slate-900">{primarySub.package_name || 'Subscription Plan'}</span>
                   <span className={`text-[10px] font-medium px-2 py-0.5 rounded border uppercase ${hasActivePackage
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                ? 'bg-primary/10 text-primary border-primary/25'
+                : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                     {primarySub.status || (hasActivePackage ? 'Active' : 'Inactive')}
                   </span>
                 </div>
@@ -307,7 +307,7 @@ export default function CreatorDashboardPage() {
                 : 'Purchase a subscription plan first to provision and launch your campus website.'}
             </p>
             <div className="pt-1">
-              <Link href={hasActivePackage ? `/creator/${effectiveCreatorId}/workspace?setup=true` : '/packages'} className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors">
+              <Link href={hasActivePackage ? `/creator/${effectiveCreatorId}/workspace/new` : '/packages'} className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors">
                 {hasActivePackage ? 'Provision Website' : 'Explore Packages'} &rarr;
               </Link>
             </div>
@@ -346,9 +346,9 @@ export default function CreatorDashboardPage() {
                       </td>
                       <td className="py-2.5 pr-3">
                         <span className={`text-[10px] font-medium px-2 py-0.5 rounded border ${isLive
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        ? 'bg-primary/10 text-primary border-primary/20'
                         : w.is_maintenance_mode
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
+                            ? 'bg-secondary/10 text-secondary border-secondary/30'
                             : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                           {isLive ? 'Live' : w.is_maintenance_mode ? 'Maintenance' : (w.status || 'Draft')}
                         </span>
@@ -357,7 +357,7 @@ export default function CreatorDashboardPage() {
                         <Link href={`/creator/${effectiveCreatorId}/workspace/${subKey}`} className="text-slate-800 hover:underline font-medium">
                           Manage
                         </Link>
-                        {subKey && (<a href={`/sites/${subKey}`} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-medium">
+                        {subKey && (<a href={`/sites/${subKey}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
                             Visit Site
                           </a>)}
                       </td>

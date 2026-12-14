@@ -107,11 +107,10 @@ export default function MetaMessengerDetails({ platform = 'facebook', title = 'F
             setCreatingTestConv(false);
         }
     };
+    const [confirmDeleteId, setConfirmDeleteId] = useState<any>(null);
     const handleDeleteConversation = async (id: any, e: any) => {
         if (e)
             e.stopPropagation();
-        if (!true)
-            return;
         setDeletingId(id);
         try {
             const res = await fetch(`/api/marketing/developer/meta/conversations?id=${id}`, {
@@ -119,6 +118,7 @@ export default function MetaMessengerDetails({ platform = 'facebook', title = 'F
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteId(null);
                 setConversations((prev: any) => prev.filter((c: any) => c.id !== id));
             }
         }
@@ -194,9 +194,9 @@ export default function MetaMessengerDetails({ platform = 'facebook', title = 'F
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
           <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-normal border transition-colors ${isConfigured
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'
-            : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800'}`}>
-            <span className={`w-2 h-2 rounded ${isConfigured ? 'bg-emerald-500' : 'bg-amber-500'}`}/>
+            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
+            : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'}`}>
+            <span className={`w-2 h-2 rounded ${isConfigured ? 'bg-primary' : 'bg-secondary'}`}/>
             <span>{isConfigured ? 'Meta API Connected' : 'Demo Mode'}</span>
           </div>
 
@@ -218,26 +218,26 @@ export default function MetaMessengerDetails({ platform = 'facebook', title = 'F
           <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{totalCount}</div>
         </div>
         <div onClick={() => setStatusFilter('OPEN')} className={`bg-white dark:bg-slate-900 border rounded p-3.5 cursor-pointer transition-all ${statusFilter === 'OPEN'
-            ? 'border-blue-600'
+            ? 'border-primary'
             : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}>
-          <div className="text-[10px] uppercase font-semibold text-blue-600 dark:text-blue-400 mb-1">Awaiting Reply</div>
-          <div className="text-xl font-semibold text-blue-600 dark:text-blue-400">{openCount}</div>
+          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary mb-1">Awaiting Reply</div>
+          <div className="text-xl font-semibold text-primary dark:text-primary">{openCount}</div>
         </div>
         <div onClick={() => setStatusFilter('ACTIVE')} className={`bg-white dark:bg-slate-900 border rounded p-3.5 cursor-pointer transition-all ${statusFilter === 'ACTIVE'
-            ? 'border-emerald-600'
+            ? 'border-primary'
             : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}>
-          <div className="text-[10px] uppercase font-semibold text-emerald-600 dark:text-emerald-400 mb-1">Active Chats</div>
-          <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">{activeCount}</div>
+          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary mb-1">Active Chats</div>
+          <div className="text-xl font-semibold text-primary dark:text-primary">{activeCount}</div>
         </div>
         <div onClick={() => setStatusFilter('RESOLVED')} className={`bg-white dark:bg-slate-900 border rounded p-3.5 cursor-pointer transition-all ${statusFilter === 'RESOLVED'
-            ? 'border-amber-600'
+            ? 'border-secondary'
             : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}>
-          <div className="text-[10px] uppercase font-semibold text-amber-600 dark:text-amber-400 mb-1">Closed / Resolved</div>
-          <div className="text-xl font-semibold text-amber-600 dark:text-amber-400">{resolvedCount}</div>
+          <div className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary mb-1">Closed / Resolved</div>
+          <div className="text-xl font-semibold text-secondary dark:text-secondary">{resolvedCount}</div>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 flex flex-col sm:row items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="w-full sm:w-80">
           <input type="text" aria-label="Search visitor, developer, or message" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"/>
         </div>
@@ -287,12 +287,12 @@ export default function MetaMessengerDetails({ platform = 'facebook', title = 'F
                         </span>
 
                         <span className={`text-[9px] font-medium uppercase px-1.5 py-0.5 rounded border ${status === 'RESOLVED'
-                        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800'
-                        : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'}`}>
+                        ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
+                        : 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'}`}>
                           {status}
                         </span>
 
-                        {c.unread_count > 0 && (<span className="text-[9px] font-medium uppercase text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">
+                        {c.unread_count > 0 && (<span className="text-[9px] font-medium uppercase text-secondary bg-secondary/10 border border-secondary/25 px-1.5 py-0.5 rounded">
                             {c.unread_count} new msg
                           </span>)}
                       </div>
@@ -323,9 +323,16 @@ export default function MetaMessengerDetails({ platform = 'facebook', title = 'F
                       Join Chat
                     </Link>
 
-                    {canDelete && (<button type="button" disabled={deletingId === c.id} onClick={(e: any) => handleDeleteConversation(c.id, e)} className="px-2 py-1 rounded border border-rose-200 dark:border-rose-900 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-medium transition-colors cursor-pointer">
+                    {canDelete && (confirmDeleteId === c.id ? (<span className="inline-flex items-center gap-1" onClick={(e: any) => e.stopPropagation()}>
+                        <button type="button" disabled={deletingId === c.id} onClick={(e: any) => handleDeleteConversation(c.id, e)} className="px-2 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer disabled:opacity-50">
+                          {deletingId === c.id ? 'Deleting...' : 'Confirm'}
+                        </button>
+                        <button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmDeleteId(null); }} className="px-2 py-1 rounded border border-slate-300 text-slate-600 text-xs cursor-pointer">
+                          Cancel
+                        </button>
+                      </span>) : (<button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmDeleteId(c.id); }} className="px-2 py-1 rounded border border-secondary/30 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer">
                         Delete
-                      </button>)}
+                      </button>))}
                   </div>
                 </div>);
             })}

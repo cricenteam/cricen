@@ -125,7 +125,7 @@ export default function CreatorLayout({ children, params }: any) {
         creatorId: effectiveCreatorId,
         refetch: fetchData,
         openCreateWebsiteModal: () => {
-            router.push(`/creator/${effectiveCreatorId}/workspace?setup=true`);
+            router.push(`/creator/${effectiveCreatorId}/workspace/new`);
         },
     };
     const isThemeEditor = Boolean(pathname && pathname.includes('/themes/editor'));
@@ -140,7 +140,7 @@ export default function CreatorLayout({ children, params }: any) {
 
         <div className="flex-1 flex flex-col min-w-0 w-full">
           <CreatorNavbar creator={data.creator} websites={data.websites} activeSubscription={data.activeSubscription} unreadUpdatesCount={data.stats?.unreadUpdatesCount || 0} onToggleSidebar={() => setSidebarOpen((p: any) => !p)} onOpenCreateWebsite={() => {
-            router.push(`/creator/${effectiveCreatorId}/workspace?setup=true`);
+            router.push(`/creator/${effectiveCreatorId}/workspace/new`);
         }}/>
 
           <main className="flex-1 p-4 sm:p-5 w-full space-y-4">

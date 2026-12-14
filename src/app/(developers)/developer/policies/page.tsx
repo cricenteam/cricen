@@ -33,6 +33,7 @@ export default function DeveloperPoliciesPage() {
     const { user } = useContext<any>(Context);
     const [policies, setPolicies] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [statusFilter, setStatusFilter] = useState<any>('ALL');
     const [isEditorOpen, setIsEditorOpen] = useState<any>(false);
@@ -210,8 +211,7 @@ export default function DeveloperPoliciesPage() {
             console.warn('Access denied: Delete permission required for policies.');
             return;
         }
-        if (!true)
-            return;
+        
         setDeletingId(id);
         try {
             const res = await fetch(`/api/marketing/developer/policies?id=${id}`, {
@@ -252,16 +252,16 @@ export default function DeveloperPoliciesPage() {
     const publishedCount = policies.filter((p: any) => p.is_published !== false).length;
     const draftCount = totalCount - publishedCount;
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900">
+            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
               Company Policies &amp; Compliance
             </h1>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 text-slate-700 border-slate-200">
+            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
               Governance
             </span>
-            {!canCreate && !canEdit && !canDelete && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-amber-50 text-amber-700 border-amber-200">
+            {!canCreate && !canEdit && !canDelete && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
                 Read-Only
               </span>)}
           </div>
@@ -271,7 +271,7 @@ export default function DeveloperPoliciesPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={fetchPolicies} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
+          <button type="button" onClick={fetchPolicies} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
             Refresh
           </button>
 
@@ -288,22 +288,22 @@ export default function DeveloperPoliciesPage() {
         </div>
       </div>
 
-      {!canCreate && !canEdit && !canDelete && (<div className="bg-amber-50 border border-amber-200 text-amber-800 rounded p-3 text-xs">
+      {!canCreate && !canEdit && !canDelete && (<div className="bg-secondary/10 border border-secondary/25 text-secondary rounded p-3 text-xs">
           You are currently viewing policies in read-only mode.
         </div>)}
 
       {feedback.message && (<div className={`p-3 rounded flex items-center justify-between text-xs font-normal ${feedback.type === 'error'
-                ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+                ? 'bg-secondary/10 text-secondary border border-secondary/25'
+                : 'bg-primary/10 text-primary border border-primary/25'}`}>
           <span>{feedback.message}</span>
           <button type="button" onClick={() => setFeedback({ type: '', message: '' })} className="text-slate-500 hover:text-slate-800 font-medium cursor-pointer">
             ✕
           </button>
         </div>)}
 
-      {isEditorOpen && (<div ref={editorRef} className="bg-white border border-slate-200 rounded p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">
+      {isEditorOpen && (<div ref={editorRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
               {editingPolicy ? `Edit Policy: "${editingPolicy.title}"` : 'Create New Policy Document'}
             </h2>
             <button type="button" onClick={closeEditor} className="text-slate-400 hover:text-slate-600 text-sm cursor-pointer">
@@ -313,34 +313,34 @@ export default function DeveloperPoliciesPage() {
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Policy Document Title <span className="text-rose-600">*</span>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Policy Document Title <span className="text-secondary">*</span>
               </label>
-              <input type="text" required value={formData.title} onChange={(e: any) => setFormData({ ...formData, title: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+              <input type="text" required value={formData.title} onChange={(e: any) => setFormData({ ...formData, title: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Policy Content / Text <span className="text-rose-600">*</span>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Policy Content / Text <span className="text-secondary">*</span>
                 </label>
                 <span className="text-[10px] text-slate-400 font-mono">
                   {formData.description?.length || 0} characters
                 </span>
               </div>
-              <textarea rows={7} required value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full bg-white border border-slate-300 rounded p-3 text-xs text-slate-900 focus:outline-none focus:border-slate-800 leading-relaxed font-sans"/>
+              <textarea rows={7} required value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800 leading-relaxed font-sans"/>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
               <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" checked={formData.is_published} onChange={(e: any) => setFormData({ ...formData, is_published: e.target.checked })} className="rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
-                <span className="text-xs text-slate-700 font-normal">
+                <input type="checkbox" checked={formData.is_published} onChange={(e: any) => setFormData({ ...formData, is_published: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+                <span className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                   Publish publicly on platform website
                 </span>
               </label>
 
               <div className="flex items-center justify-end gap-2">
-                <button type="button" onClick={closeEditor} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
+                <button type="button" onClick={closeEditor} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
                   Cancel
                 </button>
                 <button type="submit" disabled={submitting} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
@@ -351,28 +351,28 @@ export default function DeveloperPoliciesPage() {
           </form>
         </div>)}
 
-      <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
               Search Policies
             </label>
             <div className="relative">
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">
                   ✕
                 </button>)}
             </div>
           </div>
 
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded self-end">
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded self-end">
             {[
             { key: 'ALL', label: `All (${totalCount})` },
             { key: 'PUBLISHED', label: `Published (${publishedCount})` },
             { key: 'DRAFT', label: `Drafts (${draftCount})` },
         ].map((tab: any) => (<button key={tab.key} type="button" onClick={() => setStatusFilter(tab.key)} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${statusFilter === tab.key
-                ? 'bg-white text-slate-900 font-medium shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'}`}>
+                ? 'bg-white dark:bg-slate-900 text-slate-900 font-medium shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
                 {tab.label}
               </button>))}
           </div>
@@ -381,7 +381,7 @@ export default function DeveloperPoliciesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-semibold">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
                 <th className="pb-2 w-12">#</th>
                 <th className="pb-2">Policy Title &amp; Description</th>
                 <th className="pb-2 text-center w-24">Status</th>
@@ -389,7 +389,7 @@ export default function DeveloperPoliciesPage() {
                 <th className="pb-2 text-right w-28">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
               {loading ? (<tr>
                   <td colSpan={5} className="py-8 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading policies..."/>
@@ -407,7 +407,7 @@ export default function DeveloperPoliciesPage() {
                     year: 'numeric',
                 })
                 : '—';
-            return (<tr key={policy.id} className={`hover:bg-slate-50 transition-colors ${isCurrentlyEditing ? 'bg-slate-50 font-medium' : ''}`}>
+            return (<tr key={policy.id} className={`hover:bg-slate-50 transition-colors ${isCurrentlyEditing ? 'bg-slate-50 dark:bg-slate-950 font-medium' : ''}`}>
                       <td className="py-2.5 font-mono text-[11px] text-slate-400">
                         #{policy.id}
                       </td>
@@ -415,12 +415,12 @@ export default function DeveloperPoliciesPage() {
                       <td className="py-2.5">
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            {canEdit ? (<button type="button" onClick={() => openEditInPage(policy)} className="text-xs font-semibold text-slate-900 hover:underline text-left cursor-pointer">
+                            {canEdit ? (<button type="button" onClick={() => openEditInPage(policy)} className="text-xs font-semibold text-slate-900 dark:text-white hover:underline text-left cursor-pointer">
                                 {policy.title}
-                              </button>) : (<span className="text-xs font-semibold text-slate-900">
+                              </button>) : (<span className="text-xs font-semibold text-slate-900 dark:text-white">
                                 {policy.title}
                               </span>)}
-                            {isCurrentlyEditing && (<span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-slate-100 text-slate-700 border-slate-200">
+                            {isCurrentlyEditing && (<span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
                                 Editing
                               </span>)}
                           </div>
@@ -432,8 +432,8 @@ export default function DeveloperPoliciesPage() {
 
                       <td className="py-2.5 text-center">
                         <button type="button" onClick={() => canEdit && handleToggleStatus(policy)} disabled={!canEdit} className={`text-[9px] font-medium px-1.5 py-0.5 rounded border transition-colors ${canEdit ? 'cursor-pointer' : 'cursor-default'} ${policy.is_published !== false
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                    : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}`}>
+                    ? 'bg-primary/10 text-primary border-primary/25 hover:bg-primary/10'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 border-slate-200 hover:bg-slate-200'}`}>
                           {policy.is_published !== false ? 'Published' : 'Draft'}
                         </button>
                       </td>
@@ -444,16 +444,16 @@ export default function DeveloperPoliciesPage() {
 
                       <td className="py-2.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {policy.slug && (<Link href={`/policies?slug=${policy.slug}`} target="_blank" rel="noreferrer" className="px-2 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">
+                          {policy.slug && (<Link href={`/policies?slug=${policy.slug}`} target="_blank" rel="noreferrer" className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
                               View
                             </Link>)}
 
-                          {canEdit && (<button type="button" onClick={() => openEditInPage(policy)} className="px-2 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
+                          {canEdit && (<button type="button" onClick={() => openEditInPage(policy)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
                               Edit
                             </button>)}
-                          {canDelete && (<button type="button" disabled={deletingId === policy.id} onClick={() => handleDelete(policy.id, policy.title)} className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium cursor-pointer disabled:opacity-50">
+                          {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(policy.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(policy.id, policy.title); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(policy.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer disabled:opacity-50">
                               Delete
-                            </button>)}
+                            </button>))}
                         </div>
                       </td>
                     </tr>);

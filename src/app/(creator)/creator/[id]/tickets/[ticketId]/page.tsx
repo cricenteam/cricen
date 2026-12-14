@@ -189,7 +189,7 @@ export default function CreatorSingleTicketPage() {
     }
     if (error || !ticket) {
         return (<div className="w-full py-8 text-center space-y-3 text-xs">
-        <div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+        <div className="p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
           {error || 'Ticket not found.'}
         </div>
         <Link href={`/creator/${creatorId}/tickets`} className="text-slate-800 font-semibold underline">
@@ -216,7 +216,7 @@ export default function CreatorSingleTicketPage() {
             </span>
             <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border ${ticket.status === 'RESOLVED' || ticket.status === 'CLOSED' || ticket.status === 'resolved' || ticket.status === 'closed'
             ? 'bg-slate-100 text-slate-600 border-slate-200'
-            : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>
+            : 'bg-primary/10 text-primary border-primary/20'}`}>
               {ticket.status}
             </span>
           </div>
@@ -294,7 +294,7 @@ export default function CreatorSingleTicketPage() {
                 <p className="text-[10px] text-slate-400 font-mono">{(selectedImage.size / 1024).toFixed(1)} KB</p>
               </div>
             </div>
-            <button type="button" onClick={handleRemoveSelectedImage} className="text-slate-400 hover:text-rose-600 p-1.5 rounded hover:bg-slate-200/60 cursor-pointer transition-colors" title="Remove image">
+            <button type="button" onClick={handleRemoveSelectedImage} className="text-slate-400 hover:text-secondary p-1.5 rounded hover:bg-slate-200/60 cursor-pointer transition-colors" title="Remove image">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/>
               </svg>
@@ -330,7 +330,7 @@ export default function CreatorSingleTicketPage() {
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <span className="text-xs font-semibold text-slate-800">Support Attachment Preview</span>
             <div className="flex items-center gap-3">
-              <a href={previewModalImage} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline font-medium inline-flex items-center gap-1">
+              <a href={previewModalImage} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline font-medium inline-flex items-center gap-1">
                 <span>Open Full Size</span>
                 <span>↗</span>
               </a>

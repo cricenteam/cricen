@@ -125,7 +125,7 @@ export async function seedDeveloper(options: any = {}): Promise<{
   const email = (options.email || 'tanvir004006@gmail.com').toLowerCase().trim();
   const rawPassword = options.password || '12345678';
   const phone = options.phone || '+8801700000000';
-  const designation = options.designation || 'Lead Software Engineer & Super Admin';
+  const bio = options.bio || options.designation || 'Platform Super Admin & Lead Architect';
 
   console.log(`-> Ensuring developer account ${email} with Super Admin role...`);
   const existingDev = await query('SELECT id FROM developers WHERE email = $1', [email]);
@@ -135,11 +135,11 @@ export async function seedDeveloper(options: any = {}): Promise<{
     const hashedPassword = await bcrypt.hash(rawPassword, 10);
     const insertRes = await query(
       `INSERT INTO developers (
-         role_id, name, email, phone, designation, password,
+         role_id, name, email, phone, password,
          is_active, email_verified, bio, created_at, updated_at
-       ) VALUES ($1, $2, $3, $4, $5, $6, TRUE, TRUE, $7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-       RETURNING id, name, email, designation`,
-      [superAdminRoleId, name, email, phone, designation, hashedPassword, 'Platform Super Admin & Lead Architect']
+       ) VALUES ($1, $2, $3, $4, $5, TRUE, TRUE, $6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+       RETURNING id, name, email, bio`,
+      [superAdminRoleId, name, email, phone, hashedPassword, bio]
     );
     devId = insertRes.rows[0].id;
     console.log(`✓ Created new developer account #${devId} (${email}) with Super Admin role.`);
@@ -147,9 +147,9 @@ export async function seedDeveloper(options: any = {}): Promise<{
     devId = existingDev.rows[0].id;
     await query(
       `UPDATE developers
-       SET role_id = $1, name = $2, phone = $3, designation = $4, is_active = TRUE, email_verified = TRUE, updated_at = CURRENT_TIMESTAMP
+       SET role_id = $1, name = $2, phone = $3, bio = COALESCE(NULLIF($4, ''), bio), is_active = TRUE, email_verified = TRUE, updated_at = CURRENT_TIMESTAMP
        WHERE id = $5`,
-      [superAdminRoleId, name, phone, designation, devId]
+      [superAdminRoleId, name, phone, bio, devId]
     );
     console.log(`✓ Existing developer account #${devId} (${email}) linked to Super Admin role.`);
   }

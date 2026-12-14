@@ -126,7 +126,7 @@ const Footer = () => {
           </p>
           <div className="space-y-2 text-sm text-white font-normal">
             <div>
-              <Link href="/contact" className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium transition-colors">
+              <Link href="/contact" className="inline-flex items-center gap-1 text-primary hover:text-primary/80 font-medium transition-colors">
                 <span>Contact &amp; Support</span>
                 <span>&rarr;</span>
               </Link>

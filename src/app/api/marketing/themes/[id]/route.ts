@@ -27,15 +27,22 @@ export async function GET(_request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Published theme not found' }, { status: 404 });
         }
 
+        const {
+            created_by_developer_id: _cdev,
+            updated_by_developer_id: _udev,
+            created_by_name: _cname,
+            ...publicTheme
+        } = theme as any;
+
         return NextResponse.json({
             success: true,
             theme: {
-                ...theme,
+                ...publicTheme,
                 pages: (theme.pages || []).filter((p) => p.is_published !== false),
             },
         });
     } catch (error: any) {
         console.error('Public marketing theme [id] GET error:', error);
-        return NextResponse.json({ success: false, error: error.message || 'Failed to load theme preview' }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to load theme preview' }, { status: 500 });
     }
 }

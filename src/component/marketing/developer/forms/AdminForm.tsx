@@ -99,11 +99,11 @@ export default function AdminForm({ onSuccess, onCancel, apiEndpoint = '/api/mar
           </button>)}
       </div>
 
-      {error && (<div className="p-3 rounded border border-rose-200 bg-rose-50 text-rose-700 text-xs font-normal">
+      {error && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs font-normal">
           {error}
         </div>)}
 
-      {successMsg && (<div className="p-3 rounded border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-normal">
+      {successMsg && (<div className="p-3 rounded border border-primary/25 bg-primary/10 text-primary text-xs font-normal">
           {successMsg}
         </div>)}
 
@@ -113,21 +113,21 @@ export default function AdminForm({ onSuccess, onCancel, apiEndpoint = '/api/mar
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Full Name <span className="text-rose-600">*</span>
+              Full Name <span className="text-secondary">*</span>
             </label>
             <input type="text" name="developer_name" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Email Address <span className="text-rose-600">*</span>
+              Email Address <span className="text-secondary">*</span>
             </label>
             <input type="email" name="developer_email" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.email} onChange={(e: any) => setFormData({ ...formData, email: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Phone Number <span className="text-rose-600">*</span>
+              Phone Number <span className="text-secondary">*</span>
             </label>
             <input type="tel" name="developer_phone" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.phone} onChange={(e: any) => setFormData({ ...formData, phone: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
           </div>
@@ -136,7 +136,7 @@ export default function AdminForm({ onSuccess, onCancel, apiEndpoint = '/api/mar
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Developer Role <span className="text-rose-600">*</span>
+              Developer Role <span className="text-secondary">*</span>
             </label>
             <select name="developer_role_id" value={formData.role_id} onChange={(e: any) => setFormData({ ...formData, role_id: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800">
               {availableRoles.map((r: any) => (<option key={r.id} value={r.id}>
@@ -147,7 +147,7 @@ export default function AdminForm({ onSuccess, onCancel, apiEndpoint = '/api/mar
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Password <span className="text-rose-600">*</span>
+              Password <span className="text-secondary">*</span>
             </label>
             <input type="password" name="developer_password" autoComplete="new-password" required minLength={6} readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.password} onChange={(e: any) => setFormData({ ...formData, password: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
           </div>

@@ -43,7 +43,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'tutorials');
+        const auth = await hasModulePermission(request, 'tutorials', 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Forbidden: Permission tutorials required to create tutorials.' }, { status: auth.status || 403 });
         }
@@ -75,7 +75,7 @@ export async function POST(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'tutorials');
+        const auth = await hasModulePermission(request, 'tutorials', 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Forbidden: Permission tutorials required to edit tutorials.' }, { status: auth.status || 403 });
         }
@@ -112,7 +112,7 @@ export async function PUT(request: any) {
 }
 export async function PATCH(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'tutorials');
+        const auth = await hasModulePermission(request, 'tutorials', 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Forbidden: Permission tutorials required.' }, { status: auth.status || 403 });
         }
@@ -134,7 +134,7 @@ export async function PATCH(request: any) {
 }
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'tutorials');
+        const auth = await hasModulePermission(request, 'tutorials', 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Forbidden: Permission tutorials required to delete tutorials.' }, { status: auth.status || 403 });
         }

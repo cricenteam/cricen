@@ -98,12 +98,9 @@ export default function CreatorSettingsPage() {
     useEffect(() => {
         fetchSessions();
     }, [fetchSessions]);
-    const handleRevokeSession = async (sessionId: any, isCurrent: any) => {
-        const promptMsg = isCurrent
-            ? 'This is your current device. Revoking it will log you out immediately. Proceed?'
-            : 'Revoke login session on this device?';
-        if (!true)
-            return;
+    const [confirmSessionId, setConfirmSessionId] = useState<any>(null);
+    const [confirmRevokeAll, setConfirmRevokeAll] = useState<boolean>(false);
+    const handleRevokeSession = async (sessionId: any) => {
         setRevokingSessionId(sessionId);
         setSessionMsg('');
         setSessionErr('');
@@ -119,6 +116,7 @@ export default function CreatorSettingsPage() {
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmSessionId(null);
                 if (data.isCurrent) {
                     router.replace('/creator/login');
                     return;
@@ -138,8 +136,6 @@ export default function CreatorSettingsPage() {
         }
     };
     const handleRevokeAllOtherSessions = async () => {
-        if (!true)
-            return;
         setRevokingAll(true);
         setSessionMsg('');
         setSessionErr('');
@@ -154,6 +150,7 @@ export default function CreatorSettingsPage() {
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmRevokeAll(false);
                 setSessionMsg(`Logged out ${data.revokedCount} other device(s) successfully.`);
                 await fetchSessions();
             }
@@ -251,10 +248,10 @@ export default function CreatorSettingsPage() {
         </p>
       </div>
 
-      {sessionMsg && (<div className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+      {sessionMsg && (<div className="p-3 rounded bg-primary/10 border border-primary/20 text-primary font-medium">
           {sessionMsg}
         </div>)}
-      {sessionErr && (<div className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+      {sessionErr && (<div className="p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
           {sessionErr}
         </div>)}
 
@@ -267,9 +264,16 @@ export default function CreatorSettingsPage() {
             </p>
           </div>
 
-          {otherSessionsCount > 0 && (<button type="button" disabled={revokingAll} onClick={handleRevokeAllOtherSessions} className="px-2.5 py-1 rounded border border-rose-200 text-rose-700 hover:bg-rose-50 font-medium cursor-pointer disabled:opacity-50">
-              {revokingAll ? 'Logging Out...' : `Log Out Other Devices (${otherSessionsCount})`}
-            </button>)}
+          {otherSessionsCount > 0 && (confirmRevokeAll ? (<div className="inline-flex items-center gap-1.5">
+              <button type="button" disabled={revokingAll} onClick={handleRevokeAllOtherSessions} className="px-2.5 py-1 rounded bg-secondary hover:bg-secondary/90 text-white font-medium cursor-pointer disabled:opacity-50">
+                {revokingAll ? 'Logging Out...' : `Confirm Sign Out (${otherSessionsCount})`}
+              </button>
+              <button type="button" onClick={() => setConfirmRevokeAll(false)} className="px-2 py-1 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 font-medium cursor-pointer">
+                Cancel
+              </button>
+            </div>) : (<button type="button" onClick={() => setConfirmRevokeAll(true)} className="px-2.5 py-1 rounded border border-secondary/30 text-secondary hover:bg-secondary/10 font-medium cursor-pointer">
+              {`Log Out Other Devices (${otherSessionsCount})`}
+            </button>))}
         </div>
 
         {loadingSessions ? (<LoadingScreen fullScreen={false} size="sm" label="Checking device sessions..."/>) : sessionsList.length === 0 ? (<div className="py-6 text-center text-slate-400">No active login sessions recorded.</div>) : (<div className="overflow-x-auto">
@@ -291,7 +295,7 @@ export default function CreatorSettingsPage() {
                 return (<tr key={s.id} className="hover:bg-slate-50">
                       <td className="py-2.5 font-medium text-slate-900">
                         {ua.label}
-                        {isCurrent && (<span className="ml-2 text-[9px] font-medium px-1.5 py-0.2 rounded border bg-emerald-50 text-emerald-700 border-emerald-200">
+                        {isCurrent && (<span className="ml-2 text-[9px] font-medium px-1.5 py-0.2 rounded border bg-primary/10 text-primary border-primary/20">
                             Current Device
                           </span>)}
                       </td>
@@ -305,9 +309,16 @@ export default function CreatorSettingsPage() {
                         {s.expires_at ? new Date(s.expires_at).toLocaleDateString() : '—'}
                       </td>
                       <td className="py-2.5 text-right">
-                        <button type="button" disabled={isRevokingThis} onClick={() => handleRevokeSession(s.id, isCurrent)} className="text-rose-600 hover:underline font-medium cursor-pointer disabled:opacity-50">
-                          {isRevokingThis ? 'Revoking...' : isCurrent ? 'Sign Out' : 'Revoke'}
-                        </button>
+                        {confirmSessionId === s.id ? (<span className="inline-flex items-center gap-1.5">
+                            <button type="button" disabled={isRevokingThis} onClick={() => handleRevokeSession(s.id)} className="px-2 py-0.5 rounded bg-secondary hover:bg-secondary/90 text-white text-[10px] font-medium cursor-pointer disabled:opacity-50">
+                              {isRevokingThis ? 'Revoking...' : 'Confirm'}
+                            </button>
+                            <button type="button" onClick={() => setConfirmSessionId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 text-[10px] cursor-pointer">
+                              Cancel
+                            </button>
+                          </span>) : (<button type="button" disabled={isRevokingThis} onClick={() => setConfirmSessionId(s.id)} className="text-secondary hover:underline font-medium cursor-pointer disabled:opacity-50">
+                            {isCurrent ? 'Sign Out' : 'Revoke'}
+                          </button>)}
                       </td>
                     </tr>);
             })}
@@ -321,10 +332,10 @@ export default function CreatorSettingsPage() {
           <h2 className="text-sm font-semibold text-slate-900">Change Password</h2>
         </div>
 
-        {passMsg && (<div className="p-2.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+        {passMsg && (<div className="p-2.5 rounded bg-primary/10 border border-primary/20 text-primary font-medium">
             {passMsg}
           </div>)}
-        {passErr && (<div className="p-2.5 rounded bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+        {passErr && (<div className="p-2.5 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
             {passErr}
           </div>)}
 
@@ -369,13 +380,13 @@ export default function CreatorSettingsPage() {
           </div>
 
           <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border ${twoFactor
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            ? 'bg-primary/10 text-primary border-primary/20'
             : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
             {twoFactor ? 'Enabled' : 'Disabled'}
           </span>
         </div>
 
-        {tfaMsg && (<div className="p-2.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+        {tfaMsg && (<div className="p-2.5 rounded bg-primary/10 border border-primary/20 text-primary font-medium">
             {tfaMsg}
           </div>)}
 

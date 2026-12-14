@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 
 const PERMISSIONS = ['withdraws', 'cashflow', 'roles', 'payroll'];
@@ -72,6 +72,7 @@ export async function GET(request: any) {
 
     const recordsRes = await queryDb(listQuery, [...params, limit, offset]);
 
+    const curUpper = String(currency || 'ALL').toUpperCase();
     const statsRes = await queryDb(`
       SELECT 
         COALESCE(SUM(CASE WHEN status = 'pending' THEN amount ELSE 0 END), 0) AS pending_amount,
@@ -81,8 +82,8 @@ export async function GET(request: any) {
         COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending_count,
         COUNT(id) AS total_count
       FROM withdraws
-      ${currency !== 'ALL' ? `WHERE currency = '${currency.toUpperCase()}'` : ''}
-    `);
+      ${curUpper !== 'ALL' ? 'WHERE currency = $1' : ''}
+    `, curUpper !== 'ALL' ? [curUpper] : []);
 
     const stats = statsRes.rows[0] || {};
     const balRes = await queryDb(`SELECT * FROM platform_balances ORDER BY currency ASC`);
@@ -126,7 +127,10 @@ export async function POST(request: any) {
     const accountDetails = body.account_details || {};
     const notes = String(body.notes || '');
     const shareholderId = body.shareholder_id ? Number(body.shareholder_id) : null;
-    const withdrawType = shareholderId ? 'dividend' : String(body.withdraw_type || 'payout').toLowerCase();
+    const rawWithdrawType = String(body.withdraw_type || 'developer_payout').toLowerCase().trim();
+    const mappedType = rawWithdrawType === 'developer' || rawWithdrawType === 'payout' ? 'developer_payout' : rawWithdrawType;
+    const validWithdrawTypes = ['developer_payout', 'dividend', 'capital_return', 'director_remuneration'];
+    const withdrawType = shareholderId ? 'dividend' : (validWithdrawTypes.includes(mappedType) ? mappedType : 'developer_payout');
 
     if (!amount || amount <= 0) {
       return NextResponse.json({ success: false, error: 'Valid positive withdrawal amount is required' }, { status: 400 });
@@ -196,34 +200,34 @@ export async function PUT(request: any) {
     const notes = body.notes;
     const transactionRef = body.transaction_reference || body.transactionReference;
 
-    if (!id || !newStatus) {
-      return NextResponse.json({ success: false, error: 'id and status are required' }, { status: 400 });
+    const validStatuses = ['pending', 'approved', 'rejected', 'processed'];
+    if (!id || !validStatuses.includes(newStatus)) {
+      return NextResponse.json({ success: false, error: 'id and valid status (pending, approved, rejected, processed) are required' }, { status: 400 });
     }
 
-    const withRes = await queryDb(`SELECT * FROM withdraws WHERE id = $1 LIMIT 1`, [id]);
-    if (withRes.rows.length === 0) {
-      return NextResponse.json({ success: false, error: 'Withdrawal record not found' }, { status: 404 });
-    }
+    const updatedRecord = await withTransaction(async (client: any) => {
+      const withRes = await client.query(`SELECT * FROM withdraws WHERE id = $1 FOR UPDATE`, [id]);
+      if (withRes.rows.length === 0) {
+        return { notFound: true };
+      }
 
-    const currentRecord = withRes.rows[0];
-    const prevStatus = currentRecord.status;
+      const currentRecord = withRes.rows[0];
+      const prevStatus = currentRecord.status;
 
-    if (prevStatus === 'processed' && newStatus === 'processed') {
-      return NextResponse.json({ success: true, message: 'Already processed', record: currentRecord });
-    }
+      if (prevStatus === 'processed' && newStatus === 'processed') {
+        return { alreadyProcessed: true, record: currentRecord };
+      }
 
-    await queryDb('BEGIN');
-    try {
       if (newStatus === 'processed' && prevStatus !== 'processed') {
         const withdrawAmount = Number(currentRecord.amount);
         const netDisbursed = Number(currentRecord.net_amount || withdrawAmount);
         const cur = currentRecord.currency;
 
-        const balRes = await queryDb(`SELECT available_balance FROM platform_balances WHERE currency = $1 LIMIT 1`, [cur]);
+        const balRes = await client.query(`SELECT available_balance FROM platform_balances WHERE currency = $1 FOR UPDATE`, [cur]);
         const prevBal = balRes.rows.length > 0 ? Number(balRes.rows[0].available_balance) : 0;
         const newBal = Math.max(0, prevBal - withdrawAmount);
 
-        await queryDb(
+        await client.query(
           `UPDATE platform_balances 
            SET available_balance = available_balance - $1,
                total_withdrawn = total_withdrawn + $1,
@@ -233,7 +237,7 @@ export async function PUT(request: any) {
         );
 
         if (currentRecord.shareholder_id) {
-          await queryDb(
+          await client.query(
             `UPDATE shareholders
              SET total_withdrawn = total_withdrawn + $1,
                  updated_at = CURRENT_TIMESTAMP
@@ -247,7 +251,7 @@ export async function PUT(request: any) {
           ? `Shareholder Dividend Payout #${id}`
           : `Disbursement for Withdrawal #${id}`;
 
-        await queryDb(
+        await client.query(
           `INSERT INTO cashflows (
             title, category, flow_type, amount, currency, balance_after,
             reference_type, reference_id, developer_id, payment_method, metadata
@@ -276,7 +280,7 @@ export async function PUT(request: any) {
         );
       }
 
-      const updateRes = await queryDb(
+      const updateRes = await client.query(
         `UPDATE withdraws
          SET status = $1,
              processed_by_developer_id = COALESCE($2, processed_by_developer_id),
@@ -287,17 +291,20 @@ export async function PUT(request: any) {
          RETURNING *`,
         [newStatus, developerId, notes, transactionRef, id]
       );
+      return { record: updateRes.rows[0] };
+    });
 
-      await queryDb('COMMIT');
-      return NextResponse.json({
-        success: true,
-        message: `Withdrawal #${id} status updated to ${newStatus}`,
-        record: updateRes.rows[0],
-      });
-    } catch (err: any) {
-      await queryDb('ROLLBACK');
-      throw err;
+    if (updatedRecord.notFound) {
+      return NextResponse.json({ success: false, error: 'Withdrawal record not found' }, { status: 404 });
     }
+    if (updatedRecord.alreadyProcessed) {
+      return NextResponse.json({ success: true, message: 'Already processed', record: updatedRecord.record });
+    }
+    return NextResponse.json({
+      success: true,
+      message: `Withdrawal #${id} status updated to ${newStatus}`,
+      record: updatedRecord.record,
+    });
   } catch (error: any) {
     console.error('Withdraws PUT error:', error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

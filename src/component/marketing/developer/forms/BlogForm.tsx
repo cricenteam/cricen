@@ -259,16 +259,16 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
         }
     };
     return (<div className="w-full space-y-4">
-      {error && (<div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded font-medium flex items-center justify-between">
+      {error && (<div className="p-3 bg-secondary/10 border border-secondary/25 text-secondary text-xs rounded font-medium flex items-center justify-between">
           <span>{error}</span>
-          <button type="button" onClick={() => setError('')} className="text-rose-500 hover:text-rose-800 text-sm font-semibold cursor-pointer">
+          <button type="button" onClick={() => setError('')} className="text-secondary hover:text-secondary text-sm font-semibold cursor-pointer">
             ✕
           </button>
         </div>)}
 
-      {successMsg && (<div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded font-medium flex items-center justify-between">
+      {successMsg && (<div className="p-3 bg-primary/10 border border-primary/25 text-primary text-xs rounded font-medium flex items-center justify-between">
           <span>{successMsg}</span>
-          <button type="button" onClick={() => setSuccessMsg('')} className="text-emerald-500 hover:text-emerald-800 text-sm font-semibold cursor-pointer">
+          <button type="button" onClick={() => setSuccessMsg('')} className="text-primary hover:text-primary text-sm font-semibold cursor-pointer">
             ✕
           </button>
         </div>)}
@@ -278,7 +278,7 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
           <div className="lg:col-span-2 space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Article Title <span className="text-rose-600">*</span>
+                Article Title <span className="text-secondary">*</span>
               </label>
               <input type="text" required value={formData.title} onChange={handleTitleChange} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
             </div>
@@ -307,7 +307,7 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Article Content Body <span className="text-rose-600">*</span>
+                Article Content Body <span className="text-secondary">*</span>
               </label>
               <textarea rows={16} required value={formData.content} onChange={(e: any) => setFormData({ ...formData, content: e.target.value })} className="w-full font-mono bg-white border border-slate-300 rounded p-3 text-xs text-slate-900 focus:outline-none focus:border-slate-800 leading-relaxed"/>
             </div>
@@ -321,7 +321,7 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
 
               <div className="flex items-center justify-between p-2.5 rounded bg-slate-50 border border-slate-200">
                 <span className="text-xs font-normal text-slate-700">
-                  {formData.is_published ? (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200">
+                  {formData.is_published ? (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/25">
                       Live Published
                     </span>) : (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 text-slate-600 border-slate-200">
                       Draft Article
@@ -363,7 +363,7 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
                         {!img.is_primary && (<button type="button" onClick={() => handleSetPrimary(img.id || img.image, false)} className="px-2 py-0.5 rounded bg-white text-slate-900 text-[10px] font-medium hover:bg-slate-100 cursor-pointer">
                             Set Cover
                           </button>)}
-                        <button type="button" onClick={() => handleRemoveGalleryImage(img.id || img.image)} className="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-medium hover:bg-rose-700 cursor-pointer">
+                        <button type="button" onClick={() => handleRemoveGalleryImage(img.id || img.image)} className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-medium hover:bg-secondary cursor-pointer">
                           Remove
                         </button>
                       </div>
@@ -378,11 +378,11 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
                         {!item.is_primary && (<button type="button" onClick={() => handleSetPrimary(item.id, true)} className="px-2 py-0.5 rounded bg-white text-slate-900 text-[10px] font-medium hover:bg-slate-100 cursor-pointer">
                             Set Cover
                           </button>)}
-                        <button type="button" onClick={() => handleRemovePending(item.id)} className="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-medium hover:bg-rose-700 cursor-pointer">
+                        <button type="button" onClick={() => handleRemovePending(item.id)} className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-medium hover:bg-secondary cursor-pointer">
                           Cancel
                         </button>
                       </div>
-                      <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded text-[9px] font-medium bg-amber-500 text-white">
+                      <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary text-white">
                         Pending
                       </span>
                     </div>))}
@@ -474,8 +474,7 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
         </div>
       </form>
 
-      {showCloudinaryLibrary && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white border border-slate-200 rounded shadow-lg w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden">
+      {showCloudinaryLibrary && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-xs w-full flex flex-col overflow-hidden">
             <div className="p-3.5 border-b border-slate-200 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900">
@@ -504,7 +503,6 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
                     </button>))}
                 </div>)}
             </div>
-          </div>
         </div>)}
     </div>);
 }

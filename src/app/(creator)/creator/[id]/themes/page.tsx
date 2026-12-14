@@ -190,7 +190,7 @@ export default function CreatorThemesPage() {
 
             {(error || feedback) && (
                 <div className={`p-3 rounded border flex items-center justify-between ${
-                    error ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    error ? 'bg-secondary/10 border-secondary/25 text-secondary' : 'bg-primary/10 border-primary/25 text-primary'
                 }`}>
                     <span>{error || feedback}</span>
                     <button type="button" onClick={() => { setError(''); setFeedback(''); }} className="underline cursor-pointer">
@@ -229,7 +229,7 @@ export default function CreatorThemesPage() {
                                                         {ct.source_theme_name ? `From ${ct.source_theme_name}` : 'Custom Theme'}
                                                     </span>
                                                     {ct.is_active && (
-                                                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-emerald-500 text-white">
+                                                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-primary text-white">
                                                             Live on Site
                                                         </span>
                                                     )}
@@ -245,7 +245,7 @@ export default function CreatorThemesPage() {
                                                     Card: {ct.card_styles?.variant || 'elevated'}
                                                 </span>
                                                 {ct.website_name && (
-                                                    <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                    <span className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/25">
                                                         Site: {ct.website_name}
                                                     </span>
                                                 )}
@@ -270,7 +270,7 @@ export default function CreatorThemesPage() {
                                                         type="button"
                                                         disabled={busyId === ct.id}
                                                         onClick={() => handleApplyToWebsite(ct)}
-                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-primary hover:bg-primary text-white font-semibold cursor-pointer"
                                                     >
                                                         <FiCheck className="w-3.5 h-3.5" />
                                                         <span>Apply</span>
@@ -291,7 +291,7 @@ export default function CreatorThemesPage() {
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDetachWebsite(ct.website_id)}
-                                                        className="px-2.5 py-1.5 rounded border border-amber-300 text-amber-800 bg-amber-50 font-medium cursor-pointer"
+                                                        className="px-2.5 py-1.5 rounded border border-secondary/40 text-secondary bg-secondary/10 font-medium cursor-pointer"
                                                     >
                                                         Revert
                                                     </button>
@@ -301,7 +301,7 @@ export default function CreatorThemesPage() {
                                                     type="button"
                                                     disabled={busyId === ct.id}
                                                     onClick={() => handleDeleteCreatorTheme(ct)}
-                                                    className="p-1.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                                    className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 cursor-pointer"
                                                     title="Delete Saved Theme"
                                                 >
                                                     <FiTrash2 className="w-3.5 h-3.5" />
@@ -337,7 +337,7 @@ export default function CreatorThemesPage() {
                                                     </span>
                                                     <div className="flex items-center gap-1">
                                                         {t.is_default && (
-                                                            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-emerald-500 text-white">
+                                                            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-primary text-white">
                                                                 Default
                                                             </span>
                                                         )}

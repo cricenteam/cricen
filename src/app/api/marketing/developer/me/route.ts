@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getAuthenticatedUser, hashPassword, comparePassword, generateToken, setDeveloperSessionCookie, } from 'src/lib/middleware/developer';
+import { getAuthenticatedUser, hashPassword, comparePassword } from 'src/lib/middleware/developer';
 import { query } from 'src/lib/database/db';
+import { invalidateDeveloperCache } from 'src/lib/redis/redisClient';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export async function GET(request: any) {
     try {
@@ -56,25 +57,18 @@ export async function PUT(request: any) {
                 return NextResponse.json({ success: false, error: 'Full name cannot be empty.' }, { status: 400 });
             }
         }
-        let newEmail = currentDev.email;
-        let emailChanged = false;
-        if (data.email !== undefined) {
-            newEmail = data.email.trim().toLowerCase();
-            if (!newEmail) {
-                return NextResponse.json({ success: false, error: 'Email address cannot be empty.' }, { status: 400 });
-            }
-            if (!EMAIL_REGEX.test(newEmail)) {
-                return NextResponse.json({ success: false, error: 'Please enter a valid email address.' }, { status: 400 });
-            }
-            if (newEmail !== currentDev.email.toLowerCase()) {
-                const check = await query('SELECT id FROM developers WHERE LOWER(email) = LOWER($1) AND id != $2 LIMIT 1', [newEmail, authUser.id]);
-                if (check.rows.length > 0) {
-                    return NextResponse.json({ success: false, error: 'This email address is already in use by another developer.' }, { status: 409 });
-                }
-                emailChanged = true;
-            }
+        if (data.email !== undefined && String(data.email).trim().toLowerCase() !== String(currentDev.email || '').toLowerCase()) {
+            return NextResponse.json(
+                { success: false, error: 'Changing email requires OTP verification via /developer/profile.' },
+                { status: 400 }
+            );
         }
-        const newPhone = data.phone !== undefined ? data.phone.trim() : currentDev.phone;
+        if (data.phone !== undefined && String(data.phone || '').trim() !== String(currentDev.phone || '').trim()) {
+            return NextResponse.json(
+                { success: false, error: 'Changing phone number requires OTP verification via /developer/profile.' },
+                { status: 400 }
+            );
+        }
         const newBio = data.bio !== undefined ? data.bio.trim() : currentDev.bio;
         const newGithub = data.github_profile !== undefined ? data.github_profile.trim() : currentDev.github_profile;
         const newLinkedin = data.linkedin_profile !== undefined ? data.linkedin_profile.trim() : currentDev.linkedin_profile;
@@ -94,14 +88,15 @@ export async function PUT(request: any) {
             newPasswordHash = await hashPassword(data.newPassword.trim());
         }
         const updateRes = await query(`UPDATE developers
-       SET name = $1, email = $2, phone = $3, bio = $4, github_profile = $5, linkedin_profile = $6, password = $7, updated_at = CURRENT_TIMESTAMP
-       WHERE id = $8
-       RETURNING id, name, email, phone, bio, github_profile, linkedin_profile, is_active, last_login_at, created_at, updated_at`, [newName, newEmail, newPhone, newBio, newGithub, newLinkedin, newPasswordHash, authUser.id]);
+       SET name = $1, bio = $2, github_profile = $3, linkedin_profile = $4, password = $5, updated_at = CURRENT_TIMESTAMP
+       WHERE id = $6
+       RETURNING id, name, email, phone, bio, github_profile, linkedin_profile, is_active, last_login_at, created_at, updated_at`, [newName, newBio, newGithub, newLinkedin, newPasswordHash, authUser.id]);
+        await invalidateDeveloperCache(authUser.id, currentDev.email);
         const updated: any = {
             ...updateRes.rows[0],
             role_name: currentDev.role_name,
         };
-        const response = NextResponse.json({
+        return NextResponse.json({
             success: true,
             message: 'Profile updated successfully.',
             user: {
@@ -120,17 +115,6 @@ export async function PUT(request: any) {
                 isVerified: true,
             },
         });
-        if (emailChanged) {
-            try {
-                const refreshedToken = generateToken({ id: updated.id, email: newEmail }, '7d');
-                await query('UPDATE developer_login_sessions SET token = $1 WHERE developer_id = $2 AND is_active = TRUE', [refreshedToken, updated.id]).catch(() => { });
-                await setDeveloperSessionCookie(response, refreshedToken);
-            }
-            catch (cookieErr: any) {
-                console.warn('Cookie refresh warning in /api/developer/me:', cookieErr);
-            }
-        }
-        return response;
     }
     catch (error: any) {
         console.error('Error updating /api/developer/me:', error);

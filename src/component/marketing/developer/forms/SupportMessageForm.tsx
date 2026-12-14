@@ -62,7 +62,7 @@ export default function SupportMessageForm({ tickets = [], onSuccess, onCancel }
           </button>)}
       </div>
 
-      {error && (<div className="p-3 mb-3 rounded bg-rose-50 border border-rose-200 text-rose-700 dark:bg-rose-950 dark:border-rose-900 dark:text-rose-300 text-xs">
+      {error && (<div className="p-3 mb-3 rounded bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80 text-xs">
           {error}
         </div>)}
 

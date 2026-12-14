@@ -6,7 +6,7 @@ export async function GET(request: any) {
         const pageParam = searchParams.get('page');
         const limitParam = searchParams.get('limit');
         const ratingParam = searchParams.get('rating');
-        const whereConditions = ['COALESCE(r.is_approved, TRUE) = TRUE'];
+        const whereConditions = ['r.is_approved = TRUE'];
         const queryParams: any[] = [];
         if (ratingParam && ratingParam !== 'ALL') {
             const rNum = parseInt(ratingParam, 10);
@@ -20,7 +20,7 @@ export async function GET(request: any) {
         const totalCount = countRes.rows[0]?.total || 0;
         const statsRes = await queryDb(`SELECT r.rating
        FROM reviews r
-       WHERE COALESCE(r.is_approved, TRUE) = TRUE`).catch(() => ({ rows: [] }));
+       WHERE r.is_approved = TRUE`).catch(() => ({ rows: [] }));
         const allApproved = statsRes.rows || [];
         const totalApproved = allApproved.length;
         const sumRatings = allApproved.reduce((sum: any, r: any) => sum + Number(r.rating || 5), 0);
@@ -34,8 +34,6 @@ export async function GET(request: any) {
         };
         let selectQuery = `
       SELECT r.id,
-              r.creator_id,
-              r.website_id,
               r.reviewer_name,
               r.institution_name,
               r.rating,

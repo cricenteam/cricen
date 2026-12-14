@@ -8,6 +8,8 @@ const TASK_ROUTE_MAP: any = {
     teacher_id_card: '/developer/templates/teacher-id-card/builder',
     officer_id: '/developer/templates/officer-id-card/builder',
     officer_id_card: '/developer/templates/officer-id-card/builder',
+    club_member_card: '/developer/templates/club-member-card/builder',
+    'club-member-card': '/developer/templates/club-member-card/builder',
     developer_id: '/developer/templates/developer-id-card/builder',
     developer_id_card: '/developer/templates/developer-id-card/builder',
     student_tc: '/developer/templates/tc/builder',
@@ -59,17 +61,17 @@ export default function GenericBuilderDispatcherPage() {
     }, [id, taskQuery, router]);
     if (error) {
         return (<div className="h-screen w-full flex flex-col items-center justify-center bg-slate-950 text-slate-200 gap-3 p-6 text-center">
-        <span className="text-[10px] uppercase font-semibold text-rose-400 bg-rose-950/60 border border-rose-800 px-2 py-0.5 rounded">
+        <span className="text-[10px] uppercase font-semibold text-secondary bg-secondary/90 border border-secondary px-2 py-0.5 rounded">
           Builder Routing Error
         </span>
         <h2 className="text-base font-semibold text-white">{error}</h2>
-        <button type="button" onClick={() => router.push('/developer/templates/student-id-card')} className="px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs transition-colors cursor-pointer">
+        <button type="button" onClick={() => router.push('/developer/templates/student-id-card')} className="px-3 py-1.5 rounded bg-primary hover:bg-primary text-white font-medium text-xs transition-colors cursor-pointer">
           Return to Templates
         </button>
       </div>);
     }
     return (<div className="h-screen w-full flex flex-col items-center justify-center bg-slate-950 text-slate-400 gap-2">
-      <span className="text-xs font-mono uppercase tracking-wider text-sky-400">Template Studio Dispatcher</span>
+      <span className="text-xs font-mono uppercase tracking-wider text-primary">Template Studio Dispatcher</span>
       <p className="text-xs text-slate-500">{status}</p>
     </div>);
 }

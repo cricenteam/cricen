@@ -80,7 +80,7 @@ export default function PaymentForm({ onSuccess, onCancel }: any) {
           </button>)}
       </div>
 
-      {error && (<div className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium">
+      {error && (<div className="p-3 rounded-xl border border-secondary/25 bg-secondary/10 text-secondary text-xs font-medium">
           {error}
         </div>)}
 
@@ -88,17 +88,17 @@ export default function PaymentForm({ onSuccess, onCancel }: any) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Creator Account ID</label>
-            <input type="number" required value={formData.creator_id} onChange={(e: any) => setFormData({ ...formData, creator_id: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600"/>
+            <input type="number" required value={formData.creator_id} onChange={(e: any) => setFormData({ ...formData, creator_id: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
           </div>
 
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Package Plan ID</label>
-            <input type="number" required value={formData.package_id} onChange={(e: any) => setFormData({ ...formData, package_id: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600"/>
+            <input type="number" required value={formData.package_id} onChange={(e: any) => setFormData({ ...formData, package_id: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
           </div>
 
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Billing Interval</label>
-            <select value={formData.billing_cycle} onChange={(e: any) => setFormData({ ...formData, billing_cycle: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600">
+            <select value={formData.billing_cycle} onChange={(e: any) => setFormData({ ...formData, billing_cycle: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary">
               <option value="monthly">Monthly Plan (30 Days)</option>
               <option value="yearly">Yearly Plan (365 Days)</option>
             </select>
@@ -108,19 +108,19 @@ export default function PaymentForm({ onSuccess, onCancel }: any) {
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Amount</label>
-            <input type="number" step="0.01" required value={formData.amount} onChange={(e: any) => setFormData({ ...formData, amount: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-mono font-bold text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600"/>
+            <input type="number" step="0.01" required value={formData.amount} onChange={(e: any) => setFormData({ ...formData, amount: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-mono font-bold text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
           </div>
 
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Currency</label>
-            <select value={formData.currency} onChange={(e: any) => setFormData({ ...formData, currency: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600">
+            <select value={formData.currency} onChange={(e: any) => setFormData({ ...formData, currency: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary">
               <option value="BDT">BDT (৳ Taka)</option>
             </select>
           </div>
 
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Manual Method</label>
-            <select value={formData.payment_method} onChange={(e: any) => setFormData({ ...formData, payment_method: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600">
+            <select value={formData.payment_method} onChange={(e: any) => setFormData({ ...formData, payment_method: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary">
               <option value="manual_cash">Cash Payment</option>
               <option value="manual_bank_transfer">Bank Wire / Transfer</option>
               <option value="manual_bkash_agent">Direct bKash Agent/Merchant</option>
@@ -131,7 +131,7 @@ export default function PaymentForm({ onSuccess, onCancel }: any) {
 
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Payment Status</label>
-            <select value={formData.status} onChange={(e: any) => setFormData({ ...formData, status: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600 font-medium">
+            <select value={formData.status} onChange={(e: any) => setFormData({ ...formData, status: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-medium">
               <option value="COMPLETED">Paid &amp; Activate Subscription</option>
               <option value="PENDING">Pending (Awaiting Deposit Verification)</option>
             </select>
@@ -143,14 +143,14 @@ export default function PaymentForm({ onSuccess, onCancel }: any) {
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Transaction ID / Cheque Reference (Optional)
             </label>
-            <input type="text" value={formData.transaction_id} onChange={(e: any) => setFormData({ ...formData, transaction_id: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600"/>
+            <input type="text" value={formData.transaction_id} onChange={(e: any) => setFormData({ ...formData, transaction_id: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
           </div>
 
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Developer Notes &amp; Verification Details
             </label>
-            <input type="text" value={formData.manual_payment_notes} onChange={(e: any) => setFormData({ ...formData, manual_payment_notes: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-indigo-600"/>
+            <input type="text" value={formData.manual_payment_notes} onChange={(e: any) => setFormData({ ...formData, manual_payment_notes: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
           </div>
         </div>
 
@@ -158,7 +158,7 @@ export default function PaymentForm({ onSuccess, onCancel }: any) {
           {onCancel && (<button type="button" onClick={onCancel} className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
               Cancel
             </button>)}
-          <button type="submit" disabled={loading} className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-50 transition cursor-pointer shadow-sm">
+          <button type="submit" disabled={loading} className="px-5 py-2 rounded-xl bg-primary hover:bg-primary text-white font-bold disabled:opacity-50 transition cursor-pointer shadow-sm">
             {loading ? 'Recording Payment...' : 'Record Payment & Activate Subscription'}
           </button>
         </div>

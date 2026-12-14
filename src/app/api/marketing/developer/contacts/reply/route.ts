@@ -14,7 +14,7 @@ function escapeHtml(text: string): string {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'contacts');
+        const auth = await hasModulePermission(request, 'contacts', 'edit');
         if (!auth.success) {
             return NextResponse.json({
                 success: false,

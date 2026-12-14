@@ -112,12 +112,12 @@ export default function AdminRecoveryForm() {
         </p>
       </div>
 
-      {error && (<div className="p-3 rounded border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 text-xs font-normal">
+      {error && (<div className="p-3 rounded border border-secondary/40 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 text-xs font-normal">
           {error}
         </div>)}
 
       {step === 'success' && (<div className="space-y-4">
-          <div className="p-3 rounded border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-normal space-y-1">
+          <div className="p-3 rounded border border-primary/40 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs font-normal space-y-1">
             <p className="font-medium">Password Reset Complete</p>
             <p>Your password has been updated. You can now login with your new password.</p>
           </div>
@@ -127,7 +127,7 @@ export default function AdminRecoveryForm() {
         </div>)}
 
       {step === 'reset' && (<form onSubmit={handleResetPassword} autoComplete="off" className="space-y-4">
-          {successMessage && (<div className="p-3 rounded border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-normal">
+          {successMessage && (<div className="p-3 rounded border border-primary/40 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs font-normal">
               {successMessage}
             </div>)}
 

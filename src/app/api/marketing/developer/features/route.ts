@@ -11,6 +11,10 @@ function generateFeatureKey(text: any) {
 }
 export async function GET(request: any) {
     try {
+        const auth = await hasModulePermission(request, ['features', 'packages', 'modules'], 'view');
+        if (!auth.success) {
+            return NextResponse.json({ success: false, error: auth.message || 'Unauthorized' }, { status: auth.status || 401 });
+        }
         const { searchParams } = new URL(request.url);
         const id = searchParams.get('id');
         if (id) {
@@ -51,7 +55,7 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'features');
+        const auth = await hasModulePermission(request, 'features', 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -88,7 +92,7 @@ export async function POST(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'features');
+        const auth = await hasModulePermission(request, 'features', 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -137,7 +141,7 @@ export async function PUT(request: any) {
 }
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'features');
+        const auth = await hasModulePermission(request, 'features', 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }

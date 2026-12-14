@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import NoticeEditor from 'src/component/marketing/developer/NoticeEditor';
+import { sanitizeHtml } from 'src/lib/security/sanitizeHtml';
 import { FiBell, FiPlus, FiTrash2, FiBookmark, FiShield, FiArrowLeft, FiRefreshCw, FiAlertCircle, FiCheckCircle, FiInfo, FiCalendar, FiUser, FiExternalLink } from 'react-icons/fi';
 export default function DeveloperNoticesPage() {
     const { user } = useContext<any>(Context);
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
-    const isOwner = Number(user?.id) === 1 || String(user?.email).toLowerCase() === 'tanvir004006@gmail.com' || permissions.includes('*');
+    const isOwner = Boolean(user?.is_owner) || Number(user?.id) === 1 || Number(user?.role_id) === 1 || permissions.includes('*');
     const isAuthorized = isOwner || permissions.includes('notices') || permissions.includes('notice');
+    const [confirmDeleteNoticeId, setConfirmDeleteNoticeId] = useState<any>(null);
     const [notices, setNotices] = useState<any>([]);
     const [canManage, setCanManage] = useState<any>(false);
     const [loading, setLoading] = useState<any>(true);
@@ -97,12 +99,11 @@ export default function DeveloperNoticesPage() {
         }
     };
     const handleDeleteNotice = async (id: any) => {
-        if (!true)
-            return;
         try {
             const res = await fetch(`/api/marketing/developer/notices/${id}`, { method: 'DELETE' });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteNoticeId(null);
                 fetchNotices(false);
             }
             else {
@@ -116,9 +117,9 @@ export default function DeveloperNoticesPage() {
     const getPriorityStyle = (priority: any) => {
         switch (String(priority || '').toUpperCase()) {
             case 'URGENT':
-                return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900';
+                return 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary';
             case 'HIGH':
-                return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900';
+                return 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary';
             case 'NORMAL':
                 return 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
             case 'LOW':
@@ -129,8 +130,8 @@ export default function DeveloperNoticesPage() {
     };
     if (!isAuthorized && user) {
         return (<div className="min-h-[60vh] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/40 rounded p-6 text-center">
-          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center text-xl">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiShield />
           </div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Access Restricted</h2>
@@ -265,30 +266,37 @@ export default function DeveloperNoticesPage() {
           <LoadingScreen fullScreen={false} size="sm" label="Loading notices..."/>
         </div>) : (<div className="space-y-4">
           {pinnedNotices.length > 0 && (<div className="space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary dark:text-secondary">
                 <FiBookmark className="text-sm"/>
                 <span>Pinned Announcements ({pinnedNotices.length})</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {pinnedNotices.map((n: any) => (<div key={n.id} className="p-4 rounded border border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 space-y-2">
+                {pinnedNotices.map((n: any) => (<div key={n.id} className="p-4 rounded border border-secondary/40 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-xs text-slate-900 dark:text-white">{n.title}</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        {canManage && (<button type="button" onClick={() => handleTogglePin(n)} className="text-amber-600 hover:text-amber-800 p-1 cursor-pointer" title="Unpin notice">
+                        {canManage && (<button type="button" onClick={() => handleTogglePin(n)} className="text-secondary hover:text-secondary p-1 cursor-pointer" title="Unpin notice">
                             <FiBookmark className="fill-current text-xs"/>
                           </button>)}
-                        {canManage && (<button type="button" onClick={() => handleDeleteNotice(n.id)} className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer" title="Delete notice">
+                        {canManage && (confirmDeleteNoticeId === n.id ? (<span className="inline-flex items-center gap-1">
+                            <button type="button" onClick={() => handleDeleteNotice(n.id)} className="px-1.5 py-0.5 rounded bg-secondary text-white text-[10px] font-medium cursor-pointer">
+                              Confirm
+                            </button>
+                            <button type="button" onClick={() => setConfirmDeleteNoticeId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 text-[10px] cursor-pointer">
+                              Cancel
+                            </button>
+                          </span>) : (<button type="button" onClick={() => setConfirmDeleteNoticeId(n.id)} className="text-secondary hover:opacity-80 p-1 cursor-pointer" title="Delete notice">
                             <FiTrash2 className="text-xs"/>
-                          </button>)}
+                          </button>))}
                       </div>
                     </div>
 
-                    <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal prose prose-xs dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: n.content }}/>
+                    <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal prose prose-xs dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeHtml(n.content) }}/>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-amber-200 dark:border-amber-900/60 text-[10px] text-slate-500 font-mono">
+                    <div className="flex items-center justify-between pt-2 border-t border-secondary/25 dark:border-secondary text-[10px] text-slate-500 font-mono">
                       <span>{n.creator_name || 'Engineering Staff'}</span>
                       <span>{new Date(n.created_at).toLocaleDateString()}</span>
                     </div>
@@ -316,13 +324,20 @@ export default function DeveloperNoticesPage() {
                         {canManage && (<button type="button" onClick={() => handleTogglePin(n)} className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" title="Pin notice to top">
                             <FiBookmark className="text-xs"/>
                           </button>)}
-                        {canManage && (<button type="button" onClick={() => handleDeleteNotice(n.id)} className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer" title="Delete notice">
+                        {canManage && (confirmDeleteNoticeId === n.id ? (<span className="inline-flex items-center gap-1">
+                            <button type="button" onClick={() => handleDeleteNotice(n.id)} className="px-1.5 py-0.5 rounded bg-secondary text-white text-[10px] font-medium cursor-pointer">
+                              Confirm
+                            </button>
+                            <button type="button" onClick={() => setConfirmDeleteNoticeId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 text-[10px] cursor-pointer">
+                              Cancel
+                            </button>
+                          </span>) : (<button type="button" onClick={() => setConfirmDeleteNoticeId(n.id)} className="text-secondary hover:opacity-80 p-1 cursor-pointer" title="Delete notice">
                             <FiTrash2 className="text-xs"/>
-                          </button>)}
+                          </button>))}
                       </div>
                     </div>
 
-                    <div className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal prose prose-xs dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: n.content }}/>
+                    <div className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal prose prose-xs dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeHtml(n.content) }}/>
 
                     <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 font-mono">
                       <span>{n.creator_name || 'Staff'}</span>

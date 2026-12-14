@@ -8,25 +8,29 @@ async function handleFailCallback(request: any) {
     const origin = getBaseUrl(request);
     const bodyData = await extractSslcommerzParams(request);
 
-    const tranId = bodyData.tran_id;
+    const tranId = bodyData.tran_id ? String(bodyData.tran_id).trim() : null;
     const paymentId = bodyData.value_b ? Number(bodyData.value_b) : null;
     const errorMsg = bodyData.error || bodyData.failedreason || 'Payment failed';
 
-    if (paymentId) {
-      await queryDb(
+    let targetCreatorId: any = null;
+    if (paymentId && tranId) {
+      const updRes = await queryDb(
         `UPDATE payments SET status = 'unpaid', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
-         WHERE id = $2 AND status NOT IN ('successful', 'completed', 'paid')`,
-        [JSON.stringify(bodyData), paymentId]
+         WHERE id = $2 AND transaction_id = $3 AND status NOT IN ('successful', 'completed', 'paid')
+         RETURNING creator_id`,
+        [JSON.stringify(bodyData), paymentId, tranId]
       );
+      targetCreatorId = updRes.rows[0]?.creator_id || null;
     } else if (tranId) {
-      await queryDb(
+      const updRes = await queryDb(
         `UPDATE payments SET status = 'unpaid', gateway_response = $1, updated_at = CURRENT_TIMESTAMP
-         WHERE transaction_id = $2 AND status NOT IN ('successful', 'completed', 'paid')`,
+         WHERE transaction_id = $2 AND status NOT IN ('successful', 'completed', 'paid')
+         RETURNING creator_id`,
         [JSON.stringify(bodyData), tranId]
       );
+      targetCreatorId = updRes.rows[0]?.creator_id || null;
     }
 
-    const targetCreatorId = bodyData.value_c || (paymentId ? (await queryDb(`SELECT creator_id FROM payments WHERE id = $1 LIMIT 1`, [paymentId])).rows[0]?.creator_id : null);
     if (targetCreatorId && paymentId) {
       return NextResponse.redirect(
         `${origin}/creator/${targetCreatorId}/payments/${paymentId}/pay?status=failed&tranId=${encodeURIComponent(tranId || '')}&error=${encodeURIComponent(errorMsg)}`,
@@ -38,9 +42,9 @@ async function handleFailCallback(request: any) {
       `${origin}/creator/checkout?status=failed&tranId=${encodeURIComponent(tranId || '')}&error=${encodeURIComponent(errorMsg)}`,
       303
     );
-  } catch (err: any) {
+  } catch {
     const origin = getBaseUrl(request);
-    return NextResponse.redirect(`${origin}/creator/checkout?status=error&message=${encodeURIComponent(err.message)}`, 303);
+    return NextResponse.redirect(`${origin}/creator/checkout?status=error&message=payment_failed`, 303);
   }
 }
 

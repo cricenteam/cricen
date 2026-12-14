@@ -10,14 +10,14 @@ import {
   normalizeAudience,
 } from 'src/lib/redis/platformEmailQueue';
 
-async function checkAudiencePermission(request: any, audience: EmailAudience) {
+async function checkAudiencePermission(request: any, audience: EmailAudience, action: 'view' | 'create' | 'edit' | 'delete' = 'view') {
   const permCandidates = [
     `email-${audience}`,
     `emails`,
     audience,
     'marketing',
   ];
-  return hasModulePermission(request, permCandidates);
+  return hasModulePermission(request, permCandidates, action);
 }
 
 export async function handleAudienceEmailGet(request: any, rawAudience: string | null | undefined) {
@@ -30,7 +30,7 @@ export async function handleAudienceEmailGet(request: any, rawAudience: string |
       );
     }
 
-    const auth = await checkAudiencePermission(request, audience);
+    const auth = await checkAudiencePermission(request, audience, 'create');
     if (!auth.success) {
       return NextResponse.json(
         { success: false, error: auth.message || 'Unauthorized' },
@@ -82,7 +82,7 @@ export async function handleAudienceEmailPost(request: any, rawAudience: string 
       );
     }
 
-    const auth = await checkAudiencePermission(request, audience);
+    const auth = await checkAudiencePermission(request, audience, 'create');
     if (!auth.success) {
       return NextResponse.json(
         { success: false, error: auth.message || 'Unauthorized' },

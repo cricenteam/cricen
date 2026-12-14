@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { queryDb, withTransaction } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
-import { initiateSslcommerzPayment, processSuccessfulPayment, getSslcommerzConfig } from 'src/lib/sslcommerz/gateway';
+import { initiateSslcommerzPayment, processSuccessfulPayment, getSslcommerzConfig, getPublicMerchantGatewayStatus } from 'src/lib/sslcommerz/gateway';
+import { USD_TO_BDT_RATE } from 'src/lib/database/secret';
 
 export async function GET(request: any) {
   try {
@@ -20,7 +21,12 @@ export async function GET(request: any) {
 
     if (paymentIdParam) {
       const singleRes = await queryDb(
-        `SELECT pay.*, 
+        `SELECT pay.id, pay.purchase_id, pay.creator_id, pay.package_id,
+            (SELECT sub.id FROM subscriptions sub WHERE sub.payment_id = pay.id OR (pay.purchase_id IS NOT NULL AND sub.purchase_id = pay.purchase_id) LIMIT 1) AS subscription_id,
+            pay.promo_id,
+            pay.invoice_no, pay.transaction_id, pay.billing_cycle, pay.amount, pay.base_amount, pay.discount_amount,
+            pay.currency, pay.payment_method, pay.payment_gateway, pay.payer_email, pay.payer_phone,
+            pay.status, pay.payment_date, pay.created_at, pay.updated_at,
             (pay.amount * 100)::bigint AS amount_in_cents,
             COALESCE(pay.package_id, pu.package_id) AS package_id,
             p.name AS package_name, 
@@ -63,12 +69,19 @@ export async function GET(request: any) {
       return NextResponse.json({
         success: true,
         payment: singleRes.rows[0],
-        mode: sslConfig.isLive ? 'live' : 'sandbox',
+        mode: sslConfig.mode,
+        merchantConfigured: sslConfig.isConfigured,
+        supportPath: `/creator/${creatorId}/tickets`,
       });
     }
 
     const listRes = await queryDb(
-      `SELECT pay.*, 
+      `SELECT pay.id, pay.purchase_id, pay.creator_id, pay.package_id,
+          (SELECT sub.id FROM subscriptions sub WHERE sub.payment_id = pay.id OR (pay.purchase_id IS NOT NULL AND sub.purchase_id = pay.purchase_id) LIMIT 1) AS subscription_id,
+          pay.promo_id,
+          pay.invoice_no, pay.transaction_id, pay.billing_cycle, pay.amount, pay.base_amount, pay.discount_amount,
+          pay.currency, pay.payment_method, pay.payment_gateway, pay.payer_email, pay.payer_phone,
+          pay.status, pay.payment_date, pay.created_at, pay.updated_at,
           p.name AS package_name, 
           p.slug AS package_slug,
           COALESCE(pay.billing_cycle, pu.billing_cycle, 'monthly') AS billing_interval
@@ -80,7 +93,14 @@ export async function GET(request: any) {
       [creatorId]
     );
 
-    return NextResponse.json({ success: true, payments: listRes.rows });
+    const gatewayStatus = getPublicMerchantGatewayStatus();
+    return NextResponse.json({
+      success: true,
+      payments: listRes.rows,
+      merchantConfigured: gatewayStatus.merchantConfigured,
+      mode: gatewayStatus.mode,
+      supportPath: `/creator/${creatorId}/tickets`,
+    });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
@@ -133,30 +153,63 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
       return NextResponse.json({ success: false, error: 'Payment invoice not found or unauthorized' }, { status: 404 });
     }
 
-    if (payment.status === 'successful' || payment.status === 'COMPLETED') {
+    if (['successful', 'completed', 'paid'].includes(String(payment.status || '').toLowerCase())) {
       return NextResponse.json({
         success: true,
         message: 'This invoice is already paid and completed.',
         payment,
-        redirectUrl: '/creator',
+        redirectUrl: `/creator/${creatorId}/payments`,
       });
     }
 
+    const sslConfig = getSslcommerzConfig();
+    if (!sslConfig.isConfigured) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'MERCHANT_NOT_CONFIGURED',
+          merchantConfigured: false,
+          supportPath: `/creator/${creatorId}/tickets`,
+          error: 'Online payment merchant gateway is not configured yet. Please contact the support panel to complete your payment.',
+        },
+        { status: 503 }
+      );
+    }
+
     const isYearly = String(payment.billing_cycle || '').toLowerCase() === 'yearly';
-    const finalCurrency = String(payment.currency || body.currency || 'BDT').toUpperCase();
-    const currKey = `${finalCurrency.toLowerCase()}_per_month`;
-    const monthlyRate = Number(payment[currKey] ?? payment.bdt_per_month ?? 0);
-    const calculatedRate = isYearly ? monthlyRate * 12 : monthlyRate;
-    const finalAmount = Number(payment.amount) > 0 ? Number(payment.amount) : calculatedRate;
+    const rawCurrency = String(payment.currency || body.currency || 'BDT').toUpperCase();
+    const monthlyBdt = Number(payment.bdt_per_month ?? 0);
+    const calculatedBdt = isYearly ? monthlyBdt * 12 : monthlyBdt;
+    let finalAmount = Number(payment.amount) > 0 ? Number(payment.amount) : calculatedBdt;
+    const finalCurrency = 'BDT';
+
+    if (rawCurrency !== 'BDT') {
+      if (rawCurrency === 'USD' && Number(payment.amount) > 0) {
+        finalAmount = Number((Number(payment.amount) * USD_TO_BDT_RATE).toFixed(2));
+      } else if (calculatedBdt > 0) {
+        finalAmount = Number(calculatedBdt.toFixed(2));
+      }
+      await queryDb(
+        `UPDATE payments SET amount = $1, currency = 'BDT', updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND creator_id = $3 AND status NOT IN ('successful', 'completed', 'paid')`,
+        [finalAmount, payment.id, creatorId]
+      );
+      if (payment.purchase_id) {
+        await queryDb(
+          `UPDATE purchases SET total_amount = $1, currency = 'BDT', updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND creator_id = $3 AND status != 'completed'`,
+          [finalAmount, payment.purchase_id, creatorId]
+        ).catch(() => {});
+      }
+    }
 
     const sslSession = await initiateSslcommerzPayment({
       paymentId: payment.id,
       purchaseId: payment.purchase_id,
       creatorId,
+      packageId: payment.package_id || null,
       amount: finalAmount,
       currency: finalCurrency,
       customerName: payment.creator_name || 'Creator',
-      customerEmail: payment.creator_email || 'creator@disibin.com',
+      customerEmail: payment.creator_email || 'creator@cricen.com',
       customerPhone: payment.creator_phone || '01700000000',
       customerAddress: payment.creator_address || 'Dhaka',
       customerCity: payment.creator_city || 'Dhaka',

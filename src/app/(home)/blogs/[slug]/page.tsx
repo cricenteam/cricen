@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { BiArrowBack, BiCalendar, BiUser, BiBookOpen, BiRocket, BiImage, BiShareAlt, BiCheck, BiCategory, } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import { sanitizeHtml } from 'src/lib/security/sanitizeHtml';
 function splitContentByImages(content: any, imageCount: any) {
   if (!content)
     return [];
@@ -180,7 +181,7 @@ export default function SingleBlogPage({ params }: any) {
           </h1>
 
           <button type="button" onClick={handleShare} className="self-start sm:self-auto px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer shrink-0" title="Share article link">
-            {copied ? <BiCheck className="text-emerald-500 text-base" /> : <BiShareAlt className="text-base" />}
+            {copied ? <BiCheck className="text-primary text-base" /> : <BiShareAlt className="text-base" />}
             <span>{copied ? 'Link Copied!' : 'Share Article'}</span>
           </button>
         </div>
@@ -188,35 +189,28 @@ export default function SingleBlogPage({ params }: any) {
 
       <section className="space-y-12">
         {imageCount > 0 ? (images.map((img: any, idx: any) => (<article key={idx} className="space-y-6">
-          <div className="relative aspect-16/10 rounded-2xl overflow-hidden bg-slate-950 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer group" onClick={() => setSelectedZoomImage(img)} title="Click to view full image">
-            <Image src={img.url} alt={img.title || blog.title || `Article Image ${idx + 1}`} fill priority={idx === 0} sizes="(max-width: 1200px) 100vw, 1200px" className="object-cover group-hover:scale-[1.02] transition-transform duration-300" />
+          <div
+            className={`relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer group ${selectedZoomImage === idx ? 'aspect-auto min-h-[420px] sm:min-h-[620px]' : 'aspect-16/10'}`}
+            onClick={() => setSelectedZoomImage(selectedZoomImage === idx ? null : idx)}
+            title={selectedZoomImage === idx ? 'Click to collapse image' : 'Click to expand image inline'}
+          >
+            <Image src={img.url} alt={img.title || blog.title || `Article Image ${idx + 1}`} fill priority={idx === 0} sizes="(max-width: 1200px) 100vw, 1200px" className={`${selectedZoomImage === idx ? 'object-contain' : 'object-cover group-hover:scale-[1.02]'} transition-transform duration-300`} />
             {img.caption && (<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 text-xs text-white">
               {img.caption}
             </div>)}
           </div>
 
           {contentChunks[idx] && (<div className="prose prose-slate dark:prose-invert max-w-none text-base text-slate-700 dark:text-slate-300 leading-relaxed font-sans [&_p]:mb-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-4 [&_blockquote]:border-secondary [&_blockquote]:pl-4 [&_blockquote]:italic">
-            {isHtml ? (<div dangerouslySetInnerHTML={{ __html: contentChunks[idx] }} />) : (<div className="whitespace-pre-line">{contentChunks[idx]}</div>)}
+            {isHtml ? (<div dangerouslySetInnerHTML={{ __html: sanitizeHtml(contentChunks[idx]) }} />) : (<div className="whitespace-pre-line">{contentChunks[idx]}</div>)}
           </div>)}
         </article>))) : (<article className="prose prose-slate dark:prose-invert max-w-none text-base text-slate-700 dark:text-slate-300 leading-relaxed font-sans [&_p]:mb-4">
-          {isHtml ? (<div dangerouslySetInnerHTML={{ __html: blog.content }} />) : (<div className="whitespace-pre-line">{blog.content}</div>)}
+          {isHtml ? (<div dangerouslySetInnerHTML={{ __html: sanitizeHtml(blog.content) }} />) : (<div className="whitespace-pre-line">{blog.content}</div>)}
         </article>)}
 
         {contentChunks.length > imageCount && (<div className="prose prose-slate dark:prose-invert max-w-none text-base text-slate-700 dark:text-slate-300 leading-relaxed font-sans [&_p]:mb-4">
-          {contentChunks.slice(imageCount).map((rem: any, i: any) => (isHtml ? (<div key={i} dangerouslySetInnerHTML={{ __html: rem }} />) : (<div key={i} className="whitespace-pre-line">{rem}</div>)))}
+          {contentChunks.slice(imageCount).map((rem: any, i: any) => (isHtml ? (<div key={i} dangerouslySetInnerHTML={{ __html: sanitizeHtml(rem) }} />) : (<div key={i} className="whitespace-pre-line">{rem}</div>)))}
         </div>)}
       </section>
-
-      {selectedZoomImage && (<div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-xs cursor-pointer" onClick={() => setSelectedZoomImage(null)}>
-        <div className="w-full max-w-4xl max-h-[90vh] bg-white dark:bg-slate-900 rounded-3xl overflow-hidden p-3 shadow-2xl relative border border-slate-200 dark:border-slate-800" onClick={(e: any) => e.stopPropagation()}>
-          <div className="relative w-full h-[70vh]">
-            <Image src={selectedZoomImage.url} alt={selectedZoomImage.title || 'Full image preview'} fill sizes="100vw" className="object-contain rounded-2xl" />
-          </div>
-          {selectedZoomImage.caption && (<p className="text-center text-xs text-slate-600 dark:text-slate-300 font-medium py-3">
-            {selectedZoomImage.caption}
-          </p>)}
-        </div>
-      </div>)}
 
       <div className="pt-8 border-t border-slate-200 dark:border-slate-800 text-center">
         <Link href="/blogs" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 text-xs font-semibold transition-all shadow-xs cursor-pointer">

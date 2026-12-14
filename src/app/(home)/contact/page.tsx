@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { MessageSquareIcon, CheckCircleIcon, ShieldCheckIcon, ExternalLinkIcon, } from 'src/component/website/ui/Icons';
 import { MdMail } from 'react-icons/md';
@@ -14,6 +14,15 @@ export default function ContactPage() {
     const [submitting, setSubmitting] = useState<any>(false);
     const [submitted, setSubmitted] = useState<any>(false);
     const [error, setError] = useState<any>(null);
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const sp = new URLSearchParams(window.location.search);
+            const subj = sp.get('subject');
+            if (subj) {
+                setSubject(subj);
+            }
+        }
+    }, []);
     const handleSubmit = async (e: any) => {
         e.preventDefault();
         setSubmitting(true);
@@ -24,8 +33,8 @@ export default function ContactPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name, email, subject, message }),
             });
-            const data = res.ok ? await res.json() : { success: false, error: 'Failed to send message.' };
-            if (data.success) {
+            const data = await res.json().catch(() => ({ success: false, error: 'Failed to send message.' }));
+            if (res.ok && data.success) {
                 setSubmitted(true);
                 setName('');
                 setEmail('');
@@ -71,18 +80,18 @@ export default function ContactPage() {
       </div>
       <div className="w-full flex flex-col">
         {submitted ? (<div className="text-center py-12 space-y-4">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto border border-emerald-500/30">
+            <div className="w-14 h-14 rounded-full bg-primary/15 text-primary flex items-center justify-center mx-auto border border-primary/30">
               <CheckCircleIcon className="w-8 h-8"/>
             </div>
-            <h3 className="text-xl font-bold ">Message Delivered Successfully</h3>
-            <p className="text-xs  max-w-sm mx-auto leading-relaxed">
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Message Delivered Successfully</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 max-w-sm mx-auto leading-relaxed">
               Thank you for reaching out. Our support team and administrators have received your inquiry and will follow up shortly.
             </p>
-            <button onClick={() => setSubmitted(false)} className="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20  text-xs font-semibold transition-all">
+            <button onClick={() => setSubmitted(false)} className="px-5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-semibold transition-all cursor-pointer">
               Send Another Message
             </button>
           </div>) : (<form onSubmit={handleSubmit} className="space-y-4">
-            {error && (<div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs">
+            {error && (<div className="p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-medium">
                 {error}
               </div>)}
 

@@ -7,7 +7,7 @@ export async function GET(request: any) {
         const limitParam = searchParams.get('limit');
         const featuredParam = searchParams.get('featured');
         const limit = Math.min(Math.max(1, parseInt(limitParam || '12', 10) || 12), 50);
-        const whereConditions = ['COALESCE(r.is_approved, TRUE) = TRUE'];
+        const whereConditions = ['r.is_approved = TRUE'];
         const queryParams: any[] = [];
         if (featuredParam === 'true' || featuredParam === '1') {
             whereConditions.push('r.is_featured = TRUE');
@@ -16,8 +16,6 @@ export async function GET(request: any) {
         const limitIndex = queryParams.length;
         const queryText = `
       SELECT r.id,
-             r.creator_id,
-             r.website_id,
              r.reviewer_name,
              r.institution_name,
              r.rating,

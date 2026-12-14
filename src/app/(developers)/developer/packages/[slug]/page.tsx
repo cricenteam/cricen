@@ -167,23 +167,23 @@ export default function PackageDetailPage({ params }: any) {
             All Packages
           </Link>
 
-          {canDelete && !confirmDelete && (<button type="button" disabled={deleting} onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+          {canDelete && !confirmDelete && (<button type="button" disabled={deleting} onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
               Delete
             </button>)}
         </div>
       </div>
 
-      {confirmDelete && (<div className="p-4 rounded border border-rose-300 bg-rose-50 dark:bg-rose-950/30 dark:border-rose-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {confirmDelete && (<div className="p-4 rounded border border-secondary/40 bg-secondary/10 dark:bg-secondary/90 dark:border-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-semibold text-rose-800 dark:text-rose-300">
+            <div className="text-xs font-semibold text-secondary dark:text-secondary/80">
               Permanently delete &quot;{pkg?.name}&quot;?
             </div>
-            <div className="text-[11px] text-rose-700 dark:text-rose-400 mt-0.5">
+            <div className="text-[11px] text-secondary dark:text-secondary mt-0.5">
               This action cannot be undone. Any websites or subscriptions linked to this package may be affected.
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" disabled={deleting} onClick={handleExecuteDelete} className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+            <button type="button" disabled={deleting} onClick={handleExecuteDelete} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
               {deleting ? 'Deleting...' : 'Yes, Delete Permanently'}
             </button>
             <button type="button" disabled={deleting} onClick={() => setConfirmDelete(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
@@ -192,11 +192,11 @@ export default function PackageDetailPage({ params }: any) {
           </div>
         </div>)}
 
-      {error && (<div className="p-3 rounded border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium">
+      {error && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs font-medium">
           {error}
         </div>)}
 
-      {actionMessage && (<div className="p-3 rounded border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-medium">
+      {actionMessage && (<div className="p-3 rounded border border-primary/25 bg-primary/10 text-primary text-xs font-medium">
           {actionMessage}
         </div>)}
 

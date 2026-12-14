@@ -83,7 +83,7 @@ export async function POST() {
 }
 export async function PUT(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'contacts');
+        const auth = await hasModulePermission(request, 'contacts', 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Unauthorized' }, { status: auth.status || 401 });
         }
@@ -130,7 +130,7 @@ export async function PUT(request: any) {
 export const PATCH = PUT;
 export async function DELETE(request: any) {
     try {
-        const auth = await hasModulePermission(request, 'contacts');
+        const auth = await hasModulePermission(request, 'contacts', 'delete');
         if (!auth.success) {
             return NextResponse.json({
                 success: false,

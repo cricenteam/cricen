@@ -131,14 +131,14 @@ export default function AcademicSystem() {
         {/* Bottom Dual CTA Buttons */}
         <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
           <Link
-            href="/systems/academic"
+            href="/systems/academics"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-light font-bold text-xs shadow-md transition-all"
           >
             <span>Explore Academic Architecture</span>
             <BiRightArrowAlt className="text-base" />
           </Link>
           <Link
-            href="/systems/"
+            href="/systems"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-secondary hover:bg-secondary-dark text-white font-bold text-xs shadow-md transition-all"
           >
             <span>Learn More</span>

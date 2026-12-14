@@ -216,7 +216,7 @@ export function getMetaConfigStatus(): any {
     },
     webhook: {
       configured: Boolean(META_WEBHOOK_VERIFY_TOKEN),
-      verifyToken: META_WEBHOOK_VERIFY_TOKEN || null,
+      hasVerifyToken: Boolean(META_WEBHOOK_VERIFY_TOKEN),
     },
     configured: Boolean(hasFbToken || hasIgToken || hasWaToken),
   };

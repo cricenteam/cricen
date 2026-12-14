@@ -327,11 +327,11 @@ export default function SupportChatPage() {
             <span
               className={`inline-flex items-center gap-1 text-[9px] font-medium px-1.5 py-0.5 rounded border ${
                 socketConnected
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                  ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
                   : 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
               }`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${socketConnected ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${socketConnected ? 'bg-primary' : 'bg-slate-400'}`} />
               {socketConnected ? 'Live' : 'Syncing'}
             </span>
           </div>
@@ -391,8 +391,8 @@ export default function SupportChatPage() {
         <div
           className={`p-3 rounded text-xs font-medium border ${
             actionNotice.type === 'error'
-              ? 'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300'
+              ? 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+              : 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
           }`}
         >
           {actionNotice.text}
@@ -453,10 +453,10 @@ export default function SupportChatPage() {
                   <span
                     className={`text-[9px] font-medium px-1.5 py-0.5 rounded border uppercase ${
                       String(activeTicket.status).toLowerCase() === 'resolved'
-                        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800'
+                        ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
                         : String(activeTicket.status).toLowerCase() === 'in_progress'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'
-                        : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800'
+                        ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
+                        : 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
                     }`}
                   >
                     {activeTicket.status || 'OPEN'}
@@ -473,7 +473,7 @@ export default function SupportChatPage() {
                 <button
                   type="button"
                   onClick={() => handleToggleStatus('resolved')}
-                  className="px-2.5 py-1 text-xs font-medium rounded border border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-medium rounded border border-primary/25 text-primary bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary transition-colors cursor-pointer"
                 >
                   Resolve
                 </button>
@@ -481,7 +481,7 @@ export default function SupportChatPage() {
                 <button
                   type="button"
                   onClick={() => handleToggleStatus('in_progress')}
-                  className="px-2.5 py-1 text-xs font-medium rounded border border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-medium rounded border border-primary/25 text-primary bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary transition-colors cursor-pointer"
                 >
                   Re-open
                 </button>
@@ -621,7 +621,7 @@ export default function SupportChatPage() {
               <button
                 type="button"
                 onClick={handleRemoveSelectedImage}
-                className="text-slate-400 hover:text-rose-600 p-1.5 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700 cursor-pointer transition-colors"
+                className="text-slate-400 hover:text-secondary p-1.5 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700 cursor-pointer transition-colors"
                 title="Remove image"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -695,7 +695,7 @@ export default function SupportChatPage() {
                 href={previewModalImage}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-blue-600 dark:text-blue-400 hover:underline font-medium inline-flex items-center gap-1"
+                className="text-xs text-primary dark:text-primary hover:underline font-medium inline-flex items-center gap-1"
               >
                 <span>Open in New Tab</span>
               </a>

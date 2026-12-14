@@ -87,7 +87,7 @@ export default function FeatureForm({ initialData = null, onSuccess, onCancel, a
           </button>)}
       </div>
 
-      {error && (<div className="p-3 rounded border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium">
+      {error && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs font-medium">
           {error}
         </div>)}
 
@@ -95,14 +95,14 @@ export default function FeatureForm({ initialData = null, onSuccess, onCancel, a
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Feature Name <span className="text-rose-500">*</span>
+              Feature Name <span className="text-secondary">*</span>
             </label>
             <input type="text" required value={formData.name} onChange={(e: any) => handleNameChange(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-slate-800"/>
           </div>
 
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Key Identifier <span className="text-rose-500">*</span>
+              Key Identifier <span className="text-secondary">*</span>
             </label>
             <input type="text" required value={formData.key} onChange={(e: any) => {
             setIsCustomKey(true);

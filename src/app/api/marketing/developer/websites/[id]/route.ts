@@ -209,7 +209,7 @@ export async function GET(request: any, { params }: any) {
 }
 export async function PUT(request: any, { params }: any) {
     try {
-        const auth = await hasModulePermission(request, 'websites');
+        const auth = await hasModulePermission(request, 'websites', 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }
@@ -427,7 +427,7 @@ export async function PUT(request: any, { params }: any) {
 export const PATCH = PUT;
 export async function DELETE(request: any, { params }: any) {
     try {
-        const auth = await hasModulePermission(request, 'websites');
+        const auth = await hasModulePermission(request, 'websites', 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message }, { status: auth.status || 403 });
         }

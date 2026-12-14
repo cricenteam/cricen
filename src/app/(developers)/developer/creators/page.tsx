@@ -100,7 +100,7 @@ export default function AdminCreatorsPage() {
     const totalWebsites = creators.reduce((acc: any, c: any) => acc + Number(c.websites_count || 0), 0);
     if (!isAuthorized && user) {
         return (<div className="w-full min-h-[60vh] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900 rounded p-6 text-center space-y-3">
+        <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center space-y-3">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">Access Restricted</h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">
             Viewing the Creator Directory requires the <span className="font-mono text-slate-800 dark:text-slate-200">creators</span> permission.
@@ -147,14 +147,14 @@ export default function AdminCreatorsPage() {
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-emerald-600 dark:text-emerald-400">Active Creators</div>
-          <div className="text-base font-semibold text-emerald-600 dark:text-emerald-400 mt-1">{activeCount}</div>
+          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary">Active Creators</div>
+          <div className="text-base font-semibold text-primary dark:text-primary mt-1">{activeCount}</div>
           <div className="text-[11px] text-slate-400 mt-0.5">In good standing</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-rose-600 dark:text-rose-400">Suspended</div>
-          <div className="text-base font-semibold text-rose-600 dark:text-rose-400 mt-1">{suspendedCount}</div>
+          <div className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary">Suspended</div>
+          <div className="text-base font-semibold text-secondary dark:text-secondary mt-1">{suspendedCount}</div>
           <div className="text-[11px] text-slate-400 mt-0.5">Access disabled</div>
         </div>
 
@@ -178,13 +178,13 @@ export default function AdminCreatorsPage() {
               All ({totalCount})
             </button>
             <button type="button" onClick={() => setStatusFilter('active')} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${statusFilter === 'active'
-            ? 'bg-emerald-600 text-white font-medium'
-            : 'text-slate-600 dark:text-slate-400 hover:text-emerald-700 font-normal'}`}>
+            ? 'bg-primary text-white font-medium'
+            : 'text-slate-600 dark:text-slate-400 hover:text-primary font-normal'}`}>
               Active ({activeCount})
             </button>
             <button type="button" onClick={() => setStatusFilter('suspended')} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${statusFilter === 'suspended'
-            ? 'bg-rose-600 text-white font-medium'
-            : 'text-slate-600 dark:text-slate-400 hover:text-rose-700 font-normal'}`}>
+            ? 'bg-secondary text-white font-medium'
+            : 'text-slate-600 dark:text-slate-400 hover:text-secondary font-normal'}`}>
               Suspended ({suspendedCount})
             </button>
           </div>
@@ -240,14 +240,14 @@ export default function AdminCreatorsPage() {
                       <td className="py-2.5">
                         <div className="flex items-center gap-2">
                           <span className={`inline-flex items-center px-1.5 py-0.2 rounded border text-[9px] font-medium uppercase ${creator.is_active
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+                    ? 'bg-primary/10 text-primary border-primary/25'
+                    : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                             {creator.is_active ? 'Active' : 'Suspended'}
                           </span>
 
                           <button type="button" onClick={() => handleToggleActive(creator.id)} disabled={actionLoadingId === creator.id} className={`text-[10px] font-medium px-2 py-0.5 rounded border transition-colors cursor-pointer ${creator.is_active
-                    ? 'border-rose-200 text-rose-600 hover:bg-rose-50'
-                    : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'} disabled:opacity-50`}>
+                    ? 'border-secondary/25 text-secondary hover:bg-secondary/10'
+                    : 'border-primary/25 text-primary hover:bg-primary/10'} disabled:opacity-50`}>
                             {actionLoadingId === creator.id
                     ? 'Updating...'
                     : creator.is_active

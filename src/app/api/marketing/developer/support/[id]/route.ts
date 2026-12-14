@@ -102,7 +102,7 @@ export async function GET(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await hasModulePermission(request, 'support');
+        const auth = await hasModulePermission(request, 'support', 'edit');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Unauthorized' }, { status: 401 });
         }
@@ -148,7 +148,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await hasModulePermission(request, 'support');
+        const auth = await hasModulePermission(request, 'support', 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Access denied: Permission support required to delete support tickets.' }, { status: auth.status || 403 });
         }

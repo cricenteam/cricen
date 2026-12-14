@@ -284,11 +284,11 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
           </button>)}
       </div>
 
-      {formError && (<div className="p-3 rounded border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium">
+      {formError && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs font-medium">
           {formError}
         </div>)}
 
-      {formSuccess && (<div className="p-3 rounded border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-medium">
+      {formSuccess && (<div className="p-3 rounded border border-primary/25 bg-primary/10 text-primary text-xs font-medium">
           {formSuccess}
         </div>)}
 
@@ -316,9 +316,9 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                 handleCheckCreator();
             }
         }} className={`flex-1 bg-white dark:bg-slate-900 border rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none ${isCreatorReady
-            ? 'border-emerald-500 ring-1 ring-emerald-500/20'
+            ? 'border-primary ring-1 ring-primary'
             : creatorError
-                ? 'border-rose-400'
+                ? 'border-secondary/40'
                 : 'border-slate-300 dark:border-slate-700 focus:border-slate-800'}`}/>
 
               <button type="button" onClick={handleCheckCreator} disabled={checkingEmail || !creatorEmail.trim()} className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium whitespace-nowrap disabled:opacity-50 transition-colors cursor-pointer">
@@ -328,8 +328,8 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
           </div>
 
           {creatorFound && (<div className={`p-3.5 rounded border text-xs space-y-2.5 transition-colors ${creatorFound.is_active
-                ? 'bg-white dark:bg-slate-900 border-emerald-300 dark:border-emerald-700'
-                : 'bg-white dark:bg-slate-900 border-rose-300 dark:border-rose-700'}`}>
+                ? 'bg-white dark:bg-slate-900 border-primary/40 dark:border-primary'
+                : 'bg-white dark:bg-slate-900 border-secondary/40 dark:border-secondary'}`}>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-sm text-slate-900 dark:text-white">
@@ -338,9 +338,9 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                   <span className="font-mono text-[10px] text-slate-500 font-medium">
                     ID #{creatorFound.id}
                   </span>
-                  {creatorFound.is_active ? (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  {creatorFound.is_active ? (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-primary/10 text-primary border border-primary/25">
                       Active &amp; Available
-                    </span>) : (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-rose-50 text-rose-700 border border-rose-200">
+                    </span>) : (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary/10 text-secondary border border-secondary/25">
                       Disabled / Inactive
                     </span>)}
                   {creatorFound.is_verified && (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
@@ -385,7 +385,7 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
               </div>
             </div>)}
 
-          {creatorError && (<div className="p-3 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs font-medium text-rose-700 dark:text-rose-300">
+          {creatorError && (<div className="p-3 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-xs font-medium text-secondary dark:text-secondary/80">
               {creatorError}
             </div>)}
         </div>
@@ -423,7 +423,7 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                         {currentPackage.name}
                       </span>
                       <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border ${currentPackage.is_public === false
-                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    ? 'bg-secondary/10 text-secondary border-secondary/25'
                     : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                         {currentPackage.is_public === false ? 'Custom Tier' : 'Public Tier'}
                       </span>
@@ -504,7 +504,7 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                   </label>
                   <div className="space-y-1.5">
                     <label className={`flex items-start gap-2 p-2 rounded border cursor-pointer transition-colors ${paymentStatus === 'PAID'
-                ? 'bg-emerald-50/70 border-emerald-300 text-emerald-900 dark:bg-emerald-950/30 dark:border-emerald-700 dark:text-emerald-200'
+                ? 'bg-primary/10 border-primary/40 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
                 : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'}`}>
                       <input type="radio" name="payment_status" value="PAID" checked={paymentStatus === 'PAID'} onChange={() => setPaymentStatus('PAID')} className="mt-0.5 cursor-pointer"/>
                       <div>
@@ -516,7 +516,7 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                     </label>
 
                     <label className={`flex items-start gap-2 p-2 rounded border cursor-pointer transition-colors ${paymentStatus === 'UNPAID'
-                ? 'bg-amber-50/70 border-amber-300 text-amber-900 dark:bg-amber-950/30 dark:border-amber-700 dark:text-amber-200'
+                ? 'bg-secondary/10 border-secondary/40 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
                 : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'}`}>
                       <input type="radio" name="payment_status" value="UNPAID" checked={paymentStatus === 'UNPAID'} onChange={() => setPaymentStatus('UNPAID')} className="mt-0.5 cursor-pointer"/>
                       <div>

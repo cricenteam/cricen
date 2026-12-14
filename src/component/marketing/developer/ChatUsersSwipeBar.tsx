@@ -5,9 +5,9 @@ import Image from 'next/image';
 const AVATAR_COLORS = [
     'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700',
     'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-600',
-    'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-    'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-    'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300 border-rose-200 dark:border-rose-900',
+    'bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border-primary/25 dark:border-primary',
+    'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border-secondary/25 dark:border-secondary',
+    'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border-secondary/25 dark:border-secondary',
 ];
 function getColorForName(name: any = '') {
     let hash = 0;
@@ -128,7 +128,7 @@ export default function ChatUsersSwipeBar({ users = [], activeId = null, onSelec
                     : 'border-slate-200 dark:border-slate-700 group-hover:border-slate-400'} ${isValidAvatar(avatarUrl) ? 'bg-slate-100 dark:bg-slate-800 overflow-hidden' : colorClass}`}>
                 {isValidAvatar(avatarUrl) ? (<Image src={avatarUrl} alt={name} width={40} height={40} unoptimized className="w-full h-full object-cover rounded pointer-events-none"/>) : (<span className="pointer-events-none">{initial}</span>)}
 
-                {user.unreadCount > 0 && (<span className="absolute -top-1 -right-1 text-[9px] font-medium px-1 rounded bg-rose-50 text-rose-700 border border-rose-200" title={`${user.unreadCount} unread`}>
+                {user.unreadCount > 0 && (<span className="absolute -top-1 -right-1 text-[9px] font-medium px-1 rounded bg-secondary/10 text-secondary border border-secondary/25" title={`${user.unreadCount} unread`}>
                     {user.unreadCount}
                   </span>)}
               </div>

@@ -29,7 +29,7 @@ export async function GET(request: any, { params }: any) {
 }
 export async function POST(request: any, { params }: any) {
     try {
-        const auth = await hasModulePermission(request, 'tasks');
+        const auth = await hasModulePermission(request, 'tasks', 'create');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Unauthorized' }, { status: auth.status || 401 });
         }
@@ -79,7 +79,7 @@ export async function POST(request: any, { params }: any) {
 }
 export async function DELETE(request: any, { params }: any) {
     try {
-        const auth = await hasModulePermission(request, 'tasks');
+        const auth = await hasModulePermission(request, 'tasks', 'delete');
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Unauthorized' }, { status: auth.status || 401 });
         }

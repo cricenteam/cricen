@@ -91,14 +91,13 @@ export async function GET(request: any) {
             return NextResponse.json({ success: false, error: 'websiteId is required.' }, { status: 400 });
         }
         const website: any = await verifyWebsiteOwnership(websiteId, sessionCreator, creatorId);
-        if (!website && !sessionCreator?.isDeveloper) {
+        if (!website) {
             return NextResponse.json({ success: false, error: 'Unauthorized or website not found.' }, { status: 403 });
         }
         const staffsRes = await queryDb(`SELECT ws.id, ws.website_id, ws.name, ws.email, ws.number, ws.phone, ws.address,
               ws.is_active, ws.is_registered, ws.is_two_factor_enabled, ws.grade_id,
               ws.failed_login_attempts, ws.locked_until, ws.last_login_at,
               ws.date_of_birth, ws.gender, ws.nid_number, ws.bio, ws.username,
-              ws.verification_token, ws.verification_token_expires,
               ws.created_at, ws.updated_at,
               gp.name AS grade_name, gp.basic_salary, gp.allowance
        FROM website_staffs ws
@@ -224,7 +223,9 @@ export async function POST(request: any) {
         verification_token, verification_token_expires
       )
       VALUES ($1, $2, $3, $4, $4, $5, $6, $7, $8, $9, TRUE, $10, 0, NULL, $11, $12)
-      RETURNING *`, [
+      RETURNING id, website_id, name, email, number, phone, address, is_active, is_registered,
+                is_two_factor_enabled, grade_id, date_of_birth, gender, nid_number, bio, username,
+                created_at, updated_at`, [
             websiteId,
             cleanName,
             cleanEmail,
@@ -316,7 +317,6 @@ export async function POST(request: any) {
             emailSent,
             smsSent: false,
             setupUrl,
-            verificationToken,
         });
     }
     catch (error: any) {
@@ -522,7 +522,9 @@ export async function PUT(request: any) {
            bio = COALESCE($6, bio),
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $7 AND website_id = $8
-       RETURNING *`, [
+       RETURNING id, website_id, name, email, number, phone, address, is_active, is_registered,
+                 is_two_factor_enabled, grade_id, date_of_birth, gender, nid_number, bio, username,
+                 created_at, updated_at`, [
             cleanName || null,
             cleanEmail || null,
             cleanNumber || null,

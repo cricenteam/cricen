@@ -23,6 +23,7 @@ export default function ContactDetailPage({ params }: any) {
     const [notesSaving, setNotesSaving] = useState<any>(false);
     const [statusLoading, setStatusLoading] = useState<any>(false);
     const [deleting, setDeleting] = useState<any>(false);
+    const [confirmDeleteEntity, setConfirmDeleteEntity] = useState<boolean>(false);
     const [actionNotice, setActionNotice] = useState<any>({ text: '', type: '' });
     const notify = (text: any, type: any = 'success') => {
         setActionNotice({ text, type });
@@ -154,9 +155,7 @@ export default function ContactDetailPage({ params }: any) {
             notify('Access denied: Permission contacts required to delete.', 'error');
             return;
         }
-        if (!true) {
-            return;
-        }
+        
         setDeleting(true);
         try {
             const res = await fetch(`/api/marketing/developer/contacts/${contact.id}`, {
@@ -198,8 +197,8 @@ export default function ContactDetailPage({ params }: any) {
     const isReplied = ['replied', 'resolved', 'closed'].includes(String(statusVal).toLowerCase());
     return (<div className="w-full space-y-4">
       {actionNotice.text && (<div className={`p-3 rounded flex items-center justify-between text-xs font-medium transition-all ${actionNotice.type === 'error'
-                ? 'bg-rose-50 border border-rose-200 text-rose-800 dark:bg-rose-950 dark:border-rose-900 dark:text-rose-300'
-                : 'bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-950 dark:border-emerald-900 dark:text-emerald-300'}`}>
+                ? 'bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+                : 'bg-primary/10 border border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
           <span>{actionNotice.text}</span>
           <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-slate-500 hover:text-slate-700 cursor-pointer">
             Dismiss
@@ -219,8 +218,8 @@ export default function ContactDetailPage({ params }: any) {
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">{contact.subject}</h1>
             <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border uppercase ${isReplied
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'
-            : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800'}`}>
+            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
+            : 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'}`}>
               {statusVal}
             </span>
           </div>
@@ -246,9 +245,9 @@ export default function ContactDetailPage({ params }: any) {
             Refresh
           </button>
 
-          {canDelete && (<button type="button" disabled={deleting} onClick={handleDelete} className="px-2.5 py-1 rounded border border-rose-200 dark:border-rose-900 text-rose-600 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+          {canDelete && (confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDelete} className="px-2.5 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">Confirm Delete</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="px-2.5 py-1 rounded border border-slate-300 text-slate-600 text-xs cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary text-secondary bg-secondary/10 dark:bg-secondary/90 hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
               Delete
-            </button>)}
+            </button>))}
         </div>
       </div>
 

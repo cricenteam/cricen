@@ -5,6 +5,7 @@ import LoadingScreen from 'src/component/common/LoadingScreen';
 export default function AdminLeadsPage() {
     const [leads, setLeads] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [showForm, setShowForm] = useState<any>(false);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [deletingId, setDeletingId] = useState<any>(null);
@@ -28,8 +29,7 @@ export default function AdminLeadsPage() {
         fetchLeads();
     }, []);
     const handleDelete = async (id: any) => {
-        if (!true)
-            return;
+        
         setDeletingId(id);
         try {
             const res = await fetch(`/api/marketing/developer/leads?id=${id}`, {
@@ -128,11 +128,11 @@ export default function AdminLeadsPage() {
                     <td className="py-2.5 text-slate-500 text-[11px]">{l.source || 'WEBSITE'}</td>
                     <td className="py-2.5">
                       <span className={`inline-flex items-center px-1.5 py-0.2 rounded border text-[9px] font-medium ${l.status === 'QUALIFIED'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                ? 'bg-primary/10 text-primary border-primary/25'
                 : l.status === 'CONTACTED'
-                    ? 'bg-blue-50 text-blue-700 border-blue-200'
+                    ? 'bg-primary/10 text-primary border-primary/25'
                     : l.status === 'NEW'
-                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                        ? 'bg-secondary/10 text-secondary border-secondary/25'
                         : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                         {l.status}
                       </span>
@@ -141,9 +141,9 @@ export default function AdminLeadsPage() {
                       {l.created_at ? new Date(l.created_at).toLocaleDateString() : '—'}
                     </td>
                     <td className="py-2.5 text-right whitespace-nowrap">
-                      <button type="button" disabled={deletingId === l.id} onClick={() => handleDelete(l.id)} className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition-colors cursor-pointer">
+                      {confirmInlineDeleteKey === ("handleDelete:" + String(l.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(l.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(l.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer">
                         Delete
-                      </button>
+                      </button>)}
                     </td>
                   </tr>)))}
             </tbody>

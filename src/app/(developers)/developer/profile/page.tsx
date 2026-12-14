@@ -200,8 +200,8 @@ export default function DeveloperProfilePage() {
     }
     return (<div className="w-full space-y-4">
       {feedback.message && (<div className={`p-3 rounded border text-xs font-normal flex items-center justify-between ${feedback.type === 'error'
-                ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
-                : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'}`}>
+                ? 'bg-secondary/10 dark:bg-secondary/90 border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80'
+                : 'bg-primary/10 dark:bg-primary/90 border-primary/25 dark:border-primary text-primary dark:text-primary/80'}`}>
           <span>{feedback.message}</span>
           <button type="button" onClick={() => setFeedback({ type: '', message: '' })} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 cursor-pointer">
             Dismiss
@@ -222,7 +222,7 @@ export default function DeveloperProfilePage() {
               <span className="text-[10px] font-normal uppercase px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
                 {profile?.role_name || profile?.role || 'Developer'}
               </span>
-              <span className="text-[10px] font-normal text-emerald-700 dark:text-emerald-400">
+              <span className="text-[10px] font-normal text-primary dark:text-primary">
                 {profile?.email_verified ? 'Verified' : 'Unverified'}
               </span>
             </div>
@@ -323,7 +323,7 @@ export default function DeveloperProfilePage() {
             <h2 className="text-sm font-medium text-slate-900 dark:text-white">
               Active Sessions ({sessionsList.length})
             </h2>
-            {sessionsList.length > 1 && (<button type="button" onClick={() => handleRevokeSession(null, true)} disabled={revokingSessionId === 'others'} className="text-xs font-normal text-rose-600 dark:text-rose-400 hover:underline disabled:opacity-50 cursor-pointer">
+            {sessionsList.length > 1 && (<button type="button" onClick={() => handleRevokeSession(null, true)} disabled={revokingSessionId === 'others'} className="text-xs font-normal text-secondary dark:text-secondary hover:underline disabled:opacity-50 cursor-pointer">
                 {revokingSessionId === 'others' ? 'Revoking...' : 'Revoke Other Sessions'}
               </button>)}
           </div>
@@ -347,7 +347,7 @@ export default function DeveloperProfilePage() {
                     </p>
                   </div>
 
-                  {!sess.is_current && (<button type="button" disabled={revokingSessionId === sess.id} onClick={() => handleRevokeSession(sess.id)} className="text-xs font-normal text-rose-600 dark:text-rose-400 hover:underline disabled:opacity-50 cursor-pointer">
+                  {!sess.is_current && (<button type="button" disabled={revokingSessionId === sess.id} onClick={() => handleRevokeSession(sess.id)} className="text-xs font-normal text-secondary dark:text-secondary hover:underline disabled:opacity-50 cursor-pointer">
                       {revokingSessionId === sess.id ? 'Revoking...' : 'Revoke'}
                     </button>)}
                 </div>)))}
@@ -368,8 +368,8 @@ export default function DeveloperProfilePage() {
                   {recentLogins.slice(0, 5).map((log: any) => (<tr key={log.id}>
                       <td className="py-1.5">
                         <span className={log.status === 'Success'
-                ? 'text-emerald-700 dark:text-emerald-400'
-                : 'text-rose-700 dark:text-rose-400'}>
+                ? 'text-primary dark:text-primary'
+                : 'text-secondary dark:text-secondary'}>
                           {log.status}
                         </span>
                       </td>
@@ -383,8 +383,7 @@ export default function DeveloperProfilePage() {
         </div>
       </div>
 
-      {editModalOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 max-w-lg w-full p-4 space-y-4 max-h-[90vh] overflow-y-auto">
+      {editModalOpen && (<div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full p-4 space-y-4 shadow-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-sm font-medium text-slate-900 dark:text-white">Edit Profile Details</h3>
               <button type="button" onClick={handleCloseEdit} className="text-xs font-normal text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
@@ -393,10 +392,10 @@ export default function DeveloperProfilePage() {
             </div>
 
             {modalFeedback.message && (<div className={`p-2.5 rounded text-xs font-normal ${modalFeedback.type === 'error'
-                    ? 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
+                    ? 'bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80'
                     : modalFeedback.type === 'info'
-                        ? 'bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-300'
-                        : 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'}`}>
+                        ? 'bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80'
+                        : 'bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80'}`}>
                 {modalFeedback.message}
               </div>)}
 
@@ -461,15 +460,15 @@ export default function DeveloperProfilePage() {
                   </div>)}
               </div>
 
-              {otpRequired && (<div className="p-3 rounded border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 space-y-2">
+              {otpRequired && (<div className="p-3 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-indigo-900 dark:text-indigo-300">
+                    <span className="text-xs font-medium text-primary dark:text-primary/80">
                       Security Verification Code Required
                     </span>
                     <button type="button" onClick={() => {
                     setOtpRequired(false);
                     setOtpCode('');
-                }} className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                }} className="text-[11px] text-primary dark:text-primary hover:underline cursor-pointer">
                       Cancel OTP
                     </button>
                   </div>
@@ -493,7 +492,6 @@ export default function DeveloperProfilePage() {
                 </button>
               </div>
             </form>
-          </div>
         </div>)}
     </div>);
 }

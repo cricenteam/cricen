@@ -67,15 +67,15 @@ export default function Package({
         <div
             className={`relative rounded-xl p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 select-text ${
                 isWishlisted
-                    ? 'bg-white dark:bg-slate-900 border-2 border-emerald-500 '
+                    ? 'bg-white dark:bg-slate-900 border-2 border-primary '
                     : isPopular
                         ? 'bg-white dark:bg-slate-900 border-2 border-primary  z-10'
                         : 'bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-secondary/40 dark:hover:border-secondary/40'
             }`}
         >
             {isWishlisted ? (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold uppercase tracking-wider shadow-lg flex items-center gap-1.5 z-20">
-                    <BiSolidHeart className="text-xs text-rose-300" />
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-wider shadow-lg flex items-center gap-1.5 z-20">
+                    <BiSolidHeart className="text-xs text-white" />
                     <span>In Your Wishlist</span>
                 </div>
             ) : isPopular ? (
@@ -95,14 +95,14 @@ export default function Package({
                 title={isWishlisted ? 'Remove from your saved wishlist' : 'Save package to wishlist'}
                 className={`absolute top-6 right-6 p-2 rounded-2xl border transition-all cursor-pointer z-20 ${
                     isWishlisted
-                        ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 shadow-xs'
-                        : 'bg-white/80 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-500 hover:border-rose-300 hover:bg-rose-50/50'
+                        ? 'bg-secondary/10 border-secondary/30 text-secondary shadow-xs'
+                        : 'bg-white/80 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-secondary hover:border-secondary/40 hover:bg-secondary/5'
                 }`}
             >
                 {wishlistLoading ? (
                     <div className="loader loader-sm" />
                 ) : isWishlisted ? (
-                    <BiSolidHeart className="text-base text-rose-500 animate-scale-up" />
+                    <BiSolidHeart className="text-base text-secondary animate-scale-up" />
                 ) : (
                     <BiHeart className="text-base" />
                 )}
@@ -194,7 +194,7 @@ export default function Package({
                 {isWishlisted ? (
                     <Link
                         href="/creator/checkout"
-                        className="w-full py-3 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white "
+                        className="w-full py-3 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer bg-primary hover:bg-primary-dark text-white "
                     >
                         <span>Proceed to Check Out &rarr;</span>
                     </Link>

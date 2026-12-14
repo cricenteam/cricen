@@ -13,6 +13,7 @@ export default function DeveloperTasksPage() {
     const [developers, setDevelopers] = useState<any>([]);
     const [canManage, setCanManage] = useState<any>(false);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [statusFilter, setStatusFilter] = useState<any>('ALL');
     const [priorityFilter, setPriorityFilter] = useState<any>('ALL');
     const [assigneeFilter, setAssigneeFilter] = useState<any>('ALL');
@@ -128,8 +129,7 @@ export default function DeveloperTasksPage() {
         }
     };
     const handleDeleteTask = async (taskId: any) => {
-        if (!true)
-            return;
+        
         try {
             const res = await fetch(`/api/marketing/developer/tasks/${taskId}`, { method: 'DELETE' });
             const data = await res.json();
@@ -171,8 +171,7 @@ export default function DeveloperTasksPage() {
         }
     };
     const handleDeleteComment = async (commentId: any) => {
-        if (!true)
-            return;
+        
         try {
             const res = await fetch(`/api/marketing/developer/tasks/${selectedTask.id}/comments?comment_id=${commentId}`, {
                 method: 'DELETE',
@@ -189,9 +188,9 @@ export default function DeveloperTasksPage() {
     const getPriorityStyle = (priority: any) => {
         switch (String(priority || '').toUpperCase()) {
             case 'URGENT':
-                return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900';
+                return 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary';
             case 'HIGH':
-                return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900';
+                return 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary';
             case 'MEDIUM':
                 return 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
             case 'LOW':
@@ -202,8 +201,8 @@ export default function DeveloperTasksPage() {
     };
     if (!isAuthorized && user) {
         return (<div className="min-h-[60vh] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/40 rounded p-6 text-center">
-          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center text-xl">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiShield />
           </div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Access Restricted</h2>
@@ -450,7 +449,7 @@ export default function DeveloperTasksPage() {
                       <button type="button" onClick={(e: any) => {
                     e.stopPropagation();
                     handleDeleteTask(task.id);
-                }} className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer" title="Delete task">
+                }} className="text-secondary hover:text-secondary p-1 cursor-pointer" title="Delete task">
                         <FiTrash2 />
                       </button>
                     </td>
@@ -474,9 +473,9 @@ export default function DeveloperTasksPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => handleDeleteTask(selectedTask.id)} className="p-1.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/40 dark:hover:bg-rose-950/40 text-xs cursor-pointer" title="Delete task">
+              {confirmInlineDeleteKey === ("handleDeleteTask:" + String(selectedTask.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteTask(selectedTask.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteTask:" + String(selectedTask.id))} className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 dark:border-secondary dark:hover:bg-secondary/90 text-xs cursor-pointer" title="Delete task">
                 <FiTrash2 />
-              </button>
+              </button>)}
               <button type="button" onClick={() => setSelectedTask(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer px-2 py-1">
                 Close Panel
               </button>
@@ -511,9 +510,9 @@ export default function DeveloperTasksPage() {
                           </span>
                           <div className="flex items-center gap-2">
                             <span>{new Date(c.created_at).toLocaleDateString()}</span>
-                            <button type="button" onClick={() => handleDeleteComment(c.id)} className="text-rose-500 hover:text-rose-700 cursor-pointer" title="Delete comment">
+                            {confirmInlineDeleteKey === ("handleDeleteComment:" + String(c.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteComment(c.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteComment:" + String(c.id))} className="text-secondary hover:text-secondary cursor-pointer" title="Delete comment">
                               ✕
-                            </button>
+                            </button>)}
                           </div>
                         </div>
                         <p className="text-xs text-slate-800 dark:text-slate-200">{c.comment}</p>

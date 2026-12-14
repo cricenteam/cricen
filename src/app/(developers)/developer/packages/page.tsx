@@ -37,6 +37,7 @@ export default function AdminPackagesPage() {
     const router = useRouter();
     const [packages, setPackages] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [statusFilter, setStatusFilter] = useState<any>('ALL');
     const [visibilityFilter, setVisibilityFilter] = useState<any>('ALL');
@@ -97,9 +98,7 @@ export default function AdminPackagesPage() {
             showFeedback('Access Denied: Delete permission required for packages.');
             return;
         }
-        if (!true) {
-            return;
-        }
+        
         setDeletingId(id);
         try {
             const res = await fetch('/api/marketing/developer/packages', {
@@ -180,7 +179,7 @@ export default function AdminPackagesPage() {
             <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
               Billing
             </span>
-            {!canCreate && !canEdit && !canDelete && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-amber-50 text-amber-700 border-amber-200">
+            {!canCreate && !canEdit && !canDelete && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
                 Read-Only
               </span>)}
           </div>
@@ -200,11 +199,11 @@ export default function AdminPackagesPage() {
         </div>
       </div>
 
-      {!canCreate && !canEdit && !canDelete && (<div className="bg-amber-50 border border-amber-200 text-amber-800 rounded p-3 text-xs">
+      {!canCreate && !canEdit && !canDelete && (<div className="bg-secondary/10 border border-secondary/25 text-secondary rounded p-3 text-xs">
           You are currently viewing subscription packages in read-only mode.
         </div>)}
 
-      {feedback && (<div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded font-medium">
+      {feedback && (<div className="p-3 bg-primary/10 border border-primary/25 text-primary text-xs rounded font-medium">
           {feedback}
         </div>)}
 
@@ -225,7 +224,7 @@ export default function AdminPackagesPage() {
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
           <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">Active Tiers</div>
-          <div className="text-base font-semibold text-emerald-600 dark:text-emerald-400 mt-1">{activePackages}</div>
+          <div className="text-base font-semibold text-primary dark:text-primary mt-1">{activePackages}</div>
           <p className="text-[11px] text-slate-400 mt-0.5">Published for checkout</p>
         </div>
 
@@ -321,12 +320,12 @@ export default function AdminPackagesPage() {
                             </Link>) : (<span className="font-medium text-slate-900 dark:text-white block truncate">
                               {pkg.name}
                             </span>)}
-                          {pkg.is_public === false ? (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200">
+                          {pkg.is_public === false ? (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary border border-secondary/25">
                               Custom Plan
                             </span>) : (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                               Public
                             </span>)}
-                          {pkg.is_popular && (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border border-purple-200">
+                          {pkg.is_popular && (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary border border-secondary/25">
                               Popular
                             </span>)}
                         </div>
@@ -374,17 +373,17 @@ export default function AdminPackagesPage() {
                       <td className="py-2.5">
                         <div className="flex flex-wrap items-center gap-1 max-w-xs">
                           <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_student_panel !== false
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    ? 'bg-primary/10 text-primary border-primary/25'
                     : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
                             Student
                           </span>
                           <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_teacher_panel !== false
-                    ? 'bg-blue-50 text-blue-700 border-blue-200'
+                    ? 'bg-primary/10 text-primary border-primary/25'
                     : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
                             Teacher
                           </span>
                           <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_custom_domain
-                    ? 'bg-purple-50 text-purple-700 border-purple-200'
+                    ? 'bg-secondary/10 text-secondary border-secondary/25'
                     : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
                             Custom Domain
                           </span>
@@ -393,13 +392,13 @@ export default function AdminPackagesPage() {
 
                       <td className="py-2.5">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 border border-primary/25 dark:border-primary">
                             {controlCount} Control
                           </span>
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 border border-primary/25 dark:border-primary">
                             {homeCount} Home
                           </span>
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 border border-secondary/25 dark:border-secondary">
                             {featuresCount} Features
                           </span>
                         </div>
@@ -407,7 +406,7 @@ export default function AdminPackagesPage() {
 
                       <td className="py-2.5">
                         <button type="button" disabled={togglingId === pkg.id || !canEdit} onClick={() => handleToggleStatus(pkg)} className={`inline-flex items-center px-1.5 py-0.2 rounded border text-[9px] font-medium transition-colors ${!canEdit ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'} ${isRowActive
-                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200'
+                    ? 'bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary border-primary/25'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200'}`} title={canEdit ? 'Click to toggle status' : 'Edit permission required to toggle status'}>
                           {togglingId === pkg.id ? 'Updating...' : isRowActive ? 'Active' : 'Disabled'}
                         </button>
@@ -423,9 +422,9 @@ export default function AdminPackagesPage() {
                               Edit
                             </Link>)}
 
-                          {canDelete && (<button type="button" disabled={deletingId === pkg.id} onClick={() => handleDelete(pkg.id, pkg.name)} className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+                          {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(pkg.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(pkg.id, pkg.name); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(pkg.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
                               Delete
-                            </button>)}
+                            </button>))}
                         </div>
                       </td>
                     </tr>);

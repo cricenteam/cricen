@@ -51,7 +51,7 @@ export default function CreatorUpdatesPage() {
           <div className="flex items-center gap-2">
             <h1 className="text-base font-medium text-slate-900">Platform Updates & Changelog</h1>
             {unreadCount > 0 && (
-              <span className="px-2 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-medium">
+              <span className="px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/25 text-[10px] font-medium">
                 {unreadCount} new
               </span>
             )}
@@ -103,7 +103,7 @@ export default function CreatorUpdatesPage() {
                 <div className="flex items-center gap-2">
                   {!up.is_read ? (
                     <>
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200">
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/25">
                         New
                       </span>
                       <button

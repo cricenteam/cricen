@@ -9,7 +9,6 @@ export async function GET(request: any) {
         let query = `
       SELECT 
         b.id,
-        b.developer_id,
         b.title,
         b.slug,
         b.excerpt,
@@ -74,8 +73,12 @@ export async function GET(request: any) {
             params.push(slug.trim());
         }
         else if (id) {
+            const numId = Number(id);
+            if (!Number.isInteger(numId) || numId <= 0) {
+                return NextResponse.json({ success: false, error: 'Invalid article ID.' }, { status: 400 });
+            }
             query += ` AND b.id = $${idx++}`;
-            params.push(Number(id));
+            params.push(numId);
         }
         if (search && search.trim()) {
             query += ` AND (LOWER(b.title) LIKE $${idx} OR LOWER(COALESCE(b.excerpt, '')) LIKE $${idx})`;
@@ -99,6 +102,6 @@ export async function GET(request: any) {
     }
     catch (error: any) {
         console.error('Public blogs GET error:', error);
-        return NextResponse.json({ success: false, error: error.message, blogs: [] }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to load blog articles.', blogs: [] }, { status: 500 });
     }
 }

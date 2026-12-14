@@ -8,6 +8,7 @@ export default function RolesPage() {
     const [permissions, setPermissions] = useState<any>({});
     const [developers, setDevelopers] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [actionNotice, setActionNotice] = useState<any>({ text: '', type: 'info' });
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [expandedRoleIds, setExpandedRoleIds] = useState<any>([]);
@@ -147,9 +148,7 @@ export default function RolesPage() {
             setActionNotice({ text: 'System roles are protected and cannot be deleted.', type: 'error' });
             return;
         }
-        if (!true) {
-            return;
-        }
+        
         try {
             const res = await fetch(`/api/marketing/developer/roles?id=${role.id}`, {
                 method: 'DELETE',
@@ -327,9 +326,9 @@ export default function RolesPage() {
     }, [modules, permsSearch]);
     return (<div className="w-full space-y-4">
       {actionNotice.text && (<div className={`p-3 rounded border text-xs font-normal flex items-center justify-between ${actionNotice.type === 'error'
-                ? 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300'
+                ? 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
                 : actionNotice.type === 'success'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300'
+                    ? 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
                     : 'bg-slate-50 border-slate-200 text-slate-800 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200'}`}>
           <span>{actionNotice.text}</span>
           <button type="button" onClick={() => setActionNotice({ text: '', type: 'info' })} className="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 ml-2 cursor-pointer font-medium">
@@ -417,7 +416,7 @@ export default function RolesPage() {
                           </div>
                           <div className="w-28 min-w-[100px] pr-3 shrink-0">
                             <span className={`text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border ${role.is_system
-                    ? 'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-950/40 dark:border-indigo-800 dark:text-indigo-300'
+                    ? 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
                     : 'bg-slate-100 border-slate-200 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'}`}>
                               {role.is_system ? 'System' : 'Custom'}
                             </span>
@@ -429,14 +428,14 @@ export default function RolesPage() {
                           </div>
                           <div className="w-36 min-w-[120px] pr-3 shrink-0">
                             <button type="button" onClick={() => handleOpenPermsModal(role)} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[11px] font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                              <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
                               <span>{allowedMods} / {modules.length} Modules</span>
                             </button>
                           </div>
                           <div className="w-24 min-w-[80px] pr-3 shrink-0">
                             <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${isActive
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300'
-                    : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300'}`}>
+                    ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:border-primary dark:text-primary/80'
+                    : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'}`}>
                               {isActive ? 'Active' : 'Inactive'}
                             </span>
                           </div>
@@ -456,9 +455,9 @@ export default function RolesPage() {
                               <button type="button" onClick={() => handleOpenEditRole(role)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs cursor-pointer font-medium">
                                 Edit
                               </button>
-                              {!role.is_system && (<button type="button" onClick={() => handleDeleteRole(role)} className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs cursor-pointer font-medium">
+                              {!role.is_system && (confirmInlineDeleteKey === ("handleDeleteRole:" + String(role.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteRole(role); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteRole:" + String(role.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs cursor-pointer font-medium">
                                   Delete
-                                </button>)}
+                                </button>))}
                             </div>
                           </div>
                         </div>
@@ -503,9 +502,9 @@ export default function RolesPage() {
                         const p = rolePerms[m.slug] || {};
                         return (<span key={m.slug} className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
                                           <span>{m.name}</span>
-                                          {p.can_create && <span className="text-[8px] px-1 rounded bg-blue-100 text-blue-800">C</span>}
-                                          {p.can_edit && <span className="text-[8px] px-1 rounded bg-amber-100 text-amber-800">E</span>}
-                                          {p.can_delete && <span className="text-[8px] px-1 rounded bg-rose-100 text-rose-800">D</span>}
+                                          {p.can_create && <span className="text-[8px] px-1 rounded bg-primary/10 text-primary">C</span>}
+                                          {p.can_edit && <span className="text-[8px] px-1 rounded bg-secondary/10 text-secondary">E</span>}
+                                          {p.can_delete && <span className="text-[8px] px-1 rounded bg-secondary/10 text-secondary">D</span>}
                                         </span>);
                     })) : (<span className="text-xs text-slate-400">No modules permitted for this role.</span>)}
                               </div>
@@ -534,7 +533,7 @@ export default function RolesPage() {
               </button>
             </div>
 
-            {roleError && (<div className="p-2.5 rounded bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+            {roleError && (<div className="p-2.5 rounded bg-secondary/10 border border-secondary/25 text-secondary text-xs">
                 {roleError}
               </div>)}
 
@@ -543,7 +542,7 @@ export default function RolesPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Role Name <span className="text-rose-600">*</span>
+                  Role Name <span className="text-secondary">*</span>
                 </label>
                 <input type="text" name="role_name" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={roleForm.name} onChange={(e: any) => setRoleForm({ ...roleForm, name: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               </div>
@@ -591,7 +590,7 @@ export default function RolesPage() {
               </button>
             </div>
 
-            {permsError && (<div className="m-4 p-3 rounded bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+            {permsError && (<div className="m-4 p-3 rounded bg-secondary/10 border border-secondary/25 text-secondary text-xs">
                 {permsError}
               </div>)}
 

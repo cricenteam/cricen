@@ -10,6 +10,7 @@ export default function UpdateDetailPage({ params }: any) {
     const [update, setUpdate] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
     const [deleting, setDeleting] = useState<any>(false);
+    const [confirmDeleteEntity, setConfirmDeleteEntity] = useState<boolean>(false);
     const [saving, setSaving] = useState<any>(false);
     const [error, setError] = useState<any>('');
     const [successMsg, setSuccessMsg] = useState<any>('');
@@ -104,9 +105,7 @@ export default function UpdateDetailPage({ params }: any) {
         }
     };
     const handleDelete = async () => {
-        if (!true) {
-            return;
-        }
+        
         try {
             setDeleting(true);
             const res = await fetch(`/api/marketing/developer/updates/${encodeURIComponent(slug)}`, {
@@ -131,8 +130,8 @@ export default function UpdateDetailPage({ params }: any) {
         return <LoadingScreen fullScreen={false} label="Loading product update..."/>;
     }
     if (error || !update) {
-        return (<div className="w-full bg-white border border-slate-200 rounded p-6 text-center space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Update Not Found</h2>
+        return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center space-y-3">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Update Not Found</h2>
         <p className="text-xs text-slate-500">{error || 'The requested release could not be loaded.'}</p>
         <Link href="/developer/updates" className="inline-flex items-center px-3 py-1.5 rounded bg-slate-900 text-white text-xs font-medium">
           Back to Updates
@@ -140,60 +139,60 @@ export default function UpdateDetailPage({ params }: any) {
       </div>);
     }
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
             <Link href="/developer" className="hover:text-slate-800">Dashboard</Link>
             <span>/</span>
             <Link href="/developer/updates" className="hover:text-slate-800">Updates</Link>
             <span>/</span>
-            <span className="text-slate-900 font-medium">{update.version}</span>
+            <span className="text-slate-900 dark:text-white font-medium">{update.version}</span>
           </div>
-          <h1 className="text-base font-semibold text-slate-900">
+          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
             Edit Release: {update.version} - &ldquo;{update.title}&rdquo;
           </h1>
         </div>
 
         <div className="flex items-center gap-2">
-          {update.slug && (<Link href={`/updates/${update.slug}`} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">
+          {update.slug && (<Link href={`/updates/${update.slug}`} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
               View Public
             </Link>)}
 
-          <button type="button" disabled={deleting} onClick={handleDelete} className="px-3 py-1.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium disabled:opacity-50 cursor-pointer">
+          {confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDelete} className="px-2.5 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">Confirm Delete</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-xs cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-3 py-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium disabled:opacity-50 cursor-pointer">
             {deleting ? 'Deleting...' : 'Delete'}
-          </button>
+          </button>)}
         </div>
       </div>
 
-      {successMsg && (<div className="p-3 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs">
+      {successMsg && (<div className="p-3 rounded bg-primary/10 text-primary border border-primary/25 text-xs">
           {successMsg}
         </div>)}
 
-      {error && (<div className="p-3 rounded bg-rose-50 text-rose-700 border border-rose-200 text-xs">
+      {error && (<div className="p-3 rounded bg-secondary/10 text-secondary border border-secondary/25 text-xs">
           {error}
         </div>)}
 
-      <div className="bg-white border border-slate-200 rounded p-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <form onSubmit={handleSaveEdit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <div className="sm:col-span-4">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Version Tag <span className="text-rose-600">*</span>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Version Tag <span className="text-secondary">*</span>
               </label>
-              <input type="text" required value={editForm.version} onChange={(e: any) => setEditForm({ ...editForm, version: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 font-mono focus:outline-none focus:border-slate-800"/>
+              <input type="text" required value={editForm.version} onChange={(e: any) => setEditForm({ ...editForm, version: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div className="sm:col-span-4">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Release Date
               </label>
-              <input type="date" value={editForm.release_date} onChange={(e: any) => setEditForm({ ...editForm, release_date: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 font-mono focus:outline-none focus:border-slate-800"/>
+              <input type="date" value={editForm.release_date} onChange={(e: any) => setEditForm({ ...editForm, release_date: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div className="sm:col-span-4 flex items-end pb-1">
               <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" checked={editForm.is_published} onChange={(e: any) => setEditForm({ ...editForm, is_published: e.target.checked })} className="rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
-                <span className="text-xs text-slate-700 font-normal">
+                <input type="checkbox" checked={editForm.is_published} onChange={(e: any) => setEditForm({ ...editForm, is_published: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+                <span className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                   Published publicly
                 </span>
               </label>
@@ -201,28 +200,28 @@ export default function UpdateDetailPage({ params }: any) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Release Title <span className="text-rose-600">*</span>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Release Title <span className="text-secondary">*</span>
             </label>
-            <input type="text" required value={editForm.title} onChange={(e: any) => setEditForm({ ...editForm, title: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+            <input type="text" required value={editForm.title} onChange={(e: any) => setEditForm({ ...editForm, title: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Release Summary
             </label>
-            <textarea rows={3} value={editForm.description} onChange={(e: any) => setEditForm({ ...editForm, description: e.target.value })} className="w-full bg-white border border-slate-300 rounded p-3 text-xs text-slate-900 focus:outline-none focus:border-slate-800 leading-relaxed font-sans"/>
+            <textarea rows={3} value={editForm.description} onChange={(e: any) => setEditForm({ ...editForm, description: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800 leading-relaxed font-sans"/>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Changelog / Detailed Release Notes
             </label>
-            <textarea rows={6} value={editForm.changelog} onChange={(e: any) => setEditForm({ ...editForm, changelog: e.target.value })} className="w-full bg-white border border-slate-300 rounded p-3 text-xs text-slate-900 font-mono focus:outline-none focus:border-slate-800 leading-relaxed"/>
+            <textarea rows={6} value={editForm.changelog} onChange={(e: any) => setEditForm({ ...editForm, changelog: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800 leading-relaxed"/>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-            <Link href="/developer/updates" className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <Link href="/developer/updates" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
               Cancel
             </Link>
             <button type="submit" disabled={saving} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">

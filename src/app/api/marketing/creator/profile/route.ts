@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getCreatorSession, hashPassword, comparePassword, generateToken, setCreatorSessionCookie } from 'src/lib/middleware/creator';
-import { inspectMalwareAndAttacks, generateSecureOtp, checkOtpDispatchRateLimit, recordOtpDispatch, getClientIp, } from 'src/lib/security/shield';
+import { getCreatorSession, getCreatorRequestToken, hashPassword, comparePassword, generateToken, setCreatorSessionCookie } from 'src/lib/middleware/creator';
+import { inspectMalwareAndAttacks, generateSecureOtp, checkOtpDispatchRateLimit, recordOtpDispatch, getClientIp } from 'src/lib/security/shield';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { SITE_NAME } from 'src/lib/database/secret';
+import { invalidateCreatorCache, invalidatePanelSessionByToken, invalidatePanelSessionsByTag } from 'src/lib/redis/redisClient';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export async function GET(request: any) {
     try {
@@ -182,6 +183,10 @@ export async function handleProfileAction(body: any, sessionCreator: any, reques
             return NextResponse.json({ success: false, error: 'Creator not found' }, { status: 404 });
         }
         const updatedCreator = res.rows[0];
+        await invalidateCreatorCache(creatorId, currentEmail);
+        if (emailChanged && newEmail) {
+            await invalidateCreatorCache(creatorId, newEmail);
+        }
         const response = NextResponse.json({
             success: true,
             creator: updatedCreator,
@@ -189,13 +194,17 @@ export async function handleProfileAction(body: any, sessionCreator: any, reques
         });
         if (emailChanged) {
             try {
+                const oldToken = (await getCreatorRequestToken(request)) || '';
                 const refreshedToken = generateToken({
                     id: Number(updatedCreator.id),
                     email: updatedCreator.email,
                     role: 'creator',
                     type: 'creator',
                 });
-                await queryDb('UPDATE creator_login_sessions SET token = $1 WHERE creator_id = $2 AND is_active = TRUE', [refreshedToken, updatedCreator.id]).catch(() => { });
+                if (oldToken) {
+                    await queryDb('UPDATE creator_login_sessions SET token = $1, updated_at = CURRENT_TIMESTAMP WHERE creator_id = $2 AND token = $3 AND is_active = TRUE', [refreshedToken, updatedCreator.id, oldToken]).catch(() => { });
+                    await invalidatePanelSessionByToken('creator', oldToken);
+                }
                 await setCreatorSessionCookie(response, refreshedToken);
             }
             catch (cookieErr: any) {
@@ -222,6 +231,7 @@ export async function handleProfileAction(body: any, sessionCreator: any, reques
         }
         const newHash = await hashPassword(newPassword);
         await queryDb('UPDATE creators SET password = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [newHash, creatorId]);
+        await invalidateCreatorCache(creatorId, sessionCreator.email);
         return NextResponse.json({ success: true, message: 'Password updated successfully.' });
     }
     if (action === 'toggle_2fa') {
@@ -231,6 +241,7 @@ export async function handleProfileAction(body: any, sessionCreator: any, reques
            updated_at = CURRENT_TIMESTAMP 
        WHERE id = $2 
        RETURNING COALESCE(two_factor_enabled, false) AS two_factor_enabled`, [enabled, creatorId]);
+        await invalidateCreatorCache(creatorId, sessionCreator.email);
         return NextResponse.json({
             success: true,
             two_factor_enabled: Boolean(res.rows[0]?.two_factor_enabled),
@@ -238,7 +249,7 @@ export async function handleProfileAction(body: any, sessionCreator: any, reques
         });
     }
     if (action === 'list_sessions') {
-        const currentToken = sessionCreator?.token || '';
+        const currentToken = (await getCreatorRequestToken(request)) || '';
         const sessionRes = await queryDb(`SELECT id, ip_address, user_agent, expires_at, last_active_at, created_at,
               CASE WHEN token = $2 THEN true ELSE false END AS is_current
        FROM creator_login_sessions
@@ -262,13 +273,15 @@ export async function handleProfileAction(body: any, sessionCreator: any, reques
         await queryDb(`UPDATE creator_login_sessions
        SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP
        WHERE creator_id = $1 AND id = $2`, [creatorId, sessionId]);
+        await invalidatePanelSessionsByTag('creator', `creator:${creatorId}`);
         return NextResponse.json({ success: true, message: 'Device session logged out successfully.' });
     }
     if (action === 'revoke_other_sessions') {
-        const currentToken = sessionCreator?.token || '';
+        const currentToken = (await getCreatorRequestToken(request)) || '';
         await queryDb(`UPDATE creator_login_sessions
        SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP
        WHERE creator_id = $1 AND token != $2`, [creatorId, currentToken]);
+        await invalidatePanelSessionsByTag('creator', `creator:${creatorId}`);
         return NextResponse.json({ success: true, message: 'All other active creator devices logged out successfully.' });
     }
     return NextResponse.json({ success: false, error: `Unknown profile action: ${action}` }, { status: 400 });

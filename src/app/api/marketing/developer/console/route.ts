@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getDeveloperSession } from 'src/lib/middleware/developer';
+import { getDeveloperSession, getDeveloperRequestToken } from 'src/lib/middleware/developer';
 import { queryDb } from 'src/lib/database/db';
 
 export const dynamic = 'force-dynamic';
@@ -149,7 +149,7 @@ export async function GET(request: any) {
         }
 
         const devId = Number(session.id);
-        const currentToken = session.token || '';
+        const currentToken = (await getDeveloperRequestToken(request)) || '';
         const roleName = session.roleName || session.role || 'Developer';
         const isOwner = devId === 1 || String(session.email).toLowerCase() === 'tanvir004006@gmail.com';
 

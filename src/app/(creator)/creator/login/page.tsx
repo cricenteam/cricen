@@ -104,7 +104,7 @@ function CreatorLoginForm() {
             });
             const data = await res.json();
             if (!res.ok || !data.success) {
-                if (data.requiresVerification) {
+                if (data.requiresVerification || data.unverified) {
                     setIsUnverified(true);
                     setUnverifiedEmail(data.email || identifier);
                     setError(data.error || 'Account not verified. Please verify your email.');
@@ -201,16 +201,16 @@ function CreatorLoginForm() {
         </p>
       </div>
 
-      {error && (<div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-medium text-xs space-y-1.5">
+      {error && (<div className="p-3 rounded-lg bg-secondary/10 border border-secondary/30 text-secondary font-medium text-xs space-y-1.5">
           <div>{error}</div>
           {(error.toLowerCase().includes('register') || error.toLowerCase().includes('no creator account')) && (<div className="pt-0.5">
-              <Link href="/creator/register" className="font-semibold text-rose-900 underline hover:text-rose-950 text-xs">
+              <Link href="/creator/register" className="font-semibold text-primary underline hover:opacity-80 text-xs">
                 Create a new Creator account &rarr;
               </Link>
             </div>)}
         </div>)}
 
-      {resendMsg && (<div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium text-xs">
+      {resendMsg && (<div className="p-3 rounded-lg bg-primary/10 border border-primary/20 text-primary font-medium text-xs">
           {resendMsg}
         </div>)}
 
@@ -227,7 +227,7 @@ function CreatorLoginForm() {
             </button>
           </div>
         </div>) : is2FARequired ? (<form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
-          <div className="p-3 rounded-lg border border-indigo-200 bg-indigo-50/60 text-indigo-900 text-xs space-y-1">
+          <div className="p-3 rounded-lg border border-primary/20 bg-primary/5 text-slate-900 text-xs space-y-1">
             <p className="font-semibold">
               Email Code Dispatched
             </p>

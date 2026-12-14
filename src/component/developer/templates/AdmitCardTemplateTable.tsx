@@ -9,6 +9,7 @@ export default function AdmitCardTemplateTable() {
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [loading, setLoading] = useState<any>(true);
     const [isNewModalOpen, setIsNewModalOpen] = useState<any>(false);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<any>(null);
     const [newName, setNewName] = useState<any>('');
     const [newDescription, setNewDescription] = useState<any>('');
     const [newWidth, setNewWidth] = useState<any>(210);
@@ -80,6 +81,7 @@ export default function AdmitCardTemplateTable() {
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteId(null);
                 toast.success(`Duplicated "${name}" successfully.`);
                 fetchTemplates();
             }
@@ -92,14 +94,14 @@ export default function AdmitCardTemplateTable() {
         }
     };
     const handleDelete = async (id: any, name: any) => {
-        if (!true)
-            return;
+        
         try {
             const res = await fetch(`/api/marketing/developer/templates/${id}?task=admit_card`, {
                 method: 'DELETE',
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteId(null);
                 toast.success(`Deleted template "${name}".`);
                 fetchTemplates();
             }
@@ -131,6 +133,7 @@ export default function AdmitCardTemplateTable() {
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteId(null);
                 toast.success('Template created! Opening Studio...');
                 setIsNewModalOpen(false);
                 setNewName('');
@@ -160,7 +163,7 @@ export default function AdmitCardTemplateTable() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setIsNewModalOpen(true)} className="px-3.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition-colors cursor-pointer shadow-xs">
+          <button type="button" onClick={() => setIsNewModalOpen(true)} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium transition-colors cursor-pointer shadow-xs">
             + Create Admit Card Template
           </button>
         </div>
@@ -168,7 +171,7 @@ export default function AdmitCardTemplateTable() {
 
       <div className="flex items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded">
         <div className="w-full max-w-sm">
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full px-3 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"/>
+          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full px-3 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary"/>
         </div>
         <span className="text-xs text-slate-500 font-mono">
           {templates.length} template{templates.length !== 1 ? 's' : ''} found
@@ -181,7 +184,7 @@ export default function AdmitCardTemplateTable() {
           <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
             No admit card templates found.
           </p>
-          <button type="button" onClick={() => setIsNewModalOpen(true)} className="mt-3 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium cursor-pointer">
+          <button type="button" onClick={() => setIsNewModalOpen(true)} className="mt-3 px-3 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium cursor-pointer">
             Create First Template
           </button>
         </div>) : (<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -191,7 +194,7 @@ export default function AdmitCardTemplateTable() {
                   <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                     ID #{tpl.id}
                   </span>
-                  {tpl.is_system_default && (<span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                  {tpl.is_system_default && (<span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-secondary text-secondary border border-secondary">
                       Default
                     </span>)}
                 </div>
@@ -215,20 +218,19 @@ export default function AdmitCardTemplateTable() {
                   <button type="button" onClick={() => handleClone(tpl.id, tpl.name)} className="px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                     Duplicate
                   </button>
-                  <button type="button" onClick={() => handleDelete(tpl.id, tpl.name)} className="px-2 py-1 text-[11px] rounded border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950 cursor-pointer">
+                  <button type="button" onClick={() => handleDelete(tpl.id, tpl.name)} className="px-2 py-1 text-[11px] rounded border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 cursor-pointer">
                     Delete
                   </button>
                 </div>
 
-                <Link href={`/developer/templates/admit-card/builder/${tpl.id}`} className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium cursor-pointer">
+                <Link href={`/developer/templates/admit-card/builder/${tpl.id}`} className="px-3 py-1 rounded bg-primary hover:bg-primary text-white text-xs font-medium cursor-pointer">
                   Edit in Studio
                 </Link>
               </div>
             </div>))}
         </div>)}
 
-      {isNewModalOpen && (<div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-md w-full p-5 space-y-4 shadow-xl">
+      {isNewModalOpen && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 space-y-4 shadow-xs">
             <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Create Admit Card Template
@@ -243,14 +245,14 @@ export default function AdmitCardTemplateTable() {
                 <label className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
                   Template Name *
                 </label>
-                <input type="text" required value={newName} onChange={(e: any) => setNewName(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"/>
+                <input type="text" required value={newName} onChange={(e: any) => setNewName(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-primary"/>
               </div>
 
               <div>
                 <label className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
                   Description
                 </label>
-                <textarea rows={2} value={newDescription} onChange={(e: any) => setNewDescription(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"/>
+                <textarea rows={2} value={newDescription} onChange={(e: any) => setNewDescription(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-primary"/>
               </div>
 
               <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
@@ -295,12 +297,11 @@ export default function AdmitCardTemplateTable() {
                 <button type="button" onClick={() => setIsNewModalOpen(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" disabled={isCreating} className="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-medium cursor-pointer disabled:opacity-50">
+                <button type="submit" disabled={isCreating} className="px-4 py-1.5 rounded bg-primary hover:bg-primary text-white font-medium cursor-pointer disabled:opacity-50">
                   {isCreating ? 'Creating...' : 'Create & Open Studio'}
                 </button>
               </div>
             </form>
-          </div>
-        </div>)}
+          </div>)}
     </div>);
 }

@@ -18,8 +18,8 @@ export async function GET(request: any, context: any) {
         const isNumeric = /^\d+$/.test(ticketId);
         const ticketRes = await queryDb(`
       SELECT 
-        s.*,
-        c.id AS creator_id,
+        s.id, s.ticket_number, s.creator_id, s.subject, s.priority, s.status,
+        s.last_message_at, s.resolved_at, s.created_at, s.updated_at,
         c.name AS creator_name,
         c.email AS creator_email,
         NULL::text AS creator_avatar,
@@ -52,14 +52,14 @@ export async function GET(request: any, context: any) {
       FROM support_messages m
       LEFT JOIN developers d ON (m.sender_type = 'developer' AND m.sender_id = d.id)
       LEFT JOIN developer_roles dr ON d.role_id = dr.id
-      WHERE m.support_id = $1
+      WHERE m.support_id = $1 AND COALESCE(m.is_internal_note, FALSE) = FALSE
       ORDER BY m.created_at ASC
     `, [ticket.id]);
         const imagesRes = await queryDb(`
       SELECT si.* 
       FROM support_images si 
       JOIN support_messages sm ON si.message_id = sm.id 
-      WHERE sm.support_id = $1 
+      WHERE sm.support_id = $1 AND COALESCE(sm.is_internal_note, FALSE) = FALSE
       ORDER BY si.created_at ASC
     `, [ticket.id]).catch(() => ({ rows: [] }));
         const imagesByMessage: any = {};

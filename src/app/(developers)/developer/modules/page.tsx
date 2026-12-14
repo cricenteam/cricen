@@ -143,6 +143,7 @@ export default function AdminDatabaseModulesPage() {
             const q = searchTerm.toLowerCase();
             return (!searchTerm.trim() ||
                 m.name?.toLowerCase().includes(q) ||
+                m.slug?.toLowerCase().includes(q) ||
                 m.module_key?.toLowerCase().includes(q) ||
                 m.page_path?.toLowerCase().includes(q) ||
                 m.api_path?.toLowerCase().includes(q) ||
@@ -171,13 +172,13 @@ export default function AdminDatabaseModulesPage() {
             <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
               Website &amp; Control Modules Manager
             </h1>
-            <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary">
               {totalControlCount} Control Modules
             </span>
-            <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+            <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary">
               {totalHomeCount} Home Modules
             </span>
-            <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+            <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border border-secondary/25 dark:border-secondary">
               {totalDevModules} Developer Modules
             </span>
             <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
@@ -218,7 +219,7 @@ export default function AdminDatabaseModulesPage() {
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
             : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
           <span>Home Modules (Public Website)</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-700 text-white dark:bg-emerald-200 dark:text-emerald-800">
+          <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary text-white dark:bg-primary/90 dark:text-primary">
             {totalHomeCount}
           </span>
         </button>
@@ -230,7 +231,7 @@ export default function AdminDatabaseModulesPage() {
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
             : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
           <span>Developer Modules &amp; APIs</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-700 text-white dark:bg-amber-200 dark:text-amber-800">
+          <span className="text-[10px] px-1.5 py-0.2 rounded bg-secondary text-white dark:bg-secondary/90 dark:text-secondary">
             {totalDevModules}
           </span>
         </button>
@@ -263,7 +264,7 @@ export default function AdminDatabaseModulesPage() {
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Active Modules
               </span>
-              <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">
+              <div className="text-xl font-semibold text-primary dark:text-primary">
                 {controlModules.filter((m: any) => m.is_active).length}
               </div>
               <p className="text-[11px] text-slate-400">Ready for staff workstation use</p>
@@ -273,7 +274,7 @@ export default function AdminDatabaseModulesPage() {
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Functional Categories
               </span>
-              <div className="text-xl font-semibold text-blue-600 dark:text-blue-400">{controlCategories.length}</div>
+              <div className="text-xl font-semibold text-primary dark:text-primary">{controlCategories.length}</div>
               <p className="text-[11px] text-slate-400">SIS, LMS, Exams, Fees, Routine, etc.</p>
             </div>
 
@@ -332,11 +333,11 @@ export default function AdminDatabaseModulesPage() {
                         <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
                         <td className="px-4 py-3 font-medium text-slate-900 dark:text-white whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                            <span className="w-2 h-2 rounded-full bg-primary"></span>
                             <span>{mod.name}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 font-mono text-[11px] text-blue-600 dark:text-blue-400 whitespace-nowrap">
+                        <td className="px-4 py-3 font-mono text-[11px] text-primary dark:text-primary whitespace-nowrap">
                           {mod.path}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -349,15 +350,15 @@ export default function AdminDatabaseModulesPage() {
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${mod.is_active
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                    : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800'}`}>
+                    ? 'bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary'
+                    : 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border border-secondary/25 dark:border-secondary'}`}>
                             {mod.is_active ? 'Active' : 'Disabled'}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           <button type="button" disabled={togglingId === `control-${mod.id}`} onClick={() => handleToggleModule('control', mod)} className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${mod.is_active
                     ? 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
-                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'}`}>
+                    : 'bg-primary hover:bg-primary text-white'}`}>
                             {togglingId === `control-${mod.id}`
                     ? 'Saving...'
                     : mod.is_active
@@ -386,7 +387,7 @@ export default function AdminDatabaseModulesPage() {
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Active Modules
               </span>
-              <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">
+              <div className="text-xl font-semibold text-primary dark:text-primary">
                 {homeModules.filter((m: any) => m.is_active).length}
               </div>
               <p className="text-[11px] text-slate-400">Publicly visible portal pages</p>
@@ -396,7 +397,7 @@ export default function AdminDatabaseModulesPage() {
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Home Categories
               </span>
-              <div className="text-xl font-semibold text-purple-600 dark:text-purple-400">{homeCategories.length}</div>
+              <div className="text-xl font-semibold text-secondary dark:text-secondary">{homeCategories.length}</div>
               <p className="text-[11px] text-slate-400">Core, Academic, Media, Verification, etc.</p>
             </div>
 
@@ -455,11 +456,11 @@ export default function AdminDatabaseModulesPage() {
                         <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
                         <td className="px-4 py-3 font-medium text-slate-900 dark:text-white whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span className="w-2 h-2 rounded-full bg-primary"></span>
                             <span>{mod.name}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 font-mono text-[11px] text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                        <td className="px-4 py-3 font-mono text-[11px] text-primary dark:text-primary whitespace-nowrap">
                           {mod.path}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -472,15 +473,15 @@ export default function AdminDatabaseModulesPage() {
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${mod.is_active
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                    : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800'}`}>
+                    ? 'bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary'
+                    : 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border border-secondary/25 dark:border-secondary'}`}>
                             {mod.is_active ? 'Active' : 'Disabled'}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           <button type="button" disabled={togglingId === `home-${mod.id}`} onClick={() => handleToggleModule('home', mod)} className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${mod.is_active
                     ? 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
-                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'}`}>
+                    : 'bg-primary hover:bg-primary text-white'}`}>
                             {togglingId === `home-${mod.id}`
                     ? 'Saving...'
                     : mod.is_active
@@ -509,7 +510,7 @@ export default function AdminDatabaseModulesPage() {
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Developer Panel Pages
               </span>
-              <div className="text-xl font-semibold text-amber-600 dark:text-amber-400">
+              <div className="text-xl font-semibold text-secondary dark:text-secondary">
                 {developerModules.filter((m: any) => m.page_path).length}
               </div>
               <p className="text-[11px] text-slate-400">Routes under /developer/*</p>
@@ -519,7 +520,7 @@ export default function AdminDatabaseModulesPage() {
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Backend API Routes
               </span>
-              <div className="text-xl font-semibold text-blue-600 dark:text-blue-400">
+              <div className="text-xl font-semibold text-primary dark:text-primary">
                 {developerModules.filter((m: any) => m.api_path).length}
               </div>
               <p className="text-[11px] text-slate-400">Secured via developer middleware</p>
@@ -569,24 +570,24 @@ export default function AdminDatabaseModulesPage() {
                       <td colSpan={7} className="py-16 text-center text-slate-400">
                         No developer modules match your search.
                       </td>
-                    </tr>) : (filteredDeveloperModules.map((mod: any, idx: any) => (<tr key={mod.id || mod.module_key} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                    </tr>) : (filteredDeveloperModules.map((mod: any, idx: any) => (<tr key={mod.id || mod.slug || mod.module_key} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                         <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
                         <td className="px-4 py-3 font-medium text-slate-900 dark:text-white whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                            <span className="w-2 h-2 rounded-full bg-secondary"></span>
                             <span>{mod.name}</span>
                           </div>
                         </td>
                         <td className="px-4 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                          {mod.module_key}
+                          {mod.slug || mod.module_key}
                         </td>
-                        <td className="px-4 py-3 font-mono text-[11px] text-amber-600 dark:text-amber-400 whitespace-nowrap">
+                        <td className="px-4 py-3 font-mono text-[11px] text-secondary dark:text-secondary whitespace-nowrap">
                           {mod.page_path ? (<a href={mod.page_path} className="hover:underline flex items-center gap-1">
                               <span>{mod.page_path}</span>
                               <span className="text-[10px] text-slate-400">↗</span>
                             </a>) : (<span className="text-slate-400 italic">No direct page</span>)}
                         </td>
-                        <td className="px-4 py-3 font-mono text-[11px] text-blue-600 dark:text-blue-400 whitespace-nowrap">
+                        <td className="px-4 py-3 font-mono text-[11px] text-primary dark:text-primary whitespace-nowrap">
                           {mod.api_path || '—'}
                         </td>
                         <td className="px-4 py-3 text-slate-500 dark:text-slate-400 max-w-xs truncate text-[11px]" title={mod.description}>
@@ -618,7 +619,7 @@ export default function AdminDatabaseModulesPage() {
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Website Modules
               </span>
-              <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">{websiteModules}</div>
+              <div className="text-xl font-semibold text-primary dark:text-primary">{websiteModules}</div>
               <p className="text-[11px] text-slate-400">Multi-tenant website tables</p>
             </div>
 
@@ -634,7 +635,7 @@ export default function AdminDatabaseModulesPage() {
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Legacy &amp; Old Tables
               </span>
-              <div className="text-xl font-semibold text-amber-600 dark:text-amber-400">{legacyTables}</div>
+              <div className="text-xl font-semibold text-secondary dark:text-secondary">{legacyTables}</div>
               <p className="text-[11px] text-slate-400">Preserved prior system tables</p>
             </div>
           </div>
@@ -700,9 +701,9 @@ export default function AdminDatabaseModulesPage() {
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span className={`text-[10px] font-medium px-2 py-0.5 rounded ${mod.category === 'website'
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                    ? 'bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary'
                     : mod.category === 'legacy'
-                        ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                        ? 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border border-secondary/25 dark:border-secondary'
                         : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}`}>
                             {mod.category === 'website'
                     ? 'Website Module'
@@ -718,9 +719,9 @@ export default function AdminDatabaseModulesPage() {
                           ~{mod.estimated_rows}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          {mod.is_primary_module ? (<span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                          {mod.is_primary_module ? (<span className="text-[11px] text-primary dark:text-primary font-medium">
                               Package-Selectable
-                            </span>) : mod.is_legacy ? (<span className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+                            </span>) : mod.is_legacy ? (<span className="text-[11px] text-secondary dark:text-secondary font-medium">
                               Archived System Table
                             </span>) : (<span className="text-[11px] text-slate-400 italic">
                               {mod.is_child_table ? 'Sub-entity / Relation' : 'Internal System Table'}
@@ -739,8 +740,7 @@ export default function AdminDatabaseModulesPage() {
           </div>
         </div>)}
 
-      {inspectingTable && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full max-w-4xl max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
+      {inspectingTable && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full flex flex-col shadow-xs overflow-hidden">
             <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -750,7 +750,7 @@ export default function AdminDatabaseModulesPage() {
                   {inspectData && (<span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                       ({inspectData.module_title})
                     </span>)}
-                  {inspectData?.is_legacy && (<span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                  {inspectData?.is_legacy && (<span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border border-secondary/25 dark:border-secondary">
                       Legacy Archive
                     </span>)}
                   {inspectData && (<span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
@@ -799,7 +799,7 @@ export default function AdminDatabaseModulesPage() {
                             <td className="px-3 py-1.5 text-slate-700 dark:text-slate-300 font-normal">{col.data_type}</td>
                             <td className="px-3 py-1.5">
                               <span className={`text-[10px] font-medium px-2 py-0.5 rounded ${col.is_nullable === 'YES'
-                        ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
+                        ? 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80'
                         : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}`}>
                                 {col.is_nullable === 'YES' ? 'NULL' : 'NOT NULL'}
                               </span>
@@ -843,7 +843,6 @@ export default function AdminDatabaseModulesPage() {
                 Close Inspector
               </button>
             </div>
-          </div>
         </div>)}
     </div>);
 }

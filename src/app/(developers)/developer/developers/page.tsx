@@ -138,7 +138,7 @@ export default function DevelopersPage() {
         setResendingEmail(email);
         setActionNotice({ text: '', type: 'info' });
         try {
-            const res = await fetch('/api/marketing/developer/devs/resend-code', {
+            const res = await fetch('/api/marketing/developer/me/resend-code', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email }),
@@ -158,15 +158,15 @@ export default function DevelopersPage() {
             setResendingEmail(null);
         }
     };
+    const [confirmDeleteDevId, setConfirmDeleteDevId] = useState<any>(null);
     const handleDeleteDeveloper = async (devId: any) => {
-        if (!true)
-            return;
         try {
             const res = await fetch(`/api/marketing/developer/devs?id=${devId}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
             if (data.success) {
+                setConfirmDeleteDevId(null);
                 setDevelopers((prev: any) => prev.filter((d: any) => d.id !== devId));
                 setActionNotice({ text: 'Developer deleted successfully.', type: 'success' });
             }
@@ -351,9 +351,9 @@ export default function DevelopersPage() {
     });
     return (<div className="w-full space-y-4">
       {actionNotice.text && (<div className={`p-3 rounded border text-xs font-normal flex items-center justify-between ${actionNotice.type === 'error'
-                ? 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300'
+                ? 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
                 : actionNotice.type === 'success'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300'
+                    ? 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
                     : 'bg-slate-50 border-slate-200 text-slate-800 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200'}`}>
           <span>{actionNotice.text}</span>
           <button type="button" onClick={() => setActionNotice({ text: '', type: 'info' })} className="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 ml-2 cursor-pointer font-medium">
@@ -372,21 +372,21 @@ export default function DevelopersPage() {
               </button>
             </div>
 
-            {editError && (<div className="p-2.5 rounded bg-rose-50 border border-rose-200 text-rose-800 text-xs font-normal">
+            {editError && (<div className="p-2.5 rounded bg-secondary/10 border border-secondary/25 text-secondary text-xs font-normal">
                 {editError}
               </div>)}
 
             <form onSubmit={handleSaveEdit} className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Full Name <span className="text-rose-600">*</span>
+                  Full Name <span className="text-secondary">*</span>
                 </label>
                 <input type="text" required value={editFormData.name} onChange={(e: any) => setEditFormData({ ...editFormData, name: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Phone Number <span className="text-rose-600">*</span>
+                  Phone Number <span className="text-secondary">*</span>
                 </label>
                 <input type="tel" required value={editFormData.phone} onChange={(e: any) => setEditFormData({ ...editFormData, phone: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               </div>
@@ -446,7 +446,7 @@ export default function DevelopersPage() {
               </button>
             </div>
 
-            {permsError && (<div className="m-4 p-3 rounded bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+            {permsError && (<div className="m-4 p-3 rounded bg-secondary/10 border border-secondary/25 text-secondary text-xs">
                 {permsError}
               </div>)}
 
@@ -608,28 +608,28 @@ export default function DevelopersPage() {
                             {dev.phone || '—'}
                           </div>
                           <div className="w-36 min-w-[130px] pr-3 shrink-0">
-                            <span className="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-50 border border-indigo-200 text-indigo-700 dark:bg-indigo-950/40 dark:border-indigo-800 dark:text-indigo-300">
+                            <span className="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 border border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80">
                               {dev.role_name || 'Software Engineer'}
                             </span>
                           </div>
                           <div className="w-28 min-w-[100px] pr-3 shrink-0">
                             <button type="button" onClick={() => handleOpenPermissions(dev)} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[11px] font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                              <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
                               <span>{allowedCount}/{totalMods}</span>
                             </button>
                           </div>
                           <div className="w-20 min-w-[70px] pr-3 shrink-0">
                             <button type="button" disabled={!isUserAdmin || updatingStatusId === dev.id || (isActive && activeDevCount <= 1)} onClick={() => handleToggleStatus(dev)} className={`px-1.5 py-0.5 rounded text-[10px] font-medium border cursor-pointer ${isActive
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300'
-                    : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300'} disabled:opacity-50`}>
+                    ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:border-primary dark:text-primary/80'
+                    : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'} disabled:opacity-50`}>
                               {updatingStatusId === dev.id ? 'Updating...' : isActive ? 'Active' : 'Inactive'}
                             </button>
                           </div>
                           <div className="w-28 min-w-[100px] pr-3 shrink-0">
-                            {isVerified ? (<span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300">
+                            {isVerified ? (<span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:border-primary dark:text-primary/80">
                                 Verified
                               </span>) : (<div className="flex items-center gap-1.5">
-                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-300">
+                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80">
                                   Unverified
                                 </span>
                                 <button type="button" disabled={resendingEmail === dev.email} onClick={() => handleResendCode(dev.email)} className="text-[10px] text-slate-600 dark:text-slate-400 hover:underline font-medium cursor-pointer">
@@ -653,9 +653,16 @@ export default function DevelopersPage() {
                                   <button type="button" onClick={() => handleOpenEdit(dev)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
                                     Edit
                                   </button>
-                                  <button type="button" onClick={() => handleDeleteDeveloper(dev.id)} className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium cursor-pointer">
-                                    Delete
-                                  </button>
+                                  {confirmDeleteDevId === dev.id ? (<span className="inline-flex items-center gap-1">
+                                      <button type="button" onClick={() => handleDeleteDeveloper(dev.id)} className="px-2 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">
+                                        Confirm
+                                      </button>
+                                      <button type="button" onClick={() => setConfirmDeleteDevId(null)} className="px-2 py-1 rounded border border-slate-300 text-slate-600 text-xs cursor-pointer">
+                                        Cancel
+                                      </button>
+                                    </span>) : (<button type="button" onClick={() => setConfirmDeleteDevId(dev.id)} className="px-2 py-1 rounded border border-secondary/30 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer">
+                                      Delete
+                                    </button>)}
                                 </>)}
                             </div>
                           </div>
@@ -713,9 +720,9 @@ export default function DevelopersPage() {
                         const modObj = modules.find((m: any) => m.slug === slug);
                         return (<span key={slug} className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
                                         <span>{modObj?.name || slug}</span>
-                                        {p.can_create && <span className="text-[8px] px-1 rounded bg-blue-100 text-blue-800">C</span>}
-                                        {p.can_edit && <span className="text-[8px] px-1 rounded bg-amber-100 text-amber-800">E</span>}
-                                        {p.can_delete && <span className="text-[8px] px-1 rounded bg-rose-100 text-rose-800">D</span>}
+                                        {p.can_create && <span className="text-[8px] px-1 rounded bg-primary/10 text-primary">C</span>}
+                                        {p.can_edit && <span className="text-[8px] px-1 rounded bg-secondary/10 text-secondary">E</span>}
+                                        {p.can_delete && <span className="text-[8px] px-1 rounded bg-secondary/10 text-secondary">D</span>}
                                       </span>);
                     })) : (<span className="text-xs text-slate-400">No permitted modules assigned to this developer.</span>)}
                               </div>

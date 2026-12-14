@@ -258,8 +258,8 @@ export default function CashflowPage() {
         <div
           className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded border text-xs font-normal ${
             message.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-300'
-              : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-950/30 dark:border-red-800 dark:text-red-300'
+              ? 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
+              : 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -298,9 +298,9 @@ export default function CashflowPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-normal">Total Inflow</span>
-            <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600" />
+            <ArrowDownLeft className="w-3.5 h-3.5 text-primary" />
           </div>
-          <div className="text-lg font-medium text-emerald-700 dark:text-emerald-400">
+          <div className="text-lg font-medium text-primary dark:text-primary">
             {stats.currency || 'BDT'} {Number(stats.totalInflow || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
@@ -311,9 +311,9 @@ export default function CashflowPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-normal">Total Outflow</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-red-600" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-secondary" />
           </div>
-          <div className="text-lg font-medium text-red-700 dark:text-red-400">
+          <div className="text-lg font-medium text-secondary dark:text-secondary">
             {stats.currency || 'BDT'} {Number(stats.totalOutflow || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
@@ -330,7 +330,7 @@ export default function CashflowPage() {
             className={`text-lg font-medium ${
               Number(stats.netCashflow || 0) >= 0
                 ? 'text-slate-900 dark:text-white'
-                : 'text-red-700 dark:text-red-400'
+                : 'text-secondary dark:text-secondary'
             }`}
           >
             {stats.currency || 'BDT'} {Number(stats.netCashflow || 0).toLocaleString()}
@@ -606,8 +606,8 @@ export default function CashflowPage() {
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-medium capitalize ${
                             isInflow
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                              : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800'
+                              ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
+                              : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
                           }`}
                         >
                           {isInflow ? (
@@ -621,8 +621,8 @@ export default function CashflowPage() {
                       <td
                         className={`py-2.5 px-3 text-right font-medium whitespace-nowrap ${
                           isInflow
-                            ? 'text-emerald-700 dark:text-emerald-400'
-                            : 'text-red-700 dark:text-red-400'
+                            ? 'text-primary dark:text-primary'
+                            : 'text-secondary dark:text-secondary'
                         }`}
                       >
                         {isInflow ? '+' : '-'} {rec.currency}{' '}

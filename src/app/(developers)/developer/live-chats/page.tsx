@@ -304,8 +304,8 @@ export default function AdminLiveChatsPage() {
         <div
           className={`p-3 rounded text-xs font-medium border ${
             actionNotice.type === 'error'
-              ? 'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300'
+              ? 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+              : 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
           }`}
         >
           {actionNotice.text}
@@ -365,10 +365,10 @@ export default function AdminLiveChatsPage() {
                   <span
                     className={`text-[9px] font-medium px-1.5 py-0.5 rounded border uppercase ${
                       String(activeChat.status).toUpperCase() === 'ACTIVE'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'
+                        ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
                         : String(activeChat.status).toUpperCase() === 'OPEN'
-                        ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800'
-                        : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800'
+                        ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
+                        : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
                     }`}
                   >
                     {activeChat.status || 'OPEN'}
@@ -385,7 +385,7 @@ export default function AdminLiveChatsPage() {
                 <button
                   type="button"
                   onClick={() => handleToggleStatus('RESOLVED')}
-                  className="px-2.5 py-1 text-xs font-medium rounded border border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-medium rounded border border-primary/25 text-primary bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary transition-colors cursor-pointer"
                 >
                   Resolve
                 </button>
@@ -393,7 +393,7 @@ export default function AdminLiveChatsPage() {
                 <button
                   type="button"
                   onClick={() => handleToggleStatus('ACTIVE')}
-                  className="px-2.5 py-1 text-xs font-medium rounded border border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-medium rounded border border-primary/25 text-primary bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary transition-colors cursor-pointer"
                 >
                   Re-open
                 </button>

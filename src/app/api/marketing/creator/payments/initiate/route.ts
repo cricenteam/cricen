@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import {
+  getSslcommerzConfig,
   initiateSslcommerzPayment,
   upsertUnpaidPackageOrder,
 } from 'src/lib/sslcommerz/gateway';
@@ -17,8 +18,9 @@ export async function POST(request: any) {
     const creatorId = Number(sessionCreator.id);
     const {
       packageId,
+      subscriptionId = null,
+      websiteId = null,
       billingCycle = 'monthly',
-      currency = 'BDT',
       promoCode,
       createOnly = false,
     } = body;
@@ -29,6 +31,20 @@ export async function POST(request: any) {
 
     if (!packageId) {
       return NextResponse.json({ error: 'packageId is required' }, { status: 400 });
+    }
+
+    const sslConfig = getSslcommerzConfig();
+    if (!createOnly && !sslConfig.isConfigured) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'MERCHANT_NOT_CONFIGURED',
+          merchantConfigured: false,
+          supportPath: `/creator/${creatorId}/tickets`,
+          error: 'Online payment merchant gateway is not configured yet. Please contact support panel to complete your payment.',
+        },
+        { status: 503 }
+      );
     }
 
     const pkgRes = await queryDb(`SELECT * FROM packages WHERE id = $1 AND is_active = TRUE`, [packageId]);
@@ -61,46 +77,53 @@ export async function POST(request: any) {
         `SELECT * FROM promos WHERE UPPER(code) = UPPER($1) AND is_active = TRUE LIMIT 1`,
         [cleanPromo]
       );
-      if (promoRes.rows.length > 0) {
-        const promo = promoRes.rows[0];
-        const now = new Date();
-        const isNotExpired = !promo.ending_date || new Date(promo.ending_date) >= now;
-        const isStarted = !promo.start_date || new Date(promo.start_date) <= now;
-
-        if (isNotExpired && isStarted) {
-          const usageRes = await queryDb(
-            `SELECT COUNT(*)::int AS count FROM promo_usages WHERE promo_id = $1 AND creator_id = $2`,
-            [promo.id, creatorId]
-          );
-          const usageCount = Number(usageRes.rows[0]?.count || 0);
-          const maxPerCreator = Number(promo.max_uses_per_creator || 1);
-
-          if (usageCount < maxPerCreator) {
-            let totalLimitOk = true;
-            if (promo.max_total_uses !== null) {
-              const totalRes = await queryDb(
-                `SELECT COUNT(*)::int AS count FROM promo_usages WHERE promo_id = $1`,
-                [promo.id]
-              );
-              if (Number(totalRes.rows[0]?.count || 0) >= Number(promo.max_total_uses)) {
-                totalLimitOk = false;
-              }
-            }
-
-            if (totalLimitOk) {
-              promoRecord = promo;
-              const pct = Number(promo.discount_percentage || 0);
-              discountAmount = Number(((baseAmount * pct) / 100).toFixed(2));
-            }
-          }
+      if (promoRes.rows.length === 0) {
+        return NextResponse.json({ error: 'Invalid or disabled promo code.' }, { status: 400 });
+      }
+      const promo = promoRes.rows[0];
+      const now = new Date();
+      const isNotExpired = !promo.ending_date || new Date(promo.ending_date) >= now;
+      const isStarted = !promo.start_date || new Date(promo.start_date) <= now;
+      if (!isStarted || !isNotExpired) {
+        return NextResponse.json({ error: 'This promo code is not currently valid or has expired.' }, { status: 400 });
+      }
+      const usageRes = await queryDb(
+        `SELECT COUNT(*)::int AS count
+         FROM promo_usages pu
+         LEFT JOIN payments pay ON pay.id = pu.payment_id
+         WHERE pu.promo_id = $1 AND pu.creator_id = $2
+           AND (pay.id IS NULL OR LOWER(pay.status) IN ('successful', 'completed', 'paid'))`,
+        [promo.id, creatorId]
+      );
+      const usageCount = Number(usageRes.rows[0]?.count || 0);
+      const maxPerCreator = Number(promo.max_uses_per_creator || 1);
+      if (usageCount >= maxPerCreator) {
+        return NextResponse.json({ error: 'You have reached the usage limit for this promo code.' }, { status: 400 });
+      }
+      if (promo.max_total_uses !== null && promo.max_total_uses !== undefined) {
+        const totalRes = await queryDb(
+          `SELECT COUNT(*)::int AS count
+           FROM promo_usages pu
+           LEFT JOIN payments pay ON pay.id = pu.payment_id
+           WHERE pu.promo_id = $1
+             AND (pay.id IS NULL OR LOWER(pay.status) IN ('successful', 'completed', 'paid'))`,
+          [promo.id]
+        );
+        if (Number(totalRes.rows[0]?.count || 0) >= Number(promo.max_total_uses)) {
+          return NextResponse.json({ error: 'This promo code has reached its global usage limit.' }, { status: 400 });
         }
       }
+      promoRecord = promo;
+      const pct = Number(promo.discount_percentage || 0);
+      discountAmount = Number(((baseAmount * pct) / 100).toFixed(2));
     }
 
     const totalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
     const { purchase, payment } = await upsertUnpaidPackageOrder({
       creatorId,
       packageId: Number(packageId),
+      subscriptionId: subscriptionId ? Number(subscriptionId) : null,
+      websiteId: websiteId ? Number(websiteId) : null,
       billingCycle: normalizedCycle,
       currency: finalCurrency,
       baseAmount,
@@ -116,6 +139,7 @@ export async function POST(request: any) {
     if (createOnly) {
       return NextResponse.json({
         success: true,
+        merchantConfigured: sslConfig.isConfigured,
         paymentId: payment.id,
         purchaseId: purchase.id,
         invoiceNo: payment.invoice_no,
@@ -153,9 +177,14 @@ export async function POST(request: any) {
       currency: finalCurrency,
     });
   } catch (err: any) {
+    const status = err?.code === 'MERCHANT_NOT_CONFIGURED' ? 503 : err?.status || 500;
     return NextResponse.json(
-      { error: err?.message || 'Failed to initiate payment checkout' },
-      { status: 500 }
+      {
+        code: err?.code || undefined,
+        merchantConfigured: err?.code === 'MERCHANT_NOT_CONFIGURED' ? false : undefined,
+        error: err?.message || 'Failed to initiate payment checkout',
+      },
+      { status }
     );
   }
 }

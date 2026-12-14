@@ -15,8 +15,8 @@ export async function GET(request: any) {
             queryDb('SELECT COUNT(*)::int AS count FROM blogs WHERE is_published = TRUE').catch(() => ({ rows: [{ count: 0 }] })),
             queryDb('SELECT COUNT(*)::int AS count FROM supports WHERE status = \'open\'').catch(() => ({ rows: [{ count: 0 }] })),
             queryDb('SELECT COUNT(*)::int AS count FROM leads').catch(() => ({ rows: [{ count: 0 }] })),
-            queryDb('SELECT COUNT(*)::int AS count FROM subscribers WHERE status = \'active\'').catch(() => ({ rows: [{ count: 0 }] })),
-            queryDb('SELECT amount, currency, gateway, status FROM payments WHERE status IN (\'successful\', \'completed\')').catch(() => ({ rows: [] })),
+            queryDb('SELECT COUNT(*)::int AS count FROM subscribers WHERE is_active = TRUE').catch(() => ({ rows: [{ count: 0 }] })),
+            queryDb('SELECT amount, currency, payment_gateway AS gateway, status FROM payments WHERE status IN (\'successful\', \'completed\')').catch(() => ({ rows: [] })),
             queryDb('SELECT COUNT(*)::int AS count FROM developer_tasks WHERE LOWER(status) NOT IN (\'completed\', \'cancelled\')').catch(() => ({ rows: [{ count: 0 }] })),
             queryDb('SELECT COUNT(*)::int AS count FROM notices').catch(() => ({ rows: [{ count: 0 }] }))
         ]);

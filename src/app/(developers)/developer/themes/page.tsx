@@ -190,7 +190,7 @@ export default function DeveloperThemesPage() {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                        <FiLayout className="w-4 h-4 text-sky-600" />
+                        <FiLayout className="w-4 h-4 text-primary" />
                         <span>Custom Responsive Themes (Puck Studio)</span>
                     </h1>
                     <p className="text-slate-500 dark:text-slate-400 mt-0.5">
@@ -212,7 +212,7 @@ export default function DeveloperThemesPage() {
 
             {(error || feedback) && (
                 <div className={`p-3 rounded border flex items-center justify-between ${
-                    error ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    error ? 'bg-secondary/10 border-secondary/25 text-secondary' : 'bg-primary/10 border-primary/25 text-primary'
                 }`}>
                     <span>{error || feedback}</span>
                     <button type="button" onClick={() => { setError(''); setFeedback(''); }} className="underline cursor-pointer">
@@ -276,7 +276,7 @@ export default function DeveloperThemesPage() {
                         <button type="button" onClick={() => setShowCreateForm(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">
                             Cancel
                         </button>
-                        <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer disabled:opacity-50">
+                        <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary text-white font-semibold cursor-pointer disabled:opacity-50">
                             {submitting ? 'Creating...' : 'Create & Open Puck Studio'}
                         </button>
                     </div>
@@ -331,11 +331,11 @@ export default function DeveloperThemesPage() {
                                             </span>
                                             <div className="flex items-center gap-1">
                                                 {t.is_default && (
-                                                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-sky-500 text-white">
+                                                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-primary text-white">
                                                         Default
                                                     </span>
                                                 )}
-                                                <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${t.is_published ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-slate-950'}`}>
+                                                <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${t.is_published ? 'bg-primary text-white' : 'bg-secondary/90 text-slate-950'}`}>
                                                     {t.is_published ? 'Published' : 'Draft'}
                                                 </span>
                                             </div>
@@ -363,7 +363,7 @@ export default function DeveloperThemesPage() {
                                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                                     <Link
                                         href={`/developer/themes/builder/${t.id}`}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary text-white font-semibold"
                                     >
                                         <FiEdit3 className="w-3.5 h-3.5" />
                                         <span>Open Puck Studio</span>
@@ -374,7 +374,7 @@ export default function DeveloperThemesPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => handleSetDefault(t)}
-                                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-sky-300 text-sky-700 bg-sky-50 hover:bg-sky-100 text-xs font-medium cursor-pointer"
+                                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-primary/40 text-primary bg-primary/10 hover:bg-primary/10 text-xs font-medium cursor-pointer"
                                                 title="Mark as Single Default Theme in DB"
                                             >
                                                 <FiStar className="w-3 h-3" />
@@ -390,8 +390,8 @@ export default function DeveloperThemesPage() {
                                                     t.is_default
                                                         ? 'border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed'
                                                         : t.is_published
-                                                            ? 'border-amber-300 text-amber-700 bg-amber-50 cursor-pointer'
-                                                            : 'border-emerald-300 text-emerald-700 bg-emerald-50 cursor-pointer'
+                                                            ? 'border-secondary/40 text-secondary bg-secondary/10 cursor-pointer'
+                                                            : 'border-primary/40 text-primary bg-primary/10 cursor-pointer'
                                                 }`}
                                             >
                                                 <FiGlobe className="w-3 h-3" />
@@ -402,7 +402,7 @@ export default function DeveloperThemesPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => handleDelete(t)}
-                                                className="p-1.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                                className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 cursor-pointer"
                                                 title="Delete Theme"
                                             >
                                                 <FiTrash2 className="w-3.5 h-3.5" />

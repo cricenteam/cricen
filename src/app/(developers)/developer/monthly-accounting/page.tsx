@@ -310,8 +310,8 @@ export default function MonthlyAccountingPage() {
         <div
           className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded border text-xs font-normal ${
             message.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-300'
-              : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-950/30 dark:border-red-800 dark:text-red-300'
+              ? 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
+              : 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -336,9 +336,9 @@ export default function MonthlyAccountingPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-normal">Package Sales</span>
-            <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
+            <TrendingUp className="w-3.5 h-3.5 text-primary" />
           </div>
-          <div className="text-lg font-medium text-emerald-700 dark:text-emerald-400">
+          <div className="text-lg font-medium text-primary dark:text-primary">
             BDT {Number(summary?.total_sales || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
@@ -349,9 +349,9 @@ export default function MonthlyAccountingPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-normal">Total Expenses</span>
-            <TrendingDown className="w-3.5 h-3.5 text-red-600" />
+            <TrendingDown className="w-3.5 h-3.5 text-secondary" />
           </div>
-          <div className="text-lg font-medium text-red-700 dark:text-red-400">
+          <div className="text-lg font-medium text-secondary dark:text-secondary">
             BDT {Number(summary?.total_expenses || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
@@ -381,8 +381,8 @@ export default function MonthlyAccountingPage() {
           <div
             className={`text-lg font-medium ${
               Number(summary?.net_operating_profit || 0) >= 0
-                ? 'text-emerald-700 dark:text-emerald-400'
-                : 'text-red-700 dark:text-red-400'
+                ? 'text-primary dark:text-primary'
+                : 'text-secondary dark:text-secondary'
             }`}
           >
             BDT {Number(summary?.net_operating_profit || 0).toLocaleString()}
@@ -609,7 +609,7 @@ export default function MonthlyAccountingPage() {
                       <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300">
                         BDT {Number(alloc.invested_amount ?? alloc.total_invested ?? 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-emerald-700 dark:text-emerald-400">
+                      <td className="py-2.5 px-3 text-right font-medium text-primary dark:text-primary">
                         BDT {Number(alloc.allocated_profit ?? alloc.share_of_month_profit ?? 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300">
@@ -664,10 +664,10 @@ export default function MonthlyAccountingPage() {
                       <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
                         {m.month}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-normal text-emerald-700 dark:text-emerald-400">
+                      <td className="py-2.5 px-3 text-right font-normal text-primary dark:text-primary">
                         BDT {Number(m.total_sales || 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-normal text-red-700 dark:text-red-400">
+                      <td className="py-2.5 px-3 text-right font-normal text-secondary dark:text-secondary">
                         BDT {Number(m.total_expenses || 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300">
@@ -732,11 +732,11 @@ export default function MonthlyAccountingPage() {
                       <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-300 uppercase">
                         {s.payment_method || '-'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-emerald-700 dark:text-emerald-400">
+                      <td className="py-2.5 px-3 text-right font-medium text-primary dark:text-primary">
                         {s.currency || 'BDT'} {Number(s.amount || 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium capitalize">
+                        <span className="px-2 py-0.5 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-[11px] font-medium capitalize">
                           {s.status || 'completed'}
                         </span>
                       </td>
@@ -782,7 +782,7 @@ export default function MonthlyAccountingPage() {
                       <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-300 capitalize">
                         {ex.category || ex.expense_category || '-'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-red-700 dark:text-red-400">
+                      <td className="py-2.5 px-3 text-right font-medium text-secondary dark:text-secondary">
                         {ex.currency || 'BDT'} {Number(ex.amount || 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3">
@@ -829,7 +829,7 @@ export default function MonthlyAccountingPage() {
                       <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-300 capitalize">
                         {(inv.investment_type || 'capital_injection').replace('_', ' ')}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-emerald-700 dark:text-emerald-400">
+                      <td className="py-2.5 px-3 text-right font-medium text-primary dark:text-primary">
                         {inv.currency || 'BDT'} {Number(inv.amount ?? inv.investment_amount ?? 0).toLocaleString()}
                       </td>
                     </tr>

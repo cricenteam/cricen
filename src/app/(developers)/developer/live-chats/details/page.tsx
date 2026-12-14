@@ -9,6 +9,7 @@ export default function LiveChatDetailsPage() {
     const [chats, setChats] = useState<any>([]);
     const [currentUser, setCurrentUser] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [statusFilter, setStatusFilter] = useState<any>('ALL');
     const [deletingId, setDeletingId] = useState<any>(null);
@@ -68,8 +69,7 @@ export default function LiveChatDetailsPage() {
     const handleDelete = async (id: any, e: any) => {
         if (e)
             e.stopPropagation();
-        if (!true)
-            return;
+        
         setDeletingId(id);
         try {
             const res = await fetch(`/api/marketing/developer/live_chats?id=${id}`, {
@@ -156,16 +156,16 @@ export default function LiveChatDetailsPage() {
           <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{totalCount}</div>
         </div>
         <div onClick={() => setStatusFilter('OPEN')} className={`bg-white dark:bg-slate-900 border rounded p-3.5 cursor-pointer transition-all ${statusFilter === 'OPEN'
-            ? 'border-blue-600'
+            ? 'border-primary'
             : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}>
-          <div className="text-[10px] uppercase font-semibold text-blue-600 dark:text-blue-400 mb-1">Awaiting Reply</div>
-          <div className="text-xl font-semibold text-blue-600 dark:text-blue-400">{openCount}</div>
+          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary mb-1">Awaiting Reply</div>
+          <div className="text-xl font-semibold text-primary dark:text-primary">{openCount}</div>
         </div>
         <div onClick={() => setStatusFilter('ACTIVE')} className={`bg-white dark:bg-slate-900 border rounded p-3.5 cursor-pointer transition-all ${statusFilter === 'ACTIVE'
-            ? 'border-emerald-600'
+            ? 'border-primary'
             : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}>
-          <div className="text-[10px] uppercase font-semibold text-emerald-600 dark:text-emerald-400 mb-1">Active Chats</div>
-          <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">{activeCount}</div>
+          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary mb-1">Active Chats</div>
+          <div className="text-xl font-semibold text-primary dark:text-primary">{activeCount}</div>
         </div>
         <div onClick={() => setStatusFilter('MY_CHATS')} className={`bg-white dark:bg-slate-900 border rounded p-3.5 cursor-pointer transition-all ${statusFilter === 'MY_CHATS'
             ? 'border-slate-900 dark:border-slate-100'
@@ -174,10 +174,10 @@ export default function LiveChatDetailsPage() {
           <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{myChatsCount}</div>
         </div>
         <div onClick={() => setStatusFilter('RESOLVED')} className={`bg-white dark:bg-slate-900 border rounded p-3.5 cursor-pointer transition-all col-span-2 sm:col-span-1 ${statusFilter === 'RESOLVED'
-            ? 'border-amber-600'
+            ? 'border-secondary'
             : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}>
-          <div className="text-[10px] uppercase font-semibold text-amber-600 dark:text-amber-400 mb-1">Closed / Resolved</div>
-          <div className="text-xl font-semibold text-amber-600 dark:text-amber-400">{resolvedCount}</div>
+          <div className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary mb-1">Closed / Resolved</div>
+          <div className="text-xl font-semibold text-secondary dark:text-secondary">{resolvedCount}</div>
         </div>
       </div>
 
@@ -239,11 +239,11 @@ export default function LiveChatDetailsPage() {
                         </span>
 
                         <span className={`text-[9px] font-medium uppercase px-1.5 py-0.5 rounded border ${status === 'ACTIVE'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'
+                        ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
                         : status === 'OPEN'
-                            ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800'
+                            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
                             : status === 'RESOLVED'
-                                ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800'
+                                ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
                                 : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
                           {status}
                         </span>
@@ -254,7 +254,7 @@ export default function LiveChatDetailsPage() {
                             Unassigned
                           </span>)}
 
-                        {chat.unread_count > 0 && (<span className="text-[9px] font-medium uppercase text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">
+                        {chat.unread_count > 0 && (<span className="text-[9px] font-medium uppercase text-secondary bg-secondary/10 border border-secondary/25 px-1.5 py-0.5 rounded">
                             {chat.unread_count} new {chat.unread_count === 1 ? 'msg' : 'msgs'}
                           </span>)}
 
@@ -293,9 +293,9 @@ export default function LiveChatDetailsPage() {
                       Join Chat
                     </Link>
 
-                    <button type="button" disabled={deletingId === chat.id} onClick={(e: any) => handleDelete(chat.id, e)} className="px-2 py-1 rounded border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-xs font-medium transition-colors cursor-pointer">
+                    {confirmInlineDeleteKey === (chat.id) ? (<span className="inline-flex items-center gap-1" onClick={(e: any) => e.stopPropagation()}><button type="button" onClick={(e: any) => { handleDelete(chat.id, e); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(chat.id); }} className="px-2 py-1 rounded border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 text-xs font-medium transition-colors cursor-pointer">
                       Delete
-                    </button>
+                    </button>)}
                   </div>
                 </div>);
             })}

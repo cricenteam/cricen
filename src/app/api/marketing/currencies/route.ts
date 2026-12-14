@@ -10,7 +10,6 @@ export async function GET() {
     const res = await queryDb(
       `SELECT id, code, name, symbol, is_default, created_at, updated_at
        FROM currencies
-       WHERE UPPER(code) = 'BDT'
        ORDER BY is_default DESC, id ASC`
     );
 
@@ -24,8 +23,8 @@ export async function GET() {
   } catch (error: any) {
     return NextResponse.json({
       success: false,
-      error: error.message,
+      error: 'Failed to load supported currencies.',
       currencies: SSLCOMMERZ_SUPPORTED_CURRENCIES,
-    }, { status: 200 });
+    }, { status: 500 });
   }
 }

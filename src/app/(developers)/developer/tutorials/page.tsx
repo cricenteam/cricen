@@ -14,6 +14,7 @@ export default function DeveloperTutorialsPage() {
     const { user } = useContext<any>(Context);
     const [tutorials, setTutorials] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
+    const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [deletingId, setDeletingId] = useState<any>(null);
     const [togglingId, setTogglingId] = useState<any>(null);
@@ -186,8 +187,7 @@ export default function DeveloperTutorialsPage() {
             console.warn('Access denied: tutorials permission required.');
             return;
         }
-        if (!true)
-            return;
+        
         try {
             setDeletingId(id);
             const res = await fetch(`/api/marketing/developer/tutorials?id=${id}`, { method: 'DELETE' });
@@ -219,16 +219,16 @@ export default function DeveloperTutorialsPage() {
     });
     const previewId = extractYoutubeId(form.youtube_link);
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900">
+            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
               Video Tutorials Management
             </h1>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 text-slate-700 border-slate-200">
+            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
               Learning Center
             </span>
-            {!canManage && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-amber-50 text-amber-700 border-amber-200">
+            {!canManage && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
                 Read-Only
               </span>)}
           </div>
@@ -238,7 +238,7 @@ export default function DeveloperTutorialsPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={fetchTutorials} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
+          <button type="button" onClick={fetchTutorials} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
             Refresh
           </button>
           {canManage && (<button type="button" onClick={showForm && !editingTut ? closeForm : openCreateForm} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer">
@@ -247,13 +247,13 @@ export default function DeveloperTutorialsPage() {
         </div>
       </div>
 
-      {!canManage && (<div className="bg-amber-50 border border-amber-200 text-amber-800 rounded p-3 text-xs">
+      {!canManage && (<div className="bg-secondary/10 border border-secondary/25 text-secondary rounded p-3 text-xs">
           You are currently viewing video tutorials in read-only mode.
         </div>)}
 
-      {showForm && (<div ref={formRef} className="bg-white border border-slate-200 rounded p-4 space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <h2 className="text-sm font-semibold text-slate-900">
+      {showForm && (<div ref={formRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
               {editingTut ? `Edit Tutorial #${editingTut.id}` : 'Add Video Tutorial'}
             </h2>
             <button type="button" onClick={closeForm} className="text-slate-400 hover:text-slate-600 text-sm cursor-pointer">
@@ -262,34 +262,34 @@ export default function DeveloperTutorialsPage() {
           </div>
 
           {feedback.message && (<div className={`p-3 rounded text-xs font-normal ${feedback.type === 'error'
-                    ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+                    ? 'bg-secondary/10 text-secondary border border-secondary/25'
+                    : 'bg-primary/10 text-primary border border-primary/25'}`}>
               <span>{feedback.message}</span>
             </div>)}
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Tutorial Title <span className="text-rose-600">*</span>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Tutorial Title <span className="text-secondary">*</span>
                 </label>
-                <input type="text" required value={form.title} onChange={(e: any) => setForm({ ...form, title: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <input type="text" required value={form.title} onChange={(e: any) => setForm({ ...form, title: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  YouTube Video URL <span className="text-rose-600">*</span>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  YouTube Video URL <span className="text-secondary">*</span>
                 </label>
-                <input type="url" required value={form.youtube_link} onChange={(e: any) => setForm({ ...form, youtube_link: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <input type="url" required value={form.youtube_link} onChange={(e: any) => setForm({ ...form, youtube_link: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               </div>
             </div>
 
-            {previewId && (<div className="flex items-center gap-3 p-2.5 bg-slate-50 rounded border border-slate-200">
-                <div className="w-16 h-10 rounded overflow-hidden relative shrink-0 border border-slate-200 bg-black">
+            {previewId && (<div className="flex items-center gap-3 p-2.5 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800">
+                <div className="w-16 h-10 rounded overflow-hidden relative shrink-0 border border-slate-200 dark:border-slate-800 bg-black">
                   <Image src={`https://img.youtube.com/vi/${previewId}/hqdefault.jpg`} alt="Preview" fill unoptimized className="object-cover"/>
                 </div>
-                <div className="min-w-0 text-xs text-slate-600">
-                  <span className="font-medium text-emerald-700">
+                <div className="min-w-0 text-xs text-slate-600 dark:text-slate-400">
+                  <span className="font-medium text-primary">
                     YouTube Video Detected
                   </span>
                   <div className="text-[10px] text-slate-400 font-mono">ID: {previewId}</div>
@@ -297,22 +297,22 @@ export default function DeveloperTutorialsPage() {
               </div>)}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Description / Overview
               </label>
-              <textarea rows={3} value={form.description} onChange={(e: any) => setForm({ ...form, description: e.target.value })} className="w-full bg-white border border-slate-300 rounded p-3 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+              <textarea rows={3} value={form.description} onChange={(e: any) => setForm({ ...form, description: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
             </div>
 
-            <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 flex-wrap">
+            <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex-wrap">
               <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" checked={form.is_published} onChange={(e: any) => setForm({ ...form, is_published: e.target.checked })} className="rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
-                <span className="text-xs text-slate-700 font-normal">
+                <input type="checkbox" checked={form.is_published} onChange={(e: any) => setForm({ ...form, is_published: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+                <span className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                   Publish Immediately
                 </span>
               </label>
 
               <div className="flex items-center gap-2">
-                <button type="button" onClick={closeForm} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
+                <button type="button" onClick={closeForm} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
                   Cancel
                 </button>
                 <button type="submit" disabled={saving} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
@@ -323,24 +323,24 @@ export default function DeveloperTutorialsPage() {
           </form>
         </div>)}
 
-      <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
             {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">
                 ✕
               </button>)}
           </div>
 
           <div className="text-xs text-slate-500 font-medium shrink-0">
-            Showing <span className="font-semibold text-slate-800">{filteredTutorials.length}</span> of {tutorials.length} tutorials
+            Showing <span className="font-semibold text-slate-800 dark:text-slate-100">{filteredTutorials.length}</span> of {tutorials.length} tutorials
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-semibold">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
                 <th className="pb-2 w-12">#</th>
                 <th className="pb-2 w-20">Preview</th>
                 <th className="pb-2">Tutorial Title &amp; Details</th>
@@ -349,7 +349,7 @@ export default function DeveloperTutorialsPage() {
                 <th className="pb-2 text-right w-28">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
               {loading ? (<tr>
                   <td colSpan={6} className="py-8 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading video guides..."/>
@@ -376,16 +376,16 @@ export default function DeveloperTutorialsPage() {
                       </td>
 
                       <td className="py-2.5">
-                        <div className="w-14 h-9 rounded overflow-hidden border border-slate-200 bg-slate-900 flex items-center justify-center relative">
+                        <div className="w-14 h-9 rounded overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 flex items-center justify-center relative">
                           {thumbUrl ? (<Image src={thumbUrl} alt="" width={56} height={36} unoptimized className="w-full h-full object-cover"/>) : (<span className="text-[9px] text-slate-400 font-mono">Video</span>)}
                         </div>
                       </td>
 
                       <td className="py-2.5">
                         <div className="space-y-0.5">
-                          {canManage ? (<button type="button" onClick={() => openEditForm(tut)} className="text-xs font-semibold text-slate-900 hover:underline text-left cursor-pointer">
+                          {canManage ? (<button type="button" onClick={() => openEditForm(tut)} className="text-xs font-semibold text-slate-900 dark:text-white hover:underline text-left cursor-pointer">
                               {tut.title}
-                            </button>) : (<span className="text-xs font-semibold text-slate-900">
+                            </button>) : (<span className="text-xs font-semibold text-slate-900 dark:text-white">
                               {tut.title}
                             </span>)}
 
@@ -397,12 +397,12 @@ export default function DeveloperTutorialsPage() {
 
                       <td className="py-2.5 text-center hidden sm:table-cell">
                         {canManage ? (<button type="button" disabled={togglingId === tut.id} onClick={() => handleTogglePublish(tut)} className={`text-[9px] font-medium px-1.5 py-0.5 rounded border cursor-pointer transition-colors ${tut.is_published
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                        : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}`}>
+                        ? 'bg-primary/10 text-primary border-primary/25 hover:bg-primary/10'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 border-slate-200 hover:bg-slate-200'}`}>
                             {tut.is_published ? 'Published' : 'Draft'}
                           </button>) : (<span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border ${tut.is_published
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+                        ? 'bg-primary/10 text-primary border-primary/25'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 border-slate-200'}`}>
                             {tut.is_published ? 'Published' : 'Draft'}
                           </span>)}
                       </td>
@@ -413,17 +413,17 @@ export default function DeveloperTutorialsPage() {
 
                       <td className="py-2.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {tut.youtube_link && (<a href={tut.youtube_link} target="_blank" rel="noreferrer" className="px-2 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">
+                          {tut.youtube_link && (<a href={tut.youtube_link} target="_blank" rel="noreferrer" className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
                               Watch
                             </a>)}
 
                           {canManage && (<>
-                              <button type="button" onClick={() => openEditForm(tut)} className="px-2 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
+                              <button type="button" onClick={() => openEditForm(tut)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
                                 Edit
                               </button>
-                              <button type="button" disabled={deletingId === tut.id} onClick={() => handleDelete(tut.id, tut.title)} className="px-2 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium cursor-pointer disabled:opacity-50">
+                              {confirmInlineDeleteKey === ("handleDelete:" + String(tut.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(tut.id, tut.title); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(tut.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer disabled:opacity-50">
                                 Delete
-                              </button>
+                              </button>)}
                             </>)}
                         </div>
                       </td>
