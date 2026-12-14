@@ -22,23 +22,25 @@ export async function GET(request: any, context: any) {
             queryDb(`
         SELECT 
           COUNT(*) AS total,
-          COUNT(*) FILTER (WHERE status = 'pending') AS pending,
-          COUNT(*) FILTER (WHERE status = 'approved') AS approved
-        FROM website_student_admissions 
+          COUNT(*) FILTER (WHERE status IN ('unpaid', 'paid', 'pending', 'completed')) AS pending,
+          COUNT(*) FILTER (WHERE status IN ('selected', 'enrolled', 'approved', 'admitted')) AS approved
+        FROM website_admission_applicants 
         WHERE website_id = $1
       `, [websiteId]),
             queryDb(`
-        SELECT id, student_name, guardian_phone, status, created_at
-        FROM website_student_admissions
+        SELECT id, applicant_name AS student_name, phone AS guardian_phone, status, created_at
+        FROM website_admission_applicants
         WHERE website_id = $1
         ORDER BY created_at DESC
         LIMIT 5
       `, [websiteId]),
             queryDb(`
-        SELECT id, user_email, user_type, ip_address, login_time
-        FROM website_staff_login_logs
-        WHERE website_id = $1
-        ORDER BY login_time DESC
+        SELECT l.id, COALESCE(s.email, s.name, 'Staff') AS user_email, 'staff' AS user_type,
+               l.ip_address, l.created_at AS login_time, l.status
+        FROM website_staff_login_activities l
+        LEFT JOIN website_staffs s ON s.id = l.staff_id
+        WHERE l.website_id = $1
+        ORDER BY l.created_at DESC
         LIMIT 5
       `, [websiteId]),
             queryDb(`

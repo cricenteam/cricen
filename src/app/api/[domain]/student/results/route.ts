@@ -13,18 +13,19 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Unauthorized: Active verified student session required.' }, { status: 401 });
         }
         const studentId = session.id;
-        const studentRes = await queryDb(`SELECT s.id, s.class_id, s.section_id, s.session_id, s.roll_no, s.registration_no,
+        const studentRes = await queryDb(`SELECT s.id, s.class_id, s.section_id, s.session_id, s.semester_id, s.roll_no, s.registration_no,
               COALESCE(i.name, i.data->>'name') AS student_name,
               COALESCE(i.name, i.data->>'name') AS name,
               COALESCE(g.data->>'father_name', '') AS father_name,
               COALESCE(g.data->>'mother_name', '') AS mother_name,
-              c.name AS class_name, ses.name AS session_name, sec.name AS section_name
+              c.name AS class_name, ses.name AS session_name, sec.name AS section_name, sem.name AS semester_name
        FROM website_students s
        LEFT JOIN website_student_info i ON i.student_id = s.id
        LEFT JOIN website_student_guardians g ON g.student_id = s.id
        LEFT JOIN website_classes c ON c.id = s.class_id
        LEFT JOIN website_sections sec ON sec.id = s.section_id
        LEFT JOIN website_sessions ses ON ses.id = s.session_id
+       LEFT JOIN website_semesters sem ON sem.id = s.semester_id
        WHERE s.id = $1 AND s.website_id = $2
        LIMIT 1`, [studentId, website.id]);
         if (studentRes.rows.length === 0) {
@@ -48,13 +49,14 @@ export async function GET(request: any, context: any) {
                 ms.position AS merit_rank,
                 ms.position,
                 ms.result_status, ms.published_at, ms.remarks,
-                e.name AS exam_name, e.term AS exam_term, e.exam_category,
-                d.name AS department_name, c.name AS class_name, ses.name AS session_name, sec.name AS section_name
+                e.name AS exam_name, e.term AS exam_term, e.exam_category, e.exam_type,
+                d.name AS department_name, c.name AS class_name, ses.name AS session_name, sec.name AS section_name, sem.name AS semester_name
          FROM website_exam_mark_sheet ms
          JOIN website_exams e ON e.id = ms.exam_id
          LEFT JOIN website_departments d ON d.id = COALESCE(ms.department_id, e.department_id)
          LEFT JOIN website_classes c ON c.id = COALESCE(ms.class_id, e.class_id)
          LEFT JOIN website_sessions ses ON ses.id = COALESCE(ms.session_id, e.session_id)
+         LEFT JOIN website_semesters sem ON sem.id = COALESCE(ms.semester_id, e.semester_id)
          LEFT JOIN website_sections sec ON sec.id = COALESCE(ms.section_id, e.section_id)
          WHERE ms.website_id = $1 AND ms.student_id = $2 AND ms.is_published = TRUE
          ORDER BY e.start_date DESC, ms.id DESC`, [website.id, studentId]);
@@ -99,21 +101,6 @@ export async function GET(request: any, context: any) {
                 marks = marksRes.rows;
             }
             catch { }
-        }
-        if (results.length === 0) {
-            const fallbackExamsRes = await queryDb(`SELECT e.id AS exam_id, e.name AS exam_name, e.term AS exam_term, e.exam_category,
-                c.name AS class_name, ses.name AS session_name,
-                0.00 AS total_marks, 0.00 AS obtained_marks, 0.00 AS gpa,
-                'Pending' AS grade_name, NULL AS merit_rank, 'published' AS result_status
-         FROM website_exams e
-         LEFT JOIN website_classes c ON c.id = e.class_id
-         LEFT JOIN website_sessions ses ON ses.id = e.session_id
-         WHERE e.website_id = $1
-           AND (e.class_id IS NULL OR e.class_id = $2)
-           AND e.is_published = TRUE
-         ORDER BY e.start_date DESC
-         LIMIT 5`, [website.id, student.class_id || 0]);
-            results = fallbackExamsRes.rows;
         }
         const payload = {
             student,

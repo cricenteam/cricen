@@ -52,8 +52,8 @@ export function generateSingleMarkSheetHTML(data: any = {}): string {
   const examTerm = exam.term || exam.exam_term ? `(${exam.term || exam.exam_term})` : '';
 
   const gpaVal = result.gpa !== undefined && result.gpa !== null ? Number(result.gpa).toFixed(2) : '0.00';
-  const statusVal = result.status ? String(result.status).toUpperCase() : (Number(gpaVal) >= 2.00 ? 'PASS' : 'FAIL');
-  const isPass = statusVal === 'PASS';
+  const statusVal = result.status ? String(result.status).toUpperCase() : (result.result_status ? String(result.result_status).toUpperCase() : (Number(gpaVal) >= 2.00 ? 'PASS' : 'FAIL'));
+  const isPass = statusVal === 'PASS' || statusVal === 'PASSED';
 
   const serialNo = `TR-${String(student.id || result.id || '').padStart(6, '0')}`;
   const issuedDate = new Date().toLocaleDateString('en-GB');
@@ -306,12 +306,12 @@ export function generateSingleMarkSheetHTML(data: any = {}): string {
           <td class="val">${regNo}</td>
         </tr>
         <tr>
-          <td class="label">Group / Class</td>
+          <td class="label">Class / Semester</td>
           <td class="colon">:</td>
-          <td class="val">${className} (${sectionName})</td>
+          <td class="val">${className}${student?.semester_name ? ` / ${student.semester_name}` : ''} (${sectionName})</td>
           <td class="label">Status</td>
           <td class="colon">:</td>
-          <td class="val" style="color: ${isPass ? '#059669' : '#dc2626'};">${statusVal}</td>
+          <td class="val" style="color: ${isPass ? '#0f172a' : '#b91c1c'};">${statusVal}</td>
         </tr>
       </table>
 

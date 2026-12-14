@@ -249,6 +249,12 @@ export async function POST(request: any, context: any) {
          WHERE id = $9`,
         [method, channel, txnId, actor.type, actor.id, actor.name, receiptNo, notes || `Collected by ${actor.name}`, inv.id]
       );
+      await client.query(
+        `UPDATE website_students
+         SET admission_fee_paid = TRUE, updated_at = NOW()
+         WHERE website_id = $1 AND (admission_fee_payment_id = $2 OR (id = $3 AND LOWER(COALESCE($4, '')) = 'admission'))`,
+        [websiteId, inv.id, inv.student_id || null, inv.fee_type || '']
+      ).catch(() => {});
     } else if (category === 'exam_fees') {
       const r = await client.query(
         `SELECT p.*, COALESCE(i.name, i.data->>'name', 'Student') AS payer_name,
@@ -294,7 +300,7 @@ export async function POST(request: any, context: any) {
     } else if (category === 'admission_fees') {
       const targetAppId = Number(applicant_id || invoice_id);
       const r = await client.query(
-        `SELECT a.*, COALESCE(af.amount, 500.00) AS fee_amount, COALESCE(af.currency, 'BDT') AS fee_currency,
+        `SELECT a.*, COALESCE(af.amount, 0) AS fee_amount, COALESCE(af.currency, 'BDT') AS fee_currency,
                 p.id AS payment_id, p.payment_status, p.invoice_no
          FROM website_admission_applicants a
          LEFT JOIN website_admission_fees af ON af.admission_id = a.admission_id AND af.status = 'active'
@@ -306,7 +312,7 @@ export async function POST(request: any, context: any) {
       if (r.rows.length === 0) throw new Error('Admission applicant invoice not found.');
       const app = r.rows[0];
       if (app.payment_status === 'paid') throw new Error('Admission fee already paid.');
-      settledAmount = Number(app.fee_amount || 500);
+      settledAmount = Number(app.fee_amount || 0);
       currency = app.fee_currency || currency;
       invoiceRef = app.invoice_no || `INV-ADM-${app.application_no}`;
       payerName = app.applicant_name;

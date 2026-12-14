@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyTeacherClassroomAccess } from 'src/lib/middleware/classroom_auth';
-import { normalizeClassroomLinks } from 'src/lib/classrooms/classroomHelpers';
+import { normalizeClassroomLinks, sanitizeSafeHttpUrl } from 'src/lib/classrooms/classroomHelpers';
 import { invalidateClassroomsCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
@@ -51,7 +51,10 @@ export async function POST(request: any, context: any) {
     const content = body.content !== undefined ? body.content : body.description || null;
     const topicOrder = Number.isFinite(Number(body.topic_order)) ? Math.max(1, parseInt(String(body.topic_order), 10)) : 1;
     const links = normalizeClassroomLinks(body.links);
-    const pdfUrl = body.pdf_url?.trim() || null;
+    const pdfUrl = sanitizeSafeHttpUrl(body.pdf_url);
+    if (body.pdf_url && String(body.pdf_url).trim() && !pdfUrl) {
+      return NextResponse.json({ success: false, error: 'Resource URL must begin with http://, https://, or /.' }, { status: 400 });
+    }
     const isPublished = body.is_published !== undefined ? Boolean(body.is_published) : true;
     const subjectId = body.subject_id || classroom.subject_id || null;
 
@@ -110,6 +113,11 @@ export async function PUT(request: any, context: any) {
 
     const linksProvided = body.links !== undefined;
     const linksJson = linksProvided ? JSON.stringify(normalizeClassroomLinks(body.links)) : null;
+    const pdfProvided = body.pdf_url !== undefined;
+    const cleanPdfUrl = pdfProvided ? sanitizeSafeHttpUrl(body.pdf_url) : null;
+    if (pdfProvided && body.pdf_url && String(body.pdf_url).trim() && !cleanPdfUrl) {
+      return NextResponse.json({ success: false, error: 'Resource URL must begin with http://, https://, or /.' }, { status: 400 });
+    }
 
     const upd = await queryDb(
       `UPDATE website_classroom_topics
@@ -117,18 +125,19 @@ export async function PUT(request: any, context: any) {
            topic_order = COALESCE($2, topic_order),
            content = COALESCE($3, content),
            links = COALESCE($4::jsonb, links),
-           pdf_url = COALESCE($5, pdf_url),
-           is_published = COALESCE($6, is_published),
-           subject_id = COALESCE($7, subject_id),
+           pdf_url = CASE WHEN $5::boolean THEN $6 ELSE pdf_url END,
+           is_published = COALESCE($7, is_published),
+           subject_id = COALESCE($8, subject_id),
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $8 AND classroom_id = $9 AND website_id = $10
+       WHERE id = $9 AND classroom_id = $10 AND website_id = $11
        RETURNING *`,
       [
         body.title !== undefined && String(body.title).trim() ? String(body.title).trim() : null,
         body.topic_order !== undefined ? Math.max(1, parseInt(String(body.topic_order), 10) || 1) : null,
         body.content !== undefined ? body.content : body.description !== undefined ? body.description : null,
         linksJson,
-        body.pdf_url !== undefined ? body.pdf_url?.trim() || null : null,
+        pdfProvided,
+        cleanPdfUrl,
         body.is_published !== undefined ? Boolean(body.is_published) : null,
         body.subject_id !== undefined ? body.subject_id || null : null,
         id,

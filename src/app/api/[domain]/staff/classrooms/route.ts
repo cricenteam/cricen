@@ -108,8 +108,10 @@ export async function GET(request: any, context: any) {
                   COALESCE((SELECT COUNT(*) FROM website_classroom_notes nt WHERE nt.classroom_id = cr.id AND nt.website_id = cr.website_id), 0)::int AS notes_count,
                   COALESCE((
                     SELECT COUNT(*) FROM website_students stu
+                    LEFT JOIN website_student_info si ON si.student_id = stu.id
                     WHERE stu.website_id = cr.website_id
-                      AND LOWER(COALESCE(stu.status, 'active')) NOT IN ('suspended', 'expelled', 'rejected', 'dropped', 'inactive')
+                      AND COALESCE(si.is_active, TRUE) = TRUE
+                      AND COALESCE(si.verification_status, 'verified') <> 'rejected'
                       AND (COALESCE(cr.department_id, was.department_id) IS NULL OR stu.department_id = COALESCE(cr.department_id, was.department_id))
                       AND (COALESCE(cr.session_id, was.session_id) IS NULL OR stu.session_id = COALESCE(cr.session_id, was.session_id))
                       AND (COALESCE(cr.semester_id, was.semester_id) IS NULL OR stu.semester_id = COALESCE(cr.semester_id, was.semester_id))
@@ -270,13 +272,14 @@ export async function POST(request: any, context: any) {
     const subjectId = parseNullableId(body.subject_id);
     const departmentId = config.use_department ? parseNullableId(body.department_id) : null;
     const sessionId = config.use_session ? parseNullableId(body.session_id) : null;
+    const semesterId = config.use_semester ? parseNullableId(body.semester_id) : null;
     const classId = config.use_class ? parseNullableId(body.class_id) : null;
     const sectionId = config.use_section ? parseNullableId(body.section_id) : null;
 
     if (!name?.trim()) {
       return NextResponse.json({ success: false, error: 'Classroom title is required.' }, { status: 400 });
     }
-    if (!subjectId && !departmentId && !sessionId && !classId && !sectionId) {
+    if (!subjectId && !departmentId && !sessionId && !semesterId && !classId && !sectionId) {
       return NextResponse.json(
         { success: false, error: 'Please select an Academic Subject or at least one academic scope.' },
         { status: 400 }
@@ -285,16 +288,17 @@ export async function POST(request: any, context: any) {
 
     const insertRes = await queryDb(
       `INSERT INTO website_classrooms (
-         website_id, subject_id, department_id, session_id, class_id, section_id,
+         website_id, subject_id, department_id, session_id, semester_id, class_id, section_id,
          name, room_number, description, is_active, created_by_staff_id
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
        RETURNING *`,
       [
         websiteId,
         subjectId,
         departmentId,
         sessionId,
+        semesterId,
         classId,
         sectionId,
         name.trim(),

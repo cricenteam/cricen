@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 export interface AcademicConfigShape {
   use_department?: boolean;
   use_session?: boolean;
+  use_semester?: boolean;
   use_class?: boolean;
   use_section?: boolean;
 }
@@ -23,12 +24,14 @@ export function isStudentMatchingAcademicScope(
   scope: {
     department_id?: any;
     session_id?: any;
+    semester_id?: any;
     class_id?: any;
     section_id?: any;
   },
   student: {
     department_id?: any;
     session_id?: any;
+    semester_id?: any;
     class_id?: any;
     section_id?: any;
   },
@@ -39,6 +42,9 @@ export function isStudentMatchingAcademicScope(
   }
   if (academicConfig.use_session && scope.session_id) {
     if (String(scope.session_id) !== String(student.session_id || '')) return false;
+  }
+  if (academicConfig.use_semester && scope.semester_id) {
+    if (String(scope.semester_id) !== String(student.semester_id || '')) return false;
   }
   if (academicConfig.use_class && scope.class_id) {
     if (String(scope.class_id) !== String(student.class_id || '')) return false;
@@ -54,6 +60,7 @@ export function buildStudentScopeSql(
   student: {
     department_id?: any;
     session_id?: any;
+    semester_id?: any;
     class_id?: any;
     section_id?: any;
   },
@@ -68,6 +75,10 @@ export function buildStudentScopeSql(
   if (academicConfig.use_session) {
     params.push(student.session_id || null);
     clauses.push(`(${alias}.session_id IS NULL OR ${alias}.session_id = $${params.length})`);
+  }
+  if (academicConfig.use_semester) {
+    params.push(student.semester_id || null);
+    clauses.push(`(${alias}.semester_id IS NULL OR ${alias}.semester_id = $${params.length})`);
   }
   if (academicConfig.use_class) {
     params.push(student.class_id || null);
@@ -182,6 +193,7 @@ export async function verifyTeacherAcademicPermission(
     subject_id?: number | string | null;
     department_id?: number | string | null;
     session_id?: number | string | null;
+    semester_id?: number | string | null;
     class_id?: number | string | null;
     section_id?: number | string | null;
   }
@@ -203,8 +215,9 @@ export async function verifyTeacherAcademicPermission(
            AND wta.subject_id = $4
            AND (wta.department_id IS NULL OR $5::bigint IS NULL OR wta.department_id = $5)
            AND (wta.session_id IS NULL OR $6::bigint IS NULL OR wta.session_id = $6)
-           AND (wta.class_id IS NULL OR $7::bigint IS NULL OR wta.class_id = $7)
-           AND (wta.section_id IS NULL OR $8::bigint IS NULL OR wta.section_id = $8)
+           AND (wta.semester_id IS NULL OR $7::bigint IS NULL OR wta.semester_id = $7)
+           AND (wta.class_id IS NULL OR $8::bigint IS NULL OR wta.class_id = $8)
+           AND (wta.section_id IS NULL OR $9::bigint IS NULL OR wta.section_id = $9)
          )
        )
      LIMIT 1`,
@@ -215,6 +228,7 @@ export async function verifyTeacherAcademicPermission(
       subjId,
       target.department_id ? Number(target.department_id) : null,
       target.session_id ? Number(target.session_id) : null,
+      target.semester_id ? Number(target.semester_id) : null,
       target.class_id ? Number(target.class_id) : null,
       target.section_id ? Number(target.section_id) : null,
     ]

@@ -23,6 +23,11 @@ export async function POST(request: any, context: any) {
         const cleanRegNo = registration_no?.trim() || null;
         const parsedStudentId = student_id ? parseInt(String(student_id), 10) : null;
         let studentRes = await queryDb(`SELECT s.id, s.registration_no, s.roll_no, s.is_completed,
+              COALESCE(s.admission_fee_required, FALSE) AS admission_fee_required,
+              COALESCE(s.admission_fee_amount, 0) AS admission_fee_amount,
+              COALESCE(s.admission_fee_paid, FALSE) AS admission_fee_paid,
+              s.admission_fee_payment_id,
+              ef.invoice_no AS admission_fee_invoice_no,
               COALESCE(i.is_active, FALSE) AS is_active,
               COALESCE(i.email, i.data->>'email') AS email,
               COALESCE(i.name, i.data->>'name') AS name,
@@ -34,6 +39,7 @@ export async function POST(request: any, context: any) {
        LEFT JOIN website_departments d ON s.department_id = d.id
        LEFT JOIN website_classes c ON s.class_id = c.id
        LEFT JOIN website_sessions ses ON s.session_id = ses.id
+       LEFT JOIN website_education_fee_payments ef ON ef.id = s.admission_fee_payment_id
        WHERE s.website_id = $1
          AND (
            ($2::bigint IS NOT NULL AND s.id = $2)
@@ -50,6 +56,15 @@ export async function POST(request: any, context: any) {
             }, { status: 404 });
         }
         const student = studentRes.rows[0];
+        if (student.admission_fee_required && !student.admission_fee_paid) {
+            return NextResponse.json({
+                success: false,
+                admissionFeePending: true,
+                invoice_no: student.admission_fee_invoice_no || null,
+                amount: Number(student.admission_fee_amount || 0),
+                error: 'Admission fee payment is required before verifying your account and completing student setup.',
+            }, { status: 402 });
+        }
         if (student.is_completed) {
             return NextResponse.json({
                 success: false,

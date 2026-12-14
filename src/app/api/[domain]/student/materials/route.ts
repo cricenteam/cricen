@@ -22,7 +22,7 @@ export async function GET(request: any, context: any) {
     const subjectIdParam = searchParams.get('subject_id') || searchParams.get('class_subject_id');
 
     const studentRes = await queryDb(
-      `SELECT s.id, s.department_id, s.class_id, s.section_id, s.session_id
+      `SELECT s.id, s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id
        FROM website_students s
        WHERE s.id = $1 AND s.website_id = $2
        LIMIT 1`,
@@ -33,7 +33,7 @@ export async function GET(request: any, context: any) {
     }
 
     const student = studentRes.rows[0];
-    if (!student.class_id && !student.session_id && !student.department_id) {
+    if (!student.class_id && !student.session_id && !student.department_id && !student.semester_id) {
       return NextResponse.json({ success: true, materials: [], payload: { materials: [] } });
     }
 
@@ -49,7 +49,13 @@ export async function GET(request: any, context: any) {
       }
     }
 
-    const baseParams: any[] = [website.id, student.class_id || null, student.session_id || null];
+    const baseParams: any[] = [
+      website.id,
+      student.department_id || null,
+      student.session_id || null,
+      student.semester_id || null,
+      student.class_id || null,
+    ];
     let subjectClause = '';
     if (subjectId) {
       baseParams.push(subjectId);
@@ -58,8 +64,10 @@ export async function GET(request: any, context: any) {
 
     const scopeClause = `
       WHERE t.website_id = $1
-        AND ($2::bigint IS NULL OR t.class_id = $2)
-        AND ($3::bigint IS NULL OR t.session_id = $3)
+        AND ($2::bigint IS NULL OR t.department_id IS NULL OR t.department_id = $2)
+        AND ($3::bigint IS NULL OR t.session_id IS NULL OR t.session_id = $3)
+        AND ($4::bigint IS NULL OR t.semester_id IS NULL OR t.semester_id = $4)
+        AND ($5::bigint IS NULL OR t.class_id IS NULL OR t.class_id = $5)
         ${subjectClause}
     `;
 

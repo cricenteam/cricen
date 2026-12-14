@@ -52,6 +52,10 @@ export async function POST(request: any, context: any) {
             });
         }
         const teacher = teacherRes.rows[0];
+        const settingsRes = await queryDb(`SELECT allow_password_recovery FROM website_teacher_settings WHERE website_id = $1 LIMIT 1`, [website.id]).catch(() => ({ rows: [] as any[] }));
+        if (settingsRes.rows[0] && settingsRes.rows[0].allow_password_recovery === false) {
+            return NextResponse.json({ success: false, error: 'Self-service password recovery is disabled by campus administration.' }, { status: 403 });
+        }
         if (!teacher.is_active) {
             return NextResponse.json({ success: false, error: 'This teacher account is deactivated. Please contact campus administration.' }, { status: 403 });
         }

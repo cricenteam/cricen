@@ -20,7 +20,13 @@ import {
   extractClientIp,
 } from '../security/shield';
 
-const DEFAULT_JWT_SECRET: string = JWT_SECRET || 'student_jwt_secret_key_2026';
+function getStudentJwtSecret(): string {
+  if (JWT_SECRET) return JWT_SECRET;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('FATAL: JWT_SECRET environment variable must be configured in production.');
+  }
+  return 'student_dev_secret_only';
+}
 export const getStudentCookieName = getStudentToken;
 
 export async function hashPassword(password: string): Promise<string> {
@@ -39,7 +45,7 @@ export async function comparePassword(password: string, hash: string): Promise<b
 }
 
 export function signJWT(payload: any, expiresIn: string | number = '7d'): string {
-  return jwt.sign(payload, DEFAULT_JWT_SECRET, { expiresIn: expiresIn as any });
+  return jwt.sign(payload, getStudentJwtSecret(), { expiresIn: expiresIn as any });
 }
 
 export function generateToken(payload: any, expiresIn: string | number = '7d'): string {
@@ -49,7 +55,7 @@ export function generateToken(payload: any, expiresIn: string | number = '7d'): 
 
 export function verifyJWT(token: string): any {
   try {
-    return jwt.verify(token, DEFAULT_JWT_SECRET);
+    return jwt.verify(token, getStudentJwtSecret());
   } catch {
     return null;
   }
@@ -200,7 +206,12 @@ export async function authenticateStudent({
 
   let res = await queryDb(
     `SELECT s.id, s.website_id, s.registration_no, s.roll_no, s.is_completed,
-            s.department_id, s.class_id, s.section_id, s.session_id,
+            s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id,
+            COALESCE(s.student_type, 'regular') AS student_type,
+            COALESCE(s.admission_fee_required, FALSE) AS admission_fee_required,
+            COALESCE(s.admission_fee_amount, 0) AS admission_fee_amount,
+            COALESCE(s.admission_fee_paid, FALSE) AS admission_fee_paid,
+            s.admission_fee_payment_id,
             i.student_unique_id, i.is_active, i.password,
             COALESCE(i.phone, i.number) AS phone, i.number,
             COALESCE(i.is_verified, FALSE) AS is_verified,
@@ -211,12 +222,14 @@ export async function authenticateStudent({
             i.two_factor_code, i.two_factor_expires,
             c.name AS class_name,
             sec.name AS section_name,
-            ses.name AS session_name
+            ses.name AS session_name,
+            sem.name AS semester_name
      FROM website_students s
      LEFT JOIN website_student_info i ON s.id = i.student_id
      LEFT JOIN website_classes c ON s.class_id = c.id
      LEFT JOIN website_sections sec ON s.section_id = sec.id
      LEFT JOIN website_sessions ses ON s.session_id = ses.id
+     LEFT JOIN website_semesters sem ON s.semester_id = sem.id
      WHERE s.website_id = $1 AND (
        LOWER(s.registration_no) = $2
        OR LOWER(COALESCE(i.email, i.data->>'email')) = $2
@@ -234,6 +247,13 @@ export async function authenticateStudent({
   }
 
   const student = res.rows[0];
+
+  if (student.admission_fee_required && !student.admission_fee_paid) {
+    const err: any = new Error('Admission fee payment is required before logging in to your student account.');
+    err.admissionFeePending = true;
+    err.status = 403;
+    throw err;
+  }
 
   if (!student.is_completed || !student.password) {
     const err: any = new Error('Your account setup is incomplete. Please complete your registration profile first.');
@@ -399,7 +419,8 @@ export async function getStudentSession(request?: any): Promise<any> {
         const res = await queryDb(
           `SELECT s.id, s.website_id,
                   COALESCE(s.registration_no, i.student_unique_id, i.data->>'registration_no', i.data->>'registration_number') AS registration_no,
-                  s.roll_no, s.is_completed, s.department_id, s.class_id, s.section_id, s.session_id,
+                  s.roll_no, s.is_completed, s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id,
+                  COALESCE(s.student_type, 'regular') AS student_type,
                   i.student_unique_id, COALESCE(i.is_active, FALSE) AS is_active,
                   COALESCE(i.phone, i.number) AS phone, i.number,
                   COALESCE(i.name, i.data->>'name', 'Student') AS name,
@@ -413,12 +434,13 @@ export async function getStudentSession(request?: any): Promise<any> {
                   COALESCE(i.is_verified, FALSE) AS is_verified,
                   COALESCE(i.verification_status, 'pending_setup') AS verification_status,
                   COALESCE(c.name, i.data->>'class_name', 'General Enrollment') AS class_name,
-                  sec.name AS section_name, ses.name AS session_name
+                  sec.name AS section_name, ses.name AS session_name, sem.name AS semester_name
            FROM website_students s
            LEFT JOIN website_student_info i ON s.id = i.student_id
            LEFT JOIN website_classes c ON s.class_id = c.id
            LEFT JOIN website_sections sec ON s.section_id = sec.id
            LEFT JOIN website_sessions ses ON s.session_id = ses.id
+           LEFT JOIN website_semesters sem ON s.semester_id = sem.id
            WHERE s.id = $1 LIMIT 1`,
           [decoded.id]
         );
@@ -440,12 +462,16 @@ export async function getStudentSession(request?: any): Promise<any> {
           student_unique_id: student.student_unique_id,
           phone: student.phone || student.number,
           number: student.phone || student.number,
+          department_id: student.department_id,
           class_id: student.class_id,
           section_id: student.section_id,
           session_id: student.session_id,
+          semester_id: student.semester_id,
+          student_type: student.student_type || 'regular',
           class_name: student.class_name,
           section_name: student.section_name,
           session_name: student.session_name,
+          semester_name: student.semester_name,
           isActive: Boolean(student.is_active),
           isRegistered: Boolean(student.is_registered),
           isVerified: Boolean(student.is_verified),

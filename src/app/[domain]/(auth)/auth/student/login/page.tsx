@@ -65,7 +65,12 @@ export default function StudentLoginPage() {
                     });
                     return;
                 }
-                if (data.verification_status) {
+                if (data.admissionFeePending) {
+                    setStatusFeedback({
+                        status: 'admission_fee_pending',
+                        message: data.error,
+                    });
+                } else if (data.verification_status) {
                     setStatusFeedback({
                         status: data.verification_status,
                         message: data.error,
@@ -95,31 +100,38 @@ export default function StudentLoginPage() {
           </p>
         </div>
 
-        {lockoutState.isLocked && (<div className="p-4 rounded-md border border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 space-y-2">
+        {lockoutState.isLocked && (<div className="p-4 rounded-md border border-primary/40 bg-primary/10 text-primary-dark dark:text-primary-light space-y-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider">Account Locked</span>
             </div>
             <p className="text-xs leading-relaxed">{lockoutState.message}</p>
-            <div className="flex items-center justify-between text-xs font-mono font-semibold pt-1 border-t border-rose-200 dark:border-rose-900/60">
+            <div className="flex items-center justify-between text-xs font-mono font-semibold pt-1 border-t border-primary/20">
               <span>Time Remaining:</span>
-              <span className="text-rose-900 dark:text-rose-100">{formatLockoutTimer(lockoutState.remainingSeconds)}</span>
+              <span>{formatLockoutTimer(lockoutState.remainingSeconds)}</span>
             </div>
           </div>)}
 
         {statusFeedback && (<div className={`p-3 rounded text-xs space-y-1 border ${statusFeedback.status === 'submitted'
-                ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200'
-                : statusFeedback.status === 'pending_setup'
-                    ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200'
-                    : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200'}`}>
+                ? 'bg-secondary/10 border-secondary/30 text-secondary-dark dark:text-secondary-light'
+                : 'bg-primary/10 border-primary/30 text-primary-dark dark:text-primary-light'}`}>
             <p className="font-semibold">
-              {statusFeedback.status === 'submitted' && '⏳ Account Under Review'}
-              {statusFeedback.status === 'pending_setup' && '✉ Incomplete Setup'}
-              {statusFeedback.status === 'rejected' && '✕ Profile Rejected'}
+              {statusFeedback.status === 'admission_fee_pending' && 'Admission Fee Payment Required'}
+              {statusFeedback.status === 'submitted' && 'Account Under Review'}
+              {statusFeedback.status === 'pending_setup' && 'Incomplete Setup'}
+              {statusFeedback.status === 'rejected' && 'Profile Rejected'}
             </p>
             <p className="text-[11px] leading-relaxed">{statusFeedback.message}</p>
             {statusFeedback.status === 'pending_setup' && (<div className="pt-1">
-                <Link href={tenantUrl('/auth/student/setup')} className="font-bold underline text-amber-800 dark:text-amber-300">
+                <Link href={tenantUrl('/auth/student/setup')} className="font-bold underline text-primary dark:text-primary-light">
                   Go to Account Setup →
+                </Link>
+              </div>)}
+            {statusFeedback.status === 'admission_fee_pending' && (<div className="pt-1 flex flex-wrap gap-3">
+                <Link href={tenantUrl('/pay/education-fees')} className="font-bold underline text-primary dark:text-primary-light">
+                  Pay Admission Fee →
+                </Link>
+                <Link href={tenantUrl('/contact')} className="font-medium underline text-slate-600 dark:text-slate-300">
+                  Contact Campus Authority
                 </Link>
               </div>)}
           </div>)}

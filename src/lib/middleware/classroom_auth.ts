@@ -26,6 +26,8 @@ const CLASSROOM_JOINED_SELECT = `
          wd.name AS department_name,
          wd.code AS department_code,
          wses.name AS session_name,
+         wsem.name AS semester_name,
+         wsem.code AS semester_code,
          wc.name AS class_name,
          wc.code AS class_code,
          wsec.name AS section_name
@@ -34,6 +36,7 @@ const CLASSROOM_JOINED_SELECT = `
   LEFT JOIN website_subjects ws ON ws.id = COALESCE(c.subject_id, was.subject_id)
   LEFT JOIN website_departments wd ON wd.id = COALESCE(c.department_id, was.department_id)
   LEFT JOIN website_sessions wses ON wses.id = COALESCE(c.session_id, was.session_id)
+  LEFT JOIN website_semesters wsem ON wsem.id = COALESCE(c.semester_id, was.semester_id)
   LEFT JOIN website_classes wc ON wc.id = COALESCE(c.class_id, was.class_id)
   LEFT JOIN website_sections wsec ON wsec.id = COALESCE(c.section_id, was.section_id)
 `;
@@ -117,6 +120,7 @@ export async function verifyTeacherClassroomAccess(
       subject_id: classroom.subject_id,
       department_id: classroom.department_id,
       session_id: classroom.session_id,
+      semester_id: classroom.semester_id,
       class_id: classroom.class_id,
       section_id: classroom.section_id,
     });
@@ -127,14 +131,16 @@ export async function verifyTeacherClassroomAccess(
          AND teacher_id = $2
          AND ($3::bigint IS NULL OR department_id IS NULL OR department_id = $3)
          AND ($4::bigint IS NULL OR session_id IS NULL OR session_id = $4)
-         AND ($5::bigint IS NULL OR class_id IS NULL OR class_id = $5)
-         AND ($6::bigint IS NULL OR section_id IS NULL OR section_id = $6)
+         AND ($5::bigint IS NULL OR semester_id IS NULL OR semester_id = $5)
+         AND ($6::bigint IS NULL OR class_id IS NULL OR class_id = $6)
+         AND ($7::bigint IS NULL OR section_id IS NULL OR section_id = $7)
        LIMIT 1`,
       [
         website.id,
         teacher.id,
         classroom.department_id || null,
         classroom.session_id || null,
+        classroom.semester_id || null,
         classroom.class_id || null,
         classroom.section_id || null,
       ]
@@ -184,8 +190,12 @@ export async function verifyStudentClassroomAccess(
   }
 
   const stuRes = await queryDb(
-    `SELECT s.id, s.website_id, s.department_id, s.session_id, s.class_id, s.section_id,
-            s.registration_no, s.roll_no, s.status,
+    `SELECT s.id, s.website_id, s.department_id, s.session_id, s.semester_id, s.class_id, s.section_id,
+            s.registration_no, s.roll_no,
+            COALESCE(s.admission_fee_required, FALSE) AS admission_fee_required,
+            COALESCE(s.admission_fee_paid, FALSE) AS admission_fee_paid,
+            COALESCE(info.is_active, TRUE) AS is_active,
+            COALESCE(info.verification_status, 'verified') AS verification_status,
             COALESCE(info.name, info.data->>'name', s.registration_no) AS student_name
      FROM website_students s
      LEFT JOIN website_student_info info ON info.student_id = s.id
@@ -199,9 +209,11 @@ export async function verifyStudentClassroomAccess(
   }
 
   const student = stuRes.rows[0];
-  const stuStatus = String(student.status || '').toLowerCase();
-  if (['suspended', 'expelled', 'rejected', 'dropped', 'inactive'].includes(stuStatus)) {
+  if (!student.is_active || String(student.verification_status || '').toLowerCase() === 'rejected') {
     return { error: 'Forbidden: Student account is not active.', status: 403, code: 'STUDENT_INACTIVE' };
+  }
+  if (student.admission_fee_required && !student.admission_fee_paid) {
+    return { error: 'Forbidden: Admission fee must be paid to access classrooms.', status: 403, code: 'ADMISSION_FEE_UNPAID' };
   }
 
   const academicConfig = await getWebsiteAcademicConfig(website.id);

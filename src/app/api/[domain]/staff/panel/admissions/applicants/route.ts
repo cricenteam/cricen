@@ -139,6 +139,7 @@ export async function GET(request: any, context: any) {
         COUNT(CASE WHEN status = 'incomplete' THEN 1 END)::int AS incomplete,
         COUNT(CASE WHEN status = 'unpaid' THEN 1 END)::int AS unpaid,
         COUNT(CASE WHEN status = 'paid' THEN 1 END)::int AS paid,
+        COUNT(CASE WHEN status = 'submitted' THEN 1 END)::int AS submitted,
         COUNT(CASE WHEN status = 'pending' THEN 1 END)::int AS pending,
         COUNT(CASE WHEN status = 'completed' THEN 1 END)::int AS completed,
         COUNT(CASE WHEN status IN ('selected', 'accepted') THEN 1 END)::int AS selected,
@@ -154,11 +155,13 @@ export async function GET(request: any, context: any) {
                 paid: 0,
                 pending: 0,
                 completed: 0,
+                submitted: 0,
                 selected: 0,
                 rejected: 0,
                 enrolled: 0
             };
             const completedEligibleTotal = (stats.completed || 0) +
+                (stats.submitted || 0) +
                 (stats.selected || 0) +
                 (stats.rejected || 0) +
                 (stats.enrolled || 0) +
@@ -181,6 +184,7 @@ export async function GET(request: any, context: any) {
                     incomplete: stats.incomplete || 0,
                     unpaid: stats.unpaid || 0,
                     paid: stats.paid || 0,
+                    submitted: stats.submitted || 0,
                     pending: stats.pending || 0,
                     completed: stats.completed || 0,
                     selected: stats.selected || 0,
@@ -252,9 +256,10 @@ export async function PUT(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Applicant ID is required.' }, { status: 400 });
         }
         const checkRes = await queryDb(`
-      SELECT id, admission_id, applicant_name, email, status
-      FROM website_admission_applicants
-      WHERE id = $1 AND website_id = $2
+      SELECT a.id, a.admission_id, a.applicant_name, a.email, a.status, COALESCE(adm.is_result_published, FALSE) AS is_result_published
+      FROM website_admission_applicants a
+      JOIN website_admissions adm ON adm.id = a.admission_id
+      WHERE a.id = $1 AND a.website_id = $2
     `, [id, auth.website.id]);
         if (checkRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Applicant record not found.' }, { status: 404 });
@@ -294,7 +299,7 @@ export async function PUT(request: any, context: any) {
           score, merit_position, selection_status, remarks, is_published, published_by_staff_id
         ) VALUES (
           $1, $2, $3, $4, $5,
-          $6, $7, 'selected', $8, true, $9
+          $6, $7, 'selected', $8, $9, $10
         )
         ON CONFLICT (admission_id, applicant_id) DO UPDATE SET
           roll_no = EXCLUDED.roll_no,
@@ -303,7 +308,6 @@ export async function PUT(request: any, context: any) {
           merit_position = EXCLUDED.merit_position,
           selection_status = 'selected',
           remarks = EXCLUDED.remarks,
-          is_published = true,
           updated_at = CURRENT_TIMESTAMP
       `, [
                 auth.website.id,
@@ -314,6 +318,7 @@ export async function PUT(request: any, context: any) {
                 updated.score || 0.00,
                 updated.merit_position || null,
                 selection_notes || 'Selected for admission.',
+                Boolean(applicant.is_result_published),
                 staffId
             ]);
         }

@@ -21,7 +21,7 @@ export async function getCookieStore() {
 }
 
 export async function resolveTenantCookieName(
-  role: 'teacher' | 'staff' | 'officer' | 'student' | 'learner',
+  role: 'teacher' | 'staff' | 'officer' | 'student' | 'learner' | 'applicant',
   requestOrDomain?: any,
   explicitDomain?: string | null
 ): Promise<string> {

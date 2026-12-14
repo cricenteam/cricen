@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { checkInstitutionEmailAvailability } from 'src/lib/database/emailUniqueness';
+import { authenticateApplicant } from 'src/lib/middleware/applicant';
 export const dynamic = 'force-dynamic';
 export async function POST(request: any, context: any) {
     try {
@@ -43,8 +44,27 @@ export async function POST(request: any, context: any) {
        WHERE a.website_id = $1 AND a.admission_id = $2 AND LOWER(a.email) = $3
        ORDER BY a.id DESC
        LIMIT 1`, [website.id, admId, cleanEmail]);
+        const authedApplicant = await authenticateApplicant(request, website.id).catch(() => null);
+        const verifiedOtpRes = await queryDb(
+            `SELECT id FROM website_email_verifications WHERE website_id = $1 AND LOWER(email) = $2 AND purpose = 'admission' AND is_verified = TRUE LIMIT 1`,
+            [website.id, cleanEmail]
+        );
+        const canAccessFullRecord = Boolean(
+            (authedApplicant && String(authedApplicant.email || '').toLowerCase() === cleanEmail) ||
+            verifiedOtpRes.rows.length > 0
+        );
         if (appRes.rows.length > 0) {
             const applicant = appRes.rows[0];
+            if (!canAccessFullRecord) {
+                return NextResponse.json({
+                    success: true,
+                    exists: true,
+                    requires_auth: true,
+                    status: applicant.status,
+                    application_no: applicant.application_no,
+                    message: 'An application already exists for this email. Please sign in to the Applicant Portal or verify OTP to resume.'
+                });
+            }
             const gData = applicant.guardian_data || {};
             const addrData = applicant.address_data || {};
             const iData = applicant.info_data || {};

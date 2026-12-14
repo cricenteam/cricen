@@ -12,7 +12,7 @@ export async function GET(request: any, context: any) {
     }
 
     const { student, website, academicConfig } = auth;
-    const cacheKey = `student:d=${student.department_id || '0'}:s=${student.session_id || '0'}:c=${student.class_id || '0'}:sec=${student.section_id || '0'}`;
+    const cacheKey = `student:d=${student.department_id || '0'}:s=${student.session_id || '0'}:sem=${student.semester_id || '0'}:c=${student.class_id || '0'}:sec=${student.section_id || '0'}`;
 
     const classrooms = await fetchClassroomsCache(website.id, cacheKey, async () => {
       const res = await queryDb(
@@ -20,6 +20,7 @@ export async function GET(request: any, context: any) {
                 COALESCE(cr.subject_id, was.subject_id) AS effective_subject_id,
                 COALESCE(cr.department_id, was.department_id) AS effective_department_id,
                 COALESCE(cr.session_id, was.session_id) AS effective_session_id,
+                COALESCE(cr.semester_id, was.semester_id) AS effective_semester_id,
                 COALESCE(cr.class_id, was.class_id) AS effective_class_id,
                 COALESCE(cr.section_id, was.section_id) AS effective_section_id,
                 ws.name AS subject_name,
@@ -27,6 +28,7 @@ export async function GET(request: any, context: any) {
                 ws.type AS subject_type,
                 wd.name AS department_name,
                 wses.name AS session_name,
+                wsem.name AS semester_name,
                 wc.name AS class_name,
                 wc.code AS class_code,
                 wsec.name AS section_name,
@@ -47,6 +49,7 @@ export async function GET(request: any, context: any) {
                         AND (COALESCE(cr.subject_id, was.subject_id) IS NULL OR wta.subject_id = COALESCE(cr.subject_id, was.subject_id))
                         AND (wta.department_id IS NULL OR COALESCE(cr.department_id, was.department_id) IS NULL OR wta.department_id = COALESCE(cr.department_id, was.department_id))
                         AND (wta.session_id IS NULL OR COALESCE(cr.session_id, was.session_id) IS NULL OR wta.session_id = COALESCE(cr.session_id, was.session_id))
+                        AND (wta.semester_id IS NULL OR COALESCE(cr.semester_id, was.semester_id) IS NULL OR wta.semester_id = COALESCE(cr.semester_id, was.semester_id))
                         AND (wta.class_id IS NULL OR COALESCE(cr.class_id, was.class_id) IS NULL OR wta.class_id = COALESCE(cr.class_id, was.class_id))
                         AND (wta.section_id IS NULL OR COALESCE(cr.section_id, was.section_id) IS NULL OR wta.section_id = COALESCE(cr.section_id, was.section_id))
                       )
@@ -59,6 +62,7 @@ export async function GET(request: any, context: any) {
          LEFT JOIN website_subjects ws ON ws.id = COALESCE(cr.subject_id, was.subject_id)
          LEFT JOIN website_departments wd ON wd.id = COALESCE(cr.department_id, was.department_id)
          LEFT JOIN website_sessions wses ON wses.id = COALESCE(cr.session_id, was.session_id)
+         LEFT JOIN website_semesters wsem ON wsem.id = COALESCE(cr.semester_id, was.semester_id)
          LEFT JOIN website_classes wc ON wc.id = COALESCE(cr.class_id, was.class_id)
          LEFT JOIN website_sections wsec ON wsec.id = COALESCE(cr.section_id, was.section_id)
          WHERE cr.website_id = $1 AND cr.is_active = TRUE
@@ -71,6 +75,7 @@ export async function GET(request: any, context: any) {
           {
             department_id: row.effective_department_id,
             session_id: row.effective_session_id,
+            semester_id: row.effective_semester_id,
             class_id: row.effective_class_id,
             section_id: row.effective_section_id,
           },

@@ -113,11 +113,14 @@ export async function GET(request: Request, context: any) {
                                   )
                                 ORDER BY (wta.academic_subject_id = was.id) DESC, wta.is_primary DESC, wta.id ASC
                                 LIMIT 1
-                            ) AS primary_teacher_name
+                            ) AS primary_teacher_name,
+                            was.semester_id,
+                            wsem.name AS semester_name
                      FROM website_academic_subject was
                      JOIN website_subjects ws ON ws.id = was.subject_id AND ws.website_id = was.website_id
                      LEFT JOIN website_departments wd ON wd.id = was.department_id
                      LEFT JOIN website_sessions wses ON wses.id = was.session_id
+                     LEFT JOIN website_semesters wsem ON wsem.id = was.semester_id
                      LEFT JOIN website_classes wc ON wc.id = was.class_id
                      LEFT JOIN website_sections wsec ON wsec.id = was.section_id
                      WHERE was.website_id = $1
@@ -158,7 +161,7 @@ export async function POST(request: Request, context: any) {
         }
 
         const examRes = await queryDb(
-            `SELECT id, department_id, session_id, class_id, section_id FROM website_exams WHERE id = $1 AND website_id = $2`,
+            `SELECT id, department_id, session_id, semester_id, class_id, section_id FROM website_exams WHERE id = $1 AND website_id = $2`,
             [examId, websiteId]
         );
         if (examRes.rows.length === 0) {

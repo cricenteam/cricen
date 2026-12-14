@@ -8,15 +8,18 @@ import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const DEFAULT_CONFIG = {
     use_department: false,
     use_session: true,
+    use_semester: false,
     use_class: true,
     use_section: true,
     require_department: false,
     require_session: true,
+    require_semester: false,
     require_class: true,
     require_section: false,
     labels: {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     },
@@ -34,15 +37,18 @@ function StudentSetupContent() {
     const [classes, setClasses] = useState<any>([]);
     const [sections, setSections] = useState<any>([]);
     const [sessions, setSessions] = useState<any>([]);
+    const [semesters, setSemesters] = useState<any>([]);
     const [loadingInit, setLoadingInit] = useState<any>(true);
 
     const [checkRegNo, setCheckRegNo] = useState<any>(urlRegNo);
     const [checkDepartmentId, setCheckDepartmentId] = useState<any>('');
     const [checkSessionId, setCheckSessionId] = useState<any>('');
+    const [checkSemesterId, setCheckSemesterId] = useState<any>('');
     const [checkClassId, setCheckClassId] = useState<any>('');
     const [checkSectionId, setCheckSectionId] = useState<any>('');
     const [checkingRecord, setCheckingRecord] = useState<any>(false);
     const [alreadyCompletedStudent, setAlreadyCompletedStudent] = useState<any>(null);
+    const [admissionFeePendingInfo, setAdmissionFeePendingInfo] = useState<any>(null);
 
     const [activeToken, setActiveToken] = useState<any>(urlToken);
     const [step, setStep] = useState<any>(0);
@@ -166,7 +172,7 @@ function StudentSetupContent() {
                 const endpoint = getApiEndpoint(`student/setup${params.toString() ? `?${params.toString()}` : ''}`);
                 const res = await fetch(endpoint);
                 const data = await res.json();
-                if (res.ok && data.success && data.payload) {
+                if (data.admissionFeePending && data.payload?.student) {
                     const p = data.payload;
                     if (p.academic_config) {
                         setAcademicConfig({
@@ -179,6 +185,22 @@ function StudentSetupContent() {
                     setClasses(p.classes || []);
                     setSections(p.sections || []);
                     setSessions(p.sessions || []);
+                    setSemesters(p.semesters || []);
+                    setAdmissionFeePendingInfo({ ...p.student, error: data.error });
+                } else if (res.ok && data.success && data.payload) {
+                    const p = data.payload;
+                    if (p.academic_config) {
+                        setAcademicConfig({
+                            ...DEFAULT_CONFIG,
+                            ...p.academic_config,
+                            labels: { ...DEFAULT_CONFIG.labels, ...(p.academic_config.labels || {}) },
+                        });
+                    }
+                    setDepartments(p.departments || []);
+                    setClasses(p.classes || []);
+                    setSections(p.sections || []);
+                    setSessions(p.sessions || []);
+                    setSemesters(p.semesters || []);
                     const currentSes = (p.sessions || []).find((s: any) => s.is_current) || (p.sessions || [])[0];
                     if (currentSes) {
                         setCheckSessionId(String(currentSes.id));
@@ -213,6 +235,7 @@ function StudentSetupContent() {
     const labels = academicConfig.labels || DEFAULT_CONFIG.labels;
     const deptLabel = labels.department || 'Department';
     const sessionLabel = labels.session || 'Academic Year';
+    const semesterLabel = labels.semester || 'Semester';
     const classLabel = labels.class || 'Class';
     const sectionLabel = labels.section || 'Section';
 
@@ -252,6 +275,10 @@ function StudentSetupContent() {
             toast.error(`Please select your ${sessionLabel}.`);
             return;
         }
+        if (academicConfig.use_semester && academicConfig.require_semester && !checkSemesterId) {
+            toast.error(`Please select your ${semesterLabel}.`);
+            return;
+        }
         if (academicConfig.use_class && academicConfig.require_class && !checkClassId) {
             toast.error(`Please select your ${classLabel}.`);
             return;
@@ -262,6 +289,7 @@ function StudentSetupContent() {
         }
         setCheckingRecord(true);
         setAlreadyCompletedStudent(null);
+        setAdmissionFeePendingInfo(null);
         try {
             const res = await fetch(getApiEndpoint('student/setup'), {
                 method: 'POST',
@@ -271,11 +299,17 @@ function StudentSetupContent() {
                     registration_no: cleanReg,
                     department_id: academicConfig.use_department ? (checkDepartmentId || null) : null,
                     session_id: academicConfig.use_session ? (checkSessionId || null) : null,
+                    semester_id: academicConfig.use_semester ? (checkSemesterId || null) : null,
                     class_id: academicConfig.use_class ? (checkClassId || null) : null,
                     section_id: academicConfig.use_section ? (checkSectionId || null) : null,
                 }),
             });
             const data = await res.json();
+            if (data.admissionFeePending) {
+                setAdmissionFeePendingInfo({ ...(data.payload?.student || { registration_no: cleanReg }), error: data.error });
+                toast.error(data.error || 'Admission fee payment is required before account setup.');
+                return;
+            }
             if (!res.ok || !data.success) {
                 throw new Error(data.error || 'No matching student record found.');
             }
@@ -613,7 +647,7 @@ function StudentSetupContent() {
                 }} disabled={s.id > step && !(s.id === 2 && isEmailVerified)} className={`py-1.5 px-2 rounded text-xs transition cursor-pointer disabled:cursor-not-allowed ${step === s.id
                     ? 'bg-primary/10 text-primary border border-primary/20 font-semibold'
                     : s.id < step
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 font-medium'
+                        ? 'bg-secondary/10 text-secondary-dark dark:bg-secondary/20 dark:text-secondary-light font-medium'
                         : 'text-slate-400 dark:text-slate-600 font-normal'}`}>
                 {s.id < step ? `${s.label} [Done]` : s.label}
               </button>))}
@@ -647,6 +681,31 @@ function StudentSetupContent() {
             <Link href={tenantUrl('/')} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
               Campus Homepage
             </Link>
+          </div>
+        </div>)}
+
+      {!loadingInit && !alreadyCompletedStudent && !submittedSuccess && admissionFeePendingInfo && (<div className="w-full bg-white dark:bg-slate-900 border border-primary/40 rounded-md p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-primary dark:text-primary-light">
+            Admission Fee Payment Required Before Account Setup
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-300">
+            {admissionFeePendingInfo.error || 'Please pay your assigned student admission fee to unlock email verification and portal setup.'}
+          </p>
+          <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded border border-slate-200 dark:border-slate-700 text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
+            <div>Registration No: <strong className="text-slate-900 dark:text-white">{admissionFeePendingInfo.registration_no}</strong></div>
+            {admissionFeePendingInfo.admission_fee_invoice_no && (<div>Invoice No: <strong className="text-slate-900 dark:text-white">{admissionFeePendingInfo.admission_fee_invoice_no}</strong></div>)}
+            <div>Amount Due: <strong className="text-primary">{admissionFeePendingInfo.admission_fee_currency || 'BDT'} {Number(admissionFeePendingInfo.admission_fee_amount || 0).toFixed(2)}</strong></div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <Link href={tenantUrl('/pay/education-fees')} className="px-4 py-2 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer transition">
+              Pay Admission Fee Online
+            </Link>
+            <Link href={tenantUrl('/contact')} className="px-3 py-2 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition">
+              Contact Campus Authority
+            </Link>
+            <button type="button" onClick={() => setAdmissionFeePendingInfo(null)} className="px-3 py-2 rounded-md text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer">
+              Dismiss
+            </button>
           </div>
         </div>)}
 
@@ -692,6 +751,18 @@ function StudentSetupContent() {
                   <option value="">Select {sessionLabel}</option>
                   {sessions.map((s: any) => (<option key={s.id} value={s.id}>
                       {s.name} {s.is_current ? '(Current)' : ''}
+                    </option>))}
+                </select>
+              </div>)}
+
+            {academicConfig.use_semester && (<div className="space-y-1">
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  {semesterLabel} {academicConfig.require_semester ? '*' : '(Optional)'}
+                </label>
+                <select required={Boolean(academicConfig.require_semester)} value={checkSemesterId} onChange={(e: any) => setCheckSemesterId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
+                  <option value="">Select {semesterLabel}</option>
+                  {semesters.map((sem: any) => (<option key={sem.id} value={sem.id}>
+                      {sem.name} {sem.code ? `(${sem.code})` : ''}
                     </option>))}
                 </select>
               </div>)}
@@ -803,7 +874,7 @@ function StudentSetupContent() {
                 Create a secure password for student workstation authentication.
               </p>
             </div>
-            <span className="px-2 py-0.5 text-[10px] font-medium rounded bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+            <span className="px-2 py-0.5 text-[10px] font-medium rounded bg-secondary/10 text-secondary-dark border border-secondary/20 dark:bg-secondary/20 dark:text-secondary-light">
               Email Verified: {email}
             </span>
           </div>

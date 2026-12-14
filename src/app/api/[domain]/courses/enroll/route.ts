@@ -121,6 +121,7 @@ export async function POST(request: any, context: any) {
     let learner: any = null;
     let plainPassword: string | null = null;
     let isNewAccount = false;
+    let matchedExistingGuestEmail = false;
 
     if (isVerifiedStudent) {
       const lRes = await client.query(
@@ -181,7 +182,16 @@ export async function POST(request: any, context: any) {
         [websiteId, enrolleeEmail]
       );
       if (lRes.rows.length > 0) {
-        learner = lRes.rows[0];
+        const existingLearner = lRes.rows[0];
+        if (existingLearner.student_id) {
+          await client.query('ROLLBACK');
+          return NextResponse.json(
+            { error: 'An institutional student account is registered with this email. Please sign in to the Student Portal first.' },
+            { status: 403 }
+          );
+        }
+        matchedExistingGuestEmail = true;
+        learner = existingLearner;
       } else {
         plainPassword = generateRandomPassword(10);
         const hashed = await hashLearnerPassword(plainPassword);
@@ -213,6 +223,13 @@ export async function POST(request: any, context: any) {
     );
 
     if (existingEnrRes.rows.length > 0 && ['active', 'completed'].includes(existingEnrRes.rows[0].status)) {
+      if (matchedExistingGuestEmail) {
+        await client.query('ROLLBACK');
+        return NextResponse.json(
+          { error: 'This email is already enrolled in this course. Please sign in to the Learner Portal to access it.' },
+          { status: 409 }
+        );
+      }
       await client.query('COMMIT');
       return NextResponse.json({
         success: true,
@@ -248,6 +265,14 @@ export async function POST(request: any, context: any) {
     const { discountAmount, netAmount } = calculateDiscountAmount(discountRow, grossAmount);
     // Security: NEVER allow client payment_mode='free' to bypass paid courses
     const isEffectivelyFree = netAmount <= 0;
+
+    if (isEffectivelyFree && matchedExistingGuestEmail) {
+      await client.query('ROLLBACK');
+      return NextResponse.json(
+        { error: 'An existing learner account uses this email. Please sign in to the Learner Portal to enroll.' },
+        { status: 401 }
+      );
+    }
 
     let enrollment: any = existingEnrRes.rows[0] || null;
     if (!enrollment) {
@@ -424,11 +449,13 @@ export async function POST(request: any, context: any) {
       netAmount,
       currency: paymentInit.currency,
       enrollment,
-      learner: {
-        id: learner.id,
-        enrollment_uid: learner.enrollment_uid,
-        email: learner.email,
-      },
+      learner: matchedExistingGuestEmail
+        ? { email: learner.email }
+        : {
+            id: learner.id,
+            enrollment_uid: learner.enrollment_uid,
+            email: learner.email,
+          },
     });
   } catch (err: any) {
     await client.query('ROLLBACK').catch(() => {});

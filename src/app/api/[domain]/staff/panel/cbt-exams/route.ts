@@ -97,6 +97,7 @@ export async function GET(request: any, context: any) {
       examsRes,
       departmentsRes,
       sessionsRes,
+      semestersRes,
       classesRes,
       sectionsRes,
       subjectsRes,
@@ -108,6 +109,7 @@ export async function GET(request: any, context: any) {
                 t.name AS teacher_name,
                 d.name AS department_name,
                 ses.name AS session_name,
+                sem.name AS semester_name,
                 c.name AS class_name,
                 sec.name AS section_name,
                 sub.name AS subject_name, sub.code AS subject_code,
@@ -118,6 +120,7 @@ export async function GET(request: any, context: any) {
          LEFT JOIN website_teachers t ON t.id = ep.teacher_id
          LEFT JOIN website_departments d ON d.id = ep.department_id
          LEFT JOIN website_sessions ses ON ses.id = ep.session_id
+         LEFT JOIN website_semesters sem ON sem.id = ep.semester_id
          LEFT JOIN website_classes c ON c.id = ep.class_id
          LEFT JOIN website_sections sec ON sec.id = ep.section_id
          LEFT JOIN website_subjects sub ON sub.id = ep.subject_id
@@ -148,9 +151,10 @@ export async function GET(request: any, context: any) {
          LIMIT 50`,
         [websiteId]
       ),
-      queryDb(`SELECT id, name, term, exam_category, department_id, session_id, class_id, section_id FROM website_exams WHERE website_id = $1 ORDER BY id DESC`, [websiteId]),
+      queryDb(`SELECT id, name, term, exam_category, department_id, session_id, semester_id, class_id, section_id FROM website_exams WHERE website_id = $1 ORDER BY id DESC`, [websiteId]),
       queryDb(`SELECT id, name FROM website_departments WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
       queryDb(`SELECT id, name FROM website_sessions WHERE website_id = $1 ORDER BY id DESC`, [websiteId]),
+      queryDb(`SELECT id, name FROM website_semesters WHERE website_id = $1 ORDER BY id DESC`, [websiteId]),
       queryDb(`SELECT id, name, code FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
       queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
       queryDb(`SELECT id, name, code FROM website_subjects WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
@@ -166,6 +170,7 @@ export async function GET(request: any, context: any) {
       exams: examsRes.rows || [],
       departments: departmentsRes.rows || [],
       sessions: sessionsRes.rows || [],
+      semesters: semestersRes.rows || [],
       classes: classesRes.rows || [],
       sections: sectionsRes.rows || [],
       subjects: subjectsRes.rows || [],
@@ -197,6 +202,7 @@ export async function POST(request: any, context: any) {
         teacher_id,
         department_id,
         session_id,
+        semester_id,
         class_id,
         section_id,
         subject_id,
@@ -228,10 +234,10 @@ export async function POST(request: any, context: any) {
       const paperRes = await queryDb(
         `INSERT INTO website_exam_papers (
            website_id, title, description, instructions,
-           exam_id, teacher_id, department_id, session_id, class_id, section_id, subject_id,
+           exam_id, teacher_id, department_id, session_id, semester_id, class_id, section_id, subject_id,
            exam_category, visibility, duration_minutes, total_marks, pass_marks,
            randomize_questions, randomize_options, proctoring_enabled, start_time, end_time, status
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
          RETURNING *`,
         [
           websiteId,
@@ -242,6 +248,7 @@ export async function POST(request: any, context: any) {
           teacher_id ? Number(teacher_id) : null,
           academicConfig.use_department && department_id ? Number(department_id) : null,
           academicConfig.use_session && session_id ? Number(session_id) : null,
+          academicConfig.use_semester && semester_id ? Number(semester_id) : null,
           academicConfig.use_class && class_id ? Number(class_id) : null,
           academicConfig.use_section && section_id ? Number(section_id) : null,
           subject_id ? Number(subject_id) : null,

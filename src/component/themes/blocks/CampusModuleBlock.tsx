@@ -129,7 +129,7 @@ function CampusModuleRenderer(props: any) {
                 </div>
                 {props.customTitle && <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{props.customTitle}</h3>}
                 <p className="text-xs text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
-                    On the live tenant website (or when a Preview Tenant Domain is selected above), this renders the full interactive module connected to database APIs inside your custom Tailwind wrapper.
+                    On the live campus website (or when a Preview Institution Domain is selected above), this renders the full interactive module connected to database APIs inside your custom Tailwind wrapper.
                 </p>
                 {typeof FooterSlot === 'function' ? (
                     <FooterSlot minEmptyHeight={20} collisionAxis="y" className="flex flex-col gap-2" />

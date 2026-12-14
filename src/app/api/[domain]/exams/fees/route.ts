@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
 import { invalidateExamsCache } from 'src/lib/redis/redisClient';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyExamAccess(request, context, 'view');
@@ -94,30 +96,81 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json();
-        const { exam_id, fee_title, amount, late_fee = 0, due_date, description = '', status = 'active' } = body;
+        const { exam_id, fee_title, amount, per_subject_amount = 0, fee_kind = 'base', exam_type = 'all', currency = 'BDT', late_fee = 0, due_date, description = '', status = 'active', notify_students = false } = body;
         if (!exam_id || !fee_title?.trim() || amount === undefined) {
             return NextResponse.json({ success: false, error: 'Exam ID, fee title, and fee amount are required.' }, { status: 400 });
         }
-        if (parseFloat(amount) < 0 || parseFloat(late_fee || 0) < 0) {
-            return NextResponse.json({ success: false, error: 'Fee amount and late fee cannot be negative.' }, { status: 400 });
+        if (parseFloat(amount) < 0 || parseFloat(per_subject_amount || 0) < 0 || parseFloat(late_fee || 0) < 0) {
+            return NextResponse.json({ success: false, error: 'Fee amounts and late fee cannot be negative.' }, { status: 400 });
         }
-        const examCheck = await queryDb(`SELECT id FROM website_exams WHERE id = $1 AND website_id = $2`, [exam_id, auth.website.id]);
+        const examCheck = await queryDb(`SELECT id, name, term, start_date, end_date, department_id, session_id, semester_id, class_id, section_id, exam_type, allow_irregular FROM website_exams WHERE id = $1 AND website_id = $2`, [exam_id, auth.website.id]);
         if (examCheck.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Examination not found.' }, { status: 404 });
         }
+        const ex = examCheck.rows[0];
+        const validKind = ['base', 'per_subject', 'combined'].includes(String(fee_kind).toLowerCase()) ? String(fee_kind).toLowerCase() : 'base';
+        const validType = ['regular', 'improvement', 'retake', 'all'].includes(String(exam_type).toLowerCase()) ? String(exam_type).toLowerCase() : 'all';
         const insertRes = await queryDb(`INSERT INTO website_exam_fees (
-        website_id, exam_id, fee_title, amount, late_fee, due_date, description, status
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        website_id, exam_id, fee_title, amount, per_subject_amount, fee_kind, exam_type, currency, late_fee, due_date, description, status
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
       RETURNING *`, [
             auth.website.id,
             exam_id,
             fee_title.trim(),
             parseFloat(amount),
+            parseFloat(per_subject_amount || 0),
+            validKind,
+            validType,
+            String(currency || 'BDT').trim().toUpperCase(),
             parseFloat(late_fee || 0),
             due_date || null,
             description?.trim() || null,
             status
         ]);
+        if (notify_students && status === 'active') {
+            const academicConfig = await getWebsiteAcademicConfig(auth.website);
+            const conds = ['s.website_id = $1', 'COALESCE(i.is_active, TRUE) = TRUE'];
+            const sp: any[] = [auth.website.id];
+            if (academicConfig.use_department && ex.department_id) { sp.push(ex.department_id); conds.push(`s.department_id = $${sp.length}`); }
+            if (!ex.allow_irregular && ex.exam_type === 'regular') {
+                if (academicConfig.use_session && ex.session_id) { sp.push(ex.session_id); conds.push(`s.session_id = $${sp.length}`); }
+                if (academicConfig.use_semester && ex.semester_id) { sp.push(ex.semester_id); conds.push(`s.semester_id = $${sp.length}`); }
+                if (academicConfig.use_class && ex.class_id) { sp.push(ex.class_id); conds.push(`s.class_id = $${sp.length}`); }
+                if (academicConfig.use_section && ex.section_id) { sp.push(ex.section_id); conds.push(`s.section_id = $${sp.length}`); }
+            }
+            const stuRes = await queryDb(
+                `SELECT s.id, COALESCE(i.name, i.data->>'name', s.registration_no) AS name,
+                        COALESCE(i.email, i.data->>'email') AS email,
+                        COALESCE(i.phone, i.number, i.data->>'phone') AS phone
+                 FROM website_students s
+                 LEFT JOIN website_student_info i ON i.student_id = s.id
+                 WHERE ${conds.join(' AND ')} LIMIT 500`,
+                sp
+            );
+            const instName = auth.website.name || 'Institution Portal';
+            const amtDesc = Number(per_subject_amount || 0) > 0
+                ? `${currency} ${Number(amount).toFixed(2)} + ${currency} ${Number(per_subject_amount).toFixed(2)}/subject`
+                : `${currency} ${Number(amount).toFixed(2)}`;
+            for (const stu of stuRes.rows || []) {
+                if (!stu.phone && !stu.email) continue;
+                await notifyRecipientWithSmsFallback({
+                    websiteId: auth.website.id,
+                    websiteName: instName,
+                    phone: stu.phone || null,
+                    email: stu.email || null,
+                    recipientName: stu.name || 'Student',
+                    smsMessage: `${instName}: Exam Fee for ${ex.name} (${amtDesc}) is active. Due: ${due_date || 'Check portal'}. Please pay & attend.`,
+                    emailSubject: `Exam Fee & Schedule Notice: ${ex.name} - ${instName}`,
+                    emailParagraphs: [
+                        `The examination fee (${fee_title.trim()}: ${amtDesc}) for ${ex.name} is open for payment.`,
+                        `Due Date: ${due_date || 'See Student Portal'}`,
+                    ],
+                    recipientType: 'student',
+                    recipientId: stu.id,
+                    purpose: 'exam_fee',
+                }).catch(() => {});
+            }
+        }
         await invalidateExamsCache(auth.website.id);
         return NextResponse.json({
             success: true,
@@ -137,7 +190,7 @@ export async function PUT(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json();
-        const { id, exam_id, fee_title, amount, late_fee, due_date, description, status } = body;
+        const { id, exam_id, fee_title, amount, per_subject_amount, fee_kind, exam_type, currency, late_fee, due_date, description, status } = body;
         if (!id) {
             return NextResponse.json({ success: false, error: 'Fee ID is required.' }, { status: 400 });
         }
@@ -145,10 +198,14 @@ export async function PUT(request: any, context: any) {
        SET exam_id = COALESCE($3, exam_id),
            fee_title = COALESCE($4, fee_title),
            amount = COALESCE($5, amount),
-           late_fee = COALESCE($6, late_fee),
-           due_date = $7,
-           description = $8,
-           status = COALESCE($9, status),
+           per_subject_amount = COALESCE($6, per_subject_amount),
+           fee_kind = COALESCE($7, fee_kind),
+           exam_type = COALESCE($8, exam_type),
+           currency = COALESCE($9, currency),
+           late_fee = COALESCE($10, late_fee),
+           due_date = $11,
+           description = $12,
+           status = COALESCE($13, status),
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $1 AND website_id = $2
        RETURNING *`, [
@@ -157,6 +214,10 @@ export async function PUT(request: any, context: any) {
             exam_id || null,
             fee_title ? fee_title.trim() : null,
             amount !== undefined ? parseFloat(amount) : null,
+            per_subject_amount !== undefined ? parseFloat(per_subject_amount) : null,
+            fee_kind && ['base', 'per_subject', 'combined'].includes(String(fee_kind).toLowerCase()) ? String(fee_kind).toLowerCase() : null,
+            exam_type && ['regular', 'improvement', 'retake', 'all'].includes(String(exam_type).toLowerCase()) ? String(exam_type).toLowerCase() : null,
+            currency ? String(currency).trim().toUpperCase() : null,
             late_fee !== undefined ? parseFloat(late_fee) : null,
             due_date || null,
             description !== undefined ? description?.trim() : null,

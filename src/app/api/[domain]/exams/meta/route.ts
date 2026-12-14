@@ -97,10 +97,12 @@ export async function GET(request: Request, context: any) {
                             ws.code AS subject_code,
                             was.department_id,
                             was.session_id,
+                            was.semester_id,
                             was.class_id,
                             was.section_id,
                             wd.name AS department_name,
                             wses.name AS session_name,
+                            wsem.name AS semester_name,
                             wc.name AS class_name,
                             wsec.name AS section_name
                      FROM website_exam_subjects wes
@@ -116,7 +118,7 @@ export async function GET(request: Request, context: any) {
                     [websiteId]
                 ),
                 queryDb(
-                    `SELECT e.id, e.name, e.term, e.exam_category, e.department_id, e.session_id, e.semester_id, e.class_id, e.section_id,
+                    `SELECT e.id, e.name, e.term, e.exam_category, e.exam_type, e.allow_irregular, e.department_id, e.session_id, e.semester_id, e.class_id, e.section_id,
                             e.start_date, e.end_date, e.status, e.is_published,
                             d.name AS department_name, ses.name AS session_name, sem.name AS semester_name, c.name AS class_name, sec.name AS section_name
                      FROM website_exams e

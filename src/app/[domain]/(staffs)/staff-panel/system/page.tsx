@@ -467,8 +467,8 @@ export default function SystemManagementPage() {
 
   if (loadError && !systemData) {
     return (
-      <div className="w-full max-w-xl mx-auto my-10 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-xl p-6 text-center space-y-4 shadow-xs">
-        <div className="inline-flex px-2.5 py-0.5 rounded text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+      <div className="w-full max-w-xl mx-auto my-10 bg-white dark:bg-slate-900 border border-secondary/30 rounded-xl p-6 text-center space-y-4 shadow-xs">
+        <div className="inline-flex px-2.5 py-0.5 rounded text-[11px] font-semibold bg-secondary/10 text-secondary border border-secondary/25">
           {loadError.status === 403 ? 'Access Restricted' : 'System Load Error'}
         </div>
         <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -502,7 +502,7 @@ export default function SystemManagementPage() {
   return (
     <div className="w-full space-y-4">
       {toastMessage && (
-        <div className="p-3.5 rounded text-xs bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-between shadow-xs">
+        <div className="p-3.5 rounded text-xs bg-primary/10 border border-primary/25 text-primary flex items-center justify-between shadow-xs">
           <span className="font-medium">{toastMessage}</span>
           <button onClick={() => setToastMessage(null)} className="text-[10px] font-mono cursor-pointer hover:underline">
             DISMISS
@@ -511,7 +511,7 @@ export default function SystemManagementPage() {
       )}
 
       {toastError && (
-        <div className="p-3.5 rounded text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 flex items-center justify-between shadow-xs">
+        <div className="p-3.5 rounded text-xs bg-secondary/10 border border-secondary/25 text-secondary flex items-center justify-between shadow-xs">
           <span className="font-medium">{toastError}</span>
           <button onClick={() => setToastError(null)} className="text-[10px] font-mono cursor-pointer hover:underline">
             DISMISS
@@ -530,11 +530,11 @@ export default function SystemManagementPage() {
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">
                   {website.name || 'Institution Portal'}
                 </h2>
-                <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/25">
                   {website.status || 'Active'}
                 </span>
                 {profileForm.is_maintenance_mode && (
-                  <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                  <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/25">
                     Maintenance Mode
                   </span>
                 )}
@@ -586,7 +586,7 @@ export default function SystemManagementPage() {
       {activeTab === 'hierarchy' && (
         <div className="space-y-4">
           {!canEditAcademic && (
-            <div className="p-3 rounded text-xs bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300">
+            <div className="p-3 rounded text-xs bg-secondary/10 border border-secondary/25 text-secondary">
               View-only mode: Your staff permissions do not allow modifying Academic Hierarchy settings.
             </div>
           )}
@@ -826,7 +826,7 @@ export default function SystemManagementPage() {
       {activeTab === 'general' && (
         <div className="space-y-4">
           {!canEditSystem && (
-            <div className="p-3 rounded text-xs bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300">
+            <div className="p-3 rounded text-xs bg-secondary/10 border border-secondary/25 text-secondary">
               View-only mode: Your staff permissions do not allow modifying Institutional Profile settings.
             </div>
           )}
@@ -843,7 +843,7 @@ export default function SystemManagementPage() {
                 type="button"
                 onClick={handleSaveProfile}
                 disabled={savingGeneral || !canEditSystem}
-                className="px-4 py-2 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                className="px-4 py-2 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
               >
                 {savingGeneral ? 'Saving Profile...' : !canEditSystem ? 'View Only Access' : 'Save Profile Changes'}
               </button>
@@ -852,7 +852,7 @@ export default function SystemManagementPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Institution Name <span className="text-rose-500">*</span>
+                  Institution Name <span className="text-secondary">*</span>
                 </label>
                 <input
                   type="text"
@@ -1006,7 +1006,7 @@ export default function SystemManagementPage() {
             <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Institutional Domains &amp; Routing</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                The primary hostnames assigned to your tenant campus.
+                The primary hostnames assigned to your institutional campus.
               </p>
             </div>
 
@@ -1014,7 +1014,7 @@ export default function SystemManagementPage() {
               <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold uppercase text-slate-400">Default Subdomain</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/15 text-primary">
                     ROUTING ACTIVE
                   </span>
                 </div>
@@ -1022,7 +1022,7 @@ export default function SystemManagementPage() {
                   {website.subdomain || website.slug}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Built-in multi-tenant root access for this institution.
+                  Built-in institutional root access for this campus.
                 </p>
               </div>
 
@@ -1075,8 +1075,8 @@ export default function SystemManagementPage() {
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
                                 d.is_verified
-                                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300'
+                                  ? 'bg-primary/10 text-primary'
+                                  : 'bg-secondary/10 text-secondary'
                               }`}
                             >
                               {d.is_verified ? 'Verified' : 'Pending'}
@@ -1096,7 +1096,7 @@ export default function SystemManagementPage() {
       {activeTab === 'branding' && (
         <div className="space-y-4">
           {!canEditSystem && (
-            <div className="p-3 rounded text-xs bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300">
+            <div className="p-3 rounded text-xs bg-secondary/10 border border-secondary/25 text-secondary">
               View-only mode: Your staff permissions do not allow modifying Appearance or Maintenance settings.
             </div>
           )}
@@ -1255,7 +1255,7 @@ export default function SystemManagementPage() {
                   disabled={!canEditSystem}
                   checked={profileForm.is_maintenance_mode}
                   onChange={handleProfileChange}
-                  className="rounded text-amber-600 focus:ring-amber-500 w-4 h-4 cursor-pointer disabled:opacity-60"
+                  className="rounded text-secondary focus:ring-secondary w-4 h-4 cursor-pointer disabled:opacity-60"
                 />
                 <span>Activate Maintenance Mode (Restricts public access while maintenance is ongoing)</span>
               </label>
@@ -1303,12 +1303,12 @@ export default function SystemManagementPage() {
               </div>
               <div className="flex items-center gap-2 self-start sm:self-auto">
                 {website.subscription_status && (
-                  <span className="px-2.5 py-1 rounded text-[10px] font-bold uppercase bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span className="px-2.5 py-1 rounded text-[10px] font-bold uppercase bg-primary/10 text-primary border border-primary/25">
                     {website.subscription_status}
                     {website.subscription_billing_cycle ? ` • ${website.subscription_billing_cycle}` : ''}
                   </span>
                 )}
-                <span className="px-3 py-1 rounded text-xs font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                <span className="px-3 py-1 rounded text-xs font-bold bg-secondary/10 text-secondary border border-secondary/25">
                   {website.package_name || 'Standard Tier'}
                 </span>
               </div>
@@ -1358,7 +1358,7 @@ export default function SystemManagementPage() {
                       <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{m.name}</p>
                       <span className="text-[10px] font-mono text-slate-400 truncate block">{m.path || m.category}</span>
                     </div>
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                    <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
                   </div>
                 ))}
               </div>
@@ -1373,7 +1373,7 @@ export default function SystemManagementPage() {
             <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Direct Institutional Portals</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Quick entry points for students, faculty, staff, and officers on this tenant domain.
+                Quick entry points for students, applicants, faculty, staff, and officers on this campus domain.
               </p>
             </div>
 
@@ -1383,28 +1383,28 @@ export default function SystemManagementPage() {
                   key: 'student',
                   title: 'Student Access Portal',
                   badge: 'PUBLIC',
-                  badgeClass: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300',
+                  badgeClass: 'bg-primary/10 text-primary',
                   url: portals.student || '/auth/student',
                 },
                 {
                   key: 'teacher',
                   title: 'Faculty / Teacher Portal',
                   badge: 'SECURE',
-                  badgeClass: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300',
+                  badgeClass: 'bg-secondary/10 text-secondary',
                   url: portals.teacher || '/auth/access/teacher/login',
                 },
                 {
                   key: 'staff',
                   title: 'Staff Administration Portal',
                   badge: 'INTERNAL',
-                  badgeClass: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300',
+                  badgeClass: 'bg-primary/10 text-primary',
                   url: portals.staff || '/auth/access/staff/login',
                 },
                 {
                   key: 'officer',
                   title: 'Officer / Executive Portal',
                   badge: 'EXECUTIVE',
-                  badgeClass: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300',
+                  badgeClass: 'bg-secondary/10 text-secondary',
                   url: portals.officer || '/auth/access/officer/login',
                 },
               ].map((portal) => (

@@ -26,11 +26,15 @@ function FeesExamContent() {
     const [formData, setFormData] = useState<any>({
         exam_id: '',
         fee_title: '',
+        fee_kind: 'base',
+        exam_type: 'all',
         amount: '500.00',
+        per_subject_amount: '0.00',
         late_fee: '50.00',
         due_date: '',
         description: '',
-        status: 'active'
+        status: 'active',
+        notify_students: false
     });
     useEffect(() => {
         async function loadMeta() {
@@ -95,11 +99,15 @@ function FeesExamContent() {
         setFormData({
             exam_id: meta.exams[0]?.id || '',
             fee_title: 'Exam Registration Fee',
+            fee_kind: 'base',
+            exam_type: 'all',
             amount: '500.00',
+            per_subject_amount: '0.00',
             late_fee: '50.00',
             due_date: new Date(Date.now() + 10 * 86400000).toISOString().split('T')[0],
             description: '',
-            status: 'active'
+            status: 'active',
+            notify_students: false
         });
         setIsModalOpen(true);
     };
@@ -108,11 +116,15 @@ function FeesExamContent() {
         setFormData({
             exam_id: fee.exam_id || '',
             fee_title: fee.fee_title || '',
+            fee_kind: fee.fee_kind || 'base',
+            exam_type: fee.exam_type || 'all',
             amount: fee.amount || '0.00',
+            per_subject_amount: fee.per_subject_amount || '0.00',
             late_fee: fee.late_fee || '0.00',
             due_date: fee.due_date ? fee.due_date.split('T')[0] : '',
             description: fee.description || '',
-            status: fee.status || 'active'
+            status: fee.status || 'active',
+            notify_students: false
         });
         setIsModalOpen(true);
     };
@@ -259,6 +271,10 @@ function FeesExamContent() {
                 </tr>) : (fees.map((row: any) => (<tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="px-3 py-2.5">
                       <div className="font-semibold text-slate-900 dark:text-white">{row.fee_title}</div>
+                      <div className="text-[10px] text-slate-500">
+                        {row.fee_kind || 'base'} • {row.exam_type || 'all'}
+                        {parseFloat(row.per_subject_amount || 0) > 0 ? ` • ৳${parseFloat(row.per_subject_amount).toFixed(2)}/subj` : ''}
+                      </div>
                       {row.description && <div className="text-[10px] text-slate-400 line-clamp-1">{row.description}</div>}
                     </td>
                     <td className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-200">
@@ -266,7 +282,7 @@ function FeesExamContent() {
                       <div className="text-[10px] text-slate-400">{row.exam_term}</div>
                     </td>
                     <td className="px-3 py-2.5 font-medium text-slate-600 dark:text-slate-300">
-                      {[row.department_name, row.class_name, row.section_name, row.session_name].filter(Boolean).join(' • ') || 'Exam Default Scope'}
+                      {[row.department_name, row.class_name, row.semester_name, row.section_name, row.session_name].filter(Boolean).join(' • ') || 'Exam Default Scope'}
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono font-bold text-slate-900 dark:text-white">
                       ৳{parseFloat(row.amount).toFixed(2)}
@@ -359,6 +375,29 @@ function FeesExamContent() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Fee Mode *
+                  </label>
+                  <select value={formData.fee_kind} onChange={(e: any) => setFormData({ ...formData, fee_kind: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="base">Base Exam Fee</option>
+                    <option value="per_subject">Per Subject Fee</option>
+                    <option value="combined">Combined (Base + Per Subject)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Target Exam Type
+                  </label>
+                  <select value={formData.exam_type} onChange={(e: any) => setFormData({ ...formData, exam_type: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="all">All Types</option>
+                    <option value="regular">Regular</option>
+                    <option value="improvement">Improvement</option>
+                    <option value="retake">Retake</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Fee Status
                   </label>
                   <select value={formData.status} onChange={(e: any) => setFormData({ ...formData, status: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
@@ -369,9 +408,16 @@ function FeesExamContent() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Fee Amount (BDT) *
+                    Base Amount (BDT)
                   </label>
                   <input type="number" step="0.01" required value={formData.amount} onChange={(e: any) => setFormData({ ...formData, amount: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Per-Subject Fee (BDT)
+                  </label>
+                  <input type="number" step="0.01" value={formData.per_subject_amount} onChange={(e: any) => setFormData({ ...formData, per_subject_amount: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                 </div>
 
                 <div>
@@ -394,6 +440,21 @@ function FeesExamContent() {
                   </label>
                   <input type="text" value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
+
+                {!editingFee && (
+                  <div className="sm:col-span-2 lg:col-span-3 flex items-center gap-2 pt-1">
+                    <input
+                      type="checkbox"
+                      id="notify_fee_students"
+                      checked={Boolean(formData.notify_students)}
+                      onChange={(e: any) => setFormData({ ...formData, notify_students: e.target.checked })}
+                      className="rounded accent-primary"
+                    />
+                    <label htmlFor="notify_fee_students" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                      Notify eligible students about this exam fee (SMS with Email fallback)
+                    </label>
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">

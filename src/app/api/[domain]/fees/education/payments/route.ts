@@ -207,6 +207,14 @@ export async function POST(request: any, context: any) {
             payment_id,
             website.id,
         ]);
+        if (newStatus === 'paid' && (String(record.fee_type || '').toLowerCase() === 'admission' || record.student_id)) {
+            await queryDb(
+                `UPDATE website_students
+                 SET admission_fee_paid = TRUE, updated_at = NOW()
+                 WHERE website_id = $1 AND (admission_fee_payment_id = $2 OR (id = $3 AND LOWER(COALESCE($4, '')) = 'admission'))`,
+                [website.id, record.id, record.student_id || null, record.fee_type || '']
+            ).catch(() => {});
+        }
         return NextResponse.json({
             success: true,
             message: `Payment of ৳${payingAmount.toFixed(2)} recorded successfully (${newStatus}).`,
@@ -241,6 +249,15 @@ export async function PATCH(request: any, context: any) {
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $2 AND website_id = $3
          RETURNING *`, [actor?.name || 'Staff', payment_id, website.id]);
+            const waivedRow = updateRes.rows[0];
+            if (waivedRow) {
+                await queryDb(
+                    `UPDATE website_students
+                     SET admission_fee_paid = TRUE, updated_at = NOW()
+                     WHERE website_id = $1 AND (admission_fee_payment_id = $2 OR (id = $3 AND LOWER(COALESCE($4, '')) = 'admission'))`,
+                    [website.id, waivedRow.id, waivedRow.student_id || null, waivedRow.fee_type || '']
+                ).catch(() => {});
+            }
             return NextResponse.json({
                 success: true,
                 message: 'Fee invoice has been waived.',

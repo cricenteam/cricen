@@ -47,8 +47,9 @@ export async function GET(request: any, context: any) {
               e.exam_category,
               sub.name AS subject_name,
               sub.code AS subject_code,
-              COALESCE(wd2.name, wd.name) AS department_name,
+              COALESCE(wd2.name, d.name) AS department_name,
               COALESCE(wses2.name, ses.name) AS session_name,
+              COALESCE(wsem2.name, sem.name) AS semester_name,
               COALESCE(wc2.name, c.name) AS class_name,
               COALESCE(wsec2.name, sec.name) AS section_name
        FROM website_exam_routines r
@@ -57,10 +58,12 @@ export async function GET(request: any, context: any) {
        LEFT JOIN website_academic_subject was ON was.id = r.academic_subject_id AND was.website_id = r.website_id
        LEFT JOIN website_departments d ON d.id = e.department_id AND d.website_id = e.website_id
        LEFT JOIN website_sessions ses ON ses.id = e.session_id AND ses.website_id = e.website_id
+       LEFT JOIN website_semesters sem ON sem.id = e.semester_id AND sem.website_id = e.website_id
        LEFT JOIN website_classes c ON c.id = e.class_id AND c.website_id = e.website_id
        LEFT JOIN website_sections sec ON sec.id = e.section_id AND sec.website_id = e.website_id
        LEFT JOIN website_departments wd2 ON wd2.id = was.department_id
        LEFT JOIN website_sessions wses2 ON wses2.id = was.session_id
+       LEFT JOIN website_semesters wsem2 ON wsem2.id = was.semester_id
        LEFT JOIN website_classes wc2 ON wc2.id = was.class_id
        LEFT JOIN website_sections wsec2 ON wsec2.id = was.section_id
        ${whereClause}

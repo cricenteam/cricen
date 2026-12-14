@@ -21,7 +21,7 @@ async function fetchPaperQuestionsWithOptions(websiteId: number | string, paperI
   if (questions.length === 0) return [];
   const qIds = questions.map((q: any) => q.id);
   const optRes = await queryDb(
-    `SELECT id, question_id, option_text, latex_formula, is_correct, order_no
+    `SELECT id, question_id, option_text, latex_formula, order_no
      FROM website_question_options
      WHERE website_id = $1 AND question_id = ANY($2::bigint[])
      ORDER BY order_no ASC, id ASC`,
@@ -58,7 +58,7 @@ export async function GET(request: any, context: any) {
     const academicConfig = await getWebsiteAcademicConfig(website);
     const [studentRes, paperRes] = await Promise.all([
       queryDb(
-        `SELECT id, department_id, session_id, class_id, section_id, roll_no, registration_no
+        `SELECT id, department_id, session_id, semester_id, class_id, section_id, roll_no, registration_no
          FROM website_students WHERE id = $1 AND website_id = $2 LIMIT 1`,
         [session.id, website.id]
       ),

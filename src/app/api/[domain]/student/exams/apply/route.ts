@@ -20,7 +20,7 @@ export async function POST(request: any, context: any) {
       );
     }
     const body = await request.json();
-    const { exam_id } = body;
+    const { exam_id, academic_subject_ids, subject_ids } = body;
     if (!exam_id) {
       return NextResponse.json({ success: false, error: 'Examination ID is required.' }, { status: 400 });
     }
@@ -28,7 +28,8 @@ export async function POST(request: any, context: any) {
     const academicConfig = await getWebsiteAcademicConfig(website);
     const studentRes = await queryDb(
       `SELECT s.id, s.website_id, s.registration_no, s.roll_no,
-              s.department_id, s.session_id, s.class_id, s.section_id
+              s.department_id, s.session_id, s.semester_id, s.class_id, s.section_id,
+              COALESCE(s.student_type, 'regular') AS student_type
        FROM website_students s
        WHERE s.id = $1 AND s.website_id = $2
        LIMIT 1`,
@@ -52,7 +53,11 @@ export async function POST(request: any, context: any) {
     }
     const exam = examRes.rows[0];
 
-    if (!isStudentMatchingAcademicScope(exam, student, academicConfig)) {
+    const isIrregularOrRetakeExam = Boolean(exam.allow_irregular) || ['improvement', 'retake'].includes(exam.exam_type || '');
+    const deptMatches = !academicConfig.use_department || !exam.department_id || String(exam.department_id) === String(student.department_id || '');
+    const scopeMatched = isStudentMatchingAcademicScope(exam, student, academicConfig) || (isIrregularOrRetakeExam && deptMatches);
+
+    if (!scopeMatched) {
       return NextResponse.json(
         {
           success: false,
@@ -87,41 +92,132 @@ export async function POST(request: any, context: any) {
       );
     }
 
-    const candInsert = await queryDb(
-      `INSERT INTO website_exam_candidates (
-        website_id, exam_id, student_id,
-        roll_no, registration_no, candidate_status, applied_date
-      ) VALUES ($1, $2, $3, $4, $5, 'pending', CURRENT_TIMESTAMP)
-      RETURNING *`,
-      [website.id, exam.id, student.id, student.roll_no, student.registration_no]
+    const mappedSubjectsRes = await queryDb(
+      `SELECT id, academic_subject_id, subject_id
+       FROM website_exam_subjects
+       WHERE website_id = $1 AND exam_id = $2`,
+      [website.id, exam.id]
     );
-    const candidate = candInsert.rows[0];
+    const mappedSubjects = mappedSubjectsRes.rows || [];
+    const requestedIds = Array.isArray(academic_subject_ids)
+      ? academic_subject_ids.map((n: any) => Number(n)).filter(Boolean)
+      : Array.isArray(subject_ids)
+        ? subject_ids.map((n: any) => Number(n)).filter(Boolean)
+        : [];
+
+    let chosenSubjects = mappedSubjects;
+    if (mappedSubjects.length > 0) {
+      if (requestedIds.length > 0) {
+        chosenSubjects = mappedSubjects.filter(
+          (m: any) => requestedIds.includes(Number(m.academic_subject_id)) || requestedIds.includes(Number(m.subject_id))
+        );
+      } else if (isIrregularOrRetakeExam) {
+        return NextResponse.json(
+          { success: false, error: 'Please select at least one subject for this improvement/retake examination.' },
+          { status: 400 }
+        );
+      }
+      if (chosenSubjects.length === 0) {
+        return NextResponse.json(
+          { success: false, error: 'No valid exam subjects were selected.' },
+          { status: 400 }
+        );
+      }
+    }
 
     const feesRes = await queryDb(
-      `SELECT id, fee_title, amount
+      `SELECT id, fee_title, amount, per_subject_amount, fee_kind, exam_type
        FROM website_exam_fees
        WHERE website_id = $1 AND exam_id = $2 AND status = 'active'`,
       [website.id, exam.id]
     );
+    const effectiveExamType = exam.exam_type || 'regular';
+    const typeMatchedFees = (feesRes.rows || []).filter(
+      (f: any) => !f.exam_type || f.exam_type === 'all' || f.exam_type === effectiveExamType
+    );
+    const activeFees = typeMatchedFees.length > 0 ? typeMatchedFees : feesRes.rows || [];
+    const subjectCount = chosenSubjects.length;
+
+    let totalComputedFee = 0;
+    const ruleBreakdowns = activeFees.map((fee: any) => {
+      const kind = fee.fee_kind || 'base';
+      const baseAmt = kind === 'per_subject' ? 0 : Number(fee.amount || 0);
+      const perSubAmt =
+        kind === 'per_subject'
+          ? Number(fee.per_subject_amount || fee.amount || 0)
+          : kind === 'combined'
+            ? Number(fee.per_subject_amount || 0)
+            : 0;
+      const lineTotal = Number((baseAmt + perSubAmt * subjectCount).toFixed(2));
+      totalComputedFee = Number((totalComputedFee + lineTotal).toFixed(2));
+      return {
+        fee_id: fee.id,
+        fee_title: fee.fee_title,
+        fee_kind: kind,
+        base_amount: baseAmt,
+        per_subject_amount: perSubAmt,
+        subject_count: subjectCount,
+        total: lineTotal,
+      };
+    });
+
+    const candInsert = await queryDb(
+      `INSERT INTO website_exam_candidates (
+        website_id, exam_id, student_id,
+        roll_no, registration_no, candidate_status, applied_date,
+        exam_type, is_irregular, target_session_id, target_class_id, target_semester_id, fee_breakdown
+      ) VALUES ($1, $2, $3, $4, $5, 'pending', CURRENT_TIMESTAMP, $6, $7, $8, $9, $10, $11)
+      RETURNING *`,
+      [
+        website.id,
+        exam.id,
+        student.id,
+        student.roll_no,
+        student.registration_no,
+        effectiveExamType,
+        Boolean(student.student_type === 'irregular' || effectiveExamType !== 'regular'),
+        exam.session_id || student.session_id || null,
+        exam.class_id || student.class_id || null,
+        exam.semester_id || student.semester_id || null,
+        JSON.stringify({ rules: ruleBreakdowns, total_fee: totalComputedFee, subject_count: subjectCount }),
+      ]
+    );
+    const candidate = candInsert.rows[0];
+
+    const perSubjectFeeShare = subjectCount > 0
+      ? Number((ruleBreakdowns.reduce((s: number, r: any) => s + Number(r.per_subject_amount || 0), 0)).toFixed(2))
+      : 0;
+    for (const sub of chosenSubjects) {
+      await queryDb(
+        `INSERT INTO website_exam_candidate_subjects (
+          website_id, exam_id, candidate_id, student_id, academic_subject_id, subject_id, subject_fee
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+        ON CONFLICT (website_id, candidate_id, academic_subject_id) DO NOTHING`,
+        [website.id, exam.id, candidate.id, student.id, sub.academic_subject_id, sub.subject_id, perSubjectFeeShare]
+      );
+    }
+
     const createdPayments: any[] = [];
-    if (feesRes.rows.length > 0) {
-      for (const fee of feesRes.rows) {
-        const invoiceNo = `INV-EXM-${exam.id}-${student.id}-${Date.now().toString().slice(-4)}`;
+    if (ruleBreakdowns.length > 0) {
+      for (const item of ruleBreakdowns) {
+        const invoiceNo = `INV-EXM-${exam.id}-${student.id}-${item.fee_id}-${Date.now().toString().slice(-4)}`;
+        const payStatus = item.total <= 0 ? 'paid' : 'pending';
         const payRes = await queryDb(
           `INSERT INTO website_exam_fee_payments (
             website_id, exam_id, fee_id, student_id, candidate_id,
             amount, paid_amount, payment_status, invoice_no, notes
-          ) VALUES ($1, $2, $3, $4, $5, $6, 0.00, 'pending', $7, $8)
+          ) VALUES ($1, $2, $3, $4, $5, $6, 0.00, $7, $8, $9)
           RETURNING *`,
           [
             website.id,
             exam.id,
-            fee.id,
+            item.fee_id,
             student.id,
             candidate.id,
-            fee.amount,
+            item.total,
+            payStatus,
             invoiceNo,
-            `Application Fee for ${exam.name} (${fee.fee_title})`,
+            `${item.fee_title} (${item.fee_kind}${item.per_subject_amount > 0 ? `: Base ৳${item.base_amount} + ${item.subject_count}×৳${item.per_subject_amount}` : ''})`,
           ]
         );
         createdPayments.push(payRes.rows[0]);
@@ -132,7 +228,7 @@ export async function POST(request: any, context: any) {
         `INSERT INTO website_exam_fee_payments (
           website_id, exam_id, fee_id, student_id, candidate_id,
           amount, paid_amount, payment_status, invoice_no, notes
-        ) VALUES ($1, $2, NULL, $3, $4, 0.00, 0.00, 'pending', $5, $6)
+        ) VALUES ($1, $2, NULL, $3, $4, 0.00, 0.00, 'paid', $5, $6)
         RETURNING *`,
         [
           website.id,
@@ -140,7 +236,7 @@ export async function POST(request: any, context: any) {
           student.id,
           candidate.id,
           invoiceNo,
-          `Standard Registration Fee for ${exam.name}`,
+          `Zero-fee Registration for ${exam.name}`,
         ]
       );
       createdPayments.push(payRes.rows[0]);

@@ -32,6 +32,7 @@ export async function GET(request: any, context: any) {
                     ws.code AS subject_code,
                     wdp.name AS department_name,
                     wses.name AS session_name,
+                    wsem.name AS semester_name,
                     wc.name AS class_name,
                     wc.code AS class_code,
                     wsec.name AS section_name
@@ -42,6 +43,7 @@ export async function GET(request: any, context: any) {
              JOIN website_periods wp ON wp.id = wr.period_id
              LEFT JOIN website_departments wdp ON wdp.id = was.department_id
              LEFT JOIN website_sessions wses ON wses.id = was.session_id
+             LEFT JOIN website_semesters wsem ON wsem.id = was.semester_id
              LEFT JOIN website_classes wc ON wc.id = was.class_id
              LEFT JOIN website_sections wsec ON wsec.id = was.section_id
              WHERE wr.website_id = $1 AND (
@@ -56,6 +58,7 @@ export async function GET(request: any, context: any) {
                          wta.subject_id = was.subject_id
                          AND (wta.department_id IS NULL OR was.department_id IS NULL OR wta.department_id = was.department_id)
                          AND (wta.session_id IS NULL OR was.session_id IS NULL OR wta.session_id = was.session_id)
+                         AND (wta.semester_id IS NULL OR was.semester_id IS NULL OR wta.semester_id = was.semester_id)
                          AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id)
                          AND (wta.section_id IS NULL OR was.section_id IS NULL OR wta.section_id = was.section_id)
                        )

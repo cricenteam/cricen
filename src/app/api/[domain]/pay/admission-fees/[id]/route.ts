@@ -37,7 +37,7 @@ export async function GET(request: any, context: any) {
         const appRes = await queryDb(`
       SELECT a.id, a.application_no, a.applicant_name, a.email, a.phone,
              a.status, a.admission_id, adm.title AS circular_title,
-             COALESCE(af.amount, 500.00) AS fee_amount,
+             COALESCE(af.amount, 0) AS fee_amount,
              COALESCE(af.currency, 'BDT') AS fee_currency
       FROM website_admission_applicants a
       LEFT JOIN website_admissions adm ON adm.id = a.admission_id
@@ -80,16 +80,16 @@ export async function GET(request: any, context: any) {
     `, [website.id, applicant.id]);
         let invoice = feeRes.rows[0] || null;
         if (!invoice) {
-            const defaultAmount = parseFloat(applicant.fee_amount || 500);
+            const defaultAmount = Number(applicant.fee_amount ?? 0);
             invoice = {
                 id: `adm-${applicant.id}`,
                 applicant_id: applicant.id,
                 invoice_no: `INV-ADM-${applicant.application_no}`,
-                title: `Admission Fee — ${applicant.circular_title}`,
+                title: `Admission Application Fee — ${applicant.circular_title}`,
                 amount: defaultAmount,
                 net_due: defaultAmount,
                 currency: applicant.fee_currency || 'BDT',
-                payment_status: applicant.status === 'fee_paid' ? 'paid' : 'pending'
+                payment_status: defaultAmount <= 0 || ['paid', 'fee_paid', 'completed'].includes(String(applicant.status || '').toLowerCase()) ? 'paid' : 'pending'
             };
         }
         else {
@@ -107,8 +107,8 @@ export async function GET(request: any, context: any) {
             invoice,
             dues: { admission: [invoice] },
             summary: {
-                total_unpaid_items: invoice.payment_status === 'paid' ? 0 : 1,
-                total_due_amount: invoice.payment_status === 'paid' ? 0 : invoice.net_due,
+                total_unpaid_items: ['paid', 'completed'].includes(String(invoice.payment_status || '').toLowerCase()) ? 0 : 1,
+                total_due_amount: ['paid', 'completed'].includes(String(invoice.payment_status || '').toLowerCase()) ? 0 : invoice.net_due,
                 currency: applicant.fee_currency || 'BDT'
             },
             available_gateways: sanitizedGateways
@@ -144,7 +144,7 @@ export async function POST(request: any, context: any) {
         }
         const appRes = await queryDb(`
           SELECT a.id, a.application_no, a.applicant_name, a.email, a.phone, a.status,
-                 COALESCE(af.amount, 500.00) AS fee_amount,
+                 COALESCE(af.amount, 0) AS fee_amount,
                  COALESCE(af.currency, 'BDT') AS fee_currency,
                  p.invoice_no, p.payment_status
           FROM website_admission_applicants a
@@ -157,10 +157,13 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: `Applicant record #${id} not found.` }, { status: 404 });
         }
         const app = appRes.rows[0];
-        if (app.payment_status === 'paid') {
+        if (['paid', 'completed'].includes(String(app.payment_status || '').toLowerCase())) {
             return NextResponse.json({ success: false, error: 'Admission fee has already been settled.' }, { status: 400 });
         }
-        const dueAmount = parseFloat(app.fee_amount || 500);
+        const dueAmount = Number(app.fee_amount ?? 0);
+        if (dueAmount <= 0) {
+            return NextResponse.json({ success: false, error: 'No application fee is due for this circular.' }, { status: 400 });
+        }
         const { initiatePayment } = await import('@/lib/tenant-gateways/dispatcher');
         const origin = new URL(request.url).origin;
         const result = await initiatePayment({

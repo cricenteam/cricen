@@ -31,7 +31,7 @@ export default function TenantModulesPage() {
         }
         catch (err: any) {
             console.error('Error fetching modules:', err);
-            toast.error('Unable to fetch tenant modules catalog.');
+            toast.error('Unable to fetch campus modules catalog.');
         }
         finally {
             setLoading(false);
@@ -143,7 +143,7 @@ export default function TenantModulesPage() {
           <div className="text-xl font-bold text-slate-900 dark:text-white">
             {controlModules.length} Modules
           </div>
-          <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium">
+          <div className="text-[11px] text-primary mt-1 font-medium">
             {controlModules.filter((m: any) => m.is_active).length} Active &amp; Ready
           </div>
         </div>
@@ -155,7 +155,7 @@ export default function TenantModulesPage() {
           <div className="text-xl font-bold text-slate-900 dark:text-white">
             {homeModules.length} Modules
           </div>
-          <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium">
+          <div className="text-[11px] text-primary mt-1 font-medium">
             {homeModules.filter((m: any) => m.is_active).length} Publicly Enabled
           </div>
         </div>
@@ -250,7 +250,7 @@ export default function TenantModulesPage() {
                     <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
                     <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        <span className={`w-2 h-2 rounded-full ${activeTab === 'control' ? 'bg-primary' : 'bg-emerald-500'}`}></span>
+                        <span className={`w-2 h-2 rounded-full ${activeTab === 'control' ? 'bg-primary' : 'bg-secondary'}`}></span>
                         <span>{mod.name}</span>
                       </div>
                     </td>
@@ -269,8 +269,8 @@ export default function TenantModulesPage() {
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${mod.is_active
-                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800'}`}>
+                ? 'bg-primary/10 text-primary border border-primary/25'
+                : 'bg-secondary/10 text-secondary border border-secondary/25'}`}>
                         {mod.is_active ? 'Active' : 'Disabled'}
                       </span>
                     </td>

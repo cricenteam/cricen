@@ -149,7 +149,7 @@ function AdmissionResultsContent() {
               </div>
 
               <div className="flex items-center gap-2 self-start sm:self-center">
-                <span className="px-3.5 py-1 bg-emerald-600 text-white text-[11px] font-semibold uppercase rounded-full tracking-wider shadow-xs">
+                <span className="px-3.5 py-1 bg-primary text-white text-[11px] font-semibold uppercase rounded-full tracking-wider shadow-xs">
                   {selectedCandidate.selection_status || selectedCandidate.status || 'SELECTED'}
                 </span>
                 <button onClick={handlePrintSlip} className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs transition cursor-pointer" title="Print Admission Slip">
@@ -188,61 +188,18 @@ function AdmissionResultsContent() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs bg-slate-50/70 dark:bg-slate-800/30 p-5 rounded-2xl border border-slate-100 dark:border-slate-800">
-              <div className="space-y-1">
-                <span className="text-[10px] uppercase font-semibold text-slate-400 block">Personal Profile</span>
-                <div className="font-medium text-slate-800 dark:text-slate-200">
-                  Gender: {selectedCandidate.gender || 'Not specified'}
-                </div>
-                {selectedCandidate.date_of_birth && (<div className="text-slate-600 dark:text-slate-400">
-                    DOB: {new Date(selectedCandidate.date_of_birth).toLocaleDateString()}
-                  </div>)}
-                {selectedCandidate.blood_group && (<div className="text-slate-600 dark:text-slate-400">
-                    Blood Group: <strong className="text-primary">{selectedCandidate.blood_group}</strong>
-                  </div>)}
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-[10px] uppercase font-semibold text-slate-400 block">Guardians Info</span>
-                <div className="font-medium text-slate-800 dark:text-slate-200">
-                  Father: {selectedCandidate.father_name || 'N/A'}
-                </div>
-                <div className="text-slate-600 dark:text-slate-400">
-                  Mother: {selectedCandidate.mother_name || 'N/A'}
-                </div>
-                {selectedCandidate.guardian_name && (<div className="text-slate-600 dark:text-slate-400">
-                    Guardian: {selectedCandidate.guardian_name}
-                  </div>)}
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-[10px] uppercase font-semibold text-slate-400 block">Contact & Address</span>
-                <div className="font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <FiPhone className="text-slate-400 shrink-0"/>
-                  <span>{selectedCandidate.phone || 'N/A'}</span>
-                </div>
-                <div className="text-slate-600 dark:text-slate-400 truncate">
-                  Email: {selectedCandidate.email || 'N/A'}
-                </div>
-                {selectedCandidate.present_address && (<div className="text-slate-500 dark:text-slate-400 flex items-start gap-1.5 pt-0.5">
-                    <FiMapPin className="text-slate-400 shrink-0 mt-0.5"/>
-                    <span className="line-clamp-2">{selectedCandidate.present_address}</span>
-                  </div>)}
-              </div>
-            </div>
-
-            <div className="p-5 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-emerald-900 dark:text-emerald-200">
+            <div className="p-5 bg-primary/10 rounded-2xl border border-primary/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-800 dark:text-slate-200">
               <div>
                 <strong className="text-sm font-semibold flex items-center gap-1.5">
-                  <FiCheckCircle className="text-emerald-600 dark:text-emerald-400"/>
-                  Admission Confirmed • Setup Your Student Account
+                  <FiCheckCircle className="text-primary"/>
+                  Candidate Selected &bull; Check Applicant Portal for Next Steps
                 </strong>
-                <p className="text-emerald-800/80 dark:text-emerald-300/80 mt-1">
-                  Your admission has been officially approved. If enrolled, set up your student password and security tokens to access the student portal.
+                <p className="text-slate-600 dark:text-slate-400 mt-1">
+                  Sign in to the Applicant Portal to view your admission status, settle any assigned admission fee, and access student account setup.
                 </p>
               </div>
-              <Link href={`/auth/student/setup?email=${encodeURIComponent(selectedCandidate.email || '')}`} className="shrink-0 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-2 self-start sm:self-center">
-                <span>Setup Student Account</span>
+              <Link href="/applicant" className="shrink-0 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-2 self-start sm:self-center">
+                <span>Open Applicant Portal</span>
                 <FiArrowRight className="w-4 h-4"/>
               </Link>
             </div>

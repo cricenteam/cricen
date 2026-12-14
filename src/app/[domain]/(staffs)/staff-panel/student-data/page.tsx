@@ -91,6 +91,7 @@ export default function StudentDataPage() {
             name: student.name || '',
             email: student.email || '',
             is_active: student.is_active !== false,
+            student_type: student.student_type || 'regular',
             student_unique_id: student.student_unique_id,
         });
         setShowEditStudentModal(true);
@@ -114,6 +115,7 @@ export default function StudentDataPage() {
                     roll_no: editingStudent.roll_no?.trim() || null,
                     name: editingStudent.name?.trim() || null,
                     email: editingStudent.email?.trim() || null,
+                    student_type: editingStudent.student_type || 'regular',
                     is_active: Boolean(editingStudent.is_active),
                 }),
             });
@@ -126,6 +128,7 @@ export default function StudentDataPage() {
                     roll_no: editingStudent.roll_no?.trim() || null,
                     name: editingStudent.name?.trim() || null,
                     email: editingStudent.email?.trim() || null,
+                    student_type: editingStudent.student_type || 'regular',
                     is_active: Boolean(editingStudent.is_active),
                 };
                 setStudents((prev) => prev.map((s) => (s.id === editingStudent.id ? { ...s, ...updatedFields } : s)));
@@ -425,38 +428,38 @@ export default function StudentDataPage() {
             )}
 
             {showEditStudentModal && editingStudent && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 max-w-lg w-full shadow-2xl space-y-4">
-                        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-                            <div className="flex items-center gap-2">
-                                <div className="p-2 bg-primary/10 text-primary dark:text-primary-light rounded">
-                                    <FiEdit3 className="w-4 h-4" />
-                                </div>
-                                <div>
-                                    <h3 className="font-bold text-sm text-slate-900 dark:text-white">
-                                        Edit Student Profile
-                                    </h3>
-                                    <p className="text-[11px] text-slate-400 font-mono">
-                                        ID #{editingStudent.id}{editingStudent.student_unique_id ? ` • ${editingStudent.student_unique_id}` : ''}
-                                    </p>
-                                </div>
+                <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded p-5 w-full shadow-2xs space-y-4">
+                    <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                        <div className="flex items-center gap-2">
+                            <div className="p-2 bg-primary/10 text-primary dark:text-primary-light rounded">
+                                <FiEdit3 className="w-4 h-4" />
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setShowEditStudentModal(false);
-                                    setEditingStudent(null);
-                                }}
-                                className="text-slate-400 hover:text-slate-600 dark:hover:text-white text-base cursor-pointer"
-                            >
-                                ✕
-                            </button>
+                            <div>
+                                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                                    Edit Student Profile
+                                </h3>
+                                <p className="text-[11px] text-slate-400 font-mono">
+                                    ID #{editingStudent.id}{editingStudent.student_unique_id ? ` • ${editingStudent.student_unique_id}` : ''}
+                                </p>
+                            </div>
                         </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setShowEditStudentModal(false);
+                                setEditingStudent(null);
+                            }}
+                            className="text-slate-400 hover:text-slate-600 dark:hover:text-white text-base cursor-pointer"
+                        >
+                            ✕
+                        </button>
+                    </div>
 
-                        <form onSubmit={handleUpdateStudent} className="space-y-3.5 text-xs">
+                    <form onSubmit={handleUpdateStudent} className="space-y-3.5 text-xs">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <div>
                                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                    Registration Number * <span className="text-[10px] text-slate-400 font-normal">(Saved without REG- prefix, unique per institution)</span>
+                                    Registration Number *
                                 </label>
                                 <input
                                     type="text"
@@ -472,30 +475,44 @@ export default function StudentDataPage() {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                        Roll Number
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={editingStudent.roll_no}
-                                        onChange={(e) => setEditingStudent({ ...editingStudent, roll_no: e.target.value })}
-                                        className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-primary"
-                                    />
-                                </div>
+                            <div>
+                                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    Roll Number
+                                </label>
+                                <input
+                                    type="text"
+                                    value={editingStudent.roll_no}
+                                    onChange={(e) => setEditingStudent({ ...editingStudent, roll_no: e.target.value })}
+                                    className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-primary"
+                                />
+                            </div>
 
-                                <div>
-                                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                        Student Full Name
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={editingStudent.name}
-                                        onChange={(e) => setEditingStudent({ ...editingStudent, name: e.target.value })}
-                                        className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                    />
-                                </div>
+                            <div>
+                                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    Student Type
+                                </label>
+                                <select
+                                    value={editingStudent.student_type || 'regular'}
+                                    onChange={(e) => setEditingStudent({ ...editingStudent, student_type: e.target.value })}
+                                    className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer"
+                                >
+                                    <option value="regular">Regular</option>
+                                    <option value="irregular">Irregular / Retake</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    Student Full Name
+                                </label>
+                                <input
+                                    type="text"
+                                    value={editingStudent.name}
+                                    onChange={(e) => setEditingStudent({ ...editingStudent, name: e.target.value })}
+                                    className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                />
                             </div>
 
                             <div>
@@ -509,40 +526,40 @@ export default function StudentDataPage() {
                                     className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-primary"
                                 />
                             </div>
+                        </div>
 
-                            <div className="pt-1">
-                                <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-800 dark:text-slate-200">
-                                    <input
-                                        type="checkbox"
-                                        checked={Boolean(editingStudent.is_active)}
-                                        onChange={(e) => setEditingStudent({ ...editingStudent, is_active: e.target.checked })}
-                                        className="rounded border-slate-300 accent-primary w-4 h-4 cursor-pointer"
-                                    />
-                                    <span>Active Student Account</span>
-                                </label>
-                            </div>
+                        <div className="pt-1">
+                            <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-800 dark:text-slate-200">
+                                <input
+                                    type="checkbox"
+                                    checked={Boolean(editingStudent.is_active)}
+                                    onChange={(e) => setEditingStudent({ ...editingStudent, is_active: e.target.checked })}
+                                    className="rounded border-slate-300 accent-primary w-4 h-4 cursor-pointer"
+                                />
+                                <span>Active Student Account</span>
+                            </label>
+                        </div>
 
-                            <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setShowEditStudentModal(false);
-                                        setEditingStudent(null);
-                                    }}
-                                    className="px-4 py-2 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={savingStudent}
-                                    className="px-5 py-2 bg-primary hover:bg-primary-dark text-white rounded font-semibold shadow-xs cursor-pointer disabled:opacity-50"
-                                >
-                                    {savingStudent ? 'Saving...' : 'Save Changes'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                        <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setShowEditStudentModal(false);
+                                    setEditingStudent(null);
+                                }}
+                                className="px-4 py-2 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={savingStudent}
+                                className="px-5 py-2 bg-primary hover:bg-primary-dark text-white rounded font-semibold shadow-xs cursor-pointer disabled:opacity-50"
+                            >
+                                {savingStudent ? 'Saving...' : 'Save Changes'}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
         </div>

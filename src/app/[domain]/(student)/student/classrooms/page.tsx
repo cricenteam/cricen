@@ -14,6 +14,12 @@ import {
   FiInfo,
 } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import { sanitizeHtml } from 'src/lib/security/sanitizeHtml';
+
+function isSafeLinkUrl(url: any): boolean {
+  const s = String(url || '').trim();
+  return /^https?:\/\//i.test(s) || (s.startsWith('/') && !s.startsWith('//'));
+}
 
 export default function StudentClassroomsPage() {
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
@@ -26,6 +32,7 @@ export default function StudentClassroomsPage() {
   const [assignments, setAssignments] = useState<any[]>([]);
   const [lectures, setLectures] = useState<any[]>([]);
   const [notes, setNotes] = useState<any[]>([]);
+  const [liveClasses, setLiveClasses] = useState<any[]>([]);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingMaterials, setLoadingMaterials] = useState<boolean>(false);
@@ -42,6 +49,7 @@ export default function StudentClassroomsPage() {
           setAssignments(data.assignments || []);
           setLectures(data.lectures || []);
           setNotes(data.notes || []);
+          setLiveClasses(data.live_classes || []);
         }
       } catch (err: any) {
         console.error('Error fetching student classroom materials:', err);
@@ -178,6 +186,11 @@ export default function StudentClassroomsPage() {
                     {selectedClassroom.department_name}
                   </span>
                 )}
+                {selectedClassroom.semester_name && (
+                  <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-white text-xs font-medium">
+                    {selectedClassroom.semester_name}
+                  </span>
+                )}
                 {selectedClassroom.class_name && (
                   <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-white text-xs font-medium">
                     {selectedClassroom.class_name}
@@ -213,10 +226,51 @@ export default function StudentClassroomsPage() {
               {selectedClassroom.description && (
                 <div
                   className="text-white/85 text-xs sm:text-sm mt-2 max-w-2xl prose prose-invert"
-                  dangerouslySetInnerHTML={{ __html: selectedClassroom.description }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(selectedClassroom.description) }}
                 />
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {liveClasses.length > 0 && (
+        <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+              <FiVideo /> Live Zoom Classes ({liveClasses.length})
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {liveClasses.map((lc: any) => (
+              <div
+                key={lc.id}
+                className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${lc.status === 'live' ? 'bg-secondary text-white' : 'bg-primary/10 text-primary'}`}>
+                      {lc.status || 'scheduled'}
+                    </span>
+                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{lc.title}</p>
+                  </div>
+                  <p className="text-[11px] text-slate-500 font-mono">
+                    {lc.start_time ? new Date(lc.start_time).toLocaleString() : 'TBA'} • {lc.duration_minutes || 45} mins
+                    {lc.meeting_password ? ` • Pass: ${lc.meeting_password}` : ''}
+                  </p>
+                </div>
+                {isSafeLinkUrl(lc.join_url) && (
+                  <a
+                    href={lc.join_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold shrink-0 text-center"
+                  >
+                    Join Zoom Class
+                  </a>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -358,13 +412,13 @@ export default function StudentClassroomsPage() {
                     {bodyHtml && (
                       <div
                         className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 prose prose-slate dark:prose-invert max-w-none leading-relaxed bg-slate-50/70 dark:bg-slate-800/30 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800"
-                        dangerouslySetInnerHTML={{ __html: bodyHtml }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(bodyHtml) }}
                       />
                     )}
 
-                    {links.length > 0 && (
+                    {links.filter((lk: any) => isSafeLinkUrl(lk?.url)).length > 0 && (
                       <div className="pt-2 flex flex-wrap gap-2">
-                        {links.map((lk: any, idx: number) => (
+                        {links.filter((lk: any) => isSafeLinkUrl(lk?.url)).map((lk: any, idx: number) => (
                           <a
                             key={idx}
                             href={lk.url}
@@ -380,7 +434,7 @@ export default function StudentClassroomsPage() {
                     )}
                   </div>
 
-                  {item.pdf_url && (
+                  {item.pdf_url && isSafeLinkUrl(item.pdf_url) && (
                     <div className="shrink-0 pt-2 sm:pt-0">
                       <a
                         href={item.pdf_url}

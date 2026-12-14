@@ -71,8 +71,13 @@ export default function AdmissionPortalPage() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
-            <Link href={tenantUrl('/admission/admit-card')} className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-purple-200 dark:border-purple-800/60 bg-purple-50/50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs font-semibold transition-all shadow-xs">
-              <FiFileText className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400"/> Download Admit Card
+            <Link href={tenantUrl('/applicant')} className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-secondary/30 bg-secondary/10 text-secondary hover:bg-secondary/15 text-xs font-semibold transition-all shadow-xs">
+              Applicant Portal
+            </Link>
+          </motion.div>
+          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
+            <Link href={tenantUrl('/admission/admit-card')} className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-primary/50 hover:text-primary text-xs font-semibold transition-all shadow-xs">
+              <FiFileText className="w-3.5 h-3.5 text-primary"/> Download Admit Card
             </Link>
           </motion.div>
           <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>

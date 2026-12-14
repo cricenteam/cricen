@@ -44,7 +44,8 @@ export default function CandidateAdmissionPaymentPage() {
                 }
             }
             else {
-                if (data.applicant.status === 'fee_paid' || data.applicant.status === 'approved') {
+                const amt = Number(data.applicant.fee_amount ?? 0);
+                if (amt <= 0 || data.applicant.status === 'fee_paid' || data.applicant.status === 'approved' || data.applicant.status === 'submitted') {
                     setIsPaid(true);
                 }
                 else {
@@ -53,9 +54,9 @@ export default function CandidateAdmissionPaymentPage() {
                         category: 'admission_fees',
                         category_label: 'Admission Application Fee',
                         invoice_no: `INV-ADM-${data.applicant.application_no}`,
-                        title: `Admission Fee — ${data.applicant.circular_title}`,
-                        amount: parseFloat(data.applicant.fee_amount || 500),
-                        net_due: parseFloat(data.applicant.fee_amount || 500),
+                        title: `Admission Application Fee — ${data.applicant.circular_title}`,
+                        amount: amt,
+                        net_due: amt,
                         currency: data.applicant.fee_currency || 'BDT',
                         payment_status: 'pending'
                     });

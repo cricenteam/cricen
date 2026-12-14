@@ -163,18 +163,19 @@ export async function checkInstitutionEmailAvailability(
         message: 'This email is already registered to an admission applicant in this institution.'
       };
     }
-  } else if (exId) {
-    const res = await queryDb(
-      `SELECT id FROM website_admission_applicants
-       WHERE website_id = $1 AND LOWER(TRIM(email)) = $2 AND id != $3 LIMIT 1`,
-      [wId, cleanEmail, exId]
-    );
-    if (res.rows.length > 0) {
-      return {
-        available: false,
-        role: 'applicant',
-        message: 'This email has already been submitted for another admission application in this institution.'
-      };
+    if (excludeRole !== 'student') {
+      const accRes = await queryDb(
+        `SELECT id FROM website_applicant_accounts
+         WHERE website_id = $1 AND LOWER(TRIM(email)) = $2 LIMIT 1`,
+        [wId, cleanEmail]
+      );
+      if (accRes.rows.length > 0) {
+        return {
+          available: false,
+          role: 'applicant',
+          message: 'This email is already registered to an applicant account in this institution.'
+        };
+      }
     }
   }
 

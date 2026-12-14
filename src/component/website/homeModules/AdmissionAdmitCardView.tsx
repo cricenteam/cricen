@@ -101,7 +101,7 @@ function AdmitCardContent() {
     return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-4xl mx-auto space-y-6">
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="print:hidden text-center space-y-2.5 py-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800 rounded-full text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary border border-primary/25 rounded-full text-xs font-semibold uppercase tracking-wider">
             <FiFileText className="w-3.5 h-3.5"/> Official Admission Examination
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-normal text-slate-900 dark:text-white tracking-tight">
@@ -116,10 +116,10 @@ function AdmitCardContent() {
           <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row items-center gap-3">
             <div className="relative flex-1 w-full">
               <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"/>
-              <input type="text" value={searchQuery} onChange={(e: any) => setSearchQuery(e.target.value)} className="w-full text-xs pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20"/>
+              <input type="text" value={searchQuery} onChange={(e: any) => setSearchQuery(e.target.value)} className="w-full text-xs pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-primary/20"/>
             </div>
 
-            <button type="submit" disabled={loading} className="w-full sm:w-auto px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50">
+            <button type="submit" disabled={loading} className="w-full sm:w-auto px-6 py-2.5 bg-primary hover:bg-primary-dark text-white font-semibold text-xs rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50">
               {loading ? (<>
                   <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"/>
                   <span>Searching...</span>
@@ -131,8 +131,8 @@ function AdmitCardContent() {
           </form>
         </motion.div>
 
-        {hasSearched && errorMsg && !admitCard && (<motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="print:hidden bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-2xl p-6 text-center space-y-3 shadow-xs">
-            <FiAlertCircle className="w-8 h-8 text-amber-600 dark:text-amber-400 mx-auto"/>
+        {hasSearched && errorMsg && !admitCard && (<motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="print:hidden bg-secondary/10 border border-secondary/25 rounded-2xl p-6 text-center space-y-3 shadow-xs">
+            <FiAlertCircle className="w-8 h-8 text-secondary mx-auto"/>
             <h4 className="font-semibold text-sm text-slate-900 dark:text-white">
               Admit Card Notice
             </h4>
@@ -140,37 +140,37 @@ function AdmitCardContent() {
               {errorMsg}
             </p>
             <div className="pt-2 flex justify-center gap-3">
-              <Link href="/admission/apply" className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl shadow-xs transition inline-flex items-center gap-1.5">
-                <span>Check Application Status</span>
+              <Link href="/applicant/admit-cards" className="px-4 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-xl shadow-xs transition inline-flex items-center gap-1.5">
+                <span>Open Applicant Portal</span>
                 <FiArrowRight className="w-3.5 h-3.5"/>
               </Link>
             </div>
           </motion.div>)}
 
         {admitCard && (<motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-            <div className="print:hidden flex flex-wrap items-center justify-between gap-3 bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 rounded-xl px-4 py-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-purple-900 dark:text-purple-200">
-                <FiCheckCircle className="text-purple-600 dark:text-purple-400 w-4 h-4"/>
+            <div className="print:hidden flex flex-wrap items-center justify-between gap-3 bg-primary/10 border border-primary/25 rounded-xl px-4 py-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
+                <FiCheckCircle className="text-primary w-4 h-4"/>
                 <span>Admit Card Verified &amp; Ready for Examination</span>
-                {activeTemplate?.name && (<span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-200 dark:bg-purple-900 text-purple-800 dark:text-purple-200">
+                {activeTemplate?.name && (<span className="text-[10px] font-mono px-2 py-0.5 rounded bg-primary/15 text-primary">
                     Layout: {activeTemplate.name}
                   </span>)}
               </div>
 
               <div className="flex items-center gap-2">
-                {compiledHtml && (<div className="flex items-center gap-1 bg-white dark:bg-purple-900/60 p-0.5 rounded-lg border border-purple-300 dark:border-purple-700 text-xs">
+                {compiledHtml && (<div className="flex items-center gap-1 bg-white dark:bg-slate-900 p-0.5 rounded-lg border border-primary/30 text-xs">
                     <button type="button" onClick={() => setViewMode('template')} className={`px-2.5 py-1 rounded text-[11px] font-medium transition cursor-pointer ${viewMode === 'template'
-                    ? 'bg-purple-600 text-white font-semibold shadow-xs'
-                    : 'text-purple-900 dark:text-purple-200 hover:text-purple-700'}`}>
+                    ? 'bg-primary text-white font-semibold shadow-xs'
+                    : 'text-slate-700 dark:text-slate-200 hover:text-primary'}`}>
                       Template Design
                     </button>
                     <button type="button" onClick={() => setViewMode('classic')} className={`px-2.5 py-1 rounded text-[11px] font-medium transition cursor-pointer ${viewMode === 'classic'
-                    ? 'bg-purple-600 text-white font-semibold shadow-xs'
-                    : 'text-purple-900 dark:text-purple-200 hover:text-purple-700'}`}>
+                    ? 'bg-primary text-white font-semibold shadow-xs'
+                    : 'text-slate-700 dark:text-slate-200 hover:text-primary'}`}>
                       Classic Grid
                     </button>
                   </div>)}
-                <button onClick={handlePrint} className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                <button onClick={handlePrint} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer">
                   <FiPrinter className="w-3.5 h-3.5"/>
                   <span>Print / Save PDF</span>
                 </button>
@@ -221,7 +221,7 @@ function AdmitCardContent() {
                     <tbody className="divide-y divide-slate-200">
                       <tr>
                         <td className="py-1.5 font-bold text-slate-500 w-36">Exam Roll No:</td>
-                        <td className="py-1.5 font-mono font-bold text-base text-purple-700">
+                        <td className="py-1.5 font-mono font-bold text-base text-primary">
                           {admitCard.applicant?.exam_roll || admitCard.applicant?.roll_no || 'TBA'}
                         </td>
                       </tr>
@@ -284,7 +284,7 @@ function AdmitCardContent() {
               <div className="bg-slate-50 border border-slate-300 rounded p-4 space-y-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div className="flex items-start gap-2">
-                    <FiCalendar className="w-4 h-4 text-purple-700 mt-0.5 shrink-0"/>
+                    <FiCalendar className="w-4 h-4 text-primary mt-0.5 shrink-0"/>
                     <div>
                       <span className="font-bold text-slate-700 block">Exam Date &amp; Time:</span>
                       <span className="font-mono text-slate-900 font-semibold">
@@ -301,7 +301,7 @@ function AdmitCardContent() {
                   </div>
 
                   <div className="flex items-start gap-2">
-                    <FiMapPin className="w-4 h-4 text-purple-700 mt-0.5 shrink-0"/>
+                    <FiMapPin className="w-4 h-4 text-primary mt-0.5 shrink-0"/>
                     <div>
                       <span className="font-bold text-slate-700 block">Examination Venue:</span>
                       <span className="text-slate-900 font-medium">
@@ -364,7 +364,7 @@ function AdmitCardContent() {
 }
 export default function AdmissionAdmitCardPage() {
     return (<Suspense fallback={<div className="w-full min-h-screen flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-purple-600 border-t-transparent rounded-full animate-spin"/>
+          <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"/>
         </div>}>
       <AdmitCardContent />
     </Suspense>);

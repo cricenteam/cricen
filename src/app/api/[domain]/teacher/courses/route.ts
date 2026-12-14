@@ -3,6 +3,7 @@ import { queryDb } from '@/lib/database/db';
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from '@/lib/middleware/websiteResolver';
 import { getTeacherSession } from '@/lib/middleware/teacher';
 import { isTeacherAssignedToCourse } from '@/lib/middleware/course_auth';
+import { getWebsiteMonthlyUsageAndLimits } from '@/lib/database/usageLimiter';
 import { invalidateCoursesCache } from '@/lib/redis/redisClient';
 import {
   fetchCourseStudioBundle,
@@ -17,11 +18,11 @@ async function authenticateCourseTeacher(request: any, context: any, courseId?: 
   if (!website) {
     return { error: 'Educational institution not found.', status: 404 };
   }
+  const limits = await getWebsiteMonthlyUsageAndLimits(website.id);
   const hasAllowance =
+    limits.isCourseAllowed ||
     (await hasTenantModuleAllowance(website, 'lms')) ||
-    (await hasTenantModuleAllowance(website, 'courses')) ||
-    (await hasTenantModuleAllowance(website, 'routine')) ||
-    (await hasTenantModuleAllowance(website, 'sis'));
+    (await hasTenantModuleAllowance(website, 'courses'));
   if (!hasAllowance) {
     return { error: "The LMS & Course module is not enabled for this institution's plan.", status: 403 };
   }

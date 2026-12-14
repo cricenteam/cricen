@@ -40,6 +40,7 @@ const Sidebar = () => {
     const teacherLinks = [
         { label: 'Dashboard', href: '/teacher' },
         { label: 'Classrooms', href: '/teacher/classrooms' },
+        { label: 'Live Classes', href: '/teacher/live-classes' },
         { label: 'Exams', href: '/teacher/exams' },
         { label: 'Schedule', href: '/teacher/schedule' },
         { label: 'Attendance', href: '/teacher/attendance' },

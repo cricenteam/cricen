@@ -48,10 +48,28 @@ function EnrollmentContent() {
         class_id: '',
         section_id: '',
         session_id: '',
-        semester_id: ''
+        semester_id: '',
+        student_type: 'regular',
+        assign_admission_fee: false,
+        admission_fee_amount: '',
+        admission_fee_title: 'Student Admission Fee',
     });
     const [enrolling, setEnrolling] = useState<any>(false);
     const [enrolledSuccessData, setEnrolledSuccessData] = useState<any>(null);
+    const [showBatchForm, setShowBatchForm] = useState<boolean>(false);
+    const [batchForm, setBatchForm] = useState<any>({
+        admit_count: '10',
+        department_id: '',
+        class_id: '',
+        section_id: '',
+        session_id: '',
+        semester_id: '',
+        student_type: 'regular',
+        assign_admission_fee: false,
+        admission_fee_amount: '',
+        admission_fee_title: 'Student Admission Fee',
+    });
+    const [batchEnrolling, setBatchEnrolling] = useState<boolean>(false);
     useEffect(() => {
         fetch(`${apiBase}/staff/panel/admissions`).then(async (res: any) => {
             if (!res.ok)
@@ -127,6 +145,8 @@ function EnrollmentContent() {
     const sectionLabel = labels.section || 'Section';
     const openEnrollModal = (cand: any) => {
         setEnrollingCandidate(cand);
+        setShowBatchForm(false);
+        setEnrolledSuccessData(null);
         const randSuffix = Math.floor(1000 + Math.random() * 9000);
         setEnrollForm({
             registration_no: `${new Date().getFullYear()}-${randSuffix}`,
@@ -135,7 +155,11 @@ function EnrollmentContent() {
             class_id: academicConfig.use_class && cand.circular_class_id ? String(cand.circular_class_id) : '',
             section_id: '',
             session_id: academicConfig.use_session && cand.circular_session_id ? String(cand.circular_session_id) : '',
-            semester_id: academicConfig.use_semester && cand.circular_semester_id ? String(cand.circular_semester_id) : ''
+            semester_id: academicConfig.use_semester && cand.circular_semester_id ? String(cand.circular_semester_id) : '',
+            student_type: 'regular',
+            assign_admission_fee: false,
+            admission_fee_amount: '',
+            admission_fee_title: 'Student Admission Fee',
         });
     };
     const handleEnrollSubmit = async (e: any) => {
@@ -177,18 +201,25 @@ function EnrollmentContent() {
                     class_id: academicConfig.use_class ? (enrollForm.class_id || null) : null,
                     section_id: academicConfig.use_section ? (enrollForm.section_id || null) : null,
                     session_id: academicConfig.use_session ? (enrollForm.session_id || null) : null,
-                    semester_id: academicConfig.use_semester ? (enrollForm.semester_id || null) : null
+                    semester_id: academicConfig.use_semester ? (enrollForm.semester_id || null) : null,
+                    student_type: enrollForm.student_type || 'regular',
+                    assign_admission_fee: Boolean(enrollForm.assign_admission_fee),
+                    admission_fee_amount: enrollForm.assign_admission_fee ? Number(enrollForm.admission_fee_amount || 0) : 0,
+                    admission_fee_title: enrollForm.admission_fee_title || 'Student Admission Fee',
                 })
             });
             const data = await res.json();
             if (res.ok && data.success) {
-                toast.success('Student registered to institutional portal successfully!');
+                toast.success(data.message || 'Student registered to institutional portal successfully!');
                 setEnrolledSuccessData({
                     student_name: enrollingCandidate.applicant_name,
                     email: enrollingCandidate.email,
                     registration_no: data.student?.registration_no || enrollForm.registration_no,
                     roll_no: data.student?.roll_no || enrollForm.roll_no,
-                    setup_url: data.setup_url
+                    setup_url: data.setup_url,
+                    admission_fee_required: data.student?.admission_fee_required,
+                    admission_fee_amount: data.student?.admission_fee_amount,
+                    invoice_no: data.student?.invoice_no,
                 });
                 setEnrollingCandidate(null);
                 fetchCandidates();
@@ -203,6 +234,50 @@ function EnrollmentContent() {
         }
         finally {
             setEnrolling(false);
+        }
+    };
+    const handleBatchEnrollSubmit = async (e: any) => {
+        e.preventDefault();
+        const targetCircular = selectedCircularId || circulars[0]?.id;
+        if (!targetCircular) {
+            toast.error('Please select an admission circular filter first.');
+            return;
+        }
+        const count = parseInt(batchForm.admit_count, 10);
+        if (!count || count < 1) {
+            toast.error('Enter the number of top selected candidates to admit.');
+            return;
+        }
+        setBatchEnrolling(true);
+        try {
+            const res = await fetch(`${apiBase}/staff/panel/admissions/enrollment`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    circular_id: targetCircular,
+                    admit_count: count,
+                    department_id: academicConfig.use_department ? (batchForm.department_id || null) : null,
+                    class_id: academicConfig.use_class ? (batchForm.class_id || null) : null,
+                    section_id: academicConfig.use_section ? (batchForm.section_id || null) : null,
+                    session_id: academicConfig.use_session ? (batchForm.session_id || null) : null,
+                    semester_id: academicConfig.use_semester ? (batchForm.semester_id || null) : null,
+                    student_type: batchForm.student_type || 'regular',
+                    assign_admission_fee: Boolean(batchForm.assign_admission_fee),
+                    admission_fee_amount: batchForm.assign_admission_fee ? Number(batchForm.admission_fee_amount || 0) : 0,
+                    admission_fee_title: batchForm.admission_fee_title || 'Student Admission Fee',
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'Batch admission failed.');
+            }
+            toast.success(data.message || `Admitted ${data.enrolled_count} candidates!`);
+            setShowBatchForm(false);
+            fetchCandidates();
+        } catch (err: any) {
+            toast.error(err.message);
+        } finally {
+            setBatchEnrolling(false);
         }
     };
     const copyToClipboard = (text: any, label: any) => {
@@ -228,6 +303,11 @@ function EnrollmentContent() {
         </div>
 
         <div className="flex items-center gap-2">
+          {permissions.canCreate && (
+            <button type="button" onClick={() => { setShowBatchForm((v) => !v); setEnrollingCandidate(null); }} className="px-3 py-2 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold transition cursor-pointer">
+              {showBatchForm ? 'Close Batch Admit' : 'Admit Top N Students'}
+            </button>
+          )}
           <button onClick={fetchCandidates} className="px-3 py-2 border border-slate-200 dark:border-slate-800 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title="Refresh List">
             Refresh
           </button>
@@ -236,6 +316,282 @@ function EnrollmentContent() {
           </Link>
         </div>
       </div>
+
+      {showBatchForm && (
+        <form onSubmit={handleBatchEnrollSubmit} className="bg-white dark:bg-slate-900 border border-primary/40 rounded-lg p-5 text-xs space-y-4 shadow-xs">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <h3 className="font-bold text-sm text-slate-900 dark:text-white">Admit Specific Number of Selected Candidates</h3>
+              <p className="text-[11px] text-slate-500 mt-0.5">Select circular, headcount (top N by merit order), student type, and optional post-enrollment admission fee.</p>
+            </div>
+            <button type="button" onClick={() => setShowBatchForm(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">Close</button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Circular *</label>
+              <select value={selectedCircularId || (circulars[0]?.id ? String(circulars[0].id) : '')} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                {circulars.map((c: any) => <option key={c.id} value={c.id}>{c.title}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Number of Students to Admit *</label>
+              <input type="number" min={1} max={500} required value={batchForm.admit_count} onChange={(e: any) => setBatchForm({ ...batchForm, admit_count: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono" />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Student Category</label>
+              <select value={batchForm.student_type} onChange={(e: any) => setBatchForm({ ...batchForm, student_type: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                <option value="regular">Regular Student</option>
+                <option value="irregular">Irregular Student</option>
+              </select>
+            </div>
+            {academicConfig.use_department && (
+              <div>
+                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Override {deptLabel}</label>
+                <select value={batchForm.department_id} onChange={(e: any) => setBatchForm({ ...batchForm, department_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                  <option value="">Use Circular {deptLabel}</option>
+                  {departments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                </select>
+              </div>
+            )}
+            {academicConfig.use_session && (
+              <div>
+                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Override {sessionLabel}</label>
+                <select value={batchForm.session_id} onChange={(e: any) => setBatchForm({ ...batchForm, session_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                  <option value="">Use Circular {sessionLabel}</option>
+                  {sessions.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </div>
+            )}
+            {academicConfig.use_semester && (
+              <div>
+                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Override {semesterLabel}</label>
+                <select value={batchForm.semester_id} onChange={(e: any) => setBatchForm({ ...batchForm, semester_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                  <option value="">Use Circular {semesterLabel}</option>
+                  {semesters.map((sem: any) => <option key={sem.id} value={sem.id}>{sem.name}</option>)}
+                </select>
+              </div>
+            )}
+            {academicConfig.use_class && (
+              <div>
+                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Override {classLabel}</label>
+                <select value={batchForm.class_id} onChange={(e: any) => setBatchForm({ ...batchForm, class_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                  <option value="">Use Circular {classLabel}</option>
+                  {classes.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+            )}
+            {academicConfig.use_section && (
+              <div>
+                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">{sectionLabel}</label>
+                <select value={batchForm.section_id} onChange={(e: any) => setBatchForm({ ...batchForm, section_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                  <option value="">Unassigned</option>
+                  {sections.map((sec: any) => <option key={sec.id} value={sec.id}>{sec.name}</option>)}
+                </select>
+              </div>
+            )}
+          </div>
+          <div className="p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 space-y-3">
+            <label className="inline-flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200 cursor-pointer">
+              <input type="checkbox" checked={Boolean(batchForm.assign_admission_fee)} onChange={(e: any) => setBatchForm({ ...batchForm, assign_admission_fee: e.target.checked })} className="rounded border-slate-300 text-primary w-4 h-4" />
+              <span>Appoint Post-Enrollment Student Admission Fee (blocks student account activation until paid)</span>
+            </label>
+            {batchForm.assign_admission_fee && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Admission Fee Title</label>
+                  <input type="text" value={batchForm.admission_fee_title} onChange={(e: any) => setBatchForm({ ...batchForm, admission_fee_title: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Admission Fee Amount *</label>
+                  <input type="number" min={1} step="0.01" required value={batchForm.admission_fee_amount} onChange={(e: any) => setBatchForm({ ...batchForm, admission_fee_amount: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" />
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setShowBatchForm(false)} className="px-4 py-2 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">Cancel</button>
+            <button type="submit" disabled={batchEnrolling} className="px-5 py-2 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50">
+              {batchEnrolling ? 'Admitting...' : 'Admit Selected Count & Notify'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {enrollingCandidate && (
+          <div className="bg-white dark:bg-slate-900 border border-primary/40 rounded-lg p-5 shadow-xs text-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                Register Candidate to Student Portal (Inline)
+              </h3>
+              <button type="button" onClick={() => setEnrollingCandidate(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+                Close
+              </button>
+            </div>
+
+            <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded border border-slate-200 dark:border-slate-700 flex flex-wrap gap-4">
+              <div><strong>Candidate:</strong> {enrollingCandidate.applicant_name}</div>
+              <div><strong>Application No:</strong> {enrollingCandidate.application_no}</div>
+              <div><strong>Registered Email:</strong> <span className="font-mono text-primary dark:text-primary-light">{enrollingCandidate.email}</span></div>
+            </div>
+
+            <form onSubmit={handleEnrollSubmit} className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
+                    Registration Number *
+                  </label>
+                  <input type="text" required value={enrollForm.registration_no} onChange={(e: any) => setEnrollForm({
+                  ...enrollForm,
+                  registration_no: e.target.value.replace(/^REG-?/i, '')
+              })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                </div>
+
+                <div>
+                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
+                    Roll Number
+                  </label>
+                  <input type="text" value={enrollForm.roll_no} onChange={(e: any) => setEnrollForm({
+                  ...enrollForm,
+                  roll_no: e.target.value
+              })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                </div>
+
+                <div>
+                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
+                    Student Type
+                  </label>
+                  <select value={enrollForm.student_type || 'regular'} onChange={(e: any) => setEnrollForm({ ...enrollForm, student_type: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="regular">Regular</option>
+                    <option value="irregular">Irregular</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {academicConfig.use_department && (<div>
+                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
+                    {deptLabel} {academicConfig.require_department ? '*' : '(Optional)'}
+                  </label>
+                  <select required={Boolean(academicConfig.require_department)} value={enrollForm.department_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, department_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="">Select {deptLabel}</option>
+                    {departments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                  </select>
+                </div>)}
+
+                {academicConfig.use_session && (<div>
+                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
+                    {sessionLabel} {academicConfig.require_session ? '*' : '(Optional)'}
+                  </label>
+                  <select required={Boolean(academicConfig.require_session)} value={enrollForm.session_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, session_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="">Select {sessionLabel}</option>
+                    {sessions.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                </div>)}
+
+                {academicConfig.use_semester && (<div>
+                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
+                    {semesterLabel} {academicConfig.require_semester ? '*' : '(Optional)'}
+                  </label>
+                  <select required={Boolean(academicConfig.require_semester)} value={enrollForm.semester_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, semester_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="">Select {semesterLabel}</option>
+                    {semesters.map((sem: any) => <option key={sem.id} value={sem.id}>{sem.name}</option>)}
+                  </select>
+                </div>)}
+
+                {academicConfig.use_class && (<div>
+                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
+                    {classLabel} {academicConfig.require_class ? '*' : '(Optional)'}
+                  </label>
+                  <select required={Boolean(academicConfig.require_class)} value={enrollForm.class_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, class_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="">Select {classLabel}</option>
+                    {classes.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </div>)}
+
+                {academicConfig.use_section && (<div>
+                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
+                    {sectionLabel} {academicConfig.require_section ? '*' : '(Optional)'}
+                  </label>
+                  <select required={Boolean(academicConfig.require_section)} value={enrollForm.section_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, section_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="">All / Unassigned {sectionLabel}</option>
+                    {sections.map((sec: any) => <option key={sec.id} value={sec.id}>{sec.name}</option>)}
+                  </select>
+                </div>)}
+              </div>
+
+              <div className="p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 space-y-3">
+                <label className="inline-flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200 cursor-pointer">
+                  <input type="checkbox" checked={Boolean(enrollForm.assign_admission_fee)} onChange={(e: any) => setEnrollForm({ ...enrollForm, assign_admission_fee: e.target.checked })} className="rounded border-slate-300 text-primary w-4 h-4" />
+                  <span>Appoint Post-Enrollment Student Admission Fee (blocks student account activation until paid)</span>
+                </label>
+                {enrollForm.assign_admission_fee && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Admission Fee Title</label>
+                      <input type="text" value={enrollForm.admission_fee_title} onChange={(e: any) => setEnrollForm({ ...enrollForm, admission_fee_title: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Admission Fee Amount *</label>
+                      <input type="number" min={1} step="0.01" required value={enrollForm.admission_fee_amount} onChange={(e: any) => setEnrollForm({ ...enrollForm, admission_fee_amount: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-3 bg-secondary/5 dark:bg-secondary/10 rounded border border-secondary/30 text-[11px] text-secondary-dark dark:text-secondary-light">
+                <strong>Notice:</strong> Notification will be sent via institutional SMS (with automatic Email fallback if unavailable). If an Admission Fee is appointed, the student must pay it before completing setup.
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" onClick={() => setEnrollingCandidate(null)} className="px-3 py-2 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 cursor-pointer">
+                  Cancel
+                </button>
+                <button type="submit" disabled={enrolling} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-semibold rounded disabled:opacity-50 cursor-pointer">
+                  {enrolling ? 'Enrolling...' : 'Confirm Registration'}
+                </button>
+              </div>
+            </form>
+          </div>
+      )}
+
+      {enrolledSuccessData && (
+          <div className="bg-white dark:bg-slate-900 border border-primary/40 rounded-lg p-5 shadow-xs text-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h3 className="font-bold text-sm text-primary">
+                  Student Enrolled Successfully — {enrolledSuccessData.student_name}
+                </h3>
+                <p className="text-slate-500 text-[11px]">
+                  Official student record created in <code>website_students</code>.
+                </p>
+              </div>
+              <button type="button" onClick={() => setEnrolledSuccessData(null)} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded text-xs cursor-pointer">
+                Dismiss
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
+              <div><span className="text-slate-400 block text-[10px]">Email</span><strong className="font-mono">{enrolledSuccessData.email || '—'}</strong></div>
+              <div><span className="text-slate-400 block text-[10px]">Registration No</span><strong className="font-mono text-primary">{enrolledSuccessData.registration_no}</strong></div>
+              <div><span className="text-slate-400 block text-[10px]">Roll No</span><strong className="font-mono">{enrolledSuccessData.roll_no}</strong></div>
+              <div>
+                <span className="text-slate-400 block text-[10px]">Admission Fee Gate</span>
+                <strong className="font-mono text-secondary">
+                  {enrolledSuccessData.admission_fee_required ? `Due: ${enrolledSuccessData.admission_fee_amount} (${enrolledSuccessData.invoice_no})` : 'Not Required'}
+                </strong>
+              </div>
+            </div>
+
+            {enrolledSuccessData.setup_url && (
+              <div className="p-3 bg-primary/5 dark:bg-primary/10 rounded border border-primary/30 flex items-center gap-2">
+                <input type="text" readOnly value={enrolledSuccessData.setup_url} className="flex-1 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-slate-800 dark:text-slate-200 font-mono text-[10px]"/>
+                <button type="button" onClick={() => copyToClipboard(enrolledSuccessData.setup_url, 'Setup Link')} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded font-medium text-[11px] cursor-pointer">
+                  Copy Setup Link
+                </button>
+              </div>
+            )}
+          </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
@@ -272,6 +628,7 @@ function EnrollmentContent() {
         </div>
       </div>
 
+
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
           <input type="text" placeholder="Search name, app no, email, phone..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
@@ -286,6 +643,7 @@ function EnrollmentContent() {
           </select>
         </div>
       </div>
+
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
@@ -360,168 +718,7 @@ function EnrollmentContent() {
         </div>
       </div>
 
-      {enrollingCandidate && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-lg w-full p-5 shadow-xl text-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                
-                Register Candidate to Student Portal
-              </h3>
-              <button onClick={() => setEnrollingCandidate(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-white">
-                Close
-              </button>
-            </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded border border-slate-200 dark:border-slate-700 space-y-1">
-              <div><strong>Candidate:</strong> {enrollingCandidate.applicant_name}</div>
-              <div><strong>Application No:</strong> {enrollingCandidate.application_no}</div>
-              <div><strong>Registered Email:</strong> <span className="font-mono text-primary dark:text-primary-light">{enrollingCandidate.email}</span></div>
-            </div>
-
-            <form onSubmit={handleEnrollSubmit} className="space-y-3">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                  Registration Number * (Unique Student Identity)
-                </label>
-                <input type="text" required value={enrollForm.registration_no} onChange={(e: any) => setEnrollForm({
-                ...enrollForm,
-                registration_no: e.target.value.replace(/^REG-?/i, '')
-            })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
-              </div>
-
-              <div>
-                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                  Roll Number
-                </label>
-                <input type="text" value={enrollForm.roll_no} onChange={(e: any) => setEnrollForm({
-                ...enrollForm,
-                roll_no: e.target.value
-            })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {academicConfig.use_department && (<div>
-                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                    {deptLabel} {academicConfig.require_department ? '*' : '(Optional)'}
-                  </label>
-                  <select required={Boolean(academicConfig.require_department)} value={enrollForm.department_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, department_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="">Select {deptLabel}</option>
-                    {departments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                  </select>
-                </div>)}
-
-                {academicConfig.use_session && (<div>
-                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                    {sessionLabel} {academicConfig.require_session ? '*' : '(Optional)'}
-                  </label>
-                  <select required={Boolean(academicConfig.require_session)} value={enrollForm.session_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, session_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="">Select {sessionLabel}</option>
-                    {sessions.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  </select>
-                </div>)}
-
-                {academicConfig.use_semester && (<div>
-                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                    {semesterLabel} {academicConfig.require_semester ? '*' : '(Optional)'}
-                  </label>
-                  <select required={Boolean(academicConfig.require_semester)} value={enrollForm.semester_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, semester_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="">Select {semesterLabel}</option>
-                    {semesters.map((sem: any) => <option key={sem.id} value={sem.id}>{sem.name}</option>)}
-                  </select>
-                </div>)}
-
-                {academicConfig.use_class && (<div>
-                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                    {classLabel} {academicConfig.require_class ? '*' : '(Optional)'}
-                  </label>
-                  <select required={Boolean(academicConfig.require_class)} value={enrollForm.class_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, class_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="">Select {classLabel}</option>
-                    {classes.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
-                </div>)}
-
-                {academicConfig.use_section && (<div>
-                  <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                    {sectionLabel} {academicConfig.require_section ? '*' : '(Optional)'}
-                  </label>
-                  <select required={Boolean(academicConfig.require_section)} value={enrollForm.section_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, section_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="">All / Unassigned {sectionLabel}</option>
-                    {sections.map((sec: any) => <option key={sec.id} value={sec.id}>{sec.name}</option>)}
-                  </select>
-                </div>)}
-              </div>
-
-              <div className="p-3 bg-secondary/5 dark:bg-secondary/10 rounded border border-secondary/30 text-[11px] text-secondary-dark dark:text-secondary-light">
-                <strong>Notice:</strong> An official student identity record will be created in <code>website_students</code> with this email. When the candidate accesses the setup portal, their email will be strictly verified via the institutional email service before they can set a password.
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                <button type="button" onClick={() => setEnrollingCandidate(null)} className="px-3 py-2 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 cursor-pointer">
-                  Cancel
-                </button>
-                <button type="submit" disabled={enrolling} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-semibold rounded disabled:opacity-50 cursor-pointer">
-                  {enrolling ? 'Enrolling...' : 'Confirm Registration'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>}
-
-      {enrolledSuccessData && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-lg w-full p-5 shadow-xl text-xs space-y-4">
-            <div className="text-center space-y-1">
-              <div className="w-12 h-12 bg-primary/15 dark:bg-primary/25 text-primary dark:text-primary-light rounded-full flex items-center justify-center mx-auto text-xl font-bold">
-                ✓
-              </div>
-              <h3 className="font-bold text-base text-slate-900 dark:text-white">
-                Student Enrolled Successfully!
-              </h3>
-              <p className="text-slate-500 text-[11px]">
-                Official student record created in <code>website_students</code>.
-              </p>
-            </div>
-
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded border border-slate-200 dark:border-slate-700 space-y-2 text-slate-700 dark:text-slate-300">
-              <div className="flex justify-between">
-                <span>Student Name:</span>
-                <strong>{enrolledSuccessData.student_name}</strong>
-              </div>
-              <div className="flex justify-between">
-                <span>Registered Email:</span>
-                <strong className="font-mono">{enrolledSuccessData.email}</strong>
-              </div>
-              <div className="flex justify-between">
-                <span>Registration No:</span>
-                <strong className="font-mono text-primary dark:text-primary-light">{enrolledSuccessData.registration_no}</strong>
-              </div>
-              <div className="flex justify-between">
-                <span>Roll No:</span>
-                <strong className="font-mono">{enrolledSuccessData.roll_no}</strong>
-              </div>
-            </div>
-
-            <div className="p-3 bg-primary/5 dark:bg-primary/10 rounded border border-primary/30 space-y-2">
-              <span className="font-semibold text-primary-dark dark:text-primary-light block text-[11px]">
-                Student Setup Portal Link:
-              </span>
-              <div className="flex items-center gap-2">
-                <input type="text" readOnly value={enrolledSuccessData.setup_url} className="flex-1 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-slate-800 dark:text-slate-200 font-mono text-[10px]"/>
-                <button onClick={() => copyToClipboard(enrolledSuccessData.setup_url, 'Setup Link')} className="px-2.5 py-1.5 bg-primary hover:bg-primary-dark text-white rounded font-medium text-[11px] flex items-center gap-1 cursor-pointer">
-                  Copy
-                </button>
-              </div>
-              <p className="text-[10px] text-slate-500">
-                The student must verify their email address (<code>{enrolledSuccessData.email}</code>) via email OTP upon visiting this link.
-              </p>
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <button onClick={() => setEnrolledSuccessData(null)} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-semibold rounded text-xs cursor-pointer">
-                Done
-              </button>
-            </div>
-          </div>
-        </div>}
     </div>;
 }
 export default function AdmissionEnrollmentPage() {

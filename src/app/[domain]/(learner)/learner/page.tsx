@@ -10,6 +10,7 @@ export default function LearnerDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [enrollments, setEnrollments] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
+  const [liveClasses, setLiveClasses] = useState<any[]>([]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -20,6 +21,7 @@ export default function LearnerDashboardPage() {
         if (!res.ok) throw new Error(data.error || 'Failed to load enrolled courses');
         setEnrollments(data.enrollments || []);
         setPayments(data.payments || []);
+        setLiveClasses(data.live_classes || []);
       } catch (err: any) {
         toast.error(err.message);
       } finally {
@@ -53,6 +55,37 @@ export default function LearnerDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {liveClasses.length > 0 && (
+        <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-xl p-4 space-y-3">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-primary">
+            Live &amp; Scheduled Zoom Classes ({liveClasses.length})
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {liveClasses.map((lc: any) => (
+              <div key={lc.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex items-center justify-between gap-3">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{lc.title}</p>
+                  <p className="text-[11px] text-slate-500 truncate">{lc.course_title}</p>
+                  <p className="text-[10px] font-mono text-slate-400">
+                    {lc.start_time ? new Date(lc.start_time).toLocaleString() : 'TBA'} • {lc.duration_minutes || 45}m
+                  </p>
+                </div>
+                {/^https?:\/\//i.test(String(lc.join_url || '')) && (
+                  <a
+                    href={lc.join_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold shrink-0"
+                  >
+                    Join Zoom
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="py-12 flex justify-center">

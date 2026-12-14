@@ -6,8 +6,9 @@ import { getCreatorSession } from './creator';
 import { getTeacherSession } from './teacher';
 import { getStudentSession } from './students';
 import { getLearnerSession } from './learners';
+import { getWebsiteMonthlyUsageAndLimits } from '../database/usageLimiter';
 
-const COURSE_MODULE_SLUGS = ['lms', 'courses', 'lms-courses', 'fees-courses', 'course-payments', 'course-transactions', 'finance-counter', 'fees', 'course-chat', 'classrooms', 'routine'];
+const COURSE_MODULE_SLUGS = ['lms', 'courses', 'lms-courses', 'fees-courses', 'course-payments', 'course-transactions', 'finance-counter', 'fees', 'course-chat'];
 
 export async function verifyCourseStaffAccess(request: any, context?: any, action = 'view'): Promise<any> {
   const website = await resolveWebsiteFromRequest(request, context);
@@ -30,11 +31,11 @@ export async function verifyCourseStaffAccess(request: any, context?: any, actio
     };
   }
 
+  const limits = await getWebsiteMonthlyUsageAndLimits(website.id);
   const hasAllowance =
+    limits.isCourseAllowed ||
     (await hasTenantModuleAllowance(website, 'lms')) ||
-    (await hasTenantModuleAllowance(website, 'courses')) ||
-    (await hasTenantModuleAllowance(website, 'routine')) ||
-    (await hasTenantModuleAllowance(website, 'sis'));
+    (await hasTenantModuleAllowance(website, 'courses'));
 
   if (!hasAllowance) {
     return {
@@ -53,7 +54,7 @@ export async function verifyCourseStaffAccess(request: any, context?: any, actio
       staffSession?.staff?.website_id;
 
     if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
-      return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
+      return { error: 'Forbidden: Cross-institution access denied.', status: 403 };
     }
 
     const permAction = action === 'update' ? 'edit' : action;
@@ -66,6 +67,7 @@ export async function verifyCourseStaffAccess(request: any, context?: any, actio
     const staffUser = staffSession.staff || staffSession.user || staffSession;
     return {
       website,
+      limits,
       staffSession,
       actor: {
         type: 'staff' as const,
@@ -81,7 +83,7 @@ export async function verifyCourseStaffAccess(request: any, context?: any, actio
     const officer = officerSession.officer || officerSession;
     const offWebsiteId = officer?.website_id || officerSession?.website_id || officerSession?.websiteId;
     if (offWebsiteId && String(offWebsiteId) !== String(website.id)) {
-      return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
+      return { error: 'Forbidden: Cross-institution access denied.', status: 403 };
     }
     const permAction = action === 'update' ? 'edit' : action;
     const isAccountsDept = String(officer?.department || '').toLowerCase().includes('account') || String(officer?.department || '').toLowerCase().includes('finance');
@@ -93,6 +95,7 @@ export async function verifyCourseStaffAccess(request: any, context?: any, actio
     }
     return {
       website,
+      limits,
       officerSession,
       actor: {
         type: 'officer' as const,
@@ -150,11 +153,11 @@ export async function resolveCourseChatActor(request: any, context?: any, course
       staffSession?.websiteId ||
       staffSession?.staff?.websiteId ||
       staffSession?.staff?.website_id;
+    const limits = await getWebsiteMonthlyUsageAndLimits(website.id);
     const hasAllowance =
+      limits.isCourseAllowed ||
       (await hasTenantModuleAllowance(website, 'lms')) ||
-      (await hasTenantModuleAllowance(website, 'courses')) ||
-      (await hasTenantModuleAllowance(website, 'routine')) ||
-      (await hasTenantModuleAllowance(website, 'sis'));
+      (await hasTenantModuleAllowance(website, 'courses'));
     const hasPerm = COURSE_MODULE_SLUGS.some((slug) => hasStaffModulePermission(staffSession, slug, 'view'));
     if ((!staffWebsiteId || String(staffWebsiteId) === String(website.id)) && hasAllowance && hasPerm) {
       const staffUser = staffSession.staff || staffSession.user || staffSession;

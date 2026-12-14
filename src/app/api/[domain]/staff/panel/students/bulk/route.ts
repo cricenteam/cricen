@@ -13,6 +13,7 @@ export async function POST(request: any, context: any) {
         const { website } = auth;
         const contentType = request.headers.get('content-type') || '';
         let rawRows: any[] = [];
+        let bodyOptions: any = {};
         if (contentType.includes('multipart/form-data')) {
             const formData = await request.formData();
             const file = formData.get('file');
@@ -30,8 +31,14 @@ export async function POST(request: any, context: any) {
         }
         else {
             const body = await request.json();
+            bodyOptions = body || {};
             rawRows = Array.isArray(body.students) ? body.students : (Array.isArray(body) ? body : []);
         }
+        const defaultStudentType = String(bodyOptions.student_type || 'regular').toLowerCase() === 'irregular' ? 'irregular' : 'regular';
+        const bulkAssignFee = Boolean(bodyOptions.assign_admission_fee || (bodyOptions.admission_fee_amount && Number(bodyOptions.admission_fee_amount) > 0));
+        const bulkFeeAmount = bulkAssignFee ? Number(bodyOptions.admission_fee_amount || 0) : 0;
+        const bulkFeeTitle = String(bodyOptions.admission_fee_title || 'Student Admission Fee').trim();
+        const bulkFeeCurrency = String(bodyOptions.admission_fee_currency || 'BDT').trim().toUpperCase();
         if (!rawRows || rawRows.length === 0) {
             return NextResponse.json({ success: false, error: 'No student records found to import.' }, { status: 400 });
         }
@@ -205,15 +212,19 @@ export async function POST(request: any, context: any) {
             }
             seenRegistrations.add(normReg);
             try {
+                const rowTypeRaw = String(pickCell(row, ['Student Type', 'student_type', 'Type']) || defaultStudentType).trim().toLowerCase();
+                const rowStudentType = rowTypeRaw === 'irregular' ? 'irregular' : 'regular';
+                const rowFeeRequired = bulkAssignFee && bulkFeeAmount > 0;
                 const insertRes = await queryDb(`INSERT INTO website_students (
               website_id, department_id, session_id, semester_id, class_id, section_id,
-              registration_no, roll_no, is_completed
+              registration_no, roll_no, is_completed, student_type,
+              admission_fee_required, admission_fee_amount, admission_fee_paid
            )
            VALUES (
               $1, $2, $3, $4, $5, $6,
-              $7, $8, FALSE
+              $7, $8, FALSE, $9, $10, $11, FALSE
            )
-           RETURNING id, registration_no, roll_no, department_id, class_id, section_id, session_id, semester_id, is_completed`, [
+           RETURNING id, registration_no, roll_no, department_id, class_id, section_id, session_id, semester_id, student_type, is_completed, admission_fee_required, admission_fee_amount`, [
                     website.id,
                     resolvedDeptId,
                     resolvedSessionId,
@@ -222,8 +233,37 @@ export async function POST(request: any, context: any) {
                     resolvedSectionId,
                     regNo,
                     rollNo || null,
+                    rowStudentType,
+                    rowFeeRequired,
+                    rowFeeRequired ? bulkFeeAmount : 0,
                 ]);
                 const newStudent = insertRes.rows[0];
+                if (rowFeeRequired) {
+                    const invNo = `ADM-${Date.now().toString(36).toUpperCase()}-${newStudent.id}`;
+                    const feeRes = await queryDb(
+                        `INSERT INTO website_education_fee_payments (
+                            website_id, student_id, department_id, session_id, semester_id, class_id, section_id,
+                            invoice_no, title, fee_type, amount, fine_amount, paid_amount, payment_status, currency
+                         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'admission', $10, 0, 0, 'unpaid', $11)
+                         RETURNING id`,
+                        [
+                            website.id,
+                            newStudent.id,
+                            resolvedDeptId,
+                            resolvedSessionId,
+                            resolvedSemesterId,
+                            resolvedClassId,
+                            resolvedSectionId,
+                            invNo,
+                            bulkFeeTitle,
+                            bulkFeeAmount,
+                            bulkFeeCurrency,
+                        ]
+                    );
+                    if (feeRes.rows[0]?.id) {
+                        await queryDb(`UPDATE website_students SET admission_fee_payment_id = $1 WHERE id = $2 AND website_id = $3`, [feeRes.rows[0].id, newStudent.id, website.id]);
+                    }
+                }
                 results.successful++;
                 results.created.push({
                     row: rowIdx,

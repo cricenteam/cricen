@@ -42,7 +42,100 @@ const ResultsPage = () => {
     const currentGpa = currentResult?.gpa ? Number(currentResult.gpa).toFixed(2) : '0.00';
     const currentGrade = currentResult?.grade_name || currentResult?.grade || (Number(currentGpa) >= 4 ? 'A+' : Number(currentGpa) >= 3 ? 'A' : 'B');
     const currentStatus = (currentResult?.result_status || (Number(currentGpa) >= 2.0 ? 'PASS' : 'FAIL')).toUpperCase();
-    const isPassed = currentStatus === 'PASS';
+    const isPassed = currentStatus === 'PASS' || currentStatus === 'PASSED';
+
+    const handleDownloadMarksheetJpeg = () => {
+        if (!currentResult) return;
+        const canvas = document.createElement('canvas');
+        const width = 960;
+        const rowH = 34;
+        const headerH = 260;
+        const rowsCount = Math.max(filteredMarks.length, 1);
+        const height = headerH + 60 + rowsCount * rowH + 140;
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(20, 20, width - 40, height - 40);
+        ctx.lineWidth = 1;
+        ctx.strokeRect(28, 28, width - 56, height - 56);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ACADEMIC MARKSHEET & TRANSCRIPT', width / 2, 74);
+        ctx.font = '600 15px sans-serif';
+        ctx.fillStyle = '#334155';
+        ctx.fillText(`${currentResult.exam_name || 'Examination'}${currentResult.exam_term ? ` (${currentResult.exam_term})` : ''}`, width / 2, 102);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '13px sans-serif';
+        const infoLines = [
+            `Student Name: ${student?.name || 'Student'}`,
+            `Roll No: ${student?.roll_no || 'N/A'}    Reg No: ${student?.registration_no || 'N/A'}`,
+            `Academic: ${[student?.department_name, student?.class_name, student?.semester_name, student?.session_name].filter(Boolean).join(' • ') || 'N/A'}`,
+            `GPA: ${currentGpa}    Grade: ${currentGrade}    Status: ${currentStatus}    Total: ${totalObtainedMarks}/${totalFullMarks}`,
+        ];
+        infoLines.forEach((line, i) => {
+            ctx.fillText(line, 50, 145 + i * 24);
+        });
+
+        let y = 260;
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(48, y, width - 96, 34);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeRect(48, y, width - 96, 34);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px sans-serif';
+        const cols = [58, 105, 420, 520, 620, 725, 825];
+        ['SL', 'Subject', 'Full', 'Pass', 'Obtained', 'Grade', 'GP'].forEach((hdr, i) => {
+            ctx.fillText(hdr, cols[i], y + 22);
+        });
+        y += 34;
+
+        ctx.font = '12px sans-serif';
+        if (filteredMarks.length === 0) {
+            ctx.strokeRect(48, y, width - 96, rowH);
+            ctx.fillText('No subject marks available.', 60, y + 22);
+            y += rowH;
+        } else {
+            filteredMarks.forEach((m: any, idx: number) => {
+                ctx.strokeRect(48, y, width - 96, rowH);
+                const obt = parseFloat(m.marks_obtained || 0);
+                const pass = parseFloat(m.pass_marks || 33);
+                const subOk = !m.is_absent && obt >= pass;
+                const vals = [
+                    String(idx + 1),
+                    String(m.subject_name || 'Subject').slice(0, 38),
+                    String(m.full_marks || m.total_marks || 100),
+                    String(pass),
+                    m.is_absent ? 'Absent' : String(obt),
+                    String(m.letter_grade || m.grade_name || m.grade || (subOk ? 'Pass' : 'F')),
+                    m.grade_point ? Number(m.grade_point).toFixed(2) : (subOk ? '3.00' : '0.00'),
+                ];
+                ctx.fillStyle = '#0f172a';
+                vals.forEach((v, i) => ctx.fillText(v, cols[i], y + 22));
+                y += rowH;
+            });
+        }
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(`Generated on ${new Date().toLocaleDateString('en-GB')}`, 50, height - 48);
+        ctx.textAlign = 'right';
+        ctx.fillText('Controller of Examinations', width - 50, height - 48);
+
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/jpeg', 0.95);
+        a.download = `marksheet-${String(currentResult.exam_name || 'exam').replace(/[^a-zA-Z0-9_-]/g, '_')}.jpg`;
+        a.click();
+    };
     return (<div className="w-full space-y-4 pb-8">
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
         <div>
@@ -54,14 +147,17 @@ const ResultsPage = () => {
           </p>
         </div>
 
-        {currentResult && (<div className="flex items-center gap-2">
+        {currentResult && (<div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={handleDownloadMarksheetJpeg} className="px-3.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium cursor-pointer transition">
+              Download JPEG
+            </button>
             <button type="button" onClick={() => printSingleMarkSheet({
                 student: student,
                 exam: { name: currentResult.exam_name, term: currentResult.exam_term },
                 result: { ...currentResult, gpa: currentGpa, status: currentStatus },
                 marks: filteredMarks,
             })} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition">
-              Print Marksheet
+              Print / Download PDF
             </button>
           </div>)}
       </div>
@@ -108,8 +204,8 @@ const ResultsPage = () => {
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Assessment Status</span>
               <div className="pt-0.5">
                 <span className={`px-2 py-0.5 rounded text-xs font-medium ${isPassed
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'}`}>
+                ? 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:text-secondary-light'
+                : 'bg-primary/10 text-primary-dark border border-primary/25 dark:text-primary-light'}`}>
                   {currentStatus}
                 </span>
               </div>
@@ -165,14 +261,14 @@ const ResultsPage = () => {
                             {pass}
                           </td>
                           <td className="py-2.5 px-3 font-mono font-medium text-slate-900 dark:text-white">
-                            {m.is_absent ? (<span className="text-rose-600 font-semibold">Absent</span>) : (<span className={isSubPassed ? 'text-slate-900 dark:text-white' : 'text-rose-600 font-semibold'}>
+                            {m.is_absent ? (<span className="text-primary font-semibold">Absent</span>) : (<span className={isSubPassed ? 'text-slate-900 dark:text-white' : 'text-primary font-semibold'}>
                                 {obtained}
                               </span>)}
                           </td>
                           <td className="py-2.5 px-3">
                             <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${isSubPassed
-                            ? 'bg-primary/10 text-primary border border-primary/20'
-                            : 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'}`}>
+                            ? 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:text-secondary-light'
+                            : 'bg-primary/10 text-primary border border-primary/20 dark:text-primary-light'}`}>
                               {m.letter_grade || m.grade_name || m.grade || (isSubPassed ? 'Pass' : 'F')}
                             </span>
                           </td>

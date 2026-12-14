@@ -34,12 +34,13 @@ export async function GET(request: any, context: any) {
     const subjectIdParam = parseNullableId(searchParams.get('subject_id'));
     const departmentId = parseNullableId(searchParams.get('department_id'));
     const sessionId = parseNullableId(searchParams.get('session_id'));
+    const semesterId = parseNullableId(searchParams.get('semester_id'));
     const classId = parseNullableId(searchParams.get('class_id'));
     const sectionId = parseNullableId(searchParams.get('section_id'));
 
     if (examId && (academicSubjectIdParam || subjectIdParam)) {
       const examRes = await queryDb(
-        `SELECT id, name, term, exam_category, department_id, session_id, class_id, section_id
+        `SELECT id, name, term, exam_category, exam_type, department_id, session_id, semester_id, class_id, section_id
          FROM website_exams WHERE id = $1 AND website_id = $2 LIMIT 1`,
         [examId, websiteId]
       );
@@ -52,13 +53,14 @@ export async function GET(request: any, context: any) {
       let resolvedSubjectId = subjectIdParam;
       let scopeDept = departmentId || exam.department_id;
       let scopeSes = sessionId || exam.session_id;
+      let scopeSem = semesterId || exam.semester_id;
       let scopeCls = classId || exam.class_id;
       let scopeSec = sectionId || exam.section_id;
       let subjectDefaults = { full_marks: 100, pass_marks: 33 };
 
       if (resolvedAcademicSubjectId) {
         const wasRes = await queryDb(
-          `SELECT was.id, was.subject_id, was.department_id, was.session_id, was.class_id, was.section_id,
+          `SELECT was.id, was.subject_id, was.department_id, was.session_id, was.semester_id, was.class_id, was.section_id,
                   COALESCE(wes.full_marks, was.full_marks, 100) AS full_marks,
                   COALESCE(wes.pass_marks, was.pass_marks, 33) AS pass_marks
            FROM website_academic_subject was
@@ -73,6 +75,7 @@ export async function GET(request: any, context: any) {
           resolvedSubjectId = Number(wasRow.subject_id);
           scopeDept = departmentId || wasRow.department_id || exam.department_id;
           scopeSes = sessionId || wasRow.session_id || exam.session_id;
+          scopeSem = semesterId || wasRow.semester_id || exam.semester_id;
           scopeCls = classId || wasRow.class_id || exam.class_id;
           scopeSec = sectionId || wasRow.section_id || exam.section_id;
           subjectDefaults = {
@@ -104,6 +107,7 @@ export async function GET(request: any, context: any) {
         subject_id: resolvedSubjectId,
         department_id: scopeDept,
         session_id: scopeSes,
+        semester_id: scopeSem,
         class_id: scopeCls,
         section_id: scopeSec,
       });
@@ -115,7 +119,7 @@ export async function GET(request: any, context: any) {
         );
       }
 
-      let stuWhere = `WHERE s.website_id = $1 AND s.status = 'active'`;
+      let stuWhere = `WHERE s.website_id = $1 AND COALESCE(info.is_active, TRUE) = TRUE AND COALESCE(info.verification_status, 'verified') <> 'rejected'`;
       const stuParams: any[] = [websiteId];
       if (academicConfig.use_department && scopeDept) {
         stuParams.push(scopeDept);
@@ -124,6 +128,10 @@ export async function GET(request: any, context: any) {
       if (academicConfig.use_session && scopeSes) {
         stuParams.push(scopeSes);
         stuWhere += ` AND s.session_id = $${stuParams.length}`;
+      }
+      if (academicConfig.use_semester && scopeSem) {
+        stuParams.push(scopeSem);
+        stuWhere += ` AND s.semester_id = $${stuParams.length}`;
       }
       if (academicConfig.use_class && scopeCls) {
         stuParams.push(scopeCls);
@@ -374,9 +382,10 @@ export async function POST(request: any, context: any) {
           continue;
         }
 
-        const fullMarks = parseFloat(rec.total_marks || rec.full_marks || wesRes.rows[0]?.full_marks || 100) || 100;
-        const passMarks = parseFloat(rec.pass_marks || wesRes.rows[0]?.pass_marks || 33) || 33;
-        const { grade_name, grade_point } = computeGradeFromScale(grades, markNum, fullMarks, passMarks, false);
+        const fullMarks = Math.max(1, parseFloat(rec.total_marks || rec.full_marks || wesRes.rows[0]?.full_marks || 100) || 100);
+        const passMarks = Math.max(0, Math.min(fullMarks, parseFloat(rec.pass_marks || wesRes.rows[0]?.pass_marks || 33) || 33));
+        const clampedMark = Math.max(0, Math.min(fullMarks, markNum));
+        const { grade_name, grade_point } = computeGradeFromScale(grades, clampedMark, fullMarks, passMarks, false);
 
         await queryDb(
           `INSERT INTO website_student_exam_marks (
@@ -404,7 +413,7 @@ export async function POST(request: any, context: any) {
             stu.session_id || null,
             stu.class_id || null,
             stu.section_id || null,
-            markNum,
+            clampedMark,
             fullMarks,
             passMarks,
             grade_name,
@@ -463,8 +472,8 @@ export async function POST(request: any, context: any) {
       if (!subjectId) continue;
 
       const [stuRes, examRes, wesRes] = await Promise.all([
-        queryDb(`SELECT department_id, session_id, class_id, section_id FROM website_students WHERE id = $1 AND website_id = $2`, [stuId, websiteId]),
-        queryDb(`SELECT exam_category, department_id, session_id, class_id, section_id FROM website_exams WHERE id = $1 AND website_id = $2`, [examId, websiteId]),
+        queryDb(`SELECT department_id, session_id, semester_id, class_id, section_id FROM website_students WHERE id = $1 AND website_id = $2`, [stuId, websiteId]),
+        queryDb(`SELECT exam_category, department_id, session_id, semester_id, class_id, section_id FROM website_exams WHERE id = $1 AND website_id = $2`, [examId, websiteId]),
         queryDb(`SELECT academic_subject_id, full_marks, pass_marks FROM website_exam_subjects WHERE website_id = $1 AND exam_id = $2 AND subject_id = $3 LIMIT 1`, [websiteId, examId, subjectId]),
       ]);
       const stu = stuRes.rows[0] || {};
@@ -476,6 +485,7 @@ export async function POST(request: any, context: any) {
         subject_id: subjectId,
         department_id: stu.department_id || ex.department_id,
         session_id: stu.session_id || ex.session_id,
+        semester_id: stu.semester_id || ex.semester_id,
         class_id: stu.class_id || ex.class_id,
         section_id: stu.section_id || ex.section_id,
       });
@@ -487,18 +497,18 @@ export async function POST(request: any, context: any) {
       }
 
       const isAbsent = Boolean(item.is_absent);
-      const obtained = isAbsent ? 0 : Math.max(0, parseFloat(item.marks_obtained ?? 0) || 0);
       const fullMarks = Math.max(1, parseFloat(item.total_marks ?? item.full_marks ?? wesRes.rows[0]?.full_marks ?? 100) || 100);
-      const passMarks = Math.max(0, parseFloat(item.pass_marks ?? wesRes.rows[0]?.pass_marks ?? 33) || 33);
+      const passMarks = Math.max(0, Math.min(fullMarks, parseFloat(item.pass_marks ?? wesRes.rows[0]?.pass_marks ?? 33) || 33));
+      const obtained = isAbsent ? 0 : Math.max(0, Math.min(fullMarks, parseFloat(item.marks_obtained ?? 0) || 0));
       const { grade_name, grade_point } = computeGradeFromScale(grades, obtained, fullMarks, passMarks, isAbsent);
 
       await queryDb(
         `INSERT INTO website_student_exam_marks (
            website_id, exam_id, student_id, academic_subject_id, subject_id,
-           department_id, session_id, class_id, section_id,
+           department_id, session_id, semester_id, class_id, section_id,
            marks_obtained, full_marks, pass_marks, grade_name, grade_point,
            is_absent, exam_category, created_by_teacher_id, remarks
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
          ON CONFLICT (website_id, exam_id, student_id, subject_id) DO UPDATE
            SET academic_subject_id = COALESCE(EXCLUDED.academic_subject_id, website_student_exam_marks.academic_subject_id),
                marks_obtained = EXCLUDED.marks_obtained,
@@ -518,6 +528,7 @@ export async function POST(request: any, context: any) {
           subjectId,
           stu.department_id || null,
           stu.session_id || null,
+          stu.semester_id || ex.semester_id || null,
           stu.class_id || null,
           stu.section_id || null,
           obtained,

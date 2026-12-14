@@ -4,6 +4,42 @@ import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { loadWebsiteGrades, computeGradeFromScale, computeOverallResultFromGrades } from 'src/lib/exams/examHelpers';
 import { invalidateExamsCache } from 'src/lib/redis/redisClient';
+import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
+
+async function notifyPublishedExamResults(website: any, examId: number | string, examName: string) {
+  const res = await queryDb(
+    `SELECT ms.student_id, ms.total_obtained_marks, ms.total_full_marks, ms.total_grade, ms.total_gpa, ms.result_status,
+            COALESCE(i.name, i.data->>'name', s.registration_no) AS student_name,
+            COALESCE(i.email, i.data->>'email') AS email,
+            COALESCE(i.phone, i.number, i.data->>'phone') AS phone
+     FROM website_exam_mark_sheet ms
+     JOIN website_students s ON s.id = ms.student_id
+     LEFT JOIN website_student_info i ON i.student_id = s.id
+     WHERE ms.website_id = $1 AND ms.exam_id = $2 AND ms.is_published = TRUE`,
+    [website.id, examId]
+  );
+  const instName = website.name || 'Institution Portal';
+  for (const r of res.rows || []) {
+    if (!r.phone && !r.email) continue;
+    await notifyRecipientWithSmsFallback({
+      websiteId: website.id,
+      websiteName: instName,
+      phone: r.phone || null,
+      email: r.email || null,
+      recipientName: r.student_name || 'Student',
+      smsMessage: `${instName}: Result published for ${examName}. Grade: ${r.total_grade} (GPA ${Number(r.total_gpa || 0).toFixed(2)}, Status: ${String(r.result_status || '').toUpperCase()}). Check portal for marksheet.`,
+      emailSubject: `Exam Result Published: ${examName} - ${instName}`,
+      emailParagraphs: [
+        `The official result for ${examName} has been published.`,
+        `Marks: ${r.total_obtained_marks} / ${r.total_full_marks} • Grade: ${r.total_grade} • GPA: ${Number(r.total_gpa || 0).toFixed(2)} • Status: ${String(r.result_status || '').toUpperCase()}`,
+        'Log in to your Student Portal to download your certified marksheet.',
+      ],
+      recipientType: 'student',
+      recipientId: r.student_id,
+      purpose: 'exam_result',
+    }).catch(() => {});
+  }
+}
 
 function parseNullableId(val: any): number | null {
   if (val === undefined || val === null || val === '' || val === 'none' || val === 'null' || val === 'all') {
@@ -28,6 +64,7 @@ export async function GET(request: any, context: any) {
     let subjectId = parseNullableId(searchParams.get('subject_id'));
     const departmentId = parseNullableId(searchParams.get('department_id'));
     const sessionId = parseNullableId(searchParams.get('session_id'));
+    const semesterId = parseNullableId(searchParams.get('semester_id'));
     const classId = parseNullableId(searchParams.get('class_id'));
     const sectionId = parseNullableId(searchParams.get('section_id'));
     const studentId = parseNullableId(searchParams.get('student_id'));
@@ -51,6 +88,10 @@ export async function GET(request: any, context: any) {
         qParams.push(sessionId);
         sheetWhere += ` AND COALESCE(ms.session_id, s.session_id) = $${qParams.length}`;
       }
+      if (semesterId) {
+        qParams.push(semesterId);
+        sheetWhere += ` AND COALESCE(ms.semester_id, s.semester_id) = $${qParams.length}`;
+      }
       if (classId) {
         qParams.push(classId);
         sheetWhere += ` AND COALESCE(ms.class_id, s.class_id) = $${qParams.length}`;
@@ -67,12 +108,12 @@ export async function GET(request: any, context: any) {
                ms.total_gpa AS gpa,
                ms.total_grade AS grade_name,
                ms.position AS merit_rank,
-               e.name AS exam_name, e.term AS exam_term, e.exam_category,
+               e.name AS exam_name, e.term AS exam_term, e.exam_category, e.exam_type,
                COALESCE(info.name, info.data->>'name') AS student_name,
                s.roll_no, s.registration_no,
                COALESCE(g.data->>'father_name', '') AS father_name,
                COALESCE(g.data->>'mother_name', '') AS mother_name,
-               d.name AS department_name, ses.name AS session_name,
+               d.name AS department_name, ses.name AS session_name, sem.name AS semester_name,
                c.name AS class_name, sec.name AS section_name
         FROM website_exam_mark_sheet ms
         JOIN website_exams e ON e.id = ms.exam_id AND e.website_id = ms.website_id
@@ -81,6 +122,7 @@ export async function GET(request: any, context: any) {
         LEFT JOIN website_student_guardians g ON g.student_id = s.id AND g.website_id = ms.website_id
         LEFT JOIN website_departments d ON d.id = COALESCE(ms.department_id, s.department_id)
         LEFT JOIN website_sessions ses ON ses.id = COALESCE(ms.session_id, s.session_id)
+        LEFT JOIN website_semesters sem ON sem.id = COALESCE(ms.semester_id, s.semester_id)
         LEFT JOIN website_classes c ON c.id = COALESCE(ms.class_id, s.class_id)
         LEFT JOIN website_sections sec ON sec.id = COALESCE(ms.section_id, s.section_id)
         ${sheetWhere}
@@ -147,7 +189,7 @@ export async function GET(request: any, context: any) {
     }
 
     const examRes = await queryDb(
-      `SELECT id, name, term, exam_category, department_id, session_id, class_id, section_id
+      `SELECT id, name, term, exam_category, exam_type, allow_irregular, department_id, session_id, semester_id, class_id, section_id
        FROM website_exams
        WHERE id = $1 AND website_id = $2
        LIMIT 1`,
@@ -160,10 +202,11 @@ export async function GET(request: any, context: any) {
 
     const effDept = departmentId ? Number(departmentId) : exam.department_id;
     const effSes = sessionId ? Number(sessionId) : exam.session_id;
+    const effSem = semesterId ? Number(semesterId) : exam.semester_id;
     const effCls = classId ? Number(classId) : exam.class_id;
     const effSec = sectionId ? Number(sectionId) : exam.section_id;
 
-    let stuWhere = `WHERE s.website_id = $1 AND s.status = 'active'`;
+    let stuWhere = `WHERE s.website_id = $1 AND COALESCE(info.is_active, TRUE) = TRUE AND COALESCE(info.verification_status, 'verified') <> 'rejected'`;
     const stuParams: any[] = [websiteId];
 
     if (academicConfig.use_department && effDept) {
@@ -173,6 +216,10 @@ export async function GET(request: any, context: any) {
     if (academicConfig.use_session && effSes) {
       stuParams.push(effSes);
       stuWhere += ` AND s.session_id = $${stuParams.length}`;
+    }
+    if (academicConfig.use_semester && effSem) {
+      stuParams.push(effSem);
+      stuWhere += ` AND s.semester_id = $${stuParams.length}`;
     }
     if (academicConfig.use_class && effCls) {
       stuParams.push(effCls);
@@ -193,9 +240,9 @@ export async function GET(request: any, context: any) {
 
     const rosterRes = await queryDb(
       `SELECT s.id AS student_id, s.roll_no, s.registration_no,
-              s.department_id, s.session_id, s.class_id, s.section_id,
+              s.department_id, s.session_id, s.semester_id, s.class_id, s.section_id,
               COALESCE(info.name, info.data->>'name', 'Student') AS student_name,
-              d.name AS department_name, ses.name AS session_name,
+              d.name AS department_name, ses.name AS session_name, sem.name AS semester_name,
               c.name AS class_name, sec.name AS section_name,
               cand.candidate_status, cand.admit_card_number,
               m.id AS mark_id, m.marks_obtained, m.full_marks, m.pass_marks,
@@ -204,6 +251,7 @@ export async function GET(request: any, context: any) {
        LEFT JOIN website_student_info info ON info.student_id = s.id AND info.website_id = s.website_id
        LEFT JOIN website_departments d ON d.id = s.department_id
        LEFT JOIN website_sessions ses ON ses.id = s.session_id
+       LEFT JOIN website_semesters sem ON sem.id = s.semester_id
        LEFT JOIN website_classes c ON c.id = s.class_id
        LEFT JOIN website_sections sec ON sec.id = s.section_id
        LEFT JOIN website_exam_candidates cand ON cand.student_id = s.id AND cand.exam_id = $${examParamIdx} AND cand.website_id = s.website_id
@@ -242,7 +290,7 @@ export async function POST(request: any, context: any) {
         return NextResponse.json({ success: false, error: 'Exam ID is required to process mark sheets.' }, { status: 400 });
       }
       const examRes = await queryDb(
-        `SELECT id, department_id, session_id, class_id, section_id FROM website_exams WHERE id = $1 AND website_id = $2`,
+        `SELECT id, name, department_id, session_id, semester_id, class_id, section_id FROM website_exams WHERE id = $1 AND website_id = $2`,
         [exam_id, websiteId]
       );
       if (examRes.rows.length === 0) {
@@ -254,7 +302,7 @@ export async function POST(request: any, context: any) {
                 sub.name AS subject_name,
                 sub.code AS subject_code,
                 COALESCE(wes.is_optional, was.is_optional, FALSE) AS is_optional,
-                s.department_id AS stu_dept_id, s.session_id AS stu_ses_id,
+                s.department_id AS stu_dept_id, s.session_id AS stu_ses_id, s.semester_id AS stu_sem_id,
                 s.class_id AS stu_cls_id, s.section_id AS stu_sec_id
          FROM website_student_exam_marks m
          JOIN website_subjects sub ON sub.id = m.subject_id AND sub.website_id = m.website_id
@@ -285,6 +333,7 @@ export async function POST(request: any, context: any) {
             student_id: sid,
             department_id: row.department_id || row.stu_dept_id || exam.department_id || null,
             session_id: row.session_id || row.stu_ses_id || exam.session_id || null,
+            semester_id: row.semester_id || row.stu_sem_id || exam.semester_id || null,
             class_id: row.class_id || row.stu_cls_id || exam.class_id || null,
             section_id: row.section_id || row.stu_sec_id || exam.section_id || null,
             subjects: [],
@@ -361,22 +410,30 @@ export async function POST(request: any, context: any) {
       });
 
       const savedSheets: any[] = [];
+      let currentRank = 1;
       for (let i = 0; i < computed.length; i++) {
         const c = computed[i];
-        const position = c.result_status === 'passed' ? i + 1 : null;
+        if (i > 0) {
+          const prev = computed[i - 1];
+          if (c.obtained_marks !== prev.obtained_marks || c.gpa !== prev.gpa) {
+            currentRank = i + 1;
+          }
+        }
+        const position = c.result_status === 'passed' ? currentRank : null;
 
         const sheetRes = await queryDb(
           `INSERT INTO website_exam_mark_sheet (
              website_id, exam_id, student_id,
-             department_id, session_id, class_id, section_id,
+             department_id, session_id, semester_id, class_id, section_id,
              subjects_marks, total_subjects, total_full_marks, total_obtained_marks,
              percentage, total_gpa, total_grade, position,
              result_status, is_published, processed_by, processed_at,
              published_by, published_at
-           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, CURRENT_TIMESTAMP, $19, CASE WHEN $17 THEN CURRENT_TIMESTAMP ELSE NULL END)
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, CURRENT_TIMESTAMP, $20, CASE WHEN $18 THEN CURRENT_TIMESTAMP ELSE NULL END)
            ON CONFLICT (website_id, exam_id, student_id) DO UPDATE
              SET department_id = EXCLUDED.department_id,
                  session_id = EXCLUDED.session_id,
+                 semester_id = EXCLUDED.semester_id,
                  class_id = EXCLUDED.class_id,
                  section_id = EXCLUDED.section_id,
                  subjects_marks = EXCLUDED.subjects_marks,
@@ -388,11 +445,11 @@ export async function POST(request: any, context: any) {
                  total_grade = EXCLUDED.total_grade,
                  position = EXCLUDED.position,
                  result_status = EXCLUDED.result_status,
-                 is_published = CASE WHEN $17 THEN TRUE ELSE website_exam_mark_sheet.is_published END,
+                 is_published = CASE WHEN $18 THEN TRUE ELSE website_exam_mark_sheet.is_published END,
                  processed_by = EXCLUDED.processed_by,
                  processed_at = CURRENT_TIMESTAMP,
-                 published_by = CASE WHEN $17 THEN $19 ELSE website_exam_mark_sheet.published_by END,
-                 published_at = CASE WHEN $17 THEN CURRENT_TIMESTAMP ELSE website_exam_mark_sheet.published_at END,
+                 published_by = CASE WHEN $18 THEN $20 ELSE website_exam_mark_sheet.published_by END,
+                 published_at = CASE WHEN $18 THEN CURRENT_TIMESTAMP ELSE website_exam_mark_sheet.published_at END,
                  updated_at = CURRENT_TIMESTAMP
            RETURNING *`,
           [
@@ -401,6 +458,7 @@ export async function POST(request: any, context: any) {
             c.student_id,
             c.department_id,
             c.session_id,
+            c.semester_id,
             c.class_id,
             c.section_id,
             JSON.stringify(c.subjects_marks),
@@ -422,13 +480,14 @@ export async function POST(request: any, context: any) {
         await queryDb(
           `INSERT INTO website_student_exam_results (
              website_id, exam_id, student_id,
-             department_id, session_id, class_id, section_id,
+             department_id, session_id, semester_id, class_id, section_id,
              total_subjects, total_marks, obtained_marks, average_marks, percentage, gpa, grade_name, merit_rank,
              result_status, is_published
-           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
            ON CONFLICT (website_id, exam_id, student_id) DO UPDATE
              SET department_id = EXCLUDED.department_id,
                  session_id = EXCLUDED.session_id,
+                 semester_id = EXCLUDED.semester_id,
                  class_id = EXCLUDED.class_id,
                  section_id = EXCLUDED.section_id,
                  total_subjects = EXCLUDED.total_subjects,
@@ -440,7 +499,7 @@ export async function POST(request: any, context: any) {
                  grade_name = EXCLUDED.grade_name,
                  merit_rank = EXCLUDED.merit_rank,
                  result_status = EXCLUDED.result_status,
-                 is_published = CASE WHEN $17 THEN TRUE ELSE website_student_exam_results.is_published END,
+                 is_published = CASE WHEN $18 THEN TRUE ELSE website_student_exam_results.is_published END,
                  updated_at = CURRENT_TIMESTAMP`,
           [
             websiteId,
@@ -448,6 +507,7 @@ export async function POST(request: any, context: any) {
             c.student_id,
             c.department_id,
             c.session_id,
+            c.semester_id,
             c.class_id,
             c.section_id,
             c.total_subjects,
@@ -469,6 +529,7 @@ export async function POST(request: any, context: any) {
           `UPDATE website_exams SET is_published = TRUE, status = 'published', updated_at = CURRENT_TIMESTAMP WHERE website_id = $1 AND id = $2`,
           [websiteId, exam_id]
         );
+        await notifyPublishedExamResults(auth.website, exam_id, exam.name || 'Examination').catch(() => {});
       }
       await invalidateExamsCache(websiteId);
 
@@ -512,14 +573,18 @@ export async function POST(request: any, context: any) {
          WHERE website_id = $1 AND exam_id = $2`,
         [websiteId, exam_id, isPublished]
       );
-      await queryDb(
+      const examUpdate = await queryDb(
         `UPDATE website_exams
          SET is_published = $3,
              status = CASE WHEN $3 THEN 'published' ELSE status END,
              updated_at = CURRENT_TIMESTAMP
-         WHERE website_id = $1 AND id = $2`,
+         WHERE website_id = $1 AND id = $2
+         RETURNING name`,
         [websiteId, exam_id, isPublished]
       );
+      if (isPublished) {
+        await notifyPublishedExamResults(auth.website, exam_id, examUpdate.rows[0]?.name || 'Examination').catch(() => {});
+      }
       await invalidateExamsCache(websiteId);
       return NextResponse.json({
         success: true,
@@ -550,7 +615,7 @@ export async function POST(request: any, context: any) {
     }
 
     const examRes = await queryDb(
-      `SELECT id, exam_category, department_id, session_id, class_id, section_id FROM website_exams WHERE id = $1 AND website_id = $2`,
+      `SELECT id, exam_category, department_id, session_id, semester_id, class_id, section_id FROM website_exams WHERE id = $1 AND website_id = $2`,
       [exam_id, websiteId]
     );
     if (examRes.rows.length === 0) {
@@ -564,13 +629,13 @@ export async function POST(request: any, context: any) {
       const stuId = Number(item.student_id);
       if (!stuId) continue;
       const isAbsent = Boolean(item.is_absent);
-      const obtained = isAbsent ? 0 : Math.max(0, parseFloat(item.marks_obtained ?? 0) || 0);
       const fullMarks = Math.max(1, parseFloat(item.full_marks ?? body.full_marks ?? 100) || 100);
-      const passMarks = Math.max(0, parseFloat(item.pass_marks ?? body.pass_marks ?? 33) || 33);
+      const passMarks = Math.max(0, Math.min(fullMarks, parseFloat(item.pass_marks ?? body.pass_marks ?? 33) || 33));
+      const obtained = isAbsent ? 0 : Math.max(0, Math.min(fullMarks, parseFloat(item.marks_obtained ?? 0) || 0));
       const { grade_name, grade_point } = computeGradeFromScale(grades, obtained, fullMarks, passMarks, isAbsent);
 
       const stuRes = await queryDb(
-        `SELECT department_id, session_id, class_id, section_id FROM website_students WHERE id = $1 AND website_id = $2`,
+        `SELECT department_id, session_id, semester_id, class_id, section_id FROM website_students WHERE id = $1 AND website_id = $2`,
         [stuId, websiteId]
       );
       const stu = stuRes.rows[0] || {};
@@ -578,10 +643,10 @@ export async function POST(request: any, context: any) {
       const upRes = await queryDb(
         `INSERT INTO website_student_exam_marks (
            website_id, exam_id, student_id, academic_subject_id, subject_id,
-           department_id, session_id, class_id, section_id,
+           department_id, session_id, semester_id, class_id, section_id,
            marks_obtained, full_marks, pass_marks,
            grade_name, grade_point, is_absent, exam_category, remarks
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
          ON CONFLICT (website_id, exam_id, student_id, subject_id) DO UPDATE
            SET academic_subject_id = COALESCE(EXCLUDED.academic_subject_id, website_student_exam_marks.academic_subject_id),
                marks_obtained = EXCLUDED.marks_obtained,
@@ -601,6 +666,7 @@ export async function POST(request: any, context: any) {
           resolvedSubjectId,
           stu.department_id || exam.department_id || null,
           stu.session_id || exam.session_id || null,
+          stu.semester_id || exam.semester_id || null,
           stu.class_id || exam.class_id || null,
           stu.section_id || exam.section_id || null,
           obtained,

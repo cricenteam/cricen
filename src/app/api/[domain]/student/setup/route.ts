@@ -11,7 +11,7 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Institution portal not found.' }, { status: 404 });
         }
         const academicConfig = await getWebsiteAcademicConfig(website.id);
-        const [deptsRes, classesRes, sectionsRes, sessionsRes] = await Promise.all([
+        const [deptsRes, classesRes, sectionsRes, sessionsRes, semestersRes] = await Promise.all([
             academicConfig.use_department
                 ? queryDb(`SELECT id, name, code FROM website_departments WHERE website_id = $1 ORDER BY name ASC`, [website.id])
                 : Promise.resolve({ rows: [] }),
@@ -23,6 +23,9 @@ export async function GET(request: any, context: any) {
                 : Promise.resolve({ rows: [] }),
             academicConfig.use_session
                 ? queryDb(`SELECT id, name, is_current FROM website_sessions WHERE website_id = $1 ORDER BY is_current DESC, id DESC`, [website.id]).catch(() => queryDb(`SELECT id, name FROM website_sessions WHERE website_id = $1 ORDER BY id DESC`, [website.id]))
+                : Promise.resolve({ rows: [] }),
+            academicConfig.use_semester
+                ? queryDb(`SELECT id, name, code FROM website_semesters WHERE website_id = $1 ORDER BY order_no ASC, name ASC`, [website.id]).catch(() => queryDb(`SELECT id, name, code FROM website_semesters WHERE website_id = $1 ORDER BY name ASC`, [website.id]))
                 : Promise.resolve({ rows: [] }),
         ]);
         const { searchParams } = new URL(request.url);
@@ -40,11 +43,19 @@ export async function GET(request: any, context: any) {
                     classes: classesRes.rows,
                     sections: sectionsRes.rows,
                     sessions: sessionsRes.rows,
+                    semesters: semestersRes.rows,
                 },
             });
         }
         const res = await queryDb(`SELECT s.id, s.website_id, s.registration_no, s.roll_no, s.is_completed,
-              s.department_id, s.class_id, s.section_id, s.session_id,
+              s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id,
+              COALESCE(s.student_type, 'regular') AS student_type,
+              COALESCE(s.admission_fee_required, FALSE) AS admission_fee_required,
+              COALESCE(s.admission_fee_amount, 0) AS admission_fee_amount,
+              COALESCE(s.admission_fee_paid, FALSE) AS admission_fee_paid,
+              s.admission_fee_payment_id,
+              ef.invoice_no AS admission_fee_invoice_no,
+              ef.currency AS admission_fee_currency,
               i.student_unique_id, COALESCE(i.is_active, FALSE) AS is_active, i.email AS registered_email,
               COALESCE(i.name, i.data->>'name') AS name,
               COALESCE(i.email, i.data->>'email') AS email,
@@ -57,14 +68,16 @@ export async function GET(request: any, context: any) {
               COALESCE(i.is_registered, FALSE) AS is_registered,
               COALESCE(i.is_verified, FALSE) AS is_verified,
               COALESCE(i.verification_status, 'pending_setup') AS verification_status,
-              i.verification_token, i.verification_token_expires,
-              d.name AS department_name, c.name AS class_name, sec.name AS section_name, ses.name AS session_name
+              i.verification_token_expires,
+              d.name AS department_name, c.name AS class_name, sec.name AS section_name, ses.name AS session_name, sem.name AS semester_name
        FROM website_students s
        LEFT JOIN website_student_info i ON s.id = i.student_id
        LEFT JOIN website_departments d ON s.department_id = d.id
        LEFT JOIN website_classes c ON s.class_id = c.id
        LEFT JOIN website_sections sec ON s.section_id = sec.id
        LEFT JOIN website_sessions ses ON s.session_id = ses.id
+       LEFT JOIN website_semesters sem ON s.semester_id = sem.id
+       LEFT JOIN website_education_fee_payments ef ON ef.id = s.admission_fee_payment_id
        WHERE s.website_id = $1 
          AND (
            ($2::bigint IS NOT NULL AND s.id = $2)
@@ -79,6 +92,41 @@ export async function GET(request: any, context: any) {
         const student = res.rows[0];
         if (!student.is_completed && student.verification_token_expires && new Date() > new Date(student.verification_token_expires)) {
             return NextResponse.json({ success: false, error: 'This setup link has expired. Please check your registration record again to continue.' }, { status: 410 });
+        }
+        if (!student.is_completed && student.admission_fee_required && !student.admission_fee_paid) {
+            return NextResponse.json({
+                success: false,
+                admissionFeePending: true,
+                error: 'Admission fee payment is required before you can complete your student account setup.',
+                payload: {
+                    institution_name: website.name || 'Campus Student Portal',
+                    academic_config: academicConfig,
+                    departments: deptsRes.rows,
+                    classes: classesRes.rows,
+                    sections: sectionsRes.rows,
+                    sessions: sessionsRes.rows,
+                    semesters: semestersRes.rows,
+                    student: {
+                        id: student.id,
+                        registration_no: student.registration_no,
+                        roll_no: student.roll_no,
+                        name: student.name,
+                        department_name: student.department_name,
+                        class_name: student.class_name,
+                        section_name: student.section_name,
+                        session_name: student.session_name,
+                        semester_name: student.semester_name,
+                        student_type: student.student_type,
+                        admission_fee_required: true,
+                        admission_fee_amount: Number(student.admission_fee_amount || 0),
+                        admission_fee_currency: student.admission_fee_currency || 'BDT',
+                        admission_fee_paid: false,
+                        admission_fee_payment_id: student.admission_fee_payment_id,
+                        admission_fee_invoice_no: student.admission_fee_invoice_no || null,
+                    },
+                    pay_url: '/pay/education-fees',
+                },
+            }, { status: 402 });
         }
         const [addrRes, guardRes, picRes, sigRes] = await Promise.all([
             queryDb(`SELECT * FROM website_student_addresses WHERE student_id = $1 LIMIT 1`, [student.id]),
@@ -97,6 +145,7 @@ export async function GET(request: any, context: any) {
                 classes: classesRes.rows,
                 sections: sectionsRes.rows,
                 sessions: sessionsRes.rows,
+                semesters: semestersRes.rows,
                 student: {
                     ...student,
                     email: student.registered_email || student.email
@@ -134,6 +183,7 @@ async function handleSetupSubmission(request: any, context: any) {
             }
             const deptLabel = academicConfig.labels?.department || 'Department';
             const sessionLabel = academicConfig.labels?.session || 'Academic Year';
+            const semesterLabel = academicConfig.labels?.semester || 'Semester';
             const classLabel = academicConfig.labels?.class || 'Class';
             const sectionLabel = academicConfig.labels?.section || 'Section';
             if (academicConfig.use_department && academicConfig.require_department && !body.department_id) {
@@ -141,6 +191,9 @@ async function handleSetupSubmission(request: any, context: any) {
             }
             if (academicConfig.use_session && academicConfig.require_session && !body.session_id) {
                 return NextResponse.json({ success: false, error: `${sessionLabel} is required.` }, { status: 400 });
+            }
+            if (academicConfig.use_semester && academicConfig.require_semester && !body.semester_id) {
+                return NextResponse.json({ success: false, error: `${semesterLabel} is required.` }, { status: 400 });
             }
             if (academicConfig.use_class && academicConfig.require_class && !body.class_id) {
                 return NextResponse.json({ success: false, error: `${classLabel} is required.` }, { status: 400 });
@@ -162,6 +215,10 @@ async function handleSetupSubmission(request: any, context: any) {
                 conditions.push(`s.session_id = $${pIdx++}`);
                 values.push(parseInt(body.session_id, 10));
             }
+            if (academicConfig.use_semester && body.semester_id) {
+                conditions.push(`s.semester_id = $${pIdx++}`);
+                values.push(parseInt(body.semester_id, 10));
+            }
             if (academicConfig.use_class && body.class_id) {
                 conditions.push(`s.class_id = $${pIdx++}`);
                 values.push(parseInt(body.class_id, 10));
@@ -176,9 +233,16 @@ async function handleSetupSubmission(request: any, context: any) {
             }
             const res = await queryDb(`
         SELECT s.id, s.website_id, s.registration_no, s.roll_no, s.is_completed,
-               s.department_id, s.class_id, s.section_id, s.session_id,
+               s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id,
+               COALESCE(s.student_type, 'regular') AS student_type,
+               COALESCE(s.admission_fee_required, FALSE) AS admission_fee_required,
+               COALESCE(s.admission_fee_amount, 0) AS admission_fee_amount,
+               COALESCE(s.admission_fee_paid, FALSE) AS admission_fee_paid,
+               s.admission_fee_payment_id,
+               ef.invoice_no AS admission_fee_invoice_no,
+               ef.currency AS admission_fee_currency,
                d.name AS department_name, c.name AS class_name,
-               sec.name AS section_name, ses.name AS session_name,
+               sec.name AS section_name, ses.name AS session_name, sem.name AS semester_name,
                i.student_unique_id,
                COALESCE(i.name, i.data->>'name') AS name,
                COALESCE(i.email, i.data->>'email') AS email,
@@ -190,14 +254,15 @@ async function handleSetupSubmission(request: any, context: any) {
                COALESCE(i.is_active, FALSE) AS is_active,
                COALESCE(i.is_registered, FALSE) AS is_registered,
                COALESCE(i.is_verified, FALSE) AS is_verified,
-               COALESCE(i.verification_status, 'pending_setup') AS verification_status,
-               i.verification_token
+               COALESCE(i.verification_status, 'pending_setup') AS verification_status
         FROM website_students s
         LEFT JOIN website_student_info i ON s.id = i.student_id
         LEFT JOIN website_departments d ON s.department_id = d.id
         LEFT JOIN website_classes c ON s.class_id = c.id
         LEFT JOIN website_sections sec ON s.section_id = sec.id
         LEFT JOIN website_sessions ses ON s.session_id = ses.id
+        LEFT JOIN website_semesters sem ON s.semester_id = sem.id
+        LEFT JOIN website_education_fee_payments ef ON ef.id = s.admission_fee_payment_id
         WHERE ${conditions.join(' AND ')}
         LIMIT 1
       `, values);
@@ -208,6 +273,34 @@ async function handleSetupSubmission(request: any, context: any) {
                 }, { status: 404 });
             }
             const student = res.rows[0];
+            if (!student.is_completed && student.admission_fee_required && !student.admission_fee_paid) {
+                return NextResponse.json({
+                    success: false,
+                    admissionFeePending: true,
+                    error: 'Admission fee payment is required before you can complete your student account setup.',
+                    payload: {
+                        student: {
+                            id: student.id,
+                            registration_no: student.registration_no,
+                            roll_no: student.roll_no,
+                            name: student.name,
+                            department_name: student.department_name,
+                            class_name: student.class_name,
+                            section_name: student.section_name,
+                            session_name: student.session_name,
+                            semester_name: student.semester_name,
+                            student_type: student.student_type,
+                            admission_fee_required: true,
+                            admission_fee_amount: Number(student.admission_fee_amount || 0),
+                            admission_fee_currency: student.admission_fee_currency || 'BDT',
+                            admission_fee_paid: false,
+                            admission_fee_payment_id: student.admission_fee_payment_id,
+                            admission_fee_invoice_no: student.admission_fee_invoice_no || null,
+                        },
+                        pay_url: '/pay/education-fees',
+                    },
+                }, { status: 402 });
+            }
             if (student.is_completed) {
                 return NextResponse.json({
                     success: true,
@@ -240,7 +333,7 @@ async function handleSetupSubmission(request: any, context: any) {
                 is_completed: false,
                 message: 'Student enrollment verified! Please verify your email and complete your account setup.',
                 payload: {
-                    setup_token: student.verification_token || student.registration_no,
+                    setup_token: student.registration_no,
                     student,
                     address: addrRes.rows[0] ? { ...addrRes.rows[0], ...(addrRes.rows[0].data || {}) } : null,
                     guardian: guardRes.rows[0] ? { ...guardRes.rows[0], ...(guardRes.rows[0].data || {}) } : null,
@@ -259,10 +352,13 @@ async function handleSetupSubmission(request: any, context: any) {
         if (!email?.trim()) {
             return NextResponse.json({ success: false, error: 'Email address is required.' }, { status: 400 });
         }
-        const studentCheck = await queryDb(`SELECT s.id, s.registration_no, s.is_completed, i.student_unique_id,
+        const studentCheck = await queryDb(`SELECT s.id, s.registration_no, s.is_completed,
+              COALESCE(s.admission_fee_required, FALSE) AS admission_fee_required,
+              COALESCE(s.admission_fee_paid, FALSE) AS admission_fee_paid,
+              i.student_unique_id,
               i.email AS registered_student_email, i.two_factor_code,
               i.data->>'email' AS info_email, COALESCE(i.name, i.data->>'name') AS name,
-              COALESCE(i.is_verified, FALSE) AS is_verified, i.verification_token_expires
+              COALESCE(i.is_verified, FALSE) AS is_verified, i.verification_token, i.verification_token_expires
        FROM website_students s
        LEFT JOIN website_student_info i ON s.id = i.student_id
        WHERE s.website_id = $1 
@@ -276,6 +372,13 @@ async function handleSetupSubmission(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Invalid or unrecognized setup identifier.' }, { status: 400 });
         }
         const student = studentCheck.rows[0];
+        if (student.admission_fee_required && !student.admission_fee_paid) {
+            return NextResponse.json({
+                success: false,
+                admissionFeePending: true,
+                error: 'Admission fee payment is required before completing your student account setup.',
+            }, { status: 402 });
+        }
         if (student.is_completed) {
             return NextResponse.json({
                 success: false,
@@ -284,16 +387,24 @@ async function handleSetupSubmission(request: any, context: any) {
             }, { status: 403 });
         }
         const inputEmail = email.trim().toLowerCase();
-        let isEmailVerified = Boolean(student.is_verified);
+        const existingEmail = (student.registered_student_email || student.info_email || '').trim().toLowerCase();
+        if (existingEmail && existingEmail !== inputEmail) {
+            return NextResponse.json({
+                success: false,
+                error: 'Submitted email does not match your pre-registered student email address.'
+            }, { status: 403 });
+        }
+        const hasValidSetupToken = Boolean(cleanToken && student.verification_token && cleanToken === student.verification_token && (!student.verification_token_expires || new Date() <= new Date(student.verification_token_expires)));
+        let isEmailVerified = Boolean(student.is_verified) && (hasValidSetupToken || Boolean(existingEmail && existingEmail === inputEmail));
         if (!isEmailVerified) {
             const verRecord = await queryDb(`SELECT id FROM website_email_verifications
-         WHERE website_id = $1 AND LOWER(email) = $2 AND is_verified = TRUE
+         WHERE website_id = $1 AND LOWER(email) = $2 AND purpose = 'student_setup' AND is_verified = TRUE
          LIMIT 1`, [website.id, inputEmail]);
-            if (verRecord.rows.length > 0) {
+            if (verRecord.rows.length > 0 && (hasValidSetupToken || !existingEmail || existingEmail === inputEmail)) {
                 isEmailVerified = true;
             }
         }
-        if (!isEmailVerified && !body.skip_verification_check) {
+        if (!isEmailVerified) {
             return NextResponse.json({
                 success: false,
                 error: 'Institutional email verification is required. Please verify the OTP code sent to your email before continuing.'

@@ -3,6 +3,8 @@ import { queryDb } from 'src/lib/database/db';
 import { verifyStaffModuleAccess } from 'src/lib/middleware/staff';
 import { getCurrentYearMonth } from 'src/lib/database/usageLimiter';
 import { getMonthlySmsAnalytics } from 'src/lib/redis/redisClient';
+import { sendWebsiteSms } from 'src/lib/database/smsSender';
+import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
 export const dynamic = 'force-dynamic';
 export async function GET(request: any, context: any) {
     try {
@@ -72,6 +74,183 @@ export async function GET(request: any, context: any) {
                 totalPages: Math.ceil(total / limit),
             },
         });
+    }
+    catch (error: any) {
+        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    }
+}
+
+export async function POST(request: any, context: any) {
+    try {
+        const auth = await verifyStaffModuleAccess(request, context, ['settings', 'communications', 'general'], 'create');
+        if (auth.error) {
+            return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+        }
+        const websiteId = auth.website.id;
+        const body = await request.json().catch(() => ({}));
+        const mode = String(body.mode || 'single').toLowerCase();
+        const message = String(body.message || '').trim();
+        const purpose = String(body.purpose || 'general_notice').trim();
+        const fallbackToEmail = Boolean(body.fallbackToEmail);
+
+        if (!message) {
+            return NextResponse.json({ success: false, error: 'SMS message body is required.' }, { status: 400 });
+        }
+
+        const analytics = await getMonthlySmsAnalytics(websiteId);
+        if (!analytics.isSmsAllowed && !fallbackToEmail) {
+            return NextResponse.json({
+                success: false,
+                smsNotAllowed: true,
+                error: 'SMS dispatching is not included in your subscribed institutional package. Upgrade your plan or enable Email Fallback.',
+            }, { status: 403 });
+        }
+        if (analytics.isSmsAllowed && !analytics.canSendSms && !fallbackToEmail) {
+            return NextResponse.json({
+                success: false,
+                quotaExceeded: true,
+                error: `Monthly SMS quota reached (${analytics.usedSms}/${analytics.monthlyQuota}). Enable Email Fallback or upgrade your plan.`,
+            }, { status: 429 });
+        }
+
+        const recipients: Array<{
+            phone: string;
+            email?: string;
+            name: string;
+            recipientType: string;
+            recipientId?: number | null;
+        }> = [];
+
+        if (mode === 'single') {
+            const phone = String(body.phone || '').trim();
+            if (!phone && !(fallbackToEmail && body.email)) {
+                return NextResponse.json({ success: false, error: 'Recipient mobile number is required.' }, { status: 400 });
+            }
+            recipients.push({
+                phone,
+                email: body.email ? String(body.email).trim() : undefined,
+                name: String(body.recipientName || 'Recipient').trim(),
+                recipientType: String(body.recipientType || 'other').trim().toLowerCase(),
+                recipientId: body.recipientId ? Number(body.recipientId) : null,
+            });
+        } else if (mode === 'students') {
+            const filters: string[] = ['website_id = $1'];
+            const vals: any[] = [websiteId];
+            if (body.departmentId) {
+                vals.push(Number(body.departmentId));
+                filters.push(`department_id = $${vals.length}`);
+            }
+            if (body.classId) {
+                vals.push(Number(body.classId));
+                filters.push(`class_id = $${vals.length}`);
+            }
+            if (body.sessionId) {
+                vals.push(Number(body.sessionId));
+                filters.push(`session_id = $${vals.length}`);
+            }
+            if (body.semesterId) {
+                vals.push(Number(body.semesterId));
+                filters.push(`semester_id = $${vals.length}`);
+            }
+            const res = await queryDb(
+                `SELECT id, COALESCE(NULLIF(TRIM(phone), ''), NULLIF(TRIM(guardian_phone), '')) AS phone, email, name
+                 FROM website_students
+                 WHERE ${filters.join(' AND ')}
+                 ORDER BY id ASC
+                 LIMIT 250`,
+                vals
+            );
+            for (const r of res.rows) {
+                if (r.phone || (fallbackToEmail && r.email)) {
+                    recipients.push({
+                        phone: r.phone || '',
+                        email: r.email || undefined,
+                        name: r.name || 'Student',
+                        recipientType: 'student',
+                        recipientId: Number(r.id),
+                    });
+                }
+            }
+        } else if (mode === 'teachers') {
+            const res = await queryDb(
+                `SELECT id, phone, email, name FROM website_teachers WHERE website_id = $1 ORDER BY id ASC LIMIT 250`,
+                [websiteId]
+            );
+            for (const r of res.rows) {
+                if (r.phone || (fallbackToEmail && r.email)) {
+                    recipients.push({
+                        phone: r.phone || '',
+                        email: r.email || undefined,
+                        name: r.name || 'Teacher',
+                        recipientType: 'teacher',
+                        recipientId: Number(r.id),
+                    });
+                }
+            }
+        }
+
+        if (recipients.length === 0) {
+            return NextResponse.json({ success: false, error: 'No eligible recipients with phone numbers matched your selection.' }, { status: 400 });
+        }
+
+        let smsSentCount = 0;
+        let emailFallbackCount = 0;
+        let failedCount = 0;
+        let lastError = '';
+
+        for (const r of recipients) {
+            try {
+                if (fallbackToEmail) {
+                    const out = await notifyRecipientWithSmsFallback({
+                        websiteId,
+                        websiteName: auth.website.name || 'Institution',
+                        phone: r.phone || null,
+                        email: r.email || null,
+                        recipientName: r.name,
+                        recipientType: (r.recipientType || 'other') as any,
+                        recipientId: r.recipientId ?? null,
+                        purpose,
+                        smsMessage: message,
+                        emailSubject: `${auth.website.name || 'Campus'} Notification`,
+                        emailParagraphs: [message],
+                    });
+                    if (out.channel === 'sms') smsSentCount++;
+                    else if (out.channel === 'email') emailFallbackCount++;
+                    else {
+                        failedCount++;
+                        lastError = out.reason || 'Delivery skipped';
+                    }
+                } else {
+                    await sendWebsiteSms(websiteId, {
+                        to: r.phone,
+                        message,
+                        purpose,
+                        recipientType: (r.recipientType || 'other') as any,
+                        recipientId: r.recipientId ?? null,
+                        recipientName: r.name,
+                    });
+                    smsSentCount++;
+                }
+            } catch (err: any) {
+                failedCount++;
+                lastError = err.message || 'SMS dispatch failed';
+                if (err.quotaExceeded || err.notAllowed || err.notConfigured) break;
+            }
+        }
+
+        const updatedAnalytics = await getMonthlySmsAnalytics(websiteId);
+        return NextResponse.json({
+            success: smsSentCount > 0 || emailFallbackCount > 0,
+            smsSentCount,
+            emailFallbackCount,
+            failedCount,
+            analytics: updatedAnalytics,
+            message:
+                smsSentCount > 0 || emailFallbackCount > 0
+                    ? `Dispatched ${smsSentCount} SMS${emailFallbackCount > 0 ? ` and ${emailFallbackCount} email fallbacks` : ''}${failedCount > 0 ? ` (${failedCount} failed)` : ''}.`
+                    : lastError || 'SMS dispatch failed.',
+            error: smsSentCount === 0 && emailFallbackCount === 0 ? lastError || 'SMS dispatch failed.' : undefined,
+        }, { status: smsSentCount === 0 && emailFallbackCount === 0 ? 400 : 200 });
     }
     catch (error: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });

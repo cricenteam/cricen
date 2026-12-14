@@ -11,14 +11,26 @@ import {
   FiArrowRight,
   FiInfo,
   FiSearch,
+  FiPlus,
+  FiX,
 } from 'react-icons/fi';
+import toast from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 
 export default function TeacherClassroomsPage() {
-  const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
+  const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [classrooms, setClassrooms] = useState<any[]>([]);
+  const [assignedSubjects, setAssignedSubjects] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
+  const [showCreateForm, setShowCreateForm] = useState<boolean>(false);
+  const [creating, setCreating] = useState<boolean>(false);
+  const [formState, setFormState] = useState({
+    academic_subject_id: '',
+    name: '',
+    room_number: '',
+    description: '',
+  });
 
   const fetchClassrooms = useCallback(async () => {
     setLoading(true);
@@ -27,6 +39,7 @@ export default function TeacherClassroomsPage() {
       const data = await res.json();
       if (data.success) {
         setClassrooms(data.classrooms || []);
+        setAssignedSubjects(data.assignedSubjects || []);
       }
     } catch (err: any) {
       console.error('Error loading teacher classrooms:', err);
@@ -39,6 +52,36 @@ export default function TeacherClassroomsPage() {
     fetchClassrooms();
   }, [fetchClassrooms]);
 
+  const creatableSubjects = assignedSubjects.filter((s: any) => !s.has_classroom);
+
+  const handleCreateClassroom = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formState.academic_subject_id) {
+      toast.error('Please select an assigned academic subject.');
+      return;
+    }
+    setCreating(true);
+    try {
+      const res = await fetch(getApiEndpoint('teacher/classrooms'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formState),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to create classroom.');
+      }
+      toast.success(data.message || 'Classroom created!');
+      setShowCreateForm(false);
+      setFormState({ academic_subject_id: '', name: '', room_number: '', description: '' });
+      await fetchClassrooms();
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setCreating(false);
+    }
+  };
+
   const filteredClassrooms = classrooms.filter((cr) => {
     if (!search.trim()) return true;
     const q = search.trim().toLowerCase();
@@ -47,13 +90,14 @@ export default function TeacherClassroomsPage() {
       String(cr.subject_name || '').toLowerCase().includes(q) ||
       String(cr.subject_code || '').toLowerCase().includes(q) ||
       String(cr.class_name || '').toLowerCase().includes(q) ||
+      String(cr.semester_name || '').toLowerCase().includes(q) ||
       String(cr.department_name || '').toLowerCase().includes(q)
     );
   });
 
   return (
     <div className="space-y-6 pb-16">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary dark:text-primary-light text-[11px] font-bold mb-2">
             <FiBookOpen className="text-xs" /> Teacher Workstations
@@ -62,21 +106,126 @@ export default function TeacherClassroomsPage() {
             My Academic Subject Classrooms
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Publish structured topics, content, links, syllabus, assignments, lectures, and notes for subjects assigned to you.
+            Create and manage separate classrooms for assigned subjects to publish topics, content, links, syllabus, lectures, and notes.
           </p>
         </div>
 
-        <div className="relative w-full sm:w-64">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter subject or classroom..."
-            className="w-full pl-8 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
-          />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative w-full sm:w-60">
+            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filter subject or classroom..."
+              className="w-full pl-8 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
+            />
+          </div>
+          {creatableSubjects.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowCreateForm(!showCreateForm)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+            >
+              {showCreateForm ? <FiX className="text-xs" /> : <FiPlus className="text-xs" />}
+              <span>{showCreateForm ? 'Close Form' : 'Create Subject Classroom'}</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {showCreateForm && (
+        <form
+          onSubmit={handleCreateClassroom}
+          className="bg-white dark:bg-slate-900 border border-primary/30 rounded-2xl p-5 shadow-xs space-y-4"
+        >
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                Create Separate Subject Classroom
+              </h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Select one of your assigned academic subjects to provision its dedicated classroom for enrolled students.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowCreateForm(false)}
+              className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="sm:col-span-2">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Assigned Academic Subject *
+              </label>
+              <select
+                required
+                value={formState.academic_subject_id}
+                onChange={(e) => setFormState({ ...formState, academic_subject_id: e.target.value })}
+                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+              >
+                <option value="">Select Assigned Subject</option>
+                {creatableSubjects.map((sub: any) => {
+                  const scope = [sub.department_name, sub.semester_name, sub.class_name, sub.section_name, sub.session_name].filter(Boolean).join(' / ');
+                  return (
+                    <option key={sub.academic_subject_id} value={String(sub.academic_subject_id)}>
+                      {sub.subject_name}{sub.subject_code ? ` (${sub.subject_code})` : ''}{scope ? ` — ${scope}` : ''}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Classroom Name (Optional)
+              </label>
+              <input
+                type="text"
+                value={formState.name}
+                onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                placeholder="Auto-generated if empty"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Room Number (Optional)
+              </label>
+              <input
+                type="text"
+                value={formState.room_number}
+                onChange={(e) => setFormState({ ...formState, room_number: e.target.value })}
+                placeholder="e.g. Lab 201"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Description / Overview
+            </label>
+            <textarea
+              rows={2}
+              value={formState.description}
+              onChange={(e) => setFormState({ ...formState, description: e.target.value })}
+              placeholder="Brief overview for students..."
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+            />
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={creating}
+              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {creating ? 'Creating Classroom...' : 'Create Classroom'}
+            </button>
+          </div>
+        </form>
+      )}
 
       {loading ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 flex items-center justify-center">
@@ -111,6 +260,11 @@ export default function TeacherClassroomsPage() {
                   {cr.department_name && (
                     <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-semibold">
                       {cr.department_name}
+                    </span>
+                  )}
+                  {cr.semester_name && (
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-semibold">
+                      {cr.semester_name}
                     </span>
                   )}
                   {cr.class_name && (
@@ -177,7 +331,7 @@ export default function TeacherClassroomsPage() {
 
               <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <Link
-                  href={`/teacher/classrooms/${cr.id}`}
+                  href={tenantUrl(`/teacher/classrooms/${cr.id}`)}
                   className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-all cursor-pointer shadow-xs"
                 >
                   <span>Open Classroom Workstation</span>

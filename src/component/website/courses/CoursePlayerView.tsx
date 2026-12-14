@@ -11,6 +11,18 @@ interface CoursePlayerViewProps {
   chatHref: string;
 }
 
+function sanitizeExternalUrl(raw: any): string {
+  const s = String(raw || '').trim();
+  if (!s) return '#';
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+  } catch {}
+  return '#';
+}
+
 function getSafeEmbedUrl(vid: any) {
   if (vid?.embed_src) return vid.embed_src;
   const url = String(vid?.video_url || '');
@@ -92,6 +104,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
   const [playlists, setPlaylists] = useState<any[]>([]);
   const [videos, setVideos] = useState<any[]>([]);
   const [files, setFiles] = useState<any[]>([]);
+  const [liveClasses, setLiveClasses] = useState<any[]>([]);
   const [progress, setProgress] = useState<any[]>([]);
   const [selectedContentId, setSelectedContentId] = useState<number | null>(null);
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<number | 'all'>('all');
@@ -109,6 +122,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
       setPlaylists(data.playlists || []);
       setVideos(data.videos || []);
       setFiles(data.files || []);
+      setLiveClasses(data.live_classes || []);
       setProgress(data.progress || []);
       if (!selectedContentId && data.contents?.length > 0) {
         setSelectedContentId(data.contents[0].id);
@@ -258,6 +272,47 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
         </div>
       </div>
 
+      {liveClasses.length > 0 && (
+        <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-xl p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-primary">
+              Upcoming &amp; Live Zoom Sessions ({liveClasses.length})
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {liveClasses.map((lc: any) => {
+              const joinHref = sanitizeExternalUrl(lc.join_url);
+              return (
+                <div key={lc.id} className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${lc.status === 'live' ? 'bg-secondary text-white' : 'bg-primary/10 text-primary'}`}>
+                        {lc.status || 'scheduled'}
+                      </span>
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{lc.title}</p>
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      {lc.start_time ? new Date(lc.start_time).toLocaleString() : 'TBA'} • {lc.duration_minutes || 45} mins
+                      {lc.meeting_password ? ` • Passcode: ${lc.meeting_password}` : ''}
+                    </p>
+                  </div>
+                  {joinHref !== '#' && (
+                    <a
+                      href={joinHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3.5 py-2 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold shrink-0 text-center"
+                    >
+                      Join Live Class
+                    </a>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Curriculum Sidebar */}
         <aside className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-3 h-fit">
@@ -388,7 +443,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                     {lessonFiles.map((f) => (
                       <a
                         key={f.id}
-                        href={f.file_url}
+                        href={sanitizeExternalUrl(f.file_url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-primary/40 bg-slate-50 dark:bg-slate-950 text-xs"
@@ -443,7 +498,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                   {standaloneFiles.map((f) => (
                     <a
                       key={f.id}
-                      href={f.file_url}
+                      href={sanitizeExternalUrl(f.file_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-primary/40 bg-slate-50 dark:bg-slate-950 text-xs"

@@ -16,7 +16,7 @@ export async function GET(request: any, context: any) {
     const websiteId = auth.website.id;
 
     const materials = await fetchClassroomsCache(websiteId, `student-detail:${classroom.id}`, async () => {
-      const [topicsRes, syllabusRes, assignmentsRes, lecturesRes, notesRes] = await Promise.all([
+      const [topicsRes, syllabusRes, assignmentsRes, lecturesRes, notesRes, liveClassesRes] = await Promise.all([
         queryDb(
           `SELECT t.*,
                   sub.name AS subject_name,
@@ -77,6 +77,16 @@ export async function GET(request: any, context: any) {
            ORDER BY n.created_at DESC`,
           [classroom.id, websiteId]
         ),
+        queryDb(
+          `SELECT lc.id, lc.title, lc.provider, lc.meeting_id, lc.meeting_password, lc.join_url,
+                  lc.start_time, lc.duration_minutes, lc.status,
+                  wt.name AS teacher_name
+           FROM website_live_classes lc
+           LEFT JOIN website_teachers wt ON wt.id = lc.teacher_id
+           WHERE lc.classroom_id = $1 AND lc.website_id = $2 AND lc.status IN ('scheduled', 'live')
+           ORDER BY CASE WHEN lc.status = 'live' THEN 0 ELSE 1 END, lc.start_time ASC`,
+          [classroom.id, websiteId]
+        ),
       ]);
 
       return {
@@ -85,6 +95,7 @@ export async function GET(request: any, context: any) {
         assignments: assignmentsRes.rows,
         lectures: lecturesRes.rows,
         notes: notesRes.rows,
+        live_classes: liveClassesRes.rows,
       };
     });
 

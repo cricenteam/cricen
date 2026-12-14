@@ -25,6 +25,7 @@ const Sidebar = () => {
     const studentLinks = [
         { label: 'Dashboard', href: '/student' },
         { label: 'Classrooms', href: '/student/classrooms' },
+        { label: 'Live Classes', href: '/student/live-classes' },
         { label: 'Courses', href: '/student/courses' },
         { label: 'Payments', href: '/student/course-payments' },
         { label: 'Discussions', href: '/student/course-chat' },

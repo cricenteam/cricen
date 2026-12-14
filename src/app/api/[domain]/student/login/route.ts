@@ -56,6 +56,13 @@ export async function POST(request: any, context: any) {
                 remainingSeconds: error.remainingSeconds,
             }, { status: 429 });
         }
+        if (error.admissionFeePending) {
+            return NextResponse.json({
+                success: false,
+                admissionFeePending: true,
+                error: error.message,
+            }, { status: error.status || 403 });
+        }
         if (error.verification_status) {
             return NextResponse.json({
                 success: false,

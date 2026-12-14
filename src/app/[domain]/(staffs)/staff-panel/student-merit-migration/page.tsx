@@ -15,6 +15,7 @@ export default function StudentMeritMigrationPage() {
     const [selectedIds, setSelectedIds] = useState<any>([]);
     const [targetDepartmentId, setTargetDepartmentId] = useState<any>('');
     const [targetSessionId, setTargetSessionId] = useState<any>('');
+    const [targetSemesterId, setTargetSemesterId] = useState<any>('');
     const [targetClassId, setTargetClassId] = useState<any>('');
     const [targetSectionId, setTargetSectionId] = useState<any>('');
     const [migrating, setMigrating] = useState<any>(false);
@@ -22,6 +23,7 @@ export default function StudentMeritMigrationPage() {
     const [allClasses, setAllClasses] = useState<any>([]);
     const [allSections, setAllSections] = useState<any>([]);
     const [allSessions, setAllSessions] = useState<any>([]);
+    const [allSemesters, setAllSemesters] = useState<any>([]);
     useEffect(() => {
         let isMounted = true;
         fetch(getApiEndpoint('staff/panel/students?metadata=1'))
@@ -38,14 +40,15 @@ export default function StudentMeritMigrationPage() {
                 setAllClasses(Array.isArray(payload.classes) ? payload.classes : []);
                 setAllSections(Array.isArray(payload.sections) ? payload.sections : []);
                 setAllSessions(Array.isArray(payload.sessions) ? payload.sessions : []);
+                setAllSemesters(Array.isArray(payload.semesters) ? payload.semesters : []);
             })
             .catch(() => {});
         return () => { isMounted = false; };
     }, [getApiEndpoint]);
-    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, className, sectionName, academicConfig: barCfg }: any) => {
+    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig: barCfg }: any) => {
         if (barCfg) setAcademicConfig(barCfg);
         setLoading(true);
-        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName });
         setSelectedIds([]);
         try {
             const params = new URLSearchParams();
@@ -92,14 +95,14 @@ export default function StudentMeritMigrationPage() {
     const toggleSelect = (id: any) => {
         setSelectedIds((prev: any) => prev.includes(id) ? prev.filter((item: any) => item !== id) : [...prev, id]);
     };
-    const labels = academicConfig?.labels || { department: 'Department', session: 'Academic Year', class: 'Class', section: 'Section' };
+    const labels = academicConfig?.labels || { department: 'Department', session: 'Academic Year', semester: 'Semester', class: 'Class', section: 'Section' };
     const handleMigrate = async (e: any) => {
         e.preventDefault();
         if (selectedIds.length === 0) {
             toast.error('Please select at least one merit-ranked student to promote.');
             return;
         }
-        if (!targetDepartmentId && !targetSessionId && !targetClassId && !targetSectionId) {
+        if (!targetDepartmentId && !targetSessionId && !targetSemesterId && !targetClassId && !targetSectionId) {
             toast.error('Please select at least one destination academic target.');
             return;
         }
@@ -110,9 +113,11 @@ export default function StudentMeritMigrationPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     action: 'migrate',
+                    promotion_type: 'merit',
                     student_ids: selectedIds,
                     target_department_id: targetDepartmentId || null,
                     target_session_id: targetSessionId || null,
+                    target_semester_id: targetSemesterId || null,
                     target_class_id: targetClassId || null,
                     target_section_id: targetSectionId || null,
                 }),
@@ -135,6 +140,7 @@ export default function StudentMeritMigrationPage() {
     const formatScopeCell = (s: any) => {
         const parts: string[] = [];
         if (academicConfig?.use_department && s.department_name) parts.push(s.department_name);
+        if (academicConfig?.use_semester && s.semester_name) parts.push(s.semester_name);
         if (academicConfig?.use_class && s.class_name) parts.push(`${s.class_name}${s.section_name ? ` (${s.section_name})` : ''}`);
         else if (academicConfig?.use_section && s.section_name) parts.push(s.section_name);
         if (academicConfig?.use_session && s.session_name) parts.push(s.session_name);
@@ -143,6 +149,7 @@ export default function StudentMeritMigrationPage() {
     const activeRosterLabel = [
         academicConfig?.use_department ? filterInfo?.departmentName : null,
         academicConfig?.use_session ? filterInfo?.sessionName : null,
+        academicConfig?.use_semester ? filterInfo?.semesterName : null,
         academicConfig?.use_class ? filterInfo?.className : null,
         academicConfig?.use_section ? filterInfo?.sectionName : null,
     ].filter(Boolean).join(' • ') || 'Current Filter';
@@ -190,6 +197,18 @@ export default function StudentMeritMigrationPage() {
                   <option value="">Keep Current {labels.session}</option>
                   {allSessions.map((ses: any) => (<option key={ses.id} value={ses.id}>
                       {ses.name} {ses.status === 'active' ? '(Active)' : ''}
+                    </option>))}
+                </select>
+              </div>)}
+
+              {academicConfig?.use_semester && (<div>
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  Target {labels.semester || 'Semester'}
+                </label>
+                <select value={targetSemesterId} onChange={(e: any) => setTargetSemesterId(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                  <option value="">Keep Current {labels.semester || 'Semester'}</option>
+                  {allSemesters.map((sem: any) => (<option key={sem.id} value={sem.id}>
+                      {sem.name} {sem.status === 'active' ? '(Active)' : ''}
                     </option>))}
                 </select>
               </div>)}

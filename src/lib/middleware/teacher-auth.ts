@@ -35,7 +35,7 @@ export async function verifyTeacherStaffAccess(
 ): Promise<any> {
   const normalizedAction = action === 'update' ? 'edit' : action;
   const moduleList = specificModules.length > 0
-    ? Array.from(new Set([...specificModules, ...TEACHER_SECTION_MODULES]))
+    ? Array.from(new Set([...specificModules, 'teachers', 'teacher-management', 'all']))
     : TEACHER_SECTION_MODULES;
 
   return verifyStaffModuleAccess(request, context, moduleList, normalizedAction);
@@ -43,7 +43,7 @@ export async function verifyTeacherStaffAccess(
 
 export function getTeacherActionPermissions(auth: any, specificModules: string[] = []) {
   const moduleList = specificModules.length > 0
-    ? Array.from(new Set([...specificModules, ...TEACHER_SECTION_MODULES]))
+    ? Array.from(new Set([...specificModules, 'teachers', 'teacher-management', 'all']))
     : TEACHER_SECTION_MODULES;
   return getStaffModuleActionPermissions(auth, moduleList);
 }

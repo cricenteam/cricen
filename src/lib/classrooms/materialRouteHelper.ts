@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyTeacherClassroomAccess } from 'src/lib/middleware/classroom_auth';
-import { normalizeClassroomLinks } from './classroomHelpers';
+import { normalizeClassroomLinks, sanitizeSafeHttpUrl } from './classroomHelpers';
 import { invalidateClassroomsCache } from 'src/lib/redis/redisClient';
 
 type MaterialType = 'syllabus' | 'assignments' | 'lectures' | 'notes';
@@ -94,7 +94,10 @@ export function createTeacherMaterialHandlers(type: MaterialType) {
       const classroom = auth.classroom;
       const body = await request.json().catch(() => ({}));
       const subjectId = body.subject_id || classroom.subject_id || null;
-      const pdfUrl = body.pdf_url?.trim() || null;
+      const pdfUrl = sanitizeSafeHttpUrl(body.pdf_url);
+      if (body.pdf_url && String(body.pdf_url).trim() && !pdfUrl) {
+        return NextResponse.json({ success: false, error: 'Resource URL must begin with http://, https://, or /.' }, { status: 400 });
+      }
       const linksJson = JSON.stringify(normalizeClassroomLinks(body.links));
       const description = body.description || null;
 
@@ -114,15 +117,17 @@ export function createTeacherMaterialHandlers(type: MaterialType) {
         }
         insertRes = await queryDb(
           `INSERT INTO ${cfg.table}
-           (website_id, classroom_id, academic_subject_id, class_id, session_id, subject_id, topic_name, description, submission_date, pdf_url, links, created_by_teacher_id)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12)
+           (website_id, classroom_id, academic_subject_id, department_id, session_id, semester_id, class_id, subject_id, topic_name, description, submission_date, pdf_url, links, created_by_teacher_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb, $14)
            RETURNING *`,
           [
             auth.website.id,
             classroom.id,
             classroom.academic_subject_id || null,
-            classroom.class_id || null,
+            classroom.department_id || null,
             classroom.session_id || null,
+            classroom.semester_id || null,
+            classroom.class_id || null,
             subjectId,
             topicName,
             description,
@@ -142,15 +147,17 @@ export function createTeacherMaterialHandlers(type: MaterialType) {
         }
         insertRes = await queryDb(
           `INSERT INTO ${cfg.table}
-           (website_id, classroom_id, academic_subject_id, class_id, session_id, subject_id, title, pdf_url, links, description, created_by_teacher_id)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11)
+           (website_id, classroom_id, academic_subject_id, department_id, session_id, semester_id, class_id, subject_id, title, pdf_url, links, description, created_by_teacher_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, $13)
            RETURNING *`,
           [
             auth.website.id,
             classroom.id,
             classroom.academic_subject_id || null,
-            classroom.class_id || null,
+            classroom.department_id || null,
             classroom.session_id || null,
+            classroom.semester_id || null,
+            classroom.class_id || null,
             subjectId,
             title,
             pdfUrl,
@@ -189,6 +196,11 @@ export function createTeacherMaterialHandlers(type: MaterialType) {
       }
 
       const linksJson = body.links !== undefined ? JSON.stringify(normalizeClassroomLinks(body.links)) : null;
+      const pdfProvided = body.pdf_url !== undefined;
+      const cleanPdfUrl = pdfProvided ? sanitizeSafeHttpUrl(body.pdf_url) : null;
+      if (pdfProvided && body.pdf_url && String(body.pdf_url).trim() && !cleanPdfUrl) {
+        return NextResponse.json({ success: false, error: 'Resource URL must begin with http://, https://, or /.' }, { status: 400 });
+      }
 
       let updateRes;
       if (cfg.isAssignment) {
@@ -198,17 +210,18 @@ export function createTeacherMaterialHandlers(type: MaterialType) {
                description = COALESCE($2, description),
                submission_date = COALESCE($3, submission_date),
                subject_id = COALESCE($4, subject_id),
-               pdf_url = COALESCE($5, pdf_url),
-               links = COALESCE($6::jsonb, links),
+               pdf_url = CASE WHEN $5::boolean THEN $6 ELSE pdf_url END,
+               links = COALESCE($7::jsonb, links),
                updated_at = CURRENT_TIMESTAMP
-           WHERE id = $7 AND classroom_id = $8 AND website_id = $9
+           WHERE id = $8 AND classroom_id = $9 AND website_id = $10
            RETURNING *`,
           [
             body.topic_name !== undefined ? String(body.topic_name).trim() : null,
             body.description !== undefined ? body.description : null,
             body.submission_date !== undefined ? body.submission_date : null,
             body.subject_id !== undefined ? body.subject_id : null,
-            body.pdf_url !== undefined ? body.pdf_url?.trim() || null : null,
+            pdfProvided,
+            cleanPdfUrl,
             linksJson,
             id,
             auth.classroom.id,
@@ -220,16 +233,17 @@ export function createTeacherMaterialHandlers(type: MaterialType) {
           `UPDATE ${cfg.table}
            SET title = COALESCE($1, title),
                subject_id = COALESCE($2, subject_id),
-               pdf_url = COALESCE($3, pdf_url),
-               links = COALESCE($4::jsonb, links),
-               description = COALESCE($5, description),
+               pdf_url = CASE WHEN $3::boolean THEN $4 ELSE pdf_url END,
+               links = COALESCE($5::jsonb, links),
+               description = COALESCE($6, description),
                updated_at = CURRENT_TIMESTAMP
-           WHERE id = $6 AND classroom_id = $7 AND website_id = $8
+           WHERE id = $7 AND classroom_id = $8 AND website_id = $9
            RETURNING *`,
           [
             body.title !== undefined ? String(body.title).trim() : null,
             body.subject_id !== undefined ? body.subject_id : null,
-            body.pdf_url !== undefined ? body.pdf_url?.trim() || null : null,
+            pdfProvided,
+            cleanPdfUrl,
             linksJson,
             body.description !== undefined ? body.description : null,
             id,

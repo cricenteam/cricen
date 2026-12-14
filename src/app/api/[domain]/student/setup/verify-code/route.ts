@@ -24,7 +24,13 @@ export async function GET(request: any, context: any) {
         }
         const studentRes = await queryDb(`
       SELECT s.id, s.website_id, s.registration_no, s.roll_no, s.is_completed,
-             s.class_id, s.section_id, s.session_id, s.department_id,
+             s.class_id, s.section_id, s.session_id, s.department_id, s.semester_id,
+             COALESCE(s.student_type, 'regular') AS student_type,
+             COALESCE(s.admission_fee_required, FALSE) AS admission_fee_required,
+             COALESCE(s.admission_fee_amount, 0) AS admission_fee_amount,
+             COALESCE(s.admission_fee_paid, FALSE) AS admission_fee_paid,
+             s.admission_fee_payment_id,
+             ef.invoice_no AS admission_fee_invoice_no,
              i.student_unique_id,
              COALESCE(i.name, i.data->>'name') AS name,
              COALESCE(i.email, i.data->>'email') AS email,
@@ -36,19 +42,21 @@ export async function GET(request: any, context: any) {
              COALESCE(i.religion, i.data->>'religion') AS religion,
              COALESCE(i.is_active, FALSE) AS is_active,
              COALESCE(i.is_verified, FALSE) AS is_verified,
-             i.verification_token, i.verification_token_expires,
+             i.verification_token_expires,
              i.data AS info_data,
              i.admission_snapshot,
              COALESCE(i.verification_status, 'pending_setup') AS verification_status,
              COALESCE(i.is_registered, FALSE) AS is_registered,
              c.name AS class_name, sec.name AS section_name, ses.name AS session_name,
-             d.name AS department_name
+             d.name AS department_name, sem.name AS semester_name
       FROM website_students s
       LEFT JOIN website_student_info i ON i.student_id = s.id
       LEFT JOIN website_classes c ON s.class_id = c.id
       LEFT JOIN website_sections sec ON s.section_id = sec.id
       LEFT JOIN website_sessions ses ON s.session_id = ses.id
       LEFT JOIN website_departments d ON s.department_id = d.id
+      LEFT JOIN website_semesters sem ON s.semester_id = sem.id
+      LEFT JOIN website_education_fee_payments ef ON ef.id = s.admission_fee_payment_id
       WHERE s.website_id = $1
         AND (
           ($2::text IS NOT NULL AND i.verification_token = $2) OR
@@ -96,11 +104,12 @@ export async function GET(request: any, context: any) {
                     section_name: student.section_name,
                     session_name: student.session_name,
                     department_name: student.department_name,
+                    semester_name: student.semester_name,
+                    student_type: student.student_type,
                     is_active: student.is_active,
                     is_verified: student.is_verified,
                     is_registered: student.is_registered,
-                    verification_status: student.verification_status,
-                    verification_token: student.verification_token
+                    verification_status: student.verification_status
                 },
                 info_data: student.info_data || {},
                 admission_snapshot: student.admission_snapshot || {},
@@ -130,6 +139,11 @@ export async function POST(request: any, context: any) {
         const targetStudentId = student_id ? parseInt(student_id, 10) : null;
         const studentRes = await queryDb(`
       SELECT s.id, s.website_id, s.registration_no, s.roll_no, s.is_completed,
+             COALESCE(s.admission_fee_required, FALSE) AS admission_fee_required,
+             COALESCE(s.admission_fee_amount, 0) AS admission_fee_amount,
+             COALESCE(s.admission_fee_paid, FALSE) AS admission_fee_paid,
+             s.admission_fee_payment_id,
+             ef.invoice_no AS admission_fee_invoice_no,
              i.student_unique_id,
              COALESCE(i.email, i.data->>'email') AS email,
              COALESCE(i.phone, i.number) AS phone, i.number,
@@ -142,6 +156,7 @@ export async function POST(request: any, context: any) {
              i.data AS info_data, i.admission_snapshot
       FROM website_students s
       LEFT JOIN website_student_info i ON s.id = i.student_id
+      LEFT JOIN website_education_fee_payments ef ON ef.id = s.admission_fee_payment_id
       WHERE s.website_id = $1
         AND (
           ($2::bigint IS NOT NULL AND s.id = $2) OR
@@ -155,6 +170,15 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
         }
         const student = studentRes.rows[0];
+        if (student.admission_fee_required && !student.admission_fee_paid) {
+            return NextResponse.json({
+                success: false,
+                admissionFeePending: true,
+                invoice_no: student.admission_fee_invoice_no || null,
+                amount: Number(student.admission_fee_amount || 0),
+                error: 'Admission fee payment is required before verifying and completing student setup.',
+            }, { status: 402 });
+        }
         if (student.is_completed) {
             return NextResponse.json({
                 success: false,
@@ -163,6 +187,43 @@ export async function POST(request: any, context: any) {
             }, { status: 403 });
         }
         if (action === 'finalize' || body.finalize === true || password || Object.keys(custom_fields).length > 0 || Object.keys(info).length > 0) {
+            const existingStuEmail = (student.email || '').trim().toLowerCase();
+            const targetVerifyEmail = cleanEmail || existingStuEmail;
+            if (existingStuEmail && cleanEmail && existingStuEmail !== cleanEmail) {
+                return NextResponse.json({ success: false, error: 'Submitted email does not match registered student email.' }, { status: 403 });
+            }
+            const hasValidSetupToken = Boolean(cleanToken && student.verification_token && cleanToken === student.verification_token && (!student.verification_token_expires || new Date() <= new Date(student.verification_token_expires)));
+            let isProofValid = Boolean(student.is_verified) && (hasValidSetupToken || Boolean(existingStuEmail && existingStuEmail === targetVerifyEmail));
+            if (!isProofValid && code?.trim()) {
+                const finalizeCode = String(code).trim();
+                if (student.two_factor_code && student.two_factor_code === finalizeCode && (!student.two_factor_expires || new Date() <= new Date(student.two_factor_expires))) {
+                    isProofValid = true;
+                } else if (targetVerifyEmail) {
+                    const otpRes = await queryDb(
+                        `SELECT id FROM website_email_verifications
+                         WHERE website_id = $1 AND LOWER(email) = $2 AND purpose = 'student_setup' AND otp_code = $3
+                           AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
+                         ORDER BY id DESC LIMIT 1`,
+                        [website.id, targetVerifyEmail, finalizeCode]
+                    );
+                    if (otpRes.rows.length > 0) isProofValid = true;
+                }
+            }
+            if (!isProofValid && hasValidSetupToken && targetVerifyEmail) {
+                const verCheck = await queryDb(
+                    `SELECT id FROM website_email_verifications
+                     WHERE website_id = $1 AND LOWER(email) = $2 AND purpose = 'student_setup' AND is_verified = TRUE
+                     ORDER BY id DESC LIMIT 1`,
+                    [website.id, targetVerifyEmail]
+                );
+                if (verCheck.rows.length > 0) isProofValid = true;
+            }
+            if (!isProofValid) {
+                return NextResponse.json({
+                    success: false,
+                    error: 'Email verification is required before completing account setup.'
+                }, { status: 403 });
+            }
             return await withTenantTransaction(website.id, async (client: any) => {
                 const infoRes = await client.query(`SELECT data, admission_snapshot, student_unique_id FROM website_student_info WHERE student_id = $1 AND website_id = $2`, [student.id, website.id]);
                 const existingData = infoRes.rows[0]?.data || {};
@@ -326,12 +387,13 @@ export async function POST(request: any, context: any) {
         const setupToken = student.verification_token || crypto.randomBytes(24).toString('hex');
         await queryDb(`
       INSERT INTO website_student_info (
-        website_id, student_id, student_unique_id, email, two_factor_code, two_factor_expires,
+        website_id, student_id, student_unique_id, email, is_verified, two_factor_code, two_factor_expires,
         verification_token, verification_token_expires, updated_at
-      ) VALUES ($1, $2, $3, $4, NULL, NULL, $5, CURRENT_TIMESTAMP + INTERVAL '7 days', CURRENT_TIMESTAMP)
+      ) VALUES ($1, $2, $3, $4, TRUE, NULL, NULL, $5, CURRENT_TIMESTAMP + INTERVAL '7 days', CURRENT_TIMESTAMP)
       ON CONFLICT (student_id) DO UPDATE SET
         student_unique_id = COALESCE(website_student_info.student_unique_id, EXCLUDED.student_unique_id),
         email = COALESCE(website_student_info.email, EXCLUDED.email),
+        is_verified = TRUE,
         two_factor_code = NULL,
         two_factor_expires = NULL,
         verification_token = COALESCE(website_student_info.verification_token, EXCLUDED.verification_token),

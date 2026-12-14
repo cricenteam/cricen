@@ -21,7 +21,6 @@ const FeesPage = () => {
   const [payerPhone, setPayerPhone] = useState<string>('');
   const [payerEmail, setPayerEmail] = useState<string>('');
   const [paying, setPaying] = useState(false);
-  const [simSession, setSimSession] = useState<any>(null);
   const [checkoutError, setCheckoutError] = useState<string>('');
 
   const showFeedback = (type: string, message: string) => {
@@ -83,7 +82,6 @@ const FeesPage = () => {
     setPayerName(data.student?.name || '');
     setPayerPhone(data.student?.phone || data.student?.number || '');
     setPayerEmail(data.student?.email || '');
-    setSimSession(null);
     setCheckoutError('');
     setCheckoutOpen(true);
   };
@@ -123,43 +121,13 @@ const FeesPage = () => {
       if (!res.ok || !resJson.success) {
         throw new Error(resJson.error || 'No gateway found. Contact the counter.');
       }
-      if (resJson.checkoutUrl && !resJson.isSimulated) {
+      if (resJson.checkoutUrl) {
         window.location.href = resJson.checkoutUrl;
         return;
       }
-      setSimSession(resJson);
+      throw new Error('Online payment gateway URL could not be generated. Please contact the counter.');
     } catch (err: any) {
       setCheckoutError(err.message || 'Payment initiation failed.');
-    } finally {
-      setPaying(false);
-    }
-  };
-
-  const handleConfirmSandbox = async () => {
-    if (!simSession?.transactionRecordId) return;
-    setPaying(true);
-    setCheckoutError('');
-    try {
-      const verifyUrl = domain ? `/api/${domain}/pay/verify` : '/api/pay/verify';
-      const res = await fetch(verifyUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          txId: simSession.transactionRecordId,
-          gatewayQuery: { status: 'simulated', tran_id: simSession.invoiceRef },
-        }),
-      });
-      const resJson = await res.json();
-      if (!res.ok || !resJson.success) {
-        throw new Error(resJson.error || 'Verification failed.');
-      }
-      setCheckoutOpen(false);
-      setActiveInvoice(null);
-      setSimSession(null);
-      showFeedback('success', 'Payment verified and settled!');
-      fetchFees();
-    } catch (err: any) {
-      setCheckoutError(err.message || 'Verification failed.');
     } finally {
       setPaying(false);
     }
@@ -373,7 +341,7 @@ const FeesPage = () => {
             </div>
             <button
               type="button"
-              onClick={() => { setCheckoutOpen(false); setSimSession(null); }}
+              onClick={() => { setCheckoutOpen(false); }}
               className="px-3 py-1 rounded border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer self-start sm:self-auto"
             >
               Close Checkout
@@ -388,32 +356,6 @@ const FeesPage = () => {
             <div className="p-4 rounded border border-secondary/30 bg-secondary/5 text-center space-y-1">
               <div className="text-xs font-semibold text-secondary">No gateway found. Contact the counter.</div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">Online payment is not enabled for this fee category.</p>
-            </div>
-          ) : simSession ? (
-            <div className="p-4 rounded border border-primary/30 bg-primary/5 space-y-3">
-              <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                Sandbox Checkout Ready ({simSession.accountName || simSession.gateway})
-              </div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-300 font-mono">
-                Ref: {simSession.gatewayReference || simSession.invoiceRef} &bull; Amount: {simSession.amount} {simSession.currency}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={paying}
-                  onClick={handleConfirmSandbox}
-                  className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[130px]"
-                >
-                  {paying ? <div className="loader loader-sm loader-white" /> : 'Confirm & Settle'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSimSession(null)}
-                  className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer"
-                >
-                  Back
-                </button>
-              </div>
             </div>
           ) : (
             <form onSubmit={handleInitiatePayment} className="space-y-3">

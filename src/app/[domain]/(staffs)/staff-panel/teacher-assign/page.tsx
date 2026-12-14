@@ -8,6 +8,7 @@ function formatScopeParts(item: any, labels: any) {
     const parts: string[] = [];
     if (item.department_name) parts.push(`${labels?.department || 'Dept'}: ${item.department_name}`);
     if (item.session_name) parts.push(`${labels?.session || 'Session'}: ${item.session_name}`);
+    if (item.semester_name) parts.push(`${labels?.semester || 'Semester'}: ${item.semester_name}`);
     if (item.class_name) parts.push(`${labels?.class || 'Class'}: ${item.class_name}`);
     if (item.section_name) parts.push(`${labels?.section || 'Section'}: ${item.section_name}`);
     return parts;
@@ -28,6 +29,7 @@ function TeacherAssignContent() {
     const [subjects, setSubjects] = useState<any[]>([]);
     const [departments, setDepartments] = useState<any[]>([]);
     const [sessions, setSessions] = useState<any[]>([]);
+    const [semesters, setSemesters] = useState<any[]>([]);
     const [classes, setClasses] = useState<any[]>([]);
     const [sections, setSections] = useState<any[]>([]);
     const [academicConfig, setAcademicConfig] = useState<any>(null);
@@ -44,6 +46,7 @@ function TeacherAssignContent() {
         academic_subject_id: initialAcademicSubjectId || '',
         department_id: '',
         session_id: '',
+        semester_id: '',
         class_id: '',
         section_id: '',
         subject_id: '',
@@ -91,6 +94,7 @@ function TeacherAssignContent() {
                 setSubjects(assignData.subjects || []);
                 setDepartments(assignData.departments || []);
                 setSessions(assignData.sessions || []);
+                setSemesters(assignData.semesters || []);
                 setClasses(assignData.classes || []);
                 setSections(assignData.sections || []);
                 setAcademicConfig(assignData.academicConfig || null);
@@ -112,6 +116,7 @@ function TeacherAssignContent() {
     const labels = academicConfig?.labels || {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     };
@@ -161,6 +166,7 @@ function TeacherAssignContent() {
                 subject_id: found.subject_id ? String(found.subject_id) : '',
                 department_id: found.department_id ? String(found.department_id) : '',
                 session_id: found.session_id ? String(found.session_id) : '',
+                semester_id: found.semester_id ? String(found.semester_id) : '',
                 class_id: found.class_id ? String(found.class_id) : '',
                 section_id: found.section_id ? String(found.section_id) : '',
                 role: prev.role || 'Subject Teacher',
@@ -178,6 +184,7 @@ function TeacherAssignContent() {
             academic_subject_id: preselectedWas ? String(preselectedWas.id) : '',
             department_id: preselectedWas?.department_id ? String(preselectedWas.department_id) : '',
             session_id: preselectedWas?.session_id ? String(preselectedWas.session_id) : '',
+            semester_id: preselectedWas?.semester_id ? String(preselectedWas.semester_id) : '',
             class_id: preselectedWas?.class_id ? String(preselectedWas.class_id) : '',
             section_id: preselectedWas?.section_id ? String(preselectedWas.section_id) : '',
             subject_id: preselectedWas?.subject_id ? String(preselectedWas.subject_id) : '',
@@ -195,6 +202,7 @@ function TeacherAssignContent() {
             academic_subject_id: item.academic_subject_id ? String(item.academic_subject_id) : '',
             department_id: item.department_id ? String(item.department_id) : '',
             session_id: item.session_id ? String(item.session_id) : '',
+            semester_id: item.semester_id ? String(item.semester_id) : '',
             class_id: item.class_id ? String(item.class_id) : '',
             section_id: item.section_id ? String(item.section_id) : '',
             subject_id: item.subject_id ? String(item.subject_id) : '',
@@ -211,7 +219,7 @@ function TeacherAssignContent() {
             showToast('Select a teacher.', true);
             return;
         }
-        if (!formData.academic_subject_id && !formData.department_id && !formData.session_id && !formData.class_id && !formData.section_id && !formData.subject_id) {
+        if (!formData.academic_subject_id && !formData.department_id && !formData.session_id && !formData.semester_id && !formData.class_id && !formData.section_id && !formData.subject_id) {
             showToast('Select an academic subject or at least one academic scope.', true);
             return;
         }
@@ -263,6 +271,7 @@ function TeacherAssignContent() {
     const getDimensionOptions = (dim: string) => {
         if (dim === 'department') return departments;
         if (dim === 'session') return sessions;
+        if (dim === 'semester') return semesters;
         if (dim === 'class') return classes;
         return sections;
     };
@@ -333,6 +342,185 @@ function TeacherAssignContent() {
                 <div className="p-3 rounded bg-primary/5 border border-primary/25 text-primary-dark dark:text-primary-light text-xs flex items-center justify-between">
                     <span>{toastError}</span>
                     <button type="button" onClick={() => setToastError(null)} className="cursor-pointer"><FiX className="w-4 h-4" /></button>
+                </div>
+            )}
+
+            {isModalOpen && (
+                <div className="bg-white dark:bg-slate-900 rounded border border-primary/30 w-full shadow-xs overflow-hidden">
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                            {editingItem ? 'Edit Teacher Academic Assignment' : 'Assign Teacher Academic Scope'}
+                        </h2>
+                        <button type="button" onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <FiX className="w-4 h-4" />
+                        </button>
+                    </div>
+                    <form onSubmit={handleAssignSubmit} className="p-4 space-y-3.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Teacher</label>
+                                <select
+                                    required
+                                    value={formData.teacher_id}
+                                    onChange={(e) => setFormData({ ...formData, teacher_id: e.target.value })}
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                >
+                                    <option value="">Select Teacher</option>
+                                    {teachers.map((t: any) => (
+                                        <option key={t.id} value={String(t.id)}>{t.name}{t.designation_title ? ` (${t.designation_title})` : ''}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    Academic Subject (Recommended)
+                                </label>
+                                <select
+                                    value={formData.academic_subject_id}
+                                    onChange={(e) => handleAcademicSubjectChange(e.target.value)}
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                >
+                                    <option value="">Custom Scope / Coordinator (No specific Academic Subject)</option>
+                                    {academicSubjects.map((was: any) => (
+                                        <option key={was.id} value={String(was.id)}>
+                                            {formatAcademicSubjectOption(was)}
+                                        </option>
+                                    ))}
+                                </select>
+                                {formData.academic_subject_id && (
+                                    <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                                        Academic scope and subject are automatically synced from the selected Academic Subject mapping.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            {enabledDimensions.map((dim) => {
+                                const key = `${dim}_id` as keyof typeof formData;
+                                const options = getDimensionOptions(dim);
+                                return (
+                                    <div key={dim}>
+                                        <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                            {labels[dim] || dim} (Optional)
+                                        </label>
+                                        <select
+                                            disabled={Boolean(formData.academic_subject_id)}
+                                            value={String(formData[key] || '')}
+                                            onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
+                                            className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary disabled:opacity-60"
+                                        >
+                                            <option value="">Any / Not Scoped</option>
+                                            {options.map((opt: any) => (
+                                                <option key={opt.id} value={String(opt.id)}>{opt.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Subject (Optional)</label>
+                                <select
+                                    disabled={Boolean(formData.academic_subject_id)}
+                                    value={formData.subject_id}
+                                    onChange={(e) => setFormData({ ...formData, subject_id: e.target.value })}
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary disabled:opacity-60"
+                                >
+                                    <option value="">General / Class Coordinator</option>
+                                    {subjects.map((sub: any) => (
+                                        <option key={sub.id} value={String(sub.id)}>
+                                            {sub.name} ({sub.code})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Role Title</label>
+                                <select
+                                    value={formData.role}
+                                    onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                >
+                                    <option value="Subject Teacher">Subject Teacher</option>
+                                    <option value="Class Teacher">Class Teacher</option>
+                                    <option value="Department Coordinator">Department Coordinator</option>
+                                    <option value="Co-Teacher">Co-Teacher</option>
+                                    <option value="Lab Instructor">Lab Instructor</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Remarks</label>
+                                <input
+                                    type="text"
+                                    value={formData.remarks}
+                                    onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={formData.is_primary}
+                                    onChange={(e) => setFormData({ ...formData, is_primary: e.target.checked })}
+                                    className="rounded accent-primary cursor-pointer"
+                                />
+                                <span>Primary instructor / lead</span>
+                            </label>
+
+                            <div className="flex justify-end gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsModalOpen(false)}
+                                    className="px-3.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={saving}
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
+                                >
+                                    <FiCheck className="w-3.5 h-3.5" />
+                                    <span>{saving ? 'Saving...' : 'Save Assignment'}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            )}
+
+            {assignmentToDelete && (
+                <div className="bg-white dark:bg-slate-900 rounded border border-primary/30 w-full p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                    <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Remove Teacher Assignment</h3>
+                        <p className="text-xs text-slate-600 dark:text-slate-400">
+                            Remove {assignmentToDelete.teacher_name} from {assignmentToDelete.subject_name || assignmentToDelete.role || 'this academic scope'}?
+                        </p>
+                    </div>
+                    <div className="flex justify-end gap-2 shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => setAssignmentToDelete(null)}
+                            className="px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleConfirmDelete}
+                            disabled={deletingAssignment}
+                            className="px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
+                        >
+                            {deletingAssignment ? 'Removing...' : 'Confirm Remove'}
+                        </button>
+                    </div>
                 </div>
             )}
 
@@ -538,184 +726,6 @@ function TeacherAssignContent() {
                     )}
                 </div>
             </div>
-
-            {isModalOpen && (
-                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-xl overflow-hidden">
-                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                                {editingItem ? 'Edit Teacher Academic Assignment' : 'Assign Teacher Academic Scope'}
-                            </h2>
-                            <button type="button" onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
-                                <FiX className="w-4 h-4" />
-                            </button>
-                        </div>
-                        <form onSubmit={handleAssignSubmit} className="p-4 space-y-3.5">
-                            <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Teacher</label>
-                                <select
-                                    required
-                                    value={formData.teacher_id}
-                                    onChange={(e) => setFormData({ ...formData, teacher_id: e.target.value })}
-                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                >
-                                    <option value="">Select Teacher</option>
-                                    {teachers.map((t: any) => (
-                                        <option key={t.id} value={String(t.id)}>{t.name}{t.designation_title ? ` (${t.designation_title})` : ''}</option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Academic Subject (Recommended)
-                                </label>
-                                <select
-                                    value={formData.academic_subject_id}
-                                    onChange={(e) => handleAcademicSubjectChange(e.target.value)}
-                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                >
-                                    <option value="">Custom Scope / Coordinator (No specific Academic Subject)</option>
-                                    {academicSubjects.map((was: any) => (
-                                        <option key={was.id} value={String(was.id)}>
-                                            {formatAcademicSubjectOption(was)}
-                                        </option>
-                                    ))}
-                                </select>
-                                {formData.academic_subject_id && (
-                                    <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
-                                        Academic scope and subject are automatically synced from the selected Academic Subject mapping.
-                                    </p>
-                                )}
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {enabledDimensions.map((dim) => {
-                                    const key = `${dim}_id` as keyof typeof formData;
-                                    const options = getDimensionOptions(dim);
-                                    return (
-                                        <div key={dim}>
-                                            <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                                {labels[dim] || dim} (Optional)
-                                            </label>
-                                            <select
-                                                disabled={Boolean(formData.academic_subject_id)}
-                                                value={String(formData[key] || '')}
-                                                onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
-                                                className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary disabled:opacity-60"
-                                            >
-                                                <option value="">Any / Not Scoped</option>
-                                                {options.map((opt: any) => (
-                                                    <option key={opt.id} value={String(opt.id)}>{opt.name}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Subject (Optional)</label>
-                                    <select
-                                        disabled={Boolean(formData.academic_subject_id)}
-                                        value={formData.subject_id}
-                                        onChange={(e) => setFormData({ ...formData, subject_id: e.target.value })}
-                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary disabled:opacity-60"
-                                    >
-                                        <option value="">General / Class Coordinator</option>
-                                        {subjects.map((sub: any) => (
-                                            <option key={sub.id} value={String(sub.id)}>
-                                                {sub.name} ({sub.code})
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Role Title</label>
-                                    <select
-                                        value={formData.role}
-                                        onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                    >
-                                        <option value="Subject Teacher">Subject Teacher</option>
-                                        <option value="Class Teacher">Class Teacher</option>
-                                        <option value="Department Coordinator">Department Coordinator</option>
-                                        <option value="Co-Teacher">Co-Teacher</option>
-                                        <option value="Lab Instructor">Lab Instructor</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Remarks</label>
-                                <input
-                                    type="text"
-                                    value={formData.remarks}
-                                    onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
-                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                />
-                            </div>
-
-                            <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={formData.is_primary}
-                                    onChange={(e) => setFormData({ ...formData, is_primary: e.target.checked })}
-                                    className="rounded accent-primary cursor-pointer"
-                                />
-                                <span>Primary instructor / lead</span>
-                            </label>
-
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsModalOpen(false)}
-                                    className="px-3.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={saving}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
-                                >
-                                    <FiCheck className="w-3.5 h-3.5" />
-                                    <span>{saving ? 'Saving...' : 'Save Assignment'}</span>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-
-            {assignmentToDelete && (
-                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full max-w-sm p-4 space-y-3 shadow-xl">
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Remove Teacher Assignment</h3>
-                        <p className="text-xs text-slate-600 dark:text-slate-400">
-                            Remove {assignmentToDelete.teacher_name} from {assignmentToDelete.subject_name || assignmentToDelete.role || 'this academic scope'}?
-                        </p>
-                        <div className="flex justify-end gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setAssignmentToDelete(null)}
-                                className="px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleConfirmDelete}
-                                disabled={deletingAssignment}
-                                className="px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
-                            >
-                                {deletingAssignment ? 'Removing...' : 'Remove'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }

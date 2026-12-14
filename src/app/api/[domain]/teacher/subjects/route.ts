@@ -20,9 +20,11 @@ export async function GET(request: any, context: any) {
             `SELECT wta.id,
                     wta.department_id,
                     wta.session_id,
+                    wta.semester_id,
                     wta.class_id,
                     wta.section_id,
                     wta.subject_id,
+                    wta.academic_subject_id,
                     wta.role,
                     wta.is_primary,
                     wta.remarks,
@@ -31,6 +33,7 @@ export async function GET(request: any, context: any) {
                     ws.type AS subject_type,
                     wd.name AS department_name,
                     wses.name AS session_name,
+                    wsem.name AS semester_name,
                     wc.name AS class_name,
                     wc.code AS class_code,
                     wsec.name AS section_name
@@ -38,6 +41,7 @@ export async function GET(request: any, context: any) {
              LEFT JOIN website_subjects ws ON ws.id = wta.subject_id
              LEFT JOIN website_departments wd ON wd.id = wta.department_id
              LEFT JOIN website_sessions wses ON wses.id = wta.session_id
+             LEFT JOIN website_semesters wsem ON wsem.id = wta.semester_id
              LEFT JOIN website_classes wc ON wc.id = wta.class_id
              LEFT JOIN website_sections wsec ON wsec.id = wta.section_id
              WHERE wta.website_id = $1 AND wta.teacher_id = $2

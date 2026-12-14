@@ -4,6 +4,7 @@ import { queryDb } from 'src/lib/database/db';
 import { getStudentActionPermissions, verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
 import { hashPassword } from 'src/lib/middleware/students';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
+import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
 import { buildStudentSetupUrl } from 'src/lib/student/urls';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
 import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
@@ -258,6 +259,11 @@ export async function GET(request: any, context: any) {
             const rosterQuery = `
       SELECT s.id, s.website_id, s.registration_no, s.roll_no,
              s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id, s.is_completed,
+             COALESCE(s.student_type, 'regular') AS student_type,
+             COALESCE(s.admission_fee_required, FALSE) AS admission_fee_required,
+             COALESCE(s.admission_fee_amount, 0) AS admission_fee_amount,
+             COALESCE(s.admission_fee_paid, FALSE) AS admission_fee_paid,
+             s.admission_fee_payment_id,
              s.created_at, s.updated_at,
              i.student_unique_id, COALESCE(i.is_active, FALSE) AS is_active,
              COALESCE(i.email, i.data->>'email') AS email, i.email AS registered_email,
@@ -426,11 +432,20 @@ export async function POST(request: any, context: any) {
         if (scopeErr) {
             return NextResponse.json({ success: false, error: scopeErr }, { status: 404 });
         }
+        const studentType = String(body.student_type || 'regular').toLowerCase() === 'irregular' ? 'irregular' : 'regular';
+        const assignAdmissionFee = Boolean(body.assign_admission_fee || (body.admission_fee_amount && Number(body.admission_fee_amount) > 0));
+        const parsedAdmissionFeeAmount = assignAdmissionFee ? Number(body.admission_fee_amount || 0) : 0;
+        if (assignAdmissionFee && (!Number.isFinite(parsedAdmissionFeeAmount) || parsedAdmissionFeeAmount <= 0)) {
+            return NextResponse.json({ success: false, error: 'Admission fee amount must be greater than 0 when assigning a fee.' }, { status: 400 });
+        }
+        const feeTitle = String(body.admission_fee_title || 'Student Admission Fee').trim();
+        const feeCurrency = String(body.admission_fee_currency || 'BDT').trim().toUpperCase();
         const insertRes = await queryDb(`INSERT INTO website_students (
           website_id, department_id, session_id, semester_id, class_id, section_id,
-          registration_no, roll_no, is_completed
+          registration_no, roll_no, is_completed, student_type,
+          admission_fee_required, admission_fee_amount, admission_fee_paid
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, FALSE)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, FALSE, $9, $10, $11, FALSE)
        RETURNING *`, [
             website.id,
             finalDeptId,
@@ -440,8 +455,44 @@ export async function POST(request: any, context: any) {
             finalSectionId,
             regNo,
             roll_no?.trim() || null,
+            studentType,
+            assignAdmissionFee && parsedAdmissionFeeAmount > 0,
+            parsedAdmissionFeeAmount,
         ]);
         const newStudent = insertRes.rows[0];
+        let admissionFeeInvoiceNo: string | null = null;
+        let admissionFeePaymentId: number | null = null;
+        if (assignAdmissionFee && parsedAdmissionFeeAmount > 0) {
+            admissionFeeInvoiceNo = `ADM-${Date.now().toString(36).toUpperCase()}-${newStudent.id}`;
+            const feeInvRes = await queryDb(
+                `INSERT INTO website_education_fee_payments (
+                    website_id, student_id, department_id, session_id, semester_id, class_id, section_id,
+                    invoice_no, title, fee_type, amount, fine_amount, paid_amount, payment_status, currency
+                 ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'admission', $10, 0, 0, 'unpaid', $11)
+                 RETURNING id`,
+                [
+                    website.id,
+                    newStudent.id,
+                    finalDeptId,
+                    finalSessionId,
+                    finalSemesterId,
+                    finalClassId,
+                    finalSectionId,
+                    admissionFeeInvoiceNo,
+                    feeTitle,
+                    parsedAdmissionFeeAmount,
+                    feeCurrency,
+                ]
+            );
+            admissionFeePaymentId = feeInvRes.rows[0]?.id || null;
+            if (admissionFeePaymentId) {
+                await queryDb(
+                    `UPDATE website_students SET admission_fee_payment_id = $1 WHERE id = $2 AND website_id = $3`,
+                    [admissionFeePaymentId, newStudent.id, website.id]
+                );
+                newStudent.admission_fee_payment_id = admissionFeePaymentId;
+            }
+        }
         const customFields = body.custom_fields && typeof body.custom_fields === 'object' ? body.custom_fields : {};
         const hasExtendedInfo = Boolean(cleanEmail || cleanPhone || body.name?.trim() || body.gender || body.blood_group || body.date_of_birth || body.religion || Object.keys(customFields).length > 0);
         let studentUniqueId: string | null = null;
@@ -521,12 +572,19 @@ export async function POST(request: any, context: any) {
           updated_at = CURRENT_TIMESTAMP
       `, [website.id, newStudent.id, JSON.stringify(addrData)]);
         }
-        let setupUrl = `/auth/student/setup?email=${encodeURIComponent(cleanEmail || '')}`;
-        if (cleanEmail) {
+        let setupUrl = `/auth/student/setup?${cleanEmail ? `email=${encodeURIComponent(cleanEmail)}` : `registration_no=${encodeURIComponent(newStudent.registration_no)}`}`;
+        let notificationChannel: string = 'none';
+        if (cleanEmail || cleanPhone) {
             try {
-                setupUrl = buildStudentSetupUrl(website, null, request, cleanEmail);
+                setupUrl = buildStudentSetupUrl(website, null, request, cleanEmail || undefined);
                 const recipientName = body.name?.trim() || 'Student';
                 const instName = website.name || 'Campus Student Portal';
+                const feeNoteHtml = assignAdmissionFee && parsedAdmissionFeeAmount > 0
+                    ? `<div style="margin: 12px 0; padding: 12px 16px; background-color: #fefce8; border-left: 4px solid #ca8a04; border-radius: 4px; font-size: 13px; color: #1e293b;"><strong>Action Required — Admission Fee:</strong> Please pay your ${feeTitle} of <strong>${feeCurrency} ${parsedAdmissionFeeAmount.toFixed(2)}</strong> (Invoice: <code>${admissionFeeInvoiceNo}</code>) before activating your portal account.</div>`
+                    : '';
+                const smsText = assignAdmissionFee && parsedAdmissionFeeAmount > 0
+                    ? `${instName}: Registration confirmed (Reg: ${newStudent.registration_no}). Pay Admission Fee ${feeCurrency} ${parsedAdmissionFeeAmount.toFixed(2)} (Inv: ${admissionFeeInvoiceNo}) then complete setup.`
+                    : `${instName}: Registration confirmed (Reg: ${newStudent.registration_no}). Complete your student account setup online.`;
                 const emailHtml = buildStyledEmail({
                     title: `Welcome to ${instName}`,
                     subtitle: 'Official Student Identity & Portal Account Setup',
@@ -535,43 +593,59 @@ export async function POST(request: any, context: any) {
                     bodyParagraphs: [
                         `Congratulations! You have been registered into the official academic database at <strong>${instName}</strong>.`,
                         `Please keep your institutional credentials safe:`,
-                         `<div style="margin: 12px 0; padding: 14px 18px; background-color: #f1f5f9; border-left: 4px solid #4f46e5; border-radius: 4px; font-size: 13px; color: #1e293b;">
+                        `<div style="margin: 12px 0; padding: 14px 18px; background-color: #f1f5f9; border-left: 4px solid #4f46e5; border-radius: 4px; font-size: 13px; color: #1e293b;">
               <div style="margin-bottom: 6px;"><strong>Registration No:</strong> <code style="font-family: monospace; font-size: 14px; font-weight: 700; color: #4338ca;">${newStudent.registration_no}</code></div>
               ${studentUniqueId ? `<div style="margin-bottom: 6px;"><strong>Student ID:</strong> <code style="font-family: monospace; font-size: 13px; color: #0f172a;">${studentUniqueId}</code></div>` : ''}
               ${newStudent.roll_no ? `<div style="margin-bottom: 6px;"><strong>Roll No:</strong> ${newStudent.roll_no}</div>` : ''}
-              <div><strong>Registered Email:</strong> <code style="font-family: monospace; font-size: 13px; color: #0f172a;">${cleanEmail}</code></div>
+              ${cleanEmail ? `<div><strong>Registered Email:</strong> <code style="font-family: monospace; font-size: 13px; color: #0f172a;">${cleanEmail}</code></div>` : ''}
             </div>`,
+                        feeNoteHtml,
                         `To activate your portal account, access online gradesheets, ID cards, exam results, and notice boards, click the button below to complete your student account setup.`,
-                    ],
+                    ].filter(Boolean),
                     actionUrl: setupUrl,
-                    actionText: 'Complete Student Account Setup',
+                    actionText: assignAdmissionFee && parsedAdmissionFeeAmount > 0 ? 'Pay Admission Fee & Setup Account' : 'Complete Student Account Setup',
                     footerNote: `If you did not expect this enrollment notification or have questions, please reach out to the ${instName} administrative office.`
                 });
-                await sendEmail({
-                    to: cleanEmail,
-                    toName: recipientName,
-                    fromName: instName,
-                    subject: `Student Account Setup & Registration - ${instName}`,
-                    html: emailHtml,
-                    text: `Welcome to ${instName}. Your Registration No is ${newStudent.registration_no}${studentUniqueId ? `, Student ID: ${studentUniqueId}` : ''}. Complete your student account setup here: ${setupUrl}`,
+                const notifyRes = await notifyRecipientWithSmsFallback({
                     websiteId: website.id,
+                    websiteName: instName,
+                    phone: cleanPhone || null,
+                    email: cleanEmail,
+                    recipientName,
+                    smsMessage: smsText,
+                    emailSubject: assignAdmissionFee && parsedAdmissionFeeAmount > 0
+                        ? `Admission Fee & Student Account Setup - ${instName}`
+                        : `Student Account Setup & Registration - ${instName}`,
+                    emailParagraphs: [
+                        `Welcome to ${instName}. Your Registration No is ${newStudent.registration_no}${studentUniqueId ? `, Student ID: ${studentUniqueId}` : ''}.`,
+                        ...(assignAdmissionFee && parsedAdmissionFeeAmount > 0
+                            ? [`Admission Fee Required: ${feeCurrency} ${parsedAdmissionFeeAmount.toFixed(2)} (Invoice: ${admissionFeeInvoiceNo}). Pay via the portal or campus counter before completing account setup.`]
+                            : ['Please complete your student portal account setup using the button below.']),
+                    ],
+                    actionUrl: setupUrl,
+                    actionText: assignAdmissionFee && parsedAdmissionFeeAmount > 0 ? 'Pay Admission Fee & Setup Account' : 'Complete Student Account Setup',
                     recipientType: 'student',
                     recipientId: newStudent.id,
                     purpose: 'student_setup',
                 });
+                notificationChannel = notifyRes.channel || 'none';
             }
-            catch (mailErr: any) {
-                console.warn('Mail dispatch warning on registration:', mailErr.message);
+            catch (notifyErr: any) {
+                console.warn('Notification dispatch warning on registration:', notifyErr.message);
             }
         }
         await invalidateAllStudentCaches(website.id);
         return NextResponse.json({
             success: true,
-            message: cleanEmail
-                ? 'Student registered successfully. Account setup email sent.'
-                : 'Student registered successfully. Student can now complete setup at Student Setup.',
+            message: notificationChannel === 'sms'
+                ? 'Student registered successfully. SMS notification sent.'
+                : cleanEmail
+                    ? 'Student registered successfully. Account setup email sent.'
+                    : 'Student registered successfully. Student can now complete setup at Student Setup.',
             payload: {
                 student: newStudent,
+                admission_fee_invoice_no: admissionFeeInvoiceNo,
+                notification_channel: notificationChannel,
                 setupUrl,
             },
         });
@@ -637,7 +711,7 @@ export async function PUT(request: any, context: any) {
                 return NextResponse.json({ success: false, error: 'Please select at least one target placement field to migrate.' }, { status: 400 });
             }
             const existingRes = await queryDb(
-                `SELECT id, department_id, session_id, class_id, section_id, roll_no
+                `SELECT id, department_id, session_id, semester_id, class_id, section_id, roll_no
                  FROM website_students
                  WHERE website_id = $1 AND id = ANY($2::bigint[])`,
                 [website.id, student_ids]
@@ -646,23 +720,33 @@ export async function PUT(request: any, context: any) {
             await queryDb(`UPDATE website_students
          SET ${updates.join(', ')}
          WHERE website_id = $1 AND id = ANY($2::bigint[])`, updateParams);
+            const promoType = body.promotion_type === 'merit' || body.promotion_type === 'manual' ? body.promotion_type : 'general';
             for (const prev of existingRes.rows) {
                 await queryDb(
                     `INSERT INTO website_student_promotions (
-                        website_id, student_id, from_session_id, to_session_id,
-                        from_class_id, to_class_id, from_section_id, to_section_id,
-                        previous_roll, new_roll, promotion_status, remarks
-                    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, 'promoted', $10)`,
+                        website_id, student_id,
+                        from_department_id, to_department_id,
+                        from_session_id, to_session_id,
+                        from_semester_id, to_semester_id,
+                        from_class_id, to_class_id,
+                        from_section_id, to_section_id,
+                        previous_roll, new_roll, promotion_type, promotion_status, remarks
+                    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13, $14, 'promoted', $15)`,
                     [
                         website.id,
                         prev.id,
+                        prev.department_id || null,
+                        parsedDeptId || prev.department_id || null,
                         prev.session_id || null,
                         parsedSessionId || prev.session_id || null,
+                        prev.semester_id || null,
+                        parsedSemesterId || prev.semester_id || null,
                         prev.class_id || null,
                         parsedClassId || prev.class_id || null,
                         prev.section_id || null,
                         target_section_id !== undefined ? parsedSectionId : (prev.section_id || null),
                         prev.roll_no || null,
+                        promoType,
                         body.remarks || 'Batch student migration',
                     ]
                 );
@@ -678,13 +762,16 @@ export async function PUT(request: any, context: any) {
             if (!student_id) {
                 return NextResponse.json({ success: false, error: 'Student ID is required.' }, { status: 400 });
             }
+            const stuInfo = await queryDb(`SELECT id, class_id, section_id, session_id FROM website_students WHERE website_id = $1 AND id = $2 LIMIT 1`, [website.id, student_id]);
+            if (stuInfo.rows.length === 0) {
+                return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
+            }
             await queryDb(`INSERT INTO website_student_info (website_id, student_id, is_active, updated_at)
          VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
          ON CONFLICT (student_id) DO UPDATE SET
            is_active = EXCLUDED.is_active,
            updated_at = CURRENT_TIMESTAMP`, [website.id, student_id, Boolean(is_active)]);
             if (!is_active) {
-                const stuInfo = await queryDb(`SELECT class_id, section_id, session_id FROM website_students WHERE website_id = $1 AND id = $2`, [website.id, student_id]);
                 const sRow = stuInfo.rows[0];
                 const staffId = auth.isCreator ? null : (Number(auth.staff?.id || auth.staffSession?.staff_id || auth.staffSession?.id) || null);
                 await queryDb(`INSERT INTO website_student_exits (
@@ -773,6 +860,11 @@ export async function PUT(request: any, context: any) {
         if (body.semester_id !== undefined) {
             sFields.push(`semester_id = $${sIdx++}`);
             sValues.push(body.semester_id || null);
+        }
+        if (body.student_type !== undefined) {
+            const nextType = String(body.student_type).toLowerCase() === 'irregular' ? 'irregular' : 'regular';
+            sFields.push(`student_type = $${sIdx++}`);
+            sValues.push(nextType);
         }
         if (body.is_completed !== undefined) {
             sFields.push(`is_completed = $${sIdx++}`);

@@ -59,9 +59,10 @@ const SubjectsPage = () => {
                             {subjects.map((sub: any, idx: number) => {
                                 const scopeParts = [
                                     sub.department_name,
-                                    sub.session_name,
+                                    sub.semester_name,
                                     sub.class_name,
                                     sub.section_name,
+                                    sub.session_name,
                                 ].filter(Boolean);
                                 return (
                                     <tr key={sub.id} className="hover:bg-slate-50/50">
@@ -80,8 +81,8 @@ const SubjectsPage = () => {
                                         <td className="px-4 py-2.5">
                                             {sub.subject_id ? (
                                                 <div className="flex gap-1.5">
-                                                    <Link href={`/teacher/lessons?class_subject_id=${sub.id}&subject_name=${encodeURIComponent(sub.subject_name)}`} className="px-2 py-0.5 bg-primary/5 text-primary rounded text-[10px] font-semibold hover:bg-primary/10">Lessons</Link>
-                                                    <Link href={`/teacher/materials?class_subject_id=${sub.id}&subject_name=${encodeURIComponent(sub.subject_name)}`} className="px-2 py-0.5 bg-primary/5 text-primary rounded text-[10px] font-semibold hover:bg-primary/10">Materials</Link>
+                                                    <Link href={`/teacher/classrooms`} className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-semibold hover:bg-primary/20">Classrooms</Link>
+                                                    <Link href={`/teacher/materials?class_subject_id=${sub.id}&subject_name=${encodeURIComponent(sub.subject_name)}`} className="px-2 py-0.5 bg-secondary/10 text-secondary-dark rounded text-[10px] font-semibold hover:bg-secondary/20">Materials</Link>
                                                 </div>
                                             ) : '—'}
                                         </td>

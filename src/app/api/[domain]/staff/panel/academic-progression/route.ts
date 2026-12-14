@@ -70,22 +70,47 @@ export async function POST(request: any, context: any) {
         const websiteId = auth.website.id;
 
         if (action === 'record_promotion') {
-            const { student_id, to_class_id, to_section_id, new_roll, previous_roll, remarks } = body;
+            const { student_id, from_department_id, to_department_id, from_session_id, to_session_id, from_semester_id, to_semester_id, from_class_id, to_class_id, from_section_id, to_section_id, new_roll, previous_roll, promotion_type, remarks } = body;
             const parsedStudentId = parsePositiveInt(student_id);
             if (!parsedStudentId) {
                 return NextResponse.json({ success: false, error: 'Valid student ID required' }, { status: 400 });
             }
+            const stuRes = await queryDb(
+                `SELECT id, department_id, session_id, semester_id, class_id, section_id, roll_no FROM website_students WHERE id = $1 AND website_id = $2 LIMIT 1`,
+                [parsedStudentId, websiteId]
+            );
+            if (stuRes.rows.length === 0) {
+                return NextResponse.json({ success: false, error: 'Student not found in this institution' }, { status: 404 });
+            }
+            const cur = stuRes.rows[0];
             const res = await queryDb(
-                `INSERT INTO website_student_promotions (website_id, student_id, to_class_id, to_section_id, new_roll, previous_roll, remarks)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7)
+                `INSERT INTO website_student_promotions (
+                    website_id, student_id,
+                    from_department_id, to_department_id,
+                    from_session_id, to_session_id,
+                    from_semester_id, to_semester_id,
+                    from_class_id, to_class_id,
+                    from_section_id, to_section_id,
+                    previous_roll, new_roll, promotion_type, remarks
+                 )
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
                  RETURNING *`,
                 [
                     websiteId,
                     parsedStudentId,
-                    parsePositiveInt(to_class_id),
-                    parsePositiveInt(to_section_id),
-                    new_roll ? String(new_roll).trim() : null,
-                    previous_roll ? String(previous_roll).trim() : null,
+                    parsePositiveInt(from_department_id) ?? cur.department_id ?? null,
+                    parsePositiveInt(to_department_id) ?? cur.department_id ?? null,
+                    parsePositiveInt(from_session_id) ?? cur.session_id ?? null,
+                    parsePositiveInt(to_session_id) ?? cur.session_id ?? null,
+                    parsePositiveInt(from_semester_id) ?? cur.semester_id ?? null,
+                    parsePositiveInt(to_semester_id) ?? cur.semester_id ?? null,
+                    parsePositiveInt(from_class_id) ?? cur.class_id ?? null,
+                    parsePositiveInt(to_class_id) ?? cur.class_id ?? null,
+                    parsePositiveInt(from_section_id) ?? cur.section_id ?? null,
+                    parsePositiveInt(to_section_id) ?? cur.section_id ?? null,
+                    previous_roll ? String(previous_roll).trim() : (cur.roll_no || null),
+                    new_roll ? String(new_roll).trim() : (cur.roll_no || null),
+                    promotion_type === 'merit' || promotion_type === 'manual' ? promotion_type : 'general',
                     remarks ? String(remarks).trim() : null,
                 ]
             );

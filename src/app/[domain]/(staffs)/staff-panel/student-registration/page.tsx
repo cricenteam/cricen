@@ -48,6 +48,12 @@ export default function StudentRegistrationPage() {
     const [singleSemesterId, setSingleSemesterId] = useState<any>('');
     const [singleClassId, setSingleClassId] = useState<any>('');
     const [singleSectionId, setSingleSectionId] = useState<any>('');
+    const [singleStudentType, setSingleStudentType] = useState<'regular' | 'irregular'>('regular');
+    const [singleContactEmail, setSingleContactEmail] = useState<string>('');
+    const [singleContactPhone, setSingleContactPhone] = useState<string>('');
+    const [assignAdmissionFee, setAssignAdmissionFee] = useState<boolean>(false);
+    const [admissionFeeAmount, setAdmissionFeeAmount] = useState<string>('');
+    const [admissionFeeTitle, setAdmissionFeeTitle] = useState<string>('Student Admission Fee');
     const [submittingSingle, setSubmittingSingle] = useState<any>(false);
     const [singleSuccessResult, setSingleSuccessResult] = useState<any>(null);
     const [manualBatchErrors, setManualBatchErrors] = useState<any[]>([]);
@@ -243,6 +249,10 @@ export default function StudentRegistrationPage() {
         const semesterIdVal = academicConfig.use_semester ? (singleSemesterId || null) : null;
         const classIdVal = academicConfig.use_class ? (singleClassId || null) : null;
         const sectionIdVal = academicConfig.use_section ? (singleSectionId || null) : null;
+        if (assignAdmissionFee && (!Number.isFinite(Number(admissionFeeAmount)) || Number(admissionFeeAmount) <= 0)) {
+            toast.error('Please enter a valid positive admission fee amount.');
+            return;
+        }
 
         try {
             if (preparedRows.length === 1) {
@@ -258,6 +268,12 @@ export default function StudentRegistrationPage() {
                         class_id: classIdVal,
                         section_id: sectionIdVal,
                         roll_no: onlyRow.cleanRoll || null,
+                        student_type: singleStudentType,
+                        email: singleContactEmail.trim() || null,
+                        phone: singleContactPhone.trim() || null,
+                        assign_admission_fee: assignAdmissionFee,
+                        admission_fee_amount: assignAdmissionFee ? Number(admissionFeeAmount) : 0,
+                        admission_fee_title: admissionFeeTitle.trim() || 'Student Admission Fee',
                     }),
                 });
                 const data = await res.json();
@@ -273,19 +289,29 @@ export default function StudentRegistrationPage() {
                     students: [createdStudent],
                 });
                 setManualStudents([createManualRow()]);
+                setSingleContactEmail('');
+                setSingleContactPhone('');
             } else {
                 const studentsPayload = preparedRows.map((r: any) => ({
                     registration_no: r.cleanReg,
                     roll_no: r.cleanRoll || null,
                     department_id: deptIdVal,
                     session_id: sessionIdVal,
+                    semester_id: semesterIdVal,
                     class_id: classIdVal,
                     section_id: sectionIdVal,
+                    student_type: singleStudentType,
                 }));
                 const res = await fetch(getApiEndpoint('staff/panel/students/bulk'), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ students: studentsPayload }),
+                    body: JSON.stringify({
+                        students: studentsPayload,
+                        student_type: singleStudentType,
+                        assign_admission_fee: assignAdmissionFee,
+                        admission_fee_amount: assignAdmissionFee ? Number(admissionFeeAmount) : 0,
+                        admission_fee_title: admissionFeeTitle.trim() || 'Student Admission Fee',
+                    }),
                 });
                 const data = await res.json();
                 if (!res.ok || !data.success) {
@@ -664,6 +690,51 @@ export default function StudentRegistrationPage() {
                           </option>))}
                       </select>
                     </div>)}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-slate-200/60 dark:border-slate-800">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                      Student Type
+                    </label>
+                    <select value={singleStudentType} onChange={(e: any) => setSingleStudentType(e.target.value === 'irregular' ? 'irregular' : 'regular')} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                      <option value="regular">Regular Student</option>
+                      <option value="irregular">Irregular / Retake</option>
+                    </select>
+                  </div>
+                  {manualStudents.length === 1 && (<>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                        Email (Optional Notification)
+                      </label>
+                      <input type="email" value={singleContactEmail} onChange={(e: any) => setSingleContactEmail(e.target.value)} placeholder="student@example.com" className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                        Phone (Optional SMS Alert)
+                      </label>
+                      <input type="text" value={singleContactPhone} onChange={(e: any) => setSingleContactPhone(e.target.value)} placeholder="01XXXXXXXXX" className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                    </div>
+                  </>)}
+                  <div className="flex flex-col justify-end">
+                    <label className="flex items-center gap-2 px-3 py-2 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 cursor-pointer text-xs font-medium text-slate-800 dark:text-slate-200">
+                      <input type="checkbox" checked={assignAdmissionFee} onChange={(e: any) => setAssignAdmissionFee(e.target.checked)} className="accent-primary rounded cursor-pointer"/>
+                      <span>Assign Admission Fee</span>
+                    </label>
+                  </div>
+                  {assignAdmissionFee && (<>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                        Admission Fee Amount *
+                      </label>
+                      <input type="number" min="1" step="0.01" required={assignAdmissionFee} value={admissionFeeAmount} onChange={(e: any) => setAdmissionFeeAmount(e.target.value)} placeholder="e.g. 2500" className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary font-mono"/>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                        Fee Invoice Title
+                      </label>
+                      <input type="text" value={admissionFeeTitle} onChange={(e: any) => setAdmissionFeeTitle(e.target.value)} placeholder="Student Admission Fee" className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                    </div>
+                  </>)}
                 </div>
               </div>)}
 

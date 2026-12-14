@@ -62,6 +62,8 @@ export default function ExamListPage() {
         name: '',
         term: 'Final Term',
         exam_category: 'offline',
+        exam_type: 'regular',
+        allow_irregular: false,
         department_id: '',
         session_id: '',
         semester_id: '',
@@ -73,6 +75,7 @@ export default function ExamListPage() {
         application_end_date: '',
         status: 'upcoming',
         is_published: true,
+        notify_students: false,
         description: ''
     });
     useEffect(() => {
@@ -163,6 +166,8 @@ export default function ExamListPage() {
             name: '',
             term: 'Final Term',
             exam_category: 'offline',
+            exam_type: 'regular',
+            allow_irregular: false,
             department_id: meta.departments[0]?.id || '',
             session_id: meta.sessions[0]?.id || '',
             semester_id: meta.semesters?.[0]?.id || '',
@@ -174,6 +179,7 @@ export default function ExamListPage() {
             application_end_date: new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
             status: 'upcoming',
             is_published: true,
+            notify_students: false,
             description: ''
         });
         setIsModalOpen(true);
@@ -184,6 +190,8 @@ export default function ExamListPage() {
             name: exam.name || '',
             term: exam.term || '',
             exam_category: exam.exam_category || 'offline',
+            exam_type: exam.exam_type || 'regular',
+            allow_irregular: Boolean(exam.allow_irregular),
             department_id: exam.department_id || '',
             session_id: exam.session_id || '',
             semester_id: exam.semester_id || '',
@@ -195,6 +203,7 @@ export default function ExamListPage() {
             application_end_date: exam.application_end_date ? exam.application_end_date.split('T')[0] : '',
             status: exam.status || 'upcoming',
             is_published: exam.is_published ?? true,
+            notify_students: false,
             description: exam.description || ''
         });
         setIsModalOpen(true);
@@ -500,17 +509,27 @@ export default function ExamListPage() {
                   </td>
                 </tr>) : (exams.map((row: any) => (<tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="px-3 py-2.5">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-semibold text-slate-900 dark:text-white">{row.name}</span>
                         <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${row.exam_category === 'online' ? 'bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/25' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
                           {row.exam_category || 'offline'}
                         </span>
+                        {row.exam_type && row.exam_type !== 'regular' && (
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/25">
+                            {row.exam_type}
+                          </span>
+                        )}
+                        {row.allow_irregular && (
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            Irregular Allowed
+                          </span>
+                        )}
                       </div>
                       <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Term: {row.term}</div>
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="font-medium text-slate-800 dark:text-slate-200">
-                        {[row.department_name, row.class_name, row.section_name].filter(Boolean).join(' • ') || 'All Scope'}
+                        {[row.department_name, row.class_name, row.semester_name, row.section_name].filter(Boolean).join(' • ') || 'All Scope'}
                       </div>
                       <div className="text-[10px] text-slate-400">{row.session_name || 'All Sessions'}</div>
                     </td>
@@ -579,13 +598,12 @@ export default function ExamListPage() {
         </div>
       </div>
 
-      {isModalOpen && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      {isModalOpen && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 w-full shadow-xs overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white text-base">
                 {editingExam ? 'Edit Examination' : 'Create Examination Schedule'}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+              <button type="button" onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg cursor-pointer">
                 <FiX className="text-lg"/>
               </button>
             </div>
@@ -598,7 +616,7 @@ export default function ExamListPage() {
                   <span>{feedback.text}</span>
                 </div>)}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Exam Title *
@@ -620,6 +638,17 @@ export default function ExamListPage() {
                   <select value={formData.exam_category} onChange={(e: any) => setFormData({ ...formData, exam_category: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
                     <option value="offline">Offline Exam</option>
                     <option value="online">Online Exam</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Exam Type *
+                  </label>
+                  <select value={formData.exam_type} onChange={(e: any) => setFormData({ ...formData, exam_type: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="regular">Regular</option>
+                    <option value="improvement">Improvement</option>
+                    <option value="retake">Retake</option>
                   </select>
                 </div>
 
@@ -731,11 +760,27 @@ export default function ExamListPage() {
                   <textarea rows={2} value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
                 </div>
 
-                <div className="sm:col-span-2 flex items-center gap-2 pt-1">
-                  <input type="checkbox" id="is_published" checked={formData.is_published} onChange={(e: any) => setFormData({ ...formData, is_published: e.target.checked })} className="rounded accent-primary"/>
-                  <label htmlFor="is_published" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
-                    Publish to Student Portal and Examination timetable
-                  </label>
+                <div className="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center gap-4 pt-1">
+                  <div className="flex items-center gap-2">
+                    <input type="checkbox" id="allow_irregular" checked={Boolean(formData.allow_irregular)} onChange={(e: any) => setFormData({ ...formData, allow_irregular: e.target.checked })} className="rounded accent-primary"/>
+                    <label htmlFor="allow_irregular" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                      Allow Irregular / Older Session or Semester Retake Candidates
+                    </label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input type="checkbox" id="is_published" checked={formData.is_published} onChange={(e: any) => setFormData({ ...formData, is_published: e.target.checked })} className="rounded accent-primary"/>
+                    <label htmlFor="is_published" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                      Publish to Student Portal and Examination timetable
+                    </label>
+                  </div>
+                  {!editingExam && (
+                    <div className="flex items-center gap-2">
+                      <input type="checkbox" id="notify_exam_students" checked={Boolean(formData.notify_students)} onChange={(e: any) => setFormData({ ...formData, notify_students: e.target.checked })} className="rounded accent-primary"/>
+                      <label htmlFor="notify_exam_students" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                        Notify eligible students via SMS (Email fallback)
+                      </label>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -748,11 +793,9 @@ export default function ExamListPage() {
                 </button>
               </div>
             </form>
-          </div>
         </div>)}
 
-      {subjectsExam && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+      {subjectsExam && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 w-full shadow-xs overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="font-bold text-slate-900 dark:text-white text-base">
@@ -787,7 +830,7 @@ export default function ExamListPage() {
                   >
                     <option value="">Select Academic Subject</option>
                     {getScopedAcademicSubjects(subjectsExam).map((w: any) => {
-                      const sc = [w.department_name, w.class_name, w.section_name].filter(Boolean).join(' • ');
+                      const sc = [w.department_name, w.class_name, w.semester_name, w.section_name].filter(Boolean).join(' • ');
                       return (
                         <option key={w.id} value={w.id}>
                           {w.subject_name} ({w.subject_code}){sc ? ` — ${sc}` : ''}{w.primary_teacher_name ? ` • ${w.primary_teacher_name}` : ''}
@@ -829,7 +872,7 @@ export default function ExamListPage() {
                       examSubjects.map((es: any) => (
                         <tr key={es.id}>
                           <td className="px-3 py-2 font-semibold">{es.subject_name} <span className="text-[10px] font-mono text-slate-400">{es.subject_code}</span></td>
-                          <td className="px-3 py-2 text-[11px] text-slate-500">{[es.department_name, es.class_name, es.section_name].filter(Boolean).join(' • ') || 'All'}</td>
+                          <td className="px-3 py-2 text-[11px] text-slate-500">{[es.department_name, es.class_name, es.semester_name, es.section_name].filter(Boolean).join(' • ') || 'All'}</td>
                           <td className="px-3 py-2 text-[11px]">{es.teacher_name || <span className="text-slate-400">Unassigned</span>}</td>
                           <td className="px-3 py-2 font-mono">{es.full_marks} (Pass {es.pass_marks}){es.is_optional ? ' • Opt' : ''}</td>
                           <td className="px-3 py-2 text-right">
@@ -844,11 +887,9 @@ export default function ExamListPage() {
                 </table>
               </div>
             </div>
-          </div>
         </div>)}
 
-      {routineExam && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+      {routineExam && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-secondary/30 w-full shadow-xs overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="font-bold text-slate-900 dark:text-white text-base">
@@ -856,12 +897,12 @@ export default function ExamListPage() {
                 </h3>
                 <p className="text-[11px] text-slate-500">Schedule exam dates, start/end times, rooms, and connected academic subjects.</p>
               </div>
-              <button onClick={() => setRoutineExam(null)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+              <button type="button" onClick={() => setRoutineExam(null)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
                 <FiX className="text-lg"/>
               </button>
             </div>
 
-            <div className="p-6 space-y-4 overflow-y-auto">
+            <div className="p-6 space-y-4">
               <form onSubmit={handleSaveRoutine} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700">
                 <select
                   required
@@ -881,7 +922,7 @@ export default function ExamListPage() {
                 >
                   <option value="">Select Academic Subject *</option>
                   {getScopedAcademicSubjects(routineExam).map((w: any) => {
-                    const sc = [w.department_name, w.class_name, w.section_name].filter(Boolean).join(' • ');
+                    const sc = [w.department_name, w.class_name, w.semester_name, w.section_name].filter(Boolean).join(' • ');
                     return (
                       <option key={w.id} value={w.id}>
                         {w.subject_name} ({w.subject_code}){sc ? ` — ${sc}` : ''}
@@ -936,16 +977,16 @@ export default function ExamListPage() {
                 </table>
               </div>
             </div>
-          </div>
         </div>)}
 
-      {deleteTarget && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-sm p-5 space-y-3 shadow-xl">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Delete Examination</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              Delete <strong>{deleteTarget.name}</strong> and all linked routines, subject links, and exam fees?
-            </p>
-            <div className="flex justify-end gap-2 pt-2">
+      {deleteTarget && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Delete Examination</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Delete <strong>{deleteTarget.name}</strong> and all linked routines, subject links, and exam fees?
+              </p>
+            </div>
+            <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setDeleteTarget(null)} className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">
                 Cancel
               </button>
@@ -953,7 +994,6 @@ export default function ExamListPage() {
                 {deleting ? 'Deleting...' : 'Delete'}
               </button>
             </div>
-          </div>
         </div>)}
     </div>);
 }

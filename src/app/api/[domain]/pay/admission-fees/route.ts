@@ -42,7 +42,7 @@ export async function GET(request: any, context: any) {
         const appRes = await queryDb(`
       SELECT a.id, a.application_no, a.applicant_name, a.email, a.phone,
              a.status, a.admission_id, adm.title AS circular_title,
-             COALESCE(af.amount, 500.00) AS fee_amount,
+             COALESCE(af.amount, 0) AS fee_amount,
              COALESCE(af.currency, 'BDT') AS fee_currency
       FROM website_admission_applicants a
       LEFT JOIN website_admissions adm ON adm.id = a.admission_id
@@ -148,7 +148,7 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Admission fee invoice not found.' }, { status: 404 });
         }
         const inv = invRes.rows[0];
-        if (inv.payment_status === 'paid') {
+        if (['paid', 'completed'].includes(String(inv.payment_status || '').toLowerCase())) {
             return NextResponse.json({ success: false, error: 'Admission fee has already been settled.' }, { status: 400 });
         }
         const dueAmount = parseFloat(inv.amount);

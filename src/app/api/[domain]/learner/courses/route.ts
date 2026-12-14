@@ -114,7 +114,7 @@ export async function GET(request: any, context: any) {
         });
       }
 
-      const [contentsRes, playlistsRes, videosRes, filesRes, progressRes] = await Promise.all([
+      const [contentsRes, playlistsRes, videosRes, filesRes, progressRes, liveClassesRes] = await Promise.all([
         queryDb(
           `SELECT * FROM website_course_contents
            WHERE website_id = $1 AND course_id = $2 AND is_published = TRUE
@@ -147,6 +147,16 @@ export async function GET(request: any, context: any) {
            WHERE website_id = $1 AND course_id = $2 AND learner_id = $3`,
           [website.id, cid, enrollment.learner_id]
         ),
+        queryDb(
+          `SELECT lc.id, lc.title, lc.provider, lc.meeting_id, lc.meeting_password, lc.join_url,
+                  lc.start_time, lc.duration_minutes, lc.status,
+                  t.name AS teacher_name
+           FROM website_live_classes lc
+           LEFT JOIN website_teachers t ON t.id = lc.teacher_id
+           WHERE lc.website_id = $1 AND lc.course_id = $2 AND lc.status IN ('scheduled', 'live')
+           ORDER BY CASE WHEN lc.status = 'live' THEN 0 ELSE 1 END, lc.start_time ASC`,
+          [website.id, cid]
+        ),
       ]);
 
       const secureVideos = videosRes.rows.map((v: any) => buildSecureVideoForViewer(v, true));
@@ -160,10 +170,11 @@ export async function GET(request: any, context: any) {
         videos: secureVideos,
         files: filesRes.rows,
         progress: progressRes.rows,
+        live_classes: liveClassesRes.rows || [],
       });
     }
 
-    const [enrollmentsRes, paymentsRes, transactionsRes] = await Promise.all([
+    const [enrollmentsRes, paymentsRes, transactionsRes, liveClassesRes] = await Promise.all([
       queryDb(
         `SELECT e.*,
                 c.title, c.slug, c.description, c.thumbnail_url, c.level, c.duration_label, c.currency_code, c.price, c.is_free,
@@ -211,6 +222,25 @@ export async function GET(request: any, context: any) {
          ORDER BY pt.created_at DESC`,
         [website.id, learnerId || null, student?.id || null]
       ),
+      queryDb(
+        `SELECT DISTINCT lc.id, lc.course_id, lc.title, lc.provider, lc.meeting_id, lc.meeting_password,
+                lc.join_url, lc.start_time, lc.duration_minutes, lc.status,
+                c.title AS course_title, t.name AS teacher_name
+         FROM website_live_classes lc
+         JOIN website_courses c ON c.id = lc.course_id AND c.website_id = lc.website_id
+         JOIN website_course_enrollments e ON e.course_id = c.id AND e.website_id = c.website_id
+         LEFT JOIN website_course_learners l ON l.id = e.learner_id
+         LEFT JOIN website_teachers t ON t.id = lc.teacher_id
+         WHERE lc.website_id = $1
+           AND e.status IN ('active', 'completed')
+           AND lc.status IN ('scheduled', 'live')
+           AND (
+             ($2::bigint IS NOT NULL AND e.learner_id = $2)
+             OR ($3::bigint IS NOT NULL AND (e.student_id = $3 OR l.student_id = $3))
+           )
+         ORDER BY CASE WHEN lc.status = 'live' THEN 0 ELSE 1 END, lc.start_time ASC`,
+        [website.id, learnerId || null, student?.id || null]
+      ),
     ]);
 
     return NextResponse.json({
@@ -218,6 +248,7 @@ export async function GET(request: any, context: any) {
       enrollments: enrollmentsRes.rows,
       payments: paymentsRes.rows,
       transactions: transactionsRes.rows,
+      live_classes: liveClassesRes.rows || [],
     });
   } catch (err: any) {
     console.error('Learner courses GET error:', err);

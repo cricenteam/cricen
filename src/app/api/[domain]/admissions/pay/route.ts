@@ -36,7 +36,7 @@ export async function POST(request: any, context: any) {
             const appRes = await queryDb(`
               SELECT a.id, a.admission_id, a.application_no, a.applicant_name, a.email, a.phone, a.status,
                      c.title AS circular_title,
-                     COALESCE(af.amount, 500.00) AS fee_amount,
+                     COALESCE(af.amount, 0) AS fee_amount,
                      COALESCE(af.currency, 'BDT') AS fee_currency,
                      p.id AS payment_id, p.payment_status
               FROM website_admission_applicants a
@@ -49,7 +49,10 @@ export async function POST(request: any, context: any) {
                 return NextResponse.json({ success: false, error: 'Applicant record not found.' }, { status: 404 });
             }
             const applicant = appRes.rows[0];
-            const dueAmount = parseFloat(applicant.fee_amount || 500.00);
+            const dueAmount = Number(applicant.fee_amount ?? 0);
+            if (dueAmount <= 0) {
+                return NextResponse.json({ success: false, error: 'This admission circular has no application fee.' }, { status: 400 });
+            }
             const feeCurrency = applicant.fee_currency || 'BDT';
             const txnId = transaction_id || `CASH-ADM-${Date.now()}`;
             const invNo = `INV-ADM-${applicant.application_no}`;
@@ -147,7 +150,7 @@ export async function POST(request: any, context: any) {
 
         const appRes = await queryDb(`
           SELECT a.id, a.admission_id, a.application_no, a.applicant_name, a.email, a.phone,
-                 COALESCE(af.amount, 500.00) AS fee_amount,
+                 COALESCE(af.amount, 0) AS fee_amount,
                  COALESCE(af.currency, 'BDT') AS fee_currency,
                  p.invoice_no, p.payment_status
           FROM website_admission_applicants a
@@ -161,10 +164,13 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Applicant record not found.' }, { status: 404 });
         }
         const applicant = appRes.rows[0];
-        if (applicant.payment_status === 'paid') {
+        if (['paid', 'completed'].includes(String(applicant.payment_status || '').toLowerCase())) {
             return NextResponse.json({ success: false, error: 'Admission fee has already been settled.' }, { status: 400 });
         }
-        const dueAmount = parseFloat(applicant.fee_amount || 500.00);
+        const dueAmount = Number(applicant.fee_amount ?? 0);
+        if (dueAmount <= 0) {
+            return NextResponse.json({ success: false, error: 'This admission circular does not require an online application fee.' }, { status: 400 });
+        }
         const origin = new URL(request.url).origin;
         const result = await initiatePayment({
             websiteId: website.id,

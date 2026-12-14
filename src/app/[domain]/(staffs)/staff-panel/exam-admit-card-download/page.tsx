@@ -532,47 +532,45 @@ function AdmitCardDownloadContent() {
             </div>
 
             {previewItem && (
-                <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden my-6">
-                        <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
-                            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                                Admit Card: {previewItem.student_name || previewItem.applicant_name}
-                            </h3>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={handleDownloadJpeg}
-                                    disabled={isExporting}
-                                    className="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer"
-                                >
-                                    Export JPEG
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={handleDownloadPdf}
-                                    disabled={isExporting}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
-                                >
-                                    <FiDownload /> Download PDF
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setPreviewItem(null)}
-                                    className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
-                                >
-                                    <FiX />
-                                </button>
-                            </div>
+                <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-xl w-full shadow-xs overflow-hidden">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                            Admit Card: {previewItem.student_name || previewItem.applicant_name}
+                        </h3>
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={handleDownloadJpeg}
+                                disabled={isExporting}
+                                className="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer"
+                            >
+                                Export JPEG
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleDownloadPdf}
+                                disabled={isExporting}
+                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
+                            >
+                                <FiDownload /> Download PDF
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setPreviewItem(null)}
+                                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                            >
+                                <FiX />
+                            </button>
                         </div>
+                    </div>
 
-                        <div className="p-6 bg-slate-100 dark:bg-slate-950 flex justify-center overflow-auto max-h-[75vh]">
-                            <div ref={printRef} className="bg-white shadow-lg" style={{ width: '595px', minHeight: '720px' }}>
-                                <DocumentTemplateRenderer
-                                    template={activeTemplate}
-                                    side="front"
-                                    replacements={buildAdmitReplacements(previewItem)}
-                                />
-                            </div>
+                    <div className="p-6 bg-slate-100 dark:bg-slate-950 flex justify-center overflow-auto">
+                        <div ref={printRef} className="bg-white shadow-lg" style={{ width: '595px', minHeight: '720px' }}>
+                            <DocumentTemplateRenderer
+                                template={activeTemplate}
+                                side="front"
+                                replacements={buildAdmitReplacements(previewItem)}
+                            />
                         </div>
                     </div>
                 </div>

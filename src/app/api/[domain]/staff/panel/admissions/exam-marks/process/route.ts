@@ -10,13 +10,13 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json().catch(() => ({}));
-        const { admission_id, mark_unselected_as = 'rejected' } = body;
+        const { admission_id, mark_unselected_as = 'rejected', admit_count, limit } = body;
         if (!admission_id) {
             return NextResponse.json({ success: false, error: 'admission_id is required.' }, { status: 400 });
         }
         const admId = parseInt(admission_id, 10);
         const circularRes = await queryDb(`
-      SELECT a.id, a.title, a.capacity, a.selection_method,
+      SELECT a.id, a.title, a.capacity, a.selection_method, a.is_result_published,
              c.id AS class_id, c.name AS class_name, c.max_seats AS class_max_seats
       FROM website_admissions a
       LEFT JOIN website_classes c ON c.id = a.class_id
@@ -28,7 +28,9 @@ export async function POST(request: any, context: any) {
         const circular = circularRes.rows[0];
         const circCapacity = parseInt(circular.capacity, 10) || 50;
         const classMaxSeats = circular.class_max_seats ? parseInt(circular.class_max_seats, 10) : circCapacity;
-        const effectiveSeats = Math.min(circCapacity, classMaxSeats);
+        const defaultSeats = Math.min(circCapacity, classMaxSeats);
+        const requestedSeats = parseInt(String(admit_count || limit || 0), 10);
+        const effectiveSeats = requestedSeats > 0 ? requestedSeats : defaultSeats;
         let applicantsRes;
         if (circular.selection_method === 'merit') {
             applicantsRes = await queryDb(`
@@ -43,7 +45,7 @@ export async function POST(request: any, context: any) {
         FROM website_admission_applicants a
         LEFT JOIN website_admission_applicant_info inf ON inf.applicant_id = a.id
         WHERE a.admission_id = $1 AND a.website_id = $2
-          AND a.status = 'completed'
+          AND a.status IN ('completed', 'submitted', 'selected', 'accepted', 'rejected')
         ORDER BY score DESC NULLS LAST, a.created_at ASC
       `, [admId, auth.website.id]);
         }
@@ -56,13 +58,13 @@ export async function POST(request: any, context: any) {
           WHERE m.applicant_id = a.id AND m.admission_id = $1
         ), 0),
         updated_at = CURRENT_TIMESTAMP
-        WHERE a.admission_id = $1 AND a.website_id = $2 AND a.status = 'completed'
+        WHERE a.admission_id = $1 AND a.website_id = $2 AND a.status IN ('completed', 'submitted', 'selected', 'accepted', 'rejected')
       `, [admId, auth.website.id]);
             applicantsRes = await queryDb(`
         SELECT a.id, a.application_no, a.exam_roll, a.applicant_name, a.score
         FROM website_admission_applicants a
         WHERE a.admission_id = $1 AND a.website_id = $2
-          AND a.status = 'completed'
+          AND a.status IN ('completed', 'submitted', 'selected', 'accepted', 'rejected')
         ORDER BY a.score DESC NULLS LAST, a.created_at ASC
       `, [admId, auth.website.id]);
         }
@@ -90,7 +92,7 @@ export async function POST(request: any, context: any) {
         `, [
                     rank,
                     staffId,
-                    `Auto-selected on merit (Rank #${rank}, Score: ${app.score || 0})`,
+                    `Selected on merit (Rank #${rank}, Score: ${app.score || 0})`,
                     app.id
                 ]);
                 await queryDb(`
@@ -99,7 +101,7 @@ export async function POST(request: any, context: any) {
             score, merit_position, selection_status, remarks, is_published, published_by_staff_id
           ) VALUES (
             $1, $2, $3, $4, $5,
-            $6, $7, 'selected', $8, true, $9
+            $6, $7, 'selected', $8, $9, $10
           )
           ON CONFLICT (admission_id, applicant_id) DO UPDATE SET
             roll_no = EXCLUDED.roll_no,
@@ -108,7 +110,7 @@ export async function POST(request: any, context: any) {
             merit_position = EXCLUDED.merit_position,
             selection_status = 'selected',
             remarks = EXCLUDED.remarks,
-            is_published = true,
+            is_published = EXCLUDED.is_published,
             updated_at = CURRENT_TIMESTAMP
         `, [
                     auth.website.id,
@@ -118,7 +120,8 @@ export async function POST(request: any, context: any) {
                     app.applicant_name,
                     app.score || 0.00,
                     rank,
-                    `Auto-selected on merit (Rank #${rank})`,
+                    `Selected on merit (Rank #${rank})`,
+                    Boolean(circular.is_result_published),
                     staffId
                 ]);
                 rank++;

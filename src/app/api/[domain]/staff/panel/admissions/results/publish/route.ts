@@ -1,20 +1,15 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import {
     getAdmissionActionPermissions,
     resolveStaffActorId,
     verifyAdmissionStaffAccess,
 } from 'src/lib/middleware/admission-auth';
-import { hashPassword } from 'src/lib/middleware/students';
+import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import {
     fetchAdmissionResultsCache,
     invalidateAdmissionsCache,
-    invalidateStudentExitsCache,
-    invalidateStudentFilterMetadataCache,
-    invalidateStudentIdsCache,
-    invalidateStudentsCache,
-    invalidateStudentVerifyCache,
 } from 'src/lib/redis/redisClient';
 export const dynamic = 'force-dynamic';
 export async function enrollSelectedApplicant({ websiteId, circular, applicant, meritPosition }: any) {
@@ -198,6 +193,7 @@ export async function autoPublishDueResults(websiteId: any) {
             score = EXCLUDED.score,
             merit_position = EXCLUDED.merit_position,
             is_published = true,
+            published_at = CURRENT_TIMESTAMP,
             updated_at = CURRENT_TIMESTAMP
         `, [
                     websiteId,
@@ -209,12 +205,6 @@ export async function autoPublishDueResults(websiteId: any) {
                     cand.score || 0.00,
                     cand.selection_notes || 'Selected in Official Merit Intake'
                 ]);
-                await enrollSelectedApplicant({
-                    websiteId,
-                    circular: circ,
-                    applicant: cand,
-                    meritPosition: merit
-                });
                 merit++;
             }
             await queryDb(`
@@ -226,14 +216,7 @@ export async function autoPublishDueResults(websiteId: any) {
       `, [circ.id, websiteId]);
         }
         if (dueRes.rows.length > 0) {
-            await Promise.all([
-                invalidateAdmissionsCache(websiteId),
-                invalidateStudentsCache(websiteId),
-                invalidateStudentVerifyCache(websiteId),
-                invalidateStudentFilterMetadataCache(websiteId),
-                invalidateStudentIdsCache(websiteId),
-                invalidateStudentExitsCache(websiteId),
-            ]).catch(() => {});
+            await invalidateAdmissionsCache(websiteId).catch(() => {});
         }
     }
     catch (err: any) {
@@ -248,13 +231,13 @@ export async function POST(request: any, context: any) {
         }
         const body = await request.json().catch(() => ({}));
         const admission_id = body.admission_id || body.circular_id;
-        const { remarks_template = 'Selected in Official Merit Intake' } = body;
+        const { remarks_template = 'Selected in Official Merit Intake', notify_applicants = true } = body;
         if (!admission_id) {
             return NextResponse.json({ success: false, error: 'admission_id or circular_id is required.' }, { status: 400 });
         }
         const admId = parseInt(admission_id, 10);
         const admCheck = await queryDb(`
-      SELECT id, title, department_id, class_id, session_id
+      SELECT id, title, department_id, class_id, session_id, semester_id
       FROM website_admissions
       WHERE id = $1 AND website_id = $2
     `, [admId, auth.website.id]);
@@ -265,22 +248,10 @@ export async function POST(request: any, context: any) {
         const staffId = resolveStaffActorId(auth);
         const selectedRes = await queryDb(`
       SELECT a.id, a.application_no, a.exam_roll, a.applicant_name, a.score,
-             a.selection_notes, a.email, a.phone, a.merit_position,
-             inf.data AS info_data,
-             g.data AS guardian_data,
-             addr.data AS address_data,
-             a.enrolled_student_id,
-             img.photo_url,
-             img.photo_public_id,
-             img.signature_url,
-             img.signature_public_id
+             a.selection_notes, a.email, a.phone, a.merit_position
       FROM website_admission_applicants a
-      LEFT JOIN website_admission_applicant_info inf ON inf.applicant_id = a.id
-      LEFT JOIN website_admission_applicant_guardians g ON g.applicant_id = a.id
-      LEFT JOIN website_admission_applicant_addresses addr ON addr.applicant_id = a.id
-      LEFT JOIN website_admission_applicant_images img ON img.applicant_id = a.id
       WHERE a.website_id = $1 AND a.admission_id = $2 AND a.status IN ('selected', 'accepted', 'enrolled')
-      ORDER BY a.score DESC NULLS LAST, a.created_at ASC
+      ORDER BY a.merit_position ASC NULLS LAST, a.score DESC NULLS LAST, a.created_at ASC
     `, [auth.website.id, admId]);
         if (selectedRes.rows.length === 0) {
             return NextResponse.json({
@@ -288,66 +259,78 @@ export async function POST(request: any, context: any) {
                 error: 'No accepted/selected candidates found for this circular. Please select candidates before publishing results.'
             }, { status: 400 });
         }
-        await queryDb(`
-      DELETE FROM website_admission_results
-      WHERE website_id = $1 AND admission_id = $2
-    `, [auth.website.id, admId]);
-        let merit = 1;
-        let enrolledCount = 0;
-        for (const cand of selectedRes.rows) {
-            await queryDb(`
-        INSERT INTO website_admission_results (
-          website_id, admission_id, applicant_id, roll_no, applicant_name,
-          merit_position, score, selection_status, remarks, is_published,
-          published_by_staff_id, published_at
-        ) VALUES (
-          $1, $2, $3, $4, $5,
-          $6, $7, 'selected', $8, true,
-          $9, CURRENT_TIMESTAMP
-        )
-      `, [
-                auth.website.id,
-                admId,
-                cand.id,
-                cand.exam_roll || `ROL-${cand.id}`,
-                cand.applicant_name,
-                merit,
-                cand.score || 0.00,
-                cand.selection_notes || remarks_template,
-                staffId
-            ]);
-            const enrolledStudentId = await enrollSelectedApplicant({
-                websiteId: auth.website.id,
-                circular,
-                applicant: cand,
-                meritPosition: merit
-            });
-            if (enrolledStudentId) {
-                enrolledCount++;
+
+        await withTransaction(async (txQuery) => {
+            await txQuery(`DELETE FROM website_admission_results WHERE website_id = $1 AND admission_id = $2`, [auth.website.id, admId]);
+            let merit = 1;
+            for (const cand of selectedRes.rows) {
+                await txQuery(`
+          INSERT INTO website_admission_results (
+            website_id, admission_id, applicant_id, roll_no, applicant_name,
+            merit_position, score, selection_status, remarks, is_published,
+            published_by_staff_id, published_at
+          ) VALUES (
+            $1, $2, $3, $4, $5,
+            $6, $7, 'selected', $8, true,
+            $9, CURRENT_TIMESTAMP
+          )
+        `, [
+                    auth.website.id,
+                    admId,
+                    cand.id,
+                    cand.exam_roll || `ROL-${cand.id}`,
+                    cand.applicant_name,
+                    merit,
+                    cand.score || 0.00,
+                    cand.selection_notes || remarks_template,
+                    staffId
+                ]);
+                merit++;
             }
-            merit++;
+            await txQuery(`
+        UPDATE website_admissions
+        SET is_result_published = TRUE,
+            result_published_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1 AND website_id = $2
+      `, [admId, auth.website.id]);
+        });
+
+        let smsNotified = 0;
+        let emailNotified = 0;
+        if (notify_applicants) {
+            let meritRank = 1;
+            for (const cand of selectedRes.rows) {
+                if (cand.phone || cand.email) {
+                    const msg = `Congratulations ${cand.applicant_name}! Results for ${circular.title} are published. You are selected (Merit Rank #${meritRank}, App #${cand.application_no}). Visit the Applicant Portal for admission instructions.`;
+                    const notifyRes = await notifyRecipientWithSmsFallback({
+                        websiteId: auth.website.id,
+                        websiteName: auth.website.name || 'Campus Admissions',
+                        phone: cand.phone,
+                        email: cand.email,
+                        recipientName: cand.applicant_name,
+                        recipientType: 'applicant',
+                        recipientId: cand.id,
+                        purpose: 'admission_result',
+                        smsMessage: msg,
+                        emailSubject: `${circular.title} — Admission Result Published`,
+                        emailParagraphs: [msg],
+                    }).catch(() => ({ channel: 'none' }));
+                    if (notifyRes.channel === 'sms') smsNotified++;
+                    else if (notifyRes.channel === 'email') emailNotified++;
+                }
+                meritRank++;
+            }
         }
-        await queryDb(`
-      UPDATE website_admissions
-      SET is_result_published = TRUE,
-          result_published_at = CURRENT_TIMESTAMP,
-          updated_at = CURRENT_TIMESTAMP
-      WHERE id = $1 AND website_id = $2
-    `, [admId, auth.website.id]);
-        await Promise.all([
-            invalidateAdmissionsCache(auth.website.id),
-            invalidateStudentsCache(auth.website.id),
-            invalidateStudentVerifyCache(auth.website.id),
-            invalidateStudentFilterMetadataCache(auth.website.id),
-            invalidateStudentIdsCache(auth.website.id),
-            invalidateStudentExitsCache(auth.website.id),
-        ]).catch(() => {});
+
+        await invalidateAdmissionsCache(auth.website.id).catch(() => {});
         return NextResponse.json({
             success: true,
-            message: `Results published for ${selectedRes.rows.length} candidates. Registered ${enrolledCount} students into website_students.`,
+            message: `Results published for ${selectedRes.rows.length} selected candidates. You can now admit a chosen number of students from Admission Enrollment.`,
             published_count: selectedRes.rows.length,
-            enrolled_count: enrolledCount,
-            circular: circular
+            enrolled_count: 0,
+            notified: { sms: smsNotified, email: emailNotified },
+            circular
         });
     }
     catch (error: any) {

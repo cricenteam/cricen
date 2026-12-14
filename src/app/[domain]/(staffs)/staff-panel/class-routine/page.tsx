@@ -9,6 +9,7 @@ function formatScopeTags(item: any, labels: any, enabledDimensions?: string[]) {
     const tags: string[] = [];
     if ((!allowed || allowed.has('department')) && item.department_name) tags.push(`${labels?.department || 'Dept'}: ${item.department_name}`);
     if ((!allowed || allowed.has('session')) && item.session_name) tags.push(`${labels?.session || 'Session'}: ${item.session_name}`);
+    if ((!allowed || allowed.has('semester')) && item.semester_name) tags.push(`${labels?.semester || 'Semester'}: ${item.semester_name}`);
     if ((!allowed || allowed.has('class')) && item.class_name) tags.push(`${labels?.class || 'Class'}: ${item.class_name}`);
     if ((!allowed || allowed.has('section')) && item.section_name) tags.push(`${labels?.section || 'Section'}: ${item.section_name}`);
     return tags;
@@ -29,6 +30,7 @@ export default function ClassRoutinePage() {
     const [teachers, setTeachers] = useState<any[]>([]);
     const [departments, setDepartments] = useState<any[]>([]);
     const [sessions, setSessions] = useState<any[]>([]);
+    const [semesters, setSemesters] = useState<any[]>([]);
     const [classes, setClasses] = useState<any[]>([]);
     const [sections, setSections] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -37,6 +39,7 @@ export default function ClassRoutinePage() {
     const [filters, setFilters] = useState({
         department_id: '',
         session_id: '',
+        semester_id: '',
         class_id: '',
         section_id: '',
         teacher_id: '',
@@ -79,6 +82,7 @@ export default function ClassRoutinePage() {
                 setTeachers(data.teachers || []);
                 setDepartments(data.departments || []);
                 setSessions(data.sessions || []);
+                setSemesters(data.semesters || []);
                 setClasses(data.classes || []);
                 setSections(data.sections || []);
             } else {
@@ -99,6 +103,7 @@ export default function ClassRoutinePage() {
     const labels = academicConfig?.labels || {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     };
@@ -118,6 +123,7 @@ export default function ClassRoutinePage() {
         return routines.filter((r: any) => {
             if (filters.department_id && String(r.department_id || '') !== filters.department_id) return false;
             if (filters.session_id && String(r.session_id || '') !== filters.session_id) return false;
+            if (filters.semester_id && String(r.semester_id || '') !== filters.semester_id) return false;
             if (filters.class_id && String(r.class_id || '') !== filters.class_id) return false;
             if (filters.section_id && String(r.section_id || '') !== filters.section_id) return false;
             if (filters.teacher_id && String(r.teacher_id || '') !== filters.teacher_id) return false;
@@ -247,6 +253,7 @@ export default function ClassRoutinePage() {
     const getDimensionOptions = (dim: string) => {
         if (dim === 'department') return departments;
         if (dim === 'session') return sessions;
+        if (dim === 'semester') return semesters;
         if (dim === 'class') return classes;
         return sections;
     };
@@ -326,6 +333,204 @@ export default function ClassRoutinePage() {
                 <div className="p-3 rounded bg-primary/5 border border-primary/25 text-primary-dark dark:text-primary-light text-xs flex items-center justify-between">
                     <span>{errorMsg}</span>
                     <button type="button" onClick={() => setErrorMsg('')} className="cursor-pointer"><FiX className="w-3.5 h-3.5" /></button>
+                </div>
+            )}
+
+            {isModalOpen && (
+                <div className="bg-white dark:bg-slate-900 rounded border border-primary/30 w-full shadow-xs overflow-hidden">
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                            {editingRoutine ? 'Edit Routine Slot' : 'Add Routine Slot'}
+                        </h2>
+                        <button type="button" onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+                            <FiX className="w-4 h-4" />
+                        </button>
+                    </div>
+                    <form onSubmit={handleSubmit} className="p-4 space-y-3.5">
+                        {errorMsg && (
+                            <div className="p-3 rounded bg-primary/5 border border-primary/25 text-primary-dark dark:text-primary-light text-xs">
+                                {errorMsg}
+                            </div>
+                        )}
+
+                        <div>
+                            <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Academic Subject</label>
+                            <select
+                                required
+                                value={formData.academic_subject_id}
+                                onChange={(e) => setFormData({ ...formData, academic_subject_id: e.target.value })}
+                                className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                            >
+                                <option value="">Select Academic Subject</option>
+                                {academicSubjects.map((a: any) => (
+                                    <option key={a.id} value={String(a.id)}>
+                                        {a.subject_name} ({a.subject_code}) — {formatScopeTags(a, labels, enabledDimensions).join(' • ')}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Day</label>
+                                <select
+                                    required
+                                    value={formData.day_id}
+                                    onChange={(e) => {
+                                        const newDayId = e.target.value;
+                                        const firstForDay = periods.find((p: any) => String(p.day_id) === newDayId);
+                                        setFormData({
+                                            ...formData,
+                                            day_id: newDayId,
+                                            period_id: firstForDay ? String(firstForDay.id) : '',
+                                        });
+                                    }}
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                >
+                                    <option value="">Select Day</option>
+                                    {days.map((d: any) => (
+                                        <option key={d.id} value={String(d.id)}>{d.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <div className="flex items-center justify-between mb-1">
+                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300">Period</label>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCreatePeriodInline(!createPeriodInline)}
+                                        className="text-[11px] text-primary dark:text-primary-light hover:underline cursor-pointer"
+                                    >
+                                        {createPeriodInline ? 'Choose existing' : 'New period'}
+                                    </button>
+                                </div>
+                                {!createPeriodInline ? (
+                                    <select
+                                        required
+                                        value={formData.period_id}
+                                        onChange={(e) => setFormData({ ...formData, period_id: e.target.value })}
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    >
+                                        <option value="">Select Period</option>
+                                        {dayPeriods.map((p: any) => (
+                                            <option key={p.id} value={String(p.id)}>
+                                                {p.name} ({p.start_time} - {p.end_time})
+                                            </option>
+                                        ))}
+                                    </select>
+                                ) : (
+                                    <input
+                                        type="text"
+                                        required
+                                        value={formData.new_period_name}
+                                        onChange={(e) => setFormData({ ...formData, new_period_name: e.target.value })}
+                                        aria-label="New period name"
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    />
+                                )}
+                            </div>
+
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    Teacher Override
+                                </label>
+                                <select
+                                    value={formData.teacher_id}
+                                    onChange={(e) => setFormData({ ...formData, teacher_id: e.target.value })}
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                >
+                                    <option value="">
+                                        {selectedAcademicSubject?.default_teacher_name
+                                            ? `Default (${selectedAcademicSubject.default_teacher_name})`
+                                            : 'Use Subject Default'}
+                                    </option>
+                                    {teachers.map((t: any) => (
+                                        <option key={t.id} value={String(t.id)}>{t.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Room Number</label>
+                                <input
+                                    type="text"
+                                    value={formData.room_number}
+                                    onChange={(e) => setFormData({ ...formData, room_number: e.target.value })}
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                />
+                            </div>
+                        </div>
+
+                        {createPeriodInline && (
+                            <div className="grid grid-cols-2 gap-3 p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+                                <div>
+                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Start Time</label>
+                                    <input
+                                        type="time"
+                                        required
+                                        value={formData.new_period_start}
+                                        onChange={(e) => setFormData({ ...formData, new_period_start: e.target.value })}
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">End Time</label>
+                                    <input
+                                        type="time"
+                                        required
+                                        value={formData.new_period_end}
+                                        onChange={(e) => setFormData({ ...formData, new_period_end: e.target.value })}
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="flex justify-end gap-2 pt-2">
+                            <button
+                                type="button"
+                                onClick={() => setIsModalOpen(false)}
+                                className="px-3.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={submitting}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
+                            >
+                                <FiCheck className="w-3.5 h-3.5" />
+                                <span>{submitting ? 'Saving...' : 'Save Slot'}</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
+
+            {deleteId && (
+                <div className="bg-white dark:bg-slate-900 rounded border border-primary/30 w-full p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                    <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete Routine Slot</h3>
+                        <p className="text-xs text-slate-600 dark:text-slate-400">Are you sure you want to remove this class routine entry?</p>
+                    </div>
+                    <div className="flex justify-end gap-2 shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => setDeleteId(null)}
+                            className="px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleDelete}
+                            disabled={deleting}
+                            className="px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
+                        >
+                            {deleting ? 'Deleting...' : 'Confirm Delete'}
+                        </button>
+                    </div>
                 </div>
             )}
 
@@ -531,206 +736,6 @@ export default function ClassRoutinePage() {
                 </div>
             )}
 
-            {isModalOpen && (
-                <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-xl overflow-hidden">
-                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                                {editingRoutine ? 'Edit Routine Slot' : 'Add Routine Slot'}
-                            </h2>
-                            <button type="button" onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
-                                <FiX className="w-4 h-4" />
-                            </button>
-                        </div>
-                        <form onSubmit={handleSubmit} className="p-4 space-y-3.5">
-                            {errorMsg && (
-                                <div className="p-3 rounded bg-primary/5 border border-primary/25 text-primary-dark dark:text-primary-light text-xs">
-                                    {errorMsg}
-                                </div>
-                            )}
-
-                            <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Academic Subject</label>
-                                <select
-                                    required
-                                    value={formData.academic_subject_id}
-                                    onChange={(e) => setFormData({ ...formData, academic_subject_id: e.target.value })}
-                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                >
-                                    <option value="">Select Academic Subject</option>
-                                    {academicSubjects.map((a: any) => (
-                                        <option key={a.id} value={String(a.id)}>
-                                            {a.subject_name} ({a.subject_code}) — {formatScopeTags(a, labels, enabledDimensions).join(' • ')}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Day</label>
-                                    <select
-                                        required
-                                        value={formData.day_id}
-                                        onChange={(e) => {
-                                            const newDayId = e.target.value;
-                                            const firstForDay = periods.find((p: any) => String(p.day_id) === newDayId);
-                                            setFormData({
-                                                ...formData,
-                                                day_id: newDayId,
-                                                period_id: firstForDay ? String(firstForDay.id) : '',
-                                            });
-                                        }}
-                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                    >
-                                        <option value="">Select Day</option>
-                                        {days.map((d: any) => (
-                                            <option key={d.id} value={String(d.id)}>{d.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <div className="flex items-center justify-between mb-1">
-                                        <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300">Period</label>
-                                        <button
-                                            type="button"
-                                            onClick={() => setCreatePeriodInline(!createPeriodInline)}
-                                            className="text-[11px] text-primary dark:text-primary-light hover:underline cursor-pointer"
-                                        >
-                                            {createPeriodInline ? 'Choose existing' : 'New period'}
-                                        </button>
-                                    </div>
-                                    {!createPeriodInline ? (
-                                        <select
-                                            required
-                                            value={formData.period_id}
-                                            onChange={(e) => setFormData({ ...formData, period_id: e.target.value })}
-                                            className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                        >
-                                            <option value="">Select Period</option>
-                                            {dayPeriods.map((p: any) => (
-                                                <option key={p.id} value={String(p.id)}>
-                                                    {p.name} ({p.start_time} - {p.end_time})
-                                                </option>
-                                            ))}
-                                        </select>
-                                    ) : (
-                                        <input
-                                            type="text"
-                                            required
-                                            value={formData.new_period_name}
-                                            onChange={(e) => setFormData({ ...formData, new_period_name: e.target.value })}
-                                            aria-label="New period name"
-                                            className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                        />
-                                    )}
-                                </div>
-                            </div>
-
-                            {createPeriodInline && (
-                                <div className="grid grid-cols-2 gap-3 p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
-                                    <div>
-                                        <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Start Time</label>
-                                        <input
-                                            type="time"
-                                            required
-                                            value={formData.new_period_start}
-                                            onChange={(e) => setFormData({ ...formData, new_period_start: e.target.value })}
-                                            className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">End Time</label>
-                                        <input
-                                            type="time"
-                                            required
-                                            value={formData.new_period_end}
-                                            onChange={(e) => setFormData({ ...formData, new_period_end: e.target.value })}
-                                            className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                        />
-                                    </div>
-                                </div>
-                            )}
-
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Teacher Override
-                                    </label>
-                                    <select
-                                        value={formData.teacher_id}
-                                        onChange={(e) => setFormData({ ...formData, teacher_id: e.target.value })}
-                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                    >
-                                        <option value="">
-                                            {selectedAcademicSubject?.default_teacher_name
-                                                ? `Default (${selectedAcademicSubject.default_teacher_name})`
-                                                : 'Use Subject Default'}
-                                        </option>
-                                        {teachers.map((t: any) => (
-                                            <option key={t.id} value={String(t.id)}>{t.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Room Number</label>
-                                    <input
-                                        type="text"
-                                        value={formData.room_number}
-                                        onChange={(e) => setFormData({ ...formData, room_number: e.target.value })}
-                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsModalOpen(false)}
-                                    className="px-3.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={submitting}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
-                                >
-                                    <FiCheck className="w-3.5 h-3.5" />
-                                    <span>{submitting ? 'Saving...' : 'Save Slot'}</span>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-
-            {deleteId && (
-                <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full max-w-sm p-4 space-y-3 shadow-xl">
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete Routine Slot</h3>
-                        <p className="text-xs text-slate-600 dark:text-slate-400">Are you sure you want to remove this class routine entry?</p>
-                        <div className="flex justify-end gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setDeleteId(null)}
-                                className="px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleDelete}
-                                disabled={deleting}
-                                className="px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
-                            >
-                                {deleting ? 'Deleting...' : 'Delete'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }

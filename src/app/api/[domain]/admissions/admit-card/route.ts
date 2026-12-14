@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
+import { authenticateApplicant } from 'src/lib/middleware/applicant';
 export const dynamic = 'force-dynamic';
 export async function GET(request: any, context: any) {
     try {
@@ -44,7 +45,6 @@ export async function GET(request: any, context: any) {
           a.application_no ILIKE $2
           OR a.exam_roll ILIKE $2
           OR a.roll_no ILIKE $2
-          OR LOWER(a.email) = LOWER($2)
         )
     `;
         const params = [website.id, query];

@@ -5,6 +5,7 @@ import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { checkInstitutionEmailAvailability } from 'src/lib/database/emailUniqueness';
 import { validateSubmissionPayload } from '@/lib/form-criteria-engine';
 import { notifyStaffAllowed } from 'src/lib/notifications/service';
+import { authenticateApplicant } from 'src/lib/middleware/applicant';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -195,6 +196,12 @@ export async function POST(request: any, context: any) {
             addresses: addressData
         };
         const result = await withTenantTransaction(website.id, async (client: any) => {
+            await client.query(`SELECT pg_advisory_xact_lock($1, 9101)`, [Number(website.id)]);
+            const authedApplicant = await authenticateApplicant(request, website.id).catch(() => null);
+            const accLookup = !authedApplicant
+                ? await client.query(`SELECT id FROM website_applicant_accounts WHERE website_id = $1 AND LOWER(TRIM(email)) = $2 LIMIT 1`, [website.id, cleanEmail])
+                : { rows: [{ id: authedApplicant.id }] };
+            const linkedAccountId = accLookup.rows[0]?.id || null;
             const validation = await validateSubmissionPayload({
                 clientOrPool: client,
                 websiteId: website.id,
@@ -209,6 +216,8 @@ export async function POST(request: any, context: any) {
                 valError.errors = validation.errors;
                 throw valError;
             }
+            const feeAmount = circular.fee_amount !== null && circular.fee_amount !== undefined ? Math.max(0, parseFloat(circular.fee_amount)) : 0;
+            const initialStatus = feeAmount > 0 ? 'unpaid' : 'submitted';
             let applicant;
             let appNumber;
             if (existingAppCheck.rows.length > 0) {
@@ -222,9 +231,10 @@ export async function POST(request: any, context: any) {
               phone = $3,
               gender = $4,
               date_of_birth = $5,
-              status = 'unpaid',
+              applicant_account_id = COALESCE(applicant_account_id, $6),
+              status = $7,
               updated_at = CURRENT_TIMESTAMP
-          WHERE id = $6 AND website_id = $7
+          WHERE id = $8 AND website_id = $9
           RETURNING *
         `, [
                     candidateName,
@@ -232,33 +242,37 @@ export async function POST(request: any, context: any) {
                     phone.trim(),
                     resolvedGender,
                     resolvedDob,
+                    linkedAccountId,
+                    initialStatus,
                     existing.id,
                     website.id
                 ]);
                 applicant = updateRes.rows[0];
             }
             else {
-                const countRes = await client.query(`SELECT COUNT(*)::int AS count FROM website_admission_applicants WHERE website_id = $1`, [website.id]);
-                const seq = (countRes.rows[0].count || 0) + 1001;
+                const countRes = await client.query(`SELECT COALESCE(MAX(id), 0)::bigint AS max_id, COUNT(*)::int AS count FROM website_admission_applicants WHERE website_id = $1`, [website.id]);
+                const seq = Math.max(Number(countRes.rows[0].count || 0), Number(countRes.rows[0].max_id || 0)) + 1001;
                 const year = new Date().getFullYear();
                 appNumber = `APP-${year}-${seq}`;
                 const insertApp = await client.query(`
           INSERT INTO website_admission_applicants (
-            website_id, admission_id, application_no, applicant_name, name, email,
+            website_id, admission_id, applicant_account_id, application_no, applicant_name, name, email,
             phone, gender, date_of_birth, status
           ) VALUES (
-            $1, $2, $3, $4, $4, $5,
-            $6, $7, $8, 'unpaid'
+            $1, $2, $3, $4, $5, $5, $6,
+            $7, $8, $9, $10
           ) RETURNING *
         `, [
                     website.id,
                     admId,
+                    linkedAccountId,
                     appNumber,
                     candidateName,
                     cleanEmail,
                     phone.trim(),
                     resolvedGender,
-                    resolvedDob
+                    resolvedDob,
+                    initialStatus
                 ]);
                 applicant = insertApp.rows[0];
             }
@@ -283,12 +297,12 @@ export async function POST(request: any, context: any) {
           data = website_admission_applicant_addresses.data || EXCLUDED.data,
           updated_at = CURRENT_TIMESTAMP
       `, [website.id, applicant.id, JSON.stringify(addressData)]);
-            const feeAmount = parseFloat(circular.fee_amount) || 500.00;
             const feeCurrency = circular.fee_currency || 'BDT';
-            const invoiceRef = `INV-ADM-${appNumber}`;
-            const existingPayment = await client.query(`SELECT id, payment_status FROM website_admission_fee_payments WHERE applicant_id = $1 AND website_id = $2 LIMIT 1`, [applicant.id, website.id]);
-            if (existingPayment.rows.length === 0) {
-                await client.query(`
+            const invoiceRef = feeAmount > 0 ? `INV-ADM-${appNumber}` : null;
+            if (feeAmount > 0) {
+                const existingPayment = await client.query(`SELECT id, payment_status FROM website_admission_fee_payments WHERE applicant_id = $1 AND website_id = $2 LIMIT 1`, [applicant.id, website.id]);
+                if (existingPayment.rows.length === 0) {
+                    await client.query(`
           INSERT INTO website_admission_fee_payments (
             website_id, applicant_id, admission_id,
             gateway_code, amount, currency, transaction_id, payment_status, invoice_no
@@ -297,13 +311,14 @@ export async function POST(request: any, context: any) {
             'online', $4, $5, NULL, 'pending', $6
           )
         `, [
-                    website.id,
-                    applicant.id,
-                    admId,
-                    feeAmount,
-                    feeCurrency,
-                    invoiceRef
-                ]);
+                        website.id,
+                        applicant.id,
+                        admId,
+                        feeAmount,
+                        feeCurrency,
+                        invoiceRef
+                    ]);
+                }
             }
             if (verifiedCheck && verifiedCheck.rows && verifiedCheck.rows.length > 0) {
                 await client.query(`DELETE FROM website_email_verifications WHERE id = $1`, [verifiedCheck.rows[0].id]);
@@ -328,7 +343,9 @@ export async function POST(request: any, context: any) {
         });
         return NextResponse.json({
             success: true,
-            message: 'Admission application registered successfully. Please proceed with payment.',
+            message: result.feeAmount > 0
+                ? 'Admission application registered successfully. Please proceed with payment.'
+                : 'Admission application submitted successfully.',
             applicant_id: result.applicant.id,
             application_number: result.appNumber,
             fee_amount: result.feeAmount,
@@ -342,13 +359,13 @@ export async function POST(request: any, context: any) {
                 phone: result.applicant.phone,
                 fee_amount: result.feeAmount,
                 currency: result.feeCurrency,
-                payment_status: 'pending'
+                payment_status: result.feeAmount > 0 ? 'pending' : 'not_required'
             },
-            payment: {
+            payment: result.feeAmount > 0 ? {
                 payment_url: `/pay/admission-fees/${result.applicant.id}`,
                 invoice_ref: result.invoiceRef
-            },
-            next_step: `/pay/admission-fees/${result.applicant.id}`
+            } : null,
+            next_step: result.feeAmount > 0 ? `/pay/admission-fees/${result.applicant.id}` : '/applicant'
         });
     }
     catch (error: any) {

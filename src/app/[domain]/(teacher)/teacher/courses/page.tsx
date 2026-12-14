@@ -38,6 +38,12 @@ export default function TeacherCoursesPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start">
           <Link
+            href={tenantUrl('/teacher/live-classes')}
+            className="px-3.5 py-2 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
+          >
+            Zoom Live Classes
+          </Link>
+          <Link
             href={tenantUrl('/teacher/course-contents')}
             className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
           >

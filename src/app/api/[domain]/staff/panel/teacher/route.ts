@@ -19,7 +19,7 @@ import {
     invalidateTeachersCache,
 } from 'src/lib/redis/redisClient';
 
-const TEACHER_MODULES = ['documents', 'certificates', 'teacher-list', 'teacher-registration', 'teacher-update', 'teacher-id-card-download'];
+const TEACHER_MODULES = ['teachers', 'teacher-management', 'teacher-list', 'teacher-registration', 'teacher-update', 'teacher-id-card-download'];
 
 async function getCachedTeacherSettings(websiteId: number | string) {
     return fetchTeacherSettingsCache(websiteId, async () => {
@@ -404,9 +404,11 @@ export async function POST(request: any, context: any) {
         const cleanDateOfBirth = date_of_birth && String(date_of_birth).trim() ? String(date_of_birth).trim() : null;
         const cleanJoiningDate = joining_date && String(joining_date).trim() ? String(joining_date).trim() : null;
         const cleanPhotoUrl = photo_url && !String(photo_url).startsWith('blob:') ? String(photo_url).trim() : null;
+        const hasExplicitPassword = Boolean(password && String(password).trim());
         const shouldBeActive = is_active === undefined || is_active === null || is_active === ''
             ? !Boolean(teacherSettings?.require_verification)
             : (is_active === true || is_active === 'true');
+        const shouldBeRegistered = !Boolean(teacherSettings?.require_verification) && hasExplicitPassword && shouldBeActive;
         const insertRes = await queryDb(`INSERT INTO website_teachers (
          website_id, designation_id, name, email, number, phone, emergency_contact,
          gender, blood_group, date_of_birth, religion, address, permanent_address,
@@ -416,9 +418,9 @@ export async function POST(request: any, context: any) {
        ) VALUES (
          $1, $2, $3, $4, $5, $5, $6,
          $7, $8, $9, $10, $11, $12,
-         COALESCE($13::date, CURRENT_DATE), $14, $15, $16, $17, $18, $18,
+         COALESCE($13::date, CURRENT_DATE), $14, $15, $16, $17, $18, $19,
          0, NULL,
-         $19, CURRENT_TIMESTAMP + INTERVAL '7 days'
+         $20, CURRENT_TIMESTAMP + INTERVAL '7 days'
        ) RETURNING *`, [
             website.id,
             verifiedDesignationId,
@@ -438,6 +440,7 @@ export async function POST(request: any, context: any) {
             photo_id?.trim() || null,
             hashedPassword,
             shouldBeActive,
+            shouldBeRegistered,
             verificationToken,
         ]);
         const createdTeacher = insertRes.rows[0];

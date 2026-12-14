@@ -420,63 +420,49 @@ export default function AdmissionSpamPage() {
         </div>
       </div>
 
-      {cashClearModalApp && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-md w-full p-5 space-y-4 shadow-xl">
-            <div>
-              <span className="text-[10px] font-bold text-primary dark:text-primary-light bg-primary/10 dark:bg-primary/20 px-2 py-0.5 rounded uppercase">
-                Cash Counter Clearance
-              </span>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white mt-1">
-                Collect Cash & Clear Applicant
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Collect cash from applicant at the counter. Once cleared, applicant status transitions to &apos;paid&apos; and moves out of Spam.
-              </p>
-            </div>
-
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Applicant:</span>
-                <span className="font-semibold text-slate-900 dark:text-white">
-                  {cashClearModalApp.applicant_name}
+      {cashClearModalApp && (
+          <div className="bg-white dark:bg-slate-900 border border-primary/40 rounded-lg p-5 space-y-4 shadow-xs">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="text-[10px] font-bold text-primary dark:text-primary-light bg-primary/10 dark:bg-primary/20 px-2 py-0.5 rounded uppercase">
+                  Cash Counter Clearance
                 </span>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white mt-1">
+                  Collect Cash &amp; Clear Applicant ({cashClearModalApp.applicant_name})
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Collect cash from applicant at the counter. Once cleared, applicant status transitions to &apos;paid&apos; and moves out of unpaid queue.
+                </p>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">App No:</span>
-                <span className="font-mono text-slate-800 dark:text-slate-200">
-                  {cashClearModalApp.application_no}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Circular:</span>
-                <span className="font-medium text-slate-800 dark:text-slate-200">
-                  {cashClearModalApp.circular_title}
-                </span>
-              </div>
-              <div className="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-1.5 font-bold">
-                <span className="text-slate-700 dark:text-slate-300">Admission Fee Due:</span>
-                <span className="text-primary dark:text-primary-light font-mono">
-                  {cashClearModalApp.fee_amount} {cashClearModalApp.fee_currency || 'BDT'}
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Cash Receipt / Voucher No:
-              </label>
-              <input type="text" value={cashReceiptNo} onChange={(e: any) => setCashReceiptNo(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono"/>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button onClick={() => setCashClearModalApp(null)} disabled={cashClearing} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 transition cursor-pointer">
-                Cancel
+              <button type="button" onClick={() => setCashClearModalApp(null)} disabled={cashClearing} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer">
+                Close
               </button>
-              <button onClick={handleMarkCashPaid} disabled={cashClearing} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
-                {cashClearing ? 'Clearing...' : 'Confirm Cash Received'}
-              </button>
+            </div>
+
+            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div><span className="text-slate-500 block">Applicant</span><span className="font-semibold text-slate-900 dark:text-white">{cashClearModalApp.applicant_name}</span></div>
+              <div><span className="text-slate-500 block">App No</span><span className="font-mono text-slate-800 dark:text-slate-200">{cashClearModalApp.application_no}</span></div>
+              <div><span className="text-slate-500 block">Circular</span><span className="font-medium text-slate-800 dark:text-slate-200">{cashClearModalApp.circular_title}</span></div>
+              <div><span className="text-slate-500 block">Fee Due</span><span className="text-primary font-bold font-mono">{cashClearModalApp.fee_amount} {cashClearModalApp.fee_currency || 'BDT'}</span></div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="flex-1 space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Cash Receipt / Voucher No:
+                </label>
+                <input type="text" value={cashReceiptNo} onChange={(e: any) => setCashReceiptNo(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono"/>
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setCashClearModalApp(null)} disabled={cashClearing} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 transition cursor-pointer">
+                  Cancel
+                </button>
+                <button type="button" onClick={handleMarkCashPaid} disabled={cashClearing} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+                  {cashClearing ? 'Clearing...' : 'Confirm Cash Received'}
+                </button>
+              </div>
             </div>
           </div>
-        </div>)}
+      )}
     </div>);
 }

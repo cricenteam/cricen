@@ -333,13 +333,12 @@ function ExamAdmitCardsContent() {
         </div>
       </div>
 
-      {isModalOpen && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      {isModalOpen && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 w-full shadow-xs overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white text-base">
                 Review Candidate Registration
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+              <button type="button" onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg cursor-pointer">
                 <FiX className="text-lg"/>
               </button>
             </div>
@@ -352,42 +351,41 @@ function ExamAdmitCardsContent() {
                   <span>{feedback.text}</span>
                 </div>)}
 
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl space-y-1">
+              <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs font-bold text-slate-900 dark:text-white">
                   {editingCand?.student_name}
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Exam: <strong className="text-slate-700 dark:text-slate-300">{editingCand?.exam_name}</strong>
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Class: {editingCand?.class_name} | Roll: {editingCand?.roll_no}
+                  Exam: <strong className="text-slate-700 dark:text-slate-300">{editingCand?.exam_name}</strong> | Class: {editingCand?.class_name} | Roll: {editingCand?.roll_no}
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Candidate Status *
-                </label>
-                <select value={formData.candidate_status} onChange={(e: any) => setFormData({ ...formData, candidate_status: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="admit_issued">Admit Card Issued</option>
-                  <option value="rejected">Rejected</option>
-                </select>
-              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Candidate Status *
+                  </label>
+                  <select value={formData.candidate_status} onChange={(e: any) => setFormData({ ...formData, candidate_status: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="admit_issued">Admit Card Issued</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Admit Card Number
-                </label>
-                <input type="text" value={formData.admit_card_number} onChange={(e: any) => setFormData({ ...formData, admit_card_number: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
-              </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Admit Card Number
+                  </label>
+                  <input type="text" value={formData.admit_card_number} onChange={(e: any) => setFormData({ ...formData, admit_card_number: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Staff Remarks
-                </label>
-                <textarea rows={2} value={formData.remarks} onChange={(e: any) => setFormData({ ...formData, remarks: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Staff Remarks
+                  </label>
+                  <textarea rows={2} value={formData.remarks} onChange={(e: any) => setFormData({ ...formData, remarks: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -399,16 +397,16 @@ function ExamAdmitCardsContent() {
                 </button>
               </div>
             </form>
-          </div>
         </div>)}
 
-      {deleteTarget && (<div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-sm p-5 space-y-3 shadow-xl">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Remove Candidate Registration</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              Remove <strong>{deleteTarget.student_name || `Student #${deleteTarget.student_id}`}</strong> from this exam?
-            </p>
-            <div className="flex justify-end gap-2 pt-2">
+      {deleteTarget && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Remove Candidate Registration</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Remove <strong>{deleteTarget.student_name || `Student #${deleteTarget.student_id}`}</strong> from this exam?
+              </p>
+            </div>
+            <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setDeleteTarget(null)} className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">
                 Cancel
               </button>
@@ -416,7 +414,6 @@ function ExamAdmitCardsContent() {
                 {deleting ? 'Deleting...' : 'Delete'}
               </button>
             </div>
-          </div>
         </div>)}
     </div>);
 }

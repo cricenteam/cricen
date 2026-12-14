@@ -30,8 +30,8 @@ export default function StaffFeesCoursesPage() {
       if (!res.ok) throw new Error(data.error || 'Failed to load course pricing');
       const list = data.courses || [];
       setCourses(list);
-      setCurrencies(data.currencies || []);
-      setGateways(data.gateway_accounts || []);
+      setCurrencies(data.options?.currencies || data.currencies || []);
+      setGateways(data.options?.gateway_accounts || data.gateway_accounts || []);
       setDiscounts(data.discounts || []);
       const map: Record<number, any> = {};
       for (const c of list) {

@@ -175,15 +175,15 @@ function PublicResultsContent() {
                   </div>
                 </div>
 
-                <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 rounded-xl border border-emerald-200 dark:border-emerald-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed">
+                <div className="p-4 bg-primary/10 rounded-xl border border-primary/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-800 dark:text-slate-200 leading-relaxed">
                   <div>
-                    <strong>Ready for Student Setup!</strong>
-                    <p className="text-[11px] text-emerald-800/80 dark:text-emerald-300/80 mt-0.5">
-                      Your admission has been confirmed and student record registered. You can now verify your email and setup your student account password to access the portal.
+                    <strong>Selected on Official Merit List</strong>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                      Sign in to the Applicant Portal to view your admission status, any assigned admission fee, and Student Portal activation instructions.
                     </p>
                   </div>
-                  <Link href={`/auth/student/setup?email=${encodeURIComponent(searchedCandidate.email || '')}`} className="shrink-0 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 self-start sm:self-center">
-                    <span>Setup Student Account</span>
+                  <Link href="/applicant" className="shrink-0 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 self-start sm:self-center">
+                    <span>Open Applicant Portal</span>
                     <FiArrowRight className="w-3.5 h-3.5"/>
                   </Link>
                 </div>

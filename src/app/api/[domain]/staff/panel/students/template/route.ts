@@ -10,22 +10,27 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
         }
         const config = await getWebsiteAcademicConfig(website.id);
-        const [deptsRes, classesRes, sectionsRes, sessionsRes] = await Promise.all([
+        const [deptsRes, classesRes, sectionsRes, sessionsRes, semestersRes] = await Promise.all([
             config.use_department ? queryDb(`SELECT name FROM website_departments WHERE website_id = $1 LIMIT 2`, [website.id]) : Promise.resolve({ rows: [] }),
             config.use_class ? queryDb(`SELECT name FROM website_classes WHERE website_id = $1 LIMIT 2`, [website.id]) : Promise.resolve({ rows: [] }),
             config.use_section ? queryDb(`SELECT name FROM website_sections WHERE website_id = $1 LIMIT 2`, [website.id]) : Promise.resolve({ rows: [] }),
             config.use_session ? queryDb(`SELECT name FROM website_sessions WHERE website_id = $1 LIMIT 2`, [website.id]) : Promise.resolve({ rows: [] }),
+            config.use_semester ? queryDb(`SELECT name FROM website_semesters WHERE website_id = $1 LIMIT 2`, [website.id]) : Promise.resolve({ rows: [] }),
         ]);
         const buildRow = (idx: number, reg: string, roll: string) => {
             const row: any = {
                 'Registration No': reg,
                 'Roll No': roll,
+                'Student Type': idx === 0 ? 'regular' : 'regular',
             };
             if (config.use_department) {
                 row[config.labels?.department || 'Department'] = deptsRes.rows[idx]?.name || deptsRes.rows[0]?.name || 'Science';
             }
             if (config.use_session) {
                 row[config.labels?.session || 'Session'] = sessionsRes.rows[idx]?.name || sessionsRes.rows[0]?.name || '2026-2027';
+            }
+            if (config.use_semester) {
+                row[config.labels?.semester || 'Semester'] = semestersRes.rows[idx]?.name || semestersRes.rows[0]?.name || '1st Semester';
             }
             if (config.use_class) {
                 row[config.labels?.class || 'Class'] = classesRes.rows[idx]?.name || classesRes.rows[0]?.name || 'Class 10';

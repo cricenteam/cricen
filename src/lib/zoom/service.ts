@@ -67,7 +67,7 @@ export async function getRawZoomSettings(websiteId: number | string): Promise<Zo
     ...r,
     client_secret: decryptField(r.client_secret),
     sdk_secret: r.sdk_secret ? decryptField(r.sdk_secret) : null,
-  };
+  } as ZoomSettingsRecord;
 }
 
 export async function getMaskedZoomSettings(websiteId: number | string): Promise<any> {

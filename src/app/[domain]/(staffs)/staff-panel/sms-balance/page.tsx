@@ -23,6 +23,17 @@ export default function SmsBalancePage() {
     const [loading, setLoading] = useState<any>(true);
     const [error, setError] = useState<any>(null);
     const [activeLog, setActiveLog] = useState<any>(null);
+    const [showSendForm, setShowSendForm] = useState<boolean>(false);
+    const [sendMode, setSendMode] = useState<'single' | 'students' | 'teachers'>('single');
+    const [sendPhone, setSendPhone] = useState<string>('');
+    const [sendEmail, setSendEmail] = useState<string>('');
+    const [sendName, setSendName] = useState<string>('');
+    const [sendRecipientType, setSendRecipientType] = useState<string>('student');
+    const [sendPurpose, setSendPurpose] = useState<string>('general_notice');
+    const [sendMessage, setSendMessage] = useState<string>('');
+    const [fallbackToEmail, setFallbackToEmail] = useState<boolean>(true);
+    const [sendingSms, setSendingSms] = useState<boolean>(false);
+    const [sendResult, setSendResult] = useState<{ ok: boolean; text: string } | null>(null);
     const fetchBalanceData = useCallback(async () => {
         try {
             setLoading(true);
@@ -117,20 +128,57 @@ export default function SmsBalancePage() {
             setPage(1);
         });
     };
-    const quota = analytics?.monthlyQuota || 200;
+    const quota = analytics?.monthlyQuota ?? 0;
+    const isSmsAllowed = analytics?.isSmsAllowed !== false;
     const used = analytics?.usedSms || 0;
     const balance = analytics?.remainingSms ?? Math.max(0, quota - used);
     const usagePct = analytics?.usagePercentage ?? (quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0);
     const roles = analytics?.roleBreakdown || {};
     const types = analytics?.typeBreakdown || {};
     const roleLabels = [
-        { key: 'student', label: 'Students', color: 'bg-emerald-500' },
-        { key: 'teacher', label: 'Teachers', color: 'bg-sky-500' },
-        { key: 'officer', label: 'Officers', color: 'bg-indigo-500' },
-        { key: 'staff', label: 'Staff Members', color: 'bg-purple-500' },
-        { key: 'applicant', label: 'Applicants', color: 'bg-amber-500' },
+        { key: 'student', label: 'Students', color: 'bg-primary' },
+        { key: 'teacher', label: 'Teachers', color: 'bg-primary-light' },
+        { key: 'officer', label: 'Officers', color: 'bg-secondary' },
+        { key: 'staff', label: 'Staff Members', color: 'bg-secondary-light' },
+        { key: 'applicant', label: 'Applicants', color: 'bg-slate-600' },
         { key: 'other', label: 'Others / System', color: 'bg-slate-400' },
     ];
+    const handleSendSmsSubmit = async (e: any) => {
+        e.preventDefault();
+        if (!sendMessage.trim()) return;
+        setSendingSms(true);
+        setSendResult(null);
+        try {
+            const url = getApiEndpoint('staff/panel/sms-balance');
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mode: sendMode,
+                    phone: sendPhone,
+                    email: sendEmail,
+                    recipientName: sendName,
+                    recipientType: sendRecipientType,
+                    purpose: sendPurpose,
+                    message: sendMessage,
+                    fallbackToEmail,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                setSendResult({ ok: false, text: data.error || 'SMS dispatch failed.' });
+            } else {
+                setSendResult({ ok: true, text: data.message || 'SMS dispatched cleanly.' });
+                if (data.analytics) setAnalytics(data.analytics);
+                setSendMessage('');
+                fetchBalanceData();
+            }
+        } catch (err: any) {
+            setSendResult({ ok: false, text: err.message || 'Network error while dispatching SMS.' });
+        } finally {
+            setSendingSms(false);
+        }
+    };
     return (<div className="space-y-6 max-w-7xl mx-auto pb-12">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
@@ -155,7 +203,11 @@ export default function SmsBalancePage() {
             <input id="sms-month-picker" type="month" value={selectedMonth} onChange={handleMonthChange} className="text-xs font-semibold text-slate-900 dark:text-white bg-transparent outline-none cursor-pointer"/>
           </div>
 
-          <button onClick={() => fetchBalanceData()} disabled={loading} className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors">
+          <button onClick={() => setShowSendForm((v) => !v)} className="px-3 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors cursor-pointer">
+            {showSendForm ? 'Close SMS Composer' : 'Send SMS'}
+          </button>
+
+          <button onClick={() => fetchBalanceData()} disabled={loading} className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors cursor-pointer">
             {loading ? 'Syncing...' : 'Refresh'}
           </button>
         </div>
@@ -163,7 +215,7 @@ export default function SmsBalancePage() {
 
       <div className="flex items-center justify-between text-xs px-3 py-2 rounded-md bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <span className={`w-2 h-2 rounded-full ${analytics?.redisConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`}/>
+          <span className={`w-2 h-2 rounded-full ${analytics?.redisConnected ? 'bg-primary animate-pulse' : 'bg-secondary'}`}/>
           <span className="font-medium text-slate-700 dark:text-slate-300">
             {analytics?.redisConnected
             ? 'Redis Realtime Engine Active'
@@ -173,13 +225,105 @@ export default function SmsBalancePage() {
           <span className="text-slate-500 dark:text-slate-400">
             Cycle: <strong className="text-slate-800 dark:text-slate-200">{selectedMonth}</strong>
           </span>
+          {!isSmsAllowed && (
+            <span className="px-2 py-0.5 rounded bg-secondary/15 text-secondary font-semibold text-[10px] uppercase">
+              SMS Disabled on Plan
+            </span>
+          )}
         </div>
         <span className="text-[11px] text-slate-500">
           Reset Schedule: 1st of every calendar month
         </span>
       </div>
 
-      {error && (<div className="p-4 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs font-medium">
+      {showSendForm && (
+        <form onSubmit={handleSendSmsSubmit} className="p-5 rounded-md bg-white dark:bg-slate-900 border border-primary/30 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Compose Institutional SMS Dispatch</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Redis checks monthly quota ({used.toLocaleString()}/{quota.toLocaleString()} SMS) before dispatching and records every delivery cleanly.
+              </p>
+            </div>
+            {!isSmsAllowed && (
+              <span className="text-[11px] font-semibold px-2.5 py-1 rounded bg-secondary/10 text-secondary border border-secondary/20">
+                Package SMS off &mdash; Email Fallback Ready
+              </span>
+            )}
+          </div>
+          {sendResult && (
+            <div className={`p-3 rounded text-xs font-medium border ${sendResult.ok ? 'bg-primary/10 border-primary/25 text-primary' : 'bg-secondary/10 border-secondary/25 text-secondary'}`}>
+              {sendResult.text}
+            </div>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Dispatch Audience</label>
+              <select value={sendMode} onChange={(e: any) => setSendMode(e.target.value)} className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-900 dark:text-white">
+                <option value="single">Single Recipient</option>
+                <option value="students">Active Students Cohort</option>
+                <option value="teachers">Faculty / Teachers Cohort</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Purpose Tag</label>
+              <select value={sendPurpose} onChange={(e: any) => setSendPurpose(e.target.value)} className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-900 dark:text-white">
+                <option value="general_notice">General Notice</option>
+                <option value="admission_notice">Admission / Fee Notice</option>
+                <option value="exam_fee_reminder">Exam Fee &amp; Routine Reminder</option>
+                <option value="otp">Verification / Security</option>
+              </select>
+            </div>
+            <div className="flex items-end pb-1.5">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                <input type="checkbox" checked={fallbackToEmail} onChange={(e) => setFallbackToEmail(e.target.checked)} className="rounded border-slate-300 text-primary focus:ring-primary w-4 h-4" />
+                <span>Fallback to Email if SMS unavailable/full</span>
+              </label>
+            </div>
+          </div>
+          {sendMode === 'single' && (
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Recipient Phone</label>
+                <input type="text" value={sendPhone} onChange={(e) => setSendPhone(e.target.value)} placeholder="+8801XXXXXXXXX" className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-900 dark:text-white" />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Fallback Email (Optional)</label>
+                <input type="email" value={sendEmail} onChange={(e) => setSendEmail(e.target.value)} placeholder="recipient@domain.com" className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-900 dark:text-white" />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Recipient Name</label>
+                <input type="text" value={sendName} onChange={(e) => setSendName(e.target.value)} placeholder="Full Name" className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-900 dark:text-white" />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Role</label>
+                <select value={sendRecipientType} onChange={(e) => setSendRecipientType(e.target.value)} className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-900 dark:text-white">
+                  <option value="student">Student</option>
+                  <option value="teacher">Teacher</option>
+                  <option value="applicant">Applicant</option>
+                  <option value="officer">Officer</option>
+                  <option value="staff">Staff</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+          )}
+          <div>
+            <div className="flex justify-between mb-1">
+              <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">SMS Content</label>
+              <span className="text-[11px] font-mono text-slate-500">{sendMessage.length} chars &bull; {Math.max(1, Math.ceil(sendMessage.length / 160))} part(s)</span>
+            </div>
+            <textarea rows={3} required value={sendMessage} onChange={(e) => setSendMessage(e.target.value)} placeholder="Write concise institutional SMS message..." className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white" />
+          </div>
+          <div className="flex justify-end">
+            <button type="submit" disabled={sendingSms} className="px-4 py-2 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50">
+              {sendingSms ? 'Dispatching...' : 'Dispatch SMS Now'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {error && (<div className="p-4 rounded-md bg-secondary/10 border border-secondary/25 text-secondary text-xs font-medium">
           {error}
         </div>)}
 
@@ -212,7 +356,7 @@ export default function SmsBalancePage() {
           <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
             Remaining Available Balance
           </span>
-          <div className={`text-2xl font-bold ${balance > 20 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+          <div className={`text-2xl font-bold ${balance > 20 ? 'text-primary' : 'text-secondary'}`}>
             {balance.toLocaleString()} <span className="text-xs font-normal text-slate-400">SMS</span>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -230,7 +374,7 @@ export default function SmsBalancePage() {
             </span>
           </div>
           <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-            <div className={`h-full transition-all duration-300 ${usagePct > 90 ? 'bg-rose-500' : usagePct > 70 ? 'bg-amber-500' : 'bg-primary'}`} style={{ width: `${Math.min(100, usagePct)}%` }}/>
+            <div className={`h-full transition-all duration-300 ${usagePct > 90 ? 'bg-secondary' : 'bg-primary'}`} style={{ width: `${Math.min(100, usagePct)}%` }}/>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             {quota - used <= 0 ? 'Monthly limit reached' : `${balance} SMS remaining before renewal`}
@@ -473,10 +617,10 @@ export default function SmsBalancePage() {
                       </td>
                       <td className="py-2.5 px-3 whitespace-nowrap">
                         <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${isSent
-                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+                    ? 'bg-primary/15 text-primary'
                     : isSim
-                        ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300'
-                        : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300'}`}>
+                        ? 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                        : 'bg-secondary/15 text-secondary'}`}>
                           {row.status}
                         </span>
                       </td>
@@ -543,7 +687,7 @@ export default function SmsBalancePage() {
             </div>
           </div>
 
-          {activeLog.failure_reason && (<div className="p-2.5 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs font-mono">
+          {activeLog.failure_reason && (<div className="p-2.5 rounded bg-secondary/10 border border-secondary/25 text-secondary text-xs font-mono">
               Failure Log: {activeLog.failure_reason}
             </div>)}
         </div>)}

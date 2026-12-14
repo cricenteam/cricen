@@ -1295,6 +1295,11 @@ export const staffNavData = [
         "path": "/settings"
     },
     {
+        "title": "Zoom Integration",
+        "module": "settings",
+        "path": "/zoom-settings"
+    },
+    {
         "title": "Notifications",
         "module": "staff-profile",
         "path": "/notifications"

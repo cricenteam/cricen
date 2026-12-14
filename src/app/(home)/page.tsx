@@ -15,12 +15,12 @@ const page = () => {
   return (<div className='w-full flex flex-col'>
     <Main />
     <Hero />
-    <HowWorks/>
-    <AcademicSystem/>
-    <FinanceSystem/>
+    <AcademicSystem />
+    <FinanceSystem />
+    <HowWorks />
     <HomePromos />
     <About />
-    <VisualEditor/>
+    <VisualEditor />
     <LearnMore />
     <Partners />
     <Reviews />

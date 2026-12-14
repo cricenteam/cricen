@@ -3,6 +3,68 @@ import { queryDb } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { invalidateExamsCache } from 'src/lib/redis/redisClient';
+import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
+
+async function notifyExamStudents(website: any, exam: any, academicConfig: any, titlePrefix: string) {
+    const conds = ['s.website_id = $1', "COALESCE(i.is_active, TRUE) = TRUE"];
+    const p: any[] = [website.id];
+    if (academicConfig?.use_department && exam.department_id) {
+        p.push(exam.department_id);
+        conds.push(`s.department_id = $${p.length}`);
+    }
+    if (!exam.allow_irregular && exam.exam_type !== 'improvement' && exam.exam_type !== 'retake') {
+        if (academicConfig?.use_session && exam.session_id) {
+            p.push(exam.session_id);
+            conds.push(`s.session_id = $${p.length}`);
+        }
+        if (academicConfig?.use_semester && exam.semester_id) {
+            p.push(exam.semester_id);
+            conds.push(`s.semester_id = $${p.length}`);
+        }
+        if (academicConfig?.use_class && exam.class_id) {
+            p.push(exam.class_id);
+            conds.push(`s.class_id = $${p.length}`);
+        }
+        if (academicConfig?.use_section && exam.section_id) {
+            p.push(exam.section_id);
+            conds.push(`s.section_id = $${p.length}`);
+        }
+    } else {
+        conds.push(`COALESCE(s.student_type, 'regular') IN ('regular', 'irregular')`);
+    }
+    const stuRes = await queryDb(
+        `SELECT s.id, COALESCE(i.name, i.data->>'name', s.registration_no) AS name,
+                COALESCE(i.email, i.data->>'email') AS email,
+                COALESCE(i.phone, i.number, i.data->>'phone') AS phone
+         FROM website_students s
+         LEFT JOIN website_student_info i ON i.student_id = s.id
+         WHERE ${conds.join(' AND ')}
+         LIMIT 500`,
+        p
+    );
+    const instName = website.name || 'Institution Portal';
+    const dateRange = [exam.start_date, exam.end_date].filter(Boolean).map((d: any) => String(d).slice(0, 10)).join(' to ');
+    for (const stu of stuRes.rows || []) {
+        if (!stu.phone && !stu.email) continue;
+        await notifyRecipientWithSmsFallback({
+            websiteId: website.id,
+            websiteName: instName,
+            phone: stu.phone || null,
+            email: stu.email || null,
+            recipientName: stu.name || 'Student',
+            smsMessage: `${instName}: ${titlePrefix} - ${exam.name} (${exam.exam_type || 'regular'}). Schedule: ${dateRange || 'Check Student Portal'}.`,
+            emailSubject: `${titlePrefix}: ${exam.name} - ${instName}`,
+            emailParagraphs: [
+                `${titlePrefix}: ${exam.name} (${exam.term || ''}, Type: ${exam.exam_type || 'regular'})`,
+                `Exam Schedule: ${dateRange || 'See Student Portal'}`,
+                'Log in to your Student Portal to register, view fees, and attend.',
+            ],
+            recipientType: 'student',
+            recipientId: stu.id,
+            purpose: 'exam_schedule',
+        }).catch(() => {});
+    }
+}
 
 export async function GET(request: any, context: any) {
     try {
@@ -19,6 +81,7 @@ export async function GET(request: any, context: any) {
         const semesterId = searchParams.get('semester_id');
         const sectionId = searchParams.get('section_id');
         const examCategory = searchParams.get('exam_category');
+        const examType = searchParams.get('exam_type');
         const status = searchParams.get('status');
         const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
         const limit = Math.max(1, Math.min(100, parseInt(searchParams.get('limit') || '10', 10)));
@@ -52,6 +115,10 @@ export async function GET(request: any, context: any) {
         if (examCategory && examCategory !== 'all') {
             params.push(examCategory);
             whereClause += ` AND e.exam_category = $${params.length}`;
+        }
+        if (examType && examType !== 'all') {
+            params.push(examType);
+            whereClause += ` AND e.exam_type = $${params.length}`;
         }
         if (status && status !== 'all') {
             params.push(status);
@@ -149,12 +216,18 @@ export async function POST(request: any, context: any) {
             name,
             term,
             exam_category = 'offline',
+            exam_type = 'regular',
+            allow_irregular = false,
+            target_session_id,
+            target_class_id,
+            target_semester_id,
             start_date,
             end_date,
             application_start_date,
             application_end_date,
             status = 'upcoming',
             is_published = true,
+            notify_students = false,
             description = ''
         } = body;
         if (!name?.trim() || !term?.trim() || !start_date || !end_date) {
@@ -169,12 +242,17 @@ export async function POST(request: any, context: any) {
         const resolvedClassId = academicConfig.use_class && class_id ? Number(class_id) : null;
         const resolvedSectionId = academicConfig.use_section && section_id ? Number(section_id) : null;
         const normalizedCategory = exam_category === 'online' ? 'online' : 'offline';
+        const normalizedType = ['regular', 'improvement', 'retake'].includes(String(exam_type || '').toLowerCase())
+            ? String(exam_type).toLowerCase()
+            : 'regular';
+        const effectiveAllowIrregular = Boolean(allow_irregular) || normalizedType !== 'regular';
         const insertRes = await queryDb(`INSERT INTO website_exams (
         website_id, department_id, session_id, semester_id, class_id, section_id,
-        name, term, exam_category,
+        name, term, exam_category, exam_type, allow_irregular,
+        target_session_id, target_class_id, target_semester_id,
         start_date, end_date, application_start_date, application_end_date,
         status, is_published, description
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
       RETURNING *`, [
             auth.website.id,
             resolvedDeptId,
@@ -185,6 +263,11 @@ export async function POST(request: any, context: any) {
             name.trim(),
             term.trim(),
             normalizedCategory,
+            normalizedType,
+            effectiveAllowIrregular,
+            target_session_id ? Number(target_session_id) : null,
+            target_class_id ? Number(target_class_id) : null,
+            target_semester_id ? Number(target_semester_id) : null,
             start_date,
             end_date,
             application_start_date || null,
@@ -193,11 +276,15 @@ export async function POST(request: any, context: any) {
             Boolean(is_published),
             description?.trim() || null
         ]);
+        const createdExam = insertRes.rows[0];
+        if (notify_students && createdExam?.is_published) {
+            await notifyExamStudents(auth.website, createdExam, academicConfig, 'New Examination Scheduled').catch(() => {});
+        }
         await invalidateExamsCache(auth.website.id);
         return NextResponse.json({
             success: true,
             message: 'Examination created successfully.',
-            exam: insertRes.rows[0]
+            exam: createdExam
         });
     }
     catch (error: any) {
@@ -223,12 +310,18 @@ export async function PUT(request: any, context: any) {
             name,
             term,
             exam_category,
+            exam_type,
+            allow_irregular,
+            target_session_id,
+            target_class_id,
+            target_semester_id,
             start_date,
             end_date,
             application_start_date,
             application_end_date,
             status,
             is_published,
+            notify_students = false,
             description
         } = body;
         if (!id) {
@@ -243,6 +336,9 @@ export async function PUT(request: any, context: any) {
         const resolvedClassId = academicConfig.use_class ? (class_id ? Number(class_id) : null) : null;
         const resolvedSectionId = academicConfig.use_section ? (section_id ? Number(section_id) : null) : null;
         const normalizedCategory = exam_category === 'online' ? 'online' : (exam_category === 'offline' ? 'offline' : null);
+        const normalizedType = ['regular', 'improvement', 'retake'].includes(String(exam_type || '').toLowerCase())
+            ? String(exam_type).toLowerCase()
+            : null;
         const updateRes = await queryDb(`UPDATE website_exams
        SET department_id = $3,
            session_id = $4,
@@ -252,13 +348,18 @@ export async function PUT(request: any, context: any) {
            name = COALESCE($8, name),
            term = COALESCE($9, term),
            exam_category = COALESCE($10, exam_category),
-           start_date = COALESCE($11, start_date),
-           end_date = COALESCE($12, end_date),
-           application_start_date = $13,
-           application_end_date = $14,
-           status = COALESCE($15, status),
-           is_published = COALESCE($16, is_published),
-           description = $17,
+           exam_type = COALESCE($11, exam_type),
+           allow_irregular = COALESCE($12, allow_irregular),
+           target_session_id = $13,
+           target_class_id = $14,
+           target_semester_id = $15,
+           start_date = COALESCE($16, start_date),
+           end_date = COALESCE($17, end_date),
+           application_start_date = $18,
+           application_end_date = $19,
+           status = COALESCE($20, status),
+           is_published = COALESCE($21, is_published),
+           description = $22,
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $1 AND website_id = $2
        RETURNING *`, [
@@ -272,6 +373,11 @@ export async function PUT(request: any, context: any) {
             name?.trim() || null,
             term?.trim() || null,
             normalizedCategory,
+            normalizedType,
+            allow_irregular !== undefined ? Boolean(allow_irregular) : null,
+            target_session_id ? Number(target_session_id) : null,
+            target_class_id ? Number(target_class_id) : null,
+            target_semester_id ? Number(target_semester_id) : null,
             start_date || null,
             end_date || null,
             application_start_date || null,
@@ -282,6 +388,9 @@ export async function PUT(request: any, context: any) {
         ]);
         if (updateRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Exam not found or forbidden.' }, { status: 404 });
+        }
+        if (notify_students && updateRes.rows[0]?.is_published) {
+            await notifyExamStudents(auth.website, updateRes.rows[0], academicConfig, 'Examination Notice & Schedule').catch(() => {});
         }
         await invalidateExamsCache(auth.website.id);
         return NextResponse.json({

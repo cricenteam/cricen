@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import pool, { queryDb } from '@/lib/database/db';
 import { verifyCourseStaffAccess } from '@/lib/middleware/course_auth';
 import { invalidateCoursesCache } from '@/lib/redis/redisClient';
+import { getWebsiteMonthlyUsageAndLimits } from '@/lib/database/usageLimiter';
 import {
   finalizeCourseEnrollmentSettlement,
   dispatchCourseSettlementNotifications,
@@ -293,6 +294,19 @@ export async function POST(request: any, context: any) {
         return NextResponse.json({ error: 'Course title is required.' }, { status: 400 });
       }
 
+      const limits = auth.limits || (await getWebsiteMonthlyUsageAndLimits(websiteId));
+      const existingCourseCountRes = await client.query(
+        `SELECT COUNT(*)::int AS cnt FROM website_courses WHERE website_id = $1`,
+        [websiteId]
+      );
+      const currentCourseCount = Number(existingCourseCountRes.rows[0]?.cnt || 0);
+      if (limits.maxCourses > 0 && currentCourseCount >= limits.maxCourses) {
+        return NextResponse.json(
+          { error: `Course limit reached (${currentCourseCount}/${limits.maxCourses} courses in your subscription package). Upgrade plan to add more courses.` },
+          { status: 403 }
+        );
+      }
+
       const parsedSeatLimit = parseOptionalPositiveInt(seat_limit);
       if (parsedSeatLimit === -1) {
         return NextResponse.json({ error: 'Seat limit must be a positive whole number or left blank for unlimited.' }, { status: 400 });
@@ -427,7 +441,7 @@ export async function POST(request: any, context: any) {
           duration_label || null,
           thumbnail_url || null,
           Boolean(is_published),
-          auth.actor?.id || null,
+          auth.actor?.type === 'staff' && !auth.isCreator ? auth.actor.id : null,
         ]
       );
       const course = courseRes.rows[0];

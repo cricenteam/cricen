@@ -767,7 +767,7 @@ function registerL1Tag(tagKey: string, sessionKey: string): void {
 }
 
 export async function fetchPanelSession<T>(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner',
+  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner' | 'applicant',
   token: string,
   indexTags: string[],
   fetcher: () => Promise<T | null>,
@@ -795,7 +795,7 @@ export async function fetchPanelSession<T>(
 }
 
 export async function invalidatePanelSessionByToken(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner',
+  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner' | 'applicant',
   token: string
 ): Promise<void> {
   if (!token) return;
@@ -804,7 +804,7 @@ export async function invalidatePanelSessionByToken(
 }
 
 export async function invalidatePanelSessionsByTag(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner',
+  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner' | 'applicant',
   tag: string
 ): Promise<void> {
   if (!tag) return;

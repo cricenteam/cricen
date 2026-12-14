@@ -1,7 +1,7 @@
 import React from 'react';
 export const metadata: any = {
     title: 'Payment Gateways & Routing | Staff Panel',
-    description: 'Manage multi-tenant payment gateway accounts, sandbox/live credentials, and fee routing assignments.',
+    description: 'Manage institutional payment gateway accounts, credentials, and fee routing assignments.',
 };
 export default function Layout({ children }: any) {
     return (<div className="w-full space-y-4 animate-in fade-in duration-150">
@@ -25,7 +25,7 @@ export default function Layout({ children }: any) {
           <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
             Configuration
           </span>
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/25">
             Operational
           </span>
         </div>

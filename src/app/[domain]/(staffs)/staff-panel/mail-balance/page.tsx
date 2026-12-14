@@ -124,11 +124,11 @@ export default function MailBalancePage() {
     const roles = analytics?.roleBreakdown || {};
     const types = analytics?.typeBreakdown || {};
     const roleLabels = [
-        { key: 'student', label: 'Students', color: 'bg-emerald-500' },
-        { key: 'teacher', label: 'Teachers', color: 'bg-sky-500' },
-        { key: 'officer', label: 'Officers', color: 'bg-indigo-500' },
-        { key: 'staff', label: 'Staff Members', color: 'bg-purple-500' },
-        { key: 'applicant', label: 'Applicants', color: 'bg-amber-500' },
+        { key: 'student', label: 'Students', color: 'bg-primary' },
+        { key: 'teacher', label: 'Teachers', color: 'bg-primary-light' },
+        { key: 'officer', label: 'Officers', color: 'bg-secondary' },
+        { key: 'staff', label: 'Staff Members', color: 'bg-secondary-light' },
+        { key: 'applicant', label: 'Applicants', color: 'bg-slate-600' },
         { key: 'other', label: 'Others / System', color: 'bg-slate-400' },
     ];
     return (<div className="space-y-6 max-w-7xl mx-auto pb-12">
@@ -163,7 +163,7 @@ export default function MailBalancePage() {
 
       <div className="flex items-center justify-between text-xs px-3 py-2 rounded-md bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <span className={`w-2 h-2 rounded-full ${analytics?.redisConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`}/>
+          <span className={`w-2 h-2 rounded-full ${analytics?.redisConnected ? 'bg-primary animate-pulse' : 'bg-secondary'}`}/>
           <span className="font-medium text-slate-700 dark:text-slate-300">
             {analytics?.redisConnected
             ? 'Redis Realtime Engine Active'
@@ -179,7 +179,7 @@ export default function MailBalancePage() {
         </span>
       </div>
 
-      {error && (<div className="p-4 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs font-medium">
+      {error && (<div className="p-4 rounded-md bg-secondary/10 border border-secondary/25 text-secondary text-xs font-medium">
           {error}
         </div>)}
 
@@ -212,7 +212,7 @@ export default function MailBalancePage() {
           <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
             Remaining Available Balance
           </span>
-          <div className={`text-2xl font-bold ${balance > 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+          <div className={`text-2xl font-bold ${balance > 100 ? 'text-primary' : 'text-secondary'}`}>
             {balance.toLocaleString()} <span className="text-xs font-normal text-slate-400">Emails</span>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -230,7 +230,7 @@ export default function MailBalancePage() {
             </span>
           </div>
           <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-            <div className={`h-full transition-all duration-300 ${usagePct > 90 ? 'bg-rose-500' : usagePct > 70 ? 'bg-amber-500' : 'bg-primary'}`} style={{ width: `${Math.min(100, usagePct)}%` }}/>
+            <div className={`h-full transition-all duration-300 ${usagePct > 90 ? 'bg-secondary' : 'bg-primary'}`} style={{ width: `${Math.min(100, usagePct)}%` }}/>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             {quota - used <= 0 ? 'Monthly limit reached' : `${balance} Emails remaining before renewal`}
@@ -474,10 +474,10 @@ export default function MailBalancePage() {
                       </td>
                       <td className="py-2.5 px-3 whitespace-nowrap">
                         <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${isSent
-                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+                    ? 'bg-primary/15 text-primary'
                     : isSim
-                        ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300'
-                        : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300'}`}>
+                        ? 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                        : 'bg-secondary/15 text-secondary'}`}>
                           {row.status}
                         </span>
                       </td>
@@ -551,7 +551,7 @@ export default function MailBalancePage() {
             </div>
           </div>
 
-          {activeLog.failure_reason && (<div className="p-2.5 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs font-mono">
+          {activeLog.failure_reason && (<div className="p-2.5 rounded bg-secondary/10 border border-secondary/25 text-secondary text-xs font-mono">
               Failure Log: {activeLog.failure_reason}
             </div>)}
         </div>)}

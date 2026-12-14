@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyCourseStaffAccess } from '@/lib/middleware/course_auth';
 import { invalidateCoursesCache } from '@/lib/redis/redisClient';
+import { getWebsiteMonthlyUsageAndLimits } from '@/lib/database/usageLimiter';
 
 function slugify(text: any) {
   const base = String(text || '')
@@ -80,6 +81,15 @@ export async function POST(request: any, context: any) {
     const websiteId = auth.website.id;
 
     if (action === 'create_course') {
+      const limits = auth.limits || (await getWebsiteMonthlyUsageAndLimits(websiteId));
+      const cntRes = await queryDb(`SELECT COUNT(*)::int AS cnt FROM website_courses WHERE website_id = $1`, [websiteId]);
+      const currentCourses = Number(cntRes.rows[0]?.cnt || 0);
+      if (limits.maxCourses > 0 && currentCourses >= limits.maxCourses) {
+        return NextResponse.json(
+          { success: false, error: `Course limit reached (${currentCourses}/${limits.maxCourses} courses in your current package).` },
+          { status: 403 }
+        );
+      }
       const { title, slug, class_id, instructor_id, description, thumbnail_url, is_published } = body;
       if (!title || !String(title).trim()) {
         return NextResponse.json({ success: false, error: 'Course title is required' }, { status: 400 });
@@ -93,11 +103,12 @@ export async function POST(request: any, context: any) {
         if (tChk.rows.length === 0) return NextResponse.json({ success: false, error: 'Instructor not found for this institution.' }, { status: 400 });
       }
       const courseSlug = await resolveUniqueSlug(websiteId, slug || title);
+      const staffCreatorId = auth.actor?.type === 'staff' && !auth.isCreator ? auth.actor.id : null;
       const res = await queryDb(
         `INSERT INTO website_courses (website_id, title, slug, class_id, instructor_id, description, thumbnail_url, is_published, created_by_staff_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          RETURNING *`,
-        [websiteId, title.trim(), courseSlug, class_id ? Number(class_id) : null, instructor_id ? Number(instructor_id) : null, description || null, thumbnail_url || null, Boolean(is_published), auth.actor?.id || null]
+        [websiteId, title.trim(), courseSlug, class_id ? Number(class_id) : null, instructor_id ? Number(instructor_id) : null, description || null, thumbnail_url || null, Boolean(is_published), staffCreatorId]
       );
       if (instructor_id) {
         await queryDb(
