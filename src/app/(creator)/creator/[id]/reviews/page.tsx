@@ -2,7 +2,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function CreatorReviewsPage() {
+  const { t } = useTranslation('common');
     const [review, setReview] = useState<any>(null);
     const [websites, setWebsites] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -123,11 +125,9 @@ export default function CreatorReviewsPage() {
       <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-base font-semibold text-slate-900">
-            Platform Feedback & Reviews
-          </h1>
+            {t("Platform Feedback & Reviews")}</h1>
           <p className="text-slate-500 text-xs">
-            Share your experience with our SaaS platform and have your testimonial featured.
-          </p>
+            {t("Share your experience with our SaaS platform and have your testimonial featured.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -154,19 +154,18 @@ export default function CreatorReviewsPage() {
               {review ? 'Edit Your Review' : 'Submit Platform Review'}
             </h3>
             <button type="button" onClick={() => setFormOpen(false)} className="text-slate-400 hover:text-slate-700 font-medium">
-              Close
-            </button>
+              {t("Close")}</button>
           </div>
 
           <form onSubmit={handleSubmitReview} className="space-y-3">
             <div>
-              <label className="block text-[11px] font-medium text-slate-700 mb-1">Headline *</label>
+              <label className="block text-[11px] font-medium text-slate-700 mb-1">{t("Headline")}{" *"}</label>
               <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 mb-1">Rating</label>
+                <label className="block text-[11px] font-medium text-slate-700 mb-1">{t("Rating")}</label>
                 <select value={rating} onChange={(e: any) => setRating(Number(e.target.value))} className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
                   <option value={5}>5 Stars (Exceptional)</option>
                   <option value={4}>4 Stars (Very Good)</option>
@@ -176,9 +175,9 @@ export default function CreatorReviewsPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 mb-1">Attach to Website</label>
+                <label className="block text-[11px] font-medium text-slate-700 mb-1">{t("Attach to Website")}</label>
                 <select value={selectedWebsiteId} onChange={(e: any) => setSelectedWebsiteId(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
-                  <option value="">General Platform</option>
+                  <option value="">{t("General Platform")}</option>
                   {websites.map((w: any) => (<option key={w.id} value={w.id}>
                       {w.name}
                     </option>))}
@@ -187,25 +186,24 @@ export default function CreatorReviewsPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-700 mb-1">Your Review *</label>
+              <label className="block text-[11px] font-medium text-slate-700 mb-1">{t("Your Review")}{" *"}</label>
               <textarea required rows={4} value={reviewText} onChange={(e: any) => setReviewText(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 mb-1">Your Name</label>
+                <label className="block text-[11px] font-medium text-slate-700 mb-1">{t("Your Name")}</label>
                 <input type="text" value={reviewerName} onChange={(e: any) => setReviewerName(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 mb-1">Institution</label>
+                <label className="block text-[11px] font-medium text-slate-700 mb-1">{t("Institution")}</label>
                 <input type="text" value={institutionName} onChange={(e: any) => setInstitutionName(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
               </div>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <button type="button" onClick={() => setFormOpen(false)} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="submit" disabled={submitting} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer disabled:opacity-50">
                 {submitting ? 'Saving...' : 'Save Review'}
               </button>
@@ -215,7 +213,7 @@ export default function CreatorReviewsPage() {
 
       <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-          <h2 className="text-sm font-semibold text-slate-900">Your Testimonial</h2>
+          <h2 className="text-sm font-semibold text-slate-900">{t("Your Testimonial")}</h2>
           {review && (<span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border ${review.is_published
                 ? 'bg-primary/10 text-primary border-primary/20'
                 : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
@@ -224,17 +222,15 @@ export default function CreatorReviewsPage() {
         </div>
 
         {loading ? (<LoadingScreen fullScreen={false} size="sm" label="Loading review..."/>) : !review ? (<div className="py-8 text-center text-slate-400 space-y-2">
-            <p>You have not submitted a testimonial yet.</p>
+            <p>{t("You have not submitted a testimonial yet.")}</p>
             <button type="button" onClick={() => setFormOpen(true)} className="px-3 py-1.5 rounded bg-slate-900 text-white font-medium cursor-pointer">
-              Write a Review
-            </button>
+              {t("Write a Review")}</button>
           </div>) : (<div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-slate-900 font-semibold text-xs">{review.title}</span>
                 <span className="block text-[11px] text-slate-500">
-                  Rating: {review.rating} / 5 stars
-                </span>
+                  {t("Rating")}{":"}{' '}{review.rating} {"/ "}{t("5 stars")}</span>
               </div>
               <span className="text-[10px] text-slate-400 font-mono">
                 {review.created_at ? new Date(review.created_at).toLocaleDateString() : ''}
@@ -242,29 +238,25 @@ export default function CreatorReviewsPage() {
             </div>
 
             <p className="text-slate-700 text-xs leading-normal bg-slate-50 p-3 rounded border border-slate-100">
-              &ldquo;{review.content || review.review_text}&rdquo;
-            </p>
+              {t("&ldquo")}{";"}{review.content || review.review_text}{t("&rdquo")}{";"}</p>
 
             <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px] text-slate-500">
               <div>
-                Reviewer: <span className="font-medium text-slate-800">{review.reviewer_name || 'Creator'}</span>
-                {review.institution_name && <span> &middot; {review.institution_name}</span>}
+                {t("Reviewer")}{":"}{' '}<span className="font-medium text-slate-800">{review.reviewer_name || 'Creator'}</span>
+                {review.institution_name && <span> {t("&middot")}{";"}{' '}{review.institution_name}</span>}
               </div>
 
               <div className="space-x-2">
                 <button type="button" onClick={() => setFormOpen(true)} className="text-slate-800 hover:underline font-medium cursor-pointer">
-                  Edit
-                </button>
+                  {t("Edit")}</button>
                 {confirmDeleteReview ? (<span className="inline-flex items-center gap-1.5">
                     <button type="button" onClick={handleDeleteReview} disabled={submitting} className="px-2 py-0.5 rounded bg-secondary hover:bg-secondary/90 text-white text-[10px] font-medium cursor-pointer disabled:opacity-50">
                       {submitting ? 'Deleting...' : 'Confirm Delete'}
                     </button>
                     <button type="button" onClick={() => setConfirmDeleteReview(false)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 text-[10px] cursor-pointer">
-                      Cancel
-                    </button>
+                      {t("Cancel")}</button>
                   </span>) : (<button type="button" onClick={() => setConfirmDeleteReview(true)} disabled={submitting} className="text-secondary hover:underline font-medium cursor-pointer">
-                    Delete
-                  </button>)}
+                    {t("Delete")}</button>)}
               </div>
             </div>
           </div>)}

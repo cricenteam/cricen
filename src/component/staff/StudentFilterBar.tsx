@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEFAULT_CONFIG = {
     use_department: false,
@@ -27,6 +28,7 @@ export default function StudentFilterBar({
     description = 'Filter student records by configured academic hierarchy',
     submitLabel = 'View Data',
 }: any) {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [academicConfig, setAcademicConfig] = useState<any>(null);
     const [departments, setDepartments] = useState<any[]>([]);
@@ -184,7 +186,7 @@ export default function StudentFilterBar({
                             disabled={loadingMetadata}
                             className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-50"
                         >
-                            <option value="">All {deptLabel}s</option>
+                            <option value="">{t("All")}{' '}{deptLabel}s</option>
                             {departments.map((d) => (
                                 <option key={d.id} value={d.id}>
                                     {d.name} {d.code ? `(${d.code})` : ''}
@@ -205,7 +207,7 @@ export default function StudentFilterBar({
                             disabled={loadingMetadata}
                             className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-50"
                         >
-                            <option value="">All {sessionLabel}s</option>
+                            <option value="">{t("All")}{' '}{sessionLabel}s</option>
                             {sessions.map((ses) => (
                                 <option key={ses.id} value={ses.id}>
                                     {ses.name} {ses.status === 'active' ? '(Active)' : ''}
@@ -226,7 +228,7 @@ export default function StudentFilterBar({
                             disabled={loadingMetadata}
                             className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-50"
                         >
-                            <option value="">All {semesterLabel}s</option>
+                            <option value="">{t("All")}{' '}{semesterLabel}s</option>
                             {semesters.map((sem) => (
                                 <option key={sem.id} value={sem.id}>
                                     {sem.name} {sem.code ? `(${sem.code})` : ''}
@@ -247,7 +249,7 @@ export default function StudentFilterBar({
                             disabled={loadingMetadata}
                             className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-50"
                         >
-                            <option value="">All {classLabel}s</option>
+                            <option value="">{t("All")}{' '}{classLabel}s</option>
                             {classes.map((cls) => (
                                 <option key={cls.id} value={cls.id}>
                                     {cls.name} {cls.code ? `(${cls.code})` : ''}
@@ -268,7 +270,7 @@ export default function StudentFilterBar({
                             disabled={loadingMetadata || sections.length === 0}
                             className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-50"
                         >
-                            <option value="">All {sectionLabel}s</option>
+                            <option value="">{t("All")}{' '}{sectionLabel}s</option>
                             {sections.map((sec) => (
                                 <option key={sec.id} value={sec.id}>
                                     {sec.name}
@@ -293,10 +295,9 @@ export default function StudentFilterBar({
                         type="button"
                         onClick={handleReset}
                         className="py-1.5 px-2.5 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 rounded text-xs font-medium transition-colors cursor-pointer"
-                        title="Clear filters"
+                        title={t("Clear filters")}
                     >
-                        Reset
-                    </button>
+                        {t("Reset")}</button>
                 </div>
             </form>
         </div>

@@ -15,6 +15,7 @@ import {
   FiDollarSign,
   FiActivity,
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 const GATEWAY_NAMES: Record<string, string> = {
   paystation: 'PayStation Merchant Gateway',
@@ -45,6 +46,7 @@ const GATEWAY_BADGES: Record<string, string> = {
 };
 
 export default function ConfigurePaymentsPage() {
+  const { t: __t } = useTranslation('common');
   const params: any = useParams();
   const domain = params?.domain || '';
 
@@ -617,7 +619,7 @@ export default function ConfigurePaymentsPage() {
   if (loading) {
     return (
       <div className="py-16 flex flex-col items-center justify-center">
-        <div className="loader loader-md" role="status" aria-label="Loading" />
+        <div className="loader loader-md" role="status" aria-label={__t("Loading")} />
       </div>
     );
   }
@@ -637,10 +639,9 @@ export default function ConfigurePaymentsPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Payment Gateways &amp; Purpose Routing</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{__t("Payment Gateways & Purpose Routing")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Connect merchant accounts (AES-256-GCM) and assign single or multiple gateways across institutional fee purposes.
-          </p>
+            {__t("Connect merchant accounts (AES-256-GCM) and assign single or multiple gateways across institutional fee purposes.")}</p>
         </div>
 
         <button
@@ -654,27 +655,27 @@ export default function ConfigurePaymentsPage() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">Total Accounts</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Total Accounts")}</span>
           <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{metrics.totalAccounts || accounts.length}</span>
         </div>
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">Active</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Active")}</span>
           <span className="text-xl font-bold text-primary font-mono">{metrics.activeAccounts || 0}</span>
         </div>
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">Live Mode</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Live Mode")}</span>
           <span className="text-xl font-bold text-primary font-mono">{metrics.liveAccounts || 0}</span>
         </div>
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">Sandbox</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Sandbox")}</span>
           <span className="text-xl font-bold text-secondary font-mono">{metrics.sandboxAccounts || 0}</span>
         </div>
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">Covered Purposes</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Covered Purposes")}</span>
           <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{metrics.assignedRoutes || 0}</span>
         </div>
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">Base Currency</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Base Currency")}</span>
           <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{websiteCurrency}</span>
         </div>
       </div>
@@ -717,24 +718,21 @@ export default function ConfigurePaymentsPage() {
                     {formMode === 'create' ? 'Connect Merchant Gateway Account' : 'Edit Gateway Account & Purposes'}
                   </h3>
                   <p className="text-[11px] text-slate-400">
-                    Credentials encrypted via AES-256-GCM. Assign this account to one or multiple institutional fee purposes below.
-                  </p>
+                    {__t("Credentials encrypted via AES-256-GCM. Assign this account to one or multiple institutional fee purposes below.")}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsAccountFormOpen(false)}
                   className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
                 >
-                  Cancel
-                </button>
+                  {__t("Cancel")}</button>
               </div>
 
               <form onSubmit={handleSaveAccount} className="p-5 space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="gwCodeSelect">
-                      Gateway Provider
-                    </label>
+                      {__t("Gateway Provider")}</label>
                     <select
                       id="gwCodeSelect"
                       value={formData.gateway_code}
@@ -758,8 +756,7 @@ export default function ConfigurePaymentsPage() {
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="accNameInput">
-                      Account Label / Nickname *
-                    </label>
+                      {__t("Account Label / Nickname")}{" *"}</label>
                     <input
                       id="accNameInput"
                       type="text"
@@ -775,8 +772,7 @@ export default function ConfigurePaymentsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="accNumberInput">
-                      Account / Wallet / Store ID
-                    </label>
+                      {__t("Account / Wallet / Store ID")}</label>
                     <input
                       id="accNumberInput"
                       type="text"
@@ -787,22 +783,20 @@ export default function ConfigurePaymentsPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="envSelect">
-                      Mode / Environment
-                    </label>
+                      {__t("Mode / Environment")}</label>
                     <select
                       id="envSelect"
                       value={formData.environment}
                       onChange={(e) => handleFormChange('environment', e.target.value)}
                       className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                     >
-                      <option value="sandbox">Sandbox / Test</option>
-                      <option value="live">Live Production</option>
+                      <option value="sandbox">{__t("Sandbox / Test")}</option>
+                      <option value="live">{__t("Live Production")}</option>
                     </select>
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="currSelect">
-                      Settlement Currency
-                    </label>
+                      {__t("Settlement Currency")}</label>
                     <select
                       id="currSelect"
                       value={formData.currency}
@@ -824,7 +818,7 @@ export default function ConfigurePaymentsPage() {
                       Assign Fee Purposes (Single or Multiple)
                     </span>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Selected: {(formData.purposes || []).length}
+                      {__t("Selected")}{":"}{' '}{(formData.purposes || []).length}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">
@@ -857,10 +851,9 @@ export default function ConfigurePaymentsPage() {
 
                 <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Merchant API Credentials</h4>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">{__t("Merchant API Credentials")}</h4>
                     <span className="text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                      AES-256-GCM
-                    </span>
+                      {__t("AES-256-GCM")}</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {Array.isArray(activeGatewayObj?.credential_schema) &&
@@ -906,7 +899,7 @@ export default function ConfigurePaymentsPage() {
                     onChange={(e) => handleFormChange('is_default', e.target.checked)}
                     className="rounded text-primary"
                   />
-                  <span>Set as Institution Default Fallback Gateway</span>
+                  <span>{__t("Set as Institution Default Fallback Gateway")}</span>
                 </label>
 
                 {testResult && (
@@ -936,8 +929,7 @@ export default function ConfigurePaymentsPage() {
                       onClick={() => setIsAccountFormOpen(false)}
                       className="px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium rounded-lg text-xs cursor-pointer"
                     >
-                      Cancel
-                    </button>
+                      {__t("Cancel")}</button>
                     <button
                       type="submit"
                       disabled={actionLoading}
@@ -956,18 +948,18 @@ export default function ConfigurePaymentsPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search accounts or store IDs..."
-              aria-label="Search gateway accounts"
+              placeholder={__t("Search accounts or store IDs...")}
+              aria-label={__t("Search gateway accounts")}
               className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 w-full sm:w-72"
             />
             <div className="flex items-center gap-3 w-full sm:w-auto">
               <select
                 value={filterGateway}
                 onChange={(e) => setFilterGateway(e.target.value)}
-                aria-label="Filter by gateway"
+                aria-label={__t("Filter by gateway")}
                 className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               >
-                <option value="all">All Gateways</option>
+                <option value="all">{__t("All Gateways")}</option>
                 {gateways.map((g) => (
                   <option key={g.code} value={g.code}>
                     {g.name}
@@ -977,29 +969,27 @@ export default function ConfigurePaymentsPage() {
               <select
                 value={filterEnv}
                 onChange={(e) => setFilterEnv(e.target.value)}
-                aria-label="Filter by environment"
+                aria-label={__t("Filter by environment")}
                 className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               >
-                <option value="all">All Modes</option>
-                <option value="live">Live Production</option>
-                <option value="sandbox">Sandbox / Test</option>
+                <option value="all">{__t("All Modes")}</option>
+                <option value="live">{__t("Live Production")}</option>
+                <option value="sandbox">{__t("Sandbox / Test")}</option>
               </select>
             </div>
           </div>
 
           {filteredAccounts.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 rounded-xl p-10 text-center border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white">No Merchant Gateway Accounts Configured</h3>
+              <h3 className="text-sm font-bold text-slate-800 dark:text-white">{__t("No Merchant Gateway Accounts Configured")}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                Connect your institutional merchant accounts for PayStation, bKash, Nagad, EPS, SSLCommerz, shurjoPay, Sonali Bank, Pubali Bank, Stripe, PayPal, or Paddle.
-              </p>
+                {__t("Connect your institutional merchant accounts for PayStation, bKash, Nagad, EPS, SSLCommerz, shurjoPay, Sonali Bank, Pubali Bank, Stripe, PayPal, or Paddle.")}</p>
               <button
                 type="button"
                 onClick={() => handleOpenCreateAccount('bkash')}
                 className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg text-xs cursor-pointer"
               >
-                + Connect Your First Gateway
-              </button>
+                {"+ "}{__t("Connect Your First Gateway")}</button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1030,7 +1020,7 @@ export default function ConfigurePaymentsPage() {
                       </div>
 
                       <h4 className="font-bold text-sm text-slate-900 dark:text-white mt-3">{acc.account_name}</h4>
-                      {acc.account_number && <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">ID: {acc.account_number}</p>}
+                      {acc.account_number && <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">{__t("ID")}{":"}{' '}{acc.account_number}</p>}
 
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {Array.isArray(acc.purposes) && acc.purposes.length > 0 ? (
@@ -1043,17 +1033,17 @@ export default function ConfigurePaymentsPage() {
                             </span>
                           ))
                         ) : (
-                          <span className="text-[11px] text-slate-400">No purposes assigned yet</span>
+                          <span className="text-[11px] text-slate-400">{__t("No purposes assigned yet")}</span>
                         )}
                       </div>
 
                       <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs">
                         <div>
-                          <span className="text-slate-400 block">Currency</span>
+                          <span className="text-slate-400 block">{__t("Currency")}</span>
                           <span className="font-bold text-slate-700 dark:text-slate-200">{acc.currency}</span>
                         </div>
                         <div>
-                          <span className="text-slate-400 block">Status</span>
+                          <span className="text-slate-400 block">{__t("Status")}</span>
                           <span className={`font-bold ${acc.is_active ? 'text-primary' : 'text-slate-400'}`}>
                             {acc.is_active ? 'Enabled' : 'Disabled'}
                           </span>
@@ -1062,7 +1052,7 @@ export default function ConfigurePaymentsPage() {
 
                       {isExpanded && (
                         <div className="mt-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                          <div className="text-[10px] font-bold uppercase text-slate-500">Masked Credentials</div>
+                          <div className="text-[10px] font-bold uppercase text-slate-500">{__t("Masked Credentials")}</div>
                           {Object.entries(acc.credentials || {}).map(([k, v]: any) => (
                             <div key={k} className="flex justify-between text-[11px] border-b border-slate-200/70 dark:border-slate-800 pb-1 last:border-none">
                               <span className="text-slate-600 dark:text-slate-400">{k.replace(/_/g, ' ')}</span>
@@ -1074,7 +1064,7 @@ export default function ConfigurePaymentsPage() {
 
                       {isConfirmDelete && (
                         <div className="mt-3 p-3 rounded-lg bg-secondary/10 border border-secondary/30 space-y-2">
-                          <p className="text-xs font-semibold text-secondary">Remove this merchant account and its route bindings?</p>
+                          <p className="text-xs font-semibold text-secondary">{__t("Remove this merchant account and its route bindings?")}</p>
                           <div className="flex gap-2">
                             <button
                               type="button"
@@ -1082,15 +1072,13 @@ export default function ConfigurePaymentsPage() {
                               disabled={actionLoading}
                               className="px-3 py-1 bg-secondary text-white text-xs font-bold rounded-lg"
                             >
-                              Confirm Delete
-                            </button>
+                              {__t("Confirm Delete")}</button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
                               className="px-3 py-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg"
                             >
-                              Cancel
-                            </button>
+                              {__t("Cancel")}</button>
                           </div>
                         </div>
                       )}
@@ -1128,7 +1116,7 @@ export default function ConfigurePaymentsPage() {
                             type="button"
                             onClick={() => handleOpenEditAccount(acc)}
                             className="p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-                            aria-label="Edit Account"
+                            aria-label={__t("Edit Account")}
                           >
                             <FiEdit2 />
                           </button>
@@ -1136,7 +1124,7 @@ export default function ConfigurePaymentsPage() {
                             type="button"
                             onClick={() => setConfirmDeleteId(isConfirmDelete ? null : acc.id)}
                             className="p-1.5 text-secondary hover:text-secondary-dark rounded-lg hover:bg-secondary/10"
-                            aria-label="Delete Account"
+                            aria-label={__t("Delete Account")}
                           >
                             <FiTrash2 />
                           </button>
@@ -1156,10 +1144,9 @@ export default function ConfigurePaymentsPage() {
           <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Multi-Gateway Purpose Routing Matrix</h3>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Multi-Gateway Purpose Routing Matrix")}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Assign one or multiple active gateway accounts per institutional fee purpose, or establish a universal default.
-                </p>
+                  {__t("Assign one or multiple active gateway accounts per institutional fee purpose, or establish a universal default.")}</p>
               </div>
               <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
                 <button
@@ -1178,8 +1165,7 @@ export default function ConfigurePaymentsPage() {
                     routingMode === 'modular' ? 'bg-white dark:bg-slate-900 text-primary shadow-2xs' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
-                  Modular Per-Purpose
-                </button>
+                  {__t("Modular Per-Purpose")}</button>
               </div>
             </div>
 
@@ -1195,7 +1181,7 @@ export default function ConfigurePaymentsPage() {
                     onChange={(e) => setUniversalGatewayId(e.target.value)}
                     className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                   >
-                    <option value="">Select Primary Universal Account</option>
+                    <option value="">{__t("Select Primary Universal Account")}</option>
                     {accounts.filter((a) => a.is_active).map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.account_name} ({a.gateway_code} - {a.environment})
@@ -1207,7 +1193,7 @@ export default function ConfigurePaymentsPage() {
                     onChange={(e) => setUniversalFallbackId(e.target.value)}
                     className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                   >
-                    <option value="">No Fallback Account</option>
+                    <option value="">{__t("No Fallback Account")}</option>
                     {accounts.filter((a) => a.is_active).map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.account_name} ({a.gateway_code} - {a.environment})
@@ -1230,8 +1216,7 @@ export default function ConfigurePaymentsPage() {
                       }}
                       className="px-4 py-1.5 bg-secondary/10 border border-secondary/30 hover:bg-secondary/20 text-secondary font-semibold text-xs rounded-lg cursor-pointer"
                     >
-                      Clear Universal Route
-                    </button>
+                      {__t("Clear Universal Route")}</button>
                   )}
                   <button
                     type="button"
@@ -1270,8 +1255,7 @@ export default function ConfigurePaymentsPage() {
                     <div className="space-y-2">
                       {purposeRoutes.length === 0 ? (
                         <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                          No dedicated gateways assigned. Uses Universal (all_fees) or Institution Default if configured.
-                        </div>
+                          {__t("No dedicated gateways assigned. Uses Universal (all_fees) or Institution Default if configured.")}</div>
                       ) : (
                         purposeRoutes.map((route) => (
                           <div
@@ -1283,8 +1267,7 @@ export default function ConfigurePaymentsPage() {
                                 <span>{route.primary_account_name || `Account #${route.gateway_account_id}`}</span>
                                 {route.is_primary && (
                                   <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/15 text-primary">
-                                    Primary
-                                  </span>
+                                    {__t("Primary")}</span>
                                 )}
                               </div>
                               <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase">
@@ -1299,8 +1282,7 @@ export default function ConfigurePaymentsPage() {
                                   onClick={() => handleSetPrimaryRoute(route.id, fp.code)}
                                   className="px-2.5 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 font-semibold text-slate-700 dark:text-slate-200"
                                 >
-                                  Set Primary
-                                </button>
+                                  {__t("Set Primary")}</button>
                               )}
                               <button
                                 type="button"
@@ -1308,8 +1290,7 @@ export default function ConfigurePaymentsPage() {
                                 onClick={() => handleRemovePurposeRoute(route.id, fp.code)}
                                 className="px-2.5 py-1 rounded bg-secondary/10 border border-secondary/30 hover:bg-secondary/20 font-semibold text-secondary"
                               >
-                                Remove
-                              </button>
+                                {__t("Remove")}</button>
                             </div>
                           </div>
                         ))
@@ -1353,18 +1334,16 @@ export default function ConfigurePaymentsPage() {
       {activeTab === 'simulator' && (
         <div className="max-w-2xl bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-5">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Payment Create, Check &amp; Verify Tester</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Payment Create, Check & Verify Tester")}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Exercises /pay/create, /pay/check, and /pay/verify against your real assigned merchant gateways.
-            </p>
+              {__t("Exercises /pay/create, /pay/check, and /pay/verify against your real assigned merchant gateways.")}</p>
           </div>
 
           <form onSubmit={handleRunSimulation} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" htmlFor="simTaskSelect">
-                  Fee Purpose Category
-                </label>
+                  {__t("Fee Purpose Category")}</label>
                 <select
                   id="simTaskSelect"
                   value={simTask}
@@ -1388,7 +1367,7 @@ export default function ConfigurePaymentsPage() {
                   onChange={(e) => setSimGatewayAccountId(e.target.value)}
                   className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                 >
-                  <option value="">Auto-resolve from Purpose Routing</option>
+                  <option value="">{__t("Auto-resolve from Purpose Routing")}</option>
                   {accounts.filter((a) => a.is_active).map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.account_name} ({a.gateway_code} - {a.environment})
@@ -1413,8 +1392,7 @@ export default function ConfigurePaymentsPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" htmlFor="simPayerNameInput">
-                  Payer Name
-                </label>
+                  {__t("Payer Name")}</label>
                 <input
                   id="simPayerNameInput"
                   type="text"
@@ -1425,8 +1403,7 @@ export default function ConfigurePaymentsPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" htmlFor="simPayerPhoneInput">
-                  Payer Phone
-                </label>
+                  {__t("Payer Phone")}</label>
                 <input
                   id="simPayerPhoneInput"
                   type="tel"
@@ -1465,7 +1442,7 @@ export default function ConfigurePaymentsPage() {
               {simResult.success && (
                 <>
                   <div className="font-mono text-slate-700 dark:text-slate-300">
-                    Invoice: {simResult.invoiceRef} • Ref: {simResult.gatewayReference || 'N/A'}
+                    {__t("Invoice")}{":"}{' '}{simResult.invoiceRef} {"• "}{__t("Ref")}{":"}{' '}{simResult.gatewayReference || 'N/A'}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {simResult.checkoutUrl && (
@@ -1475,8 +1452,7 @@ export default function ConfigurePaymentsPage() {
                         rel="noreferrer"
                         className="px-3 py-1.5 bg-slate-900 text-white font-semibold rounded-lg"
                       >
-                        Open Checkout URL ↗
-                      </a>
+                        {__t("Open Checkout URL ↗")}</a>
                     )}
                     <button
                       type="button"
@@ -1518,8 +1494,7 @@ export default function ConfigurePaymentsPage() {
                 <div className="flex justify-between items-start">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">{gw.code}</span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/15 text-primary">
-                    Active Driver
-                  </span>
+                    {__t("Active Driver")}</span>
                 </div>
                 <h4 className="font-bold text-sm text-slate-900 dark:text-white mt-2">{gw.name}</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{gw.description}</p>
@@ -1531,8 +1506,7 @@ export default function ConfigurePaymentsPage() {
                   onClick={() => handleOpenCreateAccount(gw.code)}
                   className="px-3 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded-lg text-xs"
                 >
-                  Configure
-                </button>
+                  {__t("Configure")}</button>
               </div>
             </div>
           ))}
@@ -1542,10 +1516,9 @@ export default function ConfigurePaymentsPage() {
       {activeTab === 'currencies' && (
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Supported Currencies &amp; Base Denomination</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Supported Currencies & Base Denomination")}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              The primary base currency governs student tuition ledger records and merchant settlement defaults.
-            </p>
+              {__t("The primary base currency governs student tuition ledger records and merchant settlement defaults.")}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {portalCurrencies.map((c) => {
@@ -1566,8 +1539,7 @@ export default function ConfigurePaymentsPage() {
                         <span className="text-xs font-bold text-slate-400">({c.symbol})</span>
                         {c.is_base_currency && (
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/15 text-primary">
-                            Primary Base
-                          </span>
+                            {__t("Primary Base")}</span>
                         )}
                       </div>
                       <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">{c.name}</span>
@@ -1578,13 +1550,12 @@ export default function ConfigurePaymentsPage() {
                         onClick={() => setConfirmBaseCurrencyCode(c.code)}
                         className="px-3 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg"
                       >
-                        Set Base
-                      </button>
+                        {__t("Set Base")}</button>
                     )}
                   </div>
                   {isConfirming && (
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs">
-                      <span className="text-slate-600 dark:text-slate-300 font-medium">Confirm {c.code} base?</span>
+                      <span className="text-slate-600 dark:text-slate-300 font-medium">{__t("Confirm")}{' '}{c.code} {__t("base?")}</span>
                       <div className="flex gap-1.5">
                         <button
                           type="button"
@@ -1592,15 +1563,13 @@ export default function ConfigurePaymentsPage() {
                           onClick={() => handleSetBaseCurrency(c)}
                           className="px-2.5 py-1 bg-primary text-white font-bold rounded"
                         >
-                          Yes
-                        </button>
+                          {__t("Yes")}</button>
                         <button
                           type="button"
                           onClick={() => setConfirmBaseCurrencyCode(null)}
                           className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded"
                         >
-                          Cancel
-                        </button>
+                          {__t("Cancel")}</button>
                       </div>
                     </div>
                   )}

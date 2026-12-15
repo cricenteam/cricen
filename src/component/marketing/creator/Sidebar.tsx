@@ -148,7 +148,7 @@ export default function CreatorSidebar({ isOpen, onClose, creator, activeSubscri
 
       <div className="p-3 m-2 rounded border border-slate-200 bg-slate-50 space-y-1.5 text-xs">
         <div className="flex items-center justify-between text-[11px] font-medium">
-          <span className="text-slate-600">Websites Quota</span>
+          <span className="text-slate-600">{t("Websites Quota")}</span>
           <span className="text-slate-900 font-mono">
             {websitesCount} / {maxWebsites}
           </span>
@@ -192,11 +192,11 @@ export default function CreatorSidebar({ isOpen, onClose, creator, activeSubscri
     return (<>
       <div className={`fixed inset-0 bg-black/30 z-50 md:hidden transition-opacity duration-200 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`} onClick={onClose} aria-hidden="true"/>
 
-      <aside className={`fixed top-0 left-0 bottom-0 w-64 max-w-[85vw] bg-white z-50 md:hidden flex flex-col justify-between border-r border-slate-200 transition-transform duration-200 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'}`} aria-label="Creator Mobile Navigation">
+      <aside className={`fixed top-0 left-0 bottom-0 w-64 max-w-[85vw] bg-white z-50 md:hidden flex flex-col justify-between border-r border-slate-200 transition-transform duration-200 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'}`} aria-label={t("Creator Mobile Navigation")}>
         {navContent}
       </aside>
 
-      <aside className="hidden md:flex md:w-56 md:flex-col md:shrink-0 bg-white border-r border-slate-200 h-screen sticky top-0 z-30" aria-label="Creator Desktop Navigation">
+      <aside className="hidden md:flex md:w-56 md:flex-col md:shrink-0 bg-white border-r border-slate-200 h-screen sticky top-0 z-30" aria-label={t("Creator Desktop Navigation")}>
         {navContent}
       </aside>
     </>);

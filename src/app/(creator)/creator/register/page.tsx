@@ -3,8 +3,10 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import CreatorAuthLayout from 'src/component/marketing/creator/CreatorAuthLayout';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function CreatorRegisterPage() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const [mountedTime] = useState<any>(() => Date.now());
     const [botTrap, setBotTrap] = useState<any>('');
@@ -133,10 +135,9 @@ export default function CreatorRegisterPage() {
         >
             <div className="w-full bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-4 text-xs text-slate-800 shadow-xs">
                 <div>
-                    <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Register New Creator</h1>
+                    <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">{t("Register New Creator")}</h1>
                     <p className="text-slate-500 text-xs mt-1 leading-relaxed">
-                        Register to deploy and manage educational websites.
-                    </p>
+                        {t("Register to deploy and manage educational websites.")}</p>
                 </div>
 
                 {error && (
@@ -145,8 +146,7 @@ export default function CreatorRegisterPage() {
                         {(error.toLowerCase().includes('already exists') || error.toLowerCase().includes('log in')) && (
                             <div className="pt-0.5">
                                 <Link href="/creator/login" className="font-semibold text-primary underline hover:opacity-80 text-xs">
-                                    Go to Login page &rarr;
-                                </Link>
+                                    {t("Go to Login page")}{" →"}</Link>
                             </div>
                         )}
                     </div>
@@ -161,15 +161,13 @@ export default function CreatorRegisterPage() {
                 {registered ? (
                     <div className="space-y-3 pt-1">
                         <p className="text-slate-600 text-xs leading-relaxed">
-                            Account created. A 6-digit confirmation code was sent to your registered email address.
-                        </p>
+                            {t("Account created. A 6-digit confirmation code was sent to your registered email address.")}</p>
                         <div className="flex flex-col sm:flex-row gap-2 pt-1">
                             <Link
                                 href={`/creator/verify?email=${encodeURIComponent(registeredEmail)}`}
                                 className="flex-1 text-center py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-sm transition-colors"
                             >
-                                Verify Account
-                            </Link>
+                                {t("Verify Account")}</Link>
                             <button
                                 type="button"
                                 disabled={resending || cooldown > 0}
@@ -210,8 +208,7 @@ export default function CreatorRegisterPage() {
                         />
                         <div>
                             <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                                Full Name *
-                            </label>
+                                {t("Full Name")}{" *"}</label>
                             <input
                                 type="text"
                                 name="creator_full_name"
@@ -228,8 +225,7 @@ export default function CreatorRegisterPage() {
 
                         <div>
                             <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                                Email Address *
-                            </label>
+                                {t("Email Address")}{" *"}</label>
                             <input
                                 type="email"
                                 name="creator_reg_email"
@@ -246,8 +242,7 @@ export default function CreatorRegisterPage() {
 
                         <div>
                             <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                                Password *
-                            </label>
+                                {t("Password")}{" *"}</label>
                             <div className="relative flex items-center">
                                 <input
                                     type={showPassword ? 'text' : 'password'}
@@ -274,8 +269,7 @@ export default function CreatorRegisterPage() {
 
                         <div>
                             <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                                Phone Number *
-                            </label>
+                                {t("Phone Number")}{" *"}</label>
                             <input
                                 type="tel"
                                 name="creator_phone_number"
@@ -301,10 +295,9 @@ export default function CreatorRegisterPage() {
                 )}
 
                 <div className="pt-3 border-t border-slate-100 text-center text-slate-500 text-xs">
-                    Already have an account?{' '}
+                    {t("Already have an account?")}{' '}
                     <Link href="/creator/login" className="font-semibold text-slate-900 hover:underline">
-                        Login
-                    </Link>
+                        {t("Login")}</Link>
                 </div>
             </div>
         </CreatorAuthLayout>

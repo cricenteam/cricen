@@ -3,8 +3,10 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StaffFeeAccountingPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [feeHeads, setFeeHeads] = useState<any[]>([]);
@@ -55,20 +57,19 @@ export default function StaffFeeAccountingPage() {
   return (
     <div className="space-y-6">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">Finance &bull; Fee Adjustments</span>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Fee Heads, Structures &amp; Wallets</h1>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; Fee Adjustments")}</span>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Fee Heads, Structures & Wallets")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Configure institutional fee heads, chart structures, student wallet balances, and refund requests.
-        </p>
+          {t("Configure institutional fee heads, chart structures, student wallet balances, and refund requests.")}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Fee Heads</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Fee Heads")}</p>
           <p className="text-xl font-bold text-primary mt-1">{feeHeads.length}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Active Structures</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Active Structures")}</p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{structures.length}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
@@ -78,21 +79,20 @@ export default function StaffFeeAccountingPage() {
       </div>
 
       <form onSubmit={handleCreateHead} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
-        <h2 className="text-sm font-bold text-slate-900 dark:text-white">Add Fee Head Account</h2>
+        <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("Add Fee Head Account")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <input type="text" placeholder="Fee Head Name *" value={headForm.name} onChange={(e) => setHeadForm({ ...headForm, name: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
-          <input type="text" placeholder="Account Code" value={headForm.code} onChange={(e) => setHeadForm({ ...headForm, code: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white font-mono" />
+          <input type="text" placeholder={t("Fee Head Name *")} value={headForm.name} onChange={(e) => setHeadForm({ ...headForm, name: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
+          <input type="text" placeholder={t("Account Code")} value={headForm.code} onChange={(e) => setHeadForm({ ...headForm, code: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white font-mono" />
           <select value={headForm.category} onChange={(e) => setHeadForm({ ...headForm, category: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white">
-            <option value="academic">Academic</option>
-            <option value="admission">Admission</option>
-            <option value="exam">Exam</option>
-            <option value="hostel">Hostel</option>
-            <option value="library">Library</option>
-            <option value="other">Other</option>
+            <option value="academic">{t("Academic")}</option>
+            <option value="admission">{t("Admission")}</option>
+            <option value="exam">{t("Exam")}</option>
+            <option value="hostel">{t("Hostel")}</option>
+            <option value="library">{t("Library")}</option>
+            <option value="other">{t("Other")}</option>
           </select>
           <button type="submit" className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer">
-            Create Head
-          </button>
+            {t("Create Head")}</button>
         </div>
       </form>
 
@@ -103,10 +103,10 @@ export default function StaffFeeAccountingPage() {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                <th className="py-2 pr-3">Name</th>
-                <th className="py-2 pr-3">Code</th>
-                <th className="py-2 pr-3">Category</th>
-                <th className="py-2">Status</th>
+                <th className="py-2 pr-3">{t("Name")}</th>
+                <th className="py-2 pr-3">{t("Code")}</th>
+                <th className="py-2 pr-3">{t("Category")}</th>
+                <th className="py-2">{t("Status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -119,7 +119,7 @@ export default function StaffFeeAccountingPage() {
                 </tr>
               ))}
               {feeHeads.length === 0 && (
-                <tr><td colSpan={4} className="py-6 text-center text-slate-500">No fee heads configured yet. Refund requests queued: {refunds.length}.</td></tr>
+                <tr><td colSpan={4} className="py-6 text-center text-slate-500">{t("No fee heads configured yet. Refund requests queued")}{":"}{' '}{refunds.length}.</td></tr>
               )}
             </tbody>
           </table>

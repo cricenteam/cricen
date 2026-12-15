@@ -11,6 +11,7 @@ import {
     isStaffAuthorizedForNavItem,
     normalizeStaffPath,
 } from 'src/lib/modules/moduleMappings';
+import useTranslation from 'next-translate/useTranslation';
 const staffNavData = staffNavDataDefault || staffNavDataNamed || [];
 const routeToModuleMap = (() => {
     const map: any = {};
@@ -32,6 +33,7 @@ const routeToModuleMap = (() => {
     return map;
 })();
 export default function StaffModuleRouteGuard({ children, allowedModules = null, allowedPaths = null, isDevAdmin = false }: any) {
+  const { t } = useTranslation('common');
     const pathname = usePathname();
     const { website } = useTenantWebsite();
     const accessStatus = useMemo(() => {
@@ -134,14 +136,11 @@ export default function StaffModuleRouteGuard({ children, allowedModules = null,
 
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link href="/staff-panel" className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors">
-            Return to Staff Dashboard
-          </Link>
+            {t("Return to Staff Dashboard")}</Link>
           {isDimensionLocked && (<Link href="/staff-panel/system" className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 text-xs font-medium hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">
-              Configure Education System
-            </Link>)}
+              {t("Configure Education System")}</Link>)}
           {!isPkgLocked && !isDimensionLocked && (<Link href="/staff-panel/staff-profile" className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-              View My Permissions
-            </Link>)}
+              {t("View My Permissions")}</Link>)}
         </div>
       </div>);
     }

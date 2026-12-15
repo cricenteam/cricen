@@ -3,6 +3,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import NotificationsPageView, { NotificationFilterTab } from 'src/component/common/NotificationsPageView';
+import useTranslation from 'next-translate/useTranslation';
 
 const STAFF_CATEGORY_TABS: NotificationFilterTab[] = [
   { key: 'all', label: 'All Allowed Alerts', match: () => true },
@@ -34,6 +35,7 @@ const STAFF_CATEGORY_TABS: NotificationFilterTab[] = [
 ];
 
 export default function StaffNotificationsPage() {
+  const { t } = useTranslation('common');
   const { website, getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext) || {};
   const [staffId, setStaffId] = useState<number | string | null>(null);
   const [isCreatorAdmin, setIsCreatorAdmin] = useState(false);
@@ -77,7 +79,7 @@ export default function StaffNotificationsPage() {
 
   return (
     <NotificationsPageView
-      title="Staff Module Notifications"
+      title={t("Staff Module Notifications")}
       subtitle="Notifications scoped strictly to your permitted staff modules: admission applications, payments, support contacts, Meta messages, student applications, and event participation."
       apiUrl={apiUrl}
       room={room}

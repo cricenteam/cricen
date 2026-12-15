@@ -4,7 +4,9 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 export default function StudentMonthlyAttendanceReportPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<any>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
@@ -42,8 +44,7 @@ export default function StudentMonthlyAttendanceReportPage() {
     };
     const extraMonthFilter = (<div>
       <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-        Target Month *
-      </label>
+        {t("Target Month")}{" *"}</label>
       <input type="month" value={targetMonth} onChange={(e: any) => setTargetMonth(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
     </div>);
     const dateMap: any = {};
@@ -71,52 +72,49 @@ export default function StudentMonthlyAttendanceReportPage() {
     return (<div className="w-full space-y-4">
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
         <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Monthly Student Attendance Report
-        </h1>
+          {t("Monthly Student Attendance Report")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Filter by session, class, section, and month to evaluate attendance consistency and monthly attendance rates.
-        </p>
+          {t("Filter by session, class, section, and month to evaluate attendance consistency and monthly attendance rates.")}</p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraMonthFilter} submitLabel="Generate Monthly Summary" title="Monthly Attendance Filter" description="Select session, class, section, and month to generate analytics"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraMonthFilter} submitLabel="Generate Monthly Summary" title={t("Monthly Attendance Filter")} description="Select session, class, section, and month to generate analytics"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState icon="🗓️" title="Filter by Session, Class & Section to View Monthly Report" description="Please select Academic Session, Class, Section, and Month above, then click 'Generate Monthly Summary' to display attendance data."/>) : (<div className="space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState icon="🗓️" title={t("Filter by Session, Class & Section to View Monthly Report")} description="Please select Academic Session, Class, Section, and Month above, then click 'Generate Monthly Summary' to display attendance data."/>) : (<div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Month Target</span>
+              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">{t("Month Target")}</span>
               <span className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1 block">{targetMonth}</span>
             </div>
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Instructional Days</span>
-              <span className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1 block">{totalRecordedDays} Days</span>
+              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">{t("Instructional Days")}</span>
+              <span className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1 block">{totalRecordedDays} {t("Days")}</span>
             </div>
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider block">Total Presents</span>
+              <span className="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider block">{t("Total Presents")}</span>
               <span className="text-lg font-bold font-mono text-emerald-600 mt-1 block">{totalPresents}</span>
             </div>
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-rose-600 uppercase tracking-wider block">Total Absences</span>
+              <span className="text-[10px] font-semibold text-rose-600 uppercase tracking-wider block">{t("Total Absences")}</span>
               <span className="text-lg font-bold font-mono text-rose-600 mt-1 block">{totalAbsents}</span>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-              Daily Breakdown for {filterInfo?.className} ({filterInfo?.sectionName}) - {targetMonth}
+              {t("Daily Breakdown for")}{' '}{filterInfo?.className} ({filterInfo?.sectionName}) - {targetMonth}
             </h3>
 
             {dateRows.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400">
-                No attendance records logged in this month for selected class.
-              </div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+                {t("No attendance records logged in this month for selected class.")}</div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
                 <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                   <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
                     <tr>
-                      <th className="px-3 py-2.5">Date</th>
-                      <th className="px-3 py-2.5 text-center">Present</th>
-                      <th className="px-3 py-2.5 text-center">Absent</th>
-                      <th className="px-3 py-2.5 text-center">Late</th>
-                      <th className="px-3 py-2.5 text-center">Leave</th>
-                      <th className="px-3 py-2.5 text-right">Attendance Ratio</th>
+                      <th className="px-3 py-2.5">{t("Date")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("Present")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("Absent")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("Late")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("Leave")}</th>
+                      <th className="px-3 py-2.5 text-right">{t("Attendance Ratio")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

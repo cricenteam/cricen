@@ -3,7 +3,9 @@ import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import SubscriptionForm from 'src/component/marketing/developer/forms/SubscriptionForm';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function AdminSubscriptionsPage() {
+  const { t } = useTranslation('common');
     const [subs, setSubs] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
@@ -104,19 +106,16 @@ export default function AdminSubscriptionsPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-              Creator Subscriptions &amp; Billing Grants
-            </h1>
+              {t("Creator Subscriptions & Billing Grants")}</h1>
 
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Create custom subscription tiers, assign packages by creator email, and manage paid grants or unpaid invoices.
-          </p>
+            {t("Create custom subscription tiers, assign packages by creator email, and manage paid grants or unpaid invoices.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button type="button" onClick={fetchSubs} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
-            Refresh
-          </button>
+            {t("Refresh")}</button>
           <button type="button" onClick={() => setShowForm(!showForm)} className={`px-3 py-1.5 rounded text-xs font-medium transition-colors cursor-pointer ${showForm
             ? 'border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
             : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900'}`}>
@@ -150,39 +149,35 @@ export default function AdminSubscriptionsPage() {
               <button type="button" onClick={() => setStatusFilter('PAID')} className={`px-2.5 py-1 text-xs font-medium rounded border cursor-pointer transition-colors ${statusFilter === 'PAID'
             ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900'
             : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'}`}>
-                Paid / Active
-              </button>
+                {t("Paid / Active")}</button>
               <button type="button" onClick={() => setStatusFilter('UNPAID')} className={`px-2.5 py-1 text-xs font-medium rounded border cursor-pointer transition-colors ${statusFilter === 'UNPAID'
             ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900'
             : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'}`}>
-                Unpaid / Invoices
-              </button>
+                {t("Unpaid / Invoices")}</button>
               <button type="button" onClick={() => setStatusFilter('INACTIVE')} className={`px-2.5 py-1 text-xs font-medium rounded border cursor-pointer transition-colors ${statusFilter === 'INACTIVE'
             ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900'
             : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'}`}>
-                Inactive / Suspended
-              </button>
+                {t("Inactive / Suspended")}</button>
             </div>
           </div>
 
           <div className="text-xs text-slate-500 font-medium">
-            Showing {filtered.length} of {subs.length} records
-          </div>
+            {t("Showing")}{' '}{filtered.length} {t("of")}{' '}{subs.length} {t("records")}</div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
-                <th className="pb-2 whitespace-nowrap">Order ID</th>
-                <th className="pb-2 whitespace-nowrap">Creator</th>
-                <th className="pb-2 whitespace-nowrap">Plan Tier</th>
-                <th className="pb-2 whitespace-nowrap">Duration &amp; Term</th>
-                <th className="pb-2 whitespace-nowrap">Amount</th>
-                <th className="pb-2 whitespace-nowrap">Payment State</th>
-                <th className="pb-2 whitespace-nowrap">Subscription</th>
-                <th className="pb-2 whitespace-nowrap">Active Range</th>
-                <th className="pb-2 text-right whitespace-nowrap">Actions</th>
+                <th className="pb-2 whitespace-nowrap">{t("Order ID")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Creator")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Plan Tier")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Duration & Term")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Amount")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Payment State")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Subscription")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Active Range")}</th>
+                <th className="pb-2 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -192,8 +187,7 @@ export default function AdminSubscriptionsPage() {
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
                   <td colSpan={9} className="py-12 text-center text-slate-400 text-xs font-normal">
-                    No subscriptions found matching criteria.
-                  </td>
+                    {t("No subscriptions found matching criteria.")}</td>
                 </tr>) : (filtered.map((s: any) => {
             const isPaid = s.payment_status === 'successful' || s.purchase_status === 'completed';
             const isPending = s.payment_status === 'pending' || s.purchase_status === 'pending';
@@ -224,10 +218,8 @@ export default function AdminSubscriptionsPage() {
                             {s.package_name || `Package #${s.package_id}`}
                           </span>
                           {s.package_is_public === false ? (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary border border-secondary/25">
-                              Custom
-                            </span>) : (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                              Public
-                            </span>)}
+                              {t("Custom")}</span>) : (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                              {t("Public")}</span>)}
                         </div>
                       </td>
 
@@ -247,14 +239,14 @@ export default function AdminSubscriptionsPage() {
 
                       <td className="py-2.5">
                         {isPaid ? (<span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-medium bg-primary/10 text-primary border border-primary/25">
-                            Paid &bull; {s.payment_method || 'Grant'}
+                            {t("Paid &bull")}{";"}{' '}{s.payment_method || 'Grant'}
                           </span>) : isPending ? (<span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary/10 text-secondary border border-secondary/25">
                             Unpaid Invoice (In Panel)
                           </span>) : (<span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
                             {s.payment_status || 'Pending'}
                           </span>)}
                         {s.transaction_id && (<div className="text-[9px] font-mono text-slate-400 mt-0.5">
-                            Txn: {s.transaction_id}
+                            {t("Txn")}{":"}{' '}{s.transaction_id}
                           </div>)}
                       </td>
 
@@ -279,9 +271,8 @@ export default function AdminSubscriptionsPage() {
                       <td className="py-2.5 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           <Link href={`/developer/subscriptions/${s.subscription_id || s.id}`} className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
-                            Inspect
-                          </Link>
-                          {confirmInlineDeleteKey === ("handleDelete:" + String(s.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(s.id, s.creator_email); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(s.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer">
+                            {t("Inspect")}</Link>
+                          {confirmInlineDeleteKey === ("handleDelete:" + String(s.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(s.id, s.creator_email); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(s.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer">
                             {deletingId === s.id ? 'Deleting...' : 'Delete'}
                           </button>)}
                         </div>

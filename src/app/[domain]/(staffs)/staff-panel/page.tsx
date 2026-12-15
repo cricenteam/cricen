@@ -4,7 +4,9 @@ import TenantLoader from 'src/component/tenant/TenantLoader';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const AdminHomePage = () => {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
     const { getApiEndpoint } = useTenantWebsite();
@@ -59,20 +61,16 @@ const AdminHomePage = () => {
             <span className="text-xs text-slate-400">• {todayDate}</span>
           </div>
           <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-white">
-            Staff Operations Control
-          </h1>
+            {t("Staff Operations Control")}</h1>
           <p className="text-slate-400 text-xs max-w-xl">
-            Monitor active campus metrics, admissions, financial ledgers, and operational activity.
-          </p>
+            {t("Monitor active campus metrics, admissions, financial ledgers, and operational activity.")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 z-10 w-full md:w-auto">
           <Link href="/staff-panel/student-data" className="flex-1 md:flex-none inline-flex items-center justify-center bg-primary hover:bg-primary-dark text-white px-3.5 py-2 rounded text-xs font-medium transition-colors">
-            Manage Students
-          </Link>
+            {t("Manage Students")}</Link>
           <Link href="/staff-panel/settings" className="flex-1 md:flex-none inline-flex items-center justify-center bg-white/10 hover:bg-white/15 text-white border border-white/10 px-3.5 py-2 rounded text-xs font-medium transition-colors">
-            Settings
-          </Link>
+            {t("Settings")}</Link>
         </div>
       </div>
 
@@ -80,68 +78,60 @@ const AdminHomePage = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded shadow-2xs flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-              Total Students
-            </span>
-            <span className="text-[10px] font-mono text-slate-400">STUDENTS</span>
+              {t("Total Students")}</span>
+            <span className="text-[10px] font-mono text-slate-400">{t("STUDENTS")}</span>
           </div>
           <div>
             <h2 className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
               {stats.totalStudents ? stats.totalStudents.toLocaleString() : '0'}
             </h2>
             <p className="text-xs text-primary font-medium mt-0.5">
-              Enrolled Active Students
-            </p>
+              {t("Enrolled Active Students")}</p>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded shadow-2xs flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-              Faculty Members
-            </span>
-            <span className="text-[10px] font-mono text-slate-400">TEACHERS</span>
+              {t("Faculty Members")}</span>
+            <span className="text-[10px] font-mono text-slate-400">{t("TEACHERS")}</span>
           </div>
           <div>
             <h2 className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
               {stats.totalTeachers ? stats.totalTeachers.toLocaleString() : '0'}
             </h2>
             <p className="text-xs text-primary font-medium mt-0.5">
-              Verified Teachers
-            </p>
+              {t("Verified Teachers")}</p>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded shadow-2xs flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-              Support Staff
-            </span>
-            <span className="text-[10px] font-mono text-slate-400">STAFF</span>
+              {t("Support Staff")}</span>
+            <span className="text-[10px] font-mono text-slate-400">{t("STAFF")}</span>
           </div>
           <div>
             <h2 className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
               {stats.totalStaff ? stats.totalStaff.toLocaleString() : '0'}
             </h2>
             <p className="text-xs text-primary font-medium mt-0.5">
-              Operations &amp; Desks
-            </p>
+              {t("Operations & Desks")}</p>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded shadow-2xs flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-              Academic Classes
-            </span>
-            <span className="text-[10px] font-mono text-slate-400">CLASSES</span>
+              {t("Academic Classes")}</span>
+            <span className="text-[10px] font-mono text-slate-400">{t("CLASSES")}</span>
           </div>
           <div>
             <h2 className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
               {stats.totalClasses ? stats.totalClasses.toLocaleString() : '0'}
             </h2>
             <p className="text-xs text-primary font-medium mt-0.5">
-              Active Classes &amp; Sections
-            </p>
+              {t("Active Classes & Sections")}</p>
           </div>
         </div>
       </div>
@@ -149,36 +139,32 @@ const AdminHomePage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded shadow-2xs flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-            <h3 className="font-semibold text-slate-800 dark:text-white text-sm">Admissions Overview</h3>
+            <h3 className="font-semibold text-slate-800 dark:text-white text-sm">{t("Admissions Overview")}</h3>
             <Link href="/staff-panel/admission-applicants" className="text-xs font-medium text-primary hover:text-primary-dark">
-              View Admissions →
-            </Link>
+              {t("View Admissions")}{" →"}</Link>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5 text-center">
             <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded border border-slate-100 dark:border-slate-800">
               <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium uppercase tracking-wider">
-                Total Applications
-              </p>
+                {t("Total Applications")}</p>
               <p className="text-xl font-semibold text-slate-900 dark:text-white mt-1">{admissions.total}</p>
             </div>
             <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded border border-amber-200/60 dark:border-amber-800/40">
               <p className="text-[10px] text-amber-700 dark:text-amber-400 font-medium uppercase tracking-wider">
-                Pending Review
-              </p>
+                {t("Pending Review")}</p>
               <p className="text-xl font-semibold text-amber-700 dark:text-amber-400 mt-1">{admissions.pending}</p>
             </div>
             <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 rounded border border-emerald-200/60 dark:border-emerald-800/40">
               <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium uppercase tracking-wider">
-                Approved
-              </p>
+                {t("Approved")}</p>
               <p className="text-xl font-semibold text-emerald-700 dark:text-emerald-400 mt-1">{admissions.approved}</p>
             </div>
           </div>
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400">
-              <span>Admission Processing Rate</span>
+              <span>{t("Admission Processing Rate")}</span>
               <span>
                 {admissions.total > 0 ? Math.round((admissions.approved / admissions.total) * 100) : 0}%
               </span>
@@ -193,33 +179,29 @@ const AdminHomePage = () => {
 
         <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded shadow-2xs flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-            <h3 className="font-semibold text-slate-800 dark:text-white text-sm">Financial Overview</h3>
+            <h3 className="font-semibold text-slate-800 dark:text-white text-sm">{t("Financial Overview")}</h3>
             <Link href="/staff-panel/payment-education-list" className="text-xs font-medium text-primary hover:text-primary-dark">
-              Fee Ledgers →
-            </Link>
+              {t("Fee Ledgers")}{" →"}</Link>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5 text-center">
             <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 rounded border border-emerald-200/60 dark:border-emerald-800/40">
               <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium uppercase tracking-wider">
-                Total Collections
-              </p>
+                {t("Total Collections")}</p>
               <p className="text-base md:text-lg font-semibold text-emerald-700 dark:text-emerald-400 mt-1">
                 ৳{finance.totalIncome.toLocaleString()}
               </p>
             </div>
             <div className="p-3 bg-rose-50 dark:bg-rose-950/30 rounded border border-rose-200/60 dark:border-rose-800/40">
               <p className="text-[10px] text-rose-700 dark:text-rose-400 font-medium uppercase tracking-wider">
-                Expenses
-              </p>
+                {t("Expenses")}</p>
               <p className="text-base md:text-lg font-semibold text-rose-700 dark:text-rose-400 mt-1">
                 ৳{finance.totalExpenses.toLocaleString()}
               </p>
             </div>
             <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200/60 dark:border-slate-800">
               <p className="text-[10px] text-slate-700 dark:text-slate-300 font-medium uppercase tracking-wider">
-                Net Balance
-              </p>
+                {t("Net Balance")}</p>
               <p className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mt-1">
                 ৳{finance.netBalance.toLocaleString()}
               </p>
@@ -227,46 +209,45 @@ const AdminHomePage = () => {
           </div>
 
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-            <span>Aggregated cashier records &amp; fee transactions</span>
-            <span className="font-medium text-slate-700 dark:text-slate-300">Audit Status: Verified</span>
+            <span>{t("Aggregated cashier records & fee transactions")}</span>
+            <span className="font-medium text-slate-700 dark:text-slate-300">{t("Audit Status: Verified")}</span>
           </div>
         </div>
       </div>
 
       <div className="flex flex-col gap-2.5">
         <h3 className="text-sm font-semibold text-slate-800 dark:text-white">
-          Shortcuts &amp; Operations
-        </h3>
+          {t("Shortcuts & Operations")}</h3>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <Link href="/staff-panel/class-setup" className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded flex flex-col items-center justify-center text-center gap-1 transition-colors group cursor-pointer">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">Classes</span>
-            <span className="text-[10px] text-slate-400">Class Setup</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">{t("Classes")}</span>
+            <span className="text-[10px] text-slate-400">{t("Class Setup")}</span>
           </Link>
 
           <Link href="/staff-panel/teacher-list" className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded flex flex-col items-center justify-center text-center gap-1 transition-colors group cursor-pointer">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">Teachers</span>
-            <span className="text-[10px] text-slate-400">Faculty Registry</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">{t("Teachers")}</span>
+            <span className="text-[10px] text-slate-400">{t("Faculty Registry")}</span>
           </Link>
 
           <Link href="/staff-panel/admission-applicants" className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded flex flex-col items-center justify-center text-center gap-1 transition-colors group cursor-pointer">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">Admissions</span>
-            <span className="text-[10px] text-slate-400">Applications</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">{t("Admissions")}</span>
+            <span className="text-[10px] text-slate-400">{t("Applications")}</span>
           </Link>
 
           <Link href="/staff-panel/events" className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded flex flex-col items-center justify-center text-center gap-1 transition-colors group cursor-pointer">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">Events</span>
-            <span className="text-[10px] text-slate-400">Schedule</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">{t("Events")}</span>
+            <span className="text-[10px] text-slate-400">{t("Schedule")}</span>
           </Link>
 
           <Link href="/staff-panel/payment-education-list" className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded flex flex-col items-center justify-center text-center gap-1 transition-colors group cursor-pointer">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">Fees &amp; Ledgers</span>
-            <span className="text-[10px] text-slate-400">Transactions</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">{t("Fees & Ledgers")}</span>
+            <span className="text-[10px] text-slate-400">{t("Transactions")}</span>
           </Link>
 
           <Link href="/staff-panel/settings" className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded flex flex-col items-center justify-center text-center gap-1 transition-colors group cursor-pointer">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">Site Settings</span>
-            <span className="text-[10px] text-slate-400">Configuration</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white">{t("Site Settings")}</span>
+            <span className="text-[10px] text-slate-400">{t("Configuration")}</span>
           </Link>
         </div>
       </div>
@@ -275,21 +256,19 @@ const AdminHomePage = () => {
         <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded shadow-2xs flex flex-col gap-3">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <h3 className="font-semibold text-slate-800 dark:text-white text-sm">
-              Recent Admission Applications
-            </h3>
+              {t("Recent Admission Applications")}</h3>
             <Link href="/staff-panel/admission-applicants" className="text-xs font-medium text-primary hover:text-primary-dark">
-              View All →
-            </Link>
+              {t("View All")}{" →"}</Link>
           </div>
 
           {stats.recentAdmissions && stats.recentAdmissions.length > 0 ? (<div className="w-full overflow-x-auto border border-slate-100 dark:border-slate-800 rounded">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
-                    <th className="py-2.5 px-3">Applicant</th>
-                    <th className="py-2.5 px-3">Contact</th>
-                    <th className="py-2.5 px-3">Date</th>
-                    <th className="py-2.5 px-3 text-right">Status</th>
+                    <th className="py-2.5 px-3">{t("Applicant")}</th>
+                    <th className="py-2.5 px-3">{t("Contact")}</th>
+                    <th className="py-2.5 px-3">{t("Date")}</th>
+                    <th className="py-2.5 px-3 text-right">{t("Status")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -313,14 +292,13 @@ const AdminHomePage = () => {
                     </tr>))}
                 </tbody>
               </table>
-            </div>) : (<p className="text-slate-400 text-xs italic text-center py-6">No recent admissions found.</p>)}
+            </div>) : (<p className="text-slate-400 text-xs italic text-center py-6">{t("No recent admissions found.")}</p>)}
         </div>
 
         <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded shadow-2xs flex flex-col gap-3">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <h3 className="font-semibold text-slate-800 dark:text-white text-sm">
-              Security Login Logs
-            </h3>
+              {t("Security Login Logs")}</h3>
 
           </div>
 
@@ -338,7 +316,7 @@ const AdminHomePage = () => {
                     {log.login_time ? new Date(log.login_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent'}
                   </span>
                 </div>))}
-            </div>) : (<p className="text-slate-400 text-xs italic text-center py-6">No login logs recorded yet.</p>)}
+            </div>) : (<p className="text-slate-400 text-xs italic text-center py-6">{t("No login logs recorded yet.")}</p>)}
         </div>
       </div>
     </div>);

@@ -1,7 +1,9 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams } from 'next/navigation';
+import useTranslation from 'next-translate/useTranslation';
 export default function LibraryTeacherReturnPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
     const [issues, setIssues] = useState<any>([]);
@@ -151,11 +153,9 @@ export default function LibraryTeacherReturnPage() {
       <div className="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Faculty Book Return Desk
-          </h1>
+            {t("Faculty Book Return Desk")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Process textbook returns from faculty teachers, inspect book physical condition, assess any overdue charges, and increment catalog available stock.
-          </p>
+            {t("Process textbook returns from faculty teachers, inspect book physical condition, assess any overdue charges, and increment catalog available stock.")}</p>
         </div>
         <button onClick={loadIssues} disabled={loading} className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors shadow-2xs self-start sm:self-auto cursor-pointer">
           {loading ? 'Refreshing...' : 'Refresh Desk'}
@@ -167,56 +167,51 @@ export default function LibraryTeacherReturnPage() {
                 : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="ml-2 font-bold cursor-pointer opacity-70 hover:opacity-100">
-            &times;
-          </button>
+            {t("&times")}{";"}</button>
         </div>)}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Total Issues
-          </p>
+            {t("Total Issues")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">
               {metrics.total_issues || issues.length}
             </span>
-            <span className="text-[10px] font-medium text-slate-500">Teacher loans</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Teacher loans")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Awaiting Return
-          </p>
+            {t("Awaiting Return")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.active_issues || 0}
             </span>
-            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Currently borrowed</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">{t("Currently borrowed")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Overdue Loans
-          </p>
+            {t("Overdue Loans")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.overdue_issues || 0}
             </span>
-            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Past due date</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">{t("Past due date")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Completed Returns
-          </p>
+            {t("Completed Returns")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">
               {metrics.returned_count || 0}
             </span>
-            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Stock incremented</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">{t("Stock incremented")}</span>
           </div>
         </div>
       </div>
@@ -226,8 +221,7 @@ export default function LibraryTeacherReturnPage() {
           <div className="relative flex-1 max-w-sm">
             <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-hidden focus:ring-1 focus:ring-slate-400 text-slate-900 dark:text-white"/>
             {searchTerm && (<button onClick={() => setSearchTerm('')} className="absolute right-2 top-1.5 text-xs text-slate-400 hover:text-slate-600 cursor-pointer">
-                &times;
-              </button>)}
+                {t("&times")}{";"}</button>)}
           </div>
 
           <div className="flex items-center space-x-1 border border-slate-200 dark:border-slate-700 rounded p-0.5 bg-slate-50 dark:bg-slate-800 text-xs">
@@ -245,7 +239,7 @@ export default function LibraryTeacherReturnPage() {
         </div>
 
         <div className="flex items-center gap-2 text-xs text-slate-500">
-          <span>Show:</span>
+          <span>{t("Show")}{":"}</span>
           <select value={pageSize} onChange={(e: any) => setPageSize(Number(e.target.value))} className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-slate-800 dark:text-slate-200">
             <option value={5}>5</option>
             <option value={10}>10</option>
@@ -260,13 +254,13 @@ export default function LibraryTeacherReturnPage() {
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                <th className="py-2.5 px-3">Faculty Member</th>
-                <th className="py-2.5 px-3">Book Title &amp; ISBN</th>
-                <th className="py-2.5 px-3">Issue Date</th>
-                <th className="py-2.5 px-3">Due Date</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3">Return Info</th>
-                <th className="py-2.5 px-3 text-right">Actions</th>
+                <th className="py-2.5 px-3">{t("Faculty Member")}</th>
+                <th className="py-2.5 px-3">{t("Book Title & ISBN")}</th>
+                <th className="py-2.5 px-3">{t("Issue Date")}</th>
+                <th className="py-2.5 px-3">{t("Due Date")}</th>
+                <th className="py-2.5 px-3">{t("Status")}</th>
+                <th className="py-2.5 px-3">{t("Return Info")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -278,8 +272,7 @@ export default function LibraryTeacherReturnPage() {
                   </td>
                 </tr>) : paginatedIssues.length === 0 ? (<tr>
                   <td colSpan={7} className="py-8 text-center text-xs text-slate-500">
-                    No circulation records found matching the current search criteria.
-                  </td>
+                    {t("No circulation records found matching the current search criteria.")}</td>
                 </tr>) : (paginatedIssues.map((iss: any) => {
             const isOverdue = iss.computed_status === 'overdue';
             const isReturned = iss.status === 'returned';
@@ -297,7 +290,7 @@ export default function LibraryTeacherReturnPage() {
                           {iss.book_title}
                         </div>
                         <div className="text-[10px] text-slate-400 font-mono">
-                          ISBN: {iss.book_isbn || 'N/A'} {iss.book_shelf ? `• Rack: ${iss.book_shelf}` : ''}
+                          {t("ISBN")}{":"}{' '}{iss.book_isbn || 'N/A'} {iss.book_shelf ? `• Rack: ${iss.book_shelf}` : ''}
                         </div>
                       </td>
                       <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 font-mono text-[11px]">
@@ -309,16 +302,13 @@ export default function LibraryTeacherReturnPage() {
                     : 'text-slate-600 dark:text-slate-300'}`}>
                           {iss.due_date ? new Date(iss.due_date).toLocaleDateString() : 'N/A'}
                         </span>
-                        {isOverdue && !isReturned && (<div className="text-[10px] text-primary font-medium">Overdue</div>)}
+                        {isOverdue && !isReturned && (<div className="text-[10px] text-primary font-medium">{t("Overdue")}</div>)}
                       </td>
                       <td className="py-2.5 px-3">
                         {isReturned ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary-dark dark:bg-secondary/15 dark:text-secondary-light border border-secondary/30 dark:border-secondary/30">
-                            Returned
-                          </span>) : isOverdue ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary-dark dark:bg-primary/15 dark:text-primary-light border border-primary/30 dark:border-primary/30">
-                            Overdue Hold
-                          </span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary-dark dark:bg-primary/15 dark:text-primary-light border border-primary/30 dark:border-primary/30">
-                            Issued
-                          </span>)}
+                            {t("Returned")}</span>) : isOverdue ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary-dark dark:bg-primary/15 dark:text-primary-light border border-primary/30 dark:border-primary/30">
+                            {t("Overdue Hold")}</span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary-dark dark:bg-primary/15 dark:text-primary-light border border-primary/30 dark:border-primary/30">
+                            {t("Issued")}</span>)}
                       </td>
                       <td className="py-2.5 px-3">
                         {isReturned ? (<div className="text-[11px]">
@@ -326,22 +316,19 @@ export default function LibraryTeacherReturnPage() {
                               {iss.actual_return_date ? new Date(iss.actual_return_date).toLocaleDateString() : 'Yes'}
                             </span>
                             {Number(iss.fine_amount) > 0 && (<div className="text-[10px] text-primary dark:text-primary-light font-mono">
-                                Fine: ৳{iss.fine_amount} ({iss.fine_status})
+                                {t("Fine: ৳")}{iss.fine_amount} ({iss.fine_status})
                               </div>)}
-                          </div>) : (<span className="text-slate-400 text-[11px]">— In loan</span>)}
+                          </div>) : (<span className="text-slate-400 text-[11px]">{"— "}{t("In loan")}</span>)}
                       </td>
                       <td className="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
                         {!isReturned ? (<button onClick={() => handleOpenReturnModal(iss)} className="px-2.5 py-1 text-xs font-medium text-secondary-dark dark:text-secondary-light bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 rounded hover:bg-secondary/10 transition-colors cursor-pointer">
-                            Receive Book
-                          </button>) : (<button onClick={() => {
+                            {t("Receive Book")}</button>) : (<button onClick={() => {
                         setSelectedRecord(iss);
                         setDetailsModalOpen(true);
                     }} className="px-2 py-1 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:bg-slate-100 transition-colors cursor-pointer">
-                            Receipt
-                          </button>)}
-                        <button onClick={() => setDeleteTarget(iss)} className="px-2 py-1 text-xs text-primary hover:text-primary-dark dark:text-primary-light rounded hover:bg-primary/10 dark:hover:bg-primary/15 transition-colors cursor-pointer" title="Delete entry">
-                          Delete
-                        </button>
+                            {t("Receipt")}</button>)}
+                        <button onClick={() => setDeleteTarget(iss)} className="px-2 py-1 text-xs text-primary hover:text-primary-dark dark:text-primary-light rounded hover:bg-primary/10 dark:hover:bg-primary/15 transition-colors cursor-pointer" title={t("Delete entry")}>
+                          {t("Delete")}</button>
                       </td>
                     </tr>);
         }))}
@@ -351,21 +338,18 @@ export default function LibraryTeacherReturnPage() {
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3.5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-xs text-slate-500">
           <div>
-            Showing <span className="font-semibold text-slate-700 dark:text-slate-300">{totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1}</span> to{' '}
-            <span className="font-semibold text-slate-700 dark:text-slate-300">{Math.min(currentPage * pageSize, totalItems)}</span> of{' '}
-            <span className="font-semibold text-slate-700 dark:text-slate-300">{totalItems}</span> records
-          </div>
+            {t("Showing")}{' '}<span className="font-semibold text-slate-700 dark:text-slate-300">{totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1}</span> {t("to")}{' '}
+            <span className="font-semibold text-slate-700 dark:text-slate-300">{Math.min(currentPage * pageSize, totalItems)}</span> {t("of")}{' '}
+            <span className="font-semibold text-slate-700 dark:text-slate-300">{totalItems}</span> {t("records")}</div>
 
           <div className="flex items-center gap-1.5">
             <button onClick={() => setCurrentPage((p: any) => Math.max(1, p - 1))} disabled={currentPage <= 1} className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">
-              Previous
-            </button>
+              {t("Previous")}</button>
             <span className="px-2 font-medium text-slate-700 dark:text-slate-300">
-              Page {currentPage} of {totalPages}
+              {t("Page")}{' '}{currentPage} {t("of")}{' '}{totalPages}
             </span>
             <button onClick={() => setCurrentPage((p: any) => Math.min(totalPages, p + 1))} disabled={currentPage >= totalPages} className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">
-              Next
-            </button>
+              {t("Next")}</button>
           </div>
         </div>
       </div>
@@ -374,11 +358,9 @@ export default function LibraryTeacherReturnPage() {
           <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Process Faculty Book Return
-              </h2>
+                {t("Process Faculty Book Return")}</h2>
               <button onClick={() => setReturnModalOpen(false)} className="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer">
-                &times;
-              </button>
+                {t("&times")}{";"}</button>
             </div>
 
             <form onSubmit={handleSubmitReturn} className="p-4 space-y-3.5 text-xs">
@@ -387,18 +369,17 @@ export default function LibraryTeacherReturnPage() {
                   {targetIssue.book_title}
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  Faculty: <span className="font-medium text-slate-700 dark:text-slate-300">{targetIssue.teacher_name}</span> ({targetIssue.teacher_email || targetIssue.teacher_phone || 'Teacher'})
+                  {t("Faculty")}{":"}{' '}<span className="font-medium text-slate-700 dark:text-slate-300">{targetIssue.teacher_name}</span> ({targetIssue.teacher_email || targetIssue.teacher_phone || 'Teacher'})
                 </div>
                 <div className="text-[11px] text-slate-500 flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700">
-                  <span>Due: {targetIssue.due_date ? new Date(targetIssue.due_date).toLocaleDateString() : 'N/A'}</span>
-                  {new Date(targetIssue.due_date) < new Date() && (<span className="text-primary dark:text-primary-light font-semibold">Overdue Assessment</span>)}
+                  <span>{t("Due")}{":"}{' '}{targetIssue.due_date ? new Date(targetIssue.due_date).toLocaleDateString() : 'N/A'}</span>
+                  {new Date(targetIssue.due_date) < new Date() && (<span className="text-primary dark:text-primary-light font-semibold">{t("Overdue Assessment")}</span>)}
                 </div>
               </div>
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Physical Condition Inspection
-                </label>
+                  {t("Physical Condition Inspection")}</label>
                 <input type="text" value={conditionNote} onChange={(e: any) => setConditionNote(e.target.value)} className="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-hidden focus:ring-1 focus:ring-slate-400 text-slate-900 dark:text-white"/>
               </div>
 
@@ -411,21 +392,19 @@ export default function LibraryTeacherReturnPage() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Fine Payment Status
-                  </label>
+                    {t("Fine Payment Status")}</label>
                   <select value={fineStatus} onChange={(e: any) => setFineStatus(e.target.value)} className="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-slate-900 dark:text-white">
                     <option value="none">None (0.00)</option>
-                    <option value="pending">Pending Collection</option>
-                    <option value="paid">Paid &amp; Cleared</option>
-                    <option value="waived">Waived by Admin</option>
+                    <option value="pending">{t("Pending Collection")}</option>
+                    <option value="paid">{t("Paid & Cleared")}</option>
+                    <option value="waived">{t("Waived by Admin")}</option>
                   </select>
                 </div>
               </div>
 
               <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setReturnModalOpen(false)} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-3.5 py-1.5 rounded bg-secondary hover:bg-secondary-dark text-white font-medium disabled:opacity-50 transition-colors cursor-pointer">
                   {submitting ? 'Restoring Stock...' : 'Confirm Return & Restore Stock'}
                 </button>
@@ -438,50 +417,47 @@ export default function LibraryTeacherReturnPage() {
           <div className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Faculty Circulation Receipt
-              </h2>
+                {t("Faculty Circulation Receipt")}</h2>
               <button onClick={() => setDetailsModalOpen(false)} className="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer">
-                &times;
-              </button>
+                {t("&times")}{";"}</button>
             </div>
             <div className="p-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
               <div>
-                <span className="text-[10px] uppercase text-slate-400 block">Book Title</span>
+                <span className="text-[10px] uppercase text-slate-400 block">{t("Book Title")}</span>
                 <span className="font-semibold text-slate-900 dark:text-white">{selectedRecord.book_title}</span>
               </div>
               <div>
-                <span className="text-[10px] uppercase text-slate-400 block">Faculty Teacher</span>
+                <span className="text-[10px] uppercase text-slate-400 block">{t("Faculty Teacher")}</span>
                 <span className="font-medium text-slate-900 dark:text-white">{selectedRecord.teacher_name}</span>
                 <div className="text-[10px] text-slate-400 font-mono">{selectedRecord.teacher_email || selectedRecord.teacher_phone}</div>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200 dark:border-slate-800">
                 <div>
-                  <span className="text-[10px] uppercase text-slate-400 block">Issue Date</span>
+                  <span className="text-[10px] uppercase text-slate-400 block">{t("Issue Date")}</span>
                   <span className="font-mono">{selectedRecord.issue_date ? new Date(selectedRecord.issue_date).toLocaleDateString() : 'N/A'}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-slate-400 block">Return Date</span>
+                  <span className="text-[10px] uppercase text-slate-400 block">{t("Return Date")}</span>
                   <span className="font-mono text-secondary dark:text-secondary-light">{selectedRecord.actual_return_date ? new Date(selectedRecord.actual_return_date).toLocaleDateString() : 'N/A'}</span>
                 </div>
               </div>
               <div>
-                <span className="text-[10px] uppercase text-slate-400 block">Condition Note</span>
+                <span className="text-[10px] uppercase text-slate-400 block">{t("Condition Note")}</span>
                 <span>{selectedRecord.condition_note || 'None recorded'}</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <span className="text-[10px] uppercase text-slate-400 block">Fine Assessment</span>
+                  <span className="text-[10px] uppercase text-slate-400 block">{t("Fine Assessment")}</span>
                   <span className="font-mono font-semibold">৳{selectedRecord.fine_amount || '0'}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-slate-400 block">Fine Status</span>
+                  <span className="text-[10px] uppercase text-slate-400 block">{t("Fine Status")}</span>
                   <span className="uppercase text-[11px] font-medium">{selectedRecord.fine_status || 'none'}</span>
                 </div>
               </div>
               <div className="pt-2 text-right">
                 <button onClick={() => setDetailsModalOpen(false)} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 text-xs font-medium cursor-pointer">
-                  Close Receipt
-                </button>
+                  {t("Close Receipt")}</button>
               </div>
             </div>
           </div>
@@ -490,17 +466,13 @@ export default function LibraryTeacherReturnPage() {
       {deleteTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/60 backdrop-blur-xs">
           <div className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-xl p-4 text-xs space-y-3">
             <h2 className="text-sm font-semibold text-primary dark:text-primary-light">
-              Delete Faculty Record
-            </h2>
+              {t("Delete Faculty Record")}</h2>
             <p className="text-slate-600 dark:text-slate-300">
-              Are you sure you want to delete this circulation record for book{' '}
-              <strong className="text-slate-900 dark:text-white">"{deleteTarget.book_title}"</strong>?
-              If this book was actively issued, removing the issue will restore the catalog copy.
-            </p>
+              {t("Are you sure you want to delete this circulation record for book")}{' '}
+              <strong className="text-slate-900 dark:text-white">"{deleteTarget.book_title}"</strong>{t("? If this book was actively issued, removing the issue will restore the catalog copy.")}</p>
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button type="button" onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" onClick={handleDeleteIssue} disabled={submitting} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium disabled:opacity-50 cursor-pointer">
                 {submitting ? 'Deleting...' : 'Confirm Delete'}
               </button>

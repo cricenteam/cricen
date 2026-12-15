@@ -4,12 +4,14 @@ import React, { useEffect, useState, useContext, useMemo, useCallback } from 're
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 interface CourseChatWorkstationProps {
   portalLabel: string;
 }
 
 export default function CourseChatWorkstation({ portalLabel }: CourseChatWorkstationProps) {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const searchParams = useSearchParams();
   const initialCourseIdParam = searchParams.get('courseId');
@@ -161,10 +163,9 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
           <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
             {portalLabel}
           </span>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Course Discussions</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t("Course Discussions")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Collaborate with instructors, students, and course learners in real time.
-          </p>
+            {t("Collaborate with instructors, students, and course learners in real time.")}</p>
         </div>
         {activeCourseId && (
           <button
@@ -172,8 +173,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
             onClick={() => loadChat(activeCourseId)}
             className="self-start px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
           >
-            Refresh Thread
-          </button>
+            {t("Refresh Thread")}</button>
         )}
       </div>
 
@@ -185,8 +185,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
           </p>
           {courses.length === 0 && !loading ? (
             <div className="p-4 text-xs text-slate-500 dark:text-slate-400 text-center">
-              No courses available for discussions yet.
-            </div>
+              {t("No courses available for discussions yet.")}</div>
           ) : (
             <div className="space-y-1 max-h-[60vh] overflow-y-auto">
               {courses.map((c) => {
@@ -226,7 +225,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                 <div>
                   <h2 className="text-sm font-bold text-slate-900 dark:text-white">{activeCourse.title}</h2>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Signed in as <span className="font-semibold">{actor?.name}</span> ({actor?.type})
+                    {t("Signed in as")}{' '}<span className="font-semibold">{actor?.name}</span> ({actor?.type})
                     {actor?.canModerate && ' • Moderator Access Enabled'}
                   </p>
                 </div>
@@ -239,8 +238,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                   </div>
                 ) : topLevel.length === 0 ? (
                   <p className="text-xs text-slate-500 py-12 text-center">
-                    No discussion threads yet. Ask a question or post an announcement below!
-                  </p>
+                    {t("No discussion threads yet. Ask a question or post an announcement below!")}</p>
                 ) : (
                   topLevel.map((msg) => {
                     const isMine =
@@ -266,13 +264,11 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                             </span>
                             {msg.is_pinned && (
                               <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-secondary/15 text-secondary-dark dark:text-secondary-light">
-                                Pinned
-                              </span>
+                                {t("Pinned")}</span>
                             )}
                             {msg.is_resolved && (
                               <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-primary/15 text-primary dark:text-primary-light">
-                                Resolved
-                              </span>
+                                {t("Resolved")}</span>
                             )}
                             <span className="text-[11px] text-slate-400">
                               {new Date(msg.created_at).toLocaleString()}
@@ -286,8 +282,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                               disabled={isBusy}
                               className="text-primary hover:underline font-medium cursor-pointer disabled:opacity-50"
                             >
-                              Reply
-                            </button>
+                              {t("Reply")}</button>
                             {actor?.canModerate && (
                               <>
                                 <button
@@ -317,16 +312,14 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                                     onClick={() => handleDelete(msg.id)}
                                     className="text-secondary-dark dark:text-secondary-light font-semibold hover:underline cursor-pointer disabled:opacity-50"
                                   >
-                                    Confirm Delete
-                                  </button>
+                                    {t("Confirm Delete")}</button>
                                   <button
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => setConfirmDeleteId(null)}
                                     className="text-slate-500 hover:underline cursor-pointer"
                                   >
-                                    Cancel
-                                  </button>
+                                    {t("Cancel")}</button>
                                 </span>
                               ) : (
                                 <button
@@ -335,8 +328,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                                   onClick={() => setConfirmDeleteId(msg.id)}
                                   className="text-secondary-dark dark:text-secondary-light hover:underline font-medium cursor-pointer disabled:opacity-50"
                                 >
-                                  Delete
-                                </button>
+                                  {t("Delete")}</button>
                               )
                             )}
                           </div>
@@ -377,16 +369,14 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                                             onClick={() => handleDelete(rep.id)}
                                             className="text-secondary-dark dark:text-secondary-light font-semibold hover:underline cursor-pointer disabled:opacity-50"
                                           >
-                                            Confirm
-                                          </button>
+                                            {t("Confirm")}</button>
                                           <button
                                             type="button"
                                             disabled={busyMessageId === rep.id}
                                             onClick={() => setConfirmDeleteId(null)}
                                             className="text-slate-500 hover:underline cursor-pointer"
                                           >
-                                            Cancel
-                                          </button>
+                                            {t("Cancel")}</button>
                                         </span>
                                       ) : (
                                         <button
@@ -395,8 +385,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                                           onClick={() => setConfirmDeleteId(rep.id)}
                                           className="text-[11px] text-secondary-dark dark:text-secondary-light hover:underline cursor-pointer disabled:opacity-50"
                                         >
-                                          Delete
-                                        </button>
+                                          {t("Delete")}</button>
                                       )
                                     )}
                                   </div>
@@ -418,15 +407,13 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
                 {replyTo && (
                   <div className="flex items-center justify-between bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded text-xs">
                     <span className="text-slate-600 dark:text-slate-300 truncate">
-                      Replying to <strong>{replyTo.sender_name}</strong>: &ldquo;{replyTo.message}&rdquo;
-                    </span>
+                      {t("Replying to")}{' '}<strong>{replyTo.sender_name}</strong>{": "}{t("&ldquo")}{";"}{replyTo.message}{t("&rdquo")}{";"}</span>
                     <button
                       type="button"
                       onClick={() => setReplyTo(null)}
                       className="text-secondary font-semibold ml-2 cursor-pointer"
                     >
-                      Cancel
-                    </button>
+                      {t("Cancel")}</button>
                   </div>
                 )}
                 <div className="flex gap-2">
@@ -449,8 +436,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center p-8 text-xs text-slate-500">
-              Select a course on the left to open its discussion room.
-            </div>
+              {t("Select a course on the left to open its discussion room.")}</div>
           )}
         </section>
       </div>

@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import { FiClock, FiCalendar, FiBookOpen, FiInfo, FiSave, FiTrash2, FiPlusCircle } from 'react-icons/fi';
 import TiptapEditor from 'src/component/helper/TiptapEditor';
+import useTranslation from 'next-translate/useTranslation';
 const formatDateForInput = (dateStr: any) => {
     if (!dateStr)
         return '';
@@ -16,6 +17,7 @@ const formatDateForInput = (dateStr: any) => {
     return `${yyyy}-${mm}-${dd}`;
 };
 const HistoryForm = ({ initialData, onSuccess, onCancel, onDelete }: any) => {
+  const { t } = useTranslation('common');
     const [title, setTitle] = useState<any>('');
     const [date, setDate] = useState<any>('');
     const [description, setDescription] = useState<any>('');
@@ -83,30 +85,26 @@ const HistoryForm = ({ initialData, onSuccess, onCancel, onDelete }: any) => {
             </>)}
         </h2>
         <p className="text-xs text-slate-500 font-medium">
-          Fill in the details below to record an institutional milestone or historical event.
-        </p>
+          {t("Fill in the details below to record an institutional milestone or historical event.")}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="flex flex-col gap-1.5 sm:col-span-1">
           <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-            <FiCalendar className="text-primary"/> Milestone Date *
-          </label>
+            <FiCalendar className="text-primary"/> {t("Milestone Date")}{" *"}</label>
           <input type="date" required value={date} onChange={(e: any) => setDate(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 outline-none focus:bg-white focus:border-primary font-semibold transition-colors"/>
         </div>
 
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-            <FiBookOpen className="text-primary"/> Milestone Title *
-          </label>
+            <FiBookOpen className="text-primary"/> {t("Milestone Title")}{" *"}</label>
           <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 outline-none focus:bg-white focus:border-primary font-medium transition-colors"/>
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-          <FiBookOpen className="text-primary"/> Description Details *
-        </label>
+          <FiBookOpen className="text-primary"/> {t("Description Details")}{" *"}</label>
         <TiptapEditor value={description} onChange={setDescription}/>
       </div>
 
@@ -119,11 +117,9 @@ const HistoryForm = ({ initialData, onSuccess, onCancel, onDelete }: any) => {
 
       <div className="flex justify-end items-center gap-3 pt-3 border-t border-slate-100">
         {onDelete && initialData?.id && (<button type="button" onClick={onDelete} disabled={submitting} className="mr-auto px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5">
-            <FiTrash2 className="text-sm"/> Delete Milestone
-          </button>)}
+            <FiTrash2 className="text-sm"/> {t("Delete Milestone")}</button>)}
         {onCancel && (<button type="button" onClick={onCancel} disabled={submitting} className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all cursor-pointer">
-            Cancel
-          </button>)}
+            {t("Cancel")}</button>)}
         <button type="submit" disabled={submitting} className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-200 cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
           {submitting ? (<div className="loader loader-sm loader-white"/>) : (<>
               <FiSave className="text-sm"/>

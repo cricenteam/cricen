@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import { FiAward, FiPlus, FiEdit2, FiTrash2, FiX, FiSearch, FiRefreshCw, FiUploadCloud, FiCheckCircle, FiAlertCircle, FiImage, FiHash, FiExternalLink } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
     loading: () => (<div className="h-36 border border-slate-200 dark:border-slate-800 rounded-lg animate-pulse bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center text-xs text-slate-400">
@@ -13,6 +14,7 @@ const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor
     </div>),
 });
 export default function InstitutionalMilestonesPage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [milestones, setMilestones] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -264,23 +266,20 @@ export default function InstitutionalMilestonesPage() {
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 tracking-tight">
-              Institutional Milestones & Heritage Timeline
-            </h1>
+              {t("Institutional Milestones & Heritage Timeline")}</h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
-              Chronicle founding milestones, expansions, and historic events.
-              Upload photos to Cloudinary and format narrative descriptions with Tiptap.
-            </p>
+              {t("Chronicle founding milestones, expansions, and historic events. Upload photos to Cloudinary and format narrative descriptions with Tiptap.")}</p>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button type="button" onClick={() => fetchMilestones(true)} disabled={refreshing || loading} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition shadow-xs cursor-pointer disabled:opacity-50" title="Refresh Records">
+            <button type="button" onClick={() => fetchMilestones(true)} disabled={refreshing || loading} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition shadow-xs cursor-pointer disabled:opacity-50" title={t("Refresh Records")}>
               <FiRefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}/>
-              <span className="hidden sm:inline">Refresh</span>
+              <span className="hidden sm:inline">{t("Refresh")}</span>
             </button>
 
             <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-xs cursor-pointer active:scale-[0.98]">
               <FiPlus className="w-4 h-4"/>
-              <span>New Milestone</span>
+              <span>{t("New Milestone")}</span>
             </button>
           </div>
         </div>
@@ -288,17 +287,16 @@ export default function InstitutionalMilestonesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="sm:col-span-8 relative">
             <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"/>
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search milestones by title, year, or narrative..." className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search milestones by title, year, or narrative...")} className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
             {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer">
-                Clear
-              </button>)}
+                {t("Clear")}</button>)}
           </div>
 
           <div className="sm:col-span-4 flex items-center gap-3">
             <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition">
-              <option value="all">Status: All Records</option>
-              <option value="active">Status: Active Only</option>
-              <option value="inactive">Status: Inactive Only</option>
+              <option value="all">{t("Status: All Records")}</option>
+              <option value="active">{t("Status: Active Only")}</option>
+              <option value="inactive">{t("Status: Inactive Only")}</option>
             </select>
           </div>
         </div>
@@ -310,8 +308,7 @@ export default function InstitutionalMilestonesPage() {
               <FiAlertCircle className="w-6 h-6"/>
             </div>
             <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-              No milestones found
-            </h3>
+              {t("No milestones found")}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
               {searchTerm || statusFilter !== 'all'
                 ? 'No items match your active search filters.'
@@ -319,7 +316,7 @@ export default function InstitutionalMilestonesPage() {
             </p>
             <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer">
               <FiPlus className="w-3.5 h-3.5"/>
-              <span>Record First Milestone</span>
+              <span>{t("Record First Milestone")}</span>
             </button>
           </div>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
@@ -330,23 +327,17 @@ export default function InstitutionalMilestonesPage() {
                       #
                     </th>
                     <th scope="col" className="px-4 py-3.5 w-24">
-                      Photo
-                    </th>
+                      {t("Photo")}</th>
                     <th scope="col" className="px-4 py-3.5 w-24">
-                      Year
-                    </th>
+                      {t("Year")}</th>
                     <th scope="col" className="px-4 py-3.5">
-                      Milestone Title & Narrative
-                    </th>
+                      {t("Milestone Title & Narrative")}</th>
                     <th scope="col" className="px-4 py-3.5 w-24 text-center">
-                      Order
-                    </th>
+                      {t("Order")}</th>
                     <th scope="col" className="px-4 py-3.5 w-24 text-center">
-                      Status
-                    </th>
+                      {t("Status")}</th>
                     <th scope="col" className="px-4 py-3.5 w-28 text-right">
-                      Actions
-                    </th>
+                      {t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -356,7 +347,7 @@ export default function InstitutionalMilestonesPage() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        {item.image ? (<a href={item.image} target="_blank" rel="noreferrer" className="block w-14 h-12 rounded-md overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 group relative" title="Click to view full Cloudinary image">
+                        {item.image ? (<a href={item.image} target="_blank" rel="noreferrer" className="block w-14 h-12 rounded-md overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 group relative" title={t("Click to view full Cloudinary image")}>
                             <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition"/>
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition text-white">
                               <FiExternalLink className="w-3 h-3"/>
@@ -386,21 +377,21 @@ export default function InstitutionalMilestonesPage() {
                       <td className="px-4 py-3.5 text-center">
                         <button type="button" onClick={() => handleToggleStatus(item)} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition cursor-pointer ${item.is_active
                     ? 'bg-primary/10 text-primary border border-primary/20'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'}`} title="Click to toggle Active status">
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'}`} title={t("Click to toggle Active status")}>
                           <span className={`w-1.5 h-1.5 rounded-full ${item.is_active ? 'bg-primary' : 'bg-slate-400'}`}/>
                           <span>{item.is_active ? 'Active' : 'Inactive'}</span>
                         </button>
                       </td>
 
                       <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Edit">
+                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Edit")}>
                           <FiEdit2 className="w-3.5 h-3.5"/>
                         </button>
 
                         <button type="button" onClick={() => {
                     setMilestoneToDelete(item);
                     setDeleteConfirmOpen(true);
-                }} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title="Delete">
+                }} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title={t("Delete")}>
                           <FiTrash2 className="w-3.5 h-3.5"/>
                         </button>
                       </td>
@@ -422,8 +413,7 @@ export default function InstitutionalMilestonesPage() {
                       {modalMode === 'create' ? 'Create New Milestone' : 'Edit Milestone'}
                     </h3>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Record chronological milestones with Cloudinary photos and Tiptap narrative.
-                    </p>
+                      {t("Record chronological milestones with Cloudinary photos and Tiptap narrative.")}</p>
                   </div>
                 </div>
 
@@ -436,15 +426,14 @@ export default function InstitutionalMilestonesPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Milestone Year <span className="text-secondary">*</span>
+                      {t("Milestone Year")}{' '}<span className="text-secondary">*</span>
                     </label>
                     <input type="text" value={formYear} onChange={(e: any) => setFormYear(e.target.value)} required placeholder="e.g. 2005" className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-mono"/>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Display Order Number
-                    </label>
+                      {t("Display Order Number")}</label>
                     <div className="relative">
                       <FiHash className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-3.5 h-3.5"/>
                       <input type="number" value={formOrderNo} onChange={(e: any) => setFormOrderNo(e.target.value)} min="0" className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-mono"/>
@@ -454,7 +443,7 @@ export default function InstitutionalMilestonesPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Milestone Title <span className="text-secondary">*</span>
+                    {t("Milestone Title")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} required placeholder="e.g. National Excellence Recognition" className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-medium"/>
                 </div>
@@ -466,8 +455,7 @@ export default function InstitutionalMilestonesPage() {
                       <span>Historic Photo (Cloudinary Stored)</span>
                     </label>
                     {formImageUrl && (<button type="button" onClick={handleRemoveImage} className="text-[11px] text-secondary hover:underline font-medium cursor-pointer">
-                        Remove Photo
-                      </button>)}
+                        {t("Remove Photo")}</button>)}
                   </div>
 
                   {formImageUrl ? (<div className="flex items-center gap-4 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
@@ -478,23 +466,21 @@ export default function InstitutionalMilestonesPage() {
                           <span>{selectedImageFile ? 'Ready to upload' : 'Stored on Cloudinary'}</span>
                         </div>
                         <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">
-                          URL: {formImageUrl}
+                          {t("URL")}{":"}{' '}{formImageUrl}
                         </p>
                         {formImageId && (<p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono truncate">
-                            Public ID: {formImageId}
+                            {t("Public ID")}{":"}{' '}{formImageId}
                           </p>)}
                         <div className="pt-1">
                           <button type="button" onClick={() => fileInputRef.current?.click()} className="text-[11px] font-medium text-primary hover:underline cursor-pointer">
-                            Replace Photo
-                          </button>
+                            {t("Replace Photo")}</button>
                         </div>
                       </div>
                     </div>) : (<div onClick={() => fileInputRef.current?.click()} className="border-2 border-dashed border-slate-300 dark:border-slate-800 rounded-xl p-6 text-center cursor-pointer transition hover:border-primary/60 hover:bg-slate-100/50 dark:hover:bg-slate-800/40">
                       <div className="space-y-1">
                           <FiUploadCloud className="w-8 h-8 text-slate-400 mx-auto mb-2"/>
                           <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                            Click to select a photo to upload
-                          </p>
+                            {t("Click to select a photo to upload")}</p>
                           <p className="text-[11px] text-slate-400">
                             Uploads directly to Cloudinary (PNG, JPG, WEBP, up to 10MB)
                           </p>
@@ -511,8 +497,7 @@ export default function InstitutionalMilestonesPage() {
                       <span className="text-secondary">*</span>
                     </label>
                     <span className="text-[10px] text-slate-400">
-                      Supports headings, bold, italic, lists, and links
-                    </span>
+                      {t("Supports headings, bold, italic, lists, and links")}</span>
                   </div>
 
                   <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition">
@@ -529,8 +514,7 @@ export default function InstitutionalMilestonesPage() {
 
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
                   <button type="button" onClick={() => setIsModalOpen(false)} disabled={submitting} className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer">
-                    Cancel
-                  </button>
+                    {t("Cancel")}</button>
 
                   <button type="submit" disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-5 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
                     {submitting ? <Loader size="sm" variant="white" /> : (<span>{modalMode === 'create' ? 'Publish Milestone' : 'Save Changes'}</span>)}
@@ -548,16 +532,13 @@ export default function InstitutionalMilestonesPage() {
 
               <div className="space-y-1">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Delete Milestone?
-                </h3>
+                  {t("Delete Milestone?")}</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Are you sure you want to permanently delete{' '}
+                  {t("Are you sure you want to permanently delete")}{' '}
                   <span className="font-semibold text-slate-800 dark:text-slate-200">
                     &quot;{milestoneToDelete.title}&quot;
                   </span>
-                  ? This action cannot be reversed. If a Cloudinary photo was attached, it will also
-                  be cleaned up.
-                </p>
+                  {t("? This action cannot be reversed. If a Cloudinary photo was attached, it will also be cleaned up.")}</p>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-2">
@@ -565,11 +546,10 @@ export default function InstitutionalMilestonesPage() {
                 setDeleteConfirmOpen(false);
                 setMilestoneToDelete(null);
             }} disabled={submitting} className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
 
                 <button type="button" onClick={handleConfirmDelete} disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-4 py-2 text-xs font-semibold text-white bg-secondary hover:bg-secondary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
-                  {submitting ? <Loader size="sm" variant="white" /> : (<span>Confirm Delete</span>)}
+                  {submitting ? <Loader size="sm" variant="white" /> : (<span>{t("Confirm Delete")}</span>)}
                 </button>
               </div>
             </div>

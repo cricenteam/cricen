@@ -6,7 +6,7 @@ const LAST_WRITTEN_TEXT = new WeakMap<Text, string>();
 const ORIGINAL_ATTRS = new WeakMap<Element, Map<string, string>>();
 const LAST_WRITTEN_ATTRS = new WeakMap<Element, Map<string, string>>();
 
-const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'CODE', 'PRE', 'TEXTAREA', 'SVG', 'OPTION']);
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'CODE', 'PRE', 'TEXTAREA', 'SVG']);
 const TRANSLATABLE_ATTRS = ['placeholder', 'title', 'aria-label'];
 
 function shouldSkipElement(el: Element | null): boolean {

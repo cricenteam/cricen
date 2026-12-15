@@ -36,11 +36,9 @@ export default function AcademicSystem() {
               <BiUserPlus />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Smart Admission & Intake
-            </h3>
+              {t("Smart Admission & Intake")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Paperless online applications, document verification, automated merit lists, and instant student ID generation.
-            </p>
+              {t("Paperless online applications, document verification, automated merit lists, and instant student ID generation.")}</p>
           </div>
 
           <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-secondary dark:hover:border-secondary-dark transition-all space-y-3">
@@ -48,11 +46,9 @@ export default function AcademicSystem() {
               <BiCalendar />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Curriculum & Class Routines
-            </h3>
+              {t("Curriculum & Class Routines")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Build clash-free teacher schedules, manage room allocations, assign substitutes, and track syllabus progress daily.
-            </p>
+              {t("Build clash-free teacher schedules, manage room allocations, assign substitutes, and track syllabus progress daily.")}</p>
           </div>
 
           <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-secondary dark:hover:border-secondary-dark transition-all space-y-3">
@@ -60,11 +56,9 @@ export default function AcademicSystem() {
               <BiBookOpen />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Course Content & Homework
-            </h3>
+              {t("Course Content & Homework")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Share lecture notes, PDFs, video lessons, and assignments with deadline reminders and online submission tracking.
-            </p>
+              {t("Share lecture notes, PDFs, video lessons, and assignments with deadline reminders and online submission tracking.")}</p>
           </div>
 
           <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-secondary dark:hover:border-secondary-dark transition-all space-y-3">
@@ -72,11 +66,9 @@ export default function AcademicSystem() {
               <BiAward />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Examination & Result Engine
-            </h3>
+              {t("Examination & Result Engine")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Generate admit cards, seat plans, and multi-criteria mark sheets with instant GPA/CGPA tabulation and transcripts.
-            </p>
+              {t("Generate admit cards, seat plans, and multi-criteria mark sheets with instant GPA/CGPA tabulation and transcripts.")}</p>
           </div>
         </div>
 
@@ -87,11 +79,9 @@ export default function AcademicSystem() {
               <BiClipboard />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Co-Curricular & Events
-            </h3>
+              {t("Co-Curricular & Events")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Organize academic calendars, sports days, club activities, and holiday schedules visible across all portals.
-            </p>
+              {t("Organize academic calendars, sports days, club activities, and holiday schedules visible across all portals.")}</p>
           </div>
 
           <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-secondary dark:hover:border-secondary-dark transition-all space-y-3">
@@ -99,11 +89,9 @@ export default function AcademicSystem() {
               <BiCheckCircle />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Attendance & Leave Logs
-            </h3>
+              {t("Attendance & Leave Logs")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Record daily period-wise student and faculty attendance with automated absence alerts for guardians.
-            </p>
+              {t("Record daily period-wise student and faculty attendance with automated absence alerts for guardians.")}</p>
           </div>
 
           <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-secondary dark:hover:border-secondary-dark transition-all space-y-3">
@@ -111,11 +99,9 @@ export default function AcademicSystem() {
               <BiFile />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Digital Certificates & TC
-            </h3>
+              {t("Digital Certificates & TC")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Issue verifiable testimonials, transfer certificates, and academic transcripts with one click.
-            </p>
+              {t("Issue verifiable testimonials, transfer certificates, and academic transcripts with one click.")}</p>
           </div>
 
           <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-secondary dark:hover:border-secondary-dark transition-all space-y-3">
@@ -123,11 +109,9 @@ export default function AcademicSystem() {
               <BiRightArrowAlt className="text-3xl" />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Batch Promotion & Archive
-            </h3>
+              {t("Batch Promotion & Archive")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Seamlessly promote eligible students to the next academic session while preserving historical records.
-            </p>
+              {t("Seamlessly promote eligible students to the next academic session while preserving historical records.")}</p>
           </div>
         </div>
 
@@ -137,14 +121,14 @@ export default function AcademicSystem() {
             href="/systems/academics"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-light font-bold text-xs shadow-md transition-all"
           >
-            <span>Explore Academic Architecture</span>
+            <span>{t("Explore Academic Architecture")}</span>
             <BiRightArrowAlt className="text-base" />
           </Link>
           <Link
             href="/systems"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-secondary hover:bg-secondary-dark text-white font-bold text-xs shadow-md transition-all"
           >
-            <span>Learn More</span>
+            <span>{t("Learn More")}</span>
           </Link>
         </div>
       </div>

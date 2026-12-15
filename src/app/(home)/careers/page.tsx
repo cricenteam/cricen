@@ -14,6 +14,7 @@ import {
   BiCheckCircle,
 } from 'react-icons/bi';
 import { SITE_NAME, SITE_MAIL } from 'src/lib/database/secret';
+import useTranslation from 'next-translate/useTranslation';
 
 const COMPANY_CAREER_TEAMS = [
   {
@@ -99,6 +100,7 @@ const HIRING_PROCESS = [
 ];
 
 export default function CareersPage() {
+  const { t } = useTranslation('common');
   const fadeUp: any = {
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
@@ -117,51 +119,50 @@ export default function CareersPage() {
             variants={fadeUp}
             className="inline-block uppercase tracking-[0.25em] text-xs font-semibold text-slate-400 dark:text-slate-500 mb-8"
           >
-            Careers at {SITE_NAME}
+            {`${t("Careers at")} ${SITE_NAME}`}
           </motion.span>
 
           <motion.h1
             variants={fadeUp}
             className="text-4xl sm:text-5xl lg:text-8xl font-semibold leading-[1.05] tracking-tight text-slate-900 dark:text-white mb-10"
           >
-            Build the Infrastructure
-            <br />
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
-              Behind Modern Campuses
-            </span>
+            <>
+              {t("Build the Infrastructure")}<br />
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
+                {t("Behind Modern Campuses")}
+              </span>
+            </>
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
             className="text-2xl md:text-3xl font-medium leading-snug text-slate-600 dark:text-slate-300 mb-10 max-w-4xl"
           >
-            We help educational institutions{' '}
-            <span className="text-slate-900 dark:text-white font-semibold">
-              run academics, payments, and digital websites effortlessly.
-            </span>
+            <>
+              {t("We help educational institutions")}{' '}
+              <span className="text-slate-900 dark:text-white font-semibold">
+                {t("run academics, payments, and digital websites effortlessly.")}
+              </span>
+            </>
           </motion.p>
 
           <motion.p
             variants={fadeUp}
             className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed mb-14 max-w-4xl"
           >
-            Our team brings together systems engineers, designers, fintech builders, and campus onboarding specialists
-            who care deeply about building fast, dependable software for institutions around the world.
-          </motion.p>
+            {t("Our team brings together systems engineers, designers, fintech builders, and campus onboarding specialists who care deeply about building fast, dependable software for institutions around the world.")}</motion.p>
 
           <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
             <a
               href="#teams"
               className="inline-flex items-center justify-center px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-full hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all duration-300 shadow-md"
             >
-              Explore Our Teams
-            </a>
+              {t("Explore Our Teams")}</a>
             <a
               href="#culture"
               className="inline-flex items-center justify-center px-8 py-4 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-full hover:border-primary-light hover:text-primary hover:bg-primary/10 transition-all duration-300"
             >
-              Culture &amp; Benefits &rarr;
-            </a>
+              {t("Culture & Benefits")}{" →"}</a>
           </motion.div>
         </motion.div>
       </section>
@@ -172,15 +173,11 @@ export default function CareersPage() {
       <section id="culture" className="w-full py-24 px-6 scroll-mt-20">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2">
-            Culture &amp; Benefits
-          </span>
+            {t("Culture & Benefits")}</span>
           <h2 className="text-3xl sm:text-4xl font-semibold text-slate-900 dark:text-white tracking-tight">
-            Why People Grow With Us
-          </h2>
+            {t("Why People Grow With Us")}</h2>
           <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-3">
-            We foster an empathetic, high-trust environment where builders take early ownership and ship meaningful
-            tools every week.
-          </p>
+            {t("We foster an empathetic, high-trust environment where builders take early ownership and ship meaningful tools every week.")}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -209,16 +206,13 @@ export default function CareersPage() {
         <div className="mx-auto grid md:grid-cols-[1fr_2fr] gap-20 items-start">
           <div className="md:sticky md:top-28">
             <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-3">
-              Inside {SITE_NAME}
+              {t("Inside")}{' '}{SITE_NAME}
             </span>
             <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white leading-tight mb-6">
-              Core Teams &amp;
-              <br />
-              Disciplines
-            </h2>
+              {t("Core Teams &")}<br />
+              {t("Disciplines")}</h2>
             <p className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed">
-              Every team operates leanly with direct collaboration between product, engineering, and campus partners.
-            </p>
+              {t("Every team operates leanly with direct collaboration between product, engineering, and campus partners.")}</p>
           </div>
 
           <div className="flex flex-col gap-0">
@@ -244,15 +238,14 @@ export default function CareersPage() {
         <div className="max-w-5xl mx-auto space-y-12">
           <div className="text-center space-y-3">
             <span className="text-xs font-semibold tracking-widest text-primary-light uppercase block">
-              How We Hire
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight">Clear, Respectful Hiring Process</h2>
+              {t("How We Hire")}</span>
+            <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight">{t("Clear, Respectful Hiring Process")}</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {HIRING_PROCESS.map((item) => (
               <div key={item.step} className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
-                <span className="text-xs font-mono font-bold text-primary-light">STEP {item.step}</span>
+                <span className="text-xs font-mono font-bold text-primary-light">{t("STEP")}{' '}{item.step}</span>
                 <h3 className="text-base font-semibold text-white">{item.title}</h3>
                 <p className="text-xs text-slate-300 leading-relaxed">{item.desc}</p>
               </div>
@@ -261,7 +254,7 @@ export default function CareersPage() {
 
           <div className="pt-4 text-center space-y-4">
             <p className="text-sm text-slate-300">
-              Interested in joining our team? Send your resume and work links directly to{' '}
+              {t("Interested in joining our team? Send your resume and work links directly to")}{' '}
               <a href={`mailto:${SITE_MAIL}`} className="text-primary-light underline font-semibold">
                 {SITE_MAIL}
               </a>
@@ -273,14 +266,14 @@ export default function CareersPage() {
                 className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition"
               >
                 <BiCheckCircle className="text-primary" />
-                <span>Introduce Yourself</span>
+                <span>{t("Introduce Yourself")}</span>
               </Link>
               <Link
                 href="/about"
                 className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full border border-white/20 text-white font-semibold text-sm hover:bg-white/10 transition"
               >
                 <BiLayer />
-                <span>About {SITE_NAME}</span>
+                <span>{t("About")}{' '}{SITE_NAME}</span>
               </Link>
             </div>
           </div>

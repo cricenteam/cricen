@@ -14,8 +14,10 @@ import {
 } from 'src/component/themes/ThemeRenderer';
 import { calculateColorShades } from 'src/lib/utils/colors';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function PublicThemePreviewPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const themeIdParam = params?.id;
     const { creator } = useContext<any>(Context) || {};
@@ -131,7 +133,7 @@ export default function PublicThemePreviewPage() {
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold"
                 >
                     <FiArrowLeft className="w-3.5 h-3.5" />
-                    <span>Back to Themes Gallery</span>
+                    <span>{t("Back to Themes Gallery")}</span>
                 </Link>
             </div>
         );
@@ -151,27 +153,25 @@ export default function PublicThemePreviewPage() {
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium shrink-0"
                         >
                             <FiArrowLeft className="w-3.5 h-3.5" />
-                            <span>All Themes</span>
+                            <span>{t("All Themes")}</span>
                         </Link>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2">
                                 <h1 className="font-semibold text-sm text-slate-900 dark:text-white truncate">{theme.name}</h1>
                                 {theme.is_default && (
                                     <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-primary text-white shrink-0">
-                                        <FiStar className="w-2.5 h-2.5" /> Default
-                                    </span>
+                                        <FiStar className="w-2.5 h-2.5" /> {t("Default")}</span>
                                 )}
                             </div>
                             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                {theme.category} &bull; {pages.length} Pages
-                            </span>
+                                {theme.category} {t("&bull")}{";"}{' '}{pages.length} {t("Pages")}</span>
                         </div>
                     </div>
 
                     {/* Page Switcher + Viewport + Dark/Light Mode */}
                     <div className="flex flex-wrap items-center gap-2">
                         <select
-                            aria-label="Preview Page"
+                            aria-label={t("Preview Page")}
                             value={activePage?.slug || ''}
                             onChange={(e) => setSelectedSlug(e.target.value)}
                             className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 text-xs font-medium max-w-[200px]"
@@ -188,7 +188,7 @@ export default function PublicThemePreviewPage() {
                                 type="button"
                                 onClick={() => setViewport('desktop')}
                                 className={`p-1.5 rounded-md cursor-pointer ${viewport === 'desktop' ? 'bg-primary text-white' : 'text-slate-500 dark:text-slate-400'}`}
-                                title="Desktop Viewport"
+                                title={t("Desktop Viewport")}
                             >
                                 <FiMonitor className="w-3.5 h-3.5" />
                             </button>
@@ -196,7 +196,7 @@ export default function PublicThemePreviewPage() {
                                 type="button"
                                 onClick={() => setViewport('tablet')}
                                 className={`p-1.5 rounded-md cursor-pointer ${viewport === 'tablet' ? 'bg-primary text-white' : 'text-slate-500 dark:text-slate-400'}`}
-                                title="Tablet (768px)"
+                                title={t("Tablet (768px)")}
                             >
                                 <FiTablet className="w-3.5 h-3.5" />
                             </button>
@@ -204,7 +204,7 @@ export default function PublicThemePreviewPage() {
                                 type="button"
                                 onClick={() => setViewport('mobile')}
                                 className={`p-1.5 rounded-md cursor-pointer ${viewport === 'mobile' ? 'bg-primary text-white' : 'text-slate-500 dark:text-slate-400'}`}
-                                title="Mobile (375px)"
+                                title={t("Mobile (375px)")}
                             >
                                 <FiSmartphone className="w-3.5 h-3.5" />
                             </button>
@@ -214,7 +214,7 @@ export default function PublicThemePreviewPage() {
                             type="button"
                             onClick={() => setDarkPreview((v) => !v)}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-medium cursor-pointer"
-                            title="Toggle Light / Dark Mode Preview"
+                            title={t("Toggle Light / Dark Mode Preview")}
                         >
                             {darkPreview ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
                             <span>{darkPreview ? 'Light' : 'Dark'}</span>
@@ -224,10 +224,10 @@ export default function PublicThemePreviewPage() {
                             type="button"
                             onClick={() => setSidebarOpen(true)}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-medium cursor-pointer"
-                            title="Preview Mobile Sidebar Drawer"
+                            title={t("Preview Mobile Sidebar Drawer")}
                         >
                             <FiSidebar className="w-3.5 h-3.5" />
-                            <span>Sidebar</span>
+                            <span>{t("Sidebar")}</span>
                         </button>
 
                         <Link
@@ -269,8 +269,7 @@ export default function PublicThemePreviewPage() {
                                     <PuckPageRenderer data={activePage.puck_data} />
                                 ) : (
                                     <div className="py-20 text-center text-xs text-slate-500">
-                                        No pages published inside this theme yet.
-                                    </div>
+                                        {t("No pages published inside this theme yet.")}</div>
                                 )}
                             </main>
                             <ThemedFooterRenderer data={theme.footer_data} />

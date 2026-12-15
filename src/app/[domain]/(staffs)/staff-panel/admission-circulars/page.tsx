@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { toast } from 'react-hot-toast';
+import useTranslation from 'next-translate/useTranslation';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
@@ -66,6 +67,7 @@ function getInitialFormState() {
     };
 }
 export default function AdmissionCircularsPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
     const apiBase = domain ? `/api/${domain}` : '/api';
@@ -417,40 +419,40 @@ export default function AdmissionCircularsPage() {
     return <div className="w-full space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Circulars</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Circulars")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{circulars.length}</span>
-            <span className="text-[10px] font-medium text-slate-500">Admissions</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Admissions")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Open Circulars</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Open Circulars")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary dark:text-secondary-light font-mono">
               {circulars.filter((c: any) => c.status === 'open').length}
             </span>
-            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Active Intake</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">{t("Active Intake")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Applicants</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Applicants")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">
               {circulars.reduce((acc: any, c: any) => acc + (parseInt(c.total_applicants, 10) || 0), 0)}
             </span>
-            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Submissions</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">{t("Submissions")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Exam Based</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Exam Based")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary-dark dark:text-secondary-light font-mono">
               {circulars.filter((c: any) => c.selection_method === 'exam').length}
             </span>
-            <span className="text-[10px] font-medium text-secondary-dark dark:text-secondary-light">Scheduled Exams</span>
+            <span className="text-[10px] font-medium text-secondary-dark dark:text-secondary-light">{t("Scheduled Exams")}</span>
           </div>
         </div>
       </div>
@@ -459,23 +461,21 @@ export default function AdmissionCircularsPage() {
           <div className="flex items-start gap-2.5">
             <div>
               <p className="text-xs font-bold text-primary-dark dark:text-primary-light">
-                Confirm Deleting Admission Circular: {circulars.find((c: any) => c.id === deleteConfirmId)?.title || `#${deleteConfirmId}`}?
+                {t("Confirm Deleting Admission Circular")}{":"}{' '}{circulars.find((c: any) => c.id === deleteConfirmId)?.title || `#${deleteConfirmId}`}?
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-                This will delete the circular configuration, fee structure, and associated exam schedules.
-              </p>
+                {t("This will delete the circular configuration, fee structure, and associated exam schedules.")}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
             <button onClick={() => setDeleteConfirmId(null)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 cursor-pointer">
-              Cancel
-            </button>
+              {t("Cancel")}</button>
             <button onClick={() => handleDelete(deleteConfirmId)} disabled={deletingId === deleteConfirmId} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
               {deletingId === deleteConfirmId ? <>
                   <div className="loader loader-xs loader-white"/>
-                  <span>Deleting...</span>
+                  <span>{t("Deleting...")}</span>
                 </> : <>
-                  <span>Confirm Delete</span>
+                  <span>{t("Confirm Delete")}</span>
                 </>}
             </button>
           </div>
@@ -489,16 +489,15 @@ export default function AdmissionCircularsPage() {
                 {editingCircular ? `Edit Admission Circular: ${editingCircular.title}` : 'Create New Admission Circular'}
               </h3>
             </div>
-            <button onClick={closeForm} className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Close form">
-              Close
-            </button>
+            <button onClick={closeForm} className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Close form")}>
+              {t("Close")}</button>
           </div>
 
           <form onSubmit={handleSave} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
               <div className="md:col-span-2">
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Circular Title <span className="text-primary">*</span>
+                  {t("Circular Title")}{' '}<span className="text-primary">*</span>
                 </label>
                 <input type="text" value={form.title} onChange={(e: any) => setForm({
                 ...form,
@@ -508,13 +507,13 @@ export default function AdmissionCircularsPage() {
 
               {academicConfig.use_department && (<div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Target {deptLabel} {academicConfig.require_department ? <span className="text-primary">*</span> : '(Optional)'}
+                  {t("Target")}{' '}{deptLabel} {academicConfig.require_department ? <span className="text-primary">*</span> : '(Optional)'}
                 </label>
                 <select value={form.department_id} onChange={(e: any) => setForm({
                 ...form,
                 department_id: e.target.value
             })} required={Boolean(academicConfig.require_department)} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                  <option value="">Select {deptLabel}...</option>
+                  <option value="">{t("Select")}{' '}{deptLabel}...</option>
                   {departments.map((d: any) => <option key={d.id} value={d.id}>
                       {d.name} {d.code ? `(${d.code})` : ''}
                     </option>)}
@@ -529,7 +528,7 @@ export default function AdmissionCircularsPage() {
                 ...form,
                 session_id: e.target.value
             })} required={Boolean(academicConfig.require_session)} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                  <option value="">Select {sessionLabel}...</option>
+                  <option value="">{t("Select")}{' '}{sessionLabel}...</option>
                   {sessions.map((s: any) => <option key={s.id} value={s.id}>
                       {s.name} {s.is_current ? '(Current)' : ''}
                     </option>)}
@@ -544,7 +543,7 @@ export default function AdmissionCircularsPage() {
                 ...form,
                 semester_id: e.target.value
             })} required={Boolean(academicConfig.require_semester)} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                  <option value="">Select {academicConfig.labels?.semester || 'Semester'}...</option>
+                  <option value="">{t("Select")}{' '}{academicConfig.labels?.semester || 'Semester'}...</option>
                   {semesters.map((sem: any) => <option key={sem.id} value={sem.id}>
                       {sem.name} {sem.code ? `(${sem.code})` : ''}
                     </option>)}
@@ -555,19 +554,19 @@ export default function AdmissionCircularsPage() {
             <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
               {academicConfig.use_class && (<div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Target {classLabel} {academicConfig.require_class ? <span className="text-primary">*</span> : '(Optional)'}
+                  {t("Target")}{' '}{classLabel} {academicConfig.require_class ? <span className="text-primary">*</span> : '(Optional)'}
                 </label>
                 <select value={form.class_id} onChange={(e: any) => setForm({
                 ...form,
                 class_id: e.target.value
             })} required={Boolean(academicConfig.require_class)} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                  <option value="">Select Target {classLabel}...</option>
+                  <option value="">{t("Select Target")}{' '}{classLabel}...</option>
                   {availableClassesForForm.map((c: any) => <option key={c.id} value={c.id}>
                       {c.name} {c.max_seats ? `(Max: ${c.max_seats} seats)` : ''}
                     </option>)}
                 </select>
                 {selectedClass && <p className="text-[10px] text-slate-500 mt-1 font-mono">
-                    {classLabel} seat ceiling: <strong className="text-primary">{selectedClass.max_seats || 'Not set'} seats</strong>
+                    {classLabel} {t("seat ceiling")}{":"}{' '}<strong className="text-primary">{selectedClass.max_seats || 'Not set'} {t("seats")}</strong>
                   </p>}
               </div>)}
 
@@ -586,13 +585,13 @@ export default function AdmissionCircularsPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Selection Method <span className="text-primary">*</span>
+                  {t("Selection Method")}{' '}<span className="text-primary">*</span>
                 </label>
                 <select value={form.selection_method} onChange={(e: any) => setForm({
                 ...form,
                 selection_method: e.target.value
             })} className="w-full text-xs px-3 py-2 rounded border border-primary/30 bg-primary/5 text-primary-dark dark:text-primary-light font-semibold focus:outline-hidden focus:border-primary cursor-pointer">
-                  <option value="exam">Exam Based Admission</option>
+                  <option value="exam">{t("Exam Based Admission")}</option>
                   <option value="merit">Merit Based (Last Class Grade / GPA)</option>
                   <option value="manual">Manual Selection (Direct Staff Review)</option>
                 </select>
@@ -612,7 +611,7 @@ export default function AdmissionCircularsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Start Date <span className="text-primary">*</span>
+                  {t("Start Date")}{' '}<span className="text-primary">*</span>
                 </label>
                 <input type="date" value={form.start_date} onChange={(e: any) => setForm({
                 ...form,
@@ -622,7 +621,7 @@ export default function AdmissionCircularsPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Application Deadline <span className="text-primary">*</span>
+                  {t("Application Deadline")}{' '}<span className="text-primary">*</span>
                 </label>
                 <input type="date" value={form.end_date} onChange={(e: any) => setForm({
                 ...form,
@@ -647,20 +646,18 @@ export default function AdmissionCircularsPage() {
                     Applicant Past Academic Requirements (Required for Merit Evaluation)
                   </span>
                   <span className="text-[10px] text-secondary dark:text-secondary-light font-mono">
-                    Merit Selection Mode
-                  </span>
+                    {t("Merit Selection Mode")}</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Previous Class Required <span className="text-primary">*</span>
+                      {t("Previous Class Required")}{' '}<span className="text-primary">*</span>
                     </label>
                     <input type="text" value={form.last_class} onChange={(e: any) => setForm({ ...form, last_class: e.target.value })} required={form.selection_method === 'merit'} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                   <div>
                     <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Minimum GPA / Grade Required
-                    </label>
+                      {t("Minimum GPA / Grade Required")}</label>
                     <input type="number" step="0.01" value={form.last_class_grade} onChange={(e: any) => setForm({ ...form, last_class_grade: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                   </div>
                   <div>
@@ -674,26 +671,23 @@ export default function AdmissionCircularsPage() {
 
             {form.selection_method === 'manual' && (<div className="p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 rounded-md">
                 <p className="text-xs text-slate-600 dark:text-slate-400">
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">Manual Selection Mode:</span> No entrance exam or prior academic grade minimums required. Staff will manually review and select applicants from the applicant workstation.
-                </p>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">{t("Manual Selection Mode")}{":"}</span> {t("No entrance exam or prior academic grade minimums required. Staff will manually review and select applicants from the applicant workstation.")}</p>
               </div>)}
 
             {form.selection_method === 'exam' && <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg space-y-3 animate-fade-in">
                 <div className="flex items-center justify-between border-b border-primary/20 pb-2">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-primary-dark dark:text-primary-light">
-                      Admission Exam Schedule &amp; Subject Marks Breakdown
-                    </span>
+                      {t("Admission Exam Schedule & Subject Marks Breakdown")}</span>
                   </div>
                   <span className="text-[10px] text-primary dark:text-primary-light bg-primary/10 px-2 py-0.5 rounded font-mono">
-                    Exam-based Intake
-                  </span>
+                    {t("Exam-based Intake")}</span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Exam Date &amp; Time <span className="text-primary">*</span>
+                      {t("Exam Date & Time")}{' '}<span className="text-primary">*</span>
                     </label>
                     <input type="date" value={form.exam_date} onChange={(e: any) => setForm({
                     ...form,
@@ -703,8 +697,7 @@ export default function AdmissionCircularsPage() {
 
                   <div>
                     <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Admit Card Publish Date
-                    </label>
+                      {t("Admit Card Publish Date")}</label>
                     <input type="date" value={form.admit_publish_date} onChange={(e: any) => setForm({
                     ...form,
                     admit_publish_date: e.target.value
@@ -713,8 +706,7 @@ export default function AdmissionCircularsPage() {
 
                   <div>
                     <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Exam Venue
-                    </label>
+                      {t("Exam Venue")}</label>
                     <input type="text" value={form.exam_venue} onChange={(e: any) => setForm({
                     ...form,
                     exam_venue: e.target.value
@@ -728,8 +720,7 @@ export default function AdmissionCircularsPage() {
                       Exam Subjects (Title, Mark, Time)
                     </span>
                     <button type="button" onClick={addSubjectRow} className="text-[11px] font-medium text-primary hover:underline flex items-center gap-1 cursor-pointer">
-                      Add Subject
-                    </button>
+                      {t("Add Subject")}</button>
                   </div>
 
                   <div className="space-y-2">
@@ -737,9 +728,8 @@ export default function AdmissionCircularsPage() {
                         <input type="text" value={sub.title} onChange={(e: any) => updateSubjectRow(idx, 'title', e.target.value)} className="flex-2 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium"/>
                         <input type="number" value={sub.mark} onChange={(e: any) => updateSubjectRow(idx, 'mark', e.target.value)} className="w-24 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                         <input type="text" value={sub.time} onChange={(e: any) => updateSubjectRow(idx, 'time', e.target.value)} className="w-28 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
-                        {form.exam_subjects.length > 1 && <button type="button" onClick={() => removeSubjectRow(idx)} className="p-1.5 text-slate-400 hover:text-primary rounded transition cursor-pointer" title="Remove subject">
-                            Delete
-                          </button>}
+                        {form.exam_subjects.length > 1 && <button type="button" onClick={() => removeSubjectRow(idx)} className="p-1.5 text-slate-400 hover:text-primary rounded transition cursor-pointer" title={t("Remove subject")}>
+                            {t("Delete")}</button>}
                       </div>)}
                   </div>
                 </div>
@@ -748,8 +738,7 @@ export default function AdmissionCircularsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Candidate Age Range
-                </label>
+                  {t("Candidate Age Range")}</label>
                 <div className="grid grid-cols-2 gap-1.5">
                   <input type="number" value={form.min_age} onChange={(e: any) => setForm({
                 ...form,
@@ -764,31 +753,28 @@ export default function AdmissionCircularsPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Circular Status
-                </label>
+                  {t("Circular Status")}</label>
                 <select value={form.status} onChange={(e: any) => setForm({
                 ...form,
                 status: e.target.value
             })} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer">
                   <option value="open">Open (Accepting Applications)</option>
-                  <option value="upcoming">Upcoming</option>
-                  <option value="closed">Closed</option>
-                  <option value="archived">Archived</option>
+                  <option value="upcoming">{t("Upcoming")}</option>
+                  <option value="closed">{t("Closed")}</option>
+                  <option value="archived">{t("Archived")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Publish to Public Portal
-                </label>
+                  {t("Publish to Public Portal")}</label>
                 <div className="flex items-center gap-2 mt-2">
                   <input type="checkbox" id="is_published_checkbox" checked={form.is_published} onChange={(e: any) => setForm({
                 ...form,
                 is_published: e.target.checked
             })} className="w-4 h-4 rounded accent-primary"/>
                   <label htmlFor="is_published_checkbox" className="text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
-                    Display in website admission circulars list
-                  </label>
+                    {t("Display in website admission circulars list")}</label>
                 </div>
               </div>
             </div>
@@ -798,23 +784,22 @@ export default function AdmissionCircularsPage() {
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                   Circular Description &amp; Detailed Guidelines (Tiptap Rich Text Editor)
                 </label>
-                <span className="text-[10px] text-slate-400 font-medium">Powered by Tiptap Editor</span>
+                <span className="text-[10px] text-slate-400 font-medium">{t("Powered by Tiptap Editor")}</span>
               </div>
               <TiptapEditor value={form.description} onChange={(val: any) => setForm((prev: any) => ({ ...prev, description: val }))} minHeight="220px"/>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={closeForm} className="px-3.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="submit" disabled={saving || isCapacityExceeded} className="px-4 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50 min-w-[120px] flex items-center justify-center gap-1.5">
                 {saving ? <>
                     <div className="loader loader-xs loader-white"/>
-                    <span>Saving...</span>
+                    <span>{t("Saving...")}</span>
                   </> : editingCircular ? <>
-                    <span>Update Circular</span>
+                    <span>{t("Update Circular")}</span>
                   </> : <>
-                    <span>Create Circular</span>
+                    <span>{t("Create Circular")}</span>
                   </>}
               </button>
             </div>
@@ -824,39 +809,38 @@ export default function AdmissionCircularsPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           <div className="relative flex-1 sm:w-64">
-            <input type="text" placeholder="Search circulars..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+            <input type="text" placeholder={t("Search circulars...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
           </div>
 
           {academicConfig.use_department && (<select value={departmentFilter} onChange={(e: any) => setDepartmentFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer">
-            <option value="all">All {deptLabel}s</option>
+            <option value="all">{t("All")}{' '}{deptLabel}s</option>
             {departments.map((d: any) => <option key={d.id} value={d.id}>
                 {d.name}
               </option>)}
           </select>)}
 
           <select value={selectionMethodFilter} onChange={(e: any) => setSelectionMethodFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer">
-            <option value="all">All Selection Methods</option>
-            <option value="exam">Exam Based</option>
-            <option value="merit">Merit Based</option>
-            <option value="manual">Manual Selection</option>
+            <option value="all">{t("All Selection Methods")}</option>
+            <option value="exam">{t("Exam Based")}</option>
+            <option value="merit">{t("Merit Based")}</option>
+            <option value="manual">{t("Manual Selection")}</option>
           </select>
 
           <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer">
-            <option value="all">All Status</option>
-            <option value="open">Open</option>
-            <option value="upcoming">Upcoming</option>
-            <option value="closed">Closed</option>
-            <option value="archived">Archived</option>
+            <option value="all">{t("All Status")}</option>
+            <option value="open">{t("Open")}</option>
+            <option value="upcoming">{t("Upcoming")}</option>
+            <option value="closed">{t("Closed")}</option>
+            <option value="archived">{t("Archived")}</option>
           </select>
         </div>
 
         <div className="flex items-center gap-2 w-full md:w-auto justify-end">
-          <button onClick={() => fetchCirculars(false)} title="Refresh list" className="p-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-            Refresh
-          </button>
+          <button onClick={() => fetchCirculars(false)} title={t("Refresh list")} className="p-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+            {t("Refresh")}</button>
 
           {!isFormOpen && permissions?.canCreate !== false && <button onClick={openNewForm} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition flex items-center gap-1.5 shadow-2xs cursor-pointer">
-              <span>Create Circular</span>
+              <span>{t("Create Circular")}</span>
             </button>}
         </div>
       </div>
@@ -866,18 +850,18 @@ export default function AdmissionCircularsPage() {
           <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
             <thead>
               <tr className="bg-slate-50/75 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
-                <th className="py-2.5 px-3">Title &amp; Method</th>
+                <th className="py-2.5 px-3">{t("Title & Method")}</th>
                 {academicConfig.use_department && <th className="py-2.5 px-3">{deptLabel}</th>}
                 {(academicConfig.use_session || academicConfig.use_class) && <th className="py-2.5 px-3">
                     {[academicConfig.use_session ? sessionLabel : '', academicConfig.use_class ? classLabel : ''].filter(Boolean).join(' & ')}
                   </th>}
-                <th className="py-2.5 px-3">Capacity / Max</th>
-                <th className="py-2.5 px-3">Application Window</th>
-                <th className="py-2.5 px-3">Exam / Result Date</th>
-                <th className="py-2.5 px-3">Fee</th>
-                <th className="py-2.5 px-3">Applicants</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Actions</th>
+                <th className="py-2.5 px-3">{t("Capacity / Max")}</th>
+                <th className="py-2.5 px-3">{t("Application Window")}</th>
+                <th className="py-2.5 px-3">{t("Exam / Result Date")}</th>
+                <th className="py-2.5 px-3">{t("Fee")}</th>
+                <th className="py-2.5 px-3">{t("Applicants")}</th>
+                <th className="py-2.5 px-3">{t("Status")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -890,8 +874,8 @@ export default function AdmissionCircularsPage() {
                 </tr> : filteredCirculars.length === 0 ? <tr>
                   <td colSpan={10} className="py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center gap-1">
-                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400">No admission circulars found</span>
-                      <span className="text-[11px] text-slate-400">Create an admission circular matching your academic configuration</span>
+                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{t("No admission circulars found")}</span>
+                      <span className="text-[11px] text-slate-400">{t("Create an admission circular matching your academic configuration")}</span>
                     </div>
                   </td>
                 </tr> : filteredCirculars.map((circ: any) => <tr key={circ.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
@@ -910,7 +894,7 @@ export default function AdmissionCircularsPage() {
                     {academicConfig.use_department && (<td className="py-2.5 px-3 text-slate-800 dark:text-slate-200 font-medium">
                       {circ.department_name ? <span className="inline-flex items-center gap-1">
                           {circ.department_name}
-                        </span> : <span className="text-slate-400 italic">None</span>}
+                        </span> : <span className="text-slate-400 italic">{t("None")}</span>}
                     </td>)}
 
                     {(academicConfig.use_session || academicConfig.use_class) && (<td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">
@@ -918,7 +902,7 @@ export default function AdmissionCircularsPage() {
                         {academicConfig.use_session && (<span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-700 dark:text-slate-300">
                             {circ.session_name || 'N/A'}
                           </span>)}
-                        {academicConfig.use_session && academicConfig.use_class && <span className="text-slate-400">&bull;</span>}
+                        {academicConfig.use_session && academicConfig.use_class && <span className="text-slate-400">{t("&bull")}{";"}</span>}
                         {academicConfig.use_class && (<span className="font-semibold text-primary dark:text-primary-light">
                             {circ.class_name || 'N/A'}
                           </span>)}
@@ -928,7 +912,7 @@ export default function AdmissionCircularsPage() {
                     <td className="py-2.5 px-3 font-mono text-[11px]">
                       <span className="font-bold text-slate-900 dark:text-white">{circ.capacity || 100}</span>
                       <span className="text-slate-400 ml-1 text-[10px]">
-                        / max {circ.class_max_seats || 'unlimited'}
+                        {"/ "}{t("max")}{' '}{circ.class_max_seats || 'unlimited'}
                       </span>
                     </td>
 
@@ -941,10 +925,10 @@ export default function AdmissionCircularsPage() {
                     <td className="py-2.5 px-3 font-mono text-[11px]">
                       {circ.selection_method === 'exam' && circ.admission_exam_date ? <div className="flex flex-col">
                           <span className="text-primary dark:text-primary-light font-semibold">
-                            Exam: {new Date(circ.admission_exam_date).toLocaleDateString()}
+                            {t("Exam")}{":"}{' '}{new Date(circ.admission_exam_date).toLocaleDateString()}
                           </span>
                           <span className="text-[10px] text-slate-400">
-                            Res: {circ.result_date ? new Date(circ.result_date).toLocaleDateString() : 'TBD'}
+                            {t("Res")}{":"}{' '}{circ.result_date ? new Date(circ.result_date).toLocaleDateString() : 'TBD'}
                           </span>
                         </div> : <span className="text-secondary dark:text-secondary-light font-medium">
                           {circ.result_date ? new Date(circ.result_date).toLocaleDateString() : 'Pending'}
@@ -957,7 +941,7 @@ export default function AdmissionCircularsPage() {
 
                     <td className="py-2.5 px-3 font-mono text-slate-700 dark:text-slate-300">
                       <span className="font-bold text-slate-900 dark:text-white">{circ.total_applicants || 0}</span>
-                      <span className="text-slate-400 text-[10px] ml-1">applicants</span>
+                      <span className="text-slate-400 text-[10px] ml-1">{t("applicants")}</span>
                     </td>
 
                     <td className="py-2.5 px-3">
@@ -968,12 +952,10 @@ export default function AdmissionCircularsPage() {
 
                     <td className="py-2.5 px-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        {permissions?.canEdit !== false && (<button onClick={() => openEditForm(circ)} title="Edit Circular" className="px-2 py-1 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-primary/10 transition cursor-pointer font-medium">
-                          Edit
-                        </button>)}
-                        {permissions?.canDelete !== false && (<button onClick={() => setDeleteConfirmId(circ.id)} title="Delete Circular" className="px-2 py-1 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-primary/10 transition cursor-pointer font-medium">
-                          Delete
-                        </button>)}
+                        {permissions?.canEdit !== false && (<button onClick={() => openEditForm(circ)} title={t("Edit Circular")} className="px-2 py-1 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-primary/10 transition cursor-pointer font-medium">
+                          {t("Edit")}</button>)}
+                        {permissions?.canDelete !== false && (<button onClick={() => setDeleteConfirmId(circ.id)} title={t("Delete Circular")} className="px-2 py-1 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-primary/10 transition cursor-pointer font-medium">
+                          {t("Delete")}</button>)}
                       </div>
                     </td>
                   </tr>)}

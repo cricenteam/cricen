@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
+  const { t } = useTranslation('common');
   const searchParams = useSearchParams();
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
 
@@ -145,10 +147,9 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
   if (!course) {
     return (
       <div className="max-w-xl mx-auto p-10 text-center space-y-3">
-        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Course not found or restricted.</p>
+        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t("Course not found or restricted.")}</p>
         <Link href={tenantUrl('/courses')} className="inline-block px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold">
-          ← Back to Courses
-        </Link>
+          {"← "}{t("Back to Courses")}</Link>
       </div>
     );
   }
@@ -171,28 +172,23 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
   return (
     <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <Link href={tenantUrl('/courses')} className="text-xs font-semibold text-primary hover:underline inline-block">
-        ← All Courses
-      </Link>
+        {"← "}{t("All Courses")}</Link>
 
       {paymentStatusParam === 'success' && (
         <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-xs sm:text-sm text-slate-900 dark:text-white space-y-1">
-          <p className="font-bold text-primary">Payment Completed &amp; Course Unlocked!</p>
+          <p className="font-bold text-primary">{t("Payment Completed & Course Unlocked!")}</p>
           <p>
-            Enrollment ID: <strong className="font-mono">{enrollmentParam || existingEnrollment?.enrollment_code}</strong>.
-            Your learner portal login details have been emailed to your registered inbox.
-          </p>
+            {t("Enrollment ID")}{":"}{' '}<strong className="font-mono">{enrollmentParam || existingEnrollment?.enrollment_code}</strong>{". "}{t("Your learner portal login details have been emailed to your registered inbox")}{"."}</p>
           <div className="pt-1 flex gap-3">
             <Link href={tenantUrl(portalCourseHref)} className="font-semibold text-primary underline">
-              Open Course Classroom Now →
-            </Link>
+              {t("Open Course Classroom Now")}{" →"}</Link>
           </div>
         </div>
       )}
 
       {paymentStatusParam === 'cancelled' && (
         <div className="p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-xs text-secondary-dark dark:text-secondary-light">
-          Payment was cancelled before completion. You can retry checkout below.
-        </div>
+          {t("Payment was cancelled before completion. You can retry checkout below.")}</div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -225,7 +221,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
               )}
               {Array.isArray(course.instructors) && course.instructors.length > 0 && (
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <p className="text-[11px] uppercase font-bold text-slate-400 mb-1.5">Instructors</p>
+                  <p className="text-[11px] uppercase font-bold text-slate-400 mb-1.5">{t("Instructors")}</p>
                   <div className="flex flex-wrap gap-2">
                     {course.instructors.map((inst: any) => (
                       <div
@@ -244,7 +240,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
 
           {course.syllabus && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-2">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">Course Syllabus</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">{t("Course Syllabus")}</h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
                 {course.syllabus}
               </p>
@@ -253,10 +249,9 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              Curriculum Outline ({curriculum.length} Lessons)
-            </h2>
+              Curriculum Outline ({curriculum.length} {t("Lessons")}{")"}</h2>
             {curriculum.length === 0 ? (
-              <p className="text-xs text-slate-500">Lesson modules will appear here as instructors publish them.</p>
+              <p className="text-xs text-slate-500">{t("Lesson modules will appear here as instructors publish them.")}</p>
             ) : (
               <div className="space-y-2">
                 {curriculum.map((item, idx) => (
@@ -271,8 +266,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                         </p>
                         {item.is_preview && (
                           <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-semibold">
-                            Preview Topic
-                          </span>
+                            {t("Preview Topic")}</span>
                         )}
                       </div>
                       {item.syllabus_topic && (
@@ -280,8 +274,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                       )}
                     </div>
                     <div className="text-[11px] text-slate-500 shrink-0">
-                      {item.video_count || 0} Videos • {item.file_count || 0} Files
-                    </div>
+                      {item.video_count || 0} {t("Videos")}{" •"}{' '}{item.file_count || 0} {t("Files")}</div>
                   </div>
                 ))}
               </div>
@@ -293,9 +286,9 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4 sticky top-20">
             <div className="flex items-baseline justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
-                <p className="text-[11px] uppercase font-bold text-slate-400">Course Fee</p>
+                <p className="text-[11px] uppercase font-bold text-slate-400">{t("Course Fee")}</p>
                 {grossPrice <= 0 ? (
-                  <p className="text-2xl font-extrabold text-primary">Free</p>
+                  <p className="text-2xl font-extrabold text-primary">{t("Free")}</p>
                 ) : (
                   <div className="flex items-baseline gap-2">
                     <p className="text-2xl font-extrabold text-slate-900 dark:text-white">
@@ -310,7 +303,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                 )}
               </div>
               <div className="text-right text-xs">
-                <p className="text-slate-500">{course.enrolled_count || 0} Learners</p>
+                <p className="text-slate-500">{course.enrolled_count || 0} {t("Learners")}</p>
                 {course.seat_limit !== null && course.seat_limit !== undefined && (
                   <p className={`font-semibold ${isSeatsFull ? 'text-secondary' : 'text-primary'}`}>
                     {isSeatsFull ? 'Seats Full' : `${course.seats_remaining} of ${course.seat_limit} seats left`}
@@ -327,19 +320,19 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                 <p>{enrollConfirmation.message}</p>
                 {enrollConfirmation.enrollment?.enrollment_code && (
                   <p>
-                    Enrollment ID:{' '}
+                    {t("Enrollment ID")}{":"}{' '}
                     <strong className="font-mono">{enrollConfirmation.enrollment.enrollment_code}</strong>
                   </p>
                 )}
                 {enrollConfirmation.learner?.enrollment_uid && (
                   <p>
-                    Learner Account ID:{' '}
+                    {t("Learner Account ID")}{":"}{' '}
                     <strong className="font-mono">{enrollConfirmation.learner.enrollment_uid}</strong>
                   </p>
                 )}
                 {enrollConfirmation.invoiceNo && (
                   <p>
-                    Invoice Reference: <strong className="font-mono">{enrollConfirmation.invoiceNo}</strong>
+                    {t("Invoice Reference")}{":"}{' '}<strong className="font-mono">{enrollConfirmation.invoiceNo}</strong>
                   </p>
                 )}
                 {!enrollConfirmation.offlineInvoice && (
@@ -360,13 +353,12 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                   href={tenantUrl(viewer.isStudent ? `/student/courses/${course.id}` : `/learner/courses/${course.id}`)}
                   className="block w-full py-2.5 text-center rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold"
                 >
-                  Open Course Classroom →
-                </Link>
+                  {t("Open Course Classroom")}{" →"}</Link>
               </div>
             ) : isSeatsFull ? (
               <div className="p-4 rounded-xl bg-secondary/10 border border-secondary/30 text-xs text-secondary-dark dark:text-secondary-light space-y-1">
-                <p className="font-bold">Enrollment Closed — Seats Full</p>
-                <p>All {course.seat_limit} allocated seats for this course have been filled.</p>
+                <p className="font-bold">{t("Enrollment Closed — Seats Full")}</p>
+                <p>{t("All")}{' '}{course.seat_limit} allocated seats for this course have been filled.</p>
               </div>
             ) : (
               <form
@@ -378,23 +370,22 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
               >
                 {viewer.isStudent ? (
                   <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-xs text-slate-700 dark:text-slate-300">
-                    Enrolling as Student: <strong>{viewer.student.name}</strong> ({viewer.student.email})
+                    {t("Enrolling as Student")}{":"}{' '}<strong>{viewer.student.name}</strong> ({viewer.student.email})
                   </div>
                 ) : viewer.isLearner ? (
                   <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-xs text-slate-700 dark:text-slate-300">
-                    Enrolling as Learner: <strong>{viewer.learner.name}</strong> ({viewer.learner.enrollment_uid})
+                    {t("Enrolling as Learner")}{":"}{' '}<strong>{viewer.learner.name}</strong> ({viewer.learner.enrollment_uid})
                   </div>
                 ) : (
                   <>
                     <div className="space-y-1">
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                        Full Name *
-                      </label>
+                        {t("Full Name")}{" *"}</label>
                       <input
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="Your full name"
+                        placeholder={t("Your full name")}
                         className={inputCls}
                         required
                       />
@@ -407,15 +398,14 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@example.com"
+                        placeholder={t("you@example.com")}
                         className={inputCls}
                         required
                       />
                     </div>
                     <div className="space-y-1">
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                        Phone Number
-                      </label>
+                        {t("Phone Number")}</label>
                       <input
                         type="text"
                         value={phone}
@@ -431,14 +421,13 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                   <>
                     <div className="space-y-1 pt-1">
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                        Discount / Promo Code
-                      </label>
+                        {t("Discount / Promo Code")}</label>
                       <div className="flex gap-2">
                         <input
                           type="text"
                           value={promoCode}
                           onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                          placeholder="PROMO2026"
+                          placeholder={t("PROMO2026")}
                           className={`${inputCls} flex-1 font-mono`}
                         />
                         <button
@@ -455,7 +444,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                       )}
                       {discountResult?.valid && (
                         <p className="text-[11px] text-primary">
-                          Saved {currencyLabel} {Number(discountResult.discountAmount).toFixed(2)}!
+                          {t("Saved")}{' '}{currencyLabel} {Number(discountResult.discountAmount).toFixed(2)}!
                         </p>
                       )}
                     </div>
@@ -463,8 +452,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                     {netPrice > 0 && gateways.length > 0 ? (
                       <div className="space-y-1">
                         <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                          Payment Gateway
-                        </label>
+                          {t("Payment Gateway")}</label>
                         <select
                           value={selectedGatewayAccountId || selectedGateway}
                           onChange={(e) => {
@@ -495,8 +483,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                       </div>
                     ) : netPrice > 0 ? (
                       <div className="p-2.5 rounded-lg bg-secondary/10 border border-secondary/20 text-[11px] text-secondary-dark dark:text-secondary-light font-semibold">
-                        No gateway found. Contact the counter. You can generate an office invoice below.
-                      </div>
+                        {t("No gateway found. Contact the counter. You can generate an office invoice below.")}</div>
                     ) : null}
                   </>
                 )}
@@ -527,8 +514,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                         onClick={() => handleEnroll('offline_invoice')}
                         className="w-full py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                       >
-                        Generate Office Payment Invoice
-                      </button>
+                        {t("Generate Office Payment Invoice")}</button>
                     </>
                   )}
                 </div>

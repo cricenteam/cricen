@@ -2,8 +2,10 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { FiUserCheck, FiUsers, FiBookOpen, FiCalendar } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function ClassTeacherPage() {
+  const { t: __t } = useTranslation('common');
   const params: any = useParams();
   const domain = params?.domain || '';
   const [assignments, setAssignments] = useState<any>([]);
@@ -224,19 +226,16 @@ export default function ClassTeacherPage() {
     <div className="w-full space-y-4">
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">Class Teacher Assignments</h1>
+          <h1 className="text-base font-semibold text-slate-900 dark:text-white">{__t("Class Teacher Assignments")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Assign lead coordinators and faculty mentors across active academic groups.
-          </p>
+            {__t("Assign lead coordinators and faculty mentors across active academic groups.")}</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button type="button" onClick={() => fetchData(false)} className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer transition">
-            Refresh
-          </button>
+            {__t("Refresh")}</button>
           {permissions.canCreate && (
             <button type="button" onClick={openCreateForm} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer transition">
-              + Assign Class Teacher
-            </button>
+              {"+ "}{__t("Assign Class Teacher")}</button>
           )}
         </div>
       </div>
@@ -245,49 +244,49 @@ export default function ClassTeacherPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
           <p className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider flex items-center gap-1.5">
             <FiUserCheck className="w-3.5 h-3.5 text-primary dark:text-primary-light"/>
-            <span>Assigned Coordinators</span>
+            <span>{__t("Assigned Coordinators")}</span>
           </p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">{assignments.length}</span>
-            <span className="text-[10px] font-medium text-slate-500">Total Records</span>
+            <span className="text-[10px] font-medium text-slate-500">{__t("Total Records")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
           <p className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider flex items-center gap-1.5">
             <FiUsers className="w-3.5 h-3.5 text-secondary dark:text-secondary-light"/>
-            <span>Active Teachers</span>
+            <span>{__t("Active Teachers")}</span>
           </p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-secondary dark:text-secondary-light font-mono">{teachers.length}</span>
-            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Available Faculty</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">{__t("Available Faculty")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
           <p className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider flex items-center gap-1.5">
             <FiBookOpen className="w-3.5 h-3.5 text-primary dark:text-primary-light"/>
-            <span>Primary Class Teachers</span>
+            <span>{__t("Primary Class Teachers")}</span>
           </p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-primary dark:text-primary-light font-mono">
               {assignments.filter((a: any) => a.is_primary).length}
             </span>
-            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Lead Coordinators</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">{__t("Lead Coordinators")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
           <p className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider flex items-center gap-1.5">
             <FiCalendar className="w-3.5 h-3.5 text-secondary dark:text-secondary-light"/>
-            <span>Education Model</span>
+            <span>{__t("Education Model")}</span>
           </p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 font-mono">
               {academicConfig?.hierarchy_type || 'CLASS_SEC'}
             </span>
             <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">
-              Primary: {academicConfig?.labels?.[academicConfig?.primary_col || 'class'] || 'Class'}
+              {__t("Primary")}{":"}{' '}{academicConfig?.labels?.[academicConfig?.primary_col || 'class'] || 'Class'}
             </span>
           </div>
         </div>
@@ -296,13 +295,13 @@ export default function ClassTeacherPage() {
       {successMsg && (
         <div className="p-3 rounded text-xs bg-secondary/10 border border-secondary/30 text-secondary-dark dark:text-secondary-light flex items-center justify-between">
           <span>{successMsg}</span>
-          <button type="button" onClick={() => setSuccessMsg('')} className="text-[10px] font-mono cursor-pointer hover:underline">DISMISS</button>
+          <button type="button" onClick={() => setSuccessMsg('')} className="text-[10px] font-mono cursor-pointer hover:underline">{__t("DISMISS")}</button>
         </div>
       )}
       {errorMsg && (
         <div className="p-3 rounded text-xs bg-primary/5 border border-primary/25 text-primary-dark dark:text-primary-light flex items-center justify-between">
           <span>{errorMsg}</span>
-          <button type="button" onClick={() => setErrorMsg('')} className="text-[10px] font-mono cursor-pointer hover:underline">DISMISS</button>
+          <button type="button" onClick={() => setErrorMsg('')} className="text-[10px] font-mono cursor-pointer hover:underline">{__t("DISMISS")}</button>
         </div>
       )}
 
@@ -310,16 +309,13 @@ export default function ClassTeacherPage() {
         <div className="p-4 rounded bg-primary/5 border border-primary/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-primary-dark dark:text-primary-light">
-              Remove this class teacher assignment?
-            </p>
+              {__t("Remove this class teacher assignment?")}</p>
             <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-              This will unassign the faculty member from coordinator duties for this group.
-            </p>
+              {__t("This will unassign the faculty member from coordinator duties for this group.")}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button type="button" onClick={() => setDeleteConfirmId(null)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">
-              Cancel
-            </button>
+              {__t("Cancel")}</button>
             <button type="button" onClick={() => handleDelete(deleteConfirmId)} disabled={deletingId === deleteConfirmId} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50">
               {deletingId === deleteConfirmId ? 'Removing...' : 'Confirm Remove'}
             </button>
@@ -334,18 +330,17 @@ export default function ClassTeacherPage() {
               {editingItem ? 'Update Class Teacher Assignment' : 'Assign Class Teacher'}
             </h3>
             <button type="button" onClick={() => setIsFormOpen(false)} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer">
-              Close
-            </button>
+              {__t("Close")}</button>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Faculty / Teacher <span className="text-primary">*</span>
+                  {__t("Faculty / Teacher")}{' '}<span className="text-primary">*</span>
                 </label>
-                <select aria-label="Faculty Teacher" value={formData.teacher_id} onChange={(e: any) => setFormData({ ...formData, teacher_id: e.target.value })} required className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                  <option value="">Select Teacher...</option>
+                <select aria-label={__t("Faculty Teacher")} value={formData.teacher_id} onChange={(e: any) => setFormData({ ...formData, teacher_id: e.target.value })} required className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+                  <option value="">{__t("Select Teacher...")}</option>
                   {teachers.map((t: any) => (
                     <option key={t.id} value={t.id}>
                       {t.name} {t.designation_title ? `(${t.designation_title})` : ''}
@@ -422,35 +417,32 @@ export default function ClassTeacherPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Role Title
-                </label>
-                <select aria-label="Role Title" value={formData.role} onChange={(e: any) => setFormData({ ...formData, role: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                  <option value="Class Teacher">Class Teacher</option>
-                  <option value="Assistant Class Teacher">Assistant Class Teacher</option>
-                  <option value="Academic Mentor">Academic Mentor</option>
-                  <option value="Batch Coordinator">Batch Coordinator</option>
+                  {__t("Role Title")}</label>
+                <select aria-label={__t("Role Title")} value={formData.role} onChange={(e: any) => setFormData({ ...formData, role: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+                  <option value="Class Teacher">{__t("Class Teacher")}</option>
+                  <option value="Assistant Class Teacher">{__t("Assistant Class Teacher")}</option>
+                  <option value="Academic Mentor">{__t("Academic Mentor")}</option>
+                  <option value="Batch Coordinator">{__t("Batch Coordinator")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Remarks
-                </label>
-                <input type="text" aria-label="Remarks" value={formData.remarks} onChange={(e: any) => setFormData({ ...formData, remarks: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+                  {__t("Remarks")}</label>
+                <input type="text" aria-label={__t("Remarks")} value={formData.remarks} onChange={(e: any) => setFormData({ ...formData, remarks: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
               </div>
 
               <div className="pt-4">
                 <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                   <input type="checkbox" checked={formData.is_primary} onChange={(e: any) => setFormData({ ...formData, is_primary: e.target.checked })} className="rounded accent-primary cursor-pointer"/>
-                  <span>Primary Lead Coordinator</span>
+                  <span>{__t("Primary Lead Coordinator")}</span>
                 </label>
               </div>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={() => setIsFormOpen(false)} className="px-3.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">
-                Cancel
-              </button>
+                {__t("Cancel")}</button>
               <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50 transition">
                 {submitting ? 'Saving...' : editingItem ? 'Update Assignment' : 'Save Assignment'}
               </button>
@@ -462,26 +454,26 @@ export default function ClassTeacherPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-1 max-w-2xl flex-wrap">
-            <input type="text" placeholder="Search teacher or assignment..." aria-label="Search teacher or class assignment" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="flex-1 min-w-[180px] text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+            <input type="text" placeholder={__t("Search teacher or assignment...")} aria-label={__t("Search teacher or class assignment")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="flex-1 min-w-[180px] text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
             {useDepartment && departments.length > 0 && (
               <select aria-label={`Filter by ${departmentLabel}`} value={departmentFilter} onChange={(e: any) => setDepartmentFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                <option value="all">All {departmentLabel}s</option>
+                <option value="all">{__t("All")}{' '}{departmentLabel}s</option>
                 {departments.map((d: any) => (
                   <option key={d.id} value={d.id}>{d.name}</option>
                 ))}
               </select>
             )}
             {useClass && classes.length > 0 && (
-              <select aria-label="Filter by class" value={classFilter} onChange={(e: any) => setClassFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                <option value="all">All {classLabel}es</option>
+              <select aria-label={__t("Filter by class")} value={classFilter} onChange={(e: any) => setClassFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+                <option value="all">{__t("All")}{' '}{classLabel}{__t("es")}</option>
                 {classes.map((c: any) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
             )}
             {useSession && sessions.length > 0 && (
-              <select aria-label="Filter by session" value={sessionFilter} onChange={(e: any) => setSessionFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                <option value="all">All {sessionLabel}s</option>
+              <select aria-label={__t("Filter by session")} value={sessionFilter} onChange={(e: any) => setSessionFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+                <option value="all">{__t("All")}{' '}{sessionLabel}s</option>
                 {sessions.map((s: any) => (
                   <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
@@ -497,24 +489,23 @@ export default function ClassTeacherPage() {
             </div>
           ) : filteredAssignments.length === 0 ? (
             <div className="py-12 text-center space-y-2">
-              <p className="text-xs text-slate-500 dark:text-slate-400">No class teacher assignments recorded yet.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{__t("No class teacher assignments recorded yet.")}</p>
               {permissions.canCreate && (
                 <button type="button" onClick={openCreateForm} className="text-xs text-primary dark:text-primary-light hover:underline cursor-pointer">
-                  Assign your first class teacher
-                </button>
+                  {__t("Assign your first class teacher")}</button>
               )}
             </div>
           ) : (
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider">
-                  <th className="py-2.5 px-3">Teacher</th>
+                  <th className="py-2.5 px-3">{__t("Teacher")}</th>
                   {useDepartment && <th className="py-2.5 px-3">{departmentLabel}</th>}
                   {useClass && <th className="py-2.5 px-3">{classLabel}</th>}
                   {useSection && <th className="py-2.5 px-3">{sectionLabel}</th>}
                   {useSession && <th className="py-2.5 px-3">{sessionLabel}</th>}
-                  <th className="py-2.5 px-3">Role</th>
-                  <th className="py-2.5 px-3 text-right">Actions</th>
+                  <th className="py-2.5 px-3">{__t("Role")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
@@ -555,13 +546,11 @@ export default function ClassTeacherPage() {
                       <div className="flex items-center justify-end gap-1.5">
                         {permissions.canEdit && (
                           <button type="button" onClick={() => openEditForm(item)} className="px-2 py-1 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light hover:bg-primary/10 cursor-pointer">
-                            Edit
-                          </button>
+                            {__t("Edit")}</button>
                         )}
                         {permissions.canDelete && (
                           <button type="button" onClick={() => setDeleteConfirmId(item.id)} className="px-2 py-1 rounded text-primary dark:text-primary-light hover:bg-primary/10 cursor-pointer">
-                            Remove
-                          </button>
+                            {__t("Remove")}</button>
                         )}
                       </div>
                     </td>

@@ -2,8 +2,10 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { FiCalendar, FiSave, FiLayers, FiClock, FiInfo, FiRefreshCw, FiCheckCircle, FiXCircle, FiAlertCircle, } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const AttendanceRecordForm = () => {
+  const { t } = useTranslation('common');
     const [date, setDate] = useState<any>(() => new Date().toISOString().split('T')[0]);
     const [dayName, setDayName] = useState<any>('');
     const [slots, setSlots] = useState<any>([]);
@@ -164,20 +166,18 @@ const AttendanceRecordForm = () => {
       <div className="bg-white border border-slate-100 rounded-3xl p-6 flex flex-col md:flex-row items-end gap-4">
         <div className="w-full md:w-52 flex flex-col gap-2">
           <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <FiCalendar className="text-xs"/> Step 1 — Pick Date
-          </label>
+            <FiCalendar className="text-xs"/> {t("Step 1 — Pick Date")}</label>
           <input type="date" value={date} onChange={(e: any) => setDate(e.target.value)} className="w-full p-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-semibold text-slate-700 outline-none focus:border-primary transition-colors"/>
         </div>
 
         {dayName && (<div className="flex items-center gap-2 px-4 py-3 bg-primary-light border border-primary-light rounded-2xl shrink-0">
-            <span className="text-[10px] font-bold text-primary uppercase tracking-wider">Day</span>
+            <span className="text-[10px] font-bold text-primary uppercase tracking-wider">{t("Day")}</span>
             <span className="text-sm font-semibold text-primary">{dayName}</span>
           </div>)}
 
         <div className="flex-1 w-full flex flex-col gap-2">
           <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <FiClock className="text-xs"/> Step 2 — Select Period
-          </label>
+            <FiClock className="text-xs"/> {t("Step 2 — Select Period")}</label>
           <select value={selectedSlot ? slotKey(selectedSlot) : ''} onChange={handleSlotChange} disabled={loadingSlots || slots.length === 0} className="w-full p-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-semibold text-slate-700 outline-none focus:border-primary transition-colors disabled:opacity-60">
             <option value="">
               {loadingSlots
@@ -198,7 +198,7 @@ const AttendanceRecordForm = () => {
         <button onClick={handleLoadSheet} disabled={!selectedSlot || loadingStudents} className="flex items-center justify-center gap-2 px-6 py-3 bg-primary hover:bg-primary-dark text-secondary disabled:bg-slate-100 disabled:text-slate-400 rounded-2xl text-sm font-bold shadow-md transition-all cursor-pointer whitespace-nowrap min-w-[120px]">
           {loadingStudents ? (<div className="loader loader-sm"/>) : (<>
               <FiRefreshCw className="text-sm"/>
-              <span>Load Sheet</span>
+              <span>{t("Load Sheet")}</span>
             </>)}
         </button>
       </div>
@@ -208,7 +208,7 @@ const AttendanceRecordForm = () => {
             📚 {selectedSlot.subject_name} ({selectedSlot.subject_code})
           </span>
           <span className="px-3 py-1.5 bg-slate-50 text-slate-600 text-[11px] font-bold rounded-xl border border-slate-100">
-            🏫 Class {selectedSlot.class_name}
+            {t("🏫 Class")}{' '}{selectedSlot.class_name}
             {selectedSlot.section_name ? `, Sec ${selectedSlot.section_name}` : ''}
           </span>
           <span className="px-3 py-1.5 bg-slate-50 text-slate-600 text-[11px] font-bold rounded-xl border border-slate-100">
@@ -233,32 +233,31 @@ const AttendanceRecordForm = () => {
           <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl text-slate-400 mb-4">
             <FiLayers className="text-3xl"/>
           </div>
-          <h3 className="font-bold text-slate-800 text-base mb-1">No Attendance Sheet Loaded</h3>
+          <h3 className="font-bold text-slate-800 text-base mb-1">{t("No Attendance Sheet Loaded")}</h3>
           <p className="text-slate-400 text-xs font-medium max-w-xs">
-            Select a date and one of your scheduled period slots, then click{' '}
-            <span className="font-bold text-primary">Load Sheet</span> to start marking attendance.
+            {t("Select a date and one of your scheduled period slots, then click")}{' '}
+            <span className="font-bold text-primary">{t("Load Sheet")}</span> to start marking attendance.
           </p>
         </div>) : (<div className="bg-white border border-slate-100 rounded-3xl p-6 md:p-8 flex flex-col gap-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4 gap-4 flex-wrap">
             <div>
               <h2 className="text-base font-bold text-slate-800">
-                Roll Call — {students.length} Students
-              </h2>
+                {t("Roll Call")}{" —"}{' '}{students.length} {t("Students")}</h2>
               <div className="flex gap-2 mt-1.5 flex-wrap">
                 <span className="text-[11px] font-bold px-2.5 py-1 bg-primary-light text-primary rounded-lg border border-primary-light">
-                  ✓ Present: {presentCount}
+                  {t("✓ Present")}{":"}{' '}{presentCount}
                 </span>
                 <span className="text-[11px] font-bold px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg border border-rose-100">
-                  ✗ Absent: {absentCount}
+                  {t("✗ Absent")}{":"}{' '}{absentCount}
                 </span>
                 <span className="text-[11px] font-bold px-2.5 py-1 bg-amber-50 text-amber-600 rounded-lg border border-amber-100">
-                  ⧗ Late: {lateCount}
+                  {t("⧗ Late")}{":"}{' '}{lateCount}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Mark all:</span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t("Mark all")}{":"}</span>
               {['Present', 'Absent', 'Late'].map((s: any) => (<button key={s} onClick={() => markAll(s)} className={`px-3 py-1.5 border rounded-xl text-xs font-bold transition-all cursor-pointer ${s === 'Present'
                     ? 'border-primary-light text-primary hover:bg-primary-light'
                     : s === 'Absent'
@@ -278,9 +277,9 @@ const AttendanceRecordForm = () => {
               <thead>
                 <tr className="border-b border-slate-100">
                   <th className="pb-3 text-xs font-bold text-slate-400 uppercase tracking-widest w-10">#</th>
-                  <th className="pb-3 text-xs font-bold text-slate-400 uppercase tracking-widest">Student</th>
-                  <th className="pb-3 text-xs font-bold text-slate-400 uppercase tracking-widest text-center">Status</th>
-                  <th className="pb-3 text-xs font-bold text-slate-400 uppercase tracking-widest">Remarks</th>
+                  <th className="pb-3 text-xs font-bold text-slate-400 uppercase tracking-widest">{t("Student")}</th>
+                  <th className="pb-3 text-xs font-bold text-slate-400 uppercase tracking-widest text-center">{t("Status")}</th>
+                  <th className="pb-3 text-xs font-bold text-slate-400 uppercase tracking-widest">{t("Remarks")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -289,7 +288,7 @@ const AttendanceRecordForm = () => {
                     <td className="py-3.5">
                       <p className="text-sm font-bold text-slate-800">{student.student_name}</p>
                       <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                        Reg: {student.registration_number}
+                        {t("Reg")}{":"}{' '}{student.registration_number}
                       </span>
                     </td>
                     <td className="py-3.5">

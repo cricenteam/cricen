@@ -3,8 +3,10 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StaffPaymentOtherUnpaidPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -59,32 +61,31 @@ export default function StaffPaymentOtherUnpaidPage() {
   return (
     <div className="space-y-5">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">Finance &bull; View Payments</span>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Other Fee Payments &mdash; Unpaid Dues</h1>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; View Payments")}</span>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Other Fee Payments &mdash; Unpaid Dues")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Pending miscellaneous, library, document, and transport fee invoices awaiting payment.
-        </p>
+          {t("Pending miscellaneous, library, document, and transport fee invoices awaiting payment.")}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Unpaid Count</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Unpaid Count")}</p>
           <p className="text-xl font-bold text-secondary mt-1">{stats.unpaid_count || payments.length}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Pending Dues</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Pending Dues")}</p>
           <p className="text-xl font-bold text-secondary mt-1">{Number(stats.total_pending || 0).toFixed(2)}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Filtered Rows</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Filtered Rows")}</p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{payments.length}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search invoice no, student, payer, phone..." className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white" />
+        <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search invoice no, student, payer, phone...")} className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white" />
         <select value={feeFilter} onChange={(e) => setFeeFilter(e.target.value)} className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white">
-          <option value="all">All Fee Rules</option>
+          <option value="all">{t("All Fee Rules")}</option>
           {fees.map((f) => (<option key={f.id} value={f.id}>{f.title}</option>))}
         </select>
       </div>
@@ -93,17 +94,17 @@ export default function StaffPaymentOtherUnpaidPage() {
         {loading ? (
           <div className="py-10 flex justify-center"><div className="loader loader-md" /></div>
         ) : payments.length === 0 ? (
-          <p className="py-8 text-center text-xs text-slate-500">All miscellaneous fee invoices are cleared.</p>
+          <p className="py-8 text-center text-xs text-slate-500">{t("All miscellaneous fee invoices are cleared.")}</p>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                <th className="py-2 pr-3">Invoice</th>
-                <th className="py-2 pr-3">Payer / Student</th>
-                <th className="py-2 pr-3">Fee Title</th>
-                <th className="py-2 pr-3">Total Due</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2">Action</th>
+                <th className="py-2 pr-3">{t("Invoice")}</th>
+                <th className="py-2 pr-3">{t("Payer / Student")}</th>
+                <th className="py-2 pr-3">{t("Fee Title")}</th>
+                <th className="py-2 pr-3">{t("Total Due")}</th>
+                <th className="py-2 pr-3">{t("Status")}</th>
+                <th className="py-2">{t("Action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

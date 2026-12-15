@@ -4,8 +4,10 @@ import React, { useCallback, useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StaffFinanceWithdrawPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -96,15 +98,13 @@ export default function StaffFinanceWithdrawPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">Finance &bull; Balance &amp; Withdraws</span>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Balance Withdraw</h1>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; Balance & Withdraws")}</span>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Balance Withdraw")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Review settled balances across configured gateway accounts and submit institutional balance withdrawal requests.
-          </p>
+            {t("Review settled balances across configured gateway accounts and submit institutional balance withdrawal requests.")}</p>
         </div>
         <Link href={tenantUrl('/staff-panel/finance-withdraw-transactions')} className="self-start px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200">
-          Withdraw Transactions &rarr;
-        </Link>
+          {t("Withdraw Transactions")}{" →"}</Link>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -126,39 +126,38 @@ export default function StaffFinanceWithdrawPage() {
         ))}
         {Object.keys(balancesByCurrency).length === 0 && !loading && (
           <div className="sm:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 text-xs text-slate-500 text-center">
-            No payment gateway accounts configured yet. Add a gateway under View Payments &rarr; Payment Gateways.
-          </div>
+            {t("No payment gateway accounts configured yet. Add a gateway under View Payments → Payment Gateways.")}</div>
         )}
       </div>
 
       <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-        <h2 className="text-sm font-bold text-slate-900 dark:text-white">Submit Withdrawal Request</h2>
+        <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("Submit Withdrawal Request")}</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Source Gateway Account *</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Source Gateway Account")}{" *"}</label>
             <select value={form.gateway_account_id} onChange={(e) => handleSelectAccount(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required>
-              <option value="">Select Account</option>
-              {accounts.map((a) => (<option key={a.id} value={a.id}>{a.account_name} ({a.gateway_code} &bull; Avail: {a.currency} {Number(a.available_balance || 0).toFixed(2)})</option>))}
+              <option value="">{t("Select Account")}</option>
+              {accounts.map((a) => (<option key={a.id} value={a.id}>{a.account_name} ({a.gateway_code} {t("&bull; Avail")}{":"}{' '}{a.currency} {Number(a.available_balance || 0).toFixed(2)})</option>))}
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Withdrawal Amount {selectedAccount ? `(${selectedAccount.currency})` : ''} *</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Withdrawal Amount")}{' '}{selectedAccount ? `(${selectedAccount.currency})` : ''} *</label>
             <input type="number" min="1" step="0.01" max={selectedAccount ? Number(selectedAccount.available_balance || 0) : undefined} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Payout Destination Method *</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Payout Destination Method")}{" *"}</label>
             <select value={form.payout_method} onChange={(e) => setForm({ ...form, payout_method: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white">
               <option value="bank_transfer">Bank Transfer (NPSB / BEFTN / RTGS)</option>
               <option value="mfs_settlement">MFS Settlement (bKash / Nagad Merchant)</option>
-              <option value="wire_transfer">International Wire / Stripe Payout</option>
+              <option value="wire_transfer">{t("International Wire / Stripe Payout")}</option>
             </select>
           </div>
-          <input type="text" placeholder="Bank / MFS Provider Name" value={form.bank_name} onChange={(e) => setForm({ ...form, bank_name: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
-          <input type="text" placeholder="Account Title / Beneficiary *" value={form.account_title} onChange={(e) => setForm({ ...form, account_title: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
-          <input type="text" placeholder="Account / Wallet No *" value={form.account_number} onChange={(e) => setForm({ ...form, account_number: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
-          <input type="text" placeholder="Branch / Routing / SWIFT (optional)" value={form.routing_or_branch} onChange={(e) => setForm({ ...form, routing_or_branch: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
-          <input type="text" placeholder="Notes / Reference (optional)" value={form.receipt_notes} onChange={(e) => setForm({ ...form, receipt_notes: e.target.value })} className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
+          <input type="text" placeholder={t("Bank / MFS Provider Name")} value={form.bank_name} onChange={(e) => setForm({ ...form, bank_name: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
+          <input type="text" placeholder={t("Account Title / Beneficiary *")} value={form.account_title} onChange={(e) => setForm({ ...form, account_title: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
+          <input type="text" placeholder={t("Account / Wallet No *")} value={form.account_number} onChange={(e) => setForm({ ...form, account_number: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
+          <input type="text" placeholder={t("Branch / Routing / SWIFT (optional)")} value={form.routing_or_branch} onChange={(e) => setForm({ ...form, routing_or_branch: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
+          <input type="text" placeholder={t("Notes / Reference (optional)")} value={form.receipt_notes} onChange={(e) => setForm({ ...form, receipt_notes: e.target.value })} className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
         </div>
 
         <button type="submit" disabled={submitting || !selectedAccount || Number(selectedAccount.available_balance || 0) <= 0} className="px-5 py-2.5 min-w-[160px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer">

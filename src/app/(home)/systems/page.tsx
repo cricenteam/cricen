@@ -1,6 +1,8 @@
+'use client';
 import Link from 'next/link';
 import { BiBookOpen, BiCreditCard, BiGridAlt, BiRightArrowAlt, BiShieldQuarter } from 'react-icons/bi';
 import { SITE_NAME } from 'src/lib/database/secret';
+import useTranslation from 'next-translate/useTranslation';
 
 const SYSTEM_PILLARS = [
   {
@@ -30,19 +32,19 @@ const SYSTEM_PILLARS = [
 ];
 
 export default function SystemsOverviewPage() {
+  const { t } = useTranslation('common');
   return (
     <div className="w-full min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 transition-colors">
       <div className="w-full space-y-14">
         <div className="max-w-3xl space-y-4">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
             <BiShieldQuarter className="text-base" />
-            <span>{SITE_NAME} System Architecture</span>
+            <span>{SITE_NAME} {t("System Architecture")}</span>
           </span>
           <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-slate-900 dark:text-white leading-tight">
-            Unified academic, finance, and portal infrastructure
-          </h1>
+            {t("Unified academic, finance, and portal infrastructure")}</h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            Every campus provisioned through {SITE_NAME} runs with tenant-isolated data boundaries, configurable academic hierarchies, multi-gateway fee settlement, and dedicated stakeholder portals.
+            {t("Every campus provisioned through")}{' '}{SITE_NAME} runs with tenant-isolated data boundaries, configurable academic hierarchies, multi-gateway fee settlement, and dedicated stakeholder portals.
           </p>
         </div>
 
@@ -78,24 +80,21 @@ export default function SystemsOverviewPage() {
 
         <div className="p-6 sm:p-8 rounded-2xl bg-secondary text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-lg font-semibold">Ready to launch your institutional workspace?</h2>
+            <h2 className="text-lg font-semibold">{t("Ready to launch your institutional workspace?")}</h2>
             <p className="text-xs text-white/80">
-              Compare package capacities and launch with instant subdomain provisioning.
-            </p>
+              {t("Compare package capacities and launch with instant subdomain provisioning.")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/packages"
               className="px-5 py-2.5 rounded-xl bg-white text-slate-900 font-semibold text-xs hover:bg-slate-100 transition-colors"
             >
-              View Packages
-            </Link>
+              {t("View Packages")}</Link>
             <Link
               href="/contact"
               className="px-5 py-2.5 rounded-xl border border-white/30 text-white font-semibold text-xs hover:bg-white/10 transition-colors"
             >
-              Contact Team
-            </Link>
+              {t("Contact Team")}</Link>
           </div>
         </div>
       </div>

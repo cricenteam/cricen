@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { FiUsers, FiUserPlus, FiDollarSign, FiSearch, FiEdit2, FiTrash2, FiEye, FiRefreshCw, FiCheck, FiX, FiMail, FiPhone, FiCreditCard, FiAlertCircle } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 const DEPARTMENTS = [
     'All',
     'Administration',
@@ -16,6 +17,7 @@ const DEPARTMENTS = [
     'General'
 ];
 export default function OfficerListPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const router = useRouter();
     const { website } = useTenantWebsite();
@@ -169,87 +171,74 @@ export default function OfficerListPage() {
         <div>
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
             <Link href={`/${domain}/staff-panel`} className="hover:text-primary transition-colors">
-              Staff Portal
-            </Link>
+              {t("Staff Portal")}</Link>
             <span>/</span>
-            <span className="text-slate-800 dark:text-slate-200 font-medium">Officers Roster</span>
+            <span className="text-slate-800 dark:text-slate-200 font-medium">{t("Officers Roster")}</span>
           </div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
             <FiUsers className="text-primary w-6 h-6"/>
-            Administrative Officers Directory
-          </h1>
+            {t("Administrative Officers Directory")}</h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Manage administrative officers, assigned department placements, and direct payroll scales.
-          </p>
+            {t("Manage administrative officers, assigned department placements, and direct payroll scales.")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link href={`/${domain}/staff-panel/officer-payroll`} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium shadow-xs transition">
             <FiDollarSign className="w-4 h-4 text-primary"/>
-            Officer Payroll Scales
-          </Link>
+            {t("Officer Payroll Scales")}</Link>
 
           <Link href={`/${domain}/staff-panel/officer-registration`} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-xs transition cursor-pointer">
             <FiUserPlus className="w-4 h-4"/>
-            Register New Officer
-          </Link>
+            {t("Register New Officer")}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
           <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Total Officers
-          </p>
+            {t("Total Officers")}</p>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl font-bold font-mono text-slate-900 dark:text-white">
               {stats.total ?? officers.length}
             </span>
             <span className="text-xs font-medium text-primary">
-              Enrolled
-            </span>
+              {t("Enrolled")}</span>
           </div>
         </div>
 
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
           <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Active On-Duty
-          </p>
+            {t("Active On-Duty")}</p>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl font-bold font-mono text-primary">
               {stats.active || 0}
             </span>
             <span className="text-xs font-medium text-primary">
-              Verified
-            </span>
+              {t("Verified")}</span>
           </div>
         </div>
 
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
           <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Pending Setup
-          </p>
+            {t("Pending Setup")}</p>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl font-bold font-mono text-secondary">
               {stats.pending || 0}
             </span>
             <span className="text-xs font-medium text-secondary">
-              Invitation Sent
-            </span>
+              {t("Invitation Sent")}</span>
           </div>
         </div>
 
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
           <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Units / Depts
-          </p>
+            {t("Units / Depts")}</p>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl font-bold font-mono text-slate-900 dark:text-white">
               {stats.departments || 8}
             </span>
             <span className="text-xs font-medium text-slate-500">
-              Operational
-            </span>
+              {t("Operational")}</span>
           </div>
         </div>
       </div>
@@ -258,7 +247,7 @@ export default function OfficerListPage() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <FiSearch className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none"/>
-            <input type="text" value={searchTerm} onChange={(e: any) => { setSearchTerm(e.target.value); setPage(1); }} placeholder="Search by name, email, phone, or designation..." className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => { setSearchTerm(e.target.value); setPage(1); }} placeholder={t("Search by name, email, phone, or designation...")} className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -269,13 +258,13 @@ export default function OfficerListPage() {
             </select>
 
             <select value={selectedStatus} onChange={(e: any) => { setSelectedStatus(e.target.value); setPage(1); }} className="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-primary">
-              <option value="all">All Statuses</option>
+              <option value="all">{t("All Statuses")}</option>
               <option value="active">Active (Verified)</option>
-              <option value="pending">Pending Verification</option>
-              <option value="inactive">Inactive</option>
+              <option value="pending">{t("Pending Verification")}</option>
+              <option value="inactive">{t("Inactive")}</option>
             </select>
 
-            <button type="button" onClick={fetchOfficers} disabled={loading} className="p-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title="Refresh Roster">
+            <button type="button" onClick={fetchOfficers} disabled={loading} className="p-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Refresh Roster")}>
               <FiRefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`}/>
             </button>
           </div>
@@ -287,12 +276,12 @@ export default function OfficerListPage() {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-semibold uppercase text-[10px] tracking-wider">
-                <th className="py-3 px-4">Officer Profile</th>
-                <th className="py-3 px-4">Department & Role</th>
-                <th className="py-3 px-4">Contact Info</th>
-                <th className="py-3 px-4">Direct Payroll Scale</th>
-                <th className="py-3 px-4 text-center">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">{t("Officer Profile")}</th>
+                <th className="py-3 px-4">{t("Department & Role")}</th>
+                <th className="py-3 px-4">{t("Contact Info")}</th>
+                <th className="py-3 px-4">{t("Direct Payroll Scale")}</th>
+                <th className="py-3 px-4 text-center">{t("Status")}</th>
+                <th className="py-3 px-4 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
@@ -306,8 +295,7 @@ export default function OfficerListPage() {
                   <td colSpan={6} className="py-12 text-center text-slate-400">
                     <FiUsers className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-slate-600"/>
                     <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                      No officers found
-                    </p>
+                      {t("No officers found")}</p>
                     <p className="text-xs text-slate-400 mt-1">
                       {searchTerm || selectedDepartment !== 'All' || selectedStatus !== 'all'
                 ? 'Try clearing your filters or search query.'
@@ -326,7 +314,7 @@ export default function OfficerListPage() {
                               {officer.name}
                             </span>
                             <span className="text-[11px] text-slate-400 font-mono">
-                              ID: #{officer.id}
+                              {t("ID: #")}{officer.id}
                             </span>
                           </div>
                         </div>
@@ -367,28 +355,23 @@ export default function OfficerListPage() {
                                 </span>)}
                             </div>
                             <div className="text-[11px] text-primary-dark dark:text-primary-light font-mono font-medium">
-                              Net: {currency}{Number(officer.payroll_net_salary || officer.salary || 0).toLocaleString()} /mo
-                            </div>
+                              {t("Net")}{":"}{' '}{currency}{Number(officer.payroll_net_salary || officer.salary || 0).toLocaleString()} {"/"}{t("mo")}</div>
                           </div>) : (<span className="text-slate-400 text-xs italic">
-                            No payroll assigned
-                          </span>)}
+                            {t("No payroll assigned")}</span>)}
                       </td>
 
                       <td className="py-3 px-4 text-center">
                         {officer.is_active && officer.is_registered ? (<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
                             <span className="w-1.5 h-1.5 rounded-full bg-primary"/>
-                            Active
-                          </span>) : !officer.is_registered ? (<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-secondary/10 text-secondary border border-secondary/20">
+                            {t("Active")}</span>) : !officer.is_registered ? (<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-secondary/10 text-secondary border border-secondary/20">
                             <span className="w-1.5 h-1.5 rounded-full bg-secondary"/>
-                            Pending Setup
-                          </span>) : (<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                            Inactive
-                          </span>)}
+                            {t("Pending Setup")}</span>) : (<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                            {t("Inactive")}</span>)}
                       </td>
 
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          <button type="button" onClick={() => handleOpenDrawer(officer)} className="p-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Quick View Officer">
+                          <button type="button" onClick={() => handleOpenDrawer(officer)} className="p-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Quick View Officer")}>
                             <FiEye className="w-3.5 h-3.5"/>
                           </button>
 
@@ -400,11 +383,11 @@ export default function OfficerListPage() {
                             <FiCreditCard className="w-3.5 h-3.5"/>
                           </Link>
 
-                          {!officer.is_registered && (<button type="button" onClick={() => handleResendInvite(officer.id)} disabled={resendingId === officer.id} className="p-1.5 rounded-md text-secondary hover:bg-secondary/10 transition cursor-pointer disabled:opacity-50" title="Resend Activation Invite">
+                          {!officer.is_registered && (<button type="button" onClick={() => handleResendInvite(officer.id)} disabled={resendingId === officer.id} className="p-1.5 rounded-md text-secondary hover:bg-secondary/10 transition cursor-pointer disabled:opacity-50" title={t("Resend Activation Invite")}>
                               <FiMail className={`w-3.5 h-3.5 ${resendingId === officer.id ? 'animate-pulse' : ''}`}/>
                             </button>)}
 
-                          <button type="button" onClick={() => setInlineDeleteId(inlineDeleteId === officer.id ? null : officer.id)} className="p-1.5 rounded-md text-slate-400 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title="Delete Officer">
+                          <button type="button" onClick={() => setInlineDeleteId(inlineDeleteId === officer.id ? null : officer.id)} className="p-1.5 rounded-md text-slate-400 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title={t("Delete Officer")}>
                             <FiTrash2 className="w-3.5 h-3.5"/>
                           </button>
                         </div>
@@ -417,14 +400,12 @@ export default function OfficerListPage() {
                             <div className="flex items-center gap-2 text-secondary-dark dark:text-secondary-light">
                               <FiAlertCircle className="w-4 h-4 text-secondary shrink-0"/>
                               <span className="text-xs font-semibold">
-                                Delete officer {officer.name}? This will remove all associated salary records and login sessions permanently.
-                              </span>
+                                {t("Delete officer")}{' '}{officer.name}{t("? This will remove all associated salary records and login sessions permanently.")}</span>
                             </div>
 
                             <div className="flex items-center gap-2 self-end sm:self-auto">
                               <button type="button" onClick={() => setInlineDeleteId(null)} className="px-3 py-1 rounded-md text-xs font-medium border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
-                                Cancel
-                              </button>
+                                {t("Cancel")}</button>
                               <button type="button" onClick={() => handleDeleteOfficer(officer.id, officer.name)} disabled={deletingId === officer.id} className="px-3.5 py-1 rounded-md text-xs font-semibold bg-secondary hover:bg-secondary-dark text-white transition shadow-2xs cursor-pointer disabled:opacity-50 min-w-[100px] flex items-center justify-center">
                                 {deletingId === officer.id ? (<div className="loader loader-sm loader-white"/>) : ('Confirm Delete')}
                               </button>
@@ -439,18 +420,15 @@ export default function OfficerListPage() {
 
         {pagination.totalPages > 1 && (<div className="flex items-center justify-between px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-xs text-slate-500">
             <span>
-              Showing {(page - 1) * pagination.limit + 1} to {Math.min(page * pagination.limit, pagination.total)} of {pagination.total} officers
-            </span>
+              {t("Showing")}{' '}{(page - 1) * pagination.limit + 1} {t("to")}{' '}{Math.min(page * pagination.limit, pagination.total)} {t("of")}{' '}{pagination.total} {t("officers")}</span>
             <div className="flex items-center gap-1.5">
               <button type="button" onClick={() => setPage((p: any) => Math.max(1, p - 1))} disabled={page <= 1} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-                Previous
-              </button>
+                {t("Previous")}</button>
               <span className="px-2 font-mono font-medium">
                 {page} / {pagination.totalPages}
               </span>
               <button type="button" onClick={() => setPage((p: any) => Math.min(pagination.totalPages, p + 1))} disabled={page >= pagination.totalPages} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-                Next
-              </button>
+                {t("Next")}</button>
             </div>
           </div>)}
       </div>
@@ -480,20 +458,19 @@ export default function OfficerListPage() {
             <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
-                  Assigned Payroll Scale:
-                </span>
+                  {t("Assigned Payroll Scale")}{":"}</span>
                 <span className="font-mono text-primary font-bold">
                   {selectedOfficer.payroll_title || 'None'}
                 </span>
               </div>
               {selectedOfficer.payroll_grade_code && (<div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Grade Code:</span>
+                  <span className="text-slate-500">{t("Grade Code")}{":"}</span>
                   <span className="font-mono text-slate-700 dark:text-slate-300">
                     {selectedOfficer.payroll_grade_code}
                   </span>
                 </div>)}
               <div className="flex items-center justify-between text-xs pt-1 border-t border-primary/15 font-bold text-primary">
-                <span>Net Monthly Salary:</span>
+                <span>{t("Net Monthly Salary")}{":"}</span>
                 <span className="font-mono text-sm">
                   {currency}{Number(selectedOfficer.payroll_net_salary || selectedOfficer.salary || 0).toLocaleString()}
                 </span>
@@ -502,33 +479,32 @@ export default function OfficerListPage() {
 
             <div className="space-y-3 text-xs">
               <h4 className="font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wider text-[11px]">
-                Profile Information
-              </h4>
+                {t("Profile Information")}</h4>
 
               <div className="grid grid-cols-2 gap-2 text-slate-600 dark:text-slate-300">
-                <span className="text-slate-400">Email:</span>
+                <span className="text-slate-400">{t("Email")}{":"}</span>
                 <span className="font-medium text-right break-all">{selectedOfficer.email}</span>
 
-                <span className="text-slate-400">Phone:</span>
+                <span className="text-slate-400">{t("Phone")}{":"}</span>
                 <span className="font-medium text-right">{selectedOfficer.phone}</span>
 
-                <span className="text-slate-400">Joining Date:</span>
+                <span className="text-slate-400">{t("Joining Date")}{":"}</span>
                 <span className="font-medium text-right font-mono">{selectedOfficer.joining_date || 'N/A'}</span>
 
-                <span className="text-slate-400">NID Number:</span>
+                <span className="text-slate-400">{t("NID Number")}{":"}</span>
                 <span className="font-medium text-right font-mono">{selectedOfficer.nid_number || 'N/A'}</span>
 
-                <span className="text-slate-400">Gender / Blood:</span>
+                <span className="text-slate-400">{t("Gender / Blood")}{":"}</span>
                 <span className="font-medium text-right">
                   {selectedOfficer.gender || 'male'} / {selectedOfficer.blood_group || 'N/A'}
                 </span>
 
-                <span className="text-slate-400">Address:</span>
+                <span className="text-slate-400">{t("Address")}{":"}</span>
                 <span className="font-medium text-right">{selectedOfficer.address || 'N/A'}</span>
               </div>
 
               {selectedOfficer.bio && (<div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1">
-                  <span className="text-slate-400 block">Bio & Responsibilities:</span>
+                  <span className="text-slate-400 block">{t("Bio & Responsibilities")}{":"}</span>
                   <p className="text-slate-700 dark:text-slate-300 text-xs bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-lg">
                     {selectedOfficer.bio}
                   </p>
@@ -538,11 +514,9 @@ export default function OfficerListPage() {
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
               <Link href={`/${domain}/staff-panel/officer-update?id=${selectedOfficer.id}`} className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-xs transition">
                 <FiEdit2 className="w-3.5 h-3.5"/>
-                Edit Full Profile
-              </Link>
+                {t("Edit Full Profile")}</Link>
               <button type="button" onClick={() => setViewDrawerOpen(false)} className="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition cursor-pointer">
-                Close
-              </button>
+                {t("Close")}</button>
             </div>
           </div>
         </div>)}

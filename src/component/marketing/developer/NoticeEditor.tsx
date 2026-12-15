@@ -3,7 +3,9 @@ import { useEffect } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { FiBold, FiItalic, FiList, FiCode, FiRotateCcw, FiRotateCw } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 export default function NoticeEditor({ value = '', onChange }: any) {
+  const { t } = useTranslation('common');
     const editor = useEditor({
         immediatelyRender: false,
         extensions: [
@@ -37,26 +39,25 @@ export default function NoticeEditor({ value = '', onChange }: any) {
     }, [value, editor]);
     if (!editor) {
         return (<div className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-4 text-xs text-slate-400">
-        Loading editor...
-      </div>);
+        {t("Loading editor...")}</div>);
     }
     return (<div className="w-full border border-slate-200 dark:border-slate-700 rounded overflow-hidden bg-white dark:bg-slate-800 transition-colors">
       <div className="flex flex-wrap items-center gap-1 p-1.5 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 text-xs">
         <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={`px-2 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${editor.isActive('heading', { level: 2 })
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title="Heading 2">
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title={t("Heading 2")}>
           H2
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} className={`px-2 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${editor.isActive('heading', { level: 3 })
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title="Heading 3">
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title={t("Heading 3")}>
           H3
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().setParagraph().run()} className={`px-2 py-1 rounded text-xs transition-colors cursor-pointer ${editor.isActive('paragraph')
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title="Paragraph">
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title={t("Paragraph")}>
           P
         </button>
 
@@ -64,19 +65,19 @@ export default function NoticeEditor({ value = '', onChange }: any) {
 
         <button type="button" onClick={() => editor.chain().focus().toggleBold().run()} className={`p-1.5 rounded transition-colors cursor-pointer ${editor.isActive('bold')
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title="Bold">
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title={t("Bold")}>
           <FiBold className="text-xs"/>
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleItalic().run()} className={`p-1.5 rounded transition-colors cursor-pointer ${editor.isActive('italic')
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title="Italic">
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title={t("Italic")}>
           <FiItalic className="text-xs"/>
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleStrike().run()} className={`px-1.5 py-1 rounded text-xs line-through transition-colors cursor-pointer ${editor.isActive('strike')
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title="Strike">
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title={t("Strike")}>
           S
         </button>
 
@@ -84,35 +85,34 @@ export default function NoticeEditor({ value = '', onChange }: any) {
 
         <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()} className={`p-1.5 rounded transition-colors cursor-pointer ${editor.isActive('bulletList')
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title="Bullet List">
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title={t("Bullet List")}>
           <FiList className="text-xs"/>
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={`px-1.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer ${editor.isActive('orderedList')
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title="Numbered List">
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title={t("Numbered List")}>
           1.
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={`px-1.5 py-1 rounded text-xs font-serif italic transition-colors cursor-pointer ${editor.isActive('blockquote')
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title="Blockquote">
-          &ldquo;
-        </button>
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title={t("Blockquote")}>
+          {t("&ldquo")}{";"}</button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleCodeBlock().run()} className={`p-1.5 rounded transition-colors cursor-pointer ${editor.isActive('codeBlock')
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title="Code Block">
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`} title={t("Code Block")}>
           <FiCode className="text-xs"/>
         </button>
 
         <div className="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-1"/>
 
-        <button type="button" onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().chain().focus().undo().run()} className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 cursor-pointer transition-colors" title="Undo">
+        <button type="button" onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().chain().focus().undo().run()} className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 cursor-pointer transition-colors" title={t("Undo")}>
           <FiRotateCcw className="text-xs"/>
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().chain().focus().redo().run()} className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 cursor-pointer transition-colors" title="Redo">
+        <button type="button" onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().chain().focus().redo().run()} className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 cursor-pointer transition-colors" title={t("Redo")}>
           <FiRotateCw className="text-xs"/>
         </button>
       </div>

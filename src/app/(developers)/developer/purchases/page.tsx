@@ -2,7 +2,9 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function PurchasesPage() {
+  const { t } = useTranslation('common');
     const [purchases, setPurchases] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
@@ -139,48 +141,44 @@ export default function PurchasesPage() {
       {toastMessage && (<div className="p-3 rounded bg-primary/10 border border-primary/25 text-primary text-xs font-normal flex items-center justify-between">
           <span>{toastMessage}</span>
           <button type="button" onClick={() => setToastMessage('')} className="text-primary hover:underline text-xs font-medium cursor-pointer">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">Platform Purchases</h1>
+            <h1 className="text-base font-semibold text-slate-900 dark:text-white">{t("Platform Purchases")}</h1>
 
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            All package orders placed by creators, tracking payment link status and subscription activation.
-          </p>
+            {t("All package orders placed by creators, tracking payment link status and subscription activation.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button type="button" onClick={fetchPurchases} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
-            Refresh
-          </button>
+            {t("Refresh")}</button>
           <Link href="/developer/payments" className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors">
-            Manage Payments
-          </Link>
+            {t("Manage Payments")}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">Total Orders</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Total Orders")}</span>
           <div className="text-base font-semibold text-slate-900 dark:text-white">{purchases.length}</div>
           <p className="text-[11px] text-slate-500">
-            Total volume: {totalUsd > 0 && totalBdt > 0 ? `$${totalUsd.toFixed(2)} USD / ৳${totalBdt.toLocaleString()} BDT` : totalBdt > 0 ? `৳${totalBdt.toLocaleString()} BDT` : `$${totalUsd.toFixed(2)} USD`}
+            {t("Total volume")}{":"}{' '}{totalUsd > 0 && totalBdt > 0 ? `$${totalUsd.toFixed(2)} USD / ৳${totalBdt.toLocaleString()} BDT` : totalBdt > 0 ? `৳${totalBdt.toLocaleString()} BDT` : `$${totalUsd.toFixed(2)} USD`}
           </p>
         </div>
         <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">Completed Purchases</span>
+          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">{t("Completed Purchases")}</span>
           <div className="text-base font-semibold text-primary dark:text-primary">{completedCount}</div>
-          <p className="text-[11px] text-slate-400">Active and delivered orders</p>
+          <p className="text-[11px] text-slate-400">{t("Active and delivered orders")}</p>
         </div>
         <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary">Awaiting Payment</span>
+          <span className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary">{t("Awaiting Payment")}</span>
           <div className="text-base font-semibold text-secondary dark:text-secondary">{unpaidCount}</div>
-          <p className="text-[11px] text-slate-400">Unpaid invoices pending settlement</p>
+          <p className="text-[11px] text-slate-400">{t("Unpaid invoices pending settlement")}</p>
         </div>
       </div>
 
@@ -201,22 +199,21 @@ export default function PurchasesPage() {
           </div>
 
           <div className="text-xs text-slate-500 font-medium">
-            Showing {filtered.length} of {purchases.length} orders
-          </div>
+            {t("Showing")}{' '}{filtered.length} {t("of")}{' '}{purchases.length} {t("orders")}</div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
-                <th className="pb-2 whitespace-nowrap">Order ID</th>
-                <th className="pb-2 whitespace-nowrap">Creator</th>
-                <th className="pb-2 whitespace-nowrap">Package Plan</th>
-                <th className="pb-2 whitespace-nowrap">Amount</th>
-                <th className="pb-2 whitespace-nowrap">Status</th>
-                <th className="pb-2 whitespace-nowrap">Linked Payment</th>
-                <th className="pb-2 whitespace-nowrap">Created Date</th>
-                <th className="pb-2 text-right whitespace-nowrap">Actions</th>
+                <th className="pb-2 whitespace-nowrap">{t("Order ID")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Creator")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Package Plan")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Amount")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Status")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Linked Payment")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Created Date")}</th>
+                <th className="pb-2 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -226,8 +223,7 @@ export default function PurchasesPage() {
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
                   <td colSpan={8} className="py-12 text-center text-slate-400 text-xs font-normal">
-                    No purchase orders found matching current filter.
-                  </td>
+                    {t("No purchase orders found matching current filter.")}</td>
                 </tr>) : (filtered.map((pu: any) => {
             const rawTotal = pu.total_amount !== undefined && pu.total_amount !== null
                 ? Number(pu.total_amount)
@@ -275,11 +271,11 @@ export default function PurchasesPage() {
 
                       <td className="py-2.5">
                         {pu.payment_id ? (<Link href="/developer/payments" className="inline-flex items-center gap-1 text-xs text-slate-700 dark:text-slate-300 hover:underline">
-                            <span>Payment #{pu.payment_id}</span>
+                            <span>{t("Payment #")}{pu.payment_id}</span>
                             {pu.payment_status && (<span className="text-[9px] px-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                                 {pu.payment_status}
                               </span>)}
-                          </Link>) : (<span className="text-slate-400 text-[11px]">Unlinked</span>)}
+                          </Link>) : (<span className="text-slate-400 text-[11px]">{t("Unlinked")}</span>)}
                       </td>
 
                       <td className="py-2.5 text-slate-500 text-[11px] font-mono whitespace-nowrap">
@@ -291,12 +287,10 @@ export default function PurchasesPage() {
                           <button type="button" onClick={() => {
                     setEditingPurchase(pu);
                     setEditStatus(pu.status || 'UNPAID');
-                }} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer" title="Edit order status">
-                            Status
-                          </button>
-                          {confirmInlineDeleteKey === ("handleDelete:" + String(pu.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(pu.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(pu.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer" title="Delete order">
-                            Delete
-                          </button>)}
+                }} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer" title={t("Edit order status")}>
+                            {t("Status")}</button>
+                          {confirmInlineDeleteKey === ("handleDelete:" + String(pu.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(pu.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(pu.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer" title={t("Delete order")}>
+                            {t("Delete")}</button>)}
                         </div>
                       </td>
                     </tr>);
@@ -309,30 +303,28 @@ export default function PurchasesPage() {
       {editingPurchase && (<div className="bg-white dark:bg-slate-900 rounded p-4 w-full shadow-xs space-y-4 border border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Update Purchase Status</h3>
-                <p className="text-xs text-slate-500">Order #{editingPurchase.id} • Creator #{editingPurchase.creator_id}</p>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Update Purchase Status")}</h3>
+                <p className="text-xs text-slate-500">{t("Order #")}{editingPurchase.id} {"• "}{t("Creator #")}{editingPurchase.creator_id}</p>
               </div>
               <button type="button" onClick={() => setEditingPurchase(null)} className="px-2 py-1 text-xs text-slate-400 hover:text-slate-600 rounded border border-slate-200 cursor-pointer">
-                Close
-              </button>
+                {t("Close")}</button>
             </div>
 
             <form onSubmit={handleUpdateStatus} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Status</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Status")}</label>
                 <select value={editStatus} onChange={(e: any) => setEditStatus(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800">
-                  <option value="UNPAID">UNPAID</option>
-                  <option value="PENDING">PENDING</option>
-                  <option value="COMPLETED">COMPLETED</option>
-                  <option value="CANCELLED">CANCELLED</option>
-                  <option value="FAILED">FAILED</option>
+                  <option value="UNPAID">{t("UNPAID")}</option>
+                  <option value="PENDING">{t("PENDING")}</option>
+                  <option value="COMPLETED">{t("COMPLETED")}</option>
+                  <option value="CANCELLED">{t("CANCELLED")}</option>
+                  <option value="FAILED">{t("FAILED")}</option>
                 </select>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onClick={() => setEditingPurchase(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 transition-colors">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={updating} className="px-3 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 transition-colors disabled:opacity-50">
                   {updating ? 'Updating...' : 'Save Status'}
                 </button>

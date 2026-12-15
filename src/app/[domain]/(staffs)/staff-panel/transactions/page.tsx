@@ -1,8 +1,10 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
+import useTranslation from 'next-translate/useTranslation';
 
 export default function TenantTransactionsAndAccountsPage() {
+  const { t } = useTranslation('common');
   const params: any = useParams();
   const domain = params?.domain;
 
@@ -195,13 +197,12 @@ export default function TenantTransactionsAndAccountsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Payment Ledger &amp; Transaction Audit</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t("Payment Ledger & Transaction Audit")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Audit student &amp; course fee collections, live gateway status checks, verifications, splits, and payout balances.
-          </p>
+            {t("Audit student & course fee collections, live gateway status checks, verifications, splits, and payout balances.")}</p>
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">Currency:</label>
+          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("Currency")}{":"}</label>
           <select
             value={cur}
             onChange={(e) => handleCurrencyChange(e.target.value)}
@@ -229,32 +230,32 @@ export default function TenantTransactionsAndAccountsPage() {
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Gross Collected</p>
+          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("Gross Collected")}</p>
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white font-mono">
             {cur} {Number(data.summary?.total_gross_collected || 0).toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-primary">{data.summary?.successful_tx_count || 0} completed</p>
+          <p className="mt-0.5 text-[11px] text-primary">{data.summary?.successful_tx_count || 0} {t("completed")}</p>
         </div>
         <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Gateway Fees</p>
+          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("Gateway Fees")}</p>
           <p className="mt-1 text-lg font-bold text-secondary font-mono">
             - {cur} {Number(data.summary?.total_gateway_fees || 0).toLocaleString()}
           </p>
         </div>
         <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Transaction Splits</p>
+          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("Transaction Splits")}</p>
           <p className="mt-1 text-lg font-bold text-secondary font-mono">
             - {cur} {Number(data.summary?.total_tx_commissions || 0).toLocaleString()}
           </p>
         </div>
         <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Student Deductions</p>
+          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("Student Deductions")}</p>
           <p className="mt-1 text-lg font-bold text-secondary font-mono">
             - {cur} {Number(data.summary?.total_student_headcount_deductions || 0).toLocaleString()}
           </p>
         </div>
         <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-primary/30">
-          <p className="text-[11px] font-medium text-primary">Net Credited</p>
+          <p className="text-[11px] font-medium text-primary">{t("Net Credited")}</p>
           <p className="mt-1 text-lg font-bold text-primary font-mono">
             {cur} {Number(data.summary?.total_merchant_net || 0).toLocaleString()}
           </p>
@@ -288,7 +289,7 @@ export default function TenantTransactionsAndAccountsPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <input
               type="text"
-              placeholder="Search TX ID, ref, payer..."
+              placeholder={t("Search TX ID, ref, payer...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
@@ -298,53 +299,52 @@ export default function TenantTransactionsAndAccountsPage() {
               onChange={(e) => setPurposeFilter(e.target.value)}
               className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
             >
-              <option value="all">All Fee Purposes</option>
-              <option value="admission_fees">Admission Fees</option>
-              <option value="education_fees">Academic / Tuition Fees</option>
-              <option value="exam_fees">Examination Fees</option>
-              <option value="residential_fees">Hall / Hostel Fees</option>
-              <option value="course_fees">Course Enrollment Fees</option>
-              <option value="other_fees">Other Fees</option>
+              <option value="all">{t("All Fee Purposes")}</option>
+              <option value="admission_fees">{t("Admission Fees")}</option>
+              <option value="education_fees">{t("Academic / Tuition Fees")}</option>
+              <option value="exam_fees">{t("Examination Fees")}</option>
+              <option value="residential_fees">{t("Hall / Hostel Fees")}</option>
+              <option value="course_fees">{t("Course Enrollment Fees")}</option>
+              <option value="other_fees">{t("Other Fees")}</option>
             </select>
             <select
               value={gatewayFilter}
               onChange={(e) => setGatewayFilter(e.target.value)}
               className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
             >
-              <option value="all">All Gateways</option>
-              <option value="paystation">PayStation</option>
-              <option value="bkash">bKash</option>
-              <option value="nagad">Nagad</option>
-              <option value="eps">EPS</option>
-              <option value="sslcommerz">SSLCommerz</option>
-              <option value="surjopay">shurjoPay</option>
-              <option value="sonali_gateway">Sonali Bank</option>
-              <option value="pubali_bank">Pubali Bank</option>
-              <option value="stripe">Stripe</option>
-              <option value="paypal">PayPal</option>
-              <option value="paddle">Paddle</option>
-              <option value="cash">Counter Cash</option>
+              <option value="all">{t("All Gateways")}</option>
+              <option value="paystation">{t("PayStation")}</option>
+              <option value="bkash">{t("bKash")}</option>
+              <option value="nagad">{t("Nagad")}</option>
+              <option value="eps">{t("EPS")}</option>
+              <option value="sslcommerz">{t("SSLCommerz")}</option>
+              <option value="surjopay">{t("shurjoPay")}</option>
+              <option value="sonali_gateway">{t("Sonali Bank")}</option>
+              <option value="pubali_bank">{t("Pubali Bank")}</option>
+              <option value="stripe">{t("Stripe")}</option>
+              <option value="paypal">{t("PayPal")}</option>
+              <option value="paddle">{t("Paddle")}</option>
+              <option value="cash">{t("Counter Cash")}</option>
             </select>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
             >
-              <option value="all">All Statuses</option>
-              <option value="completed">Completed</option>
-              <option value="pending">Pending / Initiated</option>
-              <option value="failed">Failed</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="all">{t("All Statuses")}</option>
+              <option value="completed">{t("Completed")}</option>
+              <option value="pending">{t("Pending / Initiated")}</option>
+              <option value="failed">{t("Failed")}</option>
+              <option value="cancelled">{t("Cancelled")}</option>
             </select>
           </div>
 
           {liveStatusInspect && (
             <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-xs space-y-1">
               <div className="flex justify-between items-center font-bold text-primary">
-                <span>Live Gateway Check — Transaction #{liveStatusInspect.txId}</span>
+                <span>{t("Live Gateway Check — Transaction #")}{liveStatusInspect.txId}</span>
                 <button type="button" onClick={() => setLiveStatusInspect(null)} className="underline">
-                  Dismiss
-                </button>
+                  {t("Dismiss")}</button>
               </div>
               <pre className="bg-white dark:bg-slate-950 p-2 rounded border border-slate-200 dark:border-slate-800 overflow-x-auto">
                 {JSON.stringify(liveStatusInspect.payload, null, 2)}
@@ -356,28 +356,26 @@ export default function TenantTransactionsAndAccountsPage() {
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[11px] uppercase text-slate-500 dark:text-slate-400">
                 <tr>
-                  <th className="p-3">Date &amp; TxID</th>
-                  <th className="p-3">Payer &amp; Invoice</th>
-                  <th className="p-3">Purpose &amp; Account</th>
-                  <th className="p-3">Gateway</th>
-                  <th className="p-3 text-right">Gross</th>
-                  <th className="p-3 text-right">Net Credited</th>
-                  <th className="p-3 text-center">Status &amp; Validation</th>
-                  <th className="p-3 text-right">Verify / Check</th>
+                  <th className="p-3">{t("Date & TxID")}</th>
+                  <th className="p-3">{t("Payer & Invoice")}</th>
+                  <th className="p-3">{t("Purpose & Account")}</th>
+                  <th className="p-3">{t("Gateway")}</th>
+                  <th className="p-3 text-right">{t("Gross")}</th>
+                  <th className="p-3 text-right">{t("Net Credited")}</th>
+                  <th className="p-3 text-center">{t("Status & Validation")}</th>
+                  <th className="p-3 text-right">{t("Verify / Check")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {loading ? (
                   <tr>
                     <td colSpan={8} className="p-6 text-center text-slate-400">
-                      Loading transaction records...
-                    </td>
+                      {t("Loading transaction records...")}</td>
                   </tr>
                 ) : data.transactions.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="p-6 text-center text-slate-400">
-                      No transactions found matching your filters.
-                    </td>
+                      {t("No transactions found matching your filters.")}</td>
                   </tr>
                 ) : (
                   data.transactions.map((tx: any) => {
@@ -388,14 +386,14 @@ export default function TenantTransactionsAndAccountsPage() {
                         <td className="p-3">
                           <div className="font-mono font-semibold text-slate-800 dark:text-slate-200">{tx.transaction_id || `TX-${tx.id}`}</div>
                           {tx.gateway_reference && (
-                            <div className="font-mono text-[10px] text-slate-500">GW Ref: {tx.gateway_reference}</div>
+                            <div className="font-mono text-[10px] text-slate-500">{t("GW Ref")}{":"}{' '}{tx.gateway_reference}</div>
                           )}
                           <div className="text-[11px] text-slate-400">{new Date(tx.created_at).toLocaleString()}</div>
                         </td>
                         <td className="p-3">
                           <div className="font-medium text-slate-800 dark:text-slate-200">{tx.payer_name}</div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                            Ref: {tx.invoice_ref} | {tx.payer_phone || tx.payer_email}
+                            {t("Ref")}{":"}{' '}{tx.invoice_ref} | {tx.payer_phone || tx.payer_email}
                           </div>
                         </td>
                         <td className="p-3">
@@ -438,8 +436,7 @@ export default function TenantTransactionsAndAccountsPage() {
                             onClick={() => handleCheckTransaction(tx.id)}
                             className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-50"
                           >
-                            Check
-                          </button>
+                            {t("Check")}</button>
                           {!isDone && (
                             <button
                               type="button"
@@ -447,8 +444,7 @@ export default function TenantTransactionsAndAccountsPage() {
                               onClick={() => handleVerifyTransaction(tx.id)}
                               className="px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-xs font-semibold text-white disabled:opacity-50"
                             >
-                              Verify
-                            </button>
+                              {t("Verify")}</button>
                           )}
                         </td>
                       </tr>
@@ -463,16 +459,16 @@ export default function TenantTransactionsAndAccountsPage() {
 
       {activeTab === "deductions" && (
         <div className="rounded-xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 overflow-x-auto">
-          <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">Platform Fee Deductions Audit Log</h2>
+          <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">{t("Platform Fee Deductions Audit Log")}</h2>
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[11px] uppercase text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="p-3">Date</th>
-                <th className="p-3">Deduction Type</th>
-                <th className="p-3">Merchant Account</th>
-                <th className="p-3">Student Count</th>
-                <th className="p-3 text-right">Total Deducted</th>
-                <th className="p-3">Notes</th>
+                <th className="p-3">{t("Date")}</th>
+                <th className="p-3">{t("Deduction Type")}</th>
+                <th className="p-3">{t("Merchant Account")}</th>
+                <th className="p-3">{t("Student Count")}</th>
+                <th className="p-3 text-right">{t("Total Deducted")}</th>
+                <th className="p-3">{t("Notes")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -497,17 +493,17 @@ export default function TenantTransactionsAndAccountsPage() {
 
       {activeTab === "ledger" && (
         <div className="rounded-xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 overflow-x-auto">
-          <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">Immutable Double-Entry Merchant Ledger</h2>
+          <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">{t("Immutable Double-Entry Merchant Ledger")}</h2>
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[11px] uppercase text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="p-3">Timestamp</th>
-                <th className="p-3">Account</th>
-                <th className="p-3">Entry</th>
-                <th className="p-3">Category</th>
-                <th className="p-3 text-right">Amount</th>
-                <th className="p-3 text-right">Balance After</th>
-                <th className="p-3">Description</th>
+                <th className="p-3">{t("Timestamp")}</th>
+                <th className="p-3">{t("Account")}</th>
+                <th className="p-3">{t("Entry")}</th>
+                <th className="p-3">{t("Category")}</th>
+                <th className="p-3 text-right">{t("Amount")}</th>
+                <th className="p-3 text-right">{t("Balance After")}</th>
+                <th className="p-3">{t("Description")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -545,24 +541,24 @@ export default function TenantTransactionsAndAccountsPage() {
       {activeTab === "accounts" && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <form onSubmit={handleAddMerchantAccount} className="rounded-xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 space-y-4">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Add Merchant / Bank Payout Account</h2>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("Add Merchant / Bank Payout Account")}</h2>
             <div className="grid grid-cols-2 gap-3">
               <select
                 value={newAcc.gatewayCode}
                 onChange={(e) => setNewAcc({ ...newAcc, gatewayCode: e.target.value })}
                 className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 text-xs"
               >
-                <option value="paystation">PayStation</option>
-                <option value="surjopay">shurjoPay</option>
-                <option value="paypal">PayPal</option>
-                <option value="paddle">Paddle</option>
-                <option value="bkash">bKash</option>
-                <option value="nagad">Nagad</option>
-                <option value="eps">EPS</option>
-                <option value="sonali_gateway">Sonali Bank</option>
-                <option value="pubali_bank">Pubali Bank</option>
-                <option value="sslcommerz">SSLCommerz</option>
-                <option value="stripe">Stripe</option>
+                <option value="paystation">{t("PayStation")}</option>
+                <option value="surjopay">{t("shurjoPay")}</option>
+                <option value="paypal">{t("PayPal")}</option>
+                <option value="paddle">{t("Paddle")}</option>
+                <option value="bkash">{t("bKash")}</option>
+                <option value="nagad">{t("Nagad")}</option>
+                <option value="eps">{t("EPS")}</option>
+                <option value="sonali_gateway">{t("Sonali Bank")}</option>
+                <option value="pubali_bank">{t("Pubali Bank")}</option>
+                <option value="sslcommerz">{t("SSLCommerz")}</option>
+                <option value="stripe">{t("Stripe")}</option>
               </select>
               <select
                 value={newAcc.currency}
@@ -577,7 +573,7 @@ export default function TenantTransactionsAndAccountsPage() {
             <input
               type="text"
               required
-              placeholder="Account Label"
+              placeholder={t("Account Label")}
               value={newAcc.accountName}
               onChange={(e) => setNewAcc({ ...newAcc, accountName: e.target.value })}
               className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 text-xs"
@@ -590,8 +586,7 @@ export default function TenantTransactionsAndAccountsPage() {
                 </label>
                 <label className="flex items-center gap-2">
                   <input type="radio" checked={newAcc.routingMode === "separate"} onChange={() => setNewAcc({ ...newAcc, routingMode: "separate" })} />
-                  Specific Purposes
-                </label>
+                  {t("Specific Purposes")}</label>
               </div>
               {newAcc.routingMode === "separate" && (
                 <div className="grid grid-cols-2 gap-2">
@@ -612,12 +607,11 @@ export default function TenantTransactionsAndAccountsPage() {
               )}
             </div>
             <button type="submit" className="w-full rounded-lg bg-primary hover:bg-primary-dark py-2 text-xs font-semibold text-white cursor-pointer">
-              Save Merchant Account &amp; Purpose Route
-            </button>
+              {t("Save Merchant Account & Purpose Route")}</button>
           </form>
 
           <div className="rounded-xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 space-y-3">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Active Institution Payout Accounts</h2>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("Active Institution Payout Accounts")}</h2>
             {data.merchantAccounts.map((acc: any) => (
               <div key={acc.id} className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-slate-800 p-3.5">
                 <div>
@@ -626,11 +620,11 @@ export default function TenantTransactionsAndAccountsPage() {
                     <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300">{acc.gateway_code}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                    Destination: {acc.account_number || "N/A"} ({acc.currency})
+                    {t("Destination")}{":"}{' '}{acc.account_number || "N/A"} ({acc.currency})
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] text-slate-400">Available Balance</p>
+                  <p className="text-[10px] text-slate-400">{t("Available Balance")}</p>
                   <p className="text-sm font-bold text-primary font-mono">
                     {acc.currency} {Number(acc.available_balance || 0).toFixed(2)}
                   </p>

@@ -3,8 +3,10 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 
 const StudentEventsPage = () => {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [events, setEvents] = useState<any[]>([]);
     const [joinedEventIds, setJoinedEventIds] = useState<string[]>([]);
@@ -144,20 +146,18 @@ const StudentEventsPage = () => {
             <div className="w-full pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
-                        Campus Events &amp; Seminars
-                    </h1>
+                        {t("Campus Events & Seminars")}</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Discover upcoming events, click interested to follow, and register your participation.
-                    </p>
+                        {t("Discover upcoming events, click interested to follow, and register your participation.")}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
                     <div className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                        <span className="text-slate-500 dark:text-slate-400">Interested:</span>{' '}
+                        <span className="text-slate-500 dark:text-slate-400">{t("Interested")}{":"}</span>{' '}
                         <span className="font-semibold text-secondary font-mono">{interestedEventIds.length}</span>
                     </div>
                     <div className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                        <span className="text-slate-500 dark:text-slate-400">Registered:</span>{' '}
+                        <span className="text-slate-500 dark:text-slate-400">{t("Registered")}{":"}</span>{' '}
                         <span className="font-semibold text-primary font-mono">{joinedEventIds.length}</span>
                     </div>
                 </div>
@@ -204,7 +204,7 @@ const StudentEventsPage = () => {
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search events by title, venue, or details..."
+                    placeholder={t("Search events by title, venue, or details...")}
                     className="w-full sm:w-72 px-3 py-1.5 bg-white dark:bg-slate-900 rounded-md border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-primary"
                 />
             </div>
@@ -251,18 +251,15 @@ const StudentEventsPage = () => {
                                             )}
                                             {isInterested && (
                                                 <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary border border-secondary/20 uppercase">
-                                                    Interested
-                                                </span>
+                                                    {t("Interested")}</span>
                                             )}
                                             {isJoined && (
                                                 <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20 uppercase">
-                                                    Registered
-                                                </span>
+                                                    {t("Registered")}</span>
                                             )}
                                             {!isApplicable && (
                                                 <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 uppercase">
-                                                    Notice Only
-                                                </span>
+                                                    {t("Notice Only")}</span>
                                             )}
                                         </div>
                                     </div>
@@ -277,7 +274,7 @@ const StudentEventsPage = () => {
 
                                     <div className="flex flex-wrap gap-3 items-center border-t border-slate-100 dark:border-slate-800 pt-2.5 mt-auto text-xs text-slate-600 dark:text-slate-400">
                                         <span>
-                                            Venue:{' '}
+                                            {t("Venue")}{":"}{' '}
                                             <strong className="font-medium text-slate-800 dark:text-slate-200">
                                                 {item.location || 'Auditorium'}
                                             </strong>
@@ -292,9 +289,9 @@ const StudentEventsPage = () => {
                                         </span>
 
                                         <div className="flex items-center gap-2 ml-auto text-[11px] font-mono">
-                                            <span className="text-secondary font-medium">{interestedCount} interested</span>
+                                            <span className="text-secondary font-medium">{interestedCount} {t("interested")}</span>
                                             <span>•</span>
-                                            <span className="text-slate-500">{item.total_applicants || 0} registered</span>
+                                            <span className="text-slate-500">{item.total_applicants || 0} {t("registered")}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -336,8 +333,7 @@ const StudentEventsPage = () => {
                                         </button>
                                     ) : (
                                         <span className="px-2.5 py-1 rounded text-[11px] font-medium text-slate-500 bg-slate-100 dark:bg-slate-800">
-                                            Open Event
-                                        </span>
+                                            {t("Open Event")}</span>
                                     )}
                                 </div>
                             </div>
@@ -347,8 +343,7 @@ const StudentEventsPage = () => {
             ) : (
                 <div className="bg-white dark:bg-slate-900 p-10 text-center rounded-md border border-slate-200 dark:border-slate-800">
                     <h3 className="font-semibold text-slate-800 dark:text-white text-xs uppercase tracking-wider">
-                        No Events Found
-                    </h3>
+                        {t("No Events Found")}</h3>
                     <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
                         {activeTab === 'interested'
                             ? 'You have not marked any events as interested yet.'

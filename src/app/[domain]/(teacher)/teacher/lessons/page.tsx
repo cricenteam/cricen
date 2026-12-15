@@ -5,7 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { FiCalendar, FiBookOpen, FiPlus, FiCheck, FiInfo } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import TiptapEditor from 'src/component/helper/TiptapEditor';
+import useTranslation from 'next-translate/useTranslation';
 const LessonsPageContent = () => {
+  const { t } = useTranslation('common');
     const searchParams = useSearchParams();
     const classSubjectId = searchParams.get('class_subject_id');
     const subjectName = searchParams.get('subject_name') || 'Subject Details';
@@ -80,8 +82,8 @@ const LessonsPageContent = () => {
     return (<div className="w-full space-y-4">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-800 mb-2">Lesson Planner</h1>
-          <p className="text-slate-500 text-sm font-medium">Manage and structure your curriculum plans for <span className="text-primary font-bold">{subjectName}</span>.</p>
+          <h1 className="text-2xl font-semibold text-slate-800 mb-2">{t("Lesson Planner")}</h1>
+          <p className="text-slate-500 text-sm font-medium">{t("Manage and structure your curriculum plans for")}{' '}<span className="text-primary font-bold">{subjectName}</span>.</p>
         </div>
         <button onClick={() => setShowAddForm(!showAddForm)} className="flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-bold transition-colors shadow-sm w-fit">
           <FiPlus className="text-sm"/>
@@ -90,45 +92,44 @@ const LessonsPageContent = () => {
       </div>
 
       {showAddForm ? (<div className="bg-white border border-slate-100 rounded-3xl p-6 md:p-8 max-w-xl mx-auto w-full shadow-sm">
-          <h3 className="font-bold text-slate-800 text-lg mb-6">Create Lesson Plan</h3>
+          <h3 className="font-bold text-slate-800 text-lg mb-6">{t("Create Lesson Plan")}</h3>
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-slate-500">Topic / Title</label>
+              <label className="text-xs font-bold text-slate-500">{t("Topic / Title")}</label>
               <input type="text" value={formData.title} onChange={(e: any) => setFormData({ ...formData, title: e.target.value })} className="w-full px-4 py-3 border border-slate-150 rounded-xl text-sm focus:outline-none focus:border-primary"/>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-slate-500">Details / Description</label>
+              <label className="text-xs font-bold text-slate-500">{t("Details / Description")}</label>
               <TiptapEditor value={formData.description} onChange={(val: any) => setFormData({ ...formData, description: val })}/>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-500">Execution Date</label>
+                <label className="text-xs font-bold text-slate-500">{t("Execution Date")}</label>
                 <input type="date" value={formData.date} onChange={(e: any) => setFormData({ ...formData, date: e.target.value })} className="w-full px-4 py-3 border border-slate-150 rounded-xl text-sm focus:outline-none focus:border-primary"/>
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-500">Status</label>
+                <label className="text-xs font-bold text-slate-500">{t("Status")}</label>
                 <select value={formData.status} onChange={(e: any) => setFormData({ ...formData, status: e.target.value })} className="w-full px-4 py-3 border border-slate-150 rounded-xl text-sm focus:outline-none focus:border-primary bg-white">
-                  <option value="Draft">Draft</option>
-                  <option value="Approved">Approved</option>
-                  <option value="Completed">Completed</option>
+                  <option value="Draft">{t("Draft")}</option>
+                  <option value="Approved">{t("Approved")}</option>
+                  <option value="Completed">{t("Completed")}</option>
                 </select>
               </div>
             </div>
 
             <button type="submit" className="mt-4 w-full py-3 bg-primary hover:bg-primary-dark text-white rounded-xl text-sm font-bold transition-colors">
-              Submit Lesson Plan
-            </button>
+              {t("Submit Lesson Plan")}</button>
           </form>
         </div>) : (<>
           {lessons.length === 0 ? (<div className="bg-white border border-slate-100 rounded-3xl p-12 text-center flex flex-col items-center justify-center">
               <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl text-slate-400 mb-4">
                 <FiInfo className="text-3xl"/>
               </div>
-              <h3 className="font-bold text-slate-800 text-base mb-1">No Lesson Plans</h3>
-              <p className="text-slate-400 text-xs font-medium max-w-xs">You haven't created any lesson plans for this subject yet.</p>
+              <h3 className="font-bold text-slate-800 text-base mb-1">{t("No Lesson Plans")}</h3>
+              <p className="text-slate-400 text-xs font-medium max-w-xs">{t("You haven't created any lesson plans for this subject yet.")}</p>
             </div>) : (<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {lessons.map((lesson: any) => (<div key={lesson.id} className="bg-white border border-slate-100 rounded-3xl p-6 flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                   <div>

@@ -5,6 +5,7 @@ import TenantLoader from 'src/component/tenant/TenantLoader';
 import { toast } from 'react-hot-toast';
 import { FiRefreshCw, FiPlus, FiX, FiTrash2 } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEFAULT_ACADEMIC_CONFIG = {
   use_department: false,
@@ -20,6 +21,7 @@ const DEFAULT_ACADEMIC_CONFIG = {
 };
 
 function ResidenceAllocationsContent() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useTenantWebsite();
   const searchParams = useSearchParams();
   const initialSearch = searchParams.get('search') || '';
@@ -397,11 +399,9 @@ function ResidenceAllocationsContent() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Student Seat Allocation Desk
-          </h1>
+            {t("Student Seat Allocation Desk")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Allocate resident students to available hall beds, transfer seats, manage monthly fees, and track occupancy.
-          </p>
+            {t("Allocate resident students to available hall beds, transfer seats, manage monthly fees, and track occupancy.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -410,8 +410,7 @@ function ResidenceAllocationsContent() {
             disabled={loading}
             className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer transition flex items-center gap-1.5"
           >
-            <FiRefreshCw className="w-3.5 h-3.5" /> Refresh
-          </button>
+            <FiRefreshCw className="w-3.5 h-3.5" /> {t("Refresh")}</button>
           {permissions.canCreate && (
             <button
               onClick={() => {
@@ -433,34 +432,34 @@ function ResidenceAllocationsContent() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">Active Residents</p>
+          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">{t("Active Residents")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{stats.active_allocations || 0}</span>
-            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Occupied Beds</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">{t("Occupied Beds")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Vacated Records</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Vacated Records")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{stats.vacated_allocations || 0}</span>
-            <span className="text-[10px] font-medium text-slate-500">History</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("History")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">Students Served</p>
+          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">{t("Students Served")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary dark:text-secondary-light font-mono">{stats.total_students_served || 0}</span>
-            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">All Time</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">{t("All Time")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Halls</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Halls")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{halls.length}</span>
-            <span className="text-[10px] font-medium text-slate-500">Configured</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Configured")}</span>
           </div>
         </div>
       </div>
@@ -470,30 +469,26 @@ function ResidenceAllocationsContent() {
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
               <span className="text-[10px] uppercase font-bold text-primary dark:text-primary-light tracking-wider">
-                Residence Assignment Desk
-              </span>
+                {t("Residence Assignment Desk")}</span>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                Allocate Hall Seat to Student
-              </h2>
+                {t("Allocate Hall Seat to Student")}</h2>
             </div>
             <button
               type="button"
               onClick={() => setIsAllocModalOpen(false)}
               className="text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 cursor-pointer flex items-center gap-1 font-medium"
             >
-              <FiX className="w-3.5 h-3.5" /> Close Form
-            </button>
+              <FiX className="w-3.5 h-3.5" /> {t("Close Form")}</button>
           </div>
 
           <form onSubmit={handleAllocateSubmit} className="space-y-4 text-xs">
             <div className="p-3.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
               <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                1. Select Facility &amp; Available Seat
-              </p>
+                {t("1. Select Facility & Available Seat")}</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Hall <span className="text-secondary">*</span>
+                    {t("Hall")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <select
                     required
@@ -501,7 +496,7 @@ function ResidenceAllocationsContent() {
                     onChange={(e) => setSelectedModalHall(e.target.value)}
                     className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer"
                   >
-                    <option value="">Select Hall</option>
+                    <option value="">{t("Select Hall")}</option>
                     {halls.filter((h: any) => h.is_active !== false).map((h: any) => (
                       <option key={h.id} value={h.id}>
                         {h.name} ({h.gender})
@@ -512,7 +507,7 @@ function ResidenceAllocationsContent() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Room <span className="text-secondary">*</span>
+                    {t("Room")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <select
                     required
@@ -526,15 +521,14 @@ function ResidenceAllocationsContent() {
                     </option>
                     {modalRooms.map((r: any) => (
                       <option key={r.id} value={r.id}>
-                        Room {r.room_number} ({r.available_seats || 0} vacant)
-                      </option>
+                        {t("Room")}{' '}{r.room_number} ({r.available_seats || 0} {t("vacant")}{")"}</option>
                     ))}
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Available Seat <span className="text-secondary">*</span>
+                    {t("Available Seat")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <select
                     required
@@ -548,8 +542,7 @@ function ResidenceAllocationsContent() {
                     </option>
                     {modalSeats.map((s: any) => (
                       <option key={s.id} value={s.id}>
-                        {s.seat_number} (Available)
-                      </option>
+                        {s.seat_number} {"("}{t("Available")}{")"}</option>
                     ))}
                   </select>
                 </div>
@@ -558,17 +551,16 @@ function ResidenceAllocationsContent() {
 
             <div className="p-3.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
               <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                2. Select Enrolled Student
-              </p>
+                {t("2. Select Enrolled Student")}</p>
 
               {selectedStudent ? (
                 <div className="p-2.5 rounded bg-primary/10 border border-primary/30 flex items-center justify-between">
                   <div>
                     <div className="font-bold text-slate-900 dark:text-white">
-                      {selectedStudent.name || 'Student'} (Reg: {selectedStudent.registration_no})
+                      {selectedStudent.name || 'Student'} {"("}{t("Reg")}{":"}{' '}{selectedStudent.registration_no})
                     </div>
                     <div className="text-[11px] text-slate-600 dark:text-slate-400">
-                      Roll: {selectedStudent.roll_no || '—'} • {formatHierarchy(selectedStudent)}
+                      {t("Roll")}{":"}{' '}{selectedStudent.roll_no || '—'} • {formatHierarchy(selectedStudent)}
                     </div>
                   </div>
                   <button
@@ -576,15 +568,14 @@ function ResidenceAllocationsContent() {
                     onClick={() => setSelectedStudent(null)}
                     className="text-xs text-secondary hover:underline cursor-pointer font-semibold"
                   >
-                    Change Student
-                  </button>
+                    {t("Change Student")}</button>
                 </div>
               ) : (
                 <div>
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
-                      placeholder="Search by student name, registration no, roll, phone..."
+                      placeholder={t("Search by student name, registration no, roll, phone...")}
                       value={studentSearchQuery}
                       onChange={(e) => setStudentSearchQuery(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleStudentSearch())}
@@ -637,7 +628,7 @@ function ResidenceAllocationsContent() {
                     onChange={(e) => setAllocFormData({ ...allocFormData, session_id: e.target.value })}
                     className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer"
                   >
-                    <option value="">Auto / Student Default</option>
+                    <option value="">{t("Auto / Student Default")}</option>
                     {sessions.map((ses: any) => (
                       <option key={ses.id} value={ses.id}>
                         {ses.name} {ses.status === 'active' ? '(Active)' : ''}
@@ -649,7 +640,7 @@ function ResidenceAllocationsContent() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Allocation Date <span className="text-secondary">*</span>
+                  {t("Allocation Date")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input
                   type="date"
@@ -688,8 +679,7 @@ function ResidenceAllocationsContent() {
 
               <div className="sm:col-span-full">
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Special Remarks / Allocation Notes
-                </label>
+                  {t("Special Remarks / Allocation Notes")}</label>
                 <input
                   type="text"
                   value={allocFormData.remarks}
@@ -705,8 +695,7 @@ function ResidenceAllocationsContent() {
                 onClick={() => setIsAllocModalOpen(false)}
                 className="px-3.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
               >
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button
                 type="submit"
                 disabled={allocSubmitting || !selectedModalSeat || !selectedStudent}
@@ -724,10 +713,9 @@ function ResidenceAllocationsContent() {
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
               <span className="text-[10px] uppercase font-bold text-secondary dark:text-secondary-light tracking-wider">
-                Check-out &amp; Disallocate Clearance
-              </span>
+                {t("Check-out & Disallocate Clearance")}</span>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                Vacate Resident: {vacateTarget.student_name}
+                {t("Vacate Resident")}{":"}{' '}{vacateTarget.student_name}
               </h2>
             </div>
             <button
@@ -735,23 +723,22 @@ function ResidenceAllocationsContent() {
               onClick={() => setVacateTarget(null)}
               className="text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 cursor-pointer flex items-center gap-1 font-medium"
             >
-              <FiX className="w-3.5 h-3.5" /> Close Clearance
-            </button>
+              <FiX className="w-3.5 h-3.5" /> {t("Close Clearance")}</button>
           </div>
 
           <form onSubmit={handleVacateSubmit} className="space-y-3 text-xs">
             <div className="p-3 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
               <div className="font-semibold text-slate-900 dark:text-white text-sm">{vacateTarget.student_name}</div>
-              <div className="text-[11px] text-slate-500 font-mono mt-0.5">Reg No: {vacateTarget.registration_no}</div>
+              <div className="text-[11px] text-slate-500 font-mono mt-0.5">{t("Reg No")}{":"}{' '}{vacateTarget.registration_no}</div>
               <div className="text-xs text-slate-700 dark:text-slate-300 font-medium mt-1">
-                Assigned: {vacateTarget.hall_name} • Room {vacateTarget.room_number} • {vacateTarget.seat_number}
+                {t("Assigned")}{":"}{' '}{vacateTarget.hall_name} {"• "}{t("Room")}{' '}{vacateTarget.room_number} • {vacateTarget.seat_number}
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Vacate / Departure Date <span className="text-secondary">*</span>
+                  {t("Vacate / Departure Date")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input
                   type="date"
@@ -764,7 +751,7 @@ function ResidenceAllocationsContent() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Departure Clearance Reason <span className="text-secondary">*</span>
+                  {t("Departure Clearance Reason")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input
                   type="text"
@@ -782,8 +769,7 @@ function ResidenceAllocationsContent() {
                 onClick={() => setVacateTarget(null)}
                 className="px-3.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer"
               >
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button
                 type="submit"
                 disabled={vacateSubmitting}
@@ -801,10 +787,9 @@ function ResidenceAllocationsContent() {
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
               <span className="text-[10px] uppercase font-bold text-primary dark:text-primary-light tracking-wider">
-                Room / Seat Transfer
-              </span>
+                {t("Room / Seat Transfer")}</span>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                Transfer Seat for {transferTarget.student_name}
+                {t("Transfer Seat for")}{' '}{transferTarget.student_name}
               </h2>
             </div>
             <button
@@ -812,15 +797,14 @@ function ResidenceAllocationsContent() {
               onClick={() => setTransferTarget(null)}
               className="text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer flex items-center gap-1"
             >
-              <FiX className="w-3.5 h-3.5" /> Cancel
-            </button>
+              <FiX className="w-3.5 h-3.5" /> {t("Cancel")}</button>
           </div>
 
           <form onSubmit={handleTransferSubmit} className="space-y-3 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Target Hall <span className="text-secondary">*</span>
+                  {t("Target Hall")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <select
                   required
@@ -828,7 +812,7 @@ function ResidenceAllocationsContent() {
                   onChange={(e) => setTransferHall(e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer"
                 >
-                  <option value="">Select Hall</option>
+                  <option value="">{t("Select Hall")}</option>
                   {halls.filter((h: any) => h.is_active !== false).map((h: any) => (
                     <option key={h.id} value={h.id}>{h.name} ({h.gender})</option>
                   ))}
@@ -836,7 +820,7 @@ function ResidenceAllocationsContent() {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Target Room <span className="text-secondary">*</span>
+                  {t("Target Room")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <select
                   required
@@ -845,15 +829,15 @@ function ResidenceAllocationsContent() {
                   onChange={(e) => setTransferRoom(e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer disabled:opacity-50"
                 >
-                  <option value="">Select Room</option>
+                  <option value="">{t("Select Room")}</option>
                   {transferRooms.map((r: any) => (
-                    <option key={r.id} value={r.id}>Room {r.room_number} ({r.available_seats || 0} vacant)</option>
+                    <option key={r.id} value={r.id}>{t("Room")}{' '}{r.room_number} ({r.available_seats || 0} {t("vacant")}{")"}</option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  New Seat <span className="text-secondary">*</span>
+                  {t("New Seat")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <select
                   required
@@ -862,7 +846,7 @@ function ResidenceAllocationsContent() {
                   onChange={(e) => setTransferSeat(e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono cursor-pointer disabled:opacity-50"
                 >
-                  <option value="">Select Seat</option>
+                  <option value="">{t("Select Seat")}</option>
                   {transferSeats.map((s: any) => (
                     <option key={s.id} value={s.id}>{s.seat_number}</option>
                   ))}
@@ -906,7 +890,7 @@ function ResidenceAllocationsContent() {
           <div className="flex items-center gap-2 flex-1 max-w-sm">
             <input
               type="text"
-              placeholder="Search student, reg no, hall, room..."
+              placeholder={t("Search student, reg no, hall, room...")}
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -918,8 +902,7 @@ function ResidenceAllocationsContent() {
               type="submit"
               className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium cursor-pointer"
             >
-              Filter
-            </button>
+              {t("Filter")}</button>
           </div>
 
           <div className="flex items-center gap-2">
@@ -928,7 +911,7 @@ function ResidenceAllocationsContent() {
               onChange={(e) => setSelectedHallFilter(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer outline-none"
             >
-              <option value="">All Halls</option>
+              <option value="">{t("All Halls")}</option>
               {halls.map((h: any) => (
                 <option key={h.id} value={h.id}>{h.name}</option>
               ))}
@@ -939,10 +922,10 @@ function ResidenceAllocationsContent() {
               onChange={(e) => setSelectedStatusFilter(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer outline-none font-medium"
             >
-              <option value="active">Active Residents Only</option>
-              <option value="vacated">Vacated Only</option>
-              <option value="cancelled">Cancelled Only</option>
-              <option value="all">All Records</option>
+              <option value="active">{t("Active Residents Only")}</option>
+              <option value="vacated">{t("Vacated Only")}</option>
+              <option value="cancelled">{t("Cancelled Only")}</option>
+              <option value="all">{t("All Records")}</option>
             </select>
           </div>
         </form>
@@ -951,23 +934,23 @@ function ResidenceAllocationsContent() {
           <TenantLoader fullScreen={false} size="sm" />
         ) : allocations.length === 0 ? (
           <div className="text-center py-12 text-xs text-slate-400">
-            <p className="font-semibold text-slate-700 dark:text-slate-300">No seat allocations found.</p>
-            <p className="mt-1">Click &quot;Allocate Seat to Student&quot; above to assign a resident student to a hall bed.</p>
+            <p className="font-semibold text-slate-700 dark:text-slate-300">{t("No seat allocations found.")}</p>
+            <p className="mt-1">{t("Click \"Allocate Seat to Student\" above to assign a resident student to a hall bed.")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
                 <tr>
-                  <th className="px-3 py-2.5">Resident Student</th>
-                  <th className="px-3 py-2.5">Reg &amp; Roll</th>
-                  <th className="px-3 py-2.5">Academic</th>
-                  <th className="px-3 py-2.5">Hall &amp; Room</th>
-                  <th className="px-3 py-2.5">Seat No</th>
-                  <th className="px-3 py-2.5">Monthly Fee</th>
-                  <th className="px-3 py-2.5">Allocated Date</th>
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="px-3 py-2.5 text-right">Actions</th>
+                  <th className="px-3 py-2.5">{t("Resident Student")}</th>
+                  <th className="px-3 py-2.5">{t("Reg & Roll")}</th>
+                  <th className="px-3 py-2.5">{t("Academic")}</th>
+                  <th className="px-3 py-2.5">{t("Hall & Room")}</th>
+                  <th className="px-3 py-2.5">{t("Seat No")}</th>
+                  <th className="px-3 py-2.5">{t("Monthly Fee")}</th>
+                  <th className="px-3 py-2.5">{t("Allocated Date")}</th>
+                  <th className="px-3 py-2.5">{t("Status")}</th>
+                  <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -997,7 +980,7 @@ function ResidenceAllocationsContent() {
 
                     <td className="px-3 py-2.5 font-mono text-[11px]">
                       <div className="font-bold text-slate-800 dark:text-slate-200">{alloc.registration_no}</div>
-                      <div className="text-[10px] text-slate-400">Roll: {alloc.roll_no || '—'}</div>
+                      <div className="text-[10px] text-slate-400">{t("Roll")}{":"}{' '}{alloc.roll_no || '—'}</div>
                     </td>
 
                     <td className="px-3 py-2.5 text-[11px] text-slate-700 dark:text-slate-300">
@@ -1007,7 +990,7 @@ function ResidenceAllocationsContent() {
                     <td className="px-3 py-2.5">
                       <div className="font-semibold text-slate-900 dark:text-white">{alloc.hall_name}</div>
                       <div className="text-[10px] text-slate-500 font-mono">
-                        Room {alloc.room_number} (Floor {alloc.floor_number})
+                        {t("Room")}{' '}{alloc.room_number} {"("}{t("Floor")}{' '}{alloc.floor_number})
                       </div>
                     </td>
 
@@ -1021,14 +1004,14 @@ function ResidenceAllocationsContent() {
                       <div className="font-semibold text-slate-900 dark:text-white">
                         {alloc.currency || currency} {parseFloat(alloc.fee_monthly || 0).toLocaleString()}
                       </div>
-                      <span className="text-[9px] text-slate-400">/month</span>
+                      <span className="text-[9px] text-slate-400">{"/"}{t("month")}</span>
                     </td>
 
                     <td className="px-3 py-2.5 text-[11px] text-slate-600 dark:text-slate-400 font-mono">
                       <div>{alloc.allocated_date ? new Date(alloc.allocated_date).toLocaleDateString() : '—'}</div>
                       {alloc.vacated_date && (
                         <div className="text-[10px] text-secondary dark:text-secondary-light">
-                          Vacated: {new Date(alloc.vacated_date).toLocaleDateString()}
+                          {t("Vacated")}{":"}{' '}{new Date(alloc.vacated_date).toLocaleDateString()}
                         </div>
                       )}
                     </td>
@@ -1059,8 +1042,7 @@ function ResidenceAllocationsContent() {
                             }}
                             className="px-2 py-1 rounded text-[11px] font-medium border border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 cursor-pointer"
                           >
-                            Transfer
-                          </button>
+                            {t("Transfer")}</button>
 
                           <button
                             type="button"
@@ -1091,7 +1073,7 @@ function ResidenceAllocationsContent() {
                           type="button"
                           onClick={() => handleDeleteAllocation(alloc)}
                           className="p-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-secondary hover:border-secondary/40 cursor-pointer align-middle"
-                          title="Delete allocation record"
+                          title={t("Delete allocation record")}
                         >
                           <FiTrash2 className="w-3 h-3" />
                         </button>

@@ -1,6 +1,8 @@
 'use client';
 import React from 'react';
+import useTranslation from 'next-translate/useTranslation';
 const GenericForm = ({ fields = [], values = {}, onChange, onSubmit, submitText = 'Submit', submitting = false, cancelText, onCancel, readOnlySection, extraLink, gridClass = 'grid grid-cols-1 md:grid-cols-2 gap-5', focusClass = 'focus:border-primary focus:ring-primary/5', }: any) => {
+  const { t } = useTranslation('common');
     return (<form onSubmit={onSubmit} className="w-full flex flex-col gap-5">
       {readOnlySection && (<div className="w-full mb-1">
           {readOnlySection}
@@ -16,7 +18,7 @@ const GenericForm = ({ fields = [], values = {}, onChange, onSubmit, submitText 
                 </label>)}
 
               {type === 'select' ? (<select required={required} value={values[name] || ''} onChange={(e: any) => onChange(name, e.target.value)} disabled={submitting} className={`w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:ring-4 cursor-pointer disabled:opacity-50 ${focusClass}`}>
-                  <option value="" disabled>-- Select {label || 'option'} --</option>
+                  <option value="" disabled>{"-- "}{t("Select")}{' '}{label || 'option'} --</option>
                   {options.map((opt: any) => (<option key={opt.value} value={opt.value}>
                       {opt.label}
                     </option>))}

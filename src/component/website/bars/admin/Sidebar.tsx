@@ -529,11 +529,11 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
           <div className="pb-2 border-b border-slate-100 dark:border-slate-800">
             <div className="relative flex items-center">
               <FiSearch className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none"/>
-              <input ref={searchInputRef} type="text" aria-label="Search sidebar modules" value={filterQuery} onChange={(e: any) => {
+              <input ref={searchInputRef} type="text" aria-label={t("Search sidebar modules")} value={filterQuery} onChange={(e: any) => {
             setFilterQuery(e.target.value);
             setActiveSearchIdx(0);
         }} onKeyDown={handleSearchKeyDown} className="w-full text-xs pl-8 pr-12 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
-              {filterQuery ? (<button type="button" onClick={() => setFilterQuery('')} aria-label="Clear sidebar search" className="absolute right-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+              {filterQuery ? (<button type="button" onClick={() => setFilterQuery('')} aria-label={t("Clear sidebar search")} className="absolute right-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
                   <FiX className="w-3.5 h-3.5"/>
                 </button>) : (<kbd className="absolute right-1.5 px-1.5 py-0.2 rounded text-[9px] font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400 pointer-events-none">
                   Ctrl+K
@@ -547,10 +547,9 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
                   Matching Modules ({flatSearchList.length})
                 </p>
                 <button type="button" onClick={() => setFilterQuery('')} className="text-[10px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
-                  Clear
-                </button>
+                  {t("Clear")}</button>
               </div>
-              {flatSearchList.length === 0 ? (<p className="text-xs text-slate-400 py-4 text-center">No matching modules found</p>) : (flatSearchList.map((res: any, idx: number) => {
+              {flatSearchList.length === 0 ? (<p className="text-xs text-slate-400 py-4 text-center">{t("No matching modules found")}</p>) : (flatSearchList.map((res: any, idx: number) => {
                 const target = getStaffUrl(res.path);
                 const isActive = checkIsActive(res.path, pathname);
                 const isHighlighted = idx === safeSearchIdx;
@@ -586,8 +585,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
                   <span className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded font-semibold ${isDashboardActive
                 ? 'bg-primary text-white'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}`}>
-                    Main
-                  </span>
+                    {t("Main")}</span>
                 </Link>
               </div>
 

@@ -6,12 +6,14 @@ import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
 import { useStoredThemeCard } from 'src/component/themes/cardBridge';
+import useTranslation from 'next-translate/useTranslation';
 const stripHtml = (html: any) => {
     if (!html)
         return '';
     return html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 };
 const ClubCard = ({ club, className = '' }: any) => {
+  const { t } = useTranslation('common');
     const { tenantUrl } = useTenantWebsite();
     const themeCard = useThemeCardStyle();
     const storedCard = useStoredThemeCard('club', club, club ? `/clubs/${club.slug || club.id}` : undefined, className);
@@ -40,8 +42,7 @@ const ClubCard = ({ club, className = '' }: any) => {
           </h3>
 
           {motto && (<p className="text-[11px] text-slate-400 dark:text-slate-500 font-mono italic line-clamp-1">
-              &ldquo;{motto}&rdquo;
-            </p>)}
+              {t("&ldquo")}{";"}{motto}{t("&rdquo")}{";"}</p>)}
 
           <p className="text-xs text-slate-600 dark:text-slate-400 font-normal line-clamp-2 leading-relaxed">
             {cleanDescription || 'Student activity and enrichment organization.'}
@@ -50,7 +51,7 @@ const ClubCard = ({ club, className = '' }: any) => {
       </div>
 
       <div className="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-primary">
-        <span>Club Activities</span>
+        <span>{t("Club Activities")}</span>
         <span className="font-mono text-xs group-hover:translate-x-1 transition-transform duration-200">&rarr;</span>
       </div>
       </Link>

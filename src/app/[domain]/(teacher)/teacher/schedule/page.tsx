@@ -1,8 +1,10 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { FiClock, FiMapPin, FiLayers } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 const SchedulePage = () => {
+  const { t } = useTranslation('common');
     const [routine, setRoutine] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -34,9 +36,8 @@ const SchedulePage = () => {
         <div className="w-full space-y-5">
             <div className="pb-3 border-b border-slate-200">
                 <h1 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
-                    <FiClock className="text-primary" /> My Class Schedule
-                </h1>
-                <p className="text-xs text-slate-500 mt-0.5">Your daily teaching routine, academic scopes, and room numbers.</p>
+                    <FiClock className="text-primary" /> {t("My Class Schedule")}</h1>
+                <p className="text-xs text-slate-500 mt-0.5">{t("Your daily teaching routine, academic scopes, and room numbers.")}</p>
             </div>
 
             <div className="flex flex-wrap gap-1">
@@ -61,17 +62,17 @@ const SchedulePage = () => {
                         <div className="loader loader-md" />
                     </div>
                 ) : dailyClasses.length === 0 ? (
-                    <div className="py-10 text-center text-xs text-slate-400">No classes scheduled on {activeTab}.</div>
+                    <div className="py-10 text-center text-xs text-slate-400">{t("No classes scheduled on")}{' '}{activeTab}.</div>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full border-collapse text-left text-xs">
                             <thead>
                                 <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase">
-                                    <th className="px-4 py-2.5">Time</th>
-                                    <th className="px-4 py-2.5">Subject</th>
-                                    <th className="px-4 py-2.5">Code</th>
-                                    <th className="px-4 py-2.5">Academic Scope</th>
-                                    <th className="px-4 py-2.5">Room</th>
+                                    <th className="px-4 py-2.5">{t("Time")}</th>
+                                    <th className="px-4 py-2.5">{t("Subject")}</th>
+                                    <th className="px-4 py-2.5">{t("Code")}</th>
+                                    <th className="px-4 py-2.5">{t("Academic Scope")}</th>
+                                    <th className="px-4 py-2.5">{t("Room")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">

@@ -32,6 +32,7 @@ import {
     FiMail,
     FiMapPin,
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 function parsePipeLinks(text: string): Array<{ label: string; href: string }> {
     if (!text) return [];
@@ -213,6 +214,7 @@ export const NavbarLinkItemElement: ComponentConfig<any> = {
 };
 
 function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'none', textColor = '', bgColor = '', ...layoutProps }: any) {
+  const { t } = useTranslation('common');
     const nav = useSafeTenantNav();
     const isEditing = Boolean(puck?.isEditing);
     const [open, setOpen] = useState(false);
@@ -245,7 +247,7 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                 className="px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 hover:bg-black/10 transition-colors whitespace-nowrap"
             >
                 <span>
-                    <InlinePuckText nodeId={puck?.id} propKey="label" rawValue={label} renderedValue={displayLabel} isEditing={isEditing} placeholder="Link" />
+                    <InlinePuckText nodeId={puck?.id} propKey="label" rawValue={label} renderedValue={displayLabel} isEditing={isEditing} placeholder={t("Link")} />
                 </span>
                 {hasDropdown && <FiChevronDown className="w-3 h-3 opacity-80" />}
             </Link>
@@ -255,10 +257,10 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                     <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
                         {group === 'about' && (
                             <div className="p-1.5 space-y-0.5">
-                                {nav.isPathAllowed('/about') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">Overview</Link>}
-                                {nav.isPathAllowed('/about/mission') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">Mission</Link>}
-                                {nav.isPathAllowed('/about/vision') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">Vision</Link>}
-                                {nav.isPathAllowed('/about/history') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">History</Link>}
+                                {nav.isPathAllowed('/about') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
+                                {nav.isPathAllowed('/about/mission') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
+                                {nav.isPathAllowed('/about/vision') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
+                                {nav.isPathAllowed('/about/history') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
                             </div>
                         )}
                         {isAcademicPrimary && (
@@ -277,8 +279,8 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                                             <thead className="bg-slate-50/70 dark:bg-slate-900/80 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800">
                                                 <tr>
                                                     <th className="py-2 px-3 font-semibold">{nav.primaryNav.triggerLabel}</th>
-                                                    <th className="py-2 px-2 font-semibold">Code</th>
-                                                    <th className="py-2 px-3 text-right font-semibold">Details</th>
+                                                    <th className="py-2 px-2 font-semibold">{t("Code")}</th>
+                                                    <th className="py-2 px-3 text-right font-semibold">{t("Details")}</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -317,8 +319,7 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                                     href={nav.resolveHref('/clubs')}
                                     className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-primary dark:text-primary-light hover:bg-slate-100 dark:hover:bg-slate-800 border-b border-slate-100 dark:border-slate-800 mb-0.5"
                                 >
-                                    All Clubs &amp; Societies &rarr;
-                                </Link>
+                                    {t("All Clubs & Societies")}{" →"}</Link>
                                 {nav.clubs && nav.clubs.length > 0 ? (
                                     nav.clubs.slice(0, 6).map((c: any) => (
                                         <Link
@@ -332,7 +333,7 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                                         </Link>
                                     ))
                                 ) : (
-                                    <span className="block px-3 py-1.5 text-[11px] text-slate-400 italic">No clubs available</span>
+                                    <span className="block px-3 py-1.5 text-[11px] text-slate-400 italic">{t("No clubs available")}</span>
                                 )}
                             </div>
                         )}
@@ -468,6 +469,7 @@ export const NavbarLinksElement: ComponentConfig<any> = {
 };
 
 function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
+  const { t } = useTranslation('common');
     const nav = useSafeTenantNav();
     const isEditing = Boolean(puck?.isEditing);
     const guardEditClick = (e: React.MouseEvent) => {
@@ -508,10 +510,10 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                                 <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
                                     {item.group === 'about' && (
                                         <div className="p-1.5 space-y-0.5">
-                                            {nav.isPathAllowed('/about') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">Overview</Link>}
-                                            {nav.isPathAllowed('/about/mission') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">Mission</Link>}
-                                            {nav.isPathAllowed('/about/vision') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">Vision</Link>}
-                                            {nav.isPathAllowed('/about/history') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">History</Link>}
+                                            {nav.isPathAllowed('/about') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
+                                            {nav.isPathAllowed('/about/mission') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
+                                            {nav.isPathAllowed('/about/vision') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
+                                            {nav.isPathAllowed('/about/history') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
                                         </div>
                                     )}
                                     {isAcademicPrimary && (
@@ -530,8 +532,8 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                                                         <thead className="bg-slate-50/70 dark:bg-slate-900/80 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800">
                                                             <tr>
                                                                 <th className="py-2 px-3 font-semibold">{nav.primaryNav.triggerLabel}</th>
-                                                                <th className="py-2 px-2 font-semibold">Code</th>
-                                                                <th className="py-2 px-3 text-right font-semibold">Details</th>
+                                                                <th className="py-2 px-2 font-semibold">{t("Code")}</th>
+                                                                <th className="py-2 px-3 text-right font-semibold">{t("Details")}</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -570,8 +572,7 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                                                 href={nav.resolveHref('/clubs')}
                                                 className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-primary dark:text-primary-light hover:bg-slate-100 dark:hover:bg-slate-800 border-b border-slate-100 dark:border-slate-800 mb-0.5"
                                             >
-                                                All Clubs &amp; Societies &rarr;
-                                            </Link>
+                                                {t("All Clubs & Societies")}{" →"}</Link>
                                             {nav.clubs && nav.clubs.length > 0 ? (
                                                 nav.clubs.slice(0, 6).map((c: any) => (
                                                     <Link
@@ -585,7 +586,7 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                                                     </Link>
                                                 ))
                                             ) : (
-                                                <span className="block px-3 py-1.5 text-[11px] text-slate-400 italic">No clubs available</span>
+                                                <span className="block px-3 py-1.5 text-[11px] text-slate-400 italic">{t("No clubs available")}</span>
                                             )}
                                         </div>
                                     )}
@@ -869,6 +870,7 @@ function NavbarHeaderRenderer({
     textColor = '#ffffff',
     navItems = [],
 }: any) {
+  const { t } = useTranslation('common');
     const nav = useSafeTenantNav();
     const isEditing = Boolean(puck?.isEditing);
     const guardEditClick = (e: React.MouseEvent) => {
@@ -912,7 +914,7 @@ function NavbarHeaderRenderer({
                             href={nav.resolveHref(announcementLink)}
                             className="shrink-0 inline-flex items-center gap-1 underline underline-offset-2 font-semibold hover:opacity-80"
                         >
-                            <span>Learn More</span>
+                            <span>{t("Learn More")}</span>
                             <FiArrowRight className="w-3 h-3" />
                         </Link>
                     )}
@@ -997,7 +999,7 @@ function NavbarHeaderRenderer({
                                                 ? 'border-slate-200 hover:bg-slate-100 text-slate-700'
                                                 : 'border-white/25 hover:bg-white/15'
                                             }`}
-                                        aria-label="Toggle Light/Dark Mode"
+                                        aria-label={t("Toggle Light/Dark Mode")}
                                     >
                                         {nav.isDark ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
                                     </button>
@@ -1010,8 +1012,7 @@ function NavbarHeaderRenderer({
                                             className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isMinimal ? 'hover:bg-slate-100' : 'hover:bg-white/15'
                                                 }`}
                                         >
-                                            Student Portal
-                                        </Link>
+                                            {t("Student Portal")}</Link>
                                         <Link
                                             href={nav.resolveHref('/auth/access')}
                                             className={`px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs transition-colors ${isMinimal
@@ -1019,8 +1020,7 @@ function NavbarHeaderRenderer({
                                                     : 'bg-white text-slate-900 hover:bg-white/90'
                                                 }`}
                                         >
-                                            Login
-                                        </Link>
+                                            {t("Login")}</Link>
                                     </div>
                                 )}
 
@@ -1040,7 +1040,7 @@ function NavbarHeaderRenderer({
                                     onClick={() => nav.setSidebar(!nav.sidebarOpen)}
                                     className={`md:hidden p-2 rounded-lg border text-xs cursor-pointer ${isMinimal ? 'border-slate-200 text-slate-800' : 'border-white/30'
                                         }`}
-                                    aria-label="Open Menu"
+                                    aria-label={t("Open Menu")}
                                 >
                                     <FiMenu className="w-4 h-4" />
                                 </button>
@@ -1092,10 +1092,10 @@ function NavbarHeaderRenderer({
                                                         <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
                                                             {item.group === 'about' && (
                                                                 <div className="p-1.5 space-y-0.5">
-                                                                    {nav.isPathAllowed('/about') && <Link href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">Overview</Link>}
-                                                                    {nav.isPathAllowed('/about/mission') && <Link href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">Mission</Link>}
-                                                                    {nav.isPathAllowed('/about/vision') && <Link href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">Vision</Link>}
-                                                                    {nav.isPathAllowed('/about/history') && <Link href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">History</Link>}
+                                                                    {nav.isPathAllowed('/about') && <Link href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
+                                                                    {nav.isPathAllowed('/about/mission') && <Link href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
+                                                                    {nav.isPathAllowed('/about/vision') && <Link href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
+                                                                    {nav.isPathAllowed('/about/history') && <Link href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
                                                                 </div>
                                                             )}
                                                             {isAcademicPrimary && (
@@ -1114,8 +1114,8 @@ function NavbarHeaderRenderer({
                                                                                 <thead className="bg-slate-50/70 dark:bg-slate-900/80 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800">
                                                                                     <tr>
                                                                                         <th className="py-2 px-3 font-semibold">{nav.primaryNav.triggerLabel}</th>
-                                                                                        <th className="py-2 px-2 font-semibold">Code</th>
-                                                                                        <th className="py-2 px-3 text-right font-semibold">Details</th>
+                                                                                        <th className="py-2 px-2 font-semibold">{t("Code")}</th>
+                                                                                        <th className="py-2 px-3 text-right font-semibold">{t("Details")}</th>
                                                                                     </tr>
                                                                                 </thead>
                                                                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1154,8 +1154,7 @@ function NavbarHeaderRenderer({
                                                                         href={nav.resolveHref('/clubs')}
                                                                         className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-primary dark:text-primary-light hover:bg-slate-100 dark:hover:bg-slate-800 border-b border-slate-100 dark:border-slate-800 mb-0.5"
                                                                     >
-                                                                        All Clubs &amp; Societies &rarr;
-                                                                    </Link>
+                                                                        {t("All Clubs & Societies")}{" →"}</Link>
                                                                     {nav.clubs && nav.clubs.length > 0 ? (
                                                                         nav.clubs.slice(0, 6).map((c: any) => (
                                                                             <Link
@@ -1169,7 +1168,7 @@ function NavbarHeaderRenderer({
                                                                             </Link>
                                                                         ))
                                                                     ) : (
-                                                                        <span className="block px-3 py-1.5 text-[11px] text-slate-400 italic">No clubs available</span>
+                                                                        <span className="block px-3 py-1.5 text-[11px] text-slate-400 italic">{t("No clubs available")}</span>
                                                                     )}
                                                                 </div>
                                                             )}
@@ -1185,8 +1184,7 @@ function NavbarHeaderRenderer({
                                         href={nav.resolveHref('/pay')}
                                         className="text-xs font-semibold px-2.5 py-1 rounded-md border border-white/25 hover:bg-white/15 transition-colors"
                                     >
-                                        Pay Fees
-                                    </Link>
+                                        {t("Pay Fees")}</Link>
                                 )}
                             </>
                         )}

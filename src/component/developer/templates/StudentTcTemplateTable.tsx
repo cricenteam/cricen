@@ -3,7 +3,9 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
+import useTranslation from 'next-translate/useTranslation';
 export default function StudentTcTemplateTable() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const [templates, setTemplates] = useState<any>([]);
     const [searchTerm, setSearchTerm] = useState<any>('');
@@ -126,17 +128,14 @@ export default function StudentTcTemplateTable() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
-            Transfer Certificate (TC) Templates
-          </h1>
+            {t("Transfer Certificate (TC) Templates")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Design formal institutional Transfer Certificate sheets with borders, serial blocks, and signature seals.
-          </p>
+            {t("Design formal institutional Transfer Certificate sheets with borders, serial blocks, and signature seals.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setIsNewModalOpen(true)} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium transition-colors cursor-pointer shadow-xs">
-            + Create TC Template
-          </button>
+            {"+ "}{t("Create TC Template")}</button>
         </div>
       </div>
 
@@ -145,29 +144,24 @@ export default function StudentTcTemplateTable() {
           <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full px-3 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary"/>
         </div>
         <span className="text-xs text-slate-500 font-mono">
-          {templates.length} template{templates.length !== 1 ? 's' : ''} found
-        </span>
+          {templates.length} {t("template")}{templates.length !== 1 ? 's' : ''} {t("found")}</span>
       </div>
 
       {loading ? (<div className="p-8 text-center text-xs text-slate-500">
-          Loading TC templates...
-        </div>) : templates.length === 0 ? (<div className="p-8 border border-dashed border-slate-300 dark:border-slate-800 rounded text-center">
+          {t("Loading TC templates...")}</div>) : templates.length === 0 ? (<div className="p-8 border border-dashed border-slate-300 dark:border-slate-800 rounded text-center">
           <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
-            No transfer certificate templates found.
-          </p>
+            {t("No transfer certificate templates found.")}</p>
           <button type="button" onClick={() => setIsNewModalOpen(true)} className="mt-3 px-3 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium cursor-pointer">
-            Create First Template
-          </button>
+            {t("Create First Template")}</button>
         </div>) : (<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {templates.map((tpl: any) => (<div key={tpl.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-xs">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-                    ID #{tpl.id}
+                    {t("ID #")}{tpl.id}
                   </span>
                   {tpl.is_system_default && (<span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-secondary text-secondary border border-secondary">
-                      Default
-                    </span>)}
+                      {t("Default")}</span>)}
                 </div>
 
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -187,16 +181,13 @@ export default function StudentTcTemplateTable() {
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 mt-4">
                 <div className="flex items-center gap-1.5">
                   <button type="button" onClick={() => handleClone(tpl.id, tpl.name)} className="px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                    Duplicate
-                  </button>
+                    {t("Duplicate")}</button>
                   <button type="button" onClick={() => handleDelete(tpl.id, tpl.name)} className="px-2 py-1 text-[11px] rounded border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 cursor-pointer">
-                    Delete
-                  </button>
+                    {t("Delete")}</button>
                 </div>
 
                 <Link href={`/developer/templates/tc/builder/${tpl.id}`} className="px-3 py-1 rounded bg-primary hover:bg-primary text-white text-xs font-medium cursor-pointer">
-                  Edit in Studio
-                </Link>
+                  {t("Edit in Studio")}</Link>
               </div>
             </div>))}
         </div>)}
@@ -204,61 +195,56 @@ export default function StudentTcTemplateTable() {
       {isNewModalOpen && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 space-y-4 shadow-xs">
             <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Create Transfer Certificate Template
-              </h3>
+                {t("Create Transfer Certificate Template")}</h3>
               <button type="button" onClick={() => setIsNewModalOpen(false)} className="text-xs text-slate-400 hover:text-slate-200 cursor-pointer">
-                Close
-              </button>
+                {t("Close")}</button>
             </div>
 
             <form onSubmit={handleCreate} className="space-y-4 text-xs">
               <div>
                 <label className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
-                  Template Name *
-                </label>
+                  {t("Template Name")}{" *"}</label>
                 <input type="text" required value={newName} onChange={(e: any) => setNewName(e.target.value)} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
               </div>
 
               <div>
                 <label className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
-                  Description
-                </label>
+                  {t("Description")}</label>
                 <textarea rows={2} value={newDescription} onChange={(e: any) => setNewDescription(e.target.value)} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white resize-none"/>
               </div>
 
               <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <span className="font-semibold text-slate-700 dark:text-slate-300 block">
-                  Manual Size &amp; Orientation
-                </span>
+                  {t("Manual Size & Orientation")}</span>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-slate-500 block mb-1">Width</label>
+                    <label className="text-slate-500 block mb-1">{t("Width")}</label>
                     <input type="number" step="1" value={newWidth} onChange={(e: any) => setNewWidth(e.target.value)} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                   <div>
-                    <label className="text-slate-500 block mb-1">Height</label>
+                    <label className="text-slate-500 block mb-1">{t("Height")}</label>
                     <input type="number" step="1" value={newHeight} onChange={(e: any) => setNewHeight(e.target.value)} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-slate-500 block mb-1">Unit</label>
+                    <label className="text-slate-500 block mb-1">{t("Unit")}</label>
                     <select value={newUnit} onChange={(e: any) => setNewUnit(e.target.value)} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                      <option value="mm">mm</option>
-                      <option value="px">px</option>
-                      <option value="in">in</option>
+                      <option value="mm">{t("mm")}</option>
+                      <option value="px">{t("px")}</option>
+                      <option value="in">{t("in")}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="text-slate-500 block mb-1">Orientation</label>
+                    <label className="text-slate-500 block mb-1">{t("Orientation")}</label>
                     <button type="button" onClick={() => {
                 const tempW = newWidth;
                 setNewWidth(newHeight);
                 setNewHeight(tempW);
-            }} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white flex items-center justify-between text-xs hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer" title="Click to swap dimensions">
+            }} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white flex items-center justify-between text-xs hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer" title={t("Click to swap dimensions")}>
                       <span className="capitalize">{parseFloat(newWidth) >= parseFloat(newHeight) ? 'Landscape' : 'Portrait'}</span>
-                      <span className="text-[10px] text-slate-400">⇄ Swap</span>
+                      <span className="text-[10px] text-slate-400">{t("⇄ Swap")}</span>
                     </button>
                   </div>
                 </div>
@@ -266,8 +252,7 @@ export default function StudentTcTemplateTable() {
 
               <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setIsNewModalOpen(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={isCreating} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white font-medium cursor-pointer disabled:opacity-50">
                   {isCreating ? 'Creating...' : 'Create & Open Studio'}
                 </button>

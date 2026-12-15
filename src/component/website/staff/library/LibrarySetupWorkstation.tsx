@@ -1,6 +1,8 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import useTranslation from 'next-translate/useTranslation';
 export default function LibrarySetupWorkstation({ initialTab = 'categories' }: any) {
+  const { t } = useTranslation('common');
     const [activeTab, setActiveTab] = useState<any>(initialTab);
     const [items, setItems] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -153,8 +155,7 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
                 : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="text-[10px] uppercase font-mono font-bold hover:underline cursor-pointer">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
@@ -165,13 +166,13 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
 
           <div className="flex items-center gap-2">
             <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="all">{t("All Status")}</option>
+              <option value="active">{t("Active")}</option>
+              <option value="inactive">{t("Inactive")}</option>
             </select>
 
             <button onClick={handleOpenAdd} className="px-3 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition-colors cursor-pointer">
-              + Add {activeTab === 'categories' ? 'Category' : activeTab === 'writers' ? 'Writer' : 'Publisher'}
+              {"+ "}{t("Add")}{' '}{activeTab === 'categories' ? 'Category' : activeTab === 'writers' ? 'Writer' : 'Publisher'}
             </button>
           </div>
         </div>
@@ -180,13 +181,13 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="px-3 py-2.5">Name</th>
-                {activeTab === 'categories' && <th className="px-3 py-2.5">Code</th>}
-                {activeTab === 'writers' && <th className="px-3 py-2.5">Country / Contact</th>}
-                {activeTab === 'publishers' && <th className="px-3 py-2.5">Contact Person / Email</th>}
-                <th className="px-3 py-2.5">Catalogued Books</th>
-                <th className="px-3 py-2.5">Status</th>
-                <th className="px-3 py-2.5 text-right">Actions</th>
+                <th className="px-3 py-2.5">{t("Name")}</th>
+                {activeTab === 'categories' && <th className="px-3 py-2.5">{t("Code")}</th>}
+                {activeTab === 'writers' && <th className="px-3 py-2.5">{t("Country / Contact")}</th>}
+                {activeTab === 'publishers' && <th className="px-3 py-2.5">{t("Contact Person / Email")}</th>}
+                <th className="px-3 py-2.5">{t("Catalogued Books")}</th>
+                <th className="px-3 py-2.5">{t("Status")}</th>
+                <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
@@ -198,7 +199,7 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
                   </td>
                 </tr>) : items.length === 0 ? (<tr>
                   <td colSpan={6} className="text-center py-8 text-slate-400">
-                    No {activeTab} found. Click &quot;+ Add&quot; to create one.
+                    {t("No")}{' '}{activeTab} found. Click &quot;+ Add&quot; to create one.
                   </td>
                 </tr>) : (paginatedItems.map((row: any) => (<tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="px-3 py-2.5 font-medium text-slate-900 dark:text-white">
@@ -239,11 +240,9 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
 
                     <td className="px-3 py-2.5 text-right space-x-1.5">
                       <button onClick={() => handleOpenEdit(row)} className="px-2 py-0.5 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                        Edit
-                      </button>
+                        {t("Edit")}</button>
                       <button onClick={() => setDeleteTarget(row)} className="px-2 py-0.5 rounded text-[11px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
-                        Delete
-                      </button>
+                        {t("Delete")}</button>
                     </td>
                   </tr>)))}
             </tbody>
@@ -252,28 +251,26 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3.5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-xs text-slate-500">
           <div>
-            Showing <span className="font-semibold text-slate-700 dark:text-slate-300">{totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1}</span> to{' '}
-            <span className="font-semibold text-slate-700 dark:text-slate-300">{Math.min(currentPage * pageSize, totalItems)}</span> of{' '}
+            {t("Showing")}{' '}<span className="font-semibold text-slate-700 dark:text-slate-300">{totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1}</span> {t("to")}{' '}
+            <span className="font-semibold text-slate-700 dark:text-slate-300">{Math.min(currentPage * pageSize, totalItems)}</span> {t("of")}{' '}
             <span className="font-semibold text-slate-700 dark:text-slate-300">{totalItems}</span> {activeTab}
           </div>
 
           <div className="flex items-center gap-2">
             <select value={pageSize} onChange={(e: any) => setPageSize(Number(e.target.value))} className="text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-slate-800 dark:text-slate-200">
-              <option value={5}>5 / page</option>
-              <option value={10}>10 / page</option>
-              <option value={20}>20 / page</option>
-              <option value={50}>50 / page</option>
+              <option value={5}>{t("5 / page")}</option>
+              <option value={10}>{t("10 / page")}</option>
+              <option value={20}>{t("20 / page")}</option>
+              <option value={50}>{t("50 / page")}</option>
             </select>
 
             <button onClick={() => setCurrentPage((p: any) => Math.max(1, p - 1))} disabled={currentPage <= 1} className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">
-              Previous
-            </button>
+              {t("Previous")}</button>
             <span className="px-2 font-medium text-slate-700 dark:text-slate-300">
-              Page {currentPage} of {totalPages}
+              {t("Page")}{' '}{currentPage} {t("of")}{' '}{totalPages}
             </span>
             <button onClick={() => setCurrentPage((p: any) => Math.min(totalPages, p + 1))} disabled={currentPage >= totalPages} className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">
-              Next
-            </button>
+              {t("Next")}</button>
           </div>
         </div>
       </div>
@@ -293,22 +290,19 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Name *
-                </label>
+                  {t("Name")}{" *"}</label>
                 <input type="text" required value={formData.name || ''} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
               </div>
 
               {activeTab === 'categories' && (<>
                   <div>
                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Category Code
-                    </label>
+                      {t("Category Code")}</label>
                     <input type="text" value={formData.code || ''} onChange={(e: any) => setFormData({ ...formData, code: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Description
-                    </label>
+                      {t("Description")}</label>
                     <textarea rows={2} value={formData.description || ''} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                 </>)}
@@ -317,27 +311,23 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Country
-                      </label>
+                        {t("Country")}</label>
                       <input type="text" value={formData.country || ''} onChange={(e: any) => setFormData({ ...formData, country: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                     </div>
                     <div>
                       <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Phone
-                      </label>
+                        {t("Phone")}</label>
                       <input type="text" value={formData.phone || ''} onChange={(e: any) => setFormData({ ...formData, phone: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                     </div>
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Email
-                    </label>
+                      {t("Email")}</label>
                     <input type="email" value={formData.email || ''} onChange={(e: any) => setFormData({ ...formData, email: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Biography / Notes
-                    </label>
+                      {t("Biography / Notes")}</label>
                     <textarea rows={2} value={formData.bio || ''} onChange={(e: any) => setFormData({ ...formData, bio: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                 </>)}
@@ -346,27 +336,23 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Contact Person
-                      </label>
+                        {t("Contact Person")}</label>
                       <input type="text" value={formData.contact_person || ''} onChange={(e: any) => setFormData({ ...formData, contact_person: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                     </div>
                     <div>
                       <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Phone
-                      </label>
+                        {t("Phone")}</label>
                       <input type="text" value={formData.phone || ''} onChange={(e: any) => setFormData({ ...formData, phone: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                     </div>
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Email
-                    </label>
+                      {t("Email")}</label>
                     <input type="email" value={formData.email || ''} onChange={(e: any) => setFormData({ ...formData, email: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Address / Distribution Office
-                    </label>
+                      {t("Address / Distribution Office")}</label>
                     <textarea rows={2} value={formData.address || ''} onChange={(e: any) => setFormData({ ...formData, address: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                   </div>
                 </>)}
@@ -374,14 +360,12 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
               <div className="flex items-center gap-2 pt-1">
                 <input type="checkbox" id="modal_is_active" checked={formData.is_active !== false} onChange={(e: any) => setFormData({ ...formData, is_active: e.target.checked })} className="rounded border-slate-300 text-slate-900"/>
                 <label htmlFor="modal_is_active" className="text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
-                  Active in Catalogue
-                </label>
+                  {t("Active in Catalogue")}</label>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onClick={() => setModalOpen(false)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-3 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white cursor-pointer disabled:opacity-50 min-w-[90px] flex items-center justify-center">
                   {submitting ? (<div className="loader loader-sm loader-white"/>) : ('Save Record')}
                 </button>
@@ -393,15 +377,12 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
       {deleteTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded max-w-sm w-full p-4 shadow-lg space-y-3">
             <h3 className="text-sm font-semibold text-primary dark:text-primary-light">
-              Confirm Deletion
-            </h3>
+              {t("Confirm Deletion")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Are you sure you want to delete <strong>{deleteTarget.name}</strong>? This action cannot be undone.
-            </p>
+              {t("Are you sure you want to delete")}{' '}<strong>{deleteTarget.name}</strong>{t("? This action cannot be undone.")}</p>
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" disabled={submitting} onClick={handleDelete} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50 min-w-[65px] flex items-center justify-center">
                 {submitting ? (<div className="loader loader-sm loader-white"/>) : ('Delete')}
               </button>

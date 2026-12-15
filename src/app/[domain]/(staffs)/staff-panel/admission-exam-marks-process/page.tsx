@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
@@ -15,6 +16,7 @@ const DEFAULT_ACADEMIC_CONFIG = {
     },
 };
 function ExamMarksProcessContent() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const searchParams = useSearchParams();
     const { tenantUrl } = useTenantWebsite();
@@ -239,15 +241,12 @@ function ExamMarksProcessContent() {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold text-primary dark:text-primary-light bg-primary/10 dark:bg-primary/20 px-2.5 py-0.5 rounded uppercase tracking-wider">
-                Exam Workstation &bull; Step 2
-              </span>
+                {t("Exam Workstation &bull; Step 2")}</span>
               <Link href={tenantUrl(`/staff-panel/admission-exam-marks-upload${selectedAdmissionId ? `?admission_id=${selectedAdmissionId}` : ''}`)} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1">
-                Back to Marks Upload
-              </Link>
+                {t("Back to Marks Upload")}</Link>
             </div>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-              Process Exam Calculations &amp; Auto-Select by Seats
-            </h1>
+              {t("Process Exam Calculations & Auto-Select by Seats")}</h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Rank candidates by total exam score, verify breakdown against class seat capacity ({seatCapacity} seats), and publish results.
             </p>
@@ -257,16 +256,16 @@ function ExamMarksProcessContent() {
               <button onClick={handleAutoSelect} disabled={processing || !examData} className="px-4 py-2 bg-secondary hover:bg-secondary-dark text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition disabled:opacity-50 cursor-pointer">
                 {processing ? <>
                     <div className="loader loader-xs loader-white"/>
-                    <span>Calculating &amp; Selecting...</span>
+                    <span>{t("Calculating & Selecting...")}</span>
                   </> : <>
-                    <span>Auto-Select Top {seatCapacity} Seats</span>
+                    <span>{t("Auto-Select Top")}{' '}{seatCapacity} {t("Seats")}</span>
                   </>}
               </button>
 
-              <button onClick={handlePublishResults} disabled={publishing || selectedCount === 0} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition disabled:opacity-50 cursor-pointer" title="Publishes accepted candidates to results and deletes rejected applicants">
+              <button onClick={handlePublishResults} disabled={publishing || selectedCount === 0} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition disabled:opacity-50 cursor-pointer" title={t("Publishes accepted candidates to results and deletes rejected applicants")}>
                 {publishing ? <>
                     <div className="loader loader-xs loader-white"/>
-                    <span>Publishing Results...</span>
+                    <span>{t("Publishing Results...")}</span>
                   </> : <>
                     <span>Publish Results Now ({selectedCount})</span>
                   </>}
@@ -277,10 +276,9 @@ function ExamMarksProcessContent() {
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 shrink-0">
-              Select Circular:
-            </label>
+              {t("Select Circular")}{":"}</label>
             <select value={selectedAdmissionId} onChange={(e: any) => setSelectedAdmissionId(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium cursor-pointer">
-              {circulars.length === 0 && <option value="">No Exam Circulars Found</option>}
+              {circulars.length === 0 && <option value="">{t("No Exam Circulars Found")}</option>}
               {circulars.map((c: any) => <option key={c.id} value={c.id}>
                   {c.title} ({formatTargetSummary(c)}) &bull; Seats: {c.capacity}
                 </option>)}
@@ -288,7 +286,7 @@ function ExamMarksProcessContent() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] text-slate-500">Unselected Policy:</span>
+            <span className="text-[11px] text-slate-500">{t("Unselected Policy")}{":"}</span>
             <select disabled={!permissions.canEdit} value={unselectedPolicy} onChange={(e: any) => setUnselectedPolicy(e.target.value)} className="text-xs px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer disabled:opacity-60">
               <option value="rejected">Mark as Rejected (will be deleted on publish)</option>
               <option value="waiting">Mark as Waiting List (pending)</option>
@@ -299,52 +297,51 @@ function ExamMarksProcessContent() {
 
       {examData && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">Class Seat Limit</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Class Seat Limit")}</span>
             <div className="flex items-baseline justify-between mt-1">
               <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{seatCapacity}</span>
-              <span className="text-[10px] text-slate-500">Max Capacity</span>
+              <span className="text-[10px] text-slate-500">{t("Max Capacity")}</span>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">Total Exam Candidates</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Total Exam Candidates")}</span>
             <div className="flex items-baseline justify-between mt-1">
               <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">
                 {examData.applicants?.length || 0}
               </span>
-              <span className="text-[10px] text-primary dark:text-primary-light">Submissions</span>
+              <span className="text-[10px] text-primary dark:text-primary-light">{t("Submissions")}</span>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">Currently Selected</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Currently Selected")}</span>
             <div className="flex items-baseline justify-between mt-1">
               <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">
                 {selectedCount}
               </span>
-              <span className="text-[10px] text-primary dark:text-primary-light">/ {seatCapacity} Seats</span>
+              <span className="text-[10px] text-primary dark:text-primary-light">/ {seatCapacity} {t("Seats")}</span>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">Predicted Cut-off Score</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Predicted Cut-off Score")}</span>
             <div className="flex items-baseline justify-between mt-1">
               <span className="text-xl font-bold text-secondary dark:text-secondary-light font-mono">
                 {sortedApplicants[seatCapacity - 1]?.score !== undefined ? `${parseFloat(sortedApplicants[seatCapacity - 1].score).toFixed(1)} pts` : 'N/A'}
               </span>
-              <span className="text-[10px] text-secondary dark:text-secondary-light">Seat #{seatCapacity}</span>
+              <span className="text-[10px] text-secondary dark:text-secondary-light">{t("Seat #")}{seatCapacity}</span>
             </div>
           </div>
         </div>}
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2.5 shadow-2xs flex items-center justify-between gap-3">
         <div className="relative w-full max-w-sm">
-          <input type="text" placeholder="Search candidate name, app no, roll..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+          <input type="text" placeholder={t("Search candidate name, app no, roll...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
         </div>
 
-        <button onClick={() => fetchExamData(false)} title="Refresh merit list" className="p-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-          Refresh
-        </button>
+        <button onClick={() => fetchExamData(false)} title={t("Refresh merit list")} className="p-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+          {t("Refresh")}</button>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
@@ -352,16 +349,16 @@ function ExamMarksProcessContent() {
           <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
             <thead>
               <tr className="bg-slate-50/75 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
-                <th className="py-2.5 px-3">Merit Rank</th>
-                <th className="py-2.5 px-3">App No &amp; Roll</th>
-                <th className="py-2.5 px-3">Candidate Name</th>
-                <th className="py-2.5 px-3">Photo</th>
+                <th className="py-2.5 px-3">{t("Merit Rank")}</th>
+                <th className="py-2.5 px-3">{t("App No & Roll")}</th>
+                <th className="py-2.5 px-3">{t("Candidate Name")}</th>
+                <th className="py-2.5 px-3">{t("Photo")}</th>
                 {examData?.subjects.map((sub: any) => <th key={sub.id} className="py-2.5 px-3 text-primary dark:text-primary-light bg-primary/5 dark:bg-primary/10">
                     {sub.title} ({sub.mark})
                   </th>)}
-                <th className="py-2.5 px-3">Total Exam Score</th>
-                <th className="py-2.5 px-3">Seat Quota Status</th>
-                {permissions.canEdit && <th className="py-2.5 px-3 text-right">Manual Override</th>}
+                <th className="py-2.5 px-3">{t("Total Exam Score")}</th>
+                <th className="py-2.5 px-3">{t("Seat Quota Status")}</th>
+                {permissions.canEdit && <th className="py-2.5 px-3 text-right">{t("Manual Override")}</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -374,7 +371,7 @@ function ExamMarksProcessContent() {
                 </tr> : filteredApplicants.length === 0 ? <tr>
                   <td colSpan={4 + (examData?.subjects?.length || 0) + (permissions.canEdit ? 3 : 2)} className="py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center gap-1">
-                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400">No applicants found</span>
+                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{t("No applicants found")}</span>
                     </div>
                   </td>
                 </tr> : filteredApplicants.map((app: any, index: any) => {
@@ -418,8 +415,7 @@ function ExamMarksProcessContent() {
                 })}
 
                       <td className="py-2.5 px-3 font-mono font-bold text-sm text-slate-900 dark:text-white">
-                        {parseFloat(app.score || 0).toFixed(2)} pts
-                      </td>
+                        {parseFloat(app.score || 0).toFixed(2)} {t("pts")}</td>
 
                       <td className="py-2.5 px-3">
                         {app.status === 'selected' || app.status === 'accepted' ? <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary text-white border border-primary">
@@ -427,18 +423,15 @@ function ExamMarksProcessContent() {
                           </span> : isWithinSeats ? <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light border border-primary/30">
                             Eligible (Within Cutoff)
                           </span> : <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                            Outside Cutoff
-                          </span>}
+                            {t("Outside Cutoff")}</span>}
                       </td>
 
                       {permissions.canEdit && (<td className="py-2.5 px-3 text-right">
                           <div className="flex items-center justify-end gap-1.5">
-                            <button onClick={() => handleManualStatus(app.id, 'selected')} disabled={app.status === 'selected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white disabled:opacity-40 transition cursor-pointer" title="Force Accept Candidate">
-                              Accept
-                            </button>
-                            <button onClick={() => handleManualStatus(app.id, 'rejected')} disabled={app.status === 'rejected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-secondary hover:bg-secondary-dark text-white disabled:opacity-40 transition cursor-pointer" title="Reject Candidate">
-                              Reject
-                            </button>
+                            <button onClick={() => handleManualStatus(app.id, 'selected')} disabled={app.status === 'selected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white disabled:opacity-40 transition cursor-pointer" title={t("Force Accept Candidate")}>
+                              {t("Accept")}</button>
+                            <button onClick={() => handleManualStatus(app.id, 'rejected')} disabled={app.status === 'rejected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-secondary hover:bg-secondary-dark text-white disabled:opacity-40 transition cursor-pointer" title={t("Reject Candidate")}>
+                              {t("Reject")}</button>
                           </div>
                         </td>)}
                     </tr>;

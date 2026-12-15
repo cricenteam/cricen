@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { FiSearch, FiSend, FiRefreshCw, FiCheck, FiCheckCircle, FiAlertCircle, FiTrash2, FiExternalLink, FiUser } from 'react-icons/fi';
 import { FaFacebook } from 'react-icons/fa';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
+import useTranslation from 'next-translate/useTranslation';
 export default function MessageFacebookPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
     const [loading, setLoading] = useState<any>(true);
@@ -218,25 +220,23 @@ export default function MessageFacebookPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <FaFacebook className="text-blue-600" size={18}/> Facebook Messenger
-          </h1>
+            <FaFacebook className="text-blue-600" size={18}/> {t("Facebook Messenger")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Real-time Messenger communications for your institution page inquiries and student messages.
-          </p>
+            {t("Real-time Messenger communications for your institution page inquiries and student messages.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 text-xs font-medium px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-            <span>{stats.totalThreads} Total</span>
+            <span>{stats.totalThreads} {t("Total")}</span>
             <span className="text-slate-300 dark:text-slate-600">•</span>
-            <span className="text-emerald-600 dark:text-emerald-400">{stats.openThreads} Open</span>
+            <span className="text-emerald-600 dark:text-emerald-400">{stats.openThreads} {t("Open")}</span>
             {stats.totalUnread > 0 && (<>
                 <span className="text-slate-300 dark:text-slate-600">•</span>
-                <span className="text-blue-600 font-semibold">{stats.totalUnread} Unread</span>
+                <span className="text-blue-600 font-semibold">{stats.totalUnread} {t("Unread")}</span>
               </>)}
           </div>
 
-          <button onClick={fetchConversations} disabled={loading} className="p-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer disabled:opacity-50" title="Refresh Conversations">
+          <button onClick={fetchConversations} disabled={loading} className="p-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer disabled:opacity-50" title={t("Refresh Conversations")}>
             <FiRefreshCw className={loading ? 'animate-spin' : ''} size={14}/>
           </button>
         </div>
@@ -246,19 +246,18 @@ export default function MessageFacebookPage() {
           <div className="flex items-center gap-2">
             <FiAlertCircle className="text-amber-600 shrink-0" size={16}/>
             <span>
-              <strong>Notice:</strong> <code className="font-mono bg-amber-100 dark:bg-amber-900/60 px-1 rounded">META_PAGE_ACCESS_TOKEN</code> is not configured for this website. You can read incoming messages, but outbound replies require a valid token.
+              <strong>{t("Notice")}{":"}</strong> <code className="font-mono bg-amber-100 dark:bg-amber-900/60 px-1 rounded">META_PAGE_ACCESS_TOKEN</code> is not configured for this website. You can read incoming messages, but outbound replies require a valid token.
             </span>
           </div>
           <Link href="/staff-panel/configure-meta" className="px-2.5 py-1 rounded text-[11px] font-medium bg-amber-600 hover:bg-amber-700 text-white shrink-0 flex items-center gap-1 transition">
-            Configure in Meta Settings <FiExternalLink />
+            {t("Configure in Meta Settings")}{' '}<FiExternalLink />
           </Link>
         </div>)}
 
       {actionError && (<div className="p-2.5 rounded text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 flex items-center justify-between">
           <span>{actionError}</span>
           <button onClick={() => setActionError(null)} className="text-xs text-rose-500 hover:underline">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[560px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
@@ -281,8 +280,8 @@ export default function MessageFacebookPage() {
           <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60 max-h-[500px]">
             {filteredConversations.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400 dark:text-slate-500">
                 <FaFacebook className="mx-auto mb-2 text-slate-300 dark:text-slate-700" size={24}/>
-                <p>No conversations found.</p>
-                <p className="text-[11px] text-slate-400 mt-1">Inbound messages received via webhook will appear here automatically.</p>
+                <p>{t("No conversations found.")}</p>
+                <p className="text-[11px] text-slate-400 mt-1">{t("Inbound messages received via webhook will appear here automatically.")}</p>
               </div>) : (filteredConversations.map((conv: any) => {
             const isSelected = selectedConv?.id === conv.id;
             return (<div key={conv.id} onClick={() => setSelectedConv(conv)} className={`p-3 cursor-pointer transition ${isSelected
@@ -330,23 +329,23 @@ export default function MessageFacebookPage() {
                     <h2 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                       {selectedConv.recipient_name || 'Facebook User'}
                       <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
-                        ID: {selectedConv.recipient_id?.slice(-6) || ''}
+                        {t("ID")}{":"}{' '}{selectedConv.recipient_id?.slice(-6) || ''}
                       </span>
                     </h2>
                     <p className="text-[10px] text-slate-400">
-                      Channel: Facebook Messenger • Status: {selectedConv.status || 'OPEN'}
+                      {t("Channel: Facebook Messenger • Status")}{":"}{' '}{selectedConv.status || 'OPEN'}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <select value={selectedConv.status || 'OPEN'} onChange={(e: any) => handleUpdateStatus(selectedConv.id, e.target.value)} className="text-xs px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer">
-                    <option value="OPEN">Open</option>
-                    <option value="RESOLVED">Resolved</option>
-                    <option value="SPAM">Spam</option>
+                    <option value="OPEN">{t("Open")}</option>
+                    <option value="RESOLVED">{t("Resolved")}</option>
+                    <option value="SPAM">{t("Spam")}</option>
                   </select>
 
-                  <button onClick={() => handleDeleteConversation(selectedConv.id)} className="p-1.5 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer" title="Delete Conversation">
+                  <button onClick={() => handleDeleteConversation(selectedConv.id)} className="p-1.5 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer" title={t("Delete Conversation")}>
                     <FiTrash2 size={14}/>
                   </button>
                 </div>
@@ -356,8 +355,7 @@ export default function MessageFacebookPage() {
                 {messagesLoading ? (<div className="py-12 flex justify-center items-center">
                     <div className="loader loader-sm"/>
                   </div>) : messages.length === 0 ? (<div className="py-12 text-center text-xs text-slate-400">
-                    No messages in this thread.
-                  </div>) : (messages.map((msg: any) => {
+                    {t("No messages in this thread.")}</div>) : (messages.map((msg: any) => {
                 const isStaff = msg.sender_type === 'STAFF';
                 return (<div key={msg.id} className={`flex flex-col ${isStaff ? 'items-end' : 'items-start'}`}>
                         <div className={`max-w-[75%] rounded-lg px-3 py-2 text-xs leading-relaxed ${isStaff
@@ -372,7 +370,7 @@ export default function MessageFacebookPage() {
                         : ''}
                           </span>
                           {isStaff && (<span>
-                              {msg.delivery_status === 'SENT' ? (<FiCheckCircle className="text-emerald-500 inline" size={10}/>) : msg.delivery_status === 'SENDING' ? (<span className="text-amber-500 text-[9px]">sending...</span>) : msg.delivery_status === 'FAILED' ? (<span className="text-rose-500 text-[9px]" title={msg.error_message}>failed</span>) : (<FiCheck className="inline" size={10}/>)}
+                              {msg.delivery_status === 'SENT' ? (<FiCheckCircle className="text-emerald-500 inline" size={10}/>) : msg.delivery_status === 'SENDING' ? (<span className="text-amber-500 text-[9px]">{t("sending...")}</span>) : msg.delivery_status === 'FAILED' ? (<span className="text-rose-500 text-[9px]" title={msg.error_message}>{t("failed")}</span>) : (<FiCheck className="inline" size={10}/>)}
                             </span>)}
                         </div>
                       </div>);
@@ -395,10 +393,9 @@ export default function MessageFacebookPage() {
               </div>
             </>) : (<div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-400">
               <FaFacebook size={36} className="text-slate-200 dark:text-slate-800 mb-2"/>
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Select a Conversation</p>
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">{t("Select a Conversation")}</p>
               <p className="text-xs text-slate-400 max-w-sm mt-1">
-                Choose an inquiry thread from the left sidebar to view message history and send customer responses.
-              </p>
+                {t("Choose an inquiry thread from the left sidebar to view message history and send customer responses.")}</p>
             </div>)}
         </div>
       </div>

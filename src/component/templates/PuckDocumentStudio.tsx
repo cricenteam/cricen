@@ -26,6 +26,7 @@ import {
     StudioActionBar,
     useCreateViewportSyncOverride,
 } from './puckCanvasControls';
+import useTranslation from 'next-translate/useTranslation';
 
 const DOCUMENT_DIMENSION_PRESETS = [
     { label: 'A4 Portrait (210 × 297 mm)', w: 210, h: 297, u: 'mm' as const },
@@ -112,6 +113,7 @@ export default function PuckDocumentStudio({
     onSave,
     onExitUrl,
 }: PuckDocumentStudioProps) {
+  const { t: __t } = useTranslation('common');
     const hasBack = supportsBackSide ?? String(taskKey || '').toLowerCase().includes('id');
     const initialDims = useMemo(() => defaultDimensionsForTask(taskKey, initialTemplate), [taskKey, initialTemplate]);
 
@@ -319,7 +321,7 @@ export default function PuckDocumentStudio({
                         className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium shrink-0"
                     >
                         <FiArrowLeft className="w-3.5 h-3.5" />
-                        <span>Back</span>
+                        <span>{__t("Back")}</span>
                     </Link>
 
                     <input
@@ -327,7 +329,7 @@ export default function PuckDocumentStudio({
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         className="bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs font-semibold text-white w-40 sm:w-52"
-                        placeholder="Template Name"
+                        placeholder={__t("Template Name")}
                     />
 
                     <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-700 shrink-0">
@@ -346,8 +348,7 @@ export default function PuckDocumentStudio({
                                     activeSide === 'front' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
-                                Front
-                            </button>
+                                {__t("Front")}</button>
                             <button
                                 type="button"
                                 onClick={() => setActiveSide('back')}
@@ -355,8 +356,7 @@ export default function PuckDocumentStudio({
                                     activeSide === 'back' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
-                                Back
-                            </button>
+                                {__t("Back")}</button>
                         </div>
                     )}
 
@@ -402,17 +402,17 @@ export default function PuckDocumentStudio({
                         }`}
                     >
                         <FiTag className="w-3.5 h-3.5 text-amber-400" />
-                        <span>Merge Tags</span>
+                        <span>{__t("Merge Tags")}</span>
                     </button>
 
                     <button
                         type="button"
                         onClick={handleResetStarter}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer"
-                        title="Load Page-Builder atomic starter layout for current side"
+                        title={__t("Load Page-Builder atomic starter layout for current side")}
                     >
                         <FiRefreshCw className="w-3.5 h-3.5" />
-                        <span>Starter</span>
+                        <span>{__t("Starter")}</span>
                     </button>
 
                     <button
@@ -431,8 +431,7 @@ export default function PuckDocumentStudio({
             {showTagsBar && (
                 <div className="px-3 py-2 bg-slate-900 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto text-[11px] shrink-0">
                     <span className="text-slate-400 font-semibold uppercase tracking-wider shrink-0 mr-1">
-                        Insert / Copy Tag:
-                    </span>
+                        {__t("Insert / Copy Tag")}{":"}</span>
                     {mergeTags.slice(0, 26).map((t: any) => {
                         const tagStr = typeof t === 'string' ? t : t.tag;
                         const label = typeof t === 'string' ? t : t.label;

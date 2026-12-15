@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import CourseCatalogClient from 'src/component/website/courses/CourseCatalogClient';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StudentCoursesPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [tab, setTab] = useState<'enrolled' | 'catalog'>('enrolled');
   const [loading, setLoading] = useState(true);
@@ -33,10 +35,9 @@ export default function StudentCoursesPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Student Courses</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t("Student Courses")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Access your enrolled courses or enroll in campus-exclusive &amp; public programs.
-          </p>
+            {t("Access your enrolled courses or enroll in campus-exclusive & public programs.")}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -59,14 +60,12 @@ export default function StudentCoursesPage() {
                 : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200'
             }`}
           >
-            Browse Courses
-          </button>
+            {t("Browse Courses")}</button>
           <Link
             href={tenantUrl('/student/course-chat')}
             className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
           >
-            Discussions
-          </Link>
+            {t("Discussions")}</Link>
         </div>
       </div>
 
@@ -79,15 +78,13 @@ export default function StudentCoursesPage() {
       ) : enrollments.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center space-y-3">
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-            You haven&apos;t enrolled in any courses yet.
-          </p>
+            {t("You haven't enrolled in any courses yet.")}</p>
           <button
             type="button"
             onClick={() => setTab('catalog')}
             className="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold cursor-pointer"
           >
-            Explore Student &amp; Public Courses
-          </button>
+            {t("Explore Student & Public Courses")}</button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -115,7 +112,7 @@ export default function StudentCoursesPage() {
                   {enr.subject_name && <p className="text-xs text-slate-500">{enr.subject_name}</p>}
                   <div className="pt-1 space-y-1">
                     <div className="flex justify-between text-[11px] font-semibold">
-                      <span className="text-slate-500">Progress</span>
+                      <span className="text-slate-500">{t("Progress")}</span>
                       <span className="text-primary">{Number(enr.progress_percent || 0)}%</span>
                     </div>
                     <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -132,22 +129,19 @@ export default function StudentCoursesPage() {
                     href={tenantUrl(`/student/courses/${enr.course_id}`)}
                     className="block w-full py-2 text-center rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
                   >
-                    Open Course →
-                  </Link>
+                    {t("Open Course")}{" →"}</Link>
                 ) : enr.slug ? (
                   <Link
                     href={tenantUrl(`/courses/${enr.slug}`)}
                     className="block w-full py-2 text-center rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
                   >
-                    Complete Payment
-                  </Link>
+                    {t("Complete Payment")}</Link>
                 ) : (
                   <Link
                     href={tenantUrl('/student/course-payments')}
                     className="block w-full py-2 text-center rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
                   >
-                    View Invoice
-                  </Link>
+                    {t("View Invoice")}</Link>
                 )}
               </div>
             );

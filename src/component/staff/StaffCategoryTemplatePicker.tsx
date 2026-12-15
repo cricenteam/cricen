@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiCheck, FiLayers, FiCheckCircle, FiLock } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 interface StaffCategoryTemplatePickerProps {
     category: string;
@@ -21,6 +22,7 @@ export default function StaffCategoryTemplatePicker({
     downloadRoute,
     sampleReplacements = {},
 }: StaffCategoryTemplatePickerProps) {
+  const { t: __t } = useTranslation('common');
     const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [loading, setLoading] = useState(true);
     const [activating, setActivating] = useState(false);
@@ -158,7 +160,7 @@ export default function StaffCategoryTemplatePicker({
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                         <FiLayers className="text-primary dark:text-primary-light" />
-                        <span>{categoryLabel} Templates</span>
+                        <span>{categoryLabel} {__t("Templates")}</span>
                     </h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         {description}
@@ -176,20 +178,19 @@ export default function StaffCategoryTemplatePicker({
                             href={tenantUrl(downloadRoute)}
                             className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium text-xs transition-colors"
                         >
-                            Go to Issue &amp; Download
-                        </Link>
+                            {__t("Go to Issue & Download")}</Link>
                     )}
                 </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-slate-500">Available Templates:</span>
+                    <span className="text-slate-500">{__t("Available Templates")}{":"}</span>
                     <span className="font-mono font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
                         {systemTemplates.length}
                     </span>
                     <span className="text-slate-300 dark:text-slate-700">|</span>
-                    <span className="text-slate-500">Selected Active Template:</span>
+                    <span className="text-slate-500">{__t("Selected Active Template")}{":"}</span>
                     <span className="inline-flex items-center gap-1 font-semibold text-secondary-dark dark:text-secondary-light">
                         <FiCheckCircle className="w-3.5 h-3.5" />
                         {activeTemplate ? activeTemplate.name : 'System Default'}
@@ -210,7 +211,7 @@ export default function StaffCategoryTemplatePicker({
 
                         {systemTemplates.length === 0 ? (
                             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center text-xs text-slate-500">
-                                No developer templates published yet for {categoryLabel}.
+                                {__t("No developer templates published yet for")}{' '}{categoryLabel}.
                             </div>
                         ) : (
                             <div className="space-y-2.5">
@@ -254,8 +255,7 @@ export default function StaffCategoryTemplatePicker({
 
                                                 {isCurrentlyActive && (
                                                     <span className="text-[9px] font-semibold px-2 py-0.5 rounded bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20 shrink-0">
-                                                        Selected
-                                                    </span>
+                                                        {__t("Selected")}</span>
                                                 )}
                                             </div>
 
@@ -271,7 +271,7 @@ export default function StaffCategoryTemplatePicker({
                                                         className="inline-flex items-center gap-1 px-3 py-1 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50"
                                                     >
                                                         <FiCheck className="w-3 h-3" />
-                                                        <span>Select Template</span>
+                                                        <span>{__t("Select Template")}</span>
                                                     </button>
                                                 ) : !isCurrentlyActive ? (
                                                     <button
@@ -281,12 +281,12 @@ export default function StaffCategoryTemplatePicker({
                                                         className="inline-flex items-center gap-1 px-3 py-1 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50"
                                                     >
                                                         <FiCheck className="w-3 h-3" />
-                                                        <span>Select Template</span>
+                                                        <span>{__t("Select Template")}</span>
                                                     </button>
                                                 ) : (
                                                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-secondary/10 text-secondary-dark dark:text-secondary-light font-semibold">
                                                         <FiCheck className="w-3 h-3" />
-                                                        <span>Active Default</span>
+                                                        <span>{__t("Active Default")}</span>
                                                     </span>
                                                 )}
                                             </div>
@@ -315,8 +315,7 @@ export default function StaffCategoryTemplatePicker({
                                                     : 'text-slate-600 dark:text-slate-400'
                                             }`}
                                         >
-                                            Front
-                                        </button>
+                                            {__t("Front")}</button>
                                         <button
                                             type="button"
                                             onClick={() => setPreviewSide('back')}
@@ -326,8 +325,7 @@ export default function StaffCategoryTemplatePicker({
                                                     : 'text-slate-600 dark:text-slate-400'
                                             }`}
                                         >
-                                            Back
-                                        </button>
+                                            {__t("Back")}</button>
                                     </div>
                                 )}
 
@@ -362,7 +360,7 @@ export default function StaffCategoryTemplatePicker({
                                     />
                                 </div>
                             ) : (
-                                <p className="text-xs text-slate-400">Select a template to preview.</p>
+                                <p className="text-xs text-slate-400">{__t("Select a template to preview.")}</p>
                             )}
                         </div>
                     </div>

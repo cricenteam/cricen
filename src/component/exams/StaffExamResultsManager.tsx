@@ -4,12 +4,14 @@ import { toast } from 'react-hot-toast';
 import { FiAward, FiCheckCircle, FiCpu, FiGlobe, FiPrinter, FiEye, FiX } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { printSingleMarkSheet } from 'src/lib/receipts/singleMarkSheet';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StaffExamResultsManager({
   title = 'Examination Results & Marksheets',
 }: {
   title?: string;
 }) {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useTenantWebsite();
   const [exams, setExams] = useState<any[]>([]);
   const [grades, setGrades] = useState<any[]>([]);
@@ -106,30 +108,27 @@ export default function StaffExamResultsManager({
           <h1 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <FiAward className="text-primary" /> {title}
           </h1>
-          <p className="text-xs text-slate-500">Compile GPA, merit rank, publish results, and print official student marksheets.</p>
+          <p className="text-xs text-slate-500">{t("Compile GPA, merit rank, publish results, and print official student marksheets.")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select value={examId} onChange={(e) => setExamId(e.target.value)} className="text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-            <option value="">Select Examination</option>
+            <option value="">{t("Select Examination")}</option>
             {exams.map((ex: any) => (
               <option key={ex.id} value={ex.id}>{ex.name} ({ex.term} • {ex.exam_category || 'offline'})</option>
             ))}
           </select>
           <button onClick={() => handleProcessResults(false)} disabled={processing || !examId} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50">
-            <FiCpu /> Process Mark Sheets
-          </button>
+            <FiCpu /> {t("Process Mark Sheets")}</button>
           <button onClick={() => handlePublish(true)} disabled={processing || !examId} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-secondary hover:bg-secondary-dark text-white cursor-pointer disabled:opacity-50">
-            <FiGlobe /> Publish Results
-          </button>
+            <FiGlobe /> {t("Publish Results")}</button>
           <button onClick={() => handlePublish(false)} disabled={processing || !examId} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50">
-            Unpublish
-          </button>
+            {t("Unpublish")}</button>
         </div>
       </div>
 
       {grades.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2">
-          <span className="font-semibold text-slate-500 mr-1">Active Grading Scale:</span>
+          <span className="font-semibold text-slate-500 mr-1">{t("Active Grading Scale")}{":"}</span>
           {grades.map((g: any) => (
             <span key={g.id} className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">
               {g.grade_name} ({parseFloat(g.point_numeric).toFixed(2)}): {parseFloat(g.mark_from)}-{parseFloat(g.mark_to)}%
@@ -142,22 +141,22 @@ export default function StaffExamResultsManager({
         <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
           <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500">
             <tr>
-              <th className="px-3 py-2.5">Position</th>
-              <th className="px-3 py-2.5">Student</th>
-              <th className="px-3 py-2.5">Scope</th>
-              <th className="px-3 py-2.5 text-center">Subjects</th>
-              <th className="px-3 py-2.5 text-center">Obtained / Total</th>
-              <th className="px-3 py-2.5 text-center">Total Grade &amp; GPA</th>
-              <th className="px-3 py-2.5">Status</th>
-              <th className="px-3 py-2.5">Published</th>
-              <th className="px-3 py-2.5 text-right">Marksheet</th>
+              <th className="px-3 py-2.5">{t("Position")}</th>
+              <th className="px-3 py-2.5">{t("Student")}</th>
+              <th className="px-3 py-2.5">{t("Scope")}</th>
+              <th className="px-3 py-2.5 text-center">{t("Subjects")}</th>
+              <th className="px-3 py-2.5 text-center">{t("Obtained / Total")}</th>
+              <th className="px-3 py-2.5 text-center">{t("Total Grade & GPA")}</th>
+              <th className="px-3 py-2.5">{t("Status")}</th>
+              <th className="px-3 py-2.5">{t("Published")}</th>
+              <th className="px-3 py-2.5 text-right">{t("Marksheet")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {loading ? (
               <tr><td colSpan={9} className="px-3 py-10 text-center"><div className="loader loader-sm mx-auto" /></td></tr>
             ) : results.length === 0 ? (
-              <tr><td colSpan={9} className="px-3 py-10 text-center text-slate-400">No mark sheets processed for this exam yet. Click &quot;Process Mark Sheets&quot; after teachers enter all subject marks.</td></tr>
+              <tr><td colSpan={9} className="px-3 py-10 text-center text-slate-400">{t("No mark sheets processed for this exam yet. Click \"Process Mark Sheets\" after teachers enter all subject marks.")}</td></tr>
             ) : (
               results.map((r: any) => {
                 const studentMarks =
@@ -174,7 +173,7 @@ export default function StaffExamResultsManager({
                     <td className="px-3 py-2 font-mono font-bold">{pos ? `#${pos}` : '—'}</td>
                     <td className="px-3 py-2">
                       <div className="font-semibold text-slate-900 dark:text-white">{r.student_name}</div>
-                      <div className="text-[10px] font-mono text-slate-400">Roll: {r.roll_no || 'N/A'} • Reg: {r.registration_no || 'N/A'}</div>
+                      <div className="text-[10px] font-mono text-slate-400">{t("Roll")}{":"}{' '}{r.roll_no || 'N/A'} {"• "}{t("Reg")}{":"}{' '}{r.registration_no || 'N/A'}</div>
                     </td>
                     <td className="px-3 py-2 text-[11px] text-slate-500">
                       {[r.department_name, r.class_name, r.section_name, r.session_name].filter(Boolean).join(' • ') || 'N/A'}
@@ -193,7 +192,7 @@ export default function StaffExamResultsManager({
                       </span>
                     </td>
                     <td className="px-3 py-2">
-                      {r.is_published ? <FiCheckCircle className="text-secondary-dark dark:text-secondary-light" /> : <span className="text-slate-400">Draft</span>}
+                      {r.is_published ? <FiCheckCircle className="text-secondary-dark dark:text-secondary-light" /> : <span className="text-slate-400">{t("Draft")}</span>}
                     </td>
                     <td className="px-3 py-2 text-right whitespace-nowrap space-x-1.5">
                       <button
@@ -201,8 +200,7 @@ export default function StaffExamResultsManager({
                         onClick={() => setInspectResult({ result: r, marks: studentMarks })}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-primary/40 cursor-pointer"
                       >
-                        <FiEye /> Breakdown
-                      </button>
+                        <FiEye /> {t("Breakdown")}</button>
                       <button
                         onClick={() =>
                           printSingleMarkSheet({
@@ -223,8 +221,7 @@ export default function StaffExamResultsManager({
                         }
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-primary text-white hover:bg-primary-dark cursor-pointer"
                       >
-                        <FiPrinter /> Print
-                      </button>
+                        <FiPrinter /> {t("Print")}</button>
                     </td>
                   </tr>
                 );
@@ -240,10 +237,10 @@ export default function StaffExamResultsManager({
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Subject-wise Result Breakdown — {inspectResult.result?.student_name}
+                  {t("Subject-wise Result Breakdown")}{" —"}{' '}{inspectResult.result?.student_name}
                 </h3>
                 <p className="text-[11px] text-slate-500 font-mono">
-                  Average: {Number(inspectResult.result?.percentage || 0).toFixed(2)}% • GPA: {Number(inspectResult.result?.total_gpa ?? inspectResult.result?.gpa ?? 0).toFixed(2)} • Grade: {inspectResult.result?.total_grade ?? inspectResult.result?.grade_name}
+                  {t("Average")}{":"}{' '}{Number(inspectResult.result?.percentage || 0).toFixed(2)}{"% • "}{t("GPA")}{":"}{' '}{Number(inspectResult.result?.total_gpa ?? inspectResult.result?.gpa ?? 0).toFixed(2)} {"• "}{t("Grade")}{":"}{' '}{inspectResult.result?.total_grade ?? inspectResult.result?.grade_name}
                 </p>
               </div>
               <button type="button" onClick={() => setInspectResult(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
@@ -254,11 +251,11 @@ export default function StaffExamResultsManager({
               <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500">
                   <tr>
-                    <th className="px-3 py-2">Subject</th>
-                    <th className="px-3 py-2 text-center">Obtained</th>
-                    <th className="px-3 py-2 text-center">Full / Pass</th>
-                    <th className="px-3 py-2 text-center">Grade</th>
-                    <th className="px-3 py-2 text-center">Point</th>
+                    <th className="px-3 py-2">{t("Subject")}</th>
+                    <th className="px-3 py-2 text-center">{t("Obtained")}</th>
+                    <th className="px-3 py-2 text-center">{t("Full / Pass")}</th>
+                    <th className="px-3 py-2 text-center">{t("Grade")}</th>
+                    <th className="px-3 py-2 text-center">{t("Point")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -266,7 +263,7 @@ export default function StaffExamResultsManager({
                     <tr key={idx}>
                       <td className="px-3 py-2 font-medium">
                         {sm.subject_name} <span className="text-[10px] font-mono text-slate-400">{sm.subject_code}</span>
-                        {sm.is_optional && <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">Optional</span>}
+                        {sm.is_optional && <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">{t("Optional")}</span>}
                       </td>
                       <td className="px-3 py-2 text-center font-mono font-bold">{sm.is_absent ? 'ABS' : sm.marks_obtained}</td>
                       <td className="px-3 py-2 text-center font-mono">{sm.full_marks} / {sm.pass_marks}</td>

@@ -6,7 +6,9 @@ import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { FiAward, FiSearch, FiCheckCircle, FiUser, FiCalendar, FiLayers, FiArrowRight, FiInfo } from 'react-icons/fi';
 import { motion } from 'framer-motion';
+import useTranslation from 'next-translate/useTranslation';
 function PublicResultsContent() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
     const { getApiEndpoint } = useContext<any>(TenantWebsiteContext) || {};
@@ -104,14 +106,11 @@ function PublicResultsContent() {
       <div className="w-full max-w-4xl mx-auto space-y-8">
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="text-center space-y-2.5 py-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-semibold uppercase tracking-wider">
-            <FiAward className="w-3.5 h-3.5"/> Official Merit Publication
-          </div>
+            <FiAward className="w-3.5 h-3.5"/> {t("Official Merit Publication")}</div>
           <h1 className="font-serif text-3xl sm:text-4xl font-normal text-slate-900 dark:text-white tracking-tight">
-            Admission Intake Merit Results
-          </h1>
+            {t("Admission Intake Merit Results")}</h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-lg mx-auto leading-relaxed">
-            Search candidate merit ranking by Application Tracking Number or Examination Roll Number. Strictly displays verified selected candidates.
-          </p>
+            {t("Search candidate merit ranking by Application Tracking Number or Examination Roll Number. Strictly displays verified selected candidates.")}</p>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-3">
@@ -122,15 +121,14 @@ function PublicResultsContent() {
             </div>
 
             <select value={selectedCircularId} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="input-style w-full sm:w-auto text-xs px-3 py-2.5 font-medium cursor-pointer">
-              <option value="">All Intake Circulars</option>
+              <option value="">{t("All Intake Circulars")}</option>
               {circulars.map((c: any) => (<option key={c.id} value={c.id}>
                   {c.title}
                 </option>))}
             </select>
 
             <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" className="w-full sm:w-auto px-6 py-2.5 bg-primary hover:bg-primary-dark text-white font-medium text-xs rounded-xl shadow-xs hover:shadow-md hover:shadow-primary/20 transition-all cursor-pointer">
-              Check Result
-            </motion.button>
+              {t("Check Result")}</motion.button>
           </form>
         </motion.div>
 
@@ -143,81 +141,73 @@ function PublicResultsContent() {
                     </div>
                     <div>
                       <h3 className="font-serif text-lg font-semibold text-slate-900 dark:text-white">
-                        Congratulations! Candidate Selected
-                      </h3>
+                        {t("Congratulations! Candidate Selected")}</h3>
                       <span className="text-xs text-primary font-medium">
-                        Merit Rank #{searchedCandidate.merit_rank || 1} • {searchedCandidate.merit_score || 0} Points
-                      </span>
+                        {t("Merit Rank #")}{searchedCandidate.merit_rank || 1} • {searchedCandidate.merit_score || 0} {t("Points")}</span>
                     </div>
                   </div>
 
                   <span className="px-3.5 py-1 bg-primary text-white text-[10px] font-semibold uppercase rounded-full self-start sm:self-center tracking-wider">
-                    OFFICIALLY QUALIFIED
-                  </span>
+                    {t("OFFICIALLY QUALIFIED")}</span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                   <div>
-                    <span className="text-[10px] uppercase text-slate-400 font-semibold block">Candidate</span>
+                    <span className="text-[10px] uppercase text-slate-400 font-semibold block">{t("Candidate")}</span>
                     <span className="font-semibold text-slate-900 dark:text-white text-sm">{searchedCandidate.applicant_name}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase text-slate-400 font-semibold block">Application Tracking</span>
+                    <span className="text-[10px] uppercase text-slate-400 font-semibold block">{t("Application Tracking")}</span>
                     <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{searchedCandidate.application_no}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase text-slate-400 font-semibold block">Roll Number</span>
+                    <span className="text-[10px] uppercase text-slate-400 font-semibold block">{t("Roll Number")}</span>
                     <span className="font-mono font-bold text-primary">{searchedCandidate.roll_no || 'Assigned'}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase text-slate-400 font-semibold block">Intake Session</span>
+                    <span className="text-[10px] uppercase text-slate-400 font-semibold block">{t("Intake Session")}</span>
                     <span className="font-semibold text-slate-800 dark:text-slate-200">{searchedCandidate.session_name || 'Academic'}</span>
                   </div>
                 </div>
 
                 <div className="p-4 bg-primary/10 rounded-xl border border-primary/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-800 dark:text-slate-200 leading-relaxed">
                   <div>
-                    <strong>Selected on Official Merit List</strong>
+                    <strong>{t("Selected on Official Merit List")}</strong>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-                      Sign in to the Applicant Portal to view your admission status, any assigned admission fee, and Student Portal activation instructions.
-                    </p>
+                      {t("Sign in to the Applicant Portal to view your admission status, any assigned admission fee, and Student Portal activation instructions.")}</p>
                   </div>
                   <Link href="/applicant" className="shrink-0 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 self-start sm:self-center">
-                    <span>Open Applicant Portal</span>
+                    <span>{t("Open Applicant Portal")}</span>
                     <FiArrowRight className="w-3.5 h-3.5"/>
                   </Link>
                 </div>
               </div>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-8 text-center space-y-3 shadow-xs">
                 <FiInfo className="w-8 h-8 text-primary mx-auto"/>
                 <h4 className="font-serif text-base font-semibold text-slate-900 dark:text-white">
-                  No Published Merit Result Found
-                </h4>
+                  {t("No Published Merit Result Found")}</h4>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                  No selected publication record was found matching &quot;{query}&quot;. Results strictly display candidates who have been officially approved and published by academic administration.
-                </p>
+                  {t("No selected publication record was found matching")}{" \""}{query}{"\". "}{t("Results strictly display candidates who have been officially approved and published by academic administration")}{"."}</p>
               </div>)}
           </div>)}
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
           <div className="p-5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
             <h3 className="font-serif text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <FiAward className="text-primary w-4 h-4"/> Published Merit Ranking List
-            </h3>
+              <FiAward className="text-primary w-4 h-4"/> {t("Published Merit Ranking List")}</h3>
             <span className="text-xs text-slate-400 font-mono">
-              {results.length} Selected Candidates
-            </span>
+              {results.length} {t("Selected Candidates")}</span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-100/70 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800 text-slate-500 uppercase text-[10px] font-semibold tracking-wider">
                 <tr>
-                  <th className="py-3.5 px-4">Merit Rank</th>
-                  <th className="py-3.5 px-4">Candidate Name</th>
-                  <th className="py-3.5 px-4">Roll / Application No</th>
-                  <th className="py-3.5 px-4">Target Class & Session</th>
-                  <th className="py-3.5 px-4">Merit Score</th>
-                  <th className="py-3.5 px-4 text-right">Selection Status</th>
+                  <th className="py-3.5 px-4">{t("Merit Rank")}</th>
+                  <th className="py-3.5 px-4">{t("Candidate Name")}</th>
+                  <th className="py-3.5 px-4">{t("Roll / Application No")}</th>
+                  <th className="py-3.5 px-4">{t("Target Class & Session")}</th>
+                  <th className="py-3.5 px-4">{t("Merit Score")}</th>
+                  <th className="py-3.5 px-4 text-right">{t("Selection Status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-slate-700 dark:text-slate-300">
@@ -229,8 +219,7 @@ function PublicResultsContent() {
                     </td>
                   </tr>) : results.length === 0 ? (<tr>
                     <td colSpan={6} className="text-center py-10 text-slate-400">
-                      No results have been published for this intake yet. Please check back later.
-                    </td>
+                      {t("No results have been published for this intake yet. Please check back later.")}</td>
                   </tr>) : (results.map((res: any, idx: any) => (<tr key={res.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
                       <td className="py-3.5 px-4 font-mono font-bold text-primary text-sm">
                         #{res.merit_rank || idx + 1}
@@ -251,8 +240,7 @@ function PublicResultsContent() {
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         <span className="inline-block px-3 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-primary/10 text-primary border border-primary/20">
-                          SELECTED
-                        </span>
+                          {t("SELECTED")}</span>
                       </td>
                     </tr>)))}
               </tbody>

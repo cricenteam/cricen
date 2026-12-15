@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { useCreator } from '../layout';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function CreatorUpdatesPage() {
+  const { t } = useTranslation('common');
   const { updates = [], refetch } = useCreator();
   const [markingId, setMarkingId] = useState<number | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
@@ -49,16 +51,14 @@ export default function CreatorUpdatesPage() {
       <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-medium text-slate-900">Platform Updates & Changelog</h1>
+            <h1 className="text-base font-medium text-slate-900">{t("Platform Updates & Changelog")}</h1>
             {unreadCount > 0 && (
               <span className="px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/25 text-[10px] font-medium">
-                {unreadCount} new
-              </span>
+                {unreadCount} {t("new")}</span>
             )}
           </div>
           <p className="text-slate-500 text-xs mt-0.5">
-            New features, platform improvements, and release announcements delivered directly to your account.
-          </p>
+            {t("New features, platform improvements, and release announcements delivered directly to your account.")}</p>
         </div>
 
         {unreadCount > 0 && (
@@ -75,8 +75,7 @@ export default function CreatorUpdatesPage() {
 
       {updates.length === 0 ? (
         <div className="p-8 rounded bg-white border border-slate-200 text-center text-xs text-slate-400">
-          No platform update entries posted yet.
-        </div>
+          {t("No platform update entries posted yet.")}</div>
       ) : (
         <div className="space-y-3">
           {updates.map((up: any) => (
@@ -104,8 +103,7 @@ export default function CreatorUpdatesPage() {
                   {!up.is_read ? (
                     <>
                       <span className="text-[10px] font-medium px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/25">
-                        New
-                      </span>
+                        {t("New")}</span>
                       <button
                         type="button"
                         disabled={markingId === up.id}
@@ -117,8 +115,7 @@ export default function CreatorUpdatesPage() {
                     </>
                   ) : (
                     <span className="text-[10px] font-normal px-2 py-0.5 rounded border bg-slate-50 text-slate-500 border-slate-200">
-                      Read
-                    </span>
+                      {t("Read")}</span>
                   )}
                 </div>
               </div>

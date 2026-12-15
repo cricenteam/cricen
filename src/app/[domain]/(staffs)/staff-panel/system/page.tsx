@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 const INSTITUTION_TYPES = [
   { value: 'school', label: 'School' },
@@ -223,6 +224,7 @@ function hydrateProfileState(w: any) {
 }
 
 export default function SystemManagementPage() {
+  const { t: __t } = useTranslation('common');
   const routeParams: any = useParams();
   const router = useRouter();
   const tenantCtx: any = React.useContext(TenantWebsiteContext);
@@ -460,7 +462,7 @@ export default function SystemManagementPage() {
   if (loading) {
     return (
       <div className="w-full py-20 flex flex-col items-center justify-center">
-        <div className="loader loader-md" role="status" aria-label="Loading" />
+        <div className="loader loader-md" role="status" aria-label={__t("Loading")} />
       </div>
     );
   }
@@ -472,8 +474,7 @@ export default function SystemManagementPage() {
           {loadError.status === 403 ? 'Access Restricted' : 'System Load Error'}
         </div>
         <h2 className="text-base font-bold text-slate-900 dark:text-white">
-          Unable to Load System &amp; Architecture Studio
-        </h2>
+          {__t("Unable to Load System & Architecture Studio")}</h2>
         <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{loadError.message}</p>
         <div className="flex items-center justify-center gap-2 pt-2">
           <button
@@ -481,14 +482,12 @@ export default function SystemManagementPage() {
             onClick={loadSystemData}
             className="px-4 py-2 rounded text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
           >
-            Retry
-          </button>
+            {__t("Retry")}</button>
           <Link
             href={domain ? `/${domain}/staff-panel` : '/staff-panel'}
             className="px-4 py-2 rounded text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
-            Back to Dashboard
-          </Link>
+            {__t("Back to Dashboard")}</Link>
         </div>
       </div>
     );
@@ -505,8 +504,7 @@ export default function SystemManagementPage() {
         <div className="p-3.5 rounded text-xs bg-primary/10 border border-primary/25 text-primary flex items-center justify-between shadow-xs">
           <span className="font-medium">{toastMessage}</span>
           <button onClick={() => setToastMessage(null)} className="text-[10px] font-mono cursor-pointer hover:underline">
-            DISMISS
-          </button>
+            {__t("DISMISS")}</button>
         </div>
       )}
 
@@ -514,8 +512,7 @@ export default function SystemManagementPage() {
         <div className="p-3.5 rounded text-xs bg-secondary/10 border border-secondary/25 text-secondary flex items-center justify-between shadow-xs">
           <span className="font-medium">{toastError}</span>
           <button onClick={() => setToastError(null)} className="text-[10px] font-mono cursor-pointer hover:underline">
-            DISMISS
-          </button>
+            {__t("DISMISS")}</button>
         </div>
       )}
 
@@ -535,13 +532,12 @@ export default function SystemManagementPage() {
                 </span>
                 {profileForm.is_maintenance_mode && (
                   <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/25">
-                    Maintenance Mode
-                  </span>
+                    {__t("Maintenance Mode")}</span>
                 )}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Slug: <span className="font-mono text-slate-700 dark:text-slate-300">{website.slug}</span> | Subdomain:{' '}
-                <span className="font-mono text-slate-700 dark:text-slate-300">{website.subdomain || website.slug}</span> | Plan:{' '}
+                {__t("Slug")}{":"}{' '}<span className="font-mono text-slate-700 dark:text-slate-300">{website.slug}</span> {"| "}{__t("Subdomain")}{":"}{' '}
+                <span className="font-mono text-slate-700 dark:text-slate-300">{website.subdomain || website.slug}</span> {"| "}{__t("Plan")}{":"}{' '}
                 <span className="font-semibold text-slate-700 dark:text-slate-300">{website.package_name || 'Standard'}</span>
               </p>
             </div>
@@ -553,8 +549,7 @@ export default function SystemManagementPage() {
               onClick={loadSystemData}
               className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
             >
-              Refresh Data
-            </button>
+              {__t("Refresh Data")}</button>
           </div>
         </div>
       </div>
@@ -587,19 +582,16 @@ export default function SystemManagementPage() {
         <div className="space-y-4">
           {!canEditAcademic && (
             <div className="p-3 rounded text-xs bg-secondary/10 border border-secondary/25 text-secondary">
-              View-only mode: Your staff permissions do not allow modifying Academic Hierarchy settings.
-            </div>
+              {__t("View-only mode: Your staff permissions do not allow modifying Academic Hierarchy settings.")}</div>
           )}
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Modular Student Management Architecture
-                </h3>
+                  {__t("Modular Student Management Architecture")}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Choose the academic hierarchy model that matches your institution&apos;s workflow. Forms, admissions, and student rosters automatically adapt to your chosen model.
-                </p>
+                  {__t("Choose the academic hierarchy model that matches your institution's workflow. Forms, admissions, and student rosters automatically adapt to your chosen model.")}</p>
               </div>
               <button
                 type="button"
@@ -633,8 +625,7 @@ export default function SystemManagementPage() {
                         </span>
                         {isSelected && (
                           <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">
-                            ACTIVE
-                          </span>
+                            {__t("ACTIVE")}</span>
                         )}
                       </div>
                       <h4 className="text-sm font-bold text-slate-900 dark:text-white">{preset.title}</h4>
@@ -645,8 +636,7 @@ export default function SystemManagementPage() {
 
                     <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
                       <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
-                        Data Flow Hierarchy
-                      </p>
+                        {__t("Data Flow Hierarchy")}</p>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {preset.path.map((node, nIdx) => (
                           <React.Fragment key={nIdx}>
@@ -654,7 +644,7 @@ export default function SystemManagementPage() {
                               {node}
                             </span>
                             {nIdx < preset.path.length - 1 && (
-                              <span className="text-slate-400 text-xs font-bold">&gt;</span>
+                              <span className="text-slate-400 text-xs font-bold">{__t("&gt")}{";"}</span>
                             )}
                           </React.Fragment>
                         ))}
@@ -679,16 +669,14 @@ export default function SystemManagementPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-slate-900 dark:text-white">Custom Toggle Mode</h4>
+                      <h4 className="text-xs font-bold text-slate-900 dark:text-white">{__t("Custom Toggle Mode")}</h4>
                       {hierarchyConfig.hierarchy_type === 'CUSTOM' && (
                         <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">
-                          ACTIVE
-                        </span>
+                          {__t("ACTIVE")}</span>
                       )}
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Enable or disable individual academic dimensions and designate which are mandatory during registrations.
-                    </p>
+                      {__t("Enable or disable individual academic dimensions and designate which are mandatory during registrations.")}</p>
                   </div>
                 </div>
               </div>
@@ -698,14 +686,12 @@ export default function SystemManagementPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-                    Hierarchy Dimensions, Primary Point &amp; Mandatory Rules
-                  </h4>
+                    {__t("Hierarchy Dimensions, Primary Point & Mandatory Rules")}</h4>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    Select active academic dimensions and designate one enabled dimension as the institution&apos;s Primary Point.
-                  </p>
+                    {__t("Select active academic dimensions and designate one enabled dimension as the institution's Primary Point.")}</p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-[11px] font-medium shrink-0">
-                  <span>Primary Point:</span>
+                  <span>{__t("Primary Point")}{":"}</span>
                   <span className="font-semibold">
                     {hierarchyConfig.labels?.[hierarchyConfig.primary_col] || hierarchyConfig.primary_col || 'Class'}
                   </span>
@@ -734,8 +720,7 @@ export default function SystemManagementPage() {
                           <span className="text-xs font-semibold text-slate-800 dark:text-white truncate">{customLabel}</span>
                           {isPrimary && (
                             <span className="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[9px] font-medium uppercase shrink-0">
-                              Primary
-                            </span>
+                              {__t("Primary")}</span>
                           )}
                         </div>
                         <input
@@ -760,8 +745,7 @@ export default function SystemManagementPage() {
                             className="text-blue-600 w-3.5 h-3.5 cursor-pointer disabled:opacity-40"
                           />
                           <span className={isPrimary ? 'text-blue-700 dark:text-blue-300 font-medium' : ''}>
-                            Primary Point
-                          </span>
+                            {__t("Primary Point")}</span>
                         </label>
                         <label className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">
                           <input
@@ -784,19 +768,16 @@ export default function SystemManagementPage() {
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
               <div>
                 <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                  Custom Academic Terminology
-                </h4>
+                  {__t("Custom Academic Terminology")}</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Customize the labels displayed across the staff panel, student portal, and admission forms.
-                </p>
+                  {__t("Customize the labels displayed across the staff panel, student portal, and admission forms.")}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {(['department', 'session', 'semester', 'class', 'section'] as const).map((fieldKey) => (
                   <div key={fieldKey}>
                     <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1 capitalize">
-                      {fieldKey} Label
-                    </label>
+                      {fieldKey} {__t("Label")}</label>
                     <input
                       type="text"
                       disabled={!canEditAcademic}
@@ -827,17 +808,15 @@ export default function SystemManagementPage() {
         <div className="space-y-4">
           {!canEditSystem && (
             <div className="p-3 rounded text-xs bg-secondary/10 border border-secondary/25 text-secondary">
-              View-only mode: Your staff permissions do not allow modifying Institutional Profile settings.
-            </div>
+              {__t("View-only mode: Your staff permissions do not allow modifying Institutional Profile settings.")}</div>
           )}
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Institutional Identity &amp; Contact</h3>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Institutional Identity & Contact")}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Official accreditation, address, and profile data displayed on the institutional site and receipts.
-                </p>
+                  {__t("Official accreditation, address, and profile data displayed on the institutional site and receipts.")}</p>
               </div>
               <button
                 type="button"
@@ -852,7 +831,7 @@ export default function SystemManagementPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Institution Name <span className="text-secondary">*</span>
+                  {__t("Institution Name")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input
                   type="text"
@@ -866,8 +845,7 @@ export default function SystemManagementPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Institution Category
-                </label>
+                  {__t("Institution Category")}</label>
                 <select
                   name="institution_type"
                   disabled={!canEditSystem}
@@ -885,8 +863,7 @@ export default function SystemManagementPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  EIIN / Accreditation Code
-                </label>
+                  {__t("EIIN / Accreditation Code")}</label>
                 <input
                   type="text"
                   name="eiin_number"
@@ -899,8 +876,7 @@ export default function SystemManagementPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Accounting &amp; Fees Currency
-                </label>
+                  {__t("Accounting & Fees Currency")}</label>
                 <select
                   name="currency"
                   disabled={!canEditSystem}
@@ -918,8 +894,7 @@ export default function SystemManagementPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Contact Email
-                </label>
+                  {__t("Contact Email")}</label>
                 <input
                   type="email"
                   name="contact_email"
@@ -932,8 +907,7 @@ export default function SystemManagementPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Contact Phone
-                </label>
+                  {__t("Contact Phone")}</label>
                 <input
                   type="text"
                   name="contact_phone"
@@ -947,8 +921,7 @@ export default function SystemManagementPage() {
 
             <div>
               <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Campus Physical Address
-              </label>
+                {__t("Campus Physical Address")}</label>
               <textarea
                 name="address"
                 rows={2}
@@ -961,8 +934,7 @@ export default function SystemManagementPage() {
 
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
               <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2">
-                Social Media Channels
-              </h4>
+                {__t("Social Media Channels")}</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                 {[
                   { name: 'facebook_url', label: 'Facebook URL' },
@@ -1004,31 +976,28 @@ export default function SystemManagementPage() {
         <div className="space-y-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Institutional Domains &amp; Routing</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Institutional Domains & Routing")}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                The primary hostnames assigned to your institutional campus.
-              </p>
+                {__t("The primary hostnames assigned to your institutional campus.")}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase text-slate-400">Default Subdomain</span>
+                  <span className="text-[10px] font-bold uppercase text-slate-400">{__t("Default Subdomain")}</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/15 text-primary">
-                    ROUTING ACTIVE
-                  </span>
+                    {__t("ROUTING ACTIVE")}</span>
                 </div>
                 <p className="text-sm font-mono font-bold text-slate-900 dark:text-white">
                   {website.subdomain || website.slug}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Built-in institutional root access for this campus.
-                </p>
+                  {__t("Built-in institutional root access for this campus.")}</p>
               </div>
 
               <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase text-slate-400">Custom Domain</span>
+                  <span className="text-[10px] font-bold uppercase text-slate-400">{__t("Custom Domain")}</span>
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                       website.custom_domain
@@ -1043,8 +1012,7 @@ export default function SystemManagementPage() {
                   {website.custom_domain || 'None (Using Subdomain)'}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  CNAME pointer configured at institutional DNS registrar.
-                </p>
+                  {__t("CNAME pointer configured at institutional DNS registrar.")}</p>
               </div>
             </div>
 
@@ -1057,10 +1025,10 @@ export default function SystemManagementPage() {
                   <table className="w-full text-left text-xs">
                     <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 font-semibold uppercase text-[10px]">
                       <tr>
-                        <th className="py-2.5 px-3">Domain</th>
-                        <th className="py-2.5 px-3">Type</th>
-                        <th className="py-2.5 px-3">Primary</th>
-                        <th className="py-2.5 px-3">Verified</th>
+                        <th className="py-2.5 px-3">{__t("Domain")}</th>
+                        <th className="py-2.5 px-3">{__t("Type")}</th>
+                        <th className="py-2.5 px-3">{__t("Primary")}</th>
+                        <th className="py-2.5 px-3">{__t("Verified")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1097,19 +1065,16 @@ export default function SystemManagementPage() {
         <div className="space-y-4">
           {!canEditSystem && (
             <div className="p-3 rounded text-xs bg-secondary/10 border border-secondary/25 text-secondary">
-              View-only mode: Your staff permissions do not allow modifying Appearance or Maintenance settings.
-            </div>
+              {__t("View-only mode: Your staff permissions do not allow modifying Appearance or Maintenance settings.")}</div>
           )}
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Appearance, Colors &amp; Maintenance
-                </h3>
+                  {__t("Appearance, Colors & Maintenance")}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Customize institution brand identity, color themes, logo/favicon, and public availability mode.
-                </p>
+                  {__t("Customize institution brand identity, color themes, logo/favicon, and public availability mode.")}</p>
               </div>
               <button
                 type="button"
@@ -1123,8 +1088,7 @@ export default function SystemManagementPage() {
 
             <div className="space-y-3">
               <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                Primary Brand Accent Color
-              </label>
+                {__t("Primary Brand Accent Color")}</label>
               <div className="flex flex-wrap items-center gap-2">
                 {PRESET_COLORS.map((color) => (
                   <button
@@ -1147,8 +1111,7 @@ export default function SystemManagementPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Primary Color Hex
-                  </label>
+                    {__t("Primary Color Hex")}</label>
                   <div className="flex items-center gap-2">
                     <input
                       type="color"
@@ -1170,8 +1133,7 @@ export default function SystemManagementPage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Secondary Color Hex
-                  </label>
+                    {__t("Secondary Color Hex")}</label>
                   <div className="flex items-center gap-2">
                     <input
                       type="color"
@@ -1193,8 +1155,7 @@ export default function SystemManagementPage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Portal Theme Preset
-                  </label>
+                    {__t("Portal Theme Preset")}</label>
                   <select
                     name="theme"
                     disabled={!canEditSystem}
@@ -1214,13 +1175,12 @@ export default function SystemManagementPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Logo URL
-                  </label>
+                    {__t("Logo URL")}</label>
                   <input
                     type="text"
                     name="logo"
                     disabled={!canEditSystem}
-                    placeholder="https://..."
+                    placeholder={__t("https://...")}
                     value={profileForm.logo}
                     onChange={handleProfileChange}
                     className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
@@ -1229,13 +1189,12 @@ export default function SystemManagementPage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Favicon URL
-                  </label>
+                    {__t("Favicon URL")}</label>
                   <input
                     type="text"
                     name="favicon"
                     disabled={!canEditSystem}
-                    placeholder="https://..."
+                    placeholder={__t("https://...")}
                     value={profileForm.favicon}
                     onChange={handleProfileChange}
                     className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
@@ -1246,8 +1205,7 @@ export default function SystemManagementPage() {
 
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
               <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                Platform Maintenance Mode
-              </h4>
+                {__t("Platform Maintenance Mode")}</h4>
               <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-800 dark:text-slate-200">
                 <input
                   type="checkbox"
@@ -1262,8 +1220,7 @@ export default function SystemManagementPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Maintenance Notice for Visitors
-                </label>
+                  {__t("Maintenance Notice for Visitors")}</label>
                 <textarea
                   name="maintenance_message"
                   rows={2}
@@ -1295,11 +1252,9 @@ export default function SystemManagementPage() {
             <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Subscribed Package &amp; Enabled Modules
-                </h3>
+                  {__t("Subscribed Package & Enabled Modules")}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Plan boundaries and accessible feature scopes available to your institution.
-                </p>
+                  {__t("Plan boundaries and accessible feature scopes available to your institution.")}</p>
               </div>
               <div className="flex items-center gap-2 self-start sm:self-auto">
                 {website.subscription_status && (
@@ -1316,28 +1271,28 @@ export default function SystemManagementPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Max Students</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Max Students")}</span>
                 <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
                   {website.package_max_students || 'Unlimited'}
                 </p>
               </div>
 
               <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Max Teachers</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Max Teachers")}</span>
                 <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
                   {website.package_max_teachers || 'Unlimited'}
                 </p>
               </div>
 
               <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Max Staff</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Max Staff")}</span>
                 <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
                   {website.package_max_staff || 'Unlimited'}
                 </p>
               </div>
 
               <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Storage Limit</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Storage Limit")}</span>
                 <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
                   {website.package_max_storage_mb ? `${website.package_max_storage_mb} MB` : 'Unlimited'}
                 </p>
@@ -1371,10 +1326,9 @@ export default function SystemManagementPage() {
         <div className="space-y-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Direct Institutional Portals</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Direct Institutional Portals")}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Quick entry points for students, applicants, faculty, staff, and officers on this campus domain.
-              </p>
+                {__t("Quick entry points for students, applicants, faculty, staff, and officers on this campus domain.")}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1435,8 +1389,7 @@ export default function SystemManagementPage() {
                       rel="noopener noreferrer"
                       className="px-3 py-1.5 rounded text-xs bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 font-medium"
                     >
-                      Open Portal
-                    </a>
+                      {__t("Open Portal")}</a>
                   </div>
                 </div>
               ))}

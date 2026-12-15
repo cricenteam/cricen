@@ -5,8 +5,10 @@ import Link from 'next/link';
 import CreatorAuthLayout from 'src/component/marketing/creator/CreatorAuthLayout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { Context } from 'src/component/helper/Context';
+import useTranslation from 'next-translate/useTranslation';
 
 function CreatorVerifyContent() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const searchParams = useSearchParams();
     const tokenParam = searchParams.get('token') || searchParams.get('code') || '';
@@ -174,13 +176,12 @@ function CreatorVerifyContent() {
                 {success ? (
                     <div className="space-y-4 py-2">
                         <div className="space-y-1">
-                            <span className="text-xs uppercase tracking-wider text-primary font-medium">Verified</span>
+                            <span className="text-xs uppercase tracking-wider text-primary font-medium">{t("Verified")}</span>
                             <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
                                 {alreadyVerified ? 'Account Already Verified' : 'Account Confirmed'}
                             </h1>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                                Your creator account is fully verified and active. Redirecting to your Creator Studio...
-                            </p>
+                                {t("Your creator account is fully verified and active. Redirecting to your Creator Studio...")}</p>
                         </div>
 
                         <div className="pt-2">
@@ -189,15 +190,13 @@ function CreatorVerifyContent() {
                                     href={`/creator/${creatorId}`}
                                     className="w-full block py-2.5 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs sm:text-sm font-medium text-center transition-colors shadow-2xs"
                                 >
-                                    Enter Creator Studio
-                                </Link>
+                                    {t("Enter Creator Studio")}</Link>
                             ) : (
                                 <Link
                                     href="/creator/login"
                                     className="w-full block py-2.5 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs sm:text-sm font-medium text-center transition-colors shadow-2xs"
                                 >
-                                    Proceed to Login
-                                </Link>
+                                    {t("Proceed to Login")}</Link>
                             )}
                         </div>
                     </div>
@@ -205,11 +204,9 @@ function CreatorVerifyContent() {
                     <div className="space-y-4">
                         <div className="space-y-1">
                             <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                                Account Verification
-                            </h1>
+                                {t("Account Verification")}</h1>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                                Enter your registered email or phone and the 6-digit confirmation code.
-                            </p>
+                                {t("Enter your registered email or phone and the 6-digit confirmation code.")}</p>
                         </div>
 
                         {resendMsg && (
@@ -227,8 +224,7 @@ function CreatorVerifyContent() {
                         <form onSubmit={handleManualVerify} className="space-y-3.5">
                             <div>
                                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                                    Email or Phone Number *
-                                </label>
+                                    {t("Email or Phone Number")}{" *"}</label>
                                 <input
                                     type="text"
                                     required
@@ -240,8 +236,7 @@ function CreatorVerifyContent() {
 
                             <div>
                                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                                    6-Digit Verification Code *
-                                </label>
+                                    {t("6-Digit Verification Code")}{" *"}</label>
                                 <input
                                     type="text"
                                     required
@@ -274,8 +269,7 @@ function CreatorVerifyContent() {
 
                         <div className="text-center pt-1">
                             <Link href="/creator/login" className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
-                                Back to Login
-                            </Link>
+                                {t("Back to Login")}</Link>
                         </div>
                     </div>
                 )}

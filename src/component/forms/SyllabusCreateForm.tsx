@@ -2,7 +2,9 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import { FiPlusCircle, FiFileText, FiLink, FiLayers, FiBook } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 const SyllabusCreateForm = ({ initialClassId = '', onSuccess, onCancel }: any) => {
+  const { t } = useTranslation('common');
     const [classes, setClasses] = useState<any>([]);
     const [subjects, setSubjects] = useState<any>([]);
     const [name, setName] = useState<any>('');
@@ -78,17 +80,15 @@ const SyllabusCreateForm = ({ initialClassId = '', onSuccess, onCancel }: any) =
     }
     return (<div className="w-full bg-white border border-slate-100 rounded-3xl p-6 md:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.02)] animate-fade-up">
       <h2 className="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
-        <FiPlusCircle className="text-primary"/> Create Syllabus Entry
-      </h2>
+        <FiPlusCircle className="text-primary"/> {t("Create Syllabus Entry")}</h2>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiLayers className="text-slate-400"/> Class
-            </label>
+              <FiLayers className="text-slate-400"/> {t("Class")}</label>
             <select required value={classId} onChange={(e: any) => setClassId(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5">
-              <option value="">Select Class...</option>
+              <option value="">{t("Select Class...")}</option>
               {classes.map((c: any) => (<option key={c.id} value={c.id}>
                   {c.name}
                 </option>))}
@@ -97,10 +97,9 @@ const SyllabusCreateForm = ({ initialClassId = '', onSuccess, onCancel }: any) =
 
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiBook className="text-slate-400"/> Subject
-            </label>
+              <FiBook className="text-slate-400"/> {t("Subject")}</label>
             <select required value={subjectId} onChange={(e: any) => setSubjectId(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5">
-              <option value="">Select Subject...</option>
+              <option value="">{t("Select Subject...")}</option>
               {subjects.map((sub: any) => (<option key={sub.id} value={sub.id}>
                   {sub.name} ({sub.code})
                 </option>))}
@@ -111,30 +110,26 @@ const SyllabusCreateForm = ({ initialClassId = '', onSuccess, onCancel }: any) =
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiFileText className="text-slate-400"/> Syllabus Name
-            </label>
+              <FiFileText className="text-slate-400"/> {t("Syllabus Name")}</label>
             <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-55 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 bg-slate-50"/>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiFileText className="text-slate-400"/> Syllabus Title / Term
-            </label>
+              <FiFileText className="text-slate-400"/> {t("Syllabus Title / Term")}</label>
             <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-55 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 bg-slate-50"/>
           </div>
         </div>
 
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-            <FiLink className="text-slate-400"/> Syllabus Link / Document URL
-          </label>
+            <FiLink className="text-slate-400"/> {t("Syllabus Link / Document URL")}</label>
           <input type="url" required value={link} onChange={(e: any) => setLink(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-55 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 bg-slate-50"/>
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
           <button type="button" onClick={onCancel} disabled={submitting} className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-semibold rounded-xl transition-all duration-150 cursor-pointer disabled:opacity-60">
-            Cancel
-          </button>
+            {t("Cancel")}</button>
           <button type="submit" disabled={submitting} className="px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl shadow-xs transition-all duration-150 cursor-pointer flex items-center gap-2 disabled:opacity-60">
             {submitting ? 'Creating...' : 'Save Syllabus'}
           </button>

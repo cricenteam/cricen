@@ -15,10 +15,12 @@ import {
   FiShield,
 } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 const EXEC_ROLES = new Set(['moderator', 'president', 'vice_president', 'general_secretary', 'secretary', 'treasurer', 'executive', 'lead']);
 
 export default function StudentClubsPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState<boolean>(true);
   const [clubs, setClubs] = useState<any[]>([]);
@@ -132,12 +134,10 @@ export default function StudentClubsPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary dark:text-primary-light text-[11px] font-bold mb-1.5">
-            <FiAward className="text-xs" /> Student Activities &amp; Societies
-          </span>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Campus Clubs &amp; Societies</h1>
+            <FiAward className="text-xs" /> {t("Student Activities & Societies")}</span>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">{t("Campus Clubs & Societies")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Join active student societies, read club notices &amp; news, and collaborate inside member chat boxes.
-          </p>
+            {t("Join active student societies, read club notices & news, and collaborate inside member chat boxes.")}</p>
         </div>
 
         {isExecutiveOrMod && (
@@ -145,8 +145,7 @@ export default function StudentClubsPage() {
             href={tenantUrl ? tenantUrl('/student/clubs/moderator') : '/student/clubs/moderator'}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold shrink-0"
           >
-            <FiShield /> Student Moderator Desk
-          </Link>
+            <FiShield /> {t("Student Moderator Desk")}</Link>
         )}
       </div>
 
@@ -185,8 +184,7 @@ export default function StudentClubsPage() {
             activeTab === 'chat' ? 'bg-primary text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
           }`}
         >
-          <FiMessageSquare /> Club Chat
-        </button>
+          <FiMessageSquare /> {t("Club Chat")}</button>
       </div>
 
       {activeTab === 'directory' && (
@@ -211,7 +209,7 @@ export default function StudentClubsPage() {
                   </div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">{club.name}</h3>
                   {club.moderator_name && (
-                    <p className="text-[11px] text-slate-500">Moderator: {club.moderator_name}</p>
+                    <p className="text-[11px] text-slate-500">{t("Moderator")}{":"}{' '}{club.moderator_name}</p>
                   )}
                   {club.description && (
                     <div
@@ -223,8 +221,7 @@ export default function StudentClubsPage() {
 
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <span className="text-xs text-slate-500 flex items-center gap-1">
-                    <FiUsers className="text-primary" /> {club.total_members || 0} Members
-                  </span>
+                    <FiUsers className="text-primary" /> {club.total_members || 0} {t("Members")}</span>
 
                   {isMember ? (
                     <button
@@ -232,16 +229,14 @@ export default function StudentClubsPage() {
                       onClick={() => handleLeave(club.id)}
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary cursor-pointer"
                     >
-                      <FiLogOut className="text-xs" /> Leave
-                    </button>
+                      <FiLogOut className="text-xs" /> {t("Leave")}</button>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleJoin(club.id)}
                       className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
                     >
-                      <FiPlus className="text-xs" /> Join Club
-                    </button>
+                      <FiPlus className="text-xs" /> {t("Join Club")}</button>
                   )}
                 </div>
               </div>
@@ -254,8 +249,7 @@ export default function StudentClubsPage() {
         <div className="space-y-3">
           {notices.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-xs text-slate-500">
-              No notices from your joined clubs yet.
-            </div>
+              {t("No notices from your joined clubs yet.")}</div>
           ) : (
             notices.map((n: any) => (
               <div
@@ -287,8 +281,7 @@ export default function StudentClubsPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {news.length === 0 ? (
             <div className="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-xs text-slate-500">
-              No news articles from your joined clubs yet.
-            </div>
+              {t("No news articles from your joined clubs yet.")}</div>
           ) : (
             news.map((item: any) => (
               <div
@@ -317,11 +310,11 @@ export default function StudentClubsPage() {
       {activeTab === 'chat' && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
           {myClubs.length === 0 ? (
-            <p className="text-xs text-slate-500 text-center py-8">Join a club first to participate in club chats.</p>
+            <p className="text-xs text-slate-500 text-center py-8">{t("Join a club first to participate in club chats.")}</p>
           ) : (
             <>
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Club Discussion Room</h3>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Club Discussion Room")}</h3>
                 <select
                   value={selectedChatClubId}
                   onChange={(e) => {
@@ -340,7 +333,7 @@ export default function StudentClubsPage() {
 
               <div className="h-72 overflow-y-auto p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 space-y-2.5">
                 {chatMessages.length === 0 ? (
-                  <p className="text-xs text-slate-400 text-center py-10">No messages yet. Start the conversation.</p>
+                  <p className="text-xs text-slate-400 text-center py-10">{t("No messages yet. Start the conversation.")}</p>
                 ) : (
                   chatMessages.map((msg: any) => (
                     <div key={msg.id} className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs space-y-0.5">
@@ -363,7 +356,7 @@ export default function StudentClubsPage() {
                   type="text"
                   value={chatText}
                   onChange={(e) => setChatText(e.target.value)}
-                  placeholder="Write a message to your club..."
+                  placeholder={t("Write a message to your club...")}
                   className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                 />
                 <button
@@ -371,8 +364,7 @@ export default function StudentClubsPage() {
                   disabled={sendingMsg || !chatText.trim()}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
                 >
-                  <FiSend /> Send
-                </button>
+                  <FiSend /> {t("Send")}</button>
               </form>
             </>
           )}

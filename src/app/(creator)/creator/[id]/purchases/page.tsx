@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useCreator } from '../layout';
 import PaymentGatewayCheckout from 'src/component/marketing/creator/PaymentGatewayCheckout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function CreatorPurchasesPage() {
+  const { t } = useTranslation('common');
     const { creatorId, activeSubscription, packages = [], stats = {}, refetch, } = useCreator();
     const [purchasesList, setPurchasesList] = useState<any>([]);
     const [loadingPurchases, setLoadingPurchases] = useState<any>(true);
@@ -165,11 +167,9 @@ export default function CreatorPurchasesPage() {
       <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-base font-semibold text-slate-900">
-            Purchased Package & Billing History
-          </h1>
+            {t("Purchased Package & Billing History")}</h1>
           <p className="text-slate-500 text-xs mt-0.5">
-            View your current active plan duration, renewal terms, and all historical purchase records.
-          </p>
+            {t("View your current active plan duration, renewal terms, and all historical purchase records.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -181,8 +181,7 @@ export default function CreatorPurchasesPage() {
                 setRenewalError('');
                 setRenewalSuccess('');
             }} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors cursor-pointer">
-              Renew Subscription
-            </button>)}
+              {t("Renew Subscription")}</button>)}
           {activeSubscription && upgradeCandidates.length > 0 && (<button type="button" onClick={() => {
                 setModalMode('upgrade');
                 setSelectedPackageId(Number(upgradeCandidates[0].id));
@@ -191,11 +190,9 @@ export default function CreatorPurchasesPage() {
                 setRenewalError('');
                 setRenewalSuccess('');
             }} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
-              Change / Upgrade
-            </button>)}
+              {t("Change / Upgrade")}</button>)}
           <Link href="/packages" className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">
-            Explore All Packages
-          </Link>
+            {t("Explore All Packages")}</Link>
         </div>
       </div>
 
@@ -213,8 +210,7 @@ export default function CreatorPurchasesPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
           <div className="flex items-center gap-2">
             <span className="text-[10px] uppercase font-semibold text-slate-400">
-              Active Purchased Plan
-            </span>
+              {t("Active Purchased Plan")}</span>
             <span className={`text-[10px] font-medium px-2 py-0.2 rounded border ${isPlanActive
             ? 'bg-primary/10 text-primary border-primary/20'
             : 'bg-secondary/10 text-secondary border-secondary/30'}`}>
@@ -223,7 +219,7 @@ export default function CreatorPurchasesPage() {
           </div>
 
           <div className="text-[11px] text-slate-500">
-            Billing Cycle:{' '}
+            {t("Billing Cycle")}{":"}{' '}
             <span className="font-semibold text-slate-800 capitalize">
               {activeSubscription?.billing_interval || 'monthly'}
             </span>
@@ -232,7 +228,7 @@ export default function CreatorPurchasesPage() {
 
         {activeSubscription ? (<div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
             <div className="space-y-1">
-              <span className="text-slate-400 text-[10px] uppercase font-semibold">Package</span>
+              <span className="text-slate-400 text-[10px] uppercase font-semibold">{t("Package")}</span>
               <h2 className="text-lg font-semibold text-slate-900">
                 {activeSubscription.package_name || 'Standard Tier'}
               </h2>
@@ -242,21 +238,20 @@ export default function CreatorPurchasesPage() {
             </div>
 
             <div className="space-y-1">
-              <span className="text-slate-400 text-[10px] uppercase font-semibold">Websites Limit</span>
+              <span className="text-slate-400 text-[10px] uppercase font-semibold">{t("Websites Limit")}</span>
               <div className="text-sm font-semibold font-mono text-slate-900">
                 {activeSubscription.websitesAllowed ?? activeSubscription.max_websites ?? 1}{' '}
                 {(activeSubscription.websitesAllowed ?? activeSubscription.max_websites ?? 1) === 1 ? 'Website' : 'Websites'}
               </div>
-              <span className="text-[10px] text-slate-500">Full subdomain & edge support</span>
+              <span className="text-[10px] text-slate-500">{t("Full subdomain & edge support")}</span>
             </div>
 
             <div className="space-y-1">
-              <span className="text-slate-400 text-[10px] uppercase font-semibold">Schedule & Expiry</span>
+              <span className="text-slate-400 text-[10px] uppercase font-semibold">{t("Schedule & Expiry")}</span>
               <div className="text-sm font-semibold font-mono text-slate-900">
-                {daysRemaining} Days Left
-              </div>
+                {daysRemaining} {t("Days Left")}</div>
               <div className="text-[10px] text-slate-500 font-mono">
-                Ends: {activeSubscription.current_period_end ? new Date(activeSubscription.current_period_end).toLocaleDateString() : 'N/A'}
+                {t("Ends")}{":"}{' '}{activeSubscription.current_period_end ? new Date(activeSubscription.current_period_end).toLocaleDateString() : 'N/A'}
               </div>
             </div>
 
@@ -269,8 +264,7 @@ export default function CreatorPurchasesPage() {
                 setRenewalError('');
                 setRenewalSuccess('');
             }} className="w-full py-2 px-3 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-center transition-colors cursor-pointer">
-                Renew Plan Duration
-              </button>
+                {t("Renew Plan Duration")}</button>
               {upgradeCandidates.length > 0 ? (<button type="button" onClick={() => {
                     setModalMode('upgrade');
                     setSelectedPackageId(Number(upgradeCandidates[0].id));
@@ -279,20 +273,16 @@ export default function CreatorPurchasesPage() {
                     setRenewalError('');
                     setRenewalSuccess('');
                 }} className="w-full py-1.5 px-3 rounded border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-center transition-colors cursor-pointer">
-                  Change / Upgrade
-                </button>) : (<Link href="/packages" className="w-full py-1.5 px-3 rounded border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-center transition-colors">
-                  Explore Packages
-                </Link>)}
+                  {t("Change / Upgrade")}</button>) : (<Link href="/packages" className="w-full py-1.5 px-3 rounded border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-center transition-colors">
+                  {t("Explore Packages")}</Link>)}
             </div>
           </div>) : (<div className="py-6 text-center space-y-2">
-            <p className="text-slate-600 font-medium">No active package subscription found.</p>
+            <p className="text-slate-600 font-medium">{t("No active package subscription found.")}</p>
             <p className="text-slate-400 text-[11px]">
-              Select a package to activate website publishing and creator studio capabilities.
-            </p>
+              {t("Select a package to activate website publishing and creator studio capabilities.")}</p>
             <div className="pt-2">
               <Link href="/packages" className="px-3 py-1.5 rounded bg-slate-900 text-white font-medium inline-block">
-                Browse Available Packages &rarr;
-              </Link>
+                {t("Browse Available Packages")}{" →"}</Link>
             </div>
           </div>)}
       </div>
@@ -302,24 +292,23 @@ export default function CreatorPurchasesPage() {
           <h3 className="text-sm font-semibold text-slate-900">
             Purchases & Invoices History ({purchasesList.length})
           </h3>
-          <span className="text-[10px] text-slate-400">All creator transactions</span>
+          <span className="text-[10px] text-slate-400">{t("All creator transactions")}</span>
         </div>
 
         {loadingPurchases ? (<LoadingScreen fullScreen={false} size="sm" label="Loading purchases history..."/>) : purchasesList.length === 0 ? (<div className="py-8 text-center text-slate-500">
-            No past purchase transactions found.
-          </div>) : (<div className="overflow-x-auto">
+            {t("No past purchase transactions found.")}</div>) : (<div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-semibold">
-                  <th className="pb-2">Order Code</th>
-                  <th className="pb-2">Package</th>
-                  <th className="pb-2">Cycle</th>
-                  <th className="pb-2">Amount</th>
-                  <th className="pb-2">Gateway</th>
-                  <th className="pb-2">Status</th>
-                  <th className="pb-2">Date</th>
-                  <th className="pb-2">Transaction Ref</th>
-                  <th className="pb-2 text-right">Action</th>
+                  <th className="pb-2">{t("Order Code")}</th>
+                  <th className="pb-2">{t("Package")}</th>
+                  <th className="pb-2">{t("Cycle")}</th>
+                  <th className="pb-2">{t("Amount")}</th>
+                  <th className="pb-2">{t("Gateway")}</th>
+                  <th className="pb-2">{t("Status")}</th>
+                  <th className="pb-2">{t("Date")}</th>
+                  <th className="pb-2">{t("Transaction Ref")}</th>
+                  <th className="pb-2 text-right">{t("Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
@@ -370,18 +359,15 @@ export default function CreatorPurchasesPage() {
                             {merchantConfigured ? 'Pay Now' : 'Settle / Support'}
                           </Link>)}
                         {p.payment_id ? (<Link href={`/creator/${creatorId}/payments/${p.payment_id}`} className="text-slate-800 hover:underline font-medium">
-                            View Invoice
-                          </Link>) : null}
+                            {t("View Invoice")}</Link>) : null}
                         {isPending && (confirmDeleteId === Number(p.id) ? (<span className="inline-flex items-center gap-1 ml-1">
                             <button type="button" disabled={deletingPurchaseId === Number(p.id)} onClick={() => handleDeletePurchase(Number(p.id))} className="px-2 py-0.5 rounded bg-secondary hover:bg-secondary/90 text-white text-[10px] font-medium cursor-pointer disabled:opacity-50">
                               {deletingPurchaseId === Number(p.id) ? 'Deleting...' : 'Confirm'}
                             </button>
                             <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 text-[10px] cursor-pointer">
-                              Cancel
-                            </button>
+                              {t("Cancel")}</button>
                           </span>) : (<button type="button" onClick={() => setConfirmDeleteId(Number(p.id))} className="text-secondary hover:underline font-medium cursor-pointer">
-                            Delete
-                          </button>))}
+                            {t("Delete")}</button>))}
                       </td>
                     </tr>);
             })}
@@ -403,8 +389,7 @@ export default function CreatorPurchasesPage() {
               </p>
             </div>
             <button type="button" onClick={() => setRenewalModalOpen(false)} className="text-slate-400 hover:text-slate-700 font-medium cursor-pointer">
-              Close
-            </button>
+              {t("Close")}</button>
           </div>
 
           {renewalError && (<div className="p-2.5 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
@@ -414,8 +399,7 @@ export default function CreatorPurchasesPage() {
           {!activePaymentId ? (<div className="space-y-4">
               {modalMode === 'upgrade' && upgradeCandidates.length > 0 && (<div>
                   <label className="block text-[11px] font-medium text-slate-700 mb-1.5">
-                    Select New Package
-                  </label>
+                    {t("Select New Package")}</label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {upgradeCandidates.map((pkg: any) => {
                         const isPicked = Number(effectiveTargetPackage?.id) === Number(pkg.id);
@@ -428,47 +412,43 @@ export default function CreatorPurchasesPage() {
                               <span className="font-mono text-xs text-slate-900">৳{rate.toLocaleString()}</span>
                             </div>
                             <span className="block text-[10px] text-slate-500 mt-0.5 truncate">
-                              {pkg.max_students} students · {pkg.max_teachers} teachers · {pkg.max_staff} staff
-                            </span>
+                              {pkg.max_students} {t("students ·")}{' '}{pkg.max_teachers} {t("teachers ·")}{' '}{pkg.max_staff} {t("staff")}</span>
                           </button>);
                     })}
                   </div>
                 </div>)}
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 mb-1.5">
-                  Select Renewal Duration
-                </label>
+                  {t("Select Renewal Duration")}</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => setRenewalCycle('monthly')} className={`p-2.5 rounded border text-left cursor-pointer transition-colors ${renewalCycle === 'monthly'
                     ? 'border-slate-900 bg-slate-50 font-semibold text-slate-900'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
-                    <span className="block text-xs font-semibold">Monthly Renewal</span>
-                    <span className="block text-[10px] text-slate-500 mt-0.5">+30 Days Duration</span>
+                    <span className="block text-xs font-semibold">{t("Monthly Renewal")}</span>
+                    <span className="block text-[10px] text-slate-500 mt-0.5">{"+"}{t("30 Days Duration")}</span>
                   </button>
 
                   <button type="button" onClick={() => setRenewalCycle('yearly')} className={`p-2.5 rounded border text-left cursor-pointer transition-colors ${renewalCycle === 'yearly'
                     ? 'border-slate-900 bg-slate-50 font-semibold text-slate-900'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
-                    <span className="block text-xs font-semibold">Annual Renewal</span>
-                    <span className="block text-[10px] text-slate-500 mt-0.5">+365 Days Duration</span>
+                    <span className="block text-xs font-semibold">{t("Annual Renewal")}</span>
+                    <span className="block text-[10px] text-slate-500 mt-0.5">{"+"}{t("365 Days Duration")}</span>
                   </button>
                 </div>
               </div>
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 mb-1.5">
-                  Billing Currency &amp; Payment Gateway
-                </label>
+                  {t("Billing Currency & Payment Gateway")}</label>
                 <div className="grid grid-cols-1 gap-2">
                   <button type="button" onClick={() => setRenewalGateway('paystation')} className="p-3 rounded-xl border border-secondary bg-secondary/10 ring-1 ring-secondary/30 font-semibold text-slate-900 text-left cursor-pointer">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="block text-xs font-semibold text-slate-900">PayStation Payment Gateway</span>
+                        <span className="block text-xs font-semibold text-slate-900">{t("PayStation Payment Gateway")}</span>
                         <span className="block text-[10px] text-slate-500">bKash, Nagad, Rocket, Bank Cards, &amp; Net Banking (BDT)</span>
                       </div>
                       <span className="font-mono text-xs font-bold text-slate-900">
-                        ৳{activeRenewalTotal.toLocaleString()} BDT
-                      </span>
+                        ৳{activeRenewalTotal.toLocaleString()} {t("BDT")}</span>
                     </div>
                   </button>
                 </div>
@@ -482,23 +462,21 @@ export default function CreatorPurchasesPage() {
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Effect on Payment:</span>
+                  <span>{t("Effect on Payment")}{":"}</span>
                   <span className="text-slate-900">
                     {modalMode === 'upgrade' ? 'Change package + add term' : `+${isYearly ? '365 Days' : '30 Days'} duration`}
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold text-slate-900">
-                  <span>Payable Total:</span>
+                  <span>{t("Payable Total")}{":"}</span>
                   <span>
-                    ৳{activeRenewalTotal.toLocaleString()} BDT
-                  </span>
+                    ৳{activeRenewalTotal.toLocaleString()} {t("BDT")}</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 <button type="button" onClick={() => setRenewalModalOpen(false)} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="button" onClick={handleStartRenewalPayment} disabled={creatingOrder} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer disabled:opacity-50">
                   {creatingOrder
                     ? 'Creating Invoice...'

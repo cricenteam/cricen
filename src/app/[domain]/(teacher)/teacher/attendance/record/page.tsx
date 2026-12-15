@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { FiArrowLeft, FiCalendar, FiBook, FiClock, FiDownload, FiUploadCloud, FiSave, FiToggleLeft, FiToggleRight } from 'react-icons/fi';
 import * as XLSX from 'xlsx';
+import useTranslation from 'next-translate/useTranslation';
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const STATUS_CONFIG: any = {
     Present: { label: 'P', bg: 'bg-emerald-50 text-emerald-700 border-emerald-100' },
@@ -26,6 +27,7 @@ const StatusToggle = ({ value, onChange }: any) => (<div className="flex gap-1">
       </button>))}
   </div>);
 const AttendanceRecordPage = () => {
+  const { t: __t } = useTranslation('common');
     const [tab, setTab] = useState<any>('manual');
     const [date, setDate] = useState<any>(() => new Date().toISOString().split('T')[0]);
     const [dayName, setDayName] = useState<any>('');
@@ -336,13 +338,11 @@ const AttendanceRecordPage = () => {
 
       <div className="flex flex-col gap-2 pb-3 border-b border-slate-200">
         <Link href="/teacher/attendance" className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-primary">
-          <FiArrowLeft className="text-xs"/> Back to Attendance Sheet
-        </Link>
+          <FiArrowLeft className="text-xs"/> {__t("Back to Attendance Sheet")}</Link>
         <div>
-          <h1 className="text-lg font-bold text-slate-800 tracking-tight">Record Student Attendance</h1>
+          <h1 className="text-lg font-bold text-slate-800 tracking-tight">{__t("Record Student Attendance")}</h1>
           <p className="text-xs text-slate-500">
-            Choose Manual to mark attendance row-by-row, or Sheet to upload a filled XLSX file.
-          </p>
+            {__t("Choose Manual to mark attendance row-by-row, or Sheet to upload a filled XLSX file.")}</p>
         </div>
       </div>
 
@@ -357,29 +357,26 @@ const AttendanceRecordPage = () => {
 
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-slate-600 shrink-0 flex items-center gap-1">
-              <FiCalendar className="text-primary text-xs"/> Date:
-            </span>
+              <FiCalendar className="text-primary text-xs"/> {__t("Date")}{":"}</span>
             <input type="date" value={date} onChange={(e: any) => setDate(e.target.value)} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary cursor-pointer"/>
           </div>
 
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-slate-600 shrink-0 flex items-center gap-1">
-              <FiBook className="text-primary text-xs"/> Class:
-            </span>
+              <FiBook className="text-primary text-xs"/> {__t("Class")}{":"}</span>
             <select value={selectedClassKey} onChange={(e: any) => { setSelectedClassKey(e.target.value); setSelectedPeriodId(''); setParsedRecords([]); }} disabled={loadingDropdowns || classOptions.length === 0} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary disabled:opacity-60">
               <option value="">
                 {loadingDropdowns ? 'Loading...' : classOptions.length === 0 ? '— No classes —' : '— Select Class —'}
               </option>
               {classOptions.map((c: any) => (<option key={c.key} value={c.key}>
-                  Class {c.class_name}{c.section_name ? ` · Sec ${c.section_name}` : ''}
+                  {__t("Class")}{' '}{c.class_name}{c.section_name ? ` · Sec ${c.section_name}` : ''}
                 </option>))}
             </select>
           </div>
 
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-slate-600 shrink-0 flex items-center gap-1">
-              <FiClock className="text-primary text-xs"/> Period:
-            </span>
+              <FiClock className="text-primary text-xs"/> {__t("Period")}{":"}</span>
             <select value={selectedPeriodId} onChange={(e: any) => setSelectedPeriodId(e.target.value)} disabled={loadingDropdowns || periods.length === 0} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary disabled:opacity-60">
               <option value="">
                 {loadingDropdowns ? 'Loading...' : periods.length === 0 ? '— No periods —' : '— Select Period —'}
@@ -397,9 +394,9 @@ const AttendanceRecordPage = () => {
       {tab === 'manual' && (<>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500 font-medium">Set all:</span>
+              <span className="text-xs text-slate-500 font-medium">{__t("Set all")}{":"}</span>
               {ALL_STATUSES.map((st: any) => (<button key={st} type="button" onClick={() => setAllStatuses(st)} disabled={studentRows.length === 0} className={`px-2.5 py-1 text-[10px] font-semibold rounded border transition-colors disabled:opacity-40 ${STATUS_CONFIG[st].bg}`}>
-                  All {STATUS_CONFIG[st].label}
+                  {__t("All")}{' '}{STATUS_CONFIG[st].label}
                 </button>))}
             </div>
 
@@ -411,18 +408,17 @@ const AttendanceRecordPage = () => {
 
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
             {!selectedClassObj ? (<div className="w-full py-12 text-center text-xs text-slate-400">
-                Select date, class and period above to load students.
-              </div>) : loadingStudents ? (<div className="w-full py-16 flex justify-center items-center">
+                {__t("Select date, class and period above to load students.")}</div>) : loadingStudents ? (<div className="w-full py-16 flex justify-center items-center">
                 <div className="loader loader-md"/>
-              </div>) : studentRows.length === 0 ? (<div className="w-full py-12 text-center text-xs text-slate-400">No students found for this class.</div>) : (<div className="w-full overflow-x-auto">
+              </div>) : studentRows.length === 0 ? (<div className="w-full py-12 text-center text-xs text-slate-400">{__t("No students found for this class.")}</div>) : (<div className="w-full overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase">
                       <th className="px-4 py-2.5 w-10 text-center">#</th>
-                      <th className="px-4 py-2.5">Reg. Number</th>
-                      <th className="px-4 py-2.5">Student Name</th>
-                      <th className="px-4 py-2.5">Status</th>
-                      <th className="px-4 py-2.5 text-right">Mark</th>
+                      <th className="px-4 py-2.5">{__t("Reg. Number")}</th>
+                      <th className="px-4 py-2.5">{__t("Student Name")}</th>
+                      <th className="px-4 py-2.5">{__t("Status")}</th>
+                      <th className="px-4 py-2.5 text-right">{__t("Mark")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -464,16 +460,15 @@ const AttendanceRecordPage = () => {
 
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
             {parsedRecords.length === 0 ? (<div className="w-full py-12 text-center text-xs text-slate-400">
-                Select class & period → Download template → Fill statuses → Upload here.
-              </div>) : (<div className="w-full overflow-x-auto">
+                {__t("Select class & period → Download template → Fill statuses → Upload here.")}</div>) : (<div className="w-full overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase">
                       <th className="px-4 py-2.5 w-10 text-center">#</th>
-                      <th className="px-4 py-2.5">Reg. Number</th>
-                      <th className="px-4 py-2.5">Student Name</th>
-                      <th className="px-4 py-2.5">Status</th>
-                      <th className="px-4 py-2.5 text-right">Change</th>
+                      <th className="px-4 py-2.5">{__t("Reg. Number")}</th>
+                      <th className="px-4 py-2.5">{__t("Student Name")}</th>
+                      <th className="px-4 py-2.5">{__t("Status")}</th>
+                      <th className="px-4 py-2.5 text-right">{__t("Change")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">

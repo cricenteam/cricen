@@ -7,7 +7,9 @@ import { motion } from 'framer-motion';
 import TeacherCard from 'src/component/website/cards/TeacherCard';
 import SubjectCard from 'src/component/website/cards/SubjectCard';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const ClassDetailsPage = () => {
+  const { t: __t } = useTranslation('common');
     const params: any = useParams();
     const router = useRouter();
     const { id } = params;
@@ -83,8 +85,7 @@ const ClassDetailsPage = () => {
 
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-4">
           <button onClick={() => router.push(tenantUrl('/classes'))} className="text-xs font-semibold text-primary hover:underline cursor-pointer inline-flex items-center gap-1">
-            ← Back to All Classes
-          </button>
+            {"← "}{__t("Back to All Classes")}</button>
 
         </motion.div>
 
@@ -97,15 +98,15 @@ const ClassDetailsPage = () => {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-mono font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-                    Code: {selectedClass.code || selectedClass.id}
+                    {__t("Code")}{":"}{' '}{selectedClass.code || selectedClass.id}
                   </span>
                 </div>
                 {selectedClass.expected_cost && parseFloat(selectedClass.expected_cost) > 0 && (<div className="flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-                    <span>Expected Commitment:</span>
+                    <span>{__t("Expected Commitment")}{":"}</span>
                     <span className="font-bold">
                       ৳{parseFloat(selectedClass.expected_cost).toLocaleString()}
                     </span>
-                    <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">/ academic year</span>
+                    <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">{"/ "}{__t("academic year")}</span>
                   </div>)}
               </div>
 
@@ -114,14 +115,12 @@ const ClassDetailsPage = () => {
                   {selectedClass.name}
                 </h1>
                 {selectedClass.motto && (<p className="text-sm italic font-medium text-primary mt-1">
-                    &ldquo;{selectedClass.motto}&rdquo;
-                  </p>)}
+                    {__t("&ldquo")}{";"}{selectedClass.motto}{__t("&rdquo")}{";"}</p>)}
               </div>
 
               {selectedClass.summary && (<div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1">
-                    Overview Synopsis
-                  </span>
+                    {__t("Overview Synopsis")}</span>
                   {selectedClass.summary}
                 </div>)}
 
@@ -134,7 +133,7 @@ const ClassDetailsPage = () => {
                       {selectedClass.class_head.name?.charAt(0) || 'H'}
                     </div>)}
                   <div className="min-w-0">
-                    <span className="text-[10px] uppercase tracking-wider font-semibold text-primary block">Class Head</span>
+                    <span className="text-[10px] uppercase tracking-wider font-semibold text-primary block">{__t("Class Head")}</span>
                     <Link href={tenantUrl(`/teachers/${selectedClass.class_head.username || selectedClass.class_head.teacher_id}`)} className="text-sm font-semibold text-slate-900 dark:text-white hover:text-primary truncate block">
                       {selectedClass.class_head.name}
                     </Link>
@@ -150,12 +149,11 @@ const ClassDetailsPage = () => {
                 <h2 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white tracking-tight">
                   Configured Subjects ({classSubjects.length})
                 </h2>
-                <span className="text-xs text-slate-500 dark:text-slate-400">Curriculum Syllabus</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{__t("Curriculum Syllabus")}</span>
               </div>
 
               {classSubjects.length === 0 ? (<div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-10 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 shadow-xs">
-                  No academic subjects mapped to this class level yet.
-                </div>) : (<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {__t("No academic subjects mapped to this class level yet.")}</div>) : (<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {classSubjects.map((sub: any) => (<SubjectCard key={sub.id} subject={sub}/>))}
                 </div>)}
             </div>
@@ -165,20 +163,19 @@ const ClassDetailsPage = () => {
                 <h2 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white tracking-tight">
                   Instructional Faculty ({teachers.length})
                 </h2>
-                <span className="text-xs text-slate-500 dark:text-slate-400">Assigned Teachers</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{__t("Assigned Teachers")}</span>
               </div>
 
               {teachers.length === 0 ? (<div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-10 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 shadow-xs">
-                  No faculty members are explicitly linked to this class curriculum.
-                </div>) : (<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+                  {__t("No faculty members are explicitly linked to this class curriculum.")}</div>) : (<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
                   {teachers.map((t: any) => (<TeacherCard key={t.id} teacher={t}/>))}
                 </div>)}
             </div>
 
           </motion.div>) : (<div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-12 text-center max-w-md mx-auto space-y-3 shadow-xs">
-            <h3 className="font-serif text-base font-semibold text-slate-900 dark:text-white">Class Record Not Found</h3>
+            <h3 className="font-serif text-base font-semibold text-slate-900 dark:text-white">{__t("Class Record Not Found")}</h3>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              The class identifier &ldquo;{id}&rdquo; does not match any active curriculum on {website?.name || 'our platform'}.
+              {__t("The class identifier &ldquo")}{";"}{id}{__t("&rdquo; does not match any active curriculum on")}{' '}{website?.name || 'our platform'}.
             </p>
           </div>)}
 

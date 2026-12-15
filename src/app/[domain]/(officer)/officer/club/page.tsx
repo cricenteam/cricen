@@ -3,8 +3,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function OfficerClubPage() {
+  const { t: __t } = useTranslation('common');
   const { getApiEndpoint } = useTenantWebsite();
   const [activeTab, setActiveTab] = useState<'clubs' | 'members'>('clubs');
   const [clubs, setClubs] = useState<any[]>([]);
@@ -112,11 +114,9 @@ export default function OfficerClubPage() {
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Clubs &amp; Student Activities Operations
-          </h1>
+            {__t("Clubs & Student Activities Operations")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Manage registered campus clubs, faculty moderators, active student memberships, and announcements.
-          </p>
+            {__t("Manage registered campus clubs, faculty moderators, active student memberships, and announcements.")}</p>
         </div>
         <div className="flex items-center gap-2">
           {canCreateClub && (
@@ -134,38 +134,37 @@ export default function OfficerClubPage() {
             disabled={loading}
             className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer"
           >
-            Refresh
-          </button>
+            {__t("Refresh")}</button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Registered Clubs</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Registered Clubs")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{clubs.length}</span>
-            <span className="text-[10px] text-secondary dark:text-secondary-light">{activeClubsCount} active</span>
+            <span className="text-[10px] text-secondary dark:text-secondary-light">{activeClubsCount} {__t("active")}</span>
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Student Members</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Student Members")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">{totalMembersCount}</span>
-            <span className="text-[10px] text-slate-500">Enrolled seats</span>
+            <span className="text-[10px] text-slate-500">{__t("Enrolled seats")}</span>
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Club Notices</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Club Notices")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary font-mono">{totalNoticesCount}</span>
-            <span className="text-[10px] text-slate-500">Published</span>
+            <span className="text-[10px] text-slate-500">{__t("Published")}</span>
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Club News</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Club News")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{totalNewsCount}</span>
-            <span className="text-[10px] text-slate-500">Updates logged</span>
+            <span className="text-[10px] text-slate-500">{__t("Updates logged")}</span>
           </div>
         </div>
       </div>
@@ -175,12 +174,12 @@ export default function OfficerClubPage() {
           onSubmit={handleCreateClub}
           className="bg-white dark:bg-slate-900 border border-primary/30 rounded p-4 space-y-3 text-xs"
         >
-          <h2 className="font-semibold text-slate-900 dark:text-white text-sm">Register Campus Club</h2>
+          <h2 className="font-semibold text-slate-900 dark:text-white text-sm">{__t("Register Campus Club")}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
               required
-              placeholder="Club Name *"
+              placeholder={__t("Club Name *")}
               value={newClub.name}
               onChange={(e) => setNewClub({ ...newClub, name: e.target.value })}
               className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
@@ -202,7 +201,7 @@ export default function OfficerClubPage() {
               onChange={(e) => setNewClub({ ...newClub, moderator_teacher_id: e.target.value })}
               className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
             >
-              <option value="">Assign Faculty Moderator</option>
+              <option value="">{__t("Assign Faculty Moderator")}</option>
               {teachers.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name} ({t.email})
@@ -212,7 +211,7 @@ export default function OfficerClubPage() {
           </div>
           <textarea
             rows={2}
-            placeholder="Club description & charter..."
+            placeholder={__t("Club description & charter...")}
             value={newClub.description}
             onChange={(e) => setNewClub({ ...newClub, description: e.target.value })}
             className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
@@ -224,7 +223,7 @@ export default function OfficerClubPage() {
                 checked={newClub.create_chat_box}
                 onChange={(e) => setNewClub({ ...newClub, create_chat_box: e.target.checked })}
               />
-              <span>Initialize club discussion room</span>
+              <span>{__t("Initialize club discussion room")}</span>
             </label>
             <button
               type="submit"
@@ -266,7 +265,7 @@ export default function OfficerClubPage() {
                 onChange={(e) => setSelectedClubId(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
               >
-                <option value="all">All Clubs</option>
+                <option value="all">{__t("All Clubs")}</option>
                 {clubs.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -276,7 +275,7 @@ export default function OfficerClubPage() {
             )}
             <input
               type="text"
-              placeholder="Search clubs or members..."
+              placeholder={__t("Search clubs or members...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
@@ -291,20 +290,19 @@ export default function OfficerClubPage() {
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
                 <tr>
-                  <th className="px-3 py-2">Club Name</th>
-                  <th className="px-3 py-2">Category</th>
-                  <th className="px-3 py-2">Faculty Moderator</th>
-                  <th className="px-3 py-2">Active Members</th>
-                  <th className="px-3 py-2">Status</th>
-                  <th className="px-3 py-2 text-right">Actions</th>
+                  <th className="px-3 py-2">{__t("Club Name")}</th>
+                  <th className="px-3 py-2">{__t("Category")}</th>
+                  <th className="px-3 py-2">{__t("Faculty Moderator")}</th>
+                  <th className="px-3 py-2">{__t("Active Members")}</th>
+                  <th className="px-3 py-2">{__t("Status")}</th>
+                  <th className="px-3 py-2 text-right">{__t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredClubs.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-3 py-6 text-center text-slate-400">
-                      No registered clubs match your search.
-                    </td>
+                      {__t("No registered clubs match your search.")}</td>
                   </tr>
                 ) : (
                   filteredClubs.map((row) => (
@@ -312,7 +310,7 @@ export default function OfficerClubPage() {
                       <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">{row.name}</td>
                       <td className="px-3 py-2 text-slate-500">{row.category_name || row.category || 'General'}</td>
                       <td className="px-3 py-2">{row.moderator_teacher_name || 'Unassigned'}</td>
-                      <td className="px-3 py-2 font-mono text-[11px]">{row.member_count || 0} enrolled</td>
+                      <td className="px-3 py-2 font-mono text-[11px]">{row.member_count || 0} {__t("enrolled")}</td>
                       <td className="px-3 py-2">
                         <span
                           className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${
@@ -333,8 +331,7 @@ export default function OfficerClubPage() {
                           }}
                           className="px-2 py-1 text-[11px] font-medium border border-slate-200 dark:border-slate-700 rounded hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                         >
-                          View Roster
-                        </button>
+                          {__t("View Roster")}</button>
                       </td>
                     </tr>
                   ))
@@ -347,19 +344,18 @@ export default function OfficerClubPage() {
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
                 <tr>
-                  <th className="px-3 py-2">Student</th>
-                  <th className="px-3 py-2">Club</th>
-                  <th className="px-3 py-2">Role</th>
-                  <th className="px-3 py-2">Joined</th>
-                  <th className="px-3 py-2">Status</th>
+                  <th className="px-3 py-2">{__t("Student")}</th>
+                  <th className="px-3 py-2">{__t("Club")}</th>
+                  <th className="px-3 py-2">{__t("Role")}</th>
+                  <th className="px-3 py-2">{__t("Joined")}</th>
+                  <th className="px-3 py-2">{__t("Status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredMembers.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-3 py-6 text-center text-slate-400">
-                      No club memberships found.
-                    </td>
+                      {__t("No club memberships found.")}</td>
                   </tr>
                 ) : (
                   filteredMembers.map((m) => (

@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEFAULT_CATEGORIES = [
     'General',
@@ -15,6 +16,7 @@ const DEFAULT_CATEGORIES = [
 ];
 
 export default function NewsCreatePage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const router = useRouter();
     const domain = params?.domain || '';
@@ -64,18 +66,16 @@ export default function NewsCreatePage() {
                     href={`/${domain}/staff-panel/news-list`}
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
                 >
-                    <span>← Back to News Articles</span>
+                    <span>{"← "}{t("Back to News Articles")}</span>
                 </Link>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md shadow-xs overflow-hidden">
                 <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
                     <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                        Create New News Article
-                    </h2>
+                        {t("Create New News Article")}</h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Initialize your draft article to attach gallery photos and compose rich editorial content.
-                    </p>
+                        {t("Initialize your draft article to attach gallery photos and compose rich editorial content.")}</p>
                 </div>
 
                 <form onSubmit={handleCreate} className="p-4 space-y-4">
@@ -87,14 +87,14 @@ export default function NewsCreatePage() {
 
                     <div className="space-y-1">
                         <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                            Headline Title <span className="text-secondary">*</span>
+                            {t("Headline Title")}{' '}<span className="text-secondary">*</span>
                         </label>
                         <input
                             type="text"
                             required
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            placeholder="Enter article headline..."
+                            placeholder={t("Enter article headline...")}
                             className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition"
                         />
                     </div>
@@ -102,8 +102,7 @@ export default function NewsCreatePage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1">
                             <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                                Category
-                            </label>
+                                {t("Category")}</label>
                             <select
                                 value={category}
                                 onChange={(e) => setCategory(e.target.value)}
@@ -119,8 +118,7 @@ export default function NewsCreatePage() {
 
                         <div className="space-y-1">
                             <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                                Publication Date
-                            </label>
+                                {t("Publication Date")}</label>
                             <input
                                 type="date"
                                 value={publishedDate}
@@ -135,14 +133,13 @@ export default function NewsCreatePage() {
                             href={`/${domain}/staff-panel/news-list`}
                             className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition"
                         >
-                            Cancel
-                        </Link>
+                            {t("Cancel")}</Link>
                         <button
                             type="submit"
                             disabled={submitting}
                             className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[140px]"
                         >
-                            {submitting ? <Loader size="sm" variant="white" /> : <span>Create & Open Editor</span>}
+                            {submitting ? <Loader size="sm" variant="white" /> : <span>{t("Create & Open Editor")}</span>}
                         </button>
                     </div>
                 </form>

@@ -3,20 +3,20 @@ import React from 'react';
 import { BiCube, BiRightArrowAlt } from 'react-icons/bi';
 import { websiteMetrics } from 'src/component/helper/WebsiteMetrics';
 import Link from 'next/link';
+import useTranslation from 'next-translate/useTranslation';
 const data = websiteMetrics;
 export default function About() {
+  const { t } = useTranslation('common');
     return (<section className="w-full py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-800 transition-colors">
       <div className="w-full space-y-16">
         <div className="text-center space-y-4 max-w-3xl mx-auto">
           
 
           <h2 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 dark:text-white tracking-tight leading-snug">
-            Simplifying edtech building experience with ready-to-use, customizable tools
-          </h2>
+            {t("Simplifying edtech building experience with ready-to-use, customizable tools")}</h2>
 
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            Whether launching first educational system and hub, our platform gives you the visual freedom and business backend to succeed without technical debt.
-          </p>
+            {t("Whether launching first educational system and hub, our platform gives you the visual freedom and business backend to succeed without technical debt.")}</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -39,7 +39,7 @@ export default function About() {
         
         <div className="text-center pt-2">
           <Link href="/about" className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold transition-all shadow-md">
-            <span>Learn More</span>
+            <span>{t("Learn More")}</span>
             <BiRightArrowAlt className="text-base"/>
           </Link>
         </div>

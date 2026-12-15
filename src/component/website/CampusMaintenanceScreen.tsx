@@ -25,8 +25,10 @@ import {
   FaYoutube,
   FaLinkedinIn,
 } from 'react-icons/fa';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function CampusMaintenanceScreen() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const {
     website,
@@ -151,7 +153,7 @@ export default function CampusMaintenanceScreen() {
             style={{ backgroundColor: secondaryColor || undefined }}
           >
             <FiLock className="w-3.5 h-3.5" />
-            <span>Staff Access</span>
+            <span>{t("Staff Access")}</span>
           </Link>
         </div>
       </nav>
@@ -174,14 +176,13 @@ export default function CampusMaintenanceScreen() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
             </span>
-            <span>Scheduled Maintenance Mode</span>
+            <span>{t("Scheduled Maintenance Mode")}</span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.08] text-slate-900 dark:text-white">
-            Upgrading Our{' '}
+            {t("Upgrading Our")}{' '}
             <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
-              Digital Campus
-            </span>
+              {t("Digital Campus")}</span>
           </h2>
 
           <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-5">
@@ -194,7 +195,7 @@ export default function CampusMaintenanceScreen() {
                 href={tenantUrl('/auth/access')}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-white font-bold text-xs sm:text-sm shadow-md transition-all duration-200"
               >
-                <span>Staff &amp; Admin Portal</span>
+                <span>{t("Staff & Admin Portal")}</span>
                 <FiArrowRight className="w-4 h-4" />
               </Link>
 
@@ -203,7 +204,7 @@ export default function CampusMaintenanceScreen() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all duration-200"
               >
                 <FiBookOpen className="w-4 h-4 text-secondary" />
-                <span>Student Portal</span>
+                <span>{t("Student Portal")}</span>
               </Link>
 
               <button
@@ -232,11 +233,9 @@ export default function CampusMaintenanceScreen() {
               <FiShield className="w-5 h-5" />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Academic Data Protected
-            </h3>
+              {t("Academic Data Protected")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Student records, attendance logs, fee receipts, and exam results remain safely isolated and intact during maintenance.
-            </p>
+              {t("Student records, attendance logs, fee receipts, and exam results remain safely isolated and intact during maintenance.")}</p>
           </div>
 
           <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3">
@@ -244,11 +243,9 @@ export default function CampusMaintenanceScreen() {
               <FiLayers className="w-5 h-5" />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Portal Access Available
-            </h3>
+              {t("Portal Access Available")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Authorized teachers, administrators, and enrolled students can continue signing in via the dedicated portal links above.
-            </p>
+              {t("Authorized teachers, administrators, and enrolled students can continue signing in via the dedicated portal links above.")}</p>
           </div>
 
           <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3">
@@ -256,11 +253,9 @@ export default function CampusMaintenanceScreen() {
               <FiClock className="w-5 h-5" />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Back Online Shortly
-            </h3>
+              {t("Back Online Shortly")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Public notices, admission portals, and campus pages automatically resume as soon as maintenance finishes.
-            </p>
+              {t("Public notices, admission portals, and campus pages automatically resume as soon as maintenance finishes.")}</p>
           </div>
         </section>
       </main>
@@ -272,8 +267,7 @@ export default function CampusMaintenanceScreen() {
             <div className="space-y-2">
               <p className="text-sm font-bold text-white tracking-tight">{name}</p>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Official campus portal and digital academic registry.
-                {eiin ? ` Institutional EIIN: ${eiin}.` : ''}
+                {t("Official campus portal and digital academic registry.")}{eiin ? ` Institutional EIIN: ${eiin}.` : ''}
               </p>
               {socialLinks.length > 0 && (
                 <div className="flex items-center gap-2 pt-2">
@@ -299,8 +293,7 @@ export default function CampusMaintenanceScreen() {
 
             <div className="space-y-2.5 text-xs text-slate-400">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Contact Desk
-              </p>
+                {t("Contact Desk")}</p>
               {phone ? (
                 <div className="flex items-center gap-2">
                   <FiPhone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -309,7 +302,7 @@ export default function CampusMaintenanceScreen() {
                   </a>
                 </div>
               ) : (
-                <p className="text-slate-500">Helpline unavailable during update</p>
+                <p className="text-slate-500">{t("Helpline unavailable during update")}</p>
               )}
               {email && (
                 <div className="flex items-center gap-2">
@@ -323,24 +316,22 @@ export default function CampusMaintenanceScreen() {
 
             <div className="space-y-2.5 text-xs text-slate-400">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Campus Location
-              </p>
+                {t("Campus Location")}</p>
               {address ? (
                 <div className="flex items-start gap-2">
                   <FiMapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                   <span className="leading-relaxed">{address}</span>
                 </div>
               ) : (
-                <p className="text-slate-500">{institutionType} Campus</p>
+                <p className="text-slate-500">{institutionType} {t("Campus")}</p>
               )}
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <span>
-              &copy; {new Date().getFullYear()} {name}. All rights reserved.
-            </span>
-            <span>System Status: Scheduled Maintenance</span>
+              {t("&copy")}{";"}{' '}{new Date().getFullYear()} {name}{". "}{t("All rights reserved")}{"."}</span>
+            <span>{t("System Status: Scheduled Maintenance")}</span>
           </div>
         </div>
       </footer>

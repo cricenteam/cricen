@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx';
 import { toast } from 'react-hot-toast';
 import { FiPlus, FiTrash2, FiCheckCircle, FiAlertCircle, FiCopy } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEFAULT_CONFIG = {
     use_department: false,
@@ -26,6 +27,7 @@ const DEFAULT_CONFIG = {
 };
 
 export default function StudentRegistrationPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [activeTab, setActiveTab] = useState<any>('single');
     const [academicConfig, setAcademicConfig] = useState<any>(DEFAULT_CONFIG);
@@ -522,16 +524,14 @@ export default function StudentRegistrationPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
-            Student Registration Workstation
-          </h1>
+            {t("Student Registration Workstation")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Register student enrollment records manually or via Excel sheet. Students complete personal info and password at Student Setup.
-          </p>
+            {t("Register student enrollment records manually or via Excel sheet. Students complete personal info and password at Student Setup.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button onClick={handleDownloadTemplate} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
-            <span>Download Excel Template</span>
+            <span>{t("Download Excel Template")}</span>
           </button>
         </div>
       </div>
@@ -553,10 +553,9 @@ export default function StudentRegistrationPage() {
       {activeTab === 'single' && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-2xs space-y-5">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Create Student Enrollment Records
-            </h2>
+              {t("Create Student Enrollment Records")}</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Select one academic configuration and register one or multiple students in <code>website_students</code>. Account setup starts as incomplete (<code>is_completed = FALSE</code>).
+              {t("Select one academic configuration and register one or multiple students in")}{' '}<code>website_students</code>. Account setup starts as incomplete (<code>is_completed = FALSE</code>).
             </p>
           </div>
 
@@ -573,27 +572,25 @@ export default function StudentRegistrationPage() {
                 </button>
               </div>
               <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                Academic enrollment records created as pending setup. Students can verify their registration details and complete their profile at the Student Setup page.
-              </p>
+                {t("Academic enrollment records created as pending setup. Students can verify their registration details and complete their profile at the Student Setup page.")}</p>
               <div className="space-y-1.5 max-h-40 overflow-y-auto pt-1">
                 {(singleSuccessResult.students || (singleSuccessResult.student ? [singleSuccessResult.student] : [])).map((st: any, idx: number) => (<div key={st.id || st.registration_no || idx} className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[11px] px-2.5 py-1.5 rounded bg-white dark:bg-slate-900 border border-secondary/20">
                     <div>
-                      <span className="text-secondary dark:text-secondary-light font-sans">Reg No:</span> {st.registration_no}
+                      <span className="text-secondary dark:text-secondary-light font-sans">{t("Reg No")}{":"}</span> {st.registration_no}
                     </div>
                     <div>
-                      <span className="text-secondary dark:text-secondary-light font-sans">Roll No:</span> {st.roll_no || 'N/A'}
+                      <span className="text-secondary dark:text-secondary-light font-sans">{t("Roll No")}{":"}</span> {st.roll_no || 'N/A'}
                     </div>
                     <div>
-                      <span className="text-secondary dark:text-secondary-light font-sans">Status:</span> Pending Setup
-                    </div>
+                      <span className="text-secondary dark:text-secondary-light font-sans">{t("Status")}{":"}</span> {t("Pending Setup")}</div>
                   </div>))}
               </div>
               <div className="pt-1 flex items-center gap-2">
-                <span className="font-semibold text-secondary-dark dark:text-secondary-light font-sans">Setup Page:</span>
+                <span className="font-semibold text-secondary-dark dark:text-secondary-light font-sans">{t("Setup Page")}{":"}</span>
                 <input type="text" readOnly value={setupPortalUrl} className="flex-1 px-2 py-1 text-[10px] font-mono bg-white dark:bg-slate-900 rounded border border-secondary/30"/>
                 <button type="button" onClick={() => copyToClipboard(setupPortalUrl)} className="px-2.5 py-1 bg-secondary hover:bg-secondary-dark text-white rounded text-[10px] font-semibold cursor-pointer inline-flex items-center gap-1">
                   <FiCopy className="w-3 h-3"/>
-                  <span>Copy URL</span>
+                  <span>{t("Copy URL")}</span>
                 </button>
               </div>
             </div>)}
@@ -602,8 +599,7 @@ export default function StudentRegistrationPage() {
               <div className="flex items-center justify-between font-semibold text-primary-dark dark:text-primary-light">
                 <span className="flex items-center gap-1.5">
                   <FiAlertCircle className="w-4 h-4 text-primary dark:text-primary-light"/>
-                  Some students could not be registered:
-                </span>
+                  {t("Some students could not be registered")}{":"}</span>
                 <button type="button" onClick={() => setManualBatchErrors([])} className="text-primary hover:text-primary-dark cursor-pointer">
                   x
                 </button>
@@ -633,7 +629,7 @@ export default function StudentRegistrationPage() {
                     setSingleClassId('');
                     setSingleSectionId('');
                 }} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                        <option value="">Select {deptLabel}</option>
+                        <option value="">{t("Select")}{' '}{deptLabel}</option>
                         {departments.map((d: any) => (<option key={d.id} value={d.id}>
                             {d.name} {d.code ? `(${d.code})` : ''}
                           </option>))}
@@ -645,7 +641,7 @@ export default function StudentRegistrationPage() {
                         {sessionLabel} {academicConfig.require_session ? '*' : '(Optional)'}
                       </label>
                       <select required={Boolean(academicConfig.require_session)} value={singleSessionId} onChange={(e: any) => setSingleSessionId(e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                        <option value="">Select {sessionLabel}</option>
+                        <option value="">{t("Select")}{' '}{sessionLabel}</option>
                         {sessions.map((s: any) => (<option key={s.id} value={s.id}>
                             {s.name} {s.status === 'active' ? '(Active)' : ''}
                           </option>))}
@@ -657,7 +653,7 @@ export default function StudentRegistrationPage() {
                         {semesterLabel} {academicConfig.require_semester ? '*' : '(Optional)'}
                       </label>
                       <select required={Boolean(academicConfig.require_semester)} value={singleSemesterId} onChange={(e: any) => setSingleSemesterId(e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                        <option value="">Select {semesterLabel}</option>
+                        <option value="">{t("Select")}{' '}{semesterLabel}</option>
                         {semesters.map((sem: any) => (<option key={sem.id} value={sem.id}>
                             {sem.name} {sem.code ? `(${sem.code})` : ''}
                           </option>))}
@@ -672,7 +668,7 @@ export default function StudentRegistrationPage() {
                     setSingleClassId(e.target.value);
                     setSingleSectionId('');
                 }} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                        <option value="">Select {classLabel}</option>
+                        <option value="">{t("Select")}{' '}{classLabel}</option>
                         {availableClasses.map((c: any) => (<option key={c.id} value={c.id}>
                             {c.name} {c.code ? `(${c.code})` : ''}
                           </option>))}
@@ -684,7 +680,7 @@ export default function StudentRegistrationPage() {
                         {sectionLabel} {academicConfig.require_section ? '*' : '(Optional)'}
                       </label>
                       <select required={Boolean(academicConfig.require_section)} value={singleSectionId} onChange={(e: any) => setSingleSectionId(e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                        <option value="">All / Unassigned {sectionLabel}</option>
+                        <option value="">{t("All / Unassigned")}{' '}{sectionLabel}</option>
                         {availableSections.map((sec: any) => (<option key={sec.id} value={sec.id}>
                             {sec.name}
                           </option>))}
@@ -694,11 +690,10 @@ export default function StudentRegistrationPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-slate-200/60 dark:border-slate-800">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                      Student Type
-                    </label>
+                      {t("Student Type")}</label>
                     <select value={singleStudentType} onChange={(e: any) => setSingleStudentType(e.target.value === 'irregular' ? 'irregular' : 'regular')} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                      <option value="regular">Regular Student</option>
-                      <option value="irregular">Irregular / Retake</option>
+                      <option value="regular">{t("Regular Student")}</option>
+                      <option value="irregular">{t("Irregular / Retake")}</option>
                     </select>
                   </div>
                   {manualStudents.length === 1 && (<>
@@ -706,33 +701,31 @@ export default function StudentRegistrationPage() {
                       <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                         Email (Optional Notification)
                       </label>
-                      <input type="email" value={singleContactEmail} onChange={(e: any) => setSingleContactEmail(e.target.value)} placeholder="student@example.com" className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                      <input type="email" value={singleContactEmail} onChange={(e: any) => setSingleContactEmail(e.target.value)} placeholder={t("student@example.com")} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary"/>
                     </div>
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                         Phone (Optional SMS Alert)
                       </label>
-                      <input type="text" value={singleContactPhone} onChange={(e: any) => setSingleContactPhone(e.target.value)} placeholder="01XXXXXXXXX" className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                      <input type="text" value={singleContactPhone} onChange={(e: any) => setSingleContactPhone(e.target.value)} placeholder={t("01XXXXXXXXX")} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary"/>
                     </div>
                   </>)}
                   <div className="flex flex-col justify-end">
                     <label className="flex items-center gap-2 px-3 py-2 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 cursor-pointer text-xs font-medium text-slate-800 dark:text-slate-200">
                       <input type="checkbox" checked={assignAdmissionFee} onChange={(e: any) => setAssignAdmissionFee(e.target.checked)} className="accent-primary rounded cursor-pointer"/>
-                      <span>Assign Admission Fee</span>
+                      <span>{t("Assign Admission Fee")}</span>
                     </label>
                   </div>
                   {assignAdmissionFee && (<>
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                        Admission Fee Amount *
-                      </label>
+                        {t("Admission Fee Amount")}{" *"}</label>
                       <input type="number" min="1" step="0.01" required={assignAdmissionFee} value={admissionFeeAmount} onChange={(e: any) => setAdmissionFeeAmount(e.target.value)} placeholder="e.g. 2500" className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary font-mono"/>
                     </div>
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                        Fee Invoice Title
-                      </label>
-                      <input type="text" value={admissionFeeTitle} onChange={(e: any) => setAdmissionFeeTitle(e.target.value)} placeholder="Student Admission Fee" className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                        {t("Fee Invoice Title")}</label>
+                      <input type="text" value={admissionFeeTitle} onChange={(e: any) => setAdmissionFeeTitle(e.target.value)} placeholder={t("Student Admission Fee")} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary"/>
                     </div>
                   </>)}
                 </div>
@@ -745,12 +738,11 @@ export default function StudentRegistrationPage() {
                     Students ({manualStudents.length})
                   </h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Click the + button to add more students under the selected academic configuration.
-                  </p>
+                    {t("Click the + button to add more students under the selected academic configuration.")}</p>
                 </div>
-                <button type="button" onClick={handleAddManualRow} title="Add another student" aria-label="Add another student" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-primary/40 bg-primary/10 hover:bg-primary hover:text-white text-primary text-xs font-semibold transition-colors cursor-pointer shrink-0">
+                <button type="button" onClick={handleAddManualRow} title={t("Add another student")} aria-label={t("Add another student")} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-primary/40 bg-primary/10 hover:bg-primary hover:text-white text-primary text-xs font-semibold transition-colors cursor-pointer shrink-0">
                   <FiPlus className="w-3.5 h-3.5"/>
-                  <span>Add Student</span>
+                  <span>{t("Add Student")}</span>
                 </button>
               </div>
 
@@ -771,7 +763,7 @@ export default function StudentRegistrationPage() {
                         <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-200/80 dark:bg-slate-800 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-300">
                           {idx + 1}
                         </span>
-                        {manualStudents.length > 1 && (<button type="button" onClick={() => handleRemoveManualRow(row.key)} title="Remove student row" aria-label="Remove student row" className="sm:hidden p-1.5 rounded text-primary hover:bg-primary/10 transition-colors cursor-pointer">
+                        {manualStudents.length > 1 && (<button type="button" onClick={() => handleRemoveManualRow(row.key)} title={t("Remove student row")} aria-label={t("Remove student row")} className="sm:hidden p-1.5 rounded text-primary hover:bg-primary/10 transition-colors cursor-pointer">
                             <FiTrash2 className="w-3.5 h-3.5"/>
                           </button>)}
                       </div>
@@ -791,10 +783,10 @@ export default function StudentRegistrationPage() {
                       </div>
 
                       <div className="hidden sm:flex items-center gap-1.5 pb-0.5 shrink-0">
-                        {idx === manualStudents.length - 1 && (<button type="button" onClick={handleAddManualRow} title="Add another student" aria-label="Add another student" className="p-2 rounded border border-primary/40 bg-primary/10 hover:bg-primary hover:text-white text-primary transition-colors cursor-pointer">
+                        {idx === manualStudents.length - 1 && (<button type="button" onClick={handleAddManualRow} title={t("Add another student")} aria-label={t("Add another student")} className="p-2 rounded border border-primary/40 bg-primary/10 hover:bg-primary hover:text-white text-primary transition-colors cursor-pointer">
                             <FiPlus className="w-4 h-4"/>
                           </button>)}
-                        {manualStudents.length > 1 && (<button type="button" onClick={() => handleRemoveManualRow(row.key)} title="Remove student row" aria-label="Remove student row" className="p-2 rounded border border-slate-200 dark:border-slate-700 text-primary hover:bg-primary/10 transition-colors cursor-pointer">
+                        {manualStudents.length > 1 && (<button type="button" onClick={() => handleRemoveManualRow(row.key)} title={t("Remove student row")} aria-label={t("Remove student row")} className="p-2 rounded border border-slate-200 dark:border-slate-700 text-primary hover:bg-primary/10 transition-colors cursor-pointer">
                             <FiTrash2 className="w-4 h-4"/>
                           </button>)}
                       </div>
@@ -810,7 +802,7 @@ export default function StudentRegistrationPage() {
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
               <button type="button" onClick={handleAddManualRow} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer">
                 <FiPlus className="w-3.5 h-3.5"/>
-                <span>Add More Student</span>
+                <span>{t("Add More Student")}</span>
               </button>
               <button type="submit" disabled={submittingSingle} className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-white rounded text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-2">
                 {submittingSingle ? (<div className="loader loader-sm loader-white"/>) : (<span>{manualStudents.length > 1 ? `Register ${manualStudents.length} Students` : 'Register Student'}</span>)}
@@ -823,15 +815,13 @@ export default function StudentRegistrationPage() {
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Batch Import from Excel (.xlsx) / CSV
-              </h2>
+                {t("Batch Import from Excel (.xlsx) / CSV")}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Upload spreadsheet rows for <code>website_students</code> only: Registration No, Roll No, and enabled academic hierarchy columns.
+                {t("Upload spreadsheet rows for")}{' '}<code>website_students</code> only: Registration No, Roll No, and enabled academic hierarchy columns.
               </p>
             </div>
             <button onClick={handleDownloadTemplate} className="text-xs text-primary hover:underline font-medium cursor-pointer self-start sm:self-auto">
-              Download Sample Spreadsheet
-            </button>
+              {t("Download Sample Spreadsheet")}</button>
           </div>
 
           <div onClick={() => fileInputRef.current?.click()} className="border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-primary dark:hover:border-primary rounded-lg p-6 flex flex-col items-center justify-center cursor-pointer bg-slate-50/50 dark:bg-slate-950/50 transition-colors">
@@ -840,18 +830,16 @@ export default function StudentRegistrationPage() {
               {bulkFile ? bulkFile.name : 'Click to select Excel / CSV file'}
             </span>
             <span className="text-[10px] text-slate-400 mt-1">
-              Supported formats: .xlsx, .xls, .csv. Required: Registration No{academicConfig.use_department && academicConfig.require_department ? `, ${deptLabel}` : ''}{academicConfig.use_session && academicConfig.require_session ? `, ${sessionLabel}` : ''}{academicConfig.use_class && academicConfig.require_class ? `, ${classLabel}` : ''}{academicConfig.use_section && academicConfig.require_section ? `, ${sectionLabel}` : ''}.
+              {t("Supported formats: .xlsx, .xls, .csv. Required: Registration No")}{academicConfig.use_department && academicConfig.require_department ? `, ${deptLabel}` : ''}{academicConfig.use_session && academicConfig.require_session ? `, ${sessionLabel}` : ''}{academicConfig.use_class && academicConfig.require_class ? `, ${classLabel}` : ''}{academicConfig.use_section && academicConfig.require_section ? `, ${sectionLabel}` : ''}.
             </span>
           </div>
 
           {bulkRows.length > 0 && (<div className="space-y-3 pt-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-800 dark:text-slate-200">
-                  Spreadsheet Preview ({bulkRows.length} rows loaded)
-                </span>
+                  Spreadsheet Preview ({bulkRows.length} {t("rows loaded")}{")"}</span>
                 <span className="text-[11px] text-secondary dark:text-secondary-light font-medium">
-                  {bulkRows.filter((r: any) => r.isValid).length} ready for import
-                </span>
+                  {bulkRows.filter((r: any) => r.isValid).length} {t("ready for import")}</span>
               </div>
 
               <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg max-h-72">
@@ -859,20 +847,20 @@ export default function StudentRegistrationPage() {
                   <thead className="bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold uppercase tracking-wider text-slate-500 sticky top-0">
                     <tr>
                       <th className="px-3 py-2">#</th>
-                      <th className="px-3 py-2">Registration No</th>
+                      <th className="px-3 py-2">{t("Registration No")}</th>
                       {academicConfig.use_department && <th className="px-3 py-2">{deptLabel}</th>}
                       {academicConfig.use_session && <th className="px-3 py-2">{sessionLabel}</th>}
                       {academicConfig.use_class && <th className="px-3 py-2">{classLabel}</th>}
                       {academicConfig.use_section && <th className="px-3 py-2">{sectionLabel}</th>}
-                      <th className="px-3 py-2">Roll</th>
-                      <th className="px-3 py-2">Status</th>
+                      <th className="px-3 py-2">{t("Roll")}</th>
+                      <th className="px-3 py-2">{t("Status")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {bulkRows.slice(0, 50).map((row: any) => (<tr key={row.rowIdx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                         <td className="px-3 py-1.5 font-mono text-[10px] text-slate-400">{row.rowIdx}</td>
                         <td className="px-3 py-1.5 font-mono font-medium text-slate-900 dark:text-white">
-                          {row.regNo || <span className="text-primary font-sans italic">Missing</span>}
+                          {row.regNo || <span className="text-primary font-sans italic">{t("Missing")}</span>}
                         </td>
                         {academicConfig.use_department && (<td className="px-3 py-1.5 text-slate-700 dark:text-slate-300">{row.deptName || '—'}</td>)}
                         {academicConfig.use_session && (<td className="px-3 py-1.5 text-slate-500">{row.sessionName || '—'}</td>)}
@@ -881,8 +869,7 @@ export default function StudentRegistrationPage() {
                         <td className="px-3 py-1.5 font-mono text-[11px]">{row.rollNo || '—'}</td>
                         <td className="px-3 py-1.5">
                           {row.isValid ? (<span className="text-[10px] font-semibold text-secondary dark:text-secondary-light">
-                              Valid
-                            </span>) : (<span className="text-[10px] font-semibold text-primary dark:text-primary-light">
+                              {t("Valid")}</span>) : (<span className="text-[10px] font-semibold text-primary dark:text-primary-light">
                               {row.errors.join(', ')}
                             </span>)}
                         </td>
@@ -893,27 +880,27 @@ export default function StudentRegistrationPage() {
 
               <div className="flex justify-end pt-2">
                 <button type="button" onClick={handleBulkUpload} disabled={uploadingBulk} className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-white rounded text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-2">
-                  {uploadingBulk ? (<div className="loader loader-sm loader-white"/>) : (<span>Import {bulkRows.length} Students</span>)}
+                  {uploadingBulk ? (<div className="loader loader-sm loader-white"/>) : (<span>{t("Import")}{' '}{bulkRows.length} {t("Students")}</span>)}
                 </button>
               </div>
             </div>)}
 
           {bulkResults && (<div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
-              <h3 className="font-semibold text-slate-900 dark:text-white">Batch Import Results</h3>
+              <h3 className="font-semibold text-slate-900 dark:text-white">{t("Batch Import Results")}</h3>
               <div className="flex items-center gap-4 text-xs font-medium">
                 <span className="text-slate-600 dark:text-slate-400">
-                  Total Processed: <strong className="text-slate-900 dark:text-white">{bulkResults.total || 0}</strong>
+                  {t("Total Processed")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{bulkResults.total || 0}</strong>
                 </span>
                 <span className="text-secondary dark:text-secondary-light">
-                  Successfully Registered: <strong>{bulkResults.successful || 0}</strong>
+                  {t("Successfully Registered")}{":"}{' '}<strong>{bulkResults.successful || 0}</strong>
                 </span>
                 <span className="text-primary dark:text-primary-light">
-                  Failed: <strong>{bulkResults.failed || 0}</strong>
+                  {t("Failed")}{":"}{' '}<strong>{bulkResults.failed || 0}</strong>
                 </span>
               </div>
               {bulkResults.errors && bulkResults.errors.length > 0 && (<div className="mt-2 text-[11px] text-primary dark:text-primary-light max-h-32 overflow-y-auto space-y-1">
                   {bulkResults.errors.map((err: any, i: any) => (<div key={i}>
-                      Row {err.row}: {err.error} ({err.registration_no || ''})
+                      {t("Row")}{' '}{err.row}: {err.error} ({err.registration_no || ''})
                     </div>))}
                 </div>)}
             </div>)}

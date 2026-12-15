@@ -6,12 +6,14 @@ import { useSearchParams } from 'next/navigation';
 import { Context } from 'src/component/helper/Context';
 import ChatUsersSwipeBar from '../ChatUsersSwipeBar';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function MetaMessenger({
   platform = 'facebook',
   title = 'Facebook Messenger',
   subtitle = 'Manage Facebook Page customer conversations and direct replies via Meta Graph API',
 }: any) {
+  const { t } = useTranslation('common');
   const searchParams = useSearchParams();
   const queryConvId = searchParams.get('convId') || searchParams.get('id');
 
@@ -278,7 +280,7 @@ export default function MetaMessenger({
   if (!canManage) {
     return (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-8 text-center max-w-md mx-auto my-12">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-2">Access Restricted</h2>
+        <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-2">{t("Access Restricted")}</h2>
         <p className="text-xs text-slate-600 dark:text-slate-400">
           Your account role (<span className="font-medium capitalize">{user?.role || 'developer'}</span>) does not have permission to manage {title}.
         </p>
@@ -310,8 +312,7 @@ export default function MetaMessenger({
         <div className="flex flex-wrap items-end gap-2.5">
           <div className="w-full sm:w-56">
             <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
-              Search Conversations
-            </label>
+              {t("Search Conversations")}</label>
             <input
               type="text"
               value={searchTerm}
@@ -322,17 +323,16 @@ export default function MetaMessenger({
 
           <div>
             <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
-              Status
-            </label>
+              {t("Status")}</label>
             <select
               value={statusFilter}
               onChange={(e: any) => setStatusFilter(e.target.value)}
               className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
             >
-              <option value="ALL">All Status</option>
-              <option value="OPEN">Open Only</option>
-              <option value="RESOLVED">Resolved Only</option>
-              <option value="SPAM">Spam</option>
+              <option value="ALL">{t("All Status")}</option>
+              <option value="OPEN">{t("Open Only")}</option>
+              <option value="RESOLVED">{t("Resolved Only")}</option>
+              <option value="SPAM">{t("Spam")}</option>
             </select>
           </div>
 
@@ -342,14 +342,12 @@ export default function MetaMessenger({
               onClick={() => fetchConversations(false)}
               className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
             >
-              Refresh
-            </button>
+              {t("Refresh")}</button>
             <Link
               href={`/developer/${platform}-messages/details`}
               className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors cursor-pointer"
             >
-              Table View
-            </Link>
+              {t("Table View")}</Link>
           </div>
         </div>
       </div>
@@ -374,8 +372,7 @@ export default function MetaMessenger({
       ) : filteredConversations.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 text-center">
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">
-            No conversations found
-          </h3>
+            {t("No conversations found")}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
             {searchTerm || statusFilter !== 'ALL'
               ? 'No conversations match your search keyword or status filter.'
@@ -390,15 +387,13 @@ export default function MetaMessenger({
               }}
               className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer"
             >
-              Clear Filters
-            </button>
+              {t("Clear Filters")}</button>
           ) : (
             <Link
               href={`/developer/${platform}-messages/details`}
               className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer"
             >
-              Workspace Details
-            </Link>
+              {t("Workspace Details")}</Link>
           )}
         </div>
       ) : selectedConv ? (
@@ -424,7 +419,7 @@ export default function MetaMessenger({
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-[11px] text-slate-400 truncate">
-                  <span>ID: {selectedConv.recipient_id}</span>
+                  <span>{t("ID")}{":"}{' '}{selectedConv.recipient_id}</span>
                   {selectedConv.recipient_phone && (
                     <>
                       <span>•</span>
@@ -453,8 +448,7 @@ export default function MetaMessenger({
                 href={`/developer/${platform}-messages/details`}
                 className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors"
               >
-                Details
-              </Link>
+                {t("Details")}</Link>
 
               {canDelete && (
                 <button
@@ -462,8 +456,7 @@ export default function MetaMessenger({
                   onClick={() => setDeleteConfirmModal(selectedConv)}
                   className="px-2 py-1 text-xs font-medium rounded border border-secondary/25 dark:border-secondary text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 transition-colors cursor-pointer"
                 >
-                  Delete
-                </button>
+                  {t("Delete")}</button>
               )}
             </div>
           </div>
@@ -476,8 +469,7 @@ export default function MetaMessenger({
                 onClick={() => setApiNotice(null)}
                 className="text-secondary font-semibold cursor-pointer"
               >
-                Dismiss
-              </button>
+                {t("Dismiss")}</button>
             </div>
           )}
 
@@ -488,7 +480,7 @@ export default function MetaMessenger({
               </div>
             ) : messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-slate-400 text-xs">
-                <p>No messages in this conversation yet.</p>
+                <p>{t("No messages in this conversation yet.")}</p>
               </div>
             ) : (
               messages.map((m: any) => {
@@ -560,23 +552,20 @@ export default function MetaMessenger({
       {deleteConfirmModal && (
         <div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded w-full p-5 space-y-3 shadow-xs">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Delete Conversation
-            </h3>
+              {t("Delete Conversation")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Are you sure you want to delete the conversation thread with{' '}
+              {t("Are you sure you want to delete the conversation thread with")}{' '}
               <span className="font-semibold text-slate-900 dark:text-white">
                 {deleteConfirmModal.recipient_name || 'this customer'}
               </span>
-              ? All local message history for this thread will be permanently erased.
-            </p>
+              {t("? All local message history for this thread will be permanently erased.")}</p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setDeleteConfirmModal(null)}
                 className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
               >
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button
                 type="button"
                 disabled={isDeleting}

@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { FiUsers, FiSearch, FiPlus, FiRefreshCw, FiCheckCircle, FiXCircle, FiTrash2, FiEdit, FiExternalLink, FiFileText, FiShield, FiAlertTriangle, FiLogOut, } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 const EXIT_TYPE_TABS = [
     { key: 'all', label: 'All Departures' },
     { key: 'graduated', label: 'Graduated' },
@@ -11,6 +12,7 @@ const EXIT_TYPE_TABS = [
     { key: 'rusticated', label: 'Rusticated' },
 ];
 export default function StudentExitsPage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useTenantWebsite();
     const [activeTab, setActiveTab] = useState<any>('all');
     const [exits, setExits] = useState<any>([]);
@@ -174,20 +176,16 @@ export default function StudentExitsPage() {
         switch (type) {
             case 'graduated':
                 return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20">
-            Graduated
-          </span>);
+            {t("Graduated")}</span>);
             case 'transferred':
                 return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-            Transferred
-          </span>);
+            {t("Transferred")}</span>);
             case 'dropped_out':
                 return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/20">
-            Dropped Out
-          </span>);
+            {t("Dropped Out")}</span>);
             case 'rusticated':
                 return (<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/20 text-primary-dark dark:text-primary-light border border-primary/30">
-            Rusticated
-          </span>);
+            {t("Rusticated")}</span>);
             default:
                 return (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
             {type}
@@ -198,20 +196,16 @@ export default function StudentExitsPage() {
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <FiLogOut className="text-primary text-lg"/> Student Exit &amp; Transfer Registry
-          </h1>
+            <FiLogOut className="text-primary text-lg"/> {t("Student Exit & Transfer Registry")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Maintain official records of departed students, track graduation, transfer destinations, dropouts, and institutional clearances.
-          </p>
+            {t("Maintain official records of departed students, track graduation, transfer destinations, dropouts, and institutional clearances.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button type="button" onClick={fetchExits} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5 cursor-pointer">
-            <FiRefreshCw className={loading ? 'animate-spin' : ''}/> Refresh
-          </button>
+            <FiRefreshCw className={loading ? 'animate-spin' : ''}/> {t("Refresh")}</button>
           {permissions?.canCreate !== false && (<button type="button" onClick={handleOpenModal} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium shadow-xs flex items-center gap-1.5 cursor-pointer">
-            <FiPlus /> Record Departure
-          </button>)}
+            <FiPlus /> {t("Record Departure")}</button>)}
         </div>
       </div>
 
@@ -228,7 +222,7 @@ export default function StudentExitsPage() {
         </div>
 
         <div className="w-full md:w-72 relative">
-          <input type="text" placeholder="Search departed students..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+          <input type="text" placeholder={t("Search departed students...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
           <FiSearch className="absolute left-2.5 top-2.5 text-slate-400 text-xs"/>
         </div>
       </div>
@@ -237,17 +231,16 @@ export default function StudentExitsPage() {
         {loading ? (<div className="py-16 flex justify-center">
             <div className="loader loader-sm"/>
           </div>) : exits.length === 0 ? (<div className="p-12 text-center text-xs text-slate-400">
-            No departure records found matching the active criteria.
-          </div>) : (<div className="overflow-x-auto">
+            {t("No departure records found matching the active criteria.")}</div>) : (<div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider border-b border-slate-200 dark:border-slate-800">
                 <tr>
-                  <th className="px-3.5 py-2.5">Student</th>
-                  <th className="px-3.5 py-2.5">Exit Classification</th>
-                  <th className="px-3.5 py-2.5">Exit Date</th>
-                  <th className="px-3.5 py-2.5">Destination / Reason</th>
-                  <th className="px-3.5 py-2.5">Institutional Clearances</th>
-                  <th className="px-3.5 py-2.5 text-right">Actions</th>
+                  <th className="px-3.5 py-2.5">{t("Student")}</th>
+                  <th className="px-3.5 py-2.5">{t("Exit Classification")}</th>
+                  <th className="px-3.5 py-2.5">{t("Exit Date")}</th>
+                  <th className="px-3.5 py-2.5">{t("Destination / Reason")}</th>
+                  <th className="px-3.5 py-2.5">{t("Institutional Clearances")}</th>
+                  <th className="px-3.5 py-2.5 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -257,7 +250,7 @@ export default function StudentExitsPage() {
                         {item.student_name}
                       </div>
                       <div className="text-[10px] text-slate-400 font-mono">
-                        Reg: {item.registration_no} {item.roll_no ? `| Roll: ${item.roll_no}` : ''}
+                        {t("Reg")}{":"}{' '}{item.registration_no} {item.roll_no ? `| Roll: ${item.roll_no}` : ''}
                       </div>
                       <div className="text-[10px] text-slate-500">
                         {formatScopeCell(item)}
@@ -275,33 +268,28 @@ export default function StudentExitsPage() {
                         {item.reason || 'No detailed reason provided'}
                       </div>
                       {item.tc_number && (<span className="inline-block mt-0.5 text-[10px] font-mono text-primary">
-                          Ref TC #{item.tc_number}
+                          {t("Ref TC #")}{item.tc_number}
                         </span>)}
                     </td>
                     <td className="px-3.5 py-2.5">
                       <div className="flex flex-col gap-0.5 text-[10px]">
                         <span className="flex items-center gap-1">
                           {item.financial_clearance ? (<FiCheckCircle className="text-secondary dark:text-secondary-light"/>) : (<FiXCircle className="text-primary dark:text-primary-light"/>)}
-                          Finance Cleared
-                        </span>
+                          {t("Finance Cleared")}</span>
                         <span className="flex items-center gap-1">
                           {item.library_clearance ? (<FiCheckCircle className="text-secondary dark:text-secondary-light"/>) : (<FiXCircle className="text-primary dark:text-primary-light"/>)}
-                          Library Cleared
-                        </span>
+                          {t("Library Cleared")}</span>
                         <span className="flex items-center gap-1">
                           {item.hall_clearance ? (<FiCheckCircle className="text-secondary dark:text-secondary-light"/>) : (<FiXCircle className="text-primary dark:text-primary-light"/>)}
-                          Hall Cleared
-                        </span>
+                          {t("Hall Cleared")}</span>
                       </div>
                     </td>
                     <td className="px-3.5 py-2.5 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <button type="button" onClick={() => setDetailExit(item)} className="px-2 py-1 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                          Dossier
-                        </button>
-                        {permissions?.canDelete !== false && (<button type="button" onClick={() => handleReactivateStudent(item)} className="px-2 py-1 rounded text-[11px] font-medium border border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 cursor-pointer" title="Re-admit & Cancel Exit Record">
-                          Re-Admit
-                        </button>)}
+                          {t("Dossier")}</button>
+                        {permissions?.canDelete !== false && (<button type="button" onClick={() => handleReactivateStudent(item)} className="px-2 py-1 rounded text-[11px] font-medium border border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 cursor-pointer" title={t("Re-admit & Cancel Exit Record")}>
+                          {t("Re-Admit")}</button>)}
                       </div>
                     </td>
                   </tr>))}
@@ -314,19 +302,17 @@ export default function StudentExitsPage() {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-xl w-full p-5 shadow-xl space-y-4 my-8">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <FiPlus className="text-primary"/> Record Student Exit or Departure
-              </h3>
+                <FiPlus className="text-primary"/> {t("Record Student Exit or Departure")}</h3>
               <button type="button" onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600 text-lg leading-none cursor-pointer">
-                &times;
-              </button>
+                {t("&times")}{";"}</button>
             </div>
 
             <form onSubmit={handleSubmitExit} className="space-y-4 text-xs">
               <div className="space-y-1.5">
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                  Select Departing Student <span className="text-primary">*</span>
+                  {t("Select Departing Student")}{' '}<span className="text-primary">*</span>
                 </label>
-                <input type="text" placeholder="Search by name or registration no..." value={studentSearch} onChange={(e: any) => {
+                <input type="text" placeholder={t("Search by name or registration no...")} value={studentSearch} onChange={(e: any) => {
                 setStudentSearch(e.target.value);
                 fetchActiveStudents(e.target.value);
             }} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
@@ -337,7 +323,7 @@ export default function StudentExitsPage() {
                       <div>
                         <p className="font-medium">{s.name}</p>
                         <p className="text-[10px] text-slate-400 font-mono">
-                          Reg: {s.registration_no} | Roll: {s.roll_no || '—'}
+                          {t("Reg")}{":"}{' '}{s.registration_no} {"| "}{t("Roll")}{":"}{' '}{s.roll_no || '—'}
                         </p>
                       </div>
                       <span className="text-[10px] text-slate-500">{formatScopeCell(s)}</span>
@@ -345,18 +331,17 @@ export default function StudentExitsPage() {
                 </div>
                 {selectedStudent && (<div className="p-2 rounded bg-secondary/10 border border-secondary/20 text-secondary-dark dark:text-secondary-light font-medium flex items-center justify-between">
                     <span>
-                      Selected: {selectedStudent.name} ({selectedStudent.registration_no})
+                      {t("Selected")}{":"}{' '}{selectedStudent.name} ({selectedStudent.registration_no})
                     </span>
                     <button type="button" onClick={() => setSelectedStudent(null)} className="text-xs hover:underline cursor-pointer">
-                      Clear
-                    </button>
+                      {t("Clear")}</button>
                   </div>)}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Exit Classification <span className="text-primary">*</span>
+                    {t("Exit Classification")}{' '}<span className="text-primary">*</span>
                   </label>
                   <select value={exitForm.exit_type} onChange={(e: any) => setExitForm({ ...exitForm, exit_type: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
                     <option value="graduated">Graduated (Completed Studies)</option>
@@ -367,7 +352,7 @@ export default function StudentExitsPage() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Date of Departure <span className="text-primary">*</span>
+                    {t("Date of Departure")}{' '}<span className="text-primary">*</span>
                   </label>
                   <input type="date" value={exitForm.exit_date} onChange={(e: any) => setExitForm({ ...exitForm, exit_date: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
@@ -382,35 +367,30 @@ export default function StudentExitsPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Departure Reason / Academic Remarks <span className="text-primary">*</span>
+                  {t("Departure Reason / Academic Remarks")}{' '}<span className="text-primary">*</span>
                 </label>
                 <textarea rows={2} value={exitForm.reason} onChange={(e: any) => setExitForm({ ...exitForm, reason: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
               </div>
 
               <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded border border-slate-200 dark:border-slate-700 space-y-2">
                 <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                  Institutional Clearances
-                </span>
+                  {t("Institutional Clearances")}</span>
                 <div className="grid grid-cols-3 gap-2">
                   <label className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input type="checkbox" checked={exitForm.financial_clearance} onChange={(e: any) => setExitForm({ ...exitForm, financial_clearance: e.target.checked })}/>
-                    Tuition Fees Cleared
-                  </label>
+                    {t("Tuition Fees Cleared")}</label>
                   <label className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input type="checkbox" checked={exitForm.library_clearance} onChange={(e: any) => setExitForm({ ...exitForm, library_clearance: e.target.checked })}/>
-                    Library Books Returned
-                  </label>
+                    {t("Library Books Returned")}</label>
                   <label className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input type="checkbox" checked={exitForm.hall_clearance} onChange={(e: any) => setExitForm({ ...exitForm, hall_clearance: e.target.checked })}/>
-                    Hall / Seat Released
-                  </label>
+                    {t("Hall / Seat Released")}</label>
                 </div>
               </div>
 
               <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onClick={() => setShowModal(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium cursor-pointer disabled:opacity-50">
                   {submitting ? 'Recording...' : 'Confirm Departure'}
                 </button>
@@ -423,11 +403,9 @@ export default function StudentExitsPage() {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-lg w-full p-5 shadow-xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <FiFileText className="text-primary"/> Departure Record Dossier
-              </h3>
+                <FiFileText className="text-primary"/> {t("Departure Record Dossier")}</h3>
               <button type="button" onClick={() => setDetailExit(null)} className="text-slate-400 hover:text-slate-600 text-lg leading-none cursor-pointer">
-                &times;
-              </button>
+                {t("&times")}{";"}</button>
             </div>
 
             <div className="space-y-3 text-xs">
@@ -437,7 +415,7 @@ export default function StudentExitsPage() {
                     {detailExit.student_name}
                   </h4>
                   <p className="font-mono text-slate-500">
-                    Reg No: {detailExit.registration_no} | Roll: {detailExit.roll_no || '—'}
+                    {t("Reg No")}{":"}{' '}{detailExit.registration_no} {"| "}{t("Roll")}{":"}{' '}{detailExit.roll_no || '—'}
                   </p>
                   <p className="text-slate-500">
                     {formatScopeCell(detailExit)}
@@ -448,49 +426,44 @@ export default function StudentExitsPage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="p-2 border border-slate-200 dark:border-slate-800 rounded">
-                  <span className="block text-[10px] uppercase font-semibold text-slate-400">Exit Date</span>
+                  <span className="block text-[10px] uppercase font-semibold text-slate-400">{t("Exit Date")}</span>
                   <span className="font-mono">{detailExit.exit_date}</span>
                 </div>
                 <div className="p-2 border border-slate-200 dark:border-slate-800 rounded">
-                  <span className="block text-[10px] uppercase font-semibold text-slate-400">Destination</span>
+                  <span className="block text-[10px] uppercase font-semibold text-slate-400">{t("Destination")}</span>
                   <span className="font-semibold">{detailExit.destination_institution || '—'}</span>
                 </div>
               </div>
 
               <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded space-y-1">
-                <span className="block text-[10px] uppercase font-semibold text-slate-400">Reason / Details</span>
+                <span className="block text-[10px] uppercase font-semibold text-slate-400">{t("Reason / Details")}</span>
                 <p className="text-slate-700 dark:text-slate-300">{detailExit.reason || 'None provided'}</p>
               </div>
 
               <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded space-y-1.5">
-                <span className="block text-[10px] uppercase font-semibold text-slate-400">Institutional Clearances</span>
+                <span className="block text-[10px] uppercase font-semibold text-slate-400">{t("Institutional Clearances")}</span>
                 <div className="flex items-center gap-4">
                   <span className="flex items-center gap-1">
-                    {detailExit.financial_clearance ? <FiCheckCircle className="text-secondary dark:text-secondary-light"/> : <FiXCircle className="text-primary dark:text-primary-light"/>} Finance
-                  </span>
+                    {detailExit.financial_clearance ? <FiCheckCircle className="text-secondary dark:text-secondary-light"/> : <FiXCircle className="text-primary dark:text-primary-light"/>} {t("Finance")}</span>
                   <span className="flex items-center gap-1">
-                    {detailExit.library_clearance ? <FiCheckCircle className="text-secondary dark:text-secondary-light"/> : <FiXCircle className="text-primary dark:text-primary-light"/>} Library
-                  </span>
+                    {detailExit.library_clearance ? <FiCheckCircle className="text-secondary dark:text-secondary-light"/> : <FiXCircle className="text-primary dark:text-primary-light"/>} {t("Library")}</span>
                   <span className="flex items-center gap-1">
-                    {detailExit.hall_clearance ? <FiCheckCircle className="text-secondary dark:text-secondary-light"/> : <FiXCircle className="text-primary dark:text-primary-light"/>} Hall
-                  </span>
+                    {detailExit.hall_clearance ? <FiCheckCircle className="text-secondary dark:text-secondary-light"/> : <FiXCircle className="text-primary dark:text-primary-light"/>} {t("Hall")}</span>
                 </div>
                 {detailExit.clearance_notes && (<p className="text-[11px] text-slate-500 italic mt-1">{detailExit.clearance_notes}</p>)}
               </div>
 
               <div className="text-[10px] text-slate-400">
-                Recorded By: {detailExit.recorded_by_staff_name || 'Staff Administrator'} on{' '}
+                {t("Recorded By")}{":"}{' '}{detailExit.recorded_by_staff_name || 'Staff Administrator'} {t("on")}{' '}
                 {new Date(detailExit.created_at).toLocaleString()}
               </div>
             </div>
 
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
               {permissions?.canDelete !== false ? (<button type="button" onClick={() => handleReactivateStudent(detailExit)} className="px-3 py-1.5 rounded text-xs font-semibold text-primary dark:text-primary-light hover:bg-primary/10 cursor-pointer">
-                Re-Admit Student
-              </button>) : <span />}
+                {t("Re-Admit Student")}</button>) : <span />}
               <button type="button" onClick={() => setDetailExit(null)} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer">
-                Close
-              </button>
+                {t("Close")}</button>
             </div>
           </div>
         </div>)}

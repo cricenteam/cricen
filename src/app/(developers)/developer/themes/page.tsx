@@ -6,6 +6,7 @@ import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { THEME_STARTER_BLUEPRINTS } from 'src/lib/themes/presets';
 import { FiEdit3, FiGlobe, FiLayout, FiPlus, FiStar, FiTrash2 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 function getModulePermissions(user: any, moduleKey: string | string[]) {
     if (!user) return { canView: false, canCreate: false, canEdit: false, canDelete: false };
@@ -31,6 +32,7 @@ function getModulePermissions(user: any, moduleKey: string | string[]) {
 }
 
 export default function DeveloperThemesPage() {
+  const { t: __t } = useTranslation('common');
     const { user } = useContext<any>(Context) || {};
     const { canView, canCreate, canEdit, canDelete } = getModulePermissions(user, ['themes', 'theme']);
     const router = useRouter();
@@ -179,8 +181,8 @@ export default function DeveloperThemesPage() {
     if (!canView) {
         return (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center text-xs space-y-2">
-                <h2 className="text-sm font-semibold">Access Denied</h2>
-                <p className="text-slate-500">You do not have permission to view or design platform themes.</p>
+                <h2 className="text-sm font-semibold">{__t("Access Denied")}</h2>
+                <p className="text-slate-500">{__t("You do not have permission to view or design platform themes.")}</p>
             </div>
         );
     }
@@ -194,8 +196,7 @@ export default function DeveloperThemesPage() {
                         <span>Custom Responsive Themes (Puck Studio)</span>
                     </h1>
                     <p className="text-slate-500 dark:text-slate-400 mt-0.5">
-                        Design multi-page responsive themes with custom Navbar, Footer, Sidebar, Cards, and Pages for tenant websites.
-                    </p>
+                        {__t("Design multi-page responsive themes with custom Navbar, Footer, Sidebar, Cards, and Pages for tenant websites.")}</p>
                 </div>
 
                 {canCreate && (
@@ -216,18 +217,17 @@ export default function DeveloperThemesPage() {
                 }`}>
                     <span>{error || feedback}</span>
                     <button type="button" onClick={() => { setError(''); setFeedback(''); }} className="underline cursor-pointer">
-                        Dismiss
-                    </button>
+                        {__t("Dismiss")}</button>
                 </div>
             )}
 
             {/* Inline Create Form (No Popup Modals) */}
             {showCreateForm && canCreate && (
                 <form onSubmit={handleCreateTheme} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Create New Responsive Theme</h2>
+                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{__t("Create New Responsive Theme")}</h2>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div>
-                            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Theme Name *</label>
+                            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">{__t("Theme Name")}{" *"}</label>
                             <input
                                 type="text"
                                 required
@@ -238,17 +238,17 @@ export default function DeveloperThemesPage() {
                             />
                         </div>
                         <div>
-                            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">{__t("Category")}</label>
                             <input
                                 type="text"
                                 value={newCategory}
                                 onChange={(e) => setNewCategory(e.target.value)}
-                                placeholder="University, School, Coaching..."
+                                placeholder={__t("University, School, Coaching...")}
                                 className="w-full border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 bg-white dark:bg-slate-950"
                             />
                         </div>
                         <div>
-                            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Starter Blueprint</label>
+                            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">{__t("Starter Blueprint")}</label>
                             <select
                                 value={starterKey}
                                 onChange={(e) => setStarterKey(e.target.value)}
@@ -256,26 +256,25 @@ export default function DeveloperThemesPage() {
                             >
                                 <option value="default">Copy of DB Default Theme (Recommended)</option>
                                 {THEME_STARTER_BLUEPRINTS.map((bp) => (
-                                    <option key={bp.key} value={bp.key}>{bp.label} Preset</option>
+                                    <option key={bp.key} value={bp.key}>{bp.label} {__t("Preset")}</option>
                                 ))}
-                                <option value="blank">Blank Responsive Canvas</option>
+                                <option value="blank">{__t("Blank Responsive Canvas")}</option>
                             </select>
                         </div>
                     </div>
                     <div>
-                        <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                        <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">{__t("Description")}</label>
                         <textarea
                             rows={2}
                             value={newDescription}
                             onChange={(e) => setNewDescription(e.target.value)}
-                            placeholder="Describe the layout, card style, and intended institutions..."
+                            placeholder={__t("Describe the layout, card style, and intended institutions...")}
                             className="w-full border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 bg-white dark:bg-slate-950"
                         />
                     </div>
                     <div className="flex justify-end gap-2">
                         <button type="button" onClick={() => setShowCreateForm(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">
-                            Cancel
-                        </button>
+                            {__t("Cancel")}</button>
                         <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary text-white font-semibold cursor-pointer disabled:opacity-50">
                             {submitting ? 'Creating...' : 'Create & Open Puck Studio'}
                         </button>
@@ -305,7 +304,7 @@ export default function DeveloperThemesPage() {
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search themes..."
+                    placeholder={__t("Search themes...")}
                     className="border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 bg-white dark:bg-slate-950 w-60"
                 />
             </div>
@@ -313,8 +312,8 @@ export default function DeveloperThemesPage() {
             {/* Themes Grid */}
             {filteredThemes.length === 0 ? (
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-10 text-center text-slate-500 space-y-2">
-                    <p className="font-medium text-slate-700 dark:text-slate-300">No themes found.</p>
-                    <p>Create your first responsive Puck theme using the button above.</p>
+                    <p className="font-medium text-slate-700 dark:text-slate-300">{__t("No themes found.")}</p>
+                    <p>{__t("Create your first responsive Puck theme using the button above.")}</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -332,8 +331,7 @@ export default function DeveloperThemesPage() {
                                             <div className="flex items-center gap-1">
                                                 {t.is_default && (
                                                     <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-primary text-white">
-                                                        Default
-                                                    </span>
+                                                        {__t("Default")}</span>
                                                 )}
                                                 <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${t.is_published ? 'bg-primary text-white' : 'bg-secondary/90 text-slate-950'}`}>
                                                     {t.is_published ? 'Published' : 'Draft'}
@@ -349,10 +347,10 @@ export default function DeveloperThemesPage() {
 
                                     <div className="flex flex-wrap gap-1.5 text-[10px] font-mono text-slate-600 dark:text-slate-300">
                                         <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                                            Pages: {t.pages_count ?? 0}
+                                            {__t("Pages")}{":"}{' '}{t.pages_count ?? 0}
                                         </span>
                                         <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                                            Card: {cards.variant || 'elevated'}
+                                            {__t("Card")}{":"}{' '}{cards.variant || 'elevated'}
                                         </span>
                                         <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                                             /{t.slug}
@@ -366,7 +364,7 @@ export default function DeveloperThemesPage() {
                                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary text-white font-semibold"
                                     >
                                         <FiEdit3 className="w-3.5 h-3.5" />
-                                        <span>Open Puck Studio</span>
+                                        <span>{__t("Open Puck Studio")}</span>
                                     </Link>
 
                                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -375,10 +373,10 @@ export default function DeveloperThemesPage() {
                                                 type="button"
                                                 onClick={() => handleSetDefault(t)}
                                                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-primary/40 text-primary bg-primary/10 hover:bg-primary/10 text-xs font-medium cursor-pointer"
-                                                title="Mark as Single Default Theme in DB"
+                                                title={__t("Mark as Single Default Theme in DB")}
                                             >
                                                 <FiStar className="w-3 h-3" />
-                                                <span>Set Default</span>
+                                                <span>{__t("Set Default")}</span>
                                             </button>
                                         )}
                                         {canEdit && (
@@ -403,7 +401,7 @@ export default function DeveloperThemesPage() {
                                                 type="button"
                                                 onClick={() => handleDelete(t)}
                                                 className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 cursor-pointer"
-                                                title="Delete Theme"
+                                                title={__t("Delete Theme")}
                                             >
                                                 <FiTrash2 className="w-3.5 h-3.5" />
                                             </button>

@@ -5,7 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { FiUsers, FiDollarSign, FiCheckCircle, FiClock, FiPlus, FiEdit3, FiTrash2, FiRefreshCw, FiCreditCard, FiArrowRight, FiAlertCircle } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 export default function DeveloperPayrollAssignPage() {
+  const { t } = useTranslation('common');
     const { user } = useContext<any>(Context);
     const searchParams = useSearchParams();
     const initialPayrollId = searchParams.get('payroll_id') || '';
@@ -203,23 +205,20 @@ export default function DeveloperPayrollAssignPage() {
                 : 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary dark:border-primary'}`}>
           <span>{toast.msg}</span>
           <button type="button" onClick={() => setToast(null)} className="text-xs underline ml-4 cursor-pointer">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
         <div>
           <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
-            Assign Salaries to Developers
-          </h1>
+            {t("Assign Salaries to Developers")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Allocate salary structures, bonuses, deductions, and payment methods for each staff member.
-          </p>
+            {t("Allocate salary structures, bonuses, deductions, and payment methods for each staff member.")}</p>
         </div>
         <div className="flex items-center gap-2">
           <button type="button" onClick={fetchAllocations} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal transition-colors cursor-pointer flex items-center gap-1.5">
             <FiRefreshCw className="text-xs"/>
-            <span>Refresh</span>
+            <span>{t("Refresh")}</span>
           </button>
           {isAdmin && (<button type="button" onClick={() => setShowAssignPanel(!showAssignPanel)} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-normal transition-colors cursor-pointer flex items-center gap-1.5">
               <FiPlus className="text-xs"/>
@@ -230,62 +229,58 @@ export default function DeveloperPayrollAssignPage() {
 
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto text-xs">
         <Link href="/developer/payroll" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
-          Payroll Runs
-        </Link>
+          {t("Payroll Runs")}</Link>
         <Link href="/developer/payroll/assign" className="px-3 py-1.5 rounded font-medium bg-slate-900 text-white dark:bg-white dark:text-slate-900">
-          Assign to Developer
-        </Link>
+          {t("Assign to Developer")}</Link>
         <Link href="/developer/payroll/payments" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
-          Payroll Payments
-        </Link>
+          {t("Payroll Payments")}</Link>
         <Link href="/developer/my-salaries" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
-          My Salaries
-        </Link>
+          {t("My Salaries")}</Link>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
-            <span className="text-xs font-normal">Total Allocated</span>
+            <span className="text-xs font-normal">{t("Total Allocated")}</span>
             <FiDollarSign className="text-primary text-sm"/>
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
             ৳{Number(stats.total_allocated || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">Across all allocations</span>
+          <span className="text-[11px] text-slate-400 font-normal">{t("Across all allocations")}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
-            <span className="text-xs font-normal">Paid Allocations</span>
+            <span className="text-xs font-normal">{t("Paid Allocations")}</span>
             <FiCheckCircle className="text-primary text-sm"/>
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
             ৳{Number(stats.total_paid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">Successfully disbursed</span>
+          <span className="text-[11px] text-slate-400 font-normal">{t("Successfully disbursed")}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
-            <span className="text-xs font-normal">Pending Payouts</span>
+            <span className="text-xs font-normal">{t("Pending Payouts")}</span>
             <FiClock className="text-secondary text-sm"/>
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
             ৳{Number(stats.total_pending || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">Awaiting payment</span>
+          <span className="text-[11px] text-slate-400 font-normal">{t("Awaiting payment")}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
-            <span className="text-xs font-normal">Assigned Staff</span>
+            <span className="text-xs font-normal">{t("Assigned Staff")}</span>
             <FiUsers className="text-secondary text-sm"/>
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
             {Number(stats.assigned_developers_count || 0)}
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">Distinct developers</span>
+          <span className="text-[11px] text-slate-400 font-normal">{t("Distinct developers")}</span>
         </div>
       </div>
 
@@ -293,36 +288,31 @@ export default function DeveloperPayrollAssignPage() {
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-medium text-slate-900 dark:text-white">
-                Assign Salary to Developer
-              </h2>
+                {t("Assign Salary to Developer")}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Attach compensation and deduction breakdown for a specific cycle.
-              </p>
+                {t("Attach compensation and deduction breakdown for a specific cycle.")}</p>
             </div>
             <button type="button" onClick={() => setShowAssignPanel(false)} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
-              Cancel
-            </button>
+              {t("Cancel")}</button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-normal text-slate-700 dark:text-slate-300">
-                Target Payroll Cycle
-              </label>
+                {t("Target Payroll Cycle")}</label>
               <select required value={form.payroll_id} onChange={(e: any) => setForm({ ...form, payroll_id: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400 cursor-pointer">
-                <option value="">Select Payroll Run</option>
+                <option value="">{t("Select Payroll Run")}</option>
                 {payrolls.map((p: any) => (<option key={p.id} value={p.id}>
-                    {p.title} ({new Date(p.pay_period_start).toLocaleDateString()} to {new Date(p.pay_period_end).toLocaleDateString()}) [{p.status}]
+                    {p.title} ({new Date(p.pay_period_start).toLocaleDateString()} {t("to")}{' '}{new Date(p.pay_period_end).toLocaleDateString()}) [{p.status}]
                   </option>))}
               </select>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-normal text-slate-700 dark:text-slate-300">
-                Developer / Staff Member
-              </label>
+                {t("Developer / Staff Member")}</label>
               <select required value={form.developer_id} onChange={(e: any) => setForm({ ...form, developer_id: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400 cursor-pointer">
-                <option value="">Select Developer</option>
+                <option value="">{t("Select Developer")}</option>
                 {developers.map((d: any) => (<option key={d.id} value={d.id}>
                     {d.name} ({d.email}) - {d.role_name}
                   </option>))}
@@ -354,8 +344,7 @@ export default function DeveloperPayrollAssignPage() {
 
             <div className="space-y-1">
               <label className="text-xs font-normal text-slate-700 dark:text-slate-300">
-                Net Salary
-              </label>
+                {t("Net Salary")}</label>
               <div className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-medium">
                 ৳{calculatedNet.toFixed(2)}
               </div>
@@ -365,30 +354,27 @@ export default function DeveloperPayrollAssignPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-normal text-slate-700 dark:text-slate-300">
-                Payment Method
-              </label>
+                {t("Payment Method")}</label>
               <select value={form.payment_method} onChange={(e: any) => setForm({ ...form, payment_method: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400 cursor-pointer">
-                <option value="BANK_TRANSFER">Bank Transfer</option>
-                <option value="BKASH">bKash</option>
-                <option value="NAGAD">Nagad</option>
-                <option value="ROCKET">Rocket</option>
-                <option value="CASH">Cash</option>
-                <option value="CRYPTO">Crypto</option>
+                <option value="BANK_TRANSFER">{t("Bank Transfer")}</option>
+                <option value="BKASH">{t("bKash")}</option>
+                <option value="NAGAD">{t("Nagad")}</option>
+                <option value="ROCKET">{t("Rocket")}</option>
+                <option value="CASH">{t("Cash")}</option>
+                <option value="CRYPTO">{t("Crypto")}</option>
               </select>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-normal text-slate-700 dark:text-slate-300">
-                Allocation Notes
-              </label>
+                {t("Allocation Notes")}</label>
               <input type="text" value={form.notes} onChange={(e: any) => setForm({ ...form, notes: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"/>
             </div>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">
             <button type="button" onClick={() => setShowAssignPanel(false)} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer">
-              Cancel
-            </button>
+              {t("Cancel")}</button>
             <button type="submit" disabled={saving} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-normal transition-colors cursor-pointer">
               {saving ? 'Assigning...' : 'Save Allocation'}
             </button>
@@ -399,15 +385,14 @@ export default function DeveloperPayrollAssignPage() {
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-medium text-slate-900 dark:text-white">
-                Edit Developer Allocation: {editingItem.developer_name}
+                {t("Edit Developer Allocation")}{":"}{' '}{editingItem.developer_name}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Cycle: {editingItem.payroll_title}
+                {t("Cycle")}{":"}{' '}{editingItem.payroll_title}
               </p>
             </div>
             <button type="button" onClick={() => setEditingItem(null)} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
-              Cancel
-            </button>
+              {t("Cancel")}</button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -434,12 +419,11 @@ export default function DeveloperPayrollAssignPage() {
 
             <div className="space-y-1">
               <label className="text-xs font-normal text-slate-700 dark:text-slate-300">
-                Payment Status
-              </label>
+                {t("Payment Status")}</label>
               <select value={editingItem.payment_status} onChange={(e: any) => setEditingItem({ ...editingItem, payment_status: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400 cursor-pointer">
-                <option value="UNPAID">UNPAID</option>
-                <option value="PENDING">PENDING</option>
-                <option value="PAID">PAID</option>
+                <option value="UNPAID">{t("UNPAID")}</option>
+                <option value="PENDING">{t("PENDING")}</option>
+                <option value="PAID">{t("PAID")}</option>
               </select>
             </div>
           </div>
@@ -447,30 +431,27 @@ export default function DeveloperPayrollAssignPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-normal text-slate-700 dark:text-slate-300">
-                Payment Method
-              </label>
+                {t("Payment Method")}</label>
               <select value={editingItem.payment_method || 'BANK_TRANSFER'} onChange={(e: any) => setEditingItem({ ...editingItem, payment_method: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400 cursor-pointer">
-                <option value="BANK_TRANSFER">Bank Transfer</option>
-                <option value="BKASH">bKash</option>
-                <option value="NAGAD">Nagad</option>
-                <option value="ROCKET">Rocket</option>
-                <option value="CASH">Cash</option>
-                <option value="CRYPTO">Crypto</option>
+                <option value="BANK_TRANSFER">{t("Bank Transfer")}</option>
+                <option value="BKASH">{t("bKash")}</option>
+                <option value="NAGAD">{t("Nagad")}</option>
+                <option value="ROCKET">{t("Rocket")}</option>
+                <option value="CASH">{t("Cash")}</option>
+                <option value="CRYPTO">{t("Crypto")}</option>
               </select>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-normal text-slate-700 dark:text-slate-300">
-                Notes
-              </label>
+                {t("Notes")}</label>
               <input type="text" value={editingItem.notes || ''} onChange={(e: any) => setEditingItem({ ...editingItem, notes: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"/>
             </div>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">
             <button type="button" onClick={() => setEditingItem(null)} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer">
-              Cancel
-            </button>
+              {t("Cancel")}</button>
             <button type="submit" disabled={saving} className="px-4 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-normal transition-colors cursor-pointer">
               {saving ? 'Updating...' : 'Update Allocation'}
             </button>
@@ -480,23 +461,22 @@ export default function DeveloperPayrollAssignPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <select value={selectedPayrollFilter} onChange={(e: any) => setSelectedPayrollFilter(e.target.value)} className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-normal text-slate-700 dark:text-slate-300 cursor-pointer">
-            <option value="">All Payroll Cycles</option>
+            <option value="">{t("All Payroll Cycles")}</option>
             {payrolls.map((p: any) => (<option key={p.id} value={p.id}>
                 {p.title}
               </option>))}
           </select>
 
           <select value={selectedStatusFilter} onChange={(e: any) => setSelectedStatusFilter(e.target.value)} className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-normal text-slate-700 dark:text-slate-300 cursor-pointer">
-            <option value="ALL">All Statuses</option>
-            <option value="UNPAID">UNPAID</option>
-            <option value="PAID">PAID</option>
+            <option value="ALL">{t("All Statuses")}</option>
+            <option value="UNPAID">{t("UNPAID")}</option>
+            <option value="PAID">{t("PAID")}</option>
           </select>
         </div>
 
         <div className="w-full sm:w-64">
           <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-            Search Allocations
-          </label>
+            {t("Search Allocations")}</label>
           <input type="text" value={searchQuery} onChange={(e: any) => setSearchQuery(e.target.value)} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"/>
         </div>
       </div>
@@ -506,29 +486,28 @@ export default function DeveloperPayrollAssignPage() {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-normal">
-                <th className="py-2.5 px-3">Developer</th>
-                <th className="py-2.5 px-3">Payroll Cycle</th>
-                <th className="py-2.5 px-3 text-right">Base Salary</th>
-                <th className="py-2.5 px-3 text-right">Bonus</th>
-                <th className="py-2.5 px-3 text-right">Deductions</th>
-                <th className="py-2.5 px-3 text-right">Net Salary</th>
-                <th className="py-2.5 px-3">Method</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Actions</th>
+                <th className="py-2.5 px-3">{t("Developer")}</th>
+                <th className="py-2.5 px-3">{t("Payroll Cycle")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Base Salary")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Bonus")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Deductions")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Net Salary")}</th>
+                <th className="py-2.5 px-3">{t("Method")}</th>
+                <th className="py-2.5 px-3">{t("Status")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {filteredAllocations.length === 0 ? (<tr>
                   <td colSpan={9} className="py-8 text-center text-slate-400 font-normal">
-                    No developer salary allocations found. Click 'Assign Developer' to create one.
-                  </td>
+                    {t("No developer salary allocations found. Click 'Assign Developer' to create one.")}</td>
                 </tr>) : (filteredAllocations.map((item: any) => (<tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="py-2.5 px-3">
                       <div className="font-medium text-slate-900 dark:text-white">
                         {item.developer_name}
                       </div>
                       <div className="text-[11px] text-slate-400 font-normal">
-                        {item.developer_email} &bull; {item.developer_role_name}
+                        {item.developer_email} {t("&bull")}{";"}{' '}{item.developer_role_name}
                       </div>
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
@@ -561,20 +540,16 @@ export default function DeveloperPayrollAssignPage() {
                     </td>
                     <td className="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
                       {isAdmin && (<button type="button" onClick={() => setEditingItem(item)} className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-normal transition-colors cursor-pointer">
-                          Edit
-                        </button>)}
+                          {t("Edit")}</button>)}
 
                       {item.payment_status !== 'PAID' && isAdmin && (<Link href={`/developer/payroll/payments?allocation_id=${item.id}`} className="inline-block px-2 py-1 rounded bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-[11px] font-normal hover:bg-slate-800 transition-colors">
-                          Disburse
-                        </Link>)}
+                          {t("Disburse")}</Link>)}
 
                       {isAdmin && (confirmDeleteId === item.id ? (<span className="inline-flex items-center gap-1">
                           <button type="button" onClick={() => handleDeleteItem(item.id)} className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-medium cursor-pointer">
-                            Confirm
-                          </button>
+                            {t("Confirm")}</button>
                           <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 text-[10px] cursor-pointer">
-                            Cancel
-                          </button>
+                            {t("Cancel")}</button>
                         </span>) : (<button type="button" onClick={() => setConfirmDeleteId(item.id)} className="p-1 rounded text-slate-400 hover:text-secondary transition-colors cursor-pointer">
                           <FiTrash2 className="text-xs"/>
                         </button>))}

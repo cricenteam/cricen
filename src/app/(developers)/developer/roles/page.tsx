@@ -2,7 +2,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function RolesPage() {
+  const { t } = useTranslation('common');
     const [roles, setRoles] = useState<any>([]);
     const [modules, setModules] = useState<any>([]);
     const [permissions, setPermissions] = useState<any>({});
@@ -340,15 +342,12 @@ export default function RolesPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-              Roles & Permissions
-            </h1>
+              {t("Roles & Permissions")}</h1>
             <span className="text-[10px] font-medium px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">
-              {roles.length} Roles
-            </span>
+              {roles.length} {t("Roles")}</span>
           </div>
           <p className="text-xs text-slate-500 font-normal mt-0.5">
-            Create roles, configure granular module permissions, and manage developer authority levels.
-          </p>
+            {t("Create roles, configure granular module permissions, and manage developer authority levels.")}</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -358,8 +357,7 @@ export default function RolesPage() {
             : 'Expand All Details'}
           </button>
           <button type="button" onClick={handleOpenCreateRole} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors cursor-pointer shrink-0">
-            + Add New Role
-          </button>
+            {"+ "}{t("Add New Role")}</button>
         </div>
       </div>
 
@@ -367,26 +365,24 @@ export default function RolesPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="w-full sm:w-72">
             <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-              Search Roles
-            </label>
+              {t("Search Roles")}</label>
             <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
           </div>
           <div className="text-xs text-slate-500 dark:text-slate-400 font-normal self-end sm:self-center">
-            Showing {filteredRoles.length} of {roles.length} roles
-          </div>
+            {t("Showing")}{' '}{filteredRoles.length} {t("of")}{' '}{roles.length} {t("roles")}</div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
-                <th className="pb-2 w-10">ID</th>
-                <th className="pb-2">Role Name</th>
-                <th className="pb-2">Type</th>
-                <th className="pb-2">Developers</th>
-                <th className="pb-2">Allowed Modules</th>
-                <th className="pb-2">Status</th>
-                <th className="pb-2 text-right">Actions</th>
+                <th className="pb-2 w-10">{t("ID")}</th>
+                <th className="pb-2">{t("Role Name")}</th>
+                <th className="pb-2">{t("Type")}</th>
+                <th className="pb-2">{t("Developers")}</th>
+                <th className="pb-2">{t("Allowed Modules")}</th>
+                <th className="pb-2">{t("Status")}</th>
+                <th className="pb-2 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
@@ -396,8 +392,7 @@ export default function RolesPage() {
                   </td>
                 </tr>) : filteredRoles.length === 0 ? (<tr>
                   <td colSpan={7} className="py-8 text-center text-slate-400 font-normal">
-                    No developer roles matching your search criteria.
-                  </td>
+                    {t("No developer roles matching your search criteria.")}</td>
                 </tr>) : (filteredRoles.map((role: any) => {
             const devCount = role.developer_count || 0;
             const allowedMods = role.allowed_modules_count || 0;
@@ -429,7 +424,7 @@ export default function RolesPage() {
                           <div className="w-36 min-w-[120px] pr-3 shrink-0">
                             <button type="button" onClick={() => handleOpenPermsModal(role)} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[11px] font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
                               <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                              <span>{allowedMods} / {modules.length} Modules</span>
+                              <span>{allowedMods} / {modules.length} {t("Modules")}</span>
                             </button>
                           </div>
                           <div className="w-24 min-w-[80px] pr-3 shrink-0">
@@ -447,17 +442,13 @@ export default function RolesPage() {
                                 {isExpanded ? 'Hide Info' : 'Show Info'}
                               </button>
                               <button type="button" onClick={() => handleOpenPermsModal(role)} className="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium cursor-pointer transition-colors">
-                                Permissions
-                              </button>
+                                {t("Permissions")}</button>
                               <button type="button" onClick={() => handleOpenDevsModal(role)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs cursor-pointer font-medium">
-                                Assign
-                              </button>
+                                {t("Assign")}</button>
                               <button type="button" onClick={() => handleOpenEditRole(role)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs cursor-pointer font-medium">
-                                Edit
-                              </button>
-                              {!role.is_system && (confirmInlineDeleteKey === ("handleDeleteRole:" + String(role.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteRole(role); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteRole:" + String(role.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs cursor-pointer font-medium">
-                                  Delete
-                                </button>))}
+                                {t("Edit")}</button>
+                              {!role.is_system && (confirmInlineDeleteKey === ("handleDeleteRole:" + String(role.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteRole(role); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteRole:" + String(role.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs cursor-pointer font-medium">
+                                  {t("Delete")}</button>))}
                             </div>
                           </div>
                         </div>
@@ -466,13 +457,12 @@ export default function RolesPage() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                               <div className="p-3 bg-white dark:bg-slate-800/80 rounded border border-slate-200 dark:border-slate-700 space-y-1">
                                 <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                  Role Description
-                                </div>
+                                  {t("Role Description")}</div>
                                 <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-xs">
                                   {role.description || 'No description provided for this role.'}
                                 </p>
                                 <div className="text-[11px] text-slate-500 pt-1 font-mono">
-                                  Created: {role.created_at ? new Date(role.created_at).toLocaleString() : 'N/A'}
+                                  {t("Created")}{":"}{' '}{role.created_at ? new Date(role.created_at).toLocaleString() : 'N/A'}
                                 </div>
                               </div>
 
@@ -486,15 +476,13 @@ export default function RolesPage() {
                                         <span className="text-[10px] text-slate-400">({dev.email})</span>
                                       </span>))}
                                   </div>) : (<div className="text-xs text-slate-400 pt-1">
-                                    No developers currently assigned to this role.
-                                  </div>)}
+                                    {t("No developers currently assigned to this role.")}</div>)}
                               </div>
                             </div>
 
                             <div className="space-y-1.5">
                               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                                Allowed Modules for Role ({allowedMods} of {modules.length} Enabled)
-                              </div>
+                                Allowed Modules for Role ({allowedMods} {t("of")}{' '}{modules.length} {t("Enabled")}{")"}</div>
                               <div className="flex flex-wrap gap-1.5">
                                 {modules.filter((m: any) => rolePerms[m.slug]?.can_view).length > 0 ? (modules
                         .filter((m: any) => rolePerms[m.slug]?.can_view)
@@ -506,7 +494,7 @@ export default function RolesPage() {
                                           {p.can_edit && <span className="text-[8px] px-1 rounded bg-secondary/10 text-secondary">E</span>}
                                           {p.can_delete && <span className="text-[8px] px-1 rounded bg-secondary/10 text-secondary">D</span>}
                                         </span>);
-                    })) : (<span className="text-xs text-slate-400">No modules permitted for this role.</span>)}
+                    })) : (<span className="text-xs text-slate-400">{t("No modules permitted for this role.")}</span>)}
                               </div>
                             </div>
                           </div>)}
@@ -525,8 +513,7 @@ export default function RolesPage() {
                   {editingRole ? 'Edit Developer Role' : 'Create Developer Role'}
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Define authority title, operational scope, and status.
-                </p>
+                  {t("Define authority title, operational scope, and status.")}</p>
               </div>
               <button type="button" onClick={() => setShowRoleModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm cursor-pointer">
                 ✕
@@ -542,32 +529,29 @@ export default function RolesPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Role Name <span className="text-secondary">*</span>
+                  {t("Role Name")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input type="text" name="role_name" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={roleForm.name} onChange={(e: any) => setRoleForm({ ...roleForm, name: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Role Description
-                </label>
+                  {t("Role Description")}</label>
                 <textarea rows={3} value={roleForm.description} readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} onChange={(e: any) => setRoleForm({ ...roleForm, description: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800 resize-none"/>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Role Status
-                </label>
+                  {t("Role Status")}</label>
                 <select value={roleForm.is_active ? 'active' : 'inactive'} onChange={(e: any) => setRoleForm({ ...roleForm, is_active: e.target.value === 'active' })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800">
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
+                  <option value="active">{t("Active")}</option>
+                  <option value="inactive">{t("Inactive")}</option>
                 </select>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onClick={() => setShowRoleModal(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={roleLoading} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
                   {roleLoading ? 'Saving...' : editingRole ? 'Update Role' : 'Create Role'}
                 </button>
@@ -579,11 +563,10 @@ export default function RolesPage() {
             <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Module Permissions: {activePermsRole.name}
+                  {t("Module Permissions")}{":"}{' '}{activePermsRole.name}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Configure granular View, Create, Edit, and Delete module capabilities for this role.
-                </p>
+                  {t("Configure granular View, Create, Edit, and Delete module capabilities for this role.")}</p>
               </div>
               <button type="button" onClick={() => setActivePermsRole(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm cursor-pointer">
                 ✕
@@ -598,14 +581,11 @@ export default function RolesPage() {
               <input type="text" value={permsSearch} onChange={(e: any) => setPermsSearch(e.target.value)} className="w-full sm:w-64 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none"/>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => handleSelectAllPerms(false)} className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                  View Only All
-                </button>
+                  {t("View Only All")}</button>
                 <button type="button" onClick={() => handleSelectAllPerms(true)} className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                  Full Access All
-                </button>
+                  {t("Full Access All")}</button>
                 <button type="button" onClick={handleRevokeAllPerms} className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                  Revoke All
-                </button>
+                  {t("Revoke All")}</button>
               </div>
             </div>
 
@@ -613,11 +593,11 @@ export default function RolesPage() {
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
-                    <th className="pb-2">Platform Module</th>
-                    <th className="pb-2 text-center w-20">View</th>
-                    <th className="pb-2 text-center w-20">Create</th>
-                    <th className="pb-2 text-center w-20">Edit</th>
-                    <th className="pb-2 text-center w-20">Delete</th>
+                    <th className="pb-2">{t("Platform Module")}</th>
+                    <th className="pb-2 text-center w-20">{t("View")}</th>
+                    <th className="pb-2 text-center w-20">{t("Create")}</th>
+                    <th className="pb-2 text-center w-20">{t("Edit")}</th>
+                    <th className="pb-2 text-center w-20">{t("Delete")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -669,8 +649,7 @@ export default function RolesPage() {
 
             <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 bg-slate-50 dark:bg-slate-800/30">
               <button type="button" onClick={() => setActivePermsRole(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-white text-xs font-medium cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" disabled={permsLoading} onClick={handleSavePerms} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
                 {permsLoading ? 'Saving...' : 'Save Permissions'}
               </button>
@@ -681,11 +660,10 @@ export default function RolesPage() {
             <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Assign Developers: {activeDevsRole.name}
+                  {t("Assign Developers")}{":"}{' '}{activeDevsRole.name}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Manage assigned members or select from unassigned developers.
-                </p>
+                  {t("Manage assigned members or select from unassigned developers.")}</p>
               </div>
               <button type="button" onClick={() => setActiveDevsRole(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm cursor-pointer">
                 ✕
@@ -699,12 +677,10 @@ export default function RolesPage() {
                     Currently Assigned ({currentAssignedDevs.length})
                   </span>
                   <span className="text-[10px] text-slate-400">
-                    Uncheck to remove developer from this role
-                  </span>
+                    {t("Uncheck to remove developer from this role")}</span>
                 </div>
                 {currentAssignedDevs.length === 0 ? (<div className="text-xs text-slate-400 py-3 text-center bg-slate-50 dark:bg-slate-800/40 rounded mt-2">
-                    No developers currently assigned to this role.
-                  </div>) : (<div className="space-y-1.5 mt-2">
+                    {t("No developers currently assigned to this role.")}</div>) : (<div className="space-y-1.5 mt-2">
                     {currentAssignedDevs.map((dev: any) => {
                     const isChecked = selectedDevIds.includes(dev.id);
                     return (<label key={dev.id} className={`flex items-center justify-between p-2.5 rounded border cursor-pointer transition-colors ${isChecked
@@ -732,12 +708,10 @@ export default function RolesPage() {
                     Available Unassigned Developers ({unassignedDevs.length})
                   </span>
                   <span className="text-[10px] text-slate-400">
-                    Check to add unassigned developer to this role
-                  </span>
+                    {t("Check to add unassigned developer to this role")}</span>
                 </div>
                 {unassignedDevs.length === 0 ? (<div className="text-xs text-slate-400 py-3 text-center bg-slate-50 dark:bg-slate-800/40 rounded mt-2">
-                    All registered developers already belong to their assigned roles.
-                  </div>) : (<div className="space-y-1.5 mt-2">
+                    {t("All registered developers already belong to their assigned roles.")}</div>) : (<div className="space-y-1.5 mt-2">
                     {unassignedDevs.map((dev: any) => {
                     const isChecked = selectedDevIds.includes(dev.id);
                     return (<label key={dev.id} className={`flex items-center justify-between p-2.5 rounded border cursor-pointer transition-colors ${isChecked
@@ -760,18 +734,16 @@ export default function RolesPage() {
               </div>
 
               {otherRoleDevsCount > 0 && (<div className="p-2.5 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400">
-                  Notice: {otherRoleDevsCount} other {otherRoleDevsCount === 1 ? 'developer is' : 'developers are'} already assigned to other roles. Each developer can only hold one role. To switch a developer to this role, edit their account directly in Developers Team.
+                  {t("Notice")}{":"}{' '}{otherRoleDevsCount} {t("other")}{' '}{otherRoleDevsCount === 1 ? 'developer is' : 'developers are'} already assigned to other roles. Each developer can only hold one role. To switch a developer to this role, edit their account directly in Developers Team.
                 </div>)}
             </div>
 
             <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/30">
               <span className="text-xs text-slate-500">
-                {selectedDevIds.length} developers selected
-              </span>
+                {selectedDevIds.length} {t("developers selected")}</span>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setActiveDevsRole(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-white text-xs font-medium cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="button" disabled={devsAssignLoading} onClick={handleSaveDevAssignments} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
                   {devsAssignLoading ? 'Saving...' : 'Save Assignments'}
                 </button>

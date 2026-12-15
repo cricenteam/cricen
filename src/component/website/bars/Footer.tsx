@@ -7,7 +7,9 @@ import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { ThemedFooterRenderer } from 'src/component/themes/ThemeRenderer';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
+import useTranslation from 'next-translate/useTranslation';
 const Footer = () => {
+  const { t } = useTranslation('common');
     const { website, departments, websiteSettings, tenantUrl, isDark, toggleTheme, secondaryColor, } = useContext<any>(TenantWebsiteContext);
     const { hasCustomTheme, activeTheme } = useTenantTheme();
     const schoolName = website?.name || websiteSettings?.school_name || SCHOOL_NAME;
@@ -51,8 +53,7 @@ const Footer = () => {
         <div className="w-full px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs sm:text-sm font-semibold tracking-wider uppercase text-white/90">
-              Follow us on :
-            </span>
+              {t("Follow us on")}{" :"}</span>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -73,20 +74,19 @@ const Footer = () => {
         </div>
 
         <p className="text-xs text-white/75 leading-relaxed max-w-sm">
-          Committed to academic excellence, innovative pedagogy, and developing future-ready leaders. Official institutional management portal and digital registry.
-        </p>
+          {t("Committed to academic excellence, innovative pedagogy, and developing future-ready leaders. Official institutional management portal and digital registry.")}</p>
 
         <div className="space-y-1.5 text-xs text-white/75 pt-1">
           {address && (<p className="flex items-start gap-1.5">
-              <span className="font-semibold text-white">Address:</span>
+              <span className="font-semibold text-white">{t("Address")}{":"}</span>
               <span>{address}</span>
             </p>)}
           {phone && (<p className="flex items-center gap-1.5">
-              <span className="font-semibold text-white">Telephone:</span>
+              <span className="font-semibold text-white">{t("Telephone")}{":"}</span>
               <span>{phone}</span>
             </p>)}
           {email && (<p className="flex items-center gap-1.5">
-              <span className="font-semibold text-white">Email:</span>
+              <span className="font-semibold text-white">{t("Email")}{":"}</span>
               <span>{email}</span>
             </p>)}
         </div>
@@ -102,33 +102,26 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-3">
             <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-white/15 pb-1.5">
-              About
-            </h3>
+              {t("About")}</h3>
             <div className={linkColClass}>
 
               <Link href={tenantUrl('/about')} className={navLinkClass}>
-                Read
-              </Link>
+                {t("Read")}</Link>
               <Link href={tenantUrl('/about/history')} className={navLinkClass}>
-                History
-              </Link>
+                {t("History")}</Link>
               <Link href={tenantUrl('/about/mission')} className={navLinkClass}>
-                Mission
-              </Link>
+                {t("Mission")}</Link>
               <Link href={tenantUrl('/about/vision')} className={navLinkClass}>
-                Vision
-              </Link>
+                {t("Vision")}</Link>
 
             </div>
           </div>
           <div className="space-y-3">
             <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-white/15 pb-1.5">
-              Academic Departments
-            </h3>
+              {t("Academic Departments")}</h3>
             <div className={linkColClass}>
               <Link href={tenantUrl('/departments')} className={`${navLinkClass} font-semibold text-white`}>
-                All Departments &rarr;
-              </Link>
+                {t("All Departments")}{" →"}</Link>
               {departments && departments.slice(0, 3).map((dept: any) => (<Link key={dept.id} href={tenantUrl(`/departments/${dept.slug || dept.id}`)} className={navLinkClass}>
                   {dept.name}
                 </Link>))}
@@ -136,72 +129,53 @@ const Footer = () => {
                 Online Fee Payment (Pay Portal)
               </Link>
               <Link href={tenantUrl('/admission')} className={navLinkClass}>
-                Admission Circular
-              </Link>
+                {t("Admission Circular")}</Link>
               <Link href={tenantUrl('/admission/apply')} className={navLinkClass}>
-                Apply Online
-              </Link>
+                {t("Apply Online")}</Link>
               <Link href={tenantUrl('/student-fees')} className={navLinkClass}>
-                Tuition Fees Schedule
-              </Link>
+                {t("Tuition Fees Schedule")}</Link>
               <Link href={tenantUrl('/results')} className={navLinkClass}>
-                Examination Results
-              </Link>
+                {t("Examination Results")}</Link>
             </div>
           </div>
 
           <div className="space-y-3">
             <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-white/15 pb-1.5">
-              Campus Life
-            </h3>
+              {t("Campus Life")}</h3>
             <div className={linkColClass}>
               <Link href={tenantUrl('/teachers')} className={navLinkClass}>
-                Faculty Members
-              </Link>
+                {t("Faculty Members")}</Link>
               <Link href={tenantUrl('/clubs')} className={navLinkClass}>
-                Clubs &amp; Societies
-              </Link>
+                {t("Clubs & Societies")}</Link>
               <Link href={tenantUrl('/notices')} className={navLinkClass}>
-                Official Notices
-              </Link>
+                {t("Official Notices")}</Link>
               <Link href={tenantUrl('/events')} className={navLinkClass}>
-                Campus Events
-              </Link>
+                {t("Campus Events")}</Link>
               <Link href={tenantUrl('/news')} className={navLinkClass}>
-                News &amp; Updates
-              </Link>
+                {t("News & Updates")}</Link>
               <Link href={tenantUrl('/gallery')} className={navLinkClass}>
-                Campus Gallery
-              </Link>
+                {t("Campus Gallery")}</Link>
               <Link href={tenantUrl('/facilities')} className={navLinkClass}>
-                Campus Facilities
-              </Link>
+                {t("Campus Facilities")}</Link>
             </div>
           </div>
 
           <div className="space-y-3">
             <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-white/15 pb-1.5">
-              Verification &amp; Portals
-            </h3>
+              {t("Verification & Portals")}</h3>
             <div className={linkColClass}>
               <Link href={tenantUrl('/verify-student')} className={navLinkClass}>
-                Student
-              </Link>
+                {t("Student")}</Link>
               <Link href={tenantUrl('/verify-id-card')} className={navLinkClass}>
-                ID Card
-              </Link>
+                {t("ID Card")}</Link>
               <Link href={tenantUrl('/verify-testimonial')} className={navLinkClass}>
-                Testimonial
-              </Link>
+                {t("Testimonial")}</Link>
               <Link href={tenantUrl('/verify-tc')} className={navLinkClass}>
-                Transfer Cert
-              </Link>
+                {t("Transfer Cert")}</Link>
               <Link href={tenantUrl('/auth/student')} className={navLinkClass}>
-                Student Portal
-              </Link>
+                {t("Student Portal")}</Link>
               <Link href={tenantUrl('/auth/access/teacher')} className={navLinkClass}>
-                Teacher Login
-              </Link>
+                {t("Teacher Login")}</Link>
             </div>
           </div>
         </div>
@@ -212,19 +186,15 @@ const Footer = () => {
 
         <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/70">
           <p>
-            Copyright &copy; {new Date().getFullYear()} {schoolName}. All rights reserved.
-          </p>
+            {t("Copyright &copy")}{";"}{' '}{new Date().getFullYear()} {schoolName}{". "}{t("All rights reserved")}{"."}</p>
           <div className="flex flex-wrap items-center gap-4">
 
             <Link href={tenantUrl('/policies')} className="hover:text-white transition-colors">
-              Campus Policies
-            </Link>
+              {t("Campus Policies")}</Link>
             <Link href={tenantUrl('/faqs')} className="hover:text-white transition-colors">
-              FAQs
-            </Link>
+              {t("FAQs")}</Link>
             <Link href={tenantUrl('/contact')} className="hover:text-white transition-colors">
-              Contact Office
-            </Link>
+              {t("Contact Office")}</Link>
           </div>
         </div>
       </div>

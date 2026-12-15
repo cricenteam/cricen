@@ -1,6 +1,8 @@
 'use client';
 import { useState } from 'react';
+import useTranslation from 'next-translate/useTranslation';
 export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
+  const { t } = useTranslation('common');
   const [email, setEmail] = useState<any>('');
   const [loading, setLoading] = useState<any>(false);
   const [status, setStatus] = useState<any>({ type: '', message: '' });
@@ -65,12 +67,10 @@ export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
       <div className="flex items-center gap-2">
 
         <h4 className="text-base sm:text-lg md:text-2xl uppercase font-semibold text-white tracking-tight">
-          Stay Updated
-        </h4>
+          {t("Stay Updated")}</h4>
       </div>
       <p className="text-xs text-slate-300 dark:text-primary leading-relaxed font-normal">
-        Get creator insights, new theme drops, and product release updates right to your inbox.
-      </p>
+        {t("Get creator insights, new theme drops, and product release updates right to your inbox.")}</p>
     </div>
 
     <form onSubmit={handleSubmit} className="space-y-2">
@@ -79,7 +79,7 @@ export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
           setEmail(e.target.value);
           if (status.type)
             setStatus({ type: '', message: '' });
-        }} aria-label="Email for newsletter subscription" className="flex-1 px-3 py-2 rounded bg-secondary-dark text-lg border border-slate-700 text-white placeholder-primary font-normal focus:outline-none focus:border-primary transition-colors" />
+        }} aria-label={t("Email for newsletter subscription")} className="flex-1 px-3 py-2 rounded bg-secondary-dark text-lg border border-slate-700 text-white placeholder-primary font-normal focus:outline-none focus:border-primary transition-colors" />
 
         <button type="submit" disabled={loading} className="px-4 py-2 rounded bg-white hover:bg-slate-100 text-slate-900 text-xs font-semibold transition-colors disabled:opacity-60 cursor-pointer shrink-0">
           {loading ? 'Joining...' : 'Join Free →'}

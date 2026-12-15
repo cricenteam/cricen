@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { FiCheckCircle, FiClock, FiPlus, FiX, FiTrash2, FiMessageSquare, FiUser, FiShield, FiArrowLeft, FiRefreshCw, FiCalendar, FiAlertCircle } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 export default function DeveloperTasksPage() {
+  const { t: __t } = useTranslation('common');
     const { user } = useContext<any>(Context);
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
     const isOwner = Number(user?.id) === 1 || String(user?.email).toLowerCase() === 'tanvir004006@gmail.com' || permissions.includes('*');
@@ -205,11 +207,10 @@ export default function DeveloperTasksPage() {
           <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiShield />
           </div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Access Restricted</h2>
-          <p className="text-xs text-slate-500 mb-4">You require task management permissions to access this board.</p>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{__t("Access Restricted")}</h2>
+          <p className="text-xs text-slate-500 mb-4">{__t("You require task management permissions to access this board.")}</p>
           <Link href="/developer/overview" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium">
-            <FiArrowLeft /> Return to Overview
-          </Link>
+            <FiArrowLeft /> {__t("Return to Overview")}</Link>
         </div>
       </div>);
     }
@@ -224,13 +225,11 @@ export default function DeveloperTasksPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-              Team Sprints &amp; Task Board
-            </h1>
+              {__t("Team Sprints & Task Board")}</h1>
 
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Sprint tracking, task delegation, and cross-team comments for all platform developers.
-          </p>
+            {__t("Sprint tracking, task delegation, and cross-team comments for all platform developers.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -238,16 +237,14 @@ export default function DeveloperTasksPage() {
             <button type="button" onClick={() => setViewMode('board')} className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${viewMode === 'board'
             ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs font-semibold'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
-              Kanban
-            </button>
+              {__t("Kanban")}</button>
             <button type="button" onClick={() => setViewMode('list')} className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${viewMode === 'list'
             ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs font-semibold'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
-              List
-            </button>
+              {__t("List")}</button>
           </div>
 
-          <button type="button" onClick={() => fetchTasks(true)} className="p-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs cursor-pointer" title="Refresh Tasks">
+          <button type="button" onClick={() => fetchTasks(true)} className="p-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs cursor-pointer" title={__t("Refresh Tasks")}>
             <FiRefreshCw />
           </button>
 
@@ -261,49 +258,46 @@ export default function DeveloperTasksPage() {
       {showCreatePanel && (<div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Create New Team Task</h3>
-              <p className="text-[11px] text-slate-500">Add a ticket to the sprint board and assign to a developer</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{__t("Create New Team Task")}</h3>
+              <p className="text-[11px] text-slate-500">{__t("Add a ticket to the sprint board and assign to a developer")}</p>
             </div>
             <button type="button" onClick={() => setShowCreatePanel(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer">
-              Close
-            </button>
+              {__t("Close")}</button>
           </div>
 
           <form onSubmit={handleCreateTask} className="space-y-3 text-xs">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Task Title *
-              </label>
+                {__t("Task Title")}{" *"}</label>
               <input type="text" required value={createForm.title} onChange={(e: any) => setCreateForm({ ...createForm, title: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Description &amp; Acceptance Criteria
-              </label>
+                {__t("Description & Acceptance Criteria")}</label>
               <textarea rows={3} value={createForm.description} onChange={(e: any) => setCreateForm({ ...createForm, description: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Priority</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{__t("Priority")}</label>
                 <select value={createForm.priority} onChange={(e: any) => setCreateForm({ ...createForm, priority: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none">
-                  <option value="LOW">Low</option>
-                  <option value="MEDIUM">Medium</option>
-                  <option value="HIGH">High</option>
-                  <option value="URGENT">Urgent</option>
+                  <option value="LOW">{__t("Low")}</option>
+                  <option value="MEDIUM">{__t("Medium")}</option>
+                  <option value="HIGH">{__t("High")}</option>
+                  <option value="URGENT">{__t("Urgent")}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Due Date</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{__t("Due Date")}</label>
                 <input type="date" value={createForm.due_date} onChange={(e: any) => setCreateForm({ ...createForm, due_date: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none font-mono"/>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Assign Developer</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{__t("Assign Developer")}</label>
                 <select value={createForm.assigned_to_developer_id} onChange={(e: any) => setCreateForm({ ...createForm, assigned_to_developer_id: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none">
-                  <option value="">Unassigned</option>
+                  <option value="">{__t("Unassigned")}</option>
                   {developers.map((dev: any) => (<option key={dev.id} value={dev.id}>
                       {dev.name} ({dev.role || 'Developer'})
                     </option>))}
@@ -313,8 +307,7 @@ export default function DeveloperTasksPage() {
 
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={() => setShowCreatePanel(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
-                Cancel
-              </button>
+                {__t("Cancel")}</button>
               <button type="submit" disabled={savingTask} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 text-xs font-semibold disabled:opacity-50 cursor-pointer">
                 {savingTask ? 'Creating...' : 'Create Task'}
               </button>
@@ -324,33 +317,31 @@ export default function DeveloperTasksPage() {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-slate-600 dark:text-slate-400">Filter:</span>
+          <span className="font-semibold text-slate-600 dark:text-slate-400">{__t("Filter")}{":"}</span>
           <button type="button" onClick={() => setAssigneeFilter(assigneeFilter === 'me' ? 'ALL' : 'me')} className={`px-2.5 py-1 rounded font-medium transition-colors cursor-pointer ${assigneeFilter === 'me'
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
             : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'}`}>
-            My Assigned Tasks
-          </button>
+            {__t("My Assigned Tasks")}</button>
 
-          <select aria-label="Filter by Priority" value={priorityFilter} onChange={(e: any) => setPriorityFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none">
-            <option value="ALL">All Priorities</option>
-            <option value="URGENT">Urgent</option>
-            <option value="HIGH">High</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="LOW">Low</option>
+          <select aria-label={__t("Filter by Priority")} value={priorityFilter} onChange={(e: any) => setPriorityFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none">
+            <option value="ALL">{__t("All Priorities")}</option>
+            <option value="URGENT">{__t("Urgent")}</option>
+            <option value="HIGH">{__t("High")}</option>
+            <option value="MEDIUM">{__t("Medium")}</option>
+            <option value="LOW">{__t("Low")}</option>
           </select>
 
-          <select aria-label="Filter by Status" value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none">
-            <option value="ALL">All Statuses</option>
-            <option value="TODO">To Do</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="IN_REVIEW">In Review</option>
-            <option value="COMPLETED">Completed</option>
+          <select aria-label={__t("Filter by Status")} value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none">
+            <option value="ALL">{__t("All Statuses")}</option>
+            <option value="TODO">{__t("To Do")}</option>
+            <option value="IN_PROGRESS">{__t("In Progress")}</option>
+            <option value="IN_REVIEW">{__t("In Review")}</option>
+            <option value="COMPLETED">{__t("Completed")}</option>
           </select>
         </div>
 
         <div className="text-xs text-slate-500 font-medium font-mono">
-          {tasks.length} total tasks
-        </div>
+          {tasks.length} {__t("total tasks")}</div>
       </div>
 
       {loading ? (<div className="py-16 text-center">
@@ -370,7 +361,7 @@ export default function DeveloperTasksPage() {
 
                 <div className="space-y-2.5 flex-1 overflow-y-auto">
                   {colTasks.length === 0 ? (<div className="py-8 text-center text-slate-400 text-xs">
-                      No tasks in {col.label.toLowerCase()}
+                      {__t("No tasks in")}{' '}{col.label.toLowerCase()}
                     </div>) : (colTasks.map((task: any) => (<div key={task.id} onClick={() => openTaskDetail(task)} className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded shadow-xs cursor-pointer space-y-2 transition-all">
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-semibold text-xs text-slate-900 dark:text-white line-clamp-2">
@@ -412,19 +403,18 @@ export default function DeveloperTasksPage() {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 text-[10px] uppercase font-semibold">
-                <th className="p-3">Task Title</th>
-                <th className="p-3">Status</th>
-                <th className="p-3">Priority</th>
-                <th className="p-3">Assignee</th>
-                <th className="p-3">Due Date</th>
-                <th className="p-3 text-right">Actions</th>
+                <th className="p-3">{__t("Task Title")}</th>
+                <th className="p-3">{__t("Status")}</th>
+                <th className="p-3">{__t("Priority")}</th>
+                <th className="p-3">{__t("Assignee")}</th>
+                <th className="p-3">{__t("Due Date")}</th>
+                <th className="p-3 text-right">{__t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {tasks.length === 0 ? (<tr>
                   <td colSpan={6} className="py-12 text-center text-slate-400">
-                    No tasks match the filter criteria.
-                  </td>
+                    {__t("No tasks match the filter criteria.")}</td>
                 </tr>) : (tasks.map((task: any) => (<tr key={task.id} onClick={() => openTaskDetail(task)} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer">
                     <td className="p-3 font-semibold text-slate-900 dark:text-white">
                       {task.title}
@@ -449,7 +439,7 @@ export default function DeveloperTasksPage() {
                       <button type="button" onClick={(e: any) => {
                     e.stopPropagation();
                     handleDeleteTask(task.id);
-                }} className="text-secondary hover:text-secondary p-1 cursor-pointer" title="Delete task">
+                }} className="text-secondary hover:text-secondary p-1 cursor-pointer" title={__t("Delete task")}>
                         <FiTrash2 />
                       </button>
                     </td>
@@ -463,7 +453,7 @@ export default function DeveloperTasksPage() {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
-                  Task #{selectedTask.id}
+                  {__t("Task #")}{selectedTask.id}
                 </span>
                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getPriorityStyle(selectedTask.priority)}`}>
                   {selectedTask.priority || 'MEDIUM'}
@@ -473,12 +463,11 @@ export default function DeveloperTasksPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              {confirmInlineDeleteKey === ("handleDeleteTask:" + String(selectedTask.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteTask(selectedTask.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteTask:" + String(selectedTask.id))} className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 dark:border-secondary dark:hover:bg-secondary/90 text-xs cursor-pointer" title="Delete task">
+              {confirmInlineDeleteKey === ("handleDeleteTask:" + String(selectedTask.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteTask(selectedTask.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{__t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{__t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteTask:" + String(selectedTask.id))} className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 dark:border-secondary dark:hover:bg-secondary/90 text-xs cursor-pointer" title={__t("Delete task")}>
                 <FiTrash2 />
               </button>)}
               <button type="button" onClick={() => setSelectedTask(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer px-2 py-1">
-                Close Panel
-              </button>
+                {__t("Close Panel")}</button>
             </div>
           </div>
 
@@ -486,8 +475,7 @@ export default function DeveloperTasksPage() {
             <div className="md:col-span-2 space-y-4 text-xs">
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  Description
-                </label>
+                  {__t("Description")}</label>
                 <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
                   {selectedTask.description || 'No detailed description provided.'}
                 </div>
@@ -502,15 +490,14 @@ export default function DeveloperTasksPage() {
 
                 <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                   {taskComments.length === 0 ? (<div className="py-4 text-center text-slate-400 text-xs">
-                      No comments posted on this task yet.
-                    </div>) : (taskComments.map((c: any) => (<div key={c.id} className="p-2.5 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-1">
+                      {__t("No comments posted on this task yet.")}</div>) : (taskComments.map((c: any) => (<div key={c.id} className="p-2.5 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-1">
                         <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
                           <span className="font-semibold text-slate-700 dark:text-slate-300">
                             {c.author_name || 'Developer'}
                           </span>
                           <div className="flex items-center gap-2">
                             <span>{new Date(c.created_at).toLocaleDateString()}</span>
-                            {confirmInlineDeleteKey === ("handleDeleteComment:" + String(c.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteComment(c.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteComment:" + String(c.id))} className="text-secondary hover:text-secondary cursor-pointer" title="Delete comment">
+                            {confirmInlineDeleteKey === ("handleDeleteComment:" + String(c.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteComment(c.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{__t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{__t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteComment:" + String(c.id))} className="text-secondary hover:text-secondary cursor-pointer" title={__t("Delete comment")}>
                               ✕
                             </button>)}
                           </div>
@@ -520,7 +507,7 @@ export default function DeveloperTasksPage() {
                 </div>
 
                 <form onSubmit={handlePostComment} className="flex gap-2 pt-2">
-                  <input type="text" aria-label="Add a task comment" value={commentInput} onChange={(e: any) => setCommentInput(e.target.value)} className="flex-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+                  <input type="text" aria-label={__t("Add a task comment")} value={commentInput} onChange={(e: any) => setCommentInput(e.target.value)} className="flex-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
                   <button type="submit" disabled={postingComment || !commentInput.trim()} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 text-xs font-semibold disabled:opacity-50 cursor-pointer">
                     {postingComment ? 'Posting...' : 'Comment'}
                   </button>
@@ -531,20 +518,18 @@ export default function DeveloperTasksPage() {
             <div className="space-y-3 p-4 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-xs">
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  Change Status
-                </label>
-                <select aria-label="Change Task Status" value={String(selectedTask.status).toUpperCase()} onChange={(e: any) => handleUpdateStatus(selectedTask.id, e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none">
-                  <option value="TODO">To Do</option>
-                  <option value="IN_PROGRESS">In Progress</option>
-                  <option value="IN_REVIEW">In Review</option>
-                  <option value="COMPLETED">Completed</option>
+                  {__t("Change Status")}</label>
+                <select aria-label={__t("Change Task Status")} value={String(selectedTask.status).toUpperCase()} onChange={(e: any) => handleUpdateStatus(selectedTask.id, e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none">
+                  <option value="TODO">{__t("To Do")}</option>
+                  <option value="IN_PROGRESS">{__t("In Progress")}</option>
+                  <option value="IN_REVIEW">{__t("In Review")}</option>
+                  <option value="COMPLETED">{__t("Completed")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
-                  Assigned Developer
-                </label>
+                  {__t("Assigned Developer")}</label>
                 <div className="font-semibold text-slate-900 dark:text-white">
                   {selectedTask.assignee_name || 'Unassigned'}
                 </div>
@@ -553,8 +538,7 @@ export default function DeveloperTasksPage() {
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
-                  Due Date
-                </label>
+                  {__t("Due Date")}</label>
                 <div className="font-mono text-slate-700 dark:text-slate-300">
                   {selectedTask.due_date ? new Date(selectedTask.due_date).toLocaleDateString() : 'None set'}
                 </div>
@@ -562,8 +546,7 @@ export default function DeveloperTasksPage() {
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
-                  Created Date
-                </label>
+                  {__t("Created Date")}</label>
                 <div className="font-mono text-slate-500">
                   {selectedTask.created_at ? new Date(selectedTask.created_at).toLocaleDateString() : '—'}
                 </div>

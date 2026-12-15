@@ -1,6 +1,8 @@
+'use client';
 import Link from 'next/link';
 import { BiUserCheck, BiBookReader, BiBriefcase, BiUser, BiPlayCircle, BiBuildingHouse, BiRightArrowAlt } from 'react-icons/bi';
 import { SITE_NAME } from 'src/lib/database/secret';
+import useTranslation from 'next-translate/useTranslation';
 
 const PANELS = [
   {
@@ -66,19 +68,18 @@ const PANELS = [
 ];
 
 export default function SystemsPanelsPage() {
+  const { t } = useTranslation('common');
   return (
     <div className="w-full min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 transition-colors">
       <div className="w-full space-y-12">
         <div className="max-w-3xl space-y-4">
           <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-            Role-Scoped Portals • {SITE_NAME}
+            {t("Role-Scoped Portals")}{" •"}{' '}{SITE_NAME}
           </span>
           <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-slate-900 dark:text-white leading-tight">
-            Six purpose-built panels for every stakeholder
-          </h1>
+            {t("Six purpose-built panels for every stakeholder")}</h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            Every institutional tenant receives isolated authentication, Redis-cached permissions, and responsive interfaces tailored to each role&apos;s daily workflow.
-          </p>
+            {t("Every institutional tenant receives isolated authentication, Redis-cached permissions, and responsive interfaces tailored to each role's daily workflow.")}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -117,15 +118,14 @@ export default function SystemsPanelsPage() {
             href="/packages"
             className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-white font-semibold text-xs hover:bg-primary/90 transition-colors"
           >
-            <span>Compare Plans</span>
+            <span>{t("Compare Plans")}</span>
             <BiRightArrowAlt className="text-base" />
           </Link>
           <Link
             href="/systems"
             className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors"
           >
-            Back to Systems Overview
-          </Link>
+            {t("Back to Systems Overview")}</Link>
         </div>
       </div>
     </div>

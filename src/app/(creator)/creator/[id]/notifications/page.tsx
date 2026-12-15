@@ -2,6 +2,7 @@
 
 import { useCreator } from '../layout';
 import NotificationsPageView, { NotificationFilterTab } from 'src/component/common/NotificationsPageView';
+import useTranslation from 'next-translate/useTranslation';
 
 const CREATOR_CATEGORY_TABS: NotificationFilterTab[] = [
   { key: 'all', label: 'All Alerts', match: () => true },
@@ -28,11 +29,12 @@ const CREATOR_CATEGORY_TABS: NotificationFilterTab[] = [
 ];
 
 export default function CreatorNotificationsPage() {
+  const { t } = useTranslation('common');
   const { creatorId } = useCreator();
 
   return (
     <NotificationsPageView
-      title="Creator Notifications"
+      title={t("Creator Notifications")}
       subtitle="Product release updates, completed payments, subscription activations, renewals, expirations, and support replies."
       apiUrl={creatorId ? '/api/marketing/creator/notifications' : null}
       room={creatorId ? `creator:${creatorId}` : null}

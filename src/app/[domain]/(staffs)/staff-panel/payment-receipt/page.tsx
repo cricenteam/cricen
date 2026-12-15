@@ -5,7 +5,9 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
+import useTranslation from 'next-translate/useTranslation';
 export default function PaymentReceiptPage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [receiptNo, setReceiptNo] = useState<any>(`REC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
     const [students, setStudents] = useState<any>([]);
@@ -131,23 +133,18 @@ export default function PaymentReceiptPage() {
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Payment Receipt Issuance
-          </h1>
+            {t("Payment Receipt Issuance")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Generate customized official fee payment receipts with instant high-resolution PDF and JPEG export.
-          </p>
+            {t("Generate customized official fee payment receipts with instant high-resolution PDF and JPEG export.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link href={tenantUrl('/staff-panel/payment-receipt-templates')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
-            Change Template
-          </Link>
+            {t("Change Template")}</Link>
           <button type="button" onClick={handleExportJpeg} disabled={isExporting} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer disabled:opacity-50">
-            Export JPEG
-          </button>
+            {t("Export JPEG")}</button>
           <button type="button" onClick={handleExportPdf} disabled={isExporting} className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
-            Download PDF
-          </button>
+            {t("Download PDF")}</button>
         </div>
       </div>
 
@@ -155,12 +152,11 @@ export default function PaymentReceiptPage() {
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3.5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-              Receipt Particulars
-            </h3>
+              {t("Receipt Particulars")}</h3>
 
             {recentTransactions.length > 0 && (
               <div className="text-xs">
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">Load From Fee Transaction Ledger</label>
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">{t("Load From Fee Transaction Ledger")}</label>
                 <select
                   value=""
                   onChange={(e: any) => {
@@ -192,9 +188,9 @@ export default function PaymentReceiptPage() {
 
             {students.length > 0 && (
               <div className="text-xs">
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">Select Student</label>
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">{t("Select Student")}</label>
                 <select value={selectedStudentId} onChange={(e: any) => handleStudentChange(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-                  <option value="">-- Custom / Manual Entry --</option>
+                  <option value="">{"-- "}{t("Custom / Manual Entry")}{" --"}</option>
                   {students.map((s: any) => (
                     <option key={s.id} value={String(s.id)}>
                       {s.name} ({s.registration_no || s.student_unique_id || `#${s.id}`})
@@ -206,50 +202,50 @@ export default function PaymentReceiptPage() {
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">Receipt No</label>
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">{t("Receipt No")}</label>
                 <input type="text" value={receiptNo} onChange={(e: any) => setReceiptNo(e.target.value)} className="w-full font-mono text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">Payment Date</label>
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">{t("Payment Date")}</label>
                 <input type="text" value={paymentDate} onChange={(e: any) => setPaymentDate(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">Student Name</label>
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">{t("Student Name")}</label>
                 <input type="text" value={studentName} onChange={(e: any) => setStudentName(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-medium"/>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">Reg No</label>
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">{t("Reg No")}</label>
                 <input type="text" value={regNo} onChange={(e: any) => setRegNo(e.target.value)} className="w-full font-mono text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">Class / Section</label>
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">{t("Class / Section")}</label>
                 <input type="text" value={className} onChange={(e: any) => setClassName(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">Fee Term / Month</label>
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">{t("Fee Term / Month")}</label>
                 <input type="text" value={feeMonth} onChange={(e: any) => setFeeMonth(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">Total Payable</label>
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">{t("Total Payable")}</label>
                 <input type="text" value={totalAmount} onChange={(e: any) => setTotalAmount(e.target.value)} className="w-full font-mono text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">Amount Paid</label>
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">{t("Amount Paid")}</label>
                 <input type="text" value={paidAmount} placeholder="0.00" onChange={(e: any) => setPaidAmount(e.target.value)} className="w-full font-mono font-bold text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-secondary-dark dark:text-secondary-light"/>
               </div>
             </div>
 
             <div className="text-xs">
-              <label className="block text-[11px] font-medium text-slate-500 mb-1">Payment Method</label>
+              <label className="block text-[11px] font-medium text-slate-500 mb-1">{t("Payment Method")}</label>
               <input type="text" value={paymentMethod} onChange={(e: any) => setPaymentMethod(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
             </div>
           </div>

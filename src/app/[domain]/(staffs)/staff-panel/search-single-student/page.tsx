@@ -4,7 +4,9 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 export default function SearchSingleStudentPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<any>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
@@ -92,16 +94,14 @@ export default function SearchSingleStudentPage() {
     return (<div className="w-full space-y-4">
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
         <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
-          Single Student Inspection &amp; Profile Lookup
-        </h1>
+          {t("Single Student Inspection & Profile Lookup")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Filter by configured academic hierarchy to locate and inspect complete student dossiers.
-        </p>
+          {t("Filter by configured academic hierarchy to locate and inspect complete student dossiers.")}</p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title="Filter Roster for Single Student Lookup" description="Select configured hierarchy filters to inspect individual profiles"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title={t("Filter Roster for Single Student Lookup")} description="Select configured hierarchy filters to inspect individual profiles"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState title="Select Academic Filters to Inspect a Student" description="Choose configured academic filters above and click 'View Data' to look up student profiles."/>) : (<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {!hasFiltered ? (<StudentFilterEmptyState title={t("Select Academic Filters to Inspect a Student")} description="Choose configured academic filters above and click 'View Data' to look up student profiles."/>) : (<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs space-y-2">
             <div className="pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 shrink-0">
@@ -121,11 +121,11 @@ export default function SearchSingleStudentPage() {
                       {s.name || 'Unnamed Student'}
                     </p>
                     <p className="text-[10px] text-slate-400 font-mono">
-                      Reg: {s.registration_no}
+                      {t("Reg")}{":"}{' '}{s.registration_no}
                     </p>
                   </div>
                   <span className="text-[11px] font-mono text-slate-500 shrink-0">
-                    Roll: {s.roll_no || '—'}
+                    {t("Roll")}{":"}{' '}{s.roll_no || '—'}
                   </span>
                 </button>))}
             </div>
@@ -133,10 +133,8 @@ export default function SearchSingleStudentPage() {
 
           <div className="md:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-2xs space-y-4">
             {!selectedStudent ? (<div className="py-20 text-center text-xs text-slate-400">
-                Select a student on the left to inspect their dossier.
-              </div>) : detailLoading ? (<div className="py-20 text-center text-xs text-slate-400">
-                Loading student dossier...
-              </div>) : (<div className="space-y-4 text-xs">
+                {t("Select a student on the left to inspect their dossier.")}</div>) : detailLoading ? (<div className="py-20 text-center text-xs text-slate-400">
+                {t("Loading student dossier...")}</div>) : (<div className="space-y-4 text-xs">
                 <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                   <div className="w-24 h-28 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden flex items-center justify-center shrink-0">
                     {selectedStudent.primary_photo_url ? (<img src={selectedStudent.primary_photo_url} alt="Student" className="w-full h-full object-cover"/>) : (<span className="text-3xl text-slate-400">👤</span>)}
@@ -155,58 +153,58 @@ export default function SearchSingleStudentPage() {
                     </div>
 
                     <p className="text-[11px] text-slate-500 font-mono">
-                      Registration: <strong className="text-slate-800 dark:text-slate-200">{selectedStudent.registration_no}</strong> • Roll: <strong className="text-slate-800 dark:text-slate-200">{selectedStudent.roll_no || '—'}</strong>
+                      {t("Registration")}{":"}{' '}<strong className="text-slate-800 dark:text-slate-200">{selectedStudent.registration_no}</strong> {"• "}{t("Roll")}{":"}{' '}<strong className="text-slate-800 dark:text-slate-200">{selectedStudent.roll_no || '—'}</strong>
                     </p>
                     <p className="text-[11px] text-slate-500">
-                      Academic Scope: <strong className="text-slate-800 dark:text-slate-200">{formatScopeCell(selectedStudent)}</strong>
+                      {t("Academic Scope")}{":"}{' '}<strong className="text-slate-800 dark:text-slate-200">{formatScopeCell(selectedStudent)}</strong>
                     </p>
                     <p className="text-[10px] text-slate-400 font-mono">
-                      UID: {selectedStudent.student_unique_id}
+                      {t("UID")}{":"}{' '}{selectedStudent.student_unique_id}
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div className="p-2.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">Email</span>
+                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Email")}</span>
                     <span className="font-medium text-slate-800 dark:text-slate-200 truncate block">{selectedStudent.email || '—'}</span>
                   </div>
                   <div className="p-2.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">Phone</span>
+                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Phone")}</span>
                     <span className="font-medium text-slate-800 dark:text-slate-200 block">{selectedStudent.number || '—'}</span>
                   </div>
                   <div className="p-2.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">Gender</span>
+                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Gender")}</span>
                     <span className="font-medium text-slate-800 dark:text-slate-200 block">{selectedStudent.gender || '—'}</span>
                   </div>
                   <div className="p-2.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">Blood Group</span>
+                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Blood Group")}</span>
                     <span className="font-mono font-medium text-slate-800 dark:text-slate-200 block">{selectedStudent.blood_group || '—'}</span>
                   </div>
                   <div className="p-2.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">Birth Date</span>
+                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Birth Date")}</span>
                     <span className="font-medium text-slate-800 dark:text-slate-200 block">{selectedStudent.date_of_birth ? new Date(selectedStudent.date_of_birth).toLocaleDateString() : '—'}</span>
                   </div>
                   <div className="p-2.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">Religion</span>
+                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Religion")}</span>
                     <span className="font-medium text-slate-800 dark:text-slate-200 block">{selectedStudent.religion || '—'}</span>
                   </div>
                 </div>
 
                 {fullDetail?.address && (<div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">Residence Data</span>
-                    <p><strong>Present Address:</strong> {fullDetail.address.present_address || '—'}</p>
-                    <p><strong>Permanent Address:</strong> {fullDetail.address.permanent_address || '—'}</p>
+                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Residence Data")}</span>
+                    <p><strong>{t("Present Address")}{":"}</strong> {fullDetail.address.present_address || '—'}</p>
+                    <p><strong>{t("Permanent Address")}{":"}</strong> {fullDetail.address.permanent_address || '—'}</p>
                     <p className="text-[11px] text-slate-500">
                       {[fullDetail.address.upazila, fullDetail.address.district, fullDetail.address.city, fullDetail.address.postal_code].filter(Boolean).join(', ')}
                     </p>
                   </div>)}
 
                 {fullDetail?.guardian && (<div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">Guardians</span>
-                    <p><strong>Father:</strong> {fullDetail.guardian.father_name || '—'} ({fullDetail.guardian.father_phone || 'No phone'})</p>
-                    <p><strong>Mother:</strong> {fullDetail.guardian.mother_name || '—'} ({fullDetail.guardian.mother_phone || 'No phone'})</p>
-                    <p><strong>Guardian:</strong> {fullDetail.guardian.guardian_name || '—'} ({fullDetail.guardian.guardian_relation || '—'}) • {fullDetail.guardian.guardian_phone || '—'}</p>
+                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Guardians")}</span>
+                    <p><strong>{t("Father")}{":"}</strong> {fullDetail.guardian.father_name || '—'} ({fullDetail.guardian.father_phone || 'No phone'})</p>
+                    <p><strong>{t("Mother")}{":"}</strong> {fullDetail.guardian.mother_name || '—'} ({fullDetail.guardian.mother_phone || 'No phone'})</p>
+                    <p><strong>{t("Guardian")}{":"}</strong> {fullDetail.guardian.guardian_name || '—'} ({fullDetail.guardian.guardian_relation || '—'}) • {fullDetail.guardian.guardian_phone || '—'}</p>
                   </div>)}
               </div>)}
           </div>

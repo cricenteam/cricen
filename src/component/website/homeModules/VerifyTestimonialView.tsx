@@ -2,7 +2,9 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 export default function VerifyTestimonialPage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useTenantWebsite();
     const [queryStr, setQueryStr] = useState<any>('');
     const [loading, setLoading] = useState<any>(false);
@@ -41,24 +43,20 @@ export default function VerifyTestimonialPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="border-b border-slate-200/80 dark:border-slate-800 pb-6">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-[10px] uppercase font-bold text-primary tracking-widest block">
-              Registrar Archive
-            </span>
-            <span className="text-xs text-slate-400">&bull; Conduct &amp; Character Records</span>
+              {t("Registrar Archive")}</span>
+            <span className="text-xs text-slate-400">{t("&bull; Conduct & Character Records")}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-serif font-normal text-slate-900 dark:text-white tracking-tight">
-            Character Testimonial Verification
-          </h1>
+            {t("Character Testimonial Verification")}</h1>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-xl leading-relaxed">
-            Authenticate character conduct and academic testimonial records officially signed and issued by the head of institution.
-          </p>
+            {t("Authenticate character conduct and academic testimonial records officially signed and issued by the head of institution.")}</p>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs">
           <form onSubmit={handleVerify} className="space-y-4">
             <div>
               <label htmlFor="queryStr" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
-                Testimonial Reference or Registration Number *
-              </label>
+                {t("Testimonial Reference or Registration Number")}{" *"}</label>
               <div className="flex flex-col sm:flex-row gap-3">
                 <input id="queryStr" type="text" value={queryStr} onChange={(e: any) => setQueryStr(e.target.value)} className="input-style flex-1 px-4 py-2.5 text-xs sm:text-sm" required/>
                 <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={loading} className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold shadow-xs hover:shadow-primary/20 transition-all cursor-pointer shrink-0 disabled:opacity-60">
@@ -67,13 +65,12 @@ export default function VerifyTestimonialPage() {
               </div>
             </div>
             <p className="text-[11px] text-slate-400">
-              Validates certificates authorized by {website?.name || 'the institution'} registrar.
-            </p>
+              {t("Validates certificates authorized by")}{' '}{website?.name || 'the institution'} {t("registrar.")}</p>
           </form>
         </motion.div>
 
         {searched && errorMsg && (<motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-secondary/5 dark:bg-secondary/10 border border-secondary/20 text-secondary-dark dark:text-secondary-light p-4 rounded-2xl text-xs font-medium">
-            <span className="font-semibold mr-1.5">[Notice]</span>
+            <span className="font-semibold mr-1.5">{"["}{t("Notice")}{"]"}</span>
             {errorMsg}
           </motion.div>)}
 
@@ -86,7 +83,7 @@ export default function VerifyTestimonialPage() {
                 </h2>
               </div>
               <div className="text-left sm:text-right">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Issue Date</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">{t("Issue Date")}</span>
                 <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mt-0.5">
                   {result.issue_date ? new Date(result.issue_date).toLocaleDateString('en-GB') : 'N/A'}
                 </p>
@@ -95,29 +92,28 @@ export default function VerifyTestimonialPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="p-4 bg-slate-50/70 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 rounded-2xl space-y-1">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block">Candidate Name</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block">{t("Candidate Name")}</span>
                 <p className="text-sm font-serif font-medium text-slate-900 dark:text-white">{result.student_name || 'N/A'}</p>
               </div>
 
               <div className="p-4 bg-slate-50/70 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 rounded-2xl space-y-1">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block">Registration Number</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block">{t("Registration Number")}</span>
                 <p className="text-sm font-medium font-mono text-slate-900 dark:text-white">{result.registration_number || 'N/A'}</p>
               </div>
 
               <div className="p-4 bg-slate-50/70 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 rounded-2xl space-y-1">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block">Academic Character</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block">{t("Academic Character")}</span>
                 <p className="text-xs font-medium text-slate-800 dark:text-slate-200">{result.academic_character || 'Satisfactory'}</p>
               </div>
 
               <div className="p-4 bg-slate-50/70 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 rounded-2xl space-y-1">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block">General Conduct</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block">{t("General Conduct")}</span>
                 <p className="text-xs font-medium text-slate-800 dark:text-slate-200">{result.conduct || 'Exemplary'}</p>
               </div>
             </div>
 
             <div className="text-[11px] text-slate-400 text-center border-t border-slate-100 dark:border-slate-800/80 pt-4">
-              Character and conduct record validated by {website?.name || 'institution'} administration repository.
-            </div>
+              {t("Character and conduct record validated by")}{' '}{website?.name || 'institution'} {t("administration repository.")}</div>
           </motion.div>)}
       </div>
     </div>);

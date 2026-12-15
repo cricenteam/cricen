@@ -2,7 +2,9 @@
 import { useState, useEffect, useContext, useMemo } from 'react';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function AdminDatabaseModulesPage() {
+  const { t } = useTranslation('common');
     const { user } = useContext<any>(Context) || {};
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
     const isAdminUser = Boolean(permissions.includes('modules'));
@@ -159,10 +161,9 @@ export default function AdminDatabaseModulesPage() {
     const totalDevModules = developerModules.length;
     if (!isAdminUser) {
         return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center shadow-xs">
-        <h2 className="text-base font-medium text-slate-900 dark:text-white">Permission Required</h2>
+        <h2 className="text-base font-medium text-slate-900 dark:text-white">{t("Permission Required")}</h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-          The Database Modules &amp; Tables Inspector requires the <span className="font-mono font-normal">modules</span> permission.
-        </p>
+          {t("The Database Modules & Tables Inspector requires the")}{' '}<span className="font-mono font-normal">{t("modules")}</span> {t("permission.")}</p>
       </div>);
     }
     return (<div className="w-full space-y-4">
@@ -170,30 +171,23 @@ export default function AdminDatabaseModulesPage() {
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
-              Website &amp; Control Modules Manager
-            </h1>
+              {t("Website & Control Modules Manager")}</h1>
             <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary">
-              {totalControlCount} Control Modules
-            </span>
+              {totalControlCount} {t("Control Modules")}</span>
             <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary">
-              {totalHomeCount} Home Modules
-            </span>
+              {totalHomeCount} {t("Home Modules")}</span>
             <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border border-secondary/25 dark:border-secondary">
-              {totalDevModules} Developer Modules
-            </span>
+              {totalDevModules} {t("Developer Modules")}</span>
             <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-              {totalTables} DB Tables
-            </span>
+              {totalTables} {t("DB Tables")}</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Introspection and active status management across all tenant public frontend routes, staff workstation control panels, developer panel pages &amp; APIs, and underlying PostgreSQL tables.
-          </p>
+            {t("Introspection and active status management across all tenant public frontend routes, staff workstation control panels, developer panel pages & APIs, and underlying PostgreSQL tables.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button type="button" onClick={fetchModules} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer text-xs font-normal">
-            Refresh Modules &amp; Schema
-          </button>
+            {t("Refresh Modules & Schema")}</button>
         </div>
       </div>
 
@@ -230,7 +224,7 @@ export default function AdminDatabaseModulesPage() {
         }} className={`px-4 py-2 rounded text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 ${viewMode === 'developer'
             ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
             : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
-          <span>Developer Modules &amp; APIs</span>
+          <span>{t("Developer Modules & APIs")}</span>
           <span className="text-[10px] px-1.5 py-0.2 rounded bg-secondary text-white dark:bg-secondary/90 dark:text-secondary">
             {totalDevModules}
           </span>
@@ -254,44 +248,40 @@ export default function AdminDatabaseModulesPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Total Control Modules
-              </span>
+                {t("Total Control Modules")}</span>
               <div className="text-xl font-semibold text-slate-900 dark:text-white">{totalControlCount}</div>
-              <p className="text-[11px] text-slate-400">Scanned from [domain]/staff-panel/*</p>
+              <p className="text-[11px] text-slate-400">{t("Scanned from [domain]/staff-panel")}{"/*"}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Active Modules
-              </span>
+                {t("Active Modules")}</span>
               <div className="text-xl font-semibold text-primary dark:text-primary">
                 {controlModules.filter((m: any) => m.is_active).length}
               </div>
-              <p className="text-[11px] text-slate-400">Ready for staff workstation use</p>
+              <p className="text-[11px] text-slate-400">{t("Ready for staff workstation use")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Functional Categories
-              </span>
+                {t("Functional Categories")}</span>
               <div className="text-xl font-semibold text-primary dark:text-primary">{controlCategories.length}</div>
-              <p className="text-[11px] text-slate-400">SIS, LMS, Exams, Fees, Routine, etc.</p>
+              <p className="text-[11px] text-slate-400">{t("SIS, LMS, Exams, Fees, Routine, etc.")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Status Filter
-              </span>
+                {t("Status Filter")}</span>
               <div className="text-xl font-semibold text-slate-800 dark:text-slate-200">
                 {filteredControlModules.length}
               </div>
-              <p className="text-[11px] text-slate-400">Matching current filter</p>
+              <p className="text-[11px] text-slate-400">{t("Matching current filter")}</p>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-semibold text-slate-500">Category:</span>
+              <span className="text-xs font-semibold text-slate-500">{t("Category")}{":"}</span>
               <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-800 dark:text-white">
                 <option value="all">All Functional Categories ({controlCategories.length})</option>
                 {controlCategories.map((cat: any) => (<option key={cat} value={cat}>
@@ -312,12 +302,12 @@ export default function AdminDatabaseModulesPage() {
                 <thead>
                   <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-normal uppercase tracking-wider text-[10px]">
                     <th className="px-4 py-3 whitespace-nowrap">#</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Module Name</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Route Path</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Category</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Description</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Status</th>
-                    <th className="px-4 py-3 text-right whitespace-nowrap">Action</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Module Name")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Route Path")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Category")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Description")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Status")}</th>
+                    <th className="px-4 py-3 text-right whitespace-nowrap">{t("Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -327,8 +317,7 @@ export default function AdminDatabaseModulesPage() {
                       </td>
                     </tr>) : filteredControlModules.length === 0 ? (<tr>
                       <td colSpan={7} className="py-16 text-center text-slate-400">
-                        No control modules match your search.
-                      </td>
+                        {t("No control modules match your search.")}</td>
                     </tr>) : (filteredControlModules.map((mod: any, idx: any) => (<tr key={mod.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                         <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
                         <td className="px-4 py-3 font-medium text-slate-900 dark:text-white whitespace-nowrap">
@@ -377,44 +366,40 @@ export default function AdminDatabaseModulesPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Total Home Modules
-              </span>
+                {t("Total Home Modules")}</span>
               <div className="text-xl font-semibold text-slate-900 dark:text-white">{totalHomeCount}</div>
               <p className="text-[11px] text-slate-400">Scanned from [domain]/(home)/*</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Active Modules
-              </span>
+                {t("Active Modules")}</span>
               <div className="text-xl font-semibold text-primary dark:text-primary">
                 {homeModules.filter((m: any) => m.is_active).length}
               </div>
-              <p className="text-[11px] text-slate-400">Publicly visible portal pages</p>
+              <p className="text-[11px] text-slate-400">{t("Publicly visible portal pages")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Home Categories
-              </span>
+                {t("Home Categories")}</span>
               <div className="text-xl font-semibold text-secondary dark:text-secondary">{homeCategories.length}</div>
-              <p className="text-[11px] text-slate-400">Core, Academic, Media, Verification, etc.</p>
+              <p className="text-[11px] text-slate-400">{t("Core, Academic, Media, Verification, etc.")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Matching Results
-              </span>
+                {t("Matching Results")}</span>
               <div className="text-xl font-semibold text-slate-800 dark:text-slate-200">
                 {filteredHomeModules.length}
               </div>
-              <p className="text-[11px] text-slate-400">Matching current filter</p>
+              <p className="text-[11px] text-slate-400">{t("Matching current filter")}</p>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-semibold text-slate-500">Category:</span>
+              <span className="text-xs font-semibold text-slate-500">{t("Category")}{":"}</span>
               <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-800 dark:text-white">
                 <option value="all">All Categories ({homeCategories.length})</option>
                 {homeCategories.map((cat: any) => (<option key={cat} value={cat}>
@@ -435,12 +420,12 @@ export default function AdminDatabaseModulesPage() {
                 <thead>
                   <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-normal uppercase tracking-wider text-[10px]">
                     <th className="px-4 py-3 whitespace-nowrap">#</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Module Name</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Route Path</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Category</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Description</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Status</th>
-                    <th className="px-4 py-3 text-right whitespace-nowrap">Action</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Module Name")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Route Path")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Category")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Description")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Status")}</th>
+                    <th className="px-4 py-3 text-right whitespace-nowrap">{t("Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -450,8 +435,7 @@ export default function AdminDatabaseModulesPage() {
                       </td>
                     </tr>) : filteredHomeModules.length === 0 ? (<tr>
                       <td colSpan={7} className="py-16 text-center text-slate-400">
-                        No home modules match your search.
-                      </td>
+                        {t("No home modules match your search.")}</td>
                     </tr>) : (filteredHomeModules.map((mod: any, idx: any) => (<tr key={mod.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                         <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
                         <td className="px-4 py-3 font-medium text-slate-900 dark:text-white whitespace-nowrap">
@@ -500,46 +484,42 @@ export default function AdminDatabaseModulesPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Platform Developer Modules
-              </span>
+                {t("Platform Developer Modules")}</span>
               <div className="text-xl font-semibold text-slate-900 dark:text-white">{totalDevModules}</div>
-              <p className="text-[11px] text-slate-400">Stored in modules table</p>
+              <p className="text-[11px] text-slate-400">{t("Stored in modules table")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Developer Panel Pages
-              </span>
+                {t("Developer Panel Pages")}</span>
               <div className="text-xl font-semibold text-secondary dark:text-secondary">
                 {developerModules.filter((m: any) => m.page_path).length}
               </div>
-              <p className="text-[11px] text-slate-400">Routes under /developer/*</p>
+              <p className="text-[11px] text-slate-400">{t("Routes under /developer")}{"/*"}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Backend API Routes
-              </span>
+                {t("Backend API Routes")}</span>
               <div className="text-xl font-semibold text-primary dark:text-primary">
                 {developerModules.filter((m: any) => m.api_path).length}
               </div>
-              <p className="text-[11px] text-slate-400">Secured via developer middleware</p>
+              <p className="text-[11px] text-slate-400">{t("Secured via developer middleware")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Filtered Modules
-              </span>
+                {t("Filtered Modules")}</span>
               <div className="text-xl font-semibold text-slate-800 dark:text-slate-200">
                 {filteredDeveloperModules.length}
               </div>
-              <p className="text-[11px] text-slate-400">Matching search criteria</p>
+              <p className="text-[11px] text-slate-400">{t("Matching search criteria")}</p>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Platform developer panel pages and REST API routes assigned to developer roles via <span className="font-mono">developer_role_permissions</span>.
+              {t("Platform developer panel pages and REST API routes assigned to developer roles via")}{' '}<span className="font-mono">{t("developer_role_permissions")}</span>.
             </p>
 
             <div className="relative flex-1 max-w-md">
@@ -553,12 +533,12 @@ export default function AdminDatabaseModulesPage() {
                 <thead>
                   <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-normal uppercase tracking-wider text-[10px]">
                     <th className="px-4 py-3 whitespace-nowrap">#</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Module Name</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Module Key</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Developer Page Route</th>
-                    <th className="px-4 py-3 whitespace-nowrap">API Endpoint Path</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Description</th>
-                    <th className="px-4 py-3 text-right whitespace-nowrap">Action</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Module Name")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Module Key")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Developer Page Route")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("API Endpoint Path")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Description")}</th>
+                    <th className="px-4 py-3 text-right whitespace-nowrap">{t("Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -568,8 +548,7 @@ export default function AdminDatabaseModulesPage() {
                       </td>
                     </tr>) : filteredDeveloperModules.length === 0 ? (<tr>
                       <td colSpan={7} className="py-16 text-center text-slate-400">
-                        No developer modules match your search.
-                      </td>
+                        {t("No developer modules match your search.")}</td>
                     </tr>) : (filteredDeveloperModules.map((mod: any, idx: any) => (<tr key={mod.id || mod.slug || mod.module_key} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                         <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
                         <td className="px-4 py-3 font-medium text-slate-900 dark:text-white whitespace-nowrap">
@@ -585,7 +564,7 @@ export default function AdminDatabaseModulesPage() {
                           {mod.page_path ? (<a href={mod.page_path} className="hover:underline flex items-center gap-1">
                               <span>{mod.page_path}</span>
                               <span className="text-[10px] text-slate-400">↗</span>
-                            </a>) : (<span className="text-slate-400 italic">No direct page</span>)}
+                            </a>) : (<span className="text-slate-400 italic">{t("No direct page")}</span>)}
                         </td>
                         <td className="px-4 py-3 font-mono text-[11px] text-primary dark:text-primary whitespace-nowrap">
                           {mod.api_path || '—'}
@@ -595,8 +574,7 @@ export default function AdminDatabaseModulesPage() {
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           {mod.page_path ? (<a href={mod.page_path} className="px-2.5 py-1 rounded text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer inline-block">
-                              Open Panel
-                            </a>) : (<span className="text-slate-400 text-xs italic">API Only</span>)}
+                              {t("Open Panel")}</a>) : (<span className="text-slate-400 text-xs italic">{t("API Only")}</span>)}
                         </td>
                       </tr>)))}
                 </tbody>
@@ -609,34 +587,30 @@ export default function AdminDatabaseModulesPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Total Tables
-              </span>
+                {t("Total Tables")}</span>
               <div className="text-xl font-semibold text-slate-900 dark:text-white">{totalTables}</div>
-              <p className="text-[11px] text-slate-400">PostgreSQL catalog tables</p>
+              <p className="text-[11px] text-slate-400">{t("PostgreSQL catalog tables")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Website Modules
-              </span>
+                {t("Website Modules")}</span>
               <div className="text-xl font-semibold text-primary dark:text-primary">{websiteModules}</div>
-              <p className="text-[11px] text-slate-400">Multi-tenant website tables</p>
+              <p className="text-[11px] text-slate-400">{t("Multi-tenant website tables")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Platform Core
-              </span>
+                {t("Platform Core")}</span>
               <div className="text-xl font-semibold text-slate-900 dark:text-white">{platformTables}</div>
-              <p className="text-[11px] text-slate-400">Modern SaaS platform core</p>
+              <p className="text-[11px] text-slate-400">{t("Modern SaaS platform core")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Legacy &amp; Old Tables
-              </span>
+                {t("Legacy & Old Tables")}</span>
               <div className="text-xl font-semibold text-secondary dark:text-secondary">{legacyTables}</div>
-              <p className="text-[11px] text-slate-400">Preserved prior system tables</p>
+              <p className="text-[11px] text-slate-400">{t("Preserved prior system tables")}</p>
             </div>
           </div>
 
@@ -674,13 +648,13 @@ export default function AdminDatabaseModulesPage() {
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-normal uppercase tracking-wider text-[10px]">
-                    <th className="px-4 py-3 whitespace-nowrap">Table Name</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Mapped Module Title</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Category</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Columns</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Table Name")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Mapped Module Title")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Category")}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Columns")}</th>
                     <th className="px-4 py-3 whitespace-nowrap">Rows (Est.)</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Integration Status</th>
-                    <th className="px-4 py-3 text-right whitespace-nowrap">Actions</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{t("Integration Status")}</th>
+                    <th className="px-4 py-3 text-right whitespace-nowrap">{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -690,7 +664,7 @@ export default function AdminDatabaseModulesPage() {
                       </td>
                     </tr>) : filteredTables.length === 0 ? (<tr>
                       <td colSpan={7} className="py-16 text-center text-slate-400">
-                        <span className="text-xs font-normal">No database tables match your filter.</span>
+                        <span className="text-xs font-normal">{t("No database tables match your filter.")}</span>
                       </td>
                     </tr>) : (filteredTables.map((mod: any) => (<tr key={mod.table_name} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                         <td className="px-4 py-3 font-mono text-[11px] font-medium text-slate-900 dark:text-white whitespace-nowrap">
@@ -713,25 +687,21 @@ export default function AdminDatabaseModulesPage() {
                           </span>
                         </td>
                         <td className="px-4 py-3 font-mono text-slate-500 whitespace-nowrap">
-                          {mod.columns_count} cols
-                        </td>
+                          {mod.columns_count} {t("cols")}</td>
                         <td className="px-4 py-3 font-mono text-slate-500 whitespace-nowrap">
                           ~{mod.estimated_rows}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           {mod.is_primary_module ? (<span className="text-[11px] text-primary dark:text-primary font-medium">
-                              Package-Selectable
-                            </span>) : mod.is_legacy ? (<span className="text-[11px] text-secondary dark:text-secondary font-medium">
-                              Archived System Table
-                            </span>) : (<span className="text-[11px] text-slate-400 italic">
+                              {t("Package-Selectable")}</span>) : mod.is_legacy ? (<span className="text-[11px] text-secondary dark:text-secondary font-medium">
+                              {t("Archived System Table")}</span>) : (<span className="text-[11px] text-slate-400 italic">
                               {mod.is_child_table ? 'Sub-entity / Relation' : 'Internal System Table'}
                             </span>)}
                         </td>
 
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           <button type="button" onClick={() => handleInspectTable(mod.table_name)} className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors cursor-pointer">
-                            Inspect &amp; Preview
-                          </button>
+                            {t("Inspect & Preview")}</button>
                         </td>
                       </tr>)))}
                 </tbody>
@@ -751,13 +721,11 @@ export default function AdminDatabaseModulesPage() {
                       ({inspectData.module_title})
                     </span>)}
                   {inspectData?.is_legacy && (<span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border border-secondary/25 dark:border-secondary">
-                      Legacy Archive
-                    </span>)}
+                      {t("Legacy Archive")}</span>)}
                   {inspectData && (<span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                      {inspectData.total_rows} total rows
-                    </span>)}
+                      {inspectData.total_rows} {t("total rows")}</span>)}
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">PostgreSQL definition and real-time records introspection</p>
+                <p className="text-xs text-slate-400 mt-0.5">{t("PostgreSQL definition and real-time records introspection")}</p>
               </div>
 
               <button type="button" onClick={() => setInspectingTable(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded text-xs cursor-pointer">
@@ -786,10 +754,10 @@ export default function AdminDatabaseModulesPage() {
                       <thead>
                         <tr className="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-normal uppercase text-[10px]">
                           <th className="px-3 py-2">#</th>
-                          <th className="px-3 py-2">Column Name</th>
-                          <th className="px-3 py-2">Data Type</th>
-                          <th className="px-3 py-2">Nullable</th>
-                          <th className="px-3 py-2">Default Value</th>
+                          <th className="px-3 py-2">{t("Column Name")}</th>
+                          <th className="px-3 py-2">{t("Data Type")}</th>
+                          <th className="px-3 py-2">{t("Nullable")}</th>
+                          <th className="px-3 py-2">{t("Default Value")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
@@ -810,7 +778,7 @@ export default function AdminDatabaseModulesPage() {
                           </tr>))}
                       </tbody>
                     </table>
-                  </div>) : (<p className="text-xs text-slate-400 text-center py-6">No columns found for this table.</p>)) : (inspectData?.sample_rows && inspectData.sample_rows.length > 0 ? (<div className="border border-slate-200 dark:border-slate-800 rounded overflow-x-auto">
+                  </div>) : (<p className="text-xs text-slate-400 text-center py-6">{t("No columns found for this table.")}</p>)) : (inspectData?.sample_rows && inspectData.sample_rows.length > 0 ? (<div className="border border-slate-200 dark:border-slate-800 rounded overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
                         <tr className="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-normal uppercase text-[10px]">
@@ -834,14 +802,13 @@ export default function AdminDatabaseModulesPage() {
                       </tbody>
                     </table>
                   </div>) : (<div className="py-12 text-center text-slate-400">
-                    <p className="text-xs font-normal">Table currently has 0 rows recorded.</p>
+                    <p className="text-xs font-normal">{t("Table currently has 0 rows recorded.")}</p>
                   </div>))}
             </div>
 
             <div className="p-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
               <button type="button" onClick={() => setInspectingTable(null)} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors cursor-pointer">
-                Close Inspector
-              </button>
+                {t("Close Inspector")}</button>
             </div>
         </div>)}
     </div>);

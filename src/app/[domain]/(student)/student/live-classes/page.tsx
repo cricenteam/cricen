@@ -4,6 +4,7 @@ import React, { useCallback, useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FiVideo, FiClock, FiUser, FiExternalLink } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 function safeExternalUrl(raw: any): string {
   const s = String(raw || '').trim();
@@ -15,6 +16,7 @@ function safeExternalUrl(raw: any): string {
 }
 
 export default function StudentLiveClassesPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [liveClasses, setLiveClasses] = useState<any[]>([]);
@@ -43,19 +45,15 @@ export default function StudentLiveClassesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <FiVideo className="text-primary" /> Live Zoom Classes
-          </h1>
+            <FiVideo className="text-primary" /> {t("Live Zoom Classes")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Join scheduled and active Zoom sessions from your subject classrooms and enrolled courses.
-          </p>
+            {t("Join scheduled and active Zoom sessions from your subject classrooms and enrolled courses.")}</p>
         </div>
         <div className="flex gap-2">
           <Link href={tenantUrl('/student/classrooms')} className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">
-            My Classrooms
-          </Link>
+            {t("My Classrooms")}</Link>
           <Link href={tenantUrl('/student/courses')} className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">
-            My Courses
-          </Link>
+            {t("My Courses")}</Link>
         </div>
       </div>
 
@@ -71,8 +69,7 @@ export default function StudentLiveClassesPage() {
         </div>
       ) : liveClasses.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center text-xs text-slate-400">
-          No upcoming or active Zoom live classes right now. Check your classroom or course pages later.
-        </div>
+          {t("No upcoming or active Zoom live classes right now. Check your classroom or course pages later.")}</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {liveClasses.map((lc) => {
@@ -114,8 +111,7 @@ export default function StudentLiveClassesPage() {
                     </p>
                   )}
                   <p className="flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
-                    <FiClock className="text-[11px]" /> {lc.start_time ? new Date(lc.start_time).toLocaleString() : 'TBA'} ({lc.duration_minutes || 45} mins)
-                  </p>
+                    <FiClock className="text-[11px]" /> {lc.start_time ? new Date(lc.start_time).toLocaleString() : 'TBA'} ({lc.duration_minutes || 45} {t("mins")}{")"}</p>
                   {(lc.meeting_id || lc.meeting_password) && (
                     <p className="font-mono text-[11px] text-slate-500">
                       {lc.meeting_id ? `Meeting ID: ${lc.meeting_id}` : ''}{' '}
@@ -127,12 +123,10 @@ export default function StudentLiveClassesPage() {
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   {lc.course_id ? (
                     <Link href={tenantUrl(`/student/courses/${lc.course_id}`)} className="text-xs font-semibold text-primary hover:underline">
-                      Open Course Room
-                    </Link>
+                      {t("Open Course Room")}</Link>
                   ) : (
                     <Link href={tenantUrl('/student/classrooms')} className="text-xs font-semibold text-primary hover:underline">
-                      Open Classroom
-                    </Link>
+                      {t("Open Classroom")}</Link>
                   )}
 
                   {canJoin ? (
@@ -142,10 +136,10 @@ export default function StudentLiveClassesPage() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
                     >
-                      Join Zoom Class <FiExternalLink />
+                      {t("Join Zoom Class")}{' '}<FiExternalLink />
                     </a>
                   ) : (
-                    <span className="text-xs text-slate-400">Session Ended</span>
+                    <span className="text-xs text-slate-400">{t("Session Ended")}</span>
                   )}
                 </div>
               </div>

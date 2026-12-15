@@ -4,7 +4,9 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function AdminContactsPage() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const { user } = useContext<any>(Context);
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
@@ -110,23 +112,19 @@ export default function AdminContactsPage() {
                 : 'bg-primary/10 border border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
           <span>{actionNotice.text}</span>
           <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-slate-500 hover:text-slate-700 cursor-pointer">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-2 mb-0.5 flex-wrap">
             <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Contact Inquiries
-            </h1>
+              {t("Contact Inquiries")}</h1>
             <span className="text-[9px] font-medium uppercase px-1.5 py-0.2 rounded border bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-              Inquiries
-            </span>
+              {t("Inquiries")}</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            View public inquiries, compose mailer email replies, and track lead conversations.
-          </p>
+            {t("View public inquiries, compose mailer email replies, and track lead conversations.")}</p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -138,22 +136,22 @@ export default function AdminContactsPage() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-slate-400">Total Inquiries</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Total Inquiries")}</span>
           <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{totalCount}</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">New / Unread</span>
+          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">{t("New / Unread")}</span>
           <div className="text-xl font-semibold text-primary dark:text-primary">{newCount}</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">In Progress</span>
+          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">{t("In Progress")}</span>
           <div className="text-xl font-semibold text-primary dark:text-primary">{inProgressCount}</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">Replied / Closed</span>
+          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">{t("Replied / Closed")}</span>
           <div className="text-xl font-semibold text-primary dark:text-primary">{repliedCount}</div>
         </div>
       </div>
@@ -178,12 +176,11 @@ export default function AdminContactsPage() {
           <div className="flex items-end gap-3 w-full md:w-auto">
             <div className="w-full md:w-72">
               <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
-                Search Inquiries
-              </label>
+                {t("Search Inquiries")}</label>
               <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-slate-800"/>
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400 font-medium shrink-0 pb-1">
-              <span className="font-semibold text-slate-800 dark:text-slate-200">{filtered.length}</span> of {contacts.length}
+              <span className="font-semibold text-slate-800 dark:text-slate-200">{filtered.length}</span> {t("of")}{' '}{contacts.length}
             </div>
           </div>
         </div>
@@ -192,13 +189,13 @@ export default function AdminContactsPage() {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase font-semibold text-[10px]">
-                <th className="px-4 py-2.5 whitespace-nowrap">ID</th>
-                <th className="px-4 py-2.5 whitespace-nowrap">Sender</th>
-                <th className="px-4 py-2.5">Subject &amp; Message</th>
-                <th className="px-4 py-2.5 whitespace-nowrap">Status</th>
-                <th className="px-4 py-2.5 whitespace-nowrap">Received</th>
-                <th className="px-4 py-2.5 whitespace-nowrap">Reply Status</th>
-                <th className="px-4 py-2.5 text-right whitespace-nowrap">Actions</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("ID")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Sender")}</th>
+                <th className="px-4 py-2.5">{t("Subject & Message")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Status")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Received")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Reply Status")}</th>
+                <th className="px-4 py-2.5 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300 font-normal">
@@ -208,8 +205,7 @@ export default function AdminContactsPage() {
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
                   <td colSpan={7} className="py-12 text-center text-slate-400">
-                    No contact records match the filter criteria.
-                  </td>
+                    {t("No contact records match the filter criteria.")}</td>
                 </tr>) : (filtered.map((c: any) => {
             const s = String(c.status || 'new').toLowerCase();
             const isReplied = s === 'replied' || s === 'resolved' || s === 'closed';
@@ -236,8 +232,8 @@ export default function AdminContactsPage() {
                       </td>
                       <td className="px-4 py-2.5 max-w-xs text-[11px]">
                         {isReplied ? (<div className="text-primary dark:text-primary truncate font-medium">
-                            Replied by: {c.replied_by_name || 'Staff'}
-                          </div>) : (<span className="text-slate-400 italic">Awaiting response</span>)}
+                            {t("Replied by")}{":"}{' '}{c.replied_by_name || 'Staff'}
+                          </div>) : (<span className="text-slate-400 italic">{t("Awaiting response")}</span>)}
                       </td>
                       <td className="px-4 py-2.5 text-right whitespace-nowrap" onClick={(e: any) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1.5">
@@ -245,9 +241,8 @@ export default function AdminContactsPage() {
                             {isReplied ? 'View' : 'Reply'}
                           </Link>
 
-                          {canDelete && (confirmInlineDeleteKey === (c.id) ? (<span className="inline-flex items-center gap-1" onClick={(e: any) => e.stopPropagation()}><button type="button" onClick={(e: any) => { handleDelete(c.id, e); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(c.id); }} className="text-secondary hover:text-secondary px-2 py-1 text-xs font-medium transition-colors cursor-pointer">
-                              Delete
-                            </button>))}
+                          {canDelete && (confirmInlineDeleteKey === (c.id) ? (<span className="inline-flex items-center gap-1" onClick={(e: any) => e.stopPropagation()}><button type="button" onClick={(e: any) => { handleDelete(c.id, e); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(c.id); }} className="text-secondary hover:text-secondary px-2 py-1 text-xs font-medium transition-colors cursor-pointer">
+                              {t("Delete")}</button>))}
                         </div>
                       </td>
                     </tr>);
@@ -257,7 +252,7 @@ export default function AdminContactsPage() {
         </div>
 
         <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
-          {loading ? (<LoadingScreen fullScreen={false} size="sm" label="Loading contact inquiries..."/>) : filtered.length === 0 ? (<div className="py-12 text-center text-slate-400 text-xs">No records found.</div>) : (filtered.map((c: any) => {
+          {loading ? (<LoadingScreen fullScreen={false} size="sm" label="Loading contact inquiries..."/>) : filtered.length === 0 ? (<div className="py-12 text-center text-slate-400 text-xs">{t("No records found.")}</div>) : (filtered.map((c: any) => {
             const s = String(c.status || 'new').toLowerCase();
             const isReplied = s === 'replied' || s === 'resolved' || s === 'closed';
             return (<div key={c.id} onClick={() => router.push(`/developer/contacts/${c.id}`)} className="p-4 space-y-2 active:bg-slate-50 dark:active:bg-slate-800/40 cursor-pointer">
@@ -282,9 +277,8 @@ export default function AdminContactsPage() {
                       <Link href={`/developer/contacts/${c.id}`} className="text-xs font-medium text-slate-800 dark:text-slate-200 hover:underline">
                         {isReplied ? 'View' : 'Reply'}
                       </Link>
-                      {canDelete && (confirmInlineDeleteKey === (c.id) ? (<span className="inline-flex items-center gap-1" onClick={(e: any) => e.stopPropagation()}><button type="button" onClick={(e: any) => { handleDelete(c.id, e); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(c.id); }} className="text-xs font-medium text-secondary hover:text-secondary cursor-pointer">
-                          Delete
-                        </button>))}
+                      {canDelete && (confirmInlineDeleteKey === (c.id) ? (<span className="inline-flex items-center gap-1" onClick={(e: any) => e.stopPropagation()}><button type="button" onClick={(e: any) => { handleDelete(c.id, e); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={(e: any) => { e.stopPropagation(); setConfirmInlineDeleteKey(c.id); }} className="text-xs font-medium text-secondary hover:text-secondary cursor-pointer">
+                          {t("Delete")}</button>))}
                     </div>
                   </div>
                 </div>);

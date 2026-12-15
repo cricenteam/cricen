@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import useTranslation from 'next-translate/useTranslation';
 const TASK_ROUTE_MAP: any = {
     student_id: '/developer/templates/student-id-card/builder',
     student_id_card: '/developer/templates/student-id-card/builder',
@@ -26,6 +27,7 @@ const TASK_ROUTE_MAP: any = {
     admit_card_templates: '/developer/templates/admit-card/builder',
 };
 export default function GenericBuilderDispatcherPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -62,16 +64,14 @@ export default function GenericBuilderDispatcherPage() {
     if (error) {
         return (<div className="h-screen w-full flex flex-col items-center justify-center bg-slate-950 text-slate-200 gap-3 p-6 text-center">
         <span className="text-[10px] uppercase font-semibold text-secondary bg-secondary/90 border border-secondary px-2 py-0.5 rounded">
-          Builder Routing Error
-        </span>
+          {t("Builder Routing Error")}</span>
         <h2 className="text-base font-semibold text-white">{error}</h2>
         <button type="button" onClick={() => router.push('/developer/templates/student-id-card')} className="px-3 py-1.5 rounded bg-primary hover:bg-primary text-white font-medium text-xs transition-colors cursor-pointer">
-          Return to Templates
-        </button>
+          {t("Return to Templates")}</button>
       </div>);
     }
     return (<div className="h-screen w-full flex flex-col items-center justify-center bg-slate-950 text-slate-400 gap-2">
-      <span className="text-xs font-mono uppercase tracking-wider text-primary">Template Studio Dispatcher</span>
+      <span className="text-xs font-mono uppercase tracking-wider text-primary">{t("Template Studio Dispatcher")}</span>
       <p className="text-xs text-slate-500">{status}</p>
     </div>);
 }

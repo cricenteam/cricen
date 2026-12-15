@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import PackageForm from 'src/component/marketing/developer/forms/PackageForm';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 function getModulePermissions(user: any, moduleKey: any) {
     if (!user)
         return { canView: false, canCreate: false, canEdit: false, canDelete: false, canManage: false };
@@ -32,6 +33,7 @@ function getModulePermissions(user: any, moduleKey: any) {
     return { canView: false, canCreate: false, canEdit: false, canDelete: false, canManage: false };
 }
 export default function PackageDetailPage({ params }: any) {
+  const { t } = useTranslation('common');
     const resolvedParams: any = use(params);
     const slug = resolvedParams.slug;
     const router = useRouter();
@@ -132,63 +134,58 @@ export default function PackageDetailPage({ params }: any) {
     }
     if (error && !pkg) {
         return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center space-y-3">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">Package Not Found</h2>
+        <h2 className="text-base font-semibold text-slate-900 dark:text-white">{t("Package Not Found")}</h2>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           {error || `No subscription package matching slug "${slug}" exists.`}
         </p>
         <Link href="/developer/packages" className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors">
-          Return to Packages
-        </Link>
+          {t("Return to Packages")}</Link>
       </div>);
     }
     return (<div className="w-full space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-1.5 mb-1 text-xs text-slate-500">
-            <Link href="/developer" className="hover:underline">Dashboard</Link>
+            <Link href="/developer" className="hover:underline">{t("Dashboard")}</Link>
             <span>/</span>
-            <Link href="/developer/packages" className="hover:underline">Packages</Link>
+            <Link href="/developer/packages" className="hover:underline">{t("Packages")}</Link>
             <span>/</span>
             <span className="text-slate-800 dark:text-slate-200 font-medium">{pkg?.name || 'Package'}</span>
           </div>
 
           <div>
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-              Edit Package: {pkg?.name}
+              {t("Edit Package")}{":"}{' '}{pkg?.name}
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Manage quotas, pricing models, and module entitlements for &quot;{pkg?.name}&quot;
+              {t("Manage quotas, pricing models, and module entitlements for")}{" \""}{pkg?.name}&quot;
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <Link href="/developer/packages" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
-            All Packages
-          </Link>
+            {t("All Packages")}</Link>
 
           {canDelete && !confirmDelete && (<button type="button" disabled={deleting} onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
-              Delete
-            </button>)}
+              {t("Delete")}</button>)}
         </div>
       </div>
 
       {confirmDelete && (<div className="p-4 rounded border border-secondary/40 bg-secondary/10 dark:bg-secondary/90 dark:border-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="text-xs font-semibold text-secondary dark:text-secondary/80">
-              Permanently delete &quot;{pkg?.name}&quot;?
+              {t("Permanently delete")}{" \""}{pkg?.name}&quot;?
             </div>
             <div className="text-[11px] text-secondary dark:text-secondary mt-0.5">
-              This action cannot be undone. Any websites or subscriptions linked to this package may be affected.
-            </div>
+              {t("This action cannot be undone. Any websites or subscriptions linked to this package may be affected.")}</div>
           </div>
           <div className="flex items-center gap-2">
             <button type="button" disabled={deleting} onClick={handleExecuteDelete} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
               {deleting ? 'Deleting...' : 'Yes, Delete Permanently'}
             </button>
             <button type="button" disabled={deleting} onClick={() => setConfirmDelete(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-              Cancel
-            </button>
+              {t("Cancel")}</button>
           </div>
         </div>)}
 

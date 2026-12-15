@@ -5,6 +5,7 @@ import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
@@ -59,6 +60,7 @@ function hasRichText(html: string): boolean {
 }
 
 export default function InstitutionalWorkstation({ initialTab = 'missions' }: any) {
+  const { t: __t } = useTranslation('common');
     const { website, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [activeTab, setActiveTab] = useState<string>(TAB_CONFIG[initialTab] ? initialTab : 'missions');
     const [recordsByTab, setRecordsByTab] = useState<Record<string, any[]>>({
@@ -410,11 +412,9 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                     <div>
                         <span className="text-xs text-slate-400 font-mono">{website?.domain || 'Portal'}</span>
                         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 tracking-tight">
-                            Institutional Profile &amp; Governance
-                        </h1>
+                            {__t("Institutional Profile & Governance")}</h1>
                         <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
-                            Manage institutional about narratives, missions, visions, milestones, histories, campus locations, infrastructure, facilities, and board members.
-                        </p>
+                            {__t("Manage institutional about narratives, missions, visions, milestones, histories, campus locations, infrastructure, facilities, and board members.")}</p>
                     </div>
 
                     <div className="flex items-center gap-2.5">
@@ -432,7 +432,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                             onClick={openCreateModal}
                             className="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-xs cursor-pointer"
                         >
-                            <span>New {currentConfig.singular}</span>
+                            <span>{__t("New")}{' '}{currentConfig.singular}</span>
                         </button>
                     </div>
                 </div>
@@ -475,8 +475,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                 onClick={() => setSearchTerm('')}
                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer"
                             >
-                                Clear
-                            </button>
+                                {__t("Clear")}</button>
                         )}
                     </div>
 
@@ -486,9 +485,9 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                             onChange={(e) => setStatusFilter(e.target.value)}
                             className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                         >
-                            <option value="all">Status: All Records</option>
-                            <option value="active">Status: Active Only</option>
-                            <option value="inactive">Status: Inactive Only</option>
+                            <option value="all">{__t("Status: All Records")}</option>
+                            <option value="active">{__t("Status: Active Only")}</option>
+                            <option value="inactive">{__t("Status: Inactive Only")}</option>
                         </select>
                     </div>
 
@@ -499,7 +498,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                 onChange={(e) => setFacilityTypeFilter(e.target.value)}
                                 className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                             >
-                                <option value="all">Category: All Types</option>
+                                <option value="all">{__t("Category: All Types")}</option>
                                 {FACILITY_TYPES.map((t) => (
                                     <option key={t} value={t}>
                                         {t}
@@ -509,8 +508,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                         </div>
                     ) : (
                         <div className="sm:col-span-3 flex items-center justify-end text-xs text-slate-500 dark:text-slate-400 px-2">
-                            Showing {currentList.length} of {activeRecords.length} records
-                        </div>
+                            {__t("Showing")}{' '}{currentList.length} {__t("of")}{' '}{activeRecords.length} {__t("records")}</div>
                     )}
                 </div>
 
@@ -521,8 +519,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                 ) : currentList.length === 0 ? (
                     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-12 text-center space-y-3">
                         <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                            No {currentConfig.label} Found
-                        </h3>
+                            {__t("No")}{' '}{currentConfig.label} {__t("Found")}</h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                             {searchTerm || statusFilter !== 'all'
                                 ? 'No items match your active search filters. Try clearing or relaxing the filters.'
@@ -533,7 +530,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                             onClick={openCreateModal}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer"
                         >
-                            <span>Create First {currentConfig.singular}</span>
+                            <span>{__t("Create First")}{' '}{currentConfig.singular}</span>
                         </button>
                     </div>
                 ) : (
@@ -543,19 +540,19 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                 <thead className="bg-slate-100/70 dark:bg-slate-800/60 uppercase text-[10px] text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-semibold tracking-wider">
                                     <tr>
                                         <th scope="col" className="px-4 py-3.5 w-12 text-center">#</th>
-                                        {currentConfig.hasImage && <th scope="col" className="px-4 py-3.5 w-24">Image</th>}
+                                        {currentConfig.hasImage && <th scope="col" className="px-4 py-3.5 w-24">{__t("Image")}</th>}
                                         {(activeTab === 'milestones' || activeTab === 'histories') && (
-                                            <th scope="col" className="px-4 py-3.5 w-24">Year / Date</th>
+                                            <th scope="col" className="px-4 py-3.5 w-24">{__t("Year / Date")}</th>
                                         )}
                                         <th scope="col" className="px-4 py-3.5">
                                             {activeTab === 'board_members' ? 'Name & Designation' : 'Title & Details'}
                                         </th>
                                         {(activeTab === 'infrastructure' || activeTab === 'facilities') && (
-                                            <th scope="col" className="px-4 py-3.5 w-36">Category</th>
+                                            <th scope="col" className="px-4 py-3.5 w-36">{__t("Category")}</th>
                                         )}
-                                        <th scope="col" className="px-4 py-3.5 w-20 text-center">Order</th>
-                                        <th scope="col" className="px-4 py-3.5 w-24 text-center">Status</th>
-                                        <th scope="col" className="px-4 py-3.5 w-28 text-right">Actions</th>
+                                        <th scope="col" className="px-4 py-3.5 w-20 text-center">{__t("Order")}</th>
+                                        <th scope="col" className="px-4 py-3.5 w-24 text-center">{__t("Status")}</th>
+                                        <th scope="col" className="px-4 py-3.5 w-28 text-right">{__t("Actions")}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -686,8 +683,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                                     onClick={() => openEditModal(item)}
                                                     className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer font-medium"
                                                 >
-                                                    Edit
-                                                </button>
+                                                    {__t("Edit")}</button>
                                                 <button
                                                     type="button"
                                                     onClick={() => {
@@ -696,8 +692,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                                     }}
                                                     className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer font-medium"
                                                 >
-                                                    Delete
-                                                </button>
+                                                    {__t("Delete")}</button>
                                             </td>
                                         </tr>
                                     ))}
@@ -716,16 +711,14 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                         {modalMode === 'create' ? 'Create' : 'Edit'} {currentConfig.singular}
                                     </h3>
                                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                        Complete the institutional details below and save to publish updates.
-                                    </p>
+                                        {__t("Complete the institutional details below and save to publish updates.")}</p>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={closeModal}
                                     className="px-2 py-1 text-xs rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                                 >
-                                    Close
-                                </button>
+                                    {__t("Close")}</button>
                             </div>
 
                             <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
@@ -734,26 +727,25 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                                             <div className="sm:col-span-3">
                                                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                                    Title / Honorific
-                                                </label>
+                                                    {__t("Title / Honorific")}</label>
                                                 <input
                                                     type="text"
                                                     value={formTitle}
                                                     onChange={(e) => setFormTitle(e.target.value)}
-                                                    placeholder="e.g. Prof."
+                                                    placeholder={__t("e.g. Prof.")}
                                                     className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary"
                                                 />
                                             </div>
                                             <div className="sm:col-span-9">
                                                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                                    Full Name <span className="text-secondary">*</span>
+                                                    {__t("Full Name")}{' '}<span className="text-secondary">*</span>
                                                 </label>
                                                 <input
                                                     type="text"
                                                     value={formName}
                                                     onChange={(e) => setFormName(e.target.value)}
                                                     required
-                                                    placeholder="Enter board member full name..."
+                                                    placeholder={__t("Enter board member full name...")}
                                                     className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary"
                                                 />
                                             </div>
@@ -762,7 +754,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <div>
                                                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                                    Designation / Role <span className="text-secondary">*</span>
+                                                    {__t("Designation / Role")}{' '}<span className="text-secondary">*</span>
                                                 </label>
                                                 <input
                                                     type="text"
@@ -775,8 +767,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                             </div>
                                             <div>
                                                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                                    Display Order
-                                                </label>
+                                                    {__t("Display Order")}</label>
                                                 <input
                                                     type="number"
                                                     value={formOrderNo}
@@ -793,7 +784,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                             {(activeTab === 'milestones' || activeTab === 'histories') && (
                                                 <div>
                                                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                                        Year {activeTab === 'milestones' && <span className="text-secondary">*</span>}
+                                                        {__t("Year")}{' '}{activeTab === 'milestones' && <span className="text-secondary">*</span>}
                                                     </label>
                                                     <input
                                                         type="text"
@@ -823,7 +814,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                             {(activeTab === 'infrastructure' || activeTab === 'facilities') && (
                                                 <div>
                                                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                                        Facility Classification <span className="text-secondary">*</span>
+                                                        {__t("Facility Classification")}{' '}<span className="text-secondary">*</span>
                                                     </label>
                                                     <select
                                                         value={formFacilityType}
@@ -856,8 +847,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
 
                                             <div>
                                                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                                    Display Order
-                                                </label>
+                                                    {__t("Display Order")}</label>
                                                 <input
                                                     type="number"
                                                     value={formOrderNo}
@@ -870,7 +860,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
 
                                         <div>
                                             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                                Title <span className="text-secondary">*</span>
+                                                {__t("Title")}{' '}<span className="text-secondary">*</span>
                                             </label>
                                             <input
                                                 type="text"
@@ -885,13 +875,12 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                         {(activeTab === 'about' || activeTab === 'infrastructure' || activeTab === 'campus_data') && (
                                             <div>
                                                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                                    Subtitle / Tagline
-                                                </label>
+                                                    {__t("Subtitle / Tagline")}</label>
                                                 <input
                                                     type="text"
                                                     value={formSubtitle}
                                                     onChange={(e) => setFormSubtitle(e.target.value)}
-                                                    placeholder="Brief tagline or highlight..."
+                                                    placeholder={__t("Brief tagline or highlight...")}
                                                     className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary"
                                                 />
                                             </div>
@@ -901,8 +890,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                 <div>
                                                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                                        Location / Block
-                                                    </label>
+                                                        {__t("Location / Block")}</label>
                                                     <input
                                                         type="text"
                                                         value={formLocation}
@@ -913,13 +901,12 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                                 </div>
                                                 <div>
                                                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                                        Map Embed / Link URL
-                                                    </label>
+                                                        {__t("Map Embed / Link URL")}</label>
                                                     <input
                                                         type="url"
                                                         value={formMapUrl}
                                                         onChange={(e) => setFormMapUrl(e.target.value)}
-                                                        placeholder="https://maps.google.com/..."
+                                                        placeholder={__t("https://maps.google.com/...")}
                                                         className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary"
                                                     />
                                                 </div>
@@ -935,7 +922,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                                     type="text"
                                                     value={formInfor}
                                                     onChange={(e) => setFormInfor(e.target.value)}
-                                                    placeholder="Additional archival references..."
+                                                    placeholder={__t("Additional archival references...")}
                                                     className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary"
                                                 />
                                             </div>
@@ -955,8 +942,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                                     onClick={handleRemoveImage}
                                                     className="text-[11px] text-secondary hover:underline font-medium cursor-pointer"
                                                 >
-                                                    Remove Photo
-                                                </button>
+                                                    {__t("Remove Photo")}</button>
                                             )}
                                         </div>
 
@@ -979,8 +965,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                                         onClick={() => fileInputRef.current?.click()}
                                                         className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
                                                     >
-                                                        Replace Image
-                                                    </button>
+                                                        {__t("Replace Image")}</button>
                                                 </div>
                                             </div>
                                         ) : (
@@ -989,11 +974,9 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                                 className="border-2 border-dashed border-slate-300 dark:border-slate-800 rounded-xl p-6 text-center cursor-pointer transition hover:border-primary/60 hover:bg-slate-100/50 dark:hover:bg-slate-800/40"
                                             >
                                                 <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                                                    Click to select a photo to upload
-                                                </p>
+                                                    {__t("Click to select a photo to upload")}</p>
                                                 <p className="text-[11px] text-slate-400">
-                                                    PNG, JPG, WEBP up to 10MB
-                                                </p>
+                                                    {__t("PNG, JPG, WEBP up to 10MB")}</p>
                                             </div>
                                         )}
 
@@ -1026,8 +1009,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                         className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-primary cursor-pointer"
                                     />
                                     <label htmlFor="formIsActive" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-                                        Publicly Active
-                                    </label>
+                                        {__t("Publicly Active")}</label>
                                 </div>
 
                                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
@@ -1037,8 +1019,7 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                         disabled={submitting}
                                         className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer"
                                     >
-                                        Cancel
-                                    </button>
+                                        {__t("Cancel")}</button>
                                     <button
                                         type="submit"
                                         disabled={submitting}
@@ -1059,18 +1040,17 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                 {deleteConfirmOpen && itemToDelete && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
                         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-                            <div className="text-xs font-semibold uppercase tracking-wider text-secondary">Confirm Deletion</div>
+                            <div className="text-xs font-semibold uppercase tracking-wider text-secondary">{__t("Confirm Deletion")}</div>
                             <div className="space-y-1">
                                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                                    Delete {currentConfig.singular}?
+                                    {__t("Delete")}{' '}{currentConfig.singular}?
                                 </h3>
                                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                                    Are you sure you want to permanently delete{' '}
+                                    {__t("Are you sure you want to permanently delete")}{' '}
                                     <span className="font-semibold text-slate-800 dark:text-slate-200">
                                         &quot;{itemToDelete.name || itemToDelete.title}&quot;
                                     </span>
-                                    ? This action cannot be reversed.
-                                </p>
+                                    {__t("? This action cannot be reversed.")}</p>
                             </div>
                             <div className="flex items-center justify-end gap-3 pt-2">
                                 <button
@@ -1082,15 +1062,14 @@ export default function InstitutionalWorkstation({ initialTab = 'missions' }: an
                                     disabled={submitting}
                                     className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer"
                                 >
-                                    Cancel
-                                </button>
+                                    {__t("Cancel")}</button>
                                 <button
                                     type="button"
                                     onClick={handleConfirmDelete}
                                     disabled={submitting}
                                     className="inline-flex items-center justify-center min-w-[120px] px-4 py-2 text-xs font-semibold text-white bg-secondary hover:bg-secondary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50"
                                 >
-                                    {submitting ? <Loader size="sm" variant="white" /> : <span>Confirm Delete</span>}
+                                    {submitting ? <Loader size="sm" variant="white" /> : <span>{__t("Confirm Delete")}</span>}
                                 </button>
                             </div>
                         </div>

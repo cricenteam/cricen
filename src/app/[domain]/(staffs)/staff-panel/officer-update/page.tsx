@@ -4,6 +4,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { FiEdit2, FiUser, FiDollarSign, FiUpload, FiTrash2, FiCheck, FiX, FiArrowLeft, FiList, FiRefreshCw, FiMapPin, FiBriefcase, FiLock, FiMail } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 const GENDERS = [
     { label: 'Male', value: 'male' },
@@ -22,6 +23,7 @@ const DEPARTMENTS = [
 ];
 const RELIGIONS = ['Islam', 'Hinduism', 'Christianity', 'Buddhism', 'Other'];
 function OfficerUpdateContent() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -316,41 +318,34 @@ function OfficerUpdateContent() {
         <div>
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
             <Link href={`/${domain}/staff-panel`} className="hover:text-primary transition-colors">
-              Staff Portal
-            </Link>
+              {t("Staff Portal")}</Link>
             <span>/</span>
             <Link href={`/${domain}/staff-panel/officer-list`} className="hover:text-primary transition-colors">
-              Officers
-            </Link>
+              {t("Officers")}</Link>
             <span>/</span>
-            <span className="text-slate-800 dark:text-slate-200 font-medium">Update Officer</span>
+            <span className="text-slate-800 dark:text-slate-200 font-medium">{t("Update Officer")}</span>
           </div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
             <FiEdit2 className="text-primary w-6 h-6"/>
-            Update Officer Profile & Payroll
-          </h1>
+            {t("Update Officer Profile & Payroll")}</h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Modify credentials, department unit, designation, and directly adjust assigned payroll scale.
-          </p>
+            {t("Modify credentials, department unit, designation, and directly adjust assigned payroll scale.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link href={`/${domain}/staff-panel/officer-list`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium shadow-xs transition">
             <FiList className="w-3.5 h-3.5"/>
-            Officer Roster
-          </Link>
+            {t("Officer Roster")}</Link>
           <Link href={`/${domain}/staff-panel/officer-registration`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition">
             <FiUser className="w-3.5 h-3.5"/>
-            Register New
-          </Link>
+            {t("Register New")}</Link>
         </div>
       </div>
 
       <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="flex-1 max-w-md">
           <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-            Select Officer to Edit
-          </label>
+            {t("Select Officer to Edit")}</label>
           <select value={selectedOfficerId} onChange={(e: any) => {
             setSelectedOfficerId(e.target.value);
             router.replace(`/${domain}/staff-panel/officer-update?id=${e.target.value}`);
@@ -367,7 +362,7 @@ function OfficerUpdateContent() {
               {resendingInvite ? 'Sending...' : 'Resend Verification Invite'}
             </button>)}
 
-          <button type="button" onClick={() => loadOfficerProfile(selectedOfficerId)} disabled={loading} className="p-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title="Reload Record">
+          <button type="button" onClick={() => loadOfficerProfile(selectedOfficerId)} disabled={loading} className="p-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Reload Record")}>
             <FiRefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`}/>
           </button>
         </div>
@@ -376,58 +371,54 @@ function OfficerUpdateContent() {
       {loading ? (<div className="py-20 flex justify-center items-center">
           <div className="loader loader-sm"/>
         </div>) : !formData.id ? (<div className="p-12 text-center border rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-400">
-          Select an officer from the dropdown above to begin editing.
-        </div>) : (<form onSubmit={handleSubmit} className="space-y-6">
+          {t("Select an officer from the dropdown above to begin editing.")}</div>) : (<form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                   <FiUser className="w-4 h-4 text-primary"/>
                   <h2 className="text-sm font-semibold text-slate-800 dark:text-white uppercase tracking-wider">
-                    1. Personal Details
-                  </h2>
+                    {t("1. Personal Details")}</h2>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Full Name <span className="text-secondary">*</span>
+                      {t("Full Name")}{' '}<span className="text-secondary">*</span>
                     </label>
-                    <input type="text" name="name" value={formData.name} onChange={handleChange} required placeholder="Full officer name" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                    <input type="text" name="name" value={formData.name} onChange={handleChange} required placeholder={t("Full officer name")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Email Address <span className="text-secondary">*</span>
+                      {t("Email Address")}{' '}<span className="text-secondary">*</span>
                     </label>
-                    <input type="email" name="email" value={formData.email} onChange={handleChange} required placeholder="officer@institution.edu" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                    <input type="email" name="email" value={formData.email} onChange={handleChange} required placeholder={t("officer@institution.edu")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Phone Number <span className="text-secondary">*</span>
+                      {t("Phone Number")}{' '}<span className="text-secondary">*</span>
                     </label>
-                    <input type="tel" name="phone" value={formData.phone} onChange={handleChange} required placeholder="+880 1XXX-XXXXXX" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                    <input type="tel" name="phone" value={formData.phone} onChange={handleChange} required placeholder={t("+880 1XXX-XXXXXX")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                       National ID (NID)
                     </label>
-                    <input type="text" name="nid_number" value={formData.nid_number} onChange={handleChange} placeholder="NID / Smart card number" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                    <input type="text" name="nid_number" value={formData.nid_number} onChange={handleChange} placeholder={t("NID / Smart card number")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Date of Birth
-                    </label>
+                      {t("Date of Birth")}</label>
                     <input type="date" name="date_of_birth" value={formData.date_of_birth} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Gender
-                    </label>
+                      {t("Gender")}</label>
                     <select name="gender" value={formData.gender} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary">
                       {GENDERS.map((g: any) => (<option key={g.value} value={g.value}>
                           {g.label}
@@ -437,10 +428,9 @@ function OfficerUpdateContent() {
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Blood Group
-                    </label>
+                      {t("Blood Group")}</label>
                     <select name="blood_group" value={formData.blood_group} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary">
-                      <option value="">Select Blood Group</option>
+                      <option value="">{t("Select Blood Group")}</option>
                       {BLOOD_GROUPS.map((bg: any) => (<option key={bg} value={bg}>
                           {bg}
                         </option>))}
@@ -449,8 +439,7 @@ function OfficerUpdateContent() {
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Religion
-                    </label>
+                      {t("Religion")}</label>
                     <select name="religion" value={formData.religion} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary">
                       {RELIGIONS.map((rel: any) => (<option key={rel} value={rel}>
                           {rel}
@@ -464,14 +453,13 @@ function OfficerUpdateContent() {
                 <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                   <FiBriefcase className="w-4 h-4 text-primary"/>
                   <h2 className="text-sm font-semibold text-slate-800 dark:text-white uppercase tracking-wider">
-                    2. Department Placement & Designation
-                  </h2>
+                    {t("2. Department Placement & Designation")}</h2>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Department Unit <span className="text-secondary">*</span>
+                      {t("Department Unit")}{' '}<span className="text-secondary">*</span>
                     </label>
                     <select name="department" value={formData.department} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-primary">
                       {DEPARTMENTS.map((dept: any) => (<option key={dept.value} value={dept.value}>
@@ -482,15 +470,14 @@ function OfficerUpdateContent() {
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Designation Title <span className="text-secondary">*</span>
+                      {t("Designation Title")}{' '}<span className="text-secondary">*</span>
                     </label>
-                    <input type="text" name="designation" value={formData.designation} onChange={handleChange} required placeholder="Designation title" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                    <input type="text" name="designation" value={formData.designation} onChange={handleChange} required placeholder={t("Designation title")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Date of Joining
-                    </label>
+                      {t("Date of Joining")}</label>
                     <input type="date" name="joining_date" value={formData.joining_date} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                   </div>
                 </div>
@@ -500,30 +487,26 @@ function OfficerUpdateContent() {
                 <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                   <FiMapPin className="w-4 h-4 text-primary"/>
                   <h2 className="text-sm font-semibold text-slate-800 dark:text-white uppercase tracking-wider">
-                    3. Address & Biography
-                  </h2>
+                    {t("3. Address & Biography")}</h2>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Present Address
-                    </label>
-                    <textarea rows={2} name="address" value={formData.address} onChange={handleChange} placeholder="Present address" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
+                      {t("Present Address")}</label>
+                    <textarea rows={2} name="address" value={formData.address} onChange={handleChange} placeholder={t("Present address")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Permanent Address
-                    </label>
-                    <textarea rows={2} name="permanent_address" value={formData.permanent_address} onChange={handleChange} placeholder="Permanent address" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
+                      {t("Permanent Address")}</label>
+                    <textarea rows={2} name="permanent_address" value={formData.permanent_address} onChange={handleChange} placeholder={t("Permanent address")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
                   </div>
 
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Officer Biography & Responsibilities
-                    </label>
-                    <textarea rows={3} name="bio" value={formData.bio} onChange={handleChange} placeholder="Administrative responsibilities..." className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
+                      {t("Officer Biography & Responsibilities")}</label>
+                    <textarea rows={3} name="bio" value={formData.bio} onChange={handleChange} placeholder={t("Administrative responsibilities...")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
                   </div>
                 </div>
               </div>
@@ -536,25 +519,21 @@ function OfficerUpdateContent() {
                     <FiDollarSign className="w-5 h-5 text-primary"/>
                     <div>
                       <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                        Direct Payroll Scale
-                      </h2>
+                        {t("Direct Payroll Scale")}</h2>
                       <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                        Synchronized with officer salary automatically
-                      </p>
+                        {t("Synchronized with officer salary automatically")}</p>
                     </div>
                   </div>
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                    Direct Sync
-                  </span>
+                    {t("Direct Sync")}</span>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Select Payroll Scale
-                  </label>
+                    {t("Select Payroll Scale")}</label>
                   <select name="payroll_id" value={formData.payroll_id} onChange={handleChange} className="w-full text-xs px-3 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-primary">
                     <option value="">-- No Scale Assigned (0.00) --</option>
-                    {loadingPayrolls ? (<option disabled>Loading payroll scales...</option>) : (payrolls.map((p: any) => (<option key={p.id} value={p.id}>
+                    {loadingPayrolls ? (<option disabled>{t("Loading payroll scales...")}</option>) : (payrolls.map((p: any) => (<option key={p.id} value={p.id}>
                           {p.title} ({p.grade_code || 'STANDARD'}) — Net: {currency}{Number(p.net_salary || 0).toLocaleString()}
                         </option>)))}
                   </select>
@@ -562,81 +541,77 @@ function OfficerUpdateContent() {
 
                 {selectedPayroll ? (<div className="p-3.5 rounded-lg border border-primary/25 bg-white/90 dark:bg-slate-800/90 space-y-2.5 text-xs animate-in fade-in duration-200">
                     <div className="flex items-center justify-between font-semibold text-slate-800 dark:text-slate-200 border-b border-slate-100 dark:border-slate-700 pb-2">
-                      <span>Grade Code:</span>
+                      <span>{t("Grade Code")}{":"}</span>
                       <span className="font-mono text-primary">
                         {selectedPayroll.grade_code || selectedPayroll.title}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-y-1.5 text-slate-600 dark:text-slate-300 text-[11px]">
-                      <span>Basic Salary:</span>
+                      <span>{t("Basic Salary")}{":"}</span>
                       <span className="text-right font-mono font-medium">
                         {currency}{Number(selectedPayroll.basic_salary || 0).toLocaleString()}
                       </span>
 
-                      <span>House Rent:</span>
+                      <span>{t("House Rent")}{":"}</span>
                       <span className="text-right font-mono">
                         +{currency}{Number(selectedPayroll.house_rent || 0).toLocaleString()}
                       </span>
 
-                      <span>Medical Allowance:</span>
+                      <span>{t("Medical Allowance")}{":"}</span>
                       <span className="text-right font-mono">
                         +{currency}{Number(selectedPayroll.medical_allowance || 0).toLocaleString()}
                       </span>
 
-                      <span>Transport / Other:</span>
+                      <span>{t("Transport / Other")}{":"}</span>
                       <span className="text-right font-mono">
                         +{currency}{(Number(selectedPayroll.transport_allowance || 0) + Number(selectedPayroll.other_allowance || 0)).toLocaleString()}
                       </span>
 
-                      <span className="text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-700">Gross Monthly:</span>
+                      <span className="text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-700">{t("Gross Monthly")}{":"}</span>
                       <span className="text-right font-mono font-semibold pt-1 border-t border-slate-100 dark:border-slate-700 text-slate-900 dark:text-white">
                         {currency}{Number(selectedPayroll.gross_salary || 0).toLocaleString()}
                       </span>
 
-                      <span className="text-secondary">Total Deductions:</span>
+                      <span className="text-secondary">{t("Total Deductions")}{":"}</span>
                       <span className="text-right font-mono text-secondary">
                         -{currency}{Number(selectedPayroll.total_deductions || 0).toLocaleString()}
                       </span>
                     </div>
 
                     <div className="p-2.5 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-between text-primary font-bold">
-                      <span>Net Monthly Pay:</span>
+                      <span>{t("Net Monthly Pay")}{":"}</span>
                       <span className="font-mono text-sm">
                         {currency}{Number(selectedPayroll.net_salary || 0).toLocaleString()}
                       </span>
                     </div>
                   </div>) : (<div className="p-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-center text-xs text-slate-500 dark:text-slate-400">
-                    No payroll scale selected. Choose a scale above to assign or update.
-                  </div>)}
+                    {t("No payroll scale selected. Choose a scale above to assign or update.")}</div>)}
               </div>
 
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                   <FiUpload className="w-4 h-4 text-primary"/>
                   <h2 className="text-sm font-semibold text-slate-800 dark:text-white uppercase tracking-wider">
-                    Officer Photo
-                  </h2>
+                    {t("Officer Photo")}</h2>
                 </div>
 
                 <div className="flex flex-col items-center justify-center text-center">
                   {photoPreview ? (<div className="relative group mb-3">
                       <img src={photoPreview} alt="Officer" className="w-32 h-32 rounded-xl object-cover border-2 border-primary shadow-md"/>
-                      <button type="button" onClick={handleRemovePhoto} className="absolute -top-2 -right-2 p-1.5 rounded-full bg-secondary hover:bg-secondary-dark text-white shadow-md transition cursor-pointer" title="Remove Photo">
+                      <button type="button" onClick={handleRemovePhoto} className="absolute -top-2 -right-2 p-1.5 rounded-full bg-secondary hover:bg-secondary-dark text-white shadow-md transition cursor-pointer" title={t("Remove Photo")}>
                         <FiTrash2 className="w-3.5 h-3.5"/>
                       </button>
                     </div>) : (<div onClick={() => fileInputRef.current?.click()} className="w-full py-8 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-primary rounded-xl flex flex-col items-center justify-center gap-2 cursor-pointer transition bg-slate-50/50 dark:bg-slate-800/30">
                       <FiUpload className="w-5 h-5 text-primary"/>
                       <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                        Upload / Replace Photo
-                      </span>
+                        {t("Upload / Replace Photo")}</span>
                     </div>)}
 
                   <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoSelect} className="hidden"/>
 
                   {photoPreview && (<button type="button" onClick={() => fileInputRef.current?.click()} className="text-xs text-primary hover:underline font-medium cursor-pointer">
-                      Change Photo
-                    </button>)}
+                      {t("Change Photo")}</button>)}
                 </div>
               </div>
 
@@ -644,25 +619,22 @@ function OfficerUpdateContent() {
                 <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                   <FiLock className="w-4 h-4 text-primary"/>
                   <h2 className="text-sm font-semibold text-slate-800 dark:text-white uppercase tracking-wider">
-                    Security & Account Status
-                  </h2>
+                    {t("Security & Account Status")}</h2>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Reset Password (Optional)
                   </label>
-                  <input type="password" name="password" value={formData.password} onChange={handleChange} placeholder="Leave blank to keep existing password" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary font-mono"/>
+                  <input type="password" name="password" value={formData.password} onChange={handleChange} placeholder={t("Leave blank to keep existing password")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary font-mono"/>
                 </div>
 
                 <div className="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
                   <div>
                     <span className="text-xs font-medium text-slate-800 dark:text-slate-200 block">
-                      Account Active Status
-                    </span>
+                      {t("Account Active Status")}</span>
                     <span className="text-[10px] text-slate-400 block">
-                      Toggle officer login and access permissions
-                    </span>
+                      {t("Toggle officer login and access permissions")}</span>
                   </div>
                   <input type="checkbox" name="is_active" checked={formData.is_active} onChange={handleChange} className="w-4 h-4 rounded accent-primary focus:ring-primary cursor-pointer"/>
                 </div>
@@ -673,8 +645,7 @@ function OfficerUpdateContent() {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
             <Link href={`/${domain}/staff-panel/officer-list`} className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition cursor-pointer">
               <FiArrowLeft className="w-3.5 h-3.5"/>
-              Back to Officers List
-            </Link>
+              {t("Back to Officers List")}</Link>
 
             <button type="submit" disabled={submitting} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-md transition disabled:opacity-50 cursor-pointer min-w-[200px]">
               {submitting ? (<div className="loader loader-sm loader-white"/>) : (<>

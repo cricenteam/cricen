@@ -2,7 +2,9 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { SITE_NAME } from 'src/lib/database/secret';
+import useTranslation from 'next-translate/useTranslation';
 export default function AdminRecoveryForm() {
+  const { t } = useTranslation('common');
     const [step, setStep] = useState<any>('request');
     const [identifier, setIdentifier] = useState<any>('');
     const [channel, setChannel] = useState<any>('email');
@@ -105,11 +107,9 @@ export default function AdminRecoveryForm() {
     return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-xs space-y-5">
       <div className="space-y-1">
         <h1 className="text-xl font-medium text-slate-900 dark:text-white">
-          {SITE_NAME} Password Recovery
-        </h1>
+          {SITE_NAME} {t("Password Recovery")}</h1>
         <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
-          Request a security recovery token and set a new password.
-        </p>
+          {t("Request a security recovery token and set a new password.")}</p>
       </div>
 
       {error && (<div className="p-3 rounded border border-secondary/40 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 text-xs font-normal">
@@ -118,12 +118,11 @@ export default function AdminRecoveryForm() {
 
       {step === 'success' && (<div className="space-y-4">
           <div className="p-3 rounded border border-primary/40 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs font-normal space-y-1">
-            <p className="font-medium">Password Reset Complete</p>
-            <p>Your password has been updated. You can now login with your new password.</p>
+            <p className="font-medium">{t("Password Reset Complete")}</p>
+            <p>{t("Your password has been updated. You can now login with your new password.")}</p>
           </div>
           <Link href="/developer-auth/login" className="block text-center w-full py-2.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors">
-            Login with New Password
-          </Link>
+            {t("Login with New Password")}</Link>
         </div>)}
 
       {step === 'reset' && (<form onSubmit={handleResetPassword} autoComplete="off" className="space-y-4">
@@ -133,22 +132,19 @@ export default function AdminRecoveryForm() {
 
           <div className="space-y-1">
             <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
-              Security Token *
-            </label>
+              {t("Security Token")}{" *"}</label>
             <input type="text" name="developer_recovery_token" autoComplete="off" required value={token} onChange={(e: any) => setToken(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
           </div>
 
           <div className="space-y-1">
             <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
-              New Password *
-            </label>
+              {t("New Password")}{" *"}</label>
             <input type="password" name="developer_new_password" autoComplete="new-password" required minLength={6} value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
           </div>
 
           <div className="space-y-1">
             <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
-              Confirm New Password *
-            </label>
+              {t("Confirm New Password")}{" *"}</label>
             <input type="password" name="developer_confirm_password" autoComplete="new-password" required minLength={6} value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
           </div>
 
@@ -169,8 +165,7 @@ export default function AdminRecoveryForm() {
                 setError('');
                 setSuccessMessage('');
             }} className="text-xs text-slate-500 dark:text-slate-400 hover:underline cursor-pointer">
-              Change Identifier
-            </button>
+              {t("Change Identifier")}</button>
           </div>
         </form>)}
 
@@ -179,8 +174,7 @@ export default function AdminRecoveryForm() {
 
           <div className="space-y-1">
             <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
-              Email or Phone Number *
-            </label>
+              {t("Email or Phone Number")}{" *"}</label>
             <input type="text" name="dev_rec_identifier" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
           </div>
 
@@ -191,8 +185,7 @@ export default function AdminRecoveryForm() {
 
       <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
         <Link href="/developer-auth/login" className="text-xs font-normal text-slate-500 dark:text-slate-400 hover:underline">
-          Return to Login
-        </Link>
+          {t("Return to Login")}</Link>
       </div>
     </div>);
 }

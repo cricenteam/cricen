@@ -7,6 +7,7 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
 import { useStoredThemeCard } from 'src/component/themes/cardBridge';
 import { getDriveDetails, triggerDriveDownload } from 'src/lib/utils/drive';
+import useTranslation from 'next-translate/useTranslation';
 const formatBytes = (bytes: any) => {
     if (!bytes || bytes === 0)
         return '';
@@ -16,6 +17,7 @@ const formatBytes = (bytes: any) => {
     return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 };
 const NoticeCard = ({ notice, className = '' }: any) => {
+  const { t } = useTranslation('common');
     const { tenantUrl } = useContext<any>(TenantWebsiteContext) || {};
     const themeCard = useThemeCardStyle();
     const storedCard = useStoredThemeCard('notice', notice, notice ? `/notices/${notice.slug || notice.id}` : undefined, className);
@@ -62,17 +64,16 @@ const NoticeCard = ({ notice, className = '' }: any) => {
         <div className="flex flex-col gap-1 min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             {is_pinned && (<span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-primary/10 text-primary-dark dark:text-primary-light border-primary/30 uppercase tracking-wider shrink-0">
-                Pinned
-              </span>)}
+                {t("Pinned")}</span>)}
             {target_audience && target_audience !== 'All' && (<span className="text-[10px] font-medium px-2 py-0.5 rounded-full border bg-secondary/10 text-secondary-dark dark:text-secondary-light border-secondary/25 shrink-0">
-                For {target_audience}
+                {t("For")}{' '}{target_audience}
               </span>)}
             {isCloudinaryPdf && (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 shrink-0 flex items-center gap-1">
-                <span>PDF</span>
+                <span>{t("PDF")}</span>
                 {file_size > 0 && <span className="opacity-80">({formatBytes(file_size)})</span>}
               </span>)}
             {expiry_date && (<span className="text-[10px] text-slate-400 shrink-0">
-                Valid until {new Date(expiry_date).toLocaleDateString()}
+                {t("Valid until")}{' '}{new Date(expiry_date).toLocaleDateString()}
               </span>)}
             {noticeDate && (<span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                 <FiCalendar className="w-3 h-3 text-slate-400"/>
@@ -99,15 +100,15 @@ const NoticeCard = ({ notice, className = '' }: any) => {
       <div className="flex items-center gap-2 self-start md:self-center shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800/80 w-full md:w-auto justify-end">
         <Link href={noticeUrl} className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-primary hover:border-primary/40 hover:bg-primary/5 dark:hover:bg-primary/10 transition-all duration-200 shadow-2xs" title="View notice briefing & document">
           <FiEye className="w-3.5 h-3.5"/>
-          <span>View</span>
+          <span>{t("View")}</span>
         </Link>
 
         {hasFile ? (<a href={downloadUrl} download={notice.file_name || `${effectiveSlug}.pdf`} target="_blank" rel="noopener noreferrer" onClick={handleDownloadClick} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition-all duration-200 shadow-xs hover:shadow-md hover:shadow-primary/20 shrink-0 cursor-pointer" title={isCloudinaryPdf ? 'Download Cloudinary PDF document' : 'Download document'}>
             <FiDownload className="w-3.5 h-3.5"/>
-            <span>Download</span>
-          </a>) : (<button type="button" disabled className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-60" title="Text only — no document attached">
+            <span>{t("Download")}</span>
+          </a>) : (<button type="button" disabled className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-60" title={t("Text only — no document attached")}>
             <FiDownload className="w-3.5 h-3.5"/>
-            <span>Download</span>
+            <span>{t("Download")}</span>
           </button>)}
       </div>
     </motion.div>);

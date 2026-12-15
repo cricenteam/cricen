@@ -4,7 +4,9 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { FiCpu, FiDatabase, FiLayers, FiShield, FiSliders, FiActivity } from 'react-icons/fi';
 import { websiteMetrics } from 'src/component/helper/WebsiteMetrics';
+import useTranslation from 'next-translate/useTranslation';
 const AboutPage = () => {
+  const { t } = useTranslation('common');
   const fadeUp: any = {
     hidden: { opacity: 0, y: 40 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } },
@@ -48,34 +50,32 @@ const AboutPage = () => {
     <section className="w-full p-4 md:p-10 lg:p-20">
       <motion.div initial="hidden" animate="visible" variants={stagger} className="w-full">
         <motion.span variants={fadeUp} className="inline-block uppercase tracking-[0.25em] text-xs font-semibold text-slate-400 dark:text-slate-500 mb-8">
-          About Us
-        </motion.span>
+          {t("About Us")}</motion.span>
 
         <motion.h1 variants={fadeUp} className="text-4xl sm:text-5xl lg:text-8xl font-semibold leading-[1.05] tracking-tight text-slate-900 dark:text-white mb-10">
-          Digital Solutions for<br />
-          <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
-            Academy Management
-          </span>
+          <>
+            {t("Digital Solutions for")}<br />
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
+              {t("Academy Management")}
+            </span>
+          </>
         </motion.h1>
 
         <motion.p variants={fadeUp} className="text-2xl md:text-3xl font-medium leading-snug text-slate-600 dark:text-slate-300 mb-10">
-          We build technology that{' '}
-          <span className="text-slate-900 dark:text-white font-semibold">works, scales, and performs.</span>
+          <>
+            {t("We build technology that")}{' '}
+            <span className="text-slate-900 dark:text-white font-semibold">{t("works, scales, and performs.")}</span>
+          </>
         </motion.p>
 
         <motion.p variants={fadeUp} className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed mb-14">
-          From concept to premium digital solutions — crafting fast, scalable web
-          applications that seamlessly combine design, development, and management
-          into one powerful ecosystem. Long-term partnerships, continuous growth.
-        </motion.p>
+          {t("From concept to premium digital solutions — crafting fast, scalable web applications that seamlessly combine design, development, and management into one powerful ecosystem. Long-term partnerships, continuous growth.")}</motion.p>
 
         <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
           <Link href="/packages" className="inline-flex items-center justify-center px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-full hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all duration-300 shadow-md">
-            Explore Our Packages
-          </Link>
+            {t("Explore Our Packages")}</Link>
           <Link href="/contact" className="inline-flex items-center justify-center px-8 py-4 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-full hover:border-primary-light hover:text-primary hover:bg-primary/10 transition-all duration-300">
-            Get in Touch →
-          </Link>
+            {t("Get in Touch")}{" →"}</Link>
         </motion.div>
       </motion.div>
     </section>
@@ -99,15 +99,12 @@ const AboutPage = () => {
     <section className="w-full py-32 px-6 bg-slate-900">
       <motion.div className="mx-auto text-center flex flex-col items-center" initial="hidden" whileInView="visible" viewport={{ once: false }} variants={fadeUp}>
         <h2 className="text-5xl sm:text-7xl font-semibold tracking-tighter leading-[1.05] text-white mb-8">
-          every day,<br />for years.
-        </h2>
+          {t("every day")}{","}<br />{t("for years.")}</h2>
         <p className="text-xl md:text-2xl text-slate-400 font-medium mb-14 leading-relaxed">
-          We don&apos;t build tools to impress. We build tools to perform. Reliable software creates value quietly.
-        </p>
+          {t("We don't build tools to impress. We build tools to perform. Reliable software creates value quietly.")}</p>
         <div className="flex flex-col sm:flex-row gap-4">
           <Link href="/packages" className="inline-flex items-center justify-center px-10 py-5 border border-white/20 text-white text-lg font-semibold rounded-full hover:bg-white/10 transition-colors">
-            View our packages
-          </Link>
+            {t("View our packages")}</Link>
         </div>
       </motion.div>
     </section>
@@ -139,11 +136,9 @@ const AboutPage = () => {
       <div className="mx-auto grid md:grid-cols-[1fr_2fr] gap-20 items-start">
         <motion.div className="md:sticky md:top-28" initial="hidden" whileInView="visible" viewport={{ once: false }} variants={fadeUp}>
           <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white leading-tight mb-6">
-            Constantly <br />Evolving
-          </h2>
+            {t("Constantly")}{' '}<br />{t("Evolving")}</h2>
           <p className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed">
-            The web moves fast, and so do we. We continuously refine our stack to ensure we are delivering the most secure, maintainable, and performant codebases possible.
-          </p>
+            {t("The web moves fast, and so do we. We continuously refine our stack to ensure we are delivering the most secure, maintainable, and performant codebases possible.")}</p>
         </motion.div>
 
         <motion.div className="flex flex-col gap-0" initial="hidden" whileInView="visible" viewport={{ once: false, margin: '-80px' }} variants={stagger}>
@@ -160,8 +155,8 @@ const AboutPage = () => {
 
     <section className="w-full py-24 px-6">
       <motion.div initial="hidden" whileInView="visible" viewport={{ once: false }} variants={stagger} className="text-center mb-16">
-        <motion.span variants={fadeUp} className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2">Continuous Lifecycle</motion.span>
-        <motion.h3 variants={fadeUp} className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Post-Launch Web Management</motion.h3>
+        <motion.span variants={fadeUp} className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2">{t("Continuous Lifecycle")}</motion.span>
+        <motion.h3 variants={fadeUp} className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{t("Post-Launch Web Management")}</motion.h3>
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -181,11 +176,9 @@ const AboutPage = () => {
       <div className="mx-auto flex flex-col gap-24 text-center">
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: false }} variants={fadeUp}>
           <h2 className="text-3xl md:text-5xl font-semibold leading-tight text-slate-900 dark:text-white mb-8">
-            We believe growth happens through real work. People here learn by building, experimenting, failing, and improving.
-          </h2>
+            {t("We believe growth happens through real work. People here learn by building, experimenting, failing, and improving.")}</h2>
           <p className="text-xl text-slate-500 dark:text-slate-400 mx-auto leading-relaxed">
-            We support learning through mentorship, knowledge sharing, and giving people ownership early. Growth is not a ladder. It&apos;s a journey.
-          </p>
+            {t("We support learning through mentorship, knowledge sharing, and giving people ownership early. Growth is not a ladder. It's a journey.")}</p>
         </motion.div>
       </div>
     </section>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
@@ -16,6 +17,7 @@ const DEFAULT_ACADEMIC_CONFIG = {
     },
 };
 function ExamMarksUploadContent() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const searchParams = useSearchParams();
     const { tenantUrl } = useTenantWebsite();
@@ -289,19 +291,16 @@ function ExamMarksUploadContent() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span className="text-[10px] font-bold text-primary dark:text-primary-light bg-primary/10 dark:bg-primary/20 px-2.5 py-0.5 rounded uppercase tracking-wider">
-              Exam Workstation &bull; Step 1
-            </span>
+              {t("Exam Workstation &bull; Step 1")}</span>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-              Upload Subject-Based Exam Marks
-            </h1>
+              {t("Upload Subject-Based Exam Marks")}</h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Download the intake template, enter subject marks via Excel (.xlsx) or direct inline editing, and update marks at any time.
-            </p>
+              {t("Download the intake template, enter subject marks via Excel (.xlsx) or direct inline editing, and update marks at any time.")}</p>
           </div>
 
           <div className="flex items-center gap-2">
             <Link href={tenantUrl(`/staff-panel/admission-exam-marks-process${selectedAdmissionId ? `?admission_id=${selectedAdmissionId}` : ''}`)} className="px-3.5 py-1.5 bg-secondary hover:bg-secondary-dark text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition">
-              <span>Process &amp; Auto-Select</span>
+              <span>{t("Process & Auto-Select")}</span>
             </Link>
           </div>
         </div>
@@ -309,10 +308,9 @@ function ExamMarksUploadContent() {
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 shrink-0">
-              Select Exam Circular:
-            </label>
+              {t("Select Exam Circular")}{":"}</label>
             <select value={selectedAdmissionId} onChange={(e: any) => setSelectedAdmissionId(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-medium cursor-pointer">
-              {circulars.length === 0 && <option value="">No Exam Circulars Found</option>}
+              {circulars.length === 0 && <option value="">{t("No Exam Circulars Found")}</option>}
               {circulars.map((c: any) => <option key={c.id} value={c.id}>
                   {c.title} ({formatTargetSummary(c)}) &bull; Seats: {c.capacity}
                 </option>)}
@@ -320,7 +318,7 @@ function ExamMarksUploadContent() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={handleDownloadTemplate} disabled={!examData} className="px-3 py-1.5 rounded text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50" title="Download pre-filled Excel template">
+            <button onClick={handleDownloadTemplate} disabled={!examData} className="px-3 py-1.5 rounded text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50" title={t("Download pre-filled Excel template")}>
               <span>Download Excel Template (.xlsx)</span>
             </button>
 
@@ -333,9 +331,9 @@ function ExamMarksUploadContent() {
                 <button onClick={handleSaveMarks} disabled={savingMarks || !examData} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 min-w-[110px] justify-center">
                   {savingMarks ? <>
                       <div className="loader loader-xs loader-white"/>
-                      <span>Saving...</span>
+                      <span>{t("Saving...")}</span>
                     </> : <>
-                      <span>Save All Marks</span>
+                      <span>{t("Save All Marks")}</span>
                     </>}
                 </button>
               </>)}
@@ -345,50 +343,47 @@ function ExamMarksUploadContent() {
 
       {examData && <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">Target Intake</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Target Intake")}</span>
             <div className="text-xs font-bold text-slate-900 dark:text-white mt-0.5">
               {formatTargetSummary(examData.circular)}
             </div>
             <div className="text-[11px] text-slate-500 font-mono mt-0.5">
-              Capacity: {examData.circular.capacity} / Max {examData.circular.class_max_seats || 'Unlimited'} seats
-            </div>
+              {t("Capacity")}{":"}{' '}{examData.circular.capacity} {"/ "}{t("Max")}{' '}{examData.circular.class_max_seats || 'Unlimited'} {t("seats")}</div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">Exam Schedule</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Exam Schedule")}</span>
             <div className="text-xs font-bold text-secondary dark:text-secondary-light mt-0.5">
               {examData.circular.exam_date ? new Date(examData.circular.exam_date).toLocaleDateString() : 'Date Not Set'}
             </div>
             <div className="text-[11px] text-slate-500 truncate mt-0.5" title={examData.circular.venue}>
-              Venue: {examData.circular.venue || 'Campus Auditorium'}
+              {t("Venue")}{":"}{' '}{examData.circular.venue || 'Campus Auditorium'}
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">Total Applicants</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Total Applicants")}</span>
             <div className="text-xl font-bold text-primary dark:text-primary-light font-mono mt-0.5">
               {examData.applicants?.length || 0}
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">Subjects Included</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Subjects Included")}</span>
             <div className="flex flex-wrap gap-1 mt-1">
               {examData.subjects.map((s: any) => <span key={s.id} className="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 text-[10px] font-mono rounded text-slate-700 dark:text-slate-300">
-                  {s.title} ({s.mark} pts)
-                </span>)}
+                  {s.title} ({s.mark} {t("pts")}{")"}</span>)}
             </div>
           </div>
         </div>}
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2.5 shadow-2xs flex items-center justify-between gap-3">
         <div className="relative w-full max-w-sm">
-          <input type="text" placeholder="Search candidate name, app no, roll..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+          <input type="text" placeholder={t("Search candidate name, app no, roll...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
         </div>
 
-        <button onClick={() => fetchExamData(false)} title="Refresh marks data" className="p-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-          Refresh
-        </button>
+        <button onClick={() => fetchExamData(false)} title={t("Refresh marks data")} className="p-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+          {t("Refresh")}</button>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
@@ -396,15 +391,15 @@ function ExamMarksUploadContent() {
           <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
             <thead>
               <tr className="bg-slate-50/75 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
-                <th className="py-2.5 px-3">App No</th>
-                <th className="py-2.5 px-3">Roll No</th>
-                <th className="py-2.5 px-3">Candidate Name</th>
-                <th className="py-2.5 px-3">Status</th>
+                <th className="py-2.5 px-3">{t("App No")}</th>
+                <th className="py-2.5 px-3">{t("Roll No")}</th>
+                <th className="py-2.5 px-3">{t("Candidate Name")}</th>
+                <th className="py-2.5 px-3">{t("Status")}</th>
                 {examData?.subjects.map((sub: any) => <th key={sub.id} className="py-2.5 px-3 bg-primary/5 dark:bg-primary/10 text-primary dark:text-primary-light">
-                    {sub.title} (Max: {sub.mark})
+                    {sub.title} {"("}{t("Max")}{":"}{' '}{sub.mark})
                   </th>)}
-                <th className="py-2.5 px-3">Total Score</th>
-                <th className="py-2.5 px-3">Merit Rank</th>
+                <th className="py-2.5 px-3">{t("Total Score")}</th>
+                <th className="py-2.5 px-3">{t("Merit Rank")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -417,7 +412,7 @@ function ExamMarksUploadContent() {
                 </tr> : filteredApplicants.length === 0 ? <tr>
                   <td colSpan={4 + (examData?.subjects?.length || 0) + 2} className="py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center gap-1">
-                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400">No applicants found</span>
+                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{t("No applicants found")}</span>
                     </div>
                   </td>
                 </tr> : filteredApplicants.map((app: any) => {
@@ -457,12 +452,11 @@ function ExamMarksUploadContent() {
                 })}
 
                       <td className="py-2 px-3 font-mono font-bold text-slate-900 dark:text-white">
-                        {rowTotal.toFixed(2)} pts
-                      </td>
+                        {rowTotal.toFixed(2)} {t("pts")}</td>
 
                       <td className="py-2 px-3 font-mono text-[11px] text-slate-600 dark:text-slate-400">
                         {app.merit_position ? <span className="px-1.5 py-0.5 rounded bg-secondary/15 text-secondary dark:bg-secondary/25 dark:text-secondary-light font-bold text-[10px]">
-                            Rank #{app.merit_position}
+                            {t("Rank #")}{app.merit_position}
                           </span> : 'Unranked'}
                       </td>
                     </tr>;

@@ -9,7 +9,9 @@ import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
 import { useStoredThemeCard } from 'src/component/themes/cardBridge';
+import useTranslation from 'next-translate/useTranslation';
 const EventCard = ({ event, href, className = '', onInterestChange }: any) => {
+  const { t } = useTranslation('common');
     const { tenantUrl, getApiEndpoint } = useTenantWebsite();
     const themeCard = useThemeCardStyle();
     const storedCard = useStoredThemeCard('event', event, href || (event ? `/events/${event.slug || event.id}` : undefined), className);
@@ -79,7 +81,7 @@ const EventCard = ({ event, href, className = '', onInterestChange }: any) => {
       <Link href={targetHref} className="relative w-full aspect-[16/9] bg-gradient-to-br from-slate-100 via-slate-50 to-primary/5 dark:from-slate-800 dark:via-slate-850 dark:to-slate-900 overflow-hidden block">
         {image ? (<Image src={image} alt={title} width={600} height={340} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" unoptimized={image.startsWith('http')}/>) : (<div className="w-full h-full flex flex-col items-center justify-center text-slate-400 bg-slate-100 dark:bg-slate-800/80">
             <FiCalendar className="text-4xl text-primary/40 mb-1"/>
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Campus Event</span>
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">{t("Campus Event")}</span>
           </div>)}
 
         {dateObj && (<div className="absolute top-3 left-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-xl p-2 shadow-md border border-slate-200/60 dark:border-slate-700/60 flex flex-col items-center justify-center min-w-[50px] leading-tight">
@@ -89,10 +91,8 @@ const EventCard = ({ event, href, className = '', onInterestChange }: any) => {
 
         <div className="absolute top-3 right-3 flex items-center gap-1.5">
           {is_applicable ? (<span className="bg-primary/90 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs">
-              Open for RSVP
-            </span>) : (<span className="bg-slate-900/80 backdrop-blur-xs text-slate-200 text-[10px] font-medium px-2 py-0.5 rounded-full border border-white/20">
-              Info Only
-            </span>)}
+              {t("Open for RSVP")}</span>) : (<span className="bg-slate-900/80 backdrop-blur-xs text-slate-200 text-[10px] font-medium px-2 py-0.5 rounded-full border border-white/20">
+              {t("Info Only")}</span>)}
         </div>
       </Link>
 
@@ -126,7 +126,7 @@ const EventCard = ({ event, href, className = '', onInterestChange }: any) => {
               <FiStar className={isInterested ? 'fill-current' : ''}/>
             </span>
             <span className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200">
-              {interestedCount} <span className="font-normal text-slate-500 dark:text-slate-400">interested</span>
+              {interestedCount} <span className="font-normal text-slate-500 dark:text-slate-400">{t("interested")}</span>
             </span>
           </div>
 

@@ -13,6 +13,7 @@ import {
     BiSolidHeart,
     BiLoaderAlt,
 } from 'react-icons/bi';
+import useTranslation from 'next-translate/useTranslation';
 
 function formatStorage(mb: number): string {
     if (!mb || mb <= 0) return '0 MB';
@@ -31,6 +32,7 @@ export default function Package({
     onToggleWishlist,
     wishlistLoading = false,
 }: any) {
+  const { t } = useTranslation('common');
     if (!pkg) return null;
 
     const currencySymbols: Record<string, string> = {
@@ -76,12 +78,12 @@ export default function Package({
             {isWishlisted ? (
                 <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-wider shadow-lg flex items-center gap-1.5 z-20">
                     <BiSolidHeart className="text-xs text-white" />
-                    <span>In Your Wishlist</span>
+                    <span>{t("In Your Wishlist")}</span>
                 </div>
             ) : isPopular ? (
                 <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-linear-to-r from-primary to-primary-dark text-white text-[11px] font-semibold uppercase tracking-wider shadow-lg flex items-center gap-1.5 z-20">
                     <BiStar className="text-sm fill-current text-white" />
-                    <span>Most Popular</span>
+                    <span>{t("Most Popular")}</span>
                 </div>
             ) : null}
 
@@ -117,7 +119,7 @@ export default function Package({
                         {gracePeriod > 0 && (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wider bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                                 <BiTime className="text-xs" />
-                                <span>{gracePeriod}d Grace</span>
+                                <span>{gracePeriod}{t("d Grace")}</span>
                             </span>
                         )}
                     </div>
@@ -147,29 +149,25 @@ export default function Package({
                     <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                         <BiUser className="text-base text-secondary shrink-0" />
                         <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
-                            {maxStudents.toLocaleString()} Students
-                        </span>
+                            {maxStudents.toLocaleString()} {t("Students")}</span>
                     </div>
 
                     <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                         <BiIdCard className="text-base text-secondary shrink-0" />
                         <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
-                            {maxTeachers.toLocaleString()} Teachers
-                        </span>
+                            {maxTeachers.toLocaleString()} {t("Teachers")}</span>
                     </div>
 
                     <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                         <BiGroup className="text-base text-secondary shrink-0" />
                         <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
-                            {maxStaff.toLocaleString()} Staff
-                        </span>
+                            {maxStaff.toLocaleString()} {t("Staff")}</span>
                     </div>
 
                     <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                         <BiCloud className="text-base text-secondary shrink-0" />
                         <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
-                            {storageDisplay} Storage
-                        </span>
+                            {storageDisplay} {t("Storage")}</span>
                     </div>
                 </div>
 
@@ -196,8 +194,7 @@ export default function Package({
                 {displayFeatures.length > 0 && (
                     <div className="border-t border-slate-100 dark:border-slate-800 pt-5 space-y-3">
                         <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
-                            What is included:
-                        </span>
+                            {t("What is included")}{":"}</span>
                         <ul className="space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
                             {displayFeatures.map((feat: string, fidx: number) => (
                                 <li key={fidx} className="flex items-start gap-2.5 leading-relaxed">
@@ -216,7 +213,7 @@ export default function Package({
                         href="/creator/checkout"
                         className="w-full py-3 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer bg-primary hover:bg-primary-dark text-white "
                     >
-                        <span>Proceed to Check Out &rarr;</span>
+                        <span>{t("Proceed to Check Out")}{" →"}</span>
                     </Link>
                 ) : (
                     <button

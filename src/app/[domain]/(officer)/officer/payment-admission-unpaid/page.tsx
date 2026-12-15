@@ -3,8 +3,10 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function OfficerPaymentAdmissionUnpaidPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -59,32 +61,31 @@ export default function OfficerPaymentAdmissionUnpaidPage() {
   return (
     <div className="space-y-5">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">Finance &bull; View Payments</span>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Admission Payments &mdash; Unpaid Dues</h1>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; View Payments")}</span>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Admission Payments &mdash; Unpaid Dues")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Pending admission applicant invoices awaiting gateway checkout or manual desk collection.
-        </p>
+          {t("Pending admission applicant invoices awaiting gateway checkout or manual desk collection.")}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Unpaid Applicants</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Unpaid Applicants")}</p>
           <p className="text-xl font-bold text-secondary mt-1">{stats.unpaid_count || payments.length}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Total Pending Amount</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Total Pending Amount")}</p>
           <p className="text-xl font-bold text-secondary mt-1">{Number(stats.total_pending || 0).toFixed(2)}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Filtered Count</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Filtered Count")}</p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{payments.length}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tracking no, applicant name, phone, invoice..." className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white" />
+        <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search tracking no, applicant name, phone, invoice...")} className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white" />
         <select value={admissionFilter} onChange={(e) => setAdmissionFilter(e.target.value)} className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white">
-          <option value="all">All Admission Circulars</option>
+          <option value="all">{t("All Admission Circulars")}</option>
           {circulars.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
         </select>
       </div>
@@ -93,17 +94,17 @@ export default function OfficerPaymentAdmissionUnpaidPage() {
         {loading ? (
           <div className="py-10 flex justify-center"><div className="loader loader-md" /></div>
         ) : payments.length === 0 ? (
-          <p className="py-8 text-center text-xs text-slate-500">All admission application fees are settled.</p>
+          <p className="py-8 text-center text-xs text-slate-500">{t("All admission application fees are settled.")}</p>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                <th className="py-2 pr-3">Tracking / Invoice</th>
-                <th className="py-2 pr-3">Applicant</th>
-                <th className="py-2 pr-3">Circular</th>
-                <th className="py-2 pr-3">Amount Due</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2">Action</th>
+                <th className="py-2 pr-3">{t("Tracking / Invoice")}</th>
+                <th className="py-2 pr-3">{t("Applicant")}</th>
+                <th className="py-2 pr-3">{t("Circular")}</th>
+                <th className="py-2 pr-3">{t("Amount Due")}</th>
+                <th className="py-2 pr-3">{t("Status")}</th>
+                <th className="py-2">{t("Action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

@@ -4,8 +4,10 @@ import { useSearchParams } from 'next/navigation';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { printStudentFeeReceipt } from 'src/lib/receipts/student_fee';
+import useTranslation from 'next-translate/useTranslation';
 
 const FeesPage = () => {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, domain } = useTenantWebsite();
   const searchParams = useSearchParams();
   const [data, setData] = useState<any>({ fees: [], fines: [], student: {} });
@@ -181,20 +183,19 @@ const FeesPage = () => {
       </div>
       {list.length === 0 ? (
         <div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded">
-          No invoices recorded for this fee category.
-        </div>
+          {t("No invoices recorded for this fee category.")}</div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
-                <th className="py-2.5 px-3 font-medium">Invoice No</th>
-                <th className="py-2.5 px-3 font-medium">Title</th>
-                <th className="py-2.5 px-3 font-medium">Term / Month</th>
-                <th className="py-2.5 px-3 font-medium">Due Date</th>
-                <th className="py-2.5 px-3 font-medium">Amount</th>
-                <th className="py-2.5 px-3 font-medium text-center">Status</th>
-                <th className="py-2.5 px-3 text-right font-medium">Action</th>
+                <th className="py-2.5 px-3 font-medium">{t("Invoice No")}</th>
+                <th className="py-2.5 px-3 font-medium">{t("Title")}</th>
+                <th className="py-2.5 px-3 font-medium">{t("Term / Month")}</th>
+                <th className="py-2.5 px-3 font-medium">{t("Due Date")}</th>
+                <th className="py-2.5 px-3 font-medium">{t("Amount")}</th>
+                <th className="py-2.5 px-3 font-medium text-center">{t("Status")}</th>
+                <th className="py-2.5 px-3 text-right font-medium">{t("Action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -226,23 +227,19 @@ const FeesPage = () => {
                       {fee.fine_amount > 0 && (
                         <span className="block text-[10px] text-secondary font-normal">
                           +{currencySymbol}
-                          {parseFloat(fee.fine_amount).toFixed(2)} Fine
-                        </span>
+                          {parseFloat(fee.fine_amount).toFixed(2)} {t("Fine")}</span>
                       )}
                     </td>
                     <td className="py-2.5 px-3 text-center">
                       {isPaid ? (
                         <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/20">
-                          Paid
-                        </span>
+                          {t("Paid")}</span>
                       ) : isOverdue ? (
                         <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-secondary/15 text-secondary-dark border border-secondary/30 dark:text-secondary">
-                          Overdue
-                        </span>
+                          {t("Overdue")}</span>
                       ) : (
                         <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary border border-secondary/20">
-                          Unpaid
-                        </span>
+                          {t("Unpaid")}</span>
                       )}
                     </td>
                     <td className="py-2.5 px-3 text-right">
@@ -252,15 +249,14 @@ const FeesPage = () => {
                           onClick={() => printStudentFeeReceipt(fee, student, institutionCurrency)}
                           className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
                         >
-                          Print Receipt
-                        </button>
+                          {t("Print Receipt")}</button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => openGatewayCheckout(fee, purposeKey)}
                           className="px-3 py-1 rounded-md bg-secondary hover:bg-secondary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition"
                         >
-                          Pay {currencySymbol}
+                          {t("Pay")}{' '}{currencySymbol}
                           {netDue.toFixed(2)}
                         </button>
                       )}
@@ -284,13 +280,12 @@ const FeesPage = () => {
     <div className="w-full space-y-4 pb-8">
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">Fees, Dues &amp; Online Payments</h1>
+          <h1 className="text-base font-semibold text-slate-900 dark:text-white">{t("Fees, Dues & Online Payments")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Pay tuition, examination, and residential hall fees securely through institution-assigned payment gateways.
-          </p>
+            {t("Pay tuition, examination, and residential hall fees securely through institution-assigned payment gateways.")}</p>
         </div>
         <span className="px-2.5 py-1 text-xs font-mono rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-          Reg: {student.registration_no || student.registration_number || 'N/A'}
+          {t("Reg")}{":"}{' '}{student.registration_no || student.registration_number || 'N/A'}
         </span>
       </div>
 
@@ -334,7 +329,7 @@ const FeesPage = () => {
         <div className="w-full bg-white dark:bg-slate-900 border border-primary/40 rounded-md p-4 sm:p-5 space-y-4 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block">Inline Gateway Checkout</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block">{t("Inline Gateway Checkout")}</span>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {activeInvoice.title || activeInvoice.exam_name || 'Student Fee'} (#{activeInvoice.invoice_no}) &bull; {currencySymbol}{parseFloat(activeInvoice.net_due || 0).toFixed(2)}
               </h3>
@@ -344,8 +339,7 @@ const FeesPage = () => {
               onClick={() => { setCheckoutOpen(false); }}
               className="px-3 py-1 rounded border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer self-start sm:self-auto"
             >
-              Close Checkout
-            </button>
+              {t("Close Checkout")}</button>
           </div>
           {checkoutError && (
             <div className="p-2.5 rounded border border-secondary/30 bg-secondary/10 text-secondary text-xs font-medium">
@@ -354,22 +348,22 @@ const FeesPage = () => {
           )}
           {modalGateways.length === 0 ? (
             <div className="p-4 rounded border border-secondary/30 bg-secondary/5 text-center space-y-1">
-              <div className="text-xs font-semibold text-secondary">No gateway found. Contact the counter.</div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Online payment is not enabled for this fee category.</p>
+              <div className="text-xs font-semibold text-secondary">{t("No gateway found. Contact the counter.")}</div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{t("Online payment is not enabled for this fee category.")}</p>
             </div>
           ) : (
             <form onSubmit={handleInitiatePayment} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Payer Name</label>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">{t("Payer Name")}</label>
                   <input type="text" value={payerName} onChange={(e) => setPayerName(e.target.value)} required className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Phone</label>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">{t("Phone")}</label>
                   <input type="text" value={payerPhone} onChange={(e) => setPayerPhone(e.target.value)} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Email</label>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">{t("Email")}</label>
                   <input type="email" value={payerEmail} onChange={(e) => setPayerEmail(e.target.value)} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white" />
                 </div>
               </div>
@@ -389,7 +383,7 @@ const FeesPage = () => {
                       }`}
                     >
                       <div className="text-xs font-semibold uppercase">{gw.label || gw.account_name || gw.gateway_type || gw.code}</div>
-                      <div className="text-[10px] text-slate-500">{gw.environment || 'sandbox'} &bull; {gw.currency || 'BDT'}</div>
+                      <div className="text-[10px] text-slate-500">{gw.environment || 'sandbox'} {t("&bull")}{";"}{' '}{gw.currency || 'BDT'}</div>
                     </button>
                   );
                 })}

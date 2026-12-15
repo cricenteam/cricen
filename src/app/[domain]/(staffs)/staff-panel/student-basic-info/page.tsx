@@ -5,8 +5,10 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StudentBasicInfoPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<boolean>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
@@ -204,11 +206,9 @@ export default function StudentBasicInfoPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
-                        Student Basic Information Roster
-                    </h1>
+                        {t("Student Basic Information Roster")}</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                        View detailed student records, update basic information, and export to Excel.
-                    </p>
+                        {t("View detailed student records, update basic information, and export to Excel.")}</p>
                 </div>
 
                 {hasFiltered && filtered.length > 0 && (
@@ -227,13 +227,13 @@ export default function StudentBasicInfoPage() {
                 onReset={handleReset}
                 onConfigLoaded={setAcademicConfig}
                 loading={loading}
-                title="Filter Student Records"
+                title={t("Filter Student Records")}
                 description="Select configured academic filters to view records"
             />
 
             {!hasFiltered ? (
                 <StudentFilterEmptyState
-                    title="Select Academic Filters to View Records"
+                    title={t("Select Academic Filters to View Records")}
                     description="Choose the academic filters above and click 'View Data' to display and edit student basic information."
                 />
             ) : (
@@ -241,8 +241,7 @@ export default function StudentBasicInfoPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                                Active Filter:
-                            </span>
+                                {t("Active Filter")}{":"}</span>
                             {academicConfig?.use_department && (
                                 <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
                                     {labels.department}: {filterInfo?.departmentName}
@@ -264,14 +263,13 @@ export default function StudentBasicInfoPage() {
                                 </span>
                             )}
                             <span className="text-xs text-slate-400 font-mono">
-                                ({filtered.length} students loaded)
-                            </span>
+                                ({filtered.length} {t("students loaded")}{")"}</span>
                         </div>
 
                         <div className="flex items-center gap-2 w-full sm:w-auto">
                             <input
                                 type="text"
-                                placeholder="Search student..."
+                                placeholder={t("Search student...")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full sm:w-64 text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"
@@ -280,7 +278,7 @@ export default function StudentBasicInfoPage() {
                                 type="button"
                                 onClick={handleDownloadExcel}
                                 className="px-3 py-1.5 bg-secondary hover:bg-secondary-dark text-white rounded text-xs font-medium transition cursor-pointer whitespace-nowrap"
-                                title="Export all rows to Excel"
+                                title={t("Export all rows to Excel")}
                             >
                                 Export (.xlsx)
                             </button>
@@ -292,10 +290,9 @@ export default function StudentBasicInfoPage() {
                             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                                 <div>
                                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                                        Edit Student Basic Info
-                                    </h3>
+                                        {t("Edit Student Basic Info")}</h3>
                                     <p className="text-[11px] text-slate-500 font-mono">
-                                        Reg: {editingStudent.registration_no}{editingStudent.name ? ` • ${editingStudent.name}` : ''}
+                                        {t("Reg")}{":"}{' '}{editingStudent.registration_no}{editingStudent.name ? ` • ${editingStudent.name}` : ''}
                                     </p>
                                 </div>
                                 <button
@@ -303,16 +300,14 @@ export default function StudentBasicInfoPage() {
                                     onClick={() => setEditingStudent(null)}
                                     className="text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 cursor-pointer font-medium"
                                 >
-                                    Close Form
-                                </button>
+                                    {t("Close Form")}</button>
                             </div>
 
                             <form onSubmit={handleSave} className="space-y-3 text-xs">
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <div>
                                         <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Full Legal Name
-                                        </label>
+                                            {t("Full Legal Name")}</label>
                                         <input
                                             type="text"
                                             value={formData.name}
@@ -323,8 +318,7 @@ export default function StudentBasicInfoPage() {
 
                                     <div>
                                         <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Email Address
-                                        </label>
+                                            {t("Email Address")}</label>
                                         <input
                                             type="email"
                                             value={formData.email}
@@ -335,8 +329,7 @@ export default function StudentBasicInfoPage() {
 
                                     <div>
                                         <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Roll Number
-                                        </label>
+                                            {t("Roll Number")}</label>
                                         <input
                                             type="text"
                                             value={formData.roll_no}
@@ -349,23 +342,21 @@ export default function StudentBasicInfoPage() {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                     <div>
                                         <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Gender
-                                        </label>
+                                            {t("Gender")}</label>
                                         <select
                                             value={formData.gender}
                                             onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                                             className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer"
                                         >
-                                            <option value="Male">Male</option>
-                                            <option value="Female">Female</option>
-                                            <option value="Other">Other</option>
+                                            <option value="Male">{t("Male")}</option>
+                                            <option value="Female">{t("Female")}</option>
+                                            <option value="Other">{t("Other")}</option>
                                         </select>
                                     </div>
 
                                     <div>
                                         <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Blood Group
-                                        </label>
+                                            {t("Blood Group")}</label>
                                         <select
                                             value={formData.blood_group}
                                             onChange={(e) => setFormData({ ...formData, blood_group: e.target.value })}
@@ -379,8 +370,7 @@ export default function StudentBasicInfoPage() {
 
                                     <div>
                                         <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Date of Birth
-                                        </label>
+                                            {t("Date of Birth")}</label>
                                         <input
                                             type="date"
                                             value={formData.date_of_birth}
@@ -391,8 +381,7 @@ export default function StudentBasicInfoPage() {
 
                                     <div>
                                         <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Religion
-                                        </label>
+                                            {t("Religion")}</label>
                                         <input
                                             type="text"
                                             value={formData.religion}
@@ -408,8 +397,7 @@ export default function StudentBasicInfoPage() {
                                         onClick={() => setEditingStudent(null)}
                                         className="px-3.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 text-xs cursor-pointer font-medium"
                                     >
-                                        Cancel
-                                    </button>
+                                        {t("Cancel")}</button>
                                     <button
                                         type="submit"
                                         disabled={saving}
@@ -424,40 +412,39 @@ export default function StudentBasicInfoPage() {
 
                     {filtered.length === 0 ? (
                         <div className="p-8 text-center text-xs text-slate-400">
-                            No student records found matching the chosen criteria.
-                        </div>
+                            {t("No student records found matching the chosen criteria.")}</div>
                     ) : (
                         <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded shadow-2xs">
                             <table className="text-left text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap min-w-max">
                                 <thead className="bg-slate-100 dark:bg-slate-800/80 text-[10px] uppercase font-bold text-slate-600 dark:text-slate-300 tracking-wider sticky top-0 border-b border-slate-200 dark:border-slate-700">
                                     <tr>
                                         <th className="px-3 py-2.5">#</th>
-                                        <th className="px-3 py-2.5">Reg No</th>
-                                        <th className="px-3 py-2.5">Roll No</th>
-                                        <th className="px-3 py-2.5">Unique ID</th>
-                                        <th className="px-3 py-2.5">Account Status</th>
-                                        <th className="px-3 py-2.5">Full Name</th>
-                                        <th className="px-3 py-2.5">Email</th>
-                                        <th className="px-3 py-2.5">Phone</th>
-                                        <th className="px-3 py-2.5">Gender</th>
-                                        <th className="px-3 py-2.5">Blood Group</th>
-                                        <th className="px-3 py-2.5">Date of Birth</th>
-                                        <th className="px-3 py-2.5">Religion</th>
+                                        <th className="px-3 py-2.5">{t("Reg No")}</th>
+                                        <th className="px-3 py-2.5">{t("Roll No")}</th>
+                                        <th className="px-3 py-2.5">{t("Unique ID")}</th>
+                                        <th className="px-3 py-2.5">{t("Account Status")}</th>
+                                        <th className="px-3 py-2.5">{t("Full Name")}</th>
+                                        <th className="px-3 py-2.5">{t("Email")}</th>
+                                        <th className="px-3 py-2.5">{t("Phone")}</th>
+                                        <th className="px-3 py-2.5">{t("Gender")}</th>
+                                        <th className="px-3 py-2.5">{t("Blood Group")}</th>
+                                        <th className="px-3 py-2.5">{t("Date of Birth")}</th>
+                                        <th className="px-3 py-2.5">{t("Religion")}</th>
                                         {academicConfig?.use_department && <th className="px-3 py-2.5">{labels.department}</th>}
                                         {academicConfig?.use_session && <th className="px-3 py-2.5">{labels.session}</th>}
                                         {academicConfig?.use_class && <th className="px-3 py-2.5">{labels.class}</th>}
                                         {academicConfig?.use_section && <th className="px-3 py-2.5">{labels.section}</th>}
-                                        <th className="px-3 py-2.5">Father Name</th>
-                                        <th className="px-3 py-2.5">Father Phone</th>
-                                        <th className="px-3 py-2.5">Mother Name</th>
-                                        <th className="px-3 py-2.5">Guardian Name</th>
-                                        <th className="px-3 py-2.5">Guardian Phone</th>
-                                        <th className="px-3 py-2.5">Present Address</th>
-                                        <th className="px-3 py-2.5">Permanent Address</th>
-                                        <th className="px-3 py-2.5">Admission Date</th>
-                                        <th className="px-3 py-2.5">Registered At</th>
+                                        <th className="px-3 py-2.5">{t("Father Name")}</th>
+                                        <th className="px-3 py-2.5">{t("Father Phone")}</th>
+                                        <th className="px-3 py-2.5">{t("Mother Name")}</th>
+                                        <th className="px-3 py-2.5">{t("Guardian Name")}</th>
+                                        <th className="px-3 py-2.5">{t("Guardian Phone")}</th>
+                                        <th className="px-3 py-2.5">{t("Present Address")}</th>
+                                        <th className="px-3 py-2.5">{t("Permanent Address")}</th>
+                                        <th className="px-3 py-2.5">{t("Admission Date")}</th>
+                                        <th className="px-3 py-2.5">{t("Registered At")}</th>
                                         {permissions?.canEdit !== false && (
-                                            <th className="px-3 py-2.5 sticky right-0 bg-slate-100 dark:bg-slate-800 text-right">Actions</th>
+                                            <th className="px-3 py-2.5 sticky right-0 bg-slate-100 dark:bg-slate-800 text-right">{t("Actions")}</th>
                                         )}
                                     </tr>
                                 </thead>
@@ -471,19 +458,17 @@ export default function StudentBasicInfoPage() {
                                             <td className="px-3 py-2">
                                                 {s.is_active ? (
                                                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-secondary/10 text-secondary dark:text-secondary-light border border-secondary/20">
-                                                        Active
-                                                    </span>
+                                                        {t("Active")}</span>
                                                 ) : (
                                                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
-                                                        Pending Setup
-                                                    </span>
+                                                        {t("Pending Setup")}</span>
                                                 )}
                                             </td>
                                             <td className="px-3 py-2 font-semibold text-slate-900 dark:text-white">
-                                                {s.name || <span className="text-slate-400 italic">Not set</span>}
+                                                {s.name || <span className="text-slate-400 italic">{t("Not set")}</span>}
                                             </td>
                                             <td className="px-3 py-2 font-mono text-[11px] text-slate-600 dark:text-slate-300">
-                                                {s.email || <span className="text-slate-400 italic">Not set</span>}
+                                                {s.email || <span className="text-slate-400 italic">{t("Not set")}</span>}
                                             </td>
                                             <td className="px-3 py-2 font-mono text-[11px] text-slate-600 dark:text-slate-300">{s.number || '—'}</td>
                                             <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{s.gender || '—'}</td>

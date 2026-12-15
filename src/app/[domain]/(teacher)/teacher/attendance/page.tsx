@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { FiCalendar, FiSearch, FiRefreshCw, FiFileText, FiDownload } from 'react-icons/fi';
 import * as XLSX from 'xlsx';
+import useTranslation from 'next-translate/useTranslation';
 const AttendanceViewPage = () => {
+  const { t } = useTranslation('common');
     const [filterDate, setFilterDate] = useState<any>('');
     const [filterClassId, setFilterClassId] = useState<any>('');
     const [filterSubjectId, setFilterSubjectId] = useState<any>('');
@@ -105,21 +107,17 @@ const AttendanceViewPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
           <h1 className="text-lg font-bold text-slate-800 tracking-tight flex items-center gap-2">
-            <FiCalendar className="text-primary"/> Teacher Attendance Sheet
-          </h1>
+            <FiCalendar className="text-primary"/> {t("Teacher Attendance Sheet")}</h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            View attendance logs, download XLSX reports, or record student attendance via XLSX.
-          </p>
+            {t("View attendance logs, download XLSX reports, or record student attendance via XLSX.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link href="/teacher/attendance/record" className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-medium shadow-2xs transition-colors">
-            <FiFileText className="text-xs"/> Record via XLSX
-          </Link>
+            <FiFileText className="text-xs"/> {t("Record via XLSX")}</Link>
 
           <button onClick={handleExportXLSX} disabled={loading || records.length === 0} className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium shadow-2xs transition-colors disabled:opacity-50">
-            <FiDownload className="text-xs"/> Export XLSX
-          </button>
+            <FiDownload className="text-xs"/> {t("Export XLSX")}</button>
         </div>
       </div>
 
@@ -128,17 +126,17 @@ const AttendanceViewPage = () => {
           <input type="date" value={filterDate} onChange={(e: any) => setFilterDate(e.target.value)} className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary cursor-pointer"/>
 
           <select value={filterClassId} onChange={(e: any) => setFilterClassId(e.target.value)} className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
-            <option value="">— All Classes —</option>
+            <option value="">{"— "}{t("All Classes")}{" —"}</option>
             {classOptions.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
           </select>
 
           <select value={filterSubjectId} onChange={(e: any) => setFilterSubjectId(e.target.value)} className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
-            <option value="">— All Subjects —</option>
+            <option value="">{"— "}{t("All Subjects")}{" —"}</option>
             {subjectOptions.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
           </select>
 
           <select value={filterPeriodId} onChange={(e: any) => setFilterPeriodId(e.target.value)} className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
-            <option value="">— All Periods —</option>
+            <option value="">{"— "}{t("All Periods")}{" —"}</option>
             {periodOptions.map((p: any) => (<option key={p.id} value={p.id}>{p.name}</option>))}
           </select>
         </div>
@@ -149,7 +147,7 @@ const AttendanceViewPage = () => {
           <span><strong className="text-rose-600">A:</strong> {absentCount}</span>
           <span><strong className="text-blue-600">V:</strong> {leaveCount}</span>
 
-          <button onClick={fetchRecords} disabled={loading} className="p-1 text-slate-400 hover:text-slate-600 rounded transition-colors" title="Refresh">
+          <button onClick={fetchRecords} disabled={loading} className="p-1 text-slate-400 hover:text-slate-600 rounded transition-colors" title={t("Refresh")}>
             <FiRefreshCw className={`text-xs ${loading ? 'animate-spin' : ''}`}/>
           </button>
         </div>
@@ -158,18 +156,18 @@ const AttendanceViewPage = () => {
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
         {loading ? (<div className="w-full py-16 flex justify-center items-center">
             <div className="loader loader-md"/>
-          </div>) : records.length === 0 ? (<div className="w-full py-12 text-center text-xs text-slate-400">No attendance records found.</div>) : (<div className="w-full overflow-x-auto">
+          </div>) : records.length === 0 ? (<div className="w-full py-12 text-center text-xs text-slate-400">{t("No attendance records found.")}</div>) : (<div className="w-full overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase">
                   <th className="px-3 py-2 text-center w-10">#</th>
-                  <th className="px-3 py-2">Student Name</th>
-                  <th className="px-3 py-2">Reg. Number</th>
-                  <th className="px-3 py-2">Class</th>
-                  <th className="px-3 py-2">Subject</th>
-                  <th className="px-3 py-2">Period</th>
-                  <th className="px-3 py-2 text-center">Status</th>
-                  <th className="px-3 py-2">Date</th>
+                  <th className="px-3 py-2">{t("Student Name")}</th>
+                  <th className="px-3 py-2">{t("Reg. Number")}</th>
+                  <th className="px-3 py-2">{t("Class")}</th>
+                  <th className="px-3 py-2">{t("Subject")}</th>
+                  <th className="px-3 py-2">{t("Period")}</th>
+                  <th className="px-3 py-2 text-center">{t("Status")}</th>
+                  <th className="px-3 py-2">{t("Date")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

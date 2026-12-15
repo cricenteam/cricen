@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { FiArrowLeft, FiShield, FiPlus, FiTrash2, FiX } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StudentClubModeratorPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState<boolean>(true);
   const [clubs, setClubs] = useState<any[]>([]);
@@ -107,16 +109,14 @@ export default function StudentClubModeratorPage() {
     return (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3">
         <FiShield className="mx-auto text-3xl text-primary" />
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">Student Moderator Desk Restricted</h2>
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">{t("Student Moderator Desk Restricted")}</h2>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Only club executives (President, General Secretary, Treasurer, Executive, Moderator) can publish club news and notices.
-        </p>
+          {t("Only club executives (President, General Secretary, Treasurer, Executive, Moderator) can publish club news and notices.")}</p>
         <Link
           href={tenantUrl ? tenantUrl('/student/clubs') : '/student/clubs'}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold"
         >
-          <FiArrowLeft /> Back to Clubs
-        </Link>
+          <FiArrowLeft /> {t("Back to Clubs")}</Link>
       </div>
     );
   }
@@ -129,11 +129,9 @@ export default function StudentClubModeratorPage() {
             href={tenantUrl ? tenantUrl('/student/clubs') : '/student/clubs'}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-primary mb-1"
           >
-            <FiArrowLeft /> Back to Clubs
-          </Link>
+            <FiArrowLeft /> {t("Back to Clubs")}</Link>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <FiShield className="text-primary" /> {activeClub.name} — Student Moderator Desk
-          </h1>
+            <FiShield className="text-primary" /> {activeClub.name} {"— "}{t("Student Moderator Desk")}</h1>
         </div>
 
         <div className="flex items-center gap-2">
@@ -158,8 +156,7 @@ export default function StudentClubModeratorPage() {
             }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
           >
-            <FiPlus /> Post News
-          </button>
+            <FiPlus /> {t("Post News")}</button>
           <button
             type="button"
             onClick={() => {
@@ -168,8 +165,7 @@ export default function StudentClubModeratorPage() {
             }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold cursor-pointer"
           >
-            <FiPlus /> Post Notice
-          </button>
+            <FiPlus /> {t("Post Notice")}</button>
         </div>
       </div>
 
@@ -177,7 +173,7 @@ export default function StudentClubModeratorPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">Club News ({activeClub.news?.length || 0})</h2>
           {(activeClub.news || []).length === 0 ? (
-            <p className="text-xs text-slate-400">No news articles yet.</p>
+            <p className="text-xs text-slate-400">{t("No news articles yet.")}</p>
           ) : (
             (activeClub.news || []).map((item: any) => (
               <div key={item.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 flex items-start justify-between gap-2">
@@ -203,7 +199,7 @@ export default function StudentClubModeratorPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">Club Notices ({activeClub.notices?.length || 0})</h2>
           {(activeClub.notices || []).length === 0 ? (
-            <p className="text-xs text-slate-400">No notices yet.</p>
+            <p className="text-xs text-slate-400">{t("No notices yet.")}</p>
           ) : (
             (activeClub.notices || []).map((n: any) => (
               <div key={n.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 flex items-start justify-between gap-2">
@@ -240,7 +236,7 @@ export default function StudentClubModeratorPage() {
             </div>
             <form onSubmit={handleSave} className="p-5 space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold mb-1">Title *</label>
+                <label className="block text-xs font-semibold mb-1">{t("Title")}{" *"}</label>
                 <input
                   type="text"
                   required
@@ -256,13 +252,13 @@ export default function StudentClubModeratorPage() {
                     type="url"
                     value={imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
-                    placeholder="https://..."
+                    placeholder={t("https://...")}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
                   />
                 </div>
               )}
               <div>
-                <label className="block text-xs font-semibold mb-1">Details *</label>
+                <label className="block text-xs font-semibold mb-1">{t("Details")}{" *"}</label>
                 <textarea
                   rows={5}
                   required
@@ -273,8 +269,7 @@ export default function StudentClubModeratorPage() {
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 text-xs text-slate-500 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={saving}

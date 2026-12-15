@@ -5,7 +5,9 @@ import { useSafeHomeRouteParams as useParams } from 'src/component/themes/Tenant
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const ClubNewsDetailPage = () => {
+  const { t } = useTranslation('common');
     const { slug }: any = useParams();
     const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
     const [clubNews, setClubNews] = useState<any>(null);
@@ -42,11 +44,10 @@ const ClubNewsDetailPage = () => {
     if (!clubNews) {
         return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 py-12 px-4">
         <div className="max-w-md mx-auto bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs text-center space-y-3">
-          <h2 className="text-base font-serif font-medium text-slate-900 dark:text-slate-100">Article Not Found</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-light">The requested society article could not be located.</p>
+          <h2 className="text-base font-serif font-medium text-slate-900 dark:text-slate-100">{t("Article Not Found")}</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-light">{t("The requested society article could not be located.")}</p>
           <Link href={tenantUrl('/club-news')} className="inline-block px-4 py-2 bg-primary text-white rounded-xl text-xs font-semibold hover:bg-primary-dark transition-all shadow-xs">
-            &larr; Back to Club News
-          </Link>
+            {"← "}{t("Back to Club News")}</Link>
         </div>
       </div>);
     }
@@ -57,11 +58,10 @@ const ClubNewsDetailPage = () => {
         
         <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }} className="flex items-center justify-between gap-4">
           <Link href={tenantUrl('/club-news')} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary/40 transition-colors shadow-xs">
-            &larr; Back to All Club News
-          </Link>
+            {"← "}{t("Back to All Club News")}</Link>
 
           {clubNews.club_slug && (<Link href={tenantUrl(`/clubs/${clubNews.club_slug}`)} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary/40 transition-colors shadow-xs">
-              Society: {clubNews.club_name || 'View Club'} &rarr;
+              {t("Society")}{":"}{' '}{clubNews.club_name || 'View Club'} &rarr;
             </Link>)}
         </motion.div>
 

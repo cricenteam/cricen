@@ -2,7 +2,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import BlogForm from 'src/component/marketing/developer/forms/BlogForm';
+import useTranslation from 'next-translate/useTranslation';
 export default function CreateBlogPage() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const handleCreateSuccess = (newBlog: any) => {
         if (newBlog?.id) {
@@ -17,27 +19,22 @@ export default function CreateBlogPage() {
         <div>
           <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
             <Link href="/developer" className="hover:text-slate-800">
-              Dashboard
-            </Link>
+              {t("Dashboard")}</Link>
             <span>/</span>
             <Link href="/developer/blogs" className="hover:text-slate-800">
-              Blogs
-            </Link>
+              {t("Blogs")}</Link>
             <span>/</span>
-            <span className="text-slate-900 font-medium">New Article</span>
+            <span className="text-slate-900 font-medium">{t("New Article")}</span>
           </div>
 
           <h1 className="text-base font-semibold text-slate-900">
-            Create New Article
-          </h1>
+            {t("Create New Article")}</h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Draft a new company announcement, educational article, or product guide.
-          </p>
+            {t("Draft a new company announcement, educational article, or product guide.")}</p>
         </div>
 
         <Link href="/developer/blogs" className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors self-start sm:self-auto">
-          Back to Blogs
-        </Link>
+          {t("Back to Blogs")}</Link>
       </div>
 
       <div className="bg-white border border-slate-200 rounded p-4">

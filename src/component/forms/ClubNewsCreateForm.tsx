@@ -3,8 +3,10 @@ import React, { useState, useEffect, useContext } from 'react';
 import { toast } from 'react-hot-toast';
 import { FiPlusCircle } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 const ClubNewsCreateForm = ({ onSuccess, onCancel }: any) => {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext) || {};
   const [clubs, setClubs] = useState<any[]>([]);
   const [loadingClubs, setLoadingClubs] = useState<boolean>(true);
@@ -75,12 +77,11 @@ const ClubNewsCreateForm = ({ onSuccess, onCancel }: any) => {
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <div>
         <h2 className="text-base font-bold text-slate-800 dark:text-white mb-2 flex items-center gap-2">
-          <FiPlusCircle className="text-primary" /> Write Club News
-        </h2>
+          <FiPlusCircle className="text-primary" /> {t("Write Club News")}</h2>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Campus Club *</label>
+        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t("Campus Club")}{" *"}</label>
         <select
           required
           value={clubId}
@@ -96,19 +97,19 @@ const ClubNewsCreateForm = ({ onSuccess, onCancel }: any) => {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Club News Title *</label>
+        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t("Club News Title")}{" *"}</label>
         <input
           type="text"
           required
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Headline..."
+          placeholder={t("Headline...")}
           className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white outline-hidden focus:border-primary"
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Cover Image File</label>
+        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t("Cover Image File")}</label>
         <input
           type="file"
           accept="image/*"
@@ -118,13 +119,13 @@ const ClubNewsCreateForm = ({ onSuccess, onCancel }: any) => {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Content / Details *</label>
+        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t("Content / Details")}{" *"}</label>
         <textarea
           required
           rows={8}
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="Write club news article..."
+          placeholder={t("Write club news article...")}
           className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white outline-hidden focus:border-primary"
         />
       </div>
@@ -136,8 +137,7 @@ const ClubNewsCreateForm = ({ onSuccess, onCancel }: any) => {
             onClick={onCancel}
             className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-all cursor-pointer"
           >
-            Cancel
-          </button>
+            {t("Cancel")}</button>
         )}
         <button
           type="submit"

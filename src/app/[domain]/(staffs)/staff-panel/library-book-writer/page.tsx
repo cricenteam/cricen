@@ -1,7 +1,9 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams } from 'next/navigation';
+import useTranslation from 'next-translate/useTranslation';
 export default function LibraryBookWriterPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
     const [writers, setWriters] = useState<any>([]);
@@ -149,51 +151,45 @@ export default function LibraryBookWriterPage() {
       <div className="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Authors &amp; Writers Registry
-          </h1>
+            {t("Authors & Writers Registry")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Manage author profiles, national backgrounds, biographical references, and catalog bibliography links.
-          </p>
+            {t("Manage author profiles, national backgrounds, biographical references, and catalog bibliography links.")}</p>
         </div>
         <button onClick={handleOpenAdd} className="px-3.5 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer self-start sm:self-auto shadow-2xs">
-          + Add Author / Writer
-        </button>
+          {"+ "}{t("Add Author / Writer")}</button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Total Registered Authors
-          </p>
+            {t("Total Registered Authors")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">
               {writers.length}
             </span>
-            <span className="text-[10px] font-medium text-slate-500">Contributing Authors</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Contributing Authors")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Active Authors
-          </p>
+            {t("Active Authors")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">
               {totalActive}
             </span>
-            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Available in accession</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">{t("Available in accession")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Authored Catalog Titles
-          </p>
+            {t("Authored Catalog Titles")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {totalBooks}
             </span>
-            <span className="text-[10px] font-medium text-slate-500">Books Written</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Books Written")}</span>
           </div>
         </div>
       </div>
@@ -203,8 +199,7 @@ export default function LibraryBookWriterPage() {
                 : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="text-[10px] font-semibold underline ml-2 cursor-pointer">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs space-y-3">
@@ -215,14 +210,13 @@ export default function LibraryBookWriterPage() {
 
           <div className="flex items-center gap-2">
             <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Status</option>
-              <option value="active">Active Only</option>
-              <option value="inactive">Inactive Only</option>
+              <option value="all">{t("All Status")}</option>
+              <option value="active">{t("Active Only")}</option>
+              <option value="inactive">{t("Inactive Only")}</option>
             </select>
 
             <button onClick={loadWriters} className="px-2.5 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-              Refresh
-            </button>
+              {t("Refresh")}</button>
           </div>
         </div>
 
@@ -230,12 +224,12 @@ export default function LibraryBookWriterPage() {
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="px-3 py-2">Author Name</th>
-                <th className="px-3 py-2">Nationality / Country</th>
-                <th className="px-3 py-2">Contact Details</th>
-                <th className="px-3 py-2">Catalog Titles</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2 text-right">Actions</th>
+                <th className="px-3 py-2">{t("Author Name")}</th>
+                <th className="px-3 py-2">{t("Nationality / Country")}</th>
+                <th className="px-3 py-2">{t("Contact Details")}</th>
+                <th className="px-3 py-2">{t("Catalog Titles")}</th>
+                <th className="px-3 py-2">{t("Status")}</th>
+                <th className="px-3 py-2 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
@@ -247,8 +241,7 @@ export default function LibraryBookWriterPage() {
                   </td>
                 </tr>) : paginatedWriters.length === 0 ? (<tr>
                   <td colSpan={6} className="px-3 py-6 text-center text-xs text-slate-400">
-                    No authors found. Click "+ Add Author / Writer" to create one.
-                  </td>
+                    {t("No authors found. Click \"+ Add Author / Writer\" to create one.")}</td>
                 </tr>) : (paginatedWriters.map((w: any) => (<tr key={w.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="px-3 py-2.5">
                       <div className="font-medium text-slate-900 dark:text-white">{w.name}</div>
@@ -264,8 +257,7 @@ export default function LibraryBookWriterPage() {
                     </td>
                     <td className="px-3 py-2.5 font-mono text-slate-900 dark:text-white">
                       <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">
-                        {w.books_count || 0} books
-                      </span>
+                        {w.books_count || 0} {t("books")}</span>
                     </td>
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${w.is_active
@@ -276,11 +268,9 @@ export default function LibraryBookWriterPage() {
                     </td>
                     <td className="px-3 py-2.5 text-right space-x-1 whitespace-nowrap">
                       <button onClick={() => handleOpenEdit(w)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                        Edit
-                      </button>
+                        {t("Edit")}</button>
                       <button onClick={() => setDeleteTarget(w)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
-                        Delete
-                      </button>
+                        {t("Delete")}</button>
                     </td>
                   </tr>)))}
             </tbody>
@@ -289,24 +279,21 @@ export default function LibraryBookWriterPage() {
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
           <div>
-            Showing {totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1} to{' '}
-            {Math.min(currentPage * pageSize, totalItems)} of {totalItems} authors
-          </div>
+            {t("Showing")}{' '}{totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1} {t("to")}{' '}
+            {Math.min(currentPage * pageSize, totalItems)} {t("of")}{' '}{totalItems} {t("authors")}</div>
           <div className="flex items-center gap-1.5 font-mono">
             <button onClick={() => setCurrentPage((p: any) => Math.max(1, p - 1))} disabled={currentPage === 1} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
-              Previous
-            </button>
+              {t("Previous")}</button>
             <span className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded font-semibold text-slate-900 dark:text-white">
-              Page {currentPage} of {totalPages}
+              {t("Page")}{' '}{currentPage} {t("of")}{' '}{totalPages}
             </span>
             <button onClick={() => setCurrentPage((p: any) => Math.min(totalPages, p + 1))} disabled={currentPage >= totalPages} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
-              Next
-            </button>
+              {t("Next")}</button>
             <select value={pageSize} onChange={(e: any) => setPageSize(Number(e.target.value))} className="ml-2 text-xs px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">
-              <option value={5}>5 / page</option>
-              <option value={10}>10 / page</option>
-              <option value={20}>20 / page</option>
-              <option value={50}>50 / page</option>
+              <option value={5}>{t("5 / page")}</option>
+              <option value={10}>{t("10 / page")}</option>
+              <option value={20}>{t("20 / page")}</option>
+              <option value={50}>{t("50 / page")}</option>
             </select>
           </div>
         </div>
@@ -326,7 +313,7 @@ export default function LibraryBookWriterPage() {
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Author / Writer Full Name <span className="text-primary">*</span>
+                  {t("Author / Writer Full Name")}{' '}<span className="text-primary">*</span>
                 </label>
                 <input type="text" required value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"/>
               </div>
@@ -334,44 +321,38 @@ export default function LibraryBookWriterPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Country / Nationality
-                  </label>
+                    {t("Country / Nationality")}</label>
                   <input type="text" value={formData.country} onChange={(e: any) => setFormData({ ...formData, country: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"/>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Phone / Contact #
-                  </label>
+                    {t("Phone / Contact #")}</label>
                   <input type="text" value={formData.phone} onChange={(e: any) => setFormData({ ...formData, phone: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 font-mono"/>
                 </div>
               </div>
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Email Address
-                </label>
+                  {t("Email Address")}</label>
                 <input type="email" value={formData.email} onChange={(e: any) => setFormData({ ...formData, email: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"/>
               </div>
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Biographical Profile
-                </label>
+                  {t("Biographical Profile")}</label>
                 <textarea rows={2} value={formData.bio} onChange={(e: any) => setFormData({ ...formData, bio: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"/>
               </div>
 
               <div className="flex items-center gap-2 pt-1">
                 <input type="checkbox" id="writer_active" checked={formData.is_active} onChange={(e: any) => setFormData({ ...formData, is_active: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 cursor-pointer"/>
                 <label htmlFor="writer_active" className="text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
-                  Author profile is active for accessioning
-                </label>
+                  {t("Author profile is active for accessioning")}</label>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setModalOpen(false)} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer disabled:opacity-50 min-w-[100px] flex items-center justify-center">
                   {submitting ? (<div className="loader loader-sm loader-white"/>) : modalMode === 'add' ? ('Create Author') : ('Save Changes')}
                 </button>
@@ -383,18 +364,16 @@ export default function LibraryBookWriterPage() {
       {deleteTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded max-w-sm w-full p-4 shadow-xl space-y-3">
             <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Delete Author Record?
-            </h4>
+              {t("Delete Author Record?")}</h4>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Are you sure you want to delete author <strong>{deleteTarget.name}</strong>?
+              {t("Are you sure you want to delete author")}{' '}<strong>{deleteTarget.name}</strong>?
               {deleteTarget.books_count > 0 && (<span className="block mt-1 text-primary dark:text-primary-light">
-                  Notice: {deleteTarget.books_count} catalog titles currently cite this author.
+                  {t("Notice")}{":"}{' '}{deleteTarget.books_count} catalog titles currently cite this author.
                 </span>)}
             </p>
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button onClick={handleDelete} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                 {submitting ? 'Deleting...' : 'Confirm Delete'}
               </button>

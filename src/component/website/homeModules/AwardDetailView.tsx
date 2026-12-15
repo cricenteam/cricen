@@ -8,7 +8,9 @@ import { toast } from 'react-hot-toast';
 import { FiAward, FiCalendar, FiArrowLeft, FiShare2, FiPrinter, FiCheckCircle, FiShield, FiExternalLink, FiLayers, } from 'react-icons/fi';
 import AwardCard from 'src/component/website/cards/AwardCard';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const AwardDetailPage = ({ params: paramsPromise }: any) => {
+  const { t } = useTranslation('common');
     const routeParams: any = useParams();
     const unwrappedParams: any = paramsPromise ? use(paramsPromise) : null;
     const slug = unwrappedParams?.slug || routeParams?.slug;
@@ -101,15 +103,13 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
           </div>
           <div className="space-y-2">
             <h1 className="text-2xl font-serif font-semibold text-slate-900 dark:text-white">
-              Award Citation Not Found
-            </h1>
+              {t("Award Citation Not Found")}</h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              The requested award or institutional distinction could not be located, or may have been unlisted.
-            </p>
+              {t("The requested award or institutional distinction could not be located, or may have been unlisted.")}</p>
           </div>
           <Link href={tenantUrl('/awards')} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-colors shadow-xs">
             <FiArrowLeft className="text-sm"/>
-            <span>Browse All Institutional Awards</span>
+            <span>{t("Browse All Institutional Awards")}</span>
           </Link>
         </div>
       </div>);
@@ -128,12 +128,10 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 overflow-x-auto whitespace-nowrap">
             <Link href={tenantUrl('/')} className="hover:text-primary transition-colors font-medium">
-              Home
-            </Link>
+              {t("Home")}</Link>
             <span>/</span>
             <Link href={tenantUrl('/awards')} className="hover:text-primary transition-colors font-medium">
-              Awards
-            </Link>
+              {t("Awards")}</Link>
             <span>/</span>
             <span className="text-slate-800 dark:text-slate-200 font-semibold truncate max-w-xs sm:max-w-md">
               {award.title}
@@ -142,18 +140,17 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
 
           <Link href={tenantUrl('/awards')} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline shrink-0">
             <FiArrowLeft className="text-xs"/>
-            <span>Back to All Awards</span>
+            <span>{t("Back to All Awards")}</span>
           </Link>
         </div>
 
         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
           {coverImage ? (<div className="relative w-full bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200 dark:from-slate-900 dark:via-slate-850 dark:to-slate-950 flex flex-col items-center justify-center p-6 sm:p-10 border-b border-slate-100 dark:border-slate-800/80">
-              <div className="relative max-w-xl w-full aspect-[4/3] rounded-2xl overflow-hidden cursor-zoom-in group shadow-md bg-white dark:bg-slate-800" onClick={() => setIsImageZoomed(true)} title="Click to view full image">
+              <div className="relative max-w-xl w-full aspect-[4/3] rounded-2xl overflow-hidden cursor-zoom-in group shadow-md bg-white dark:bg-slate-800" onClick={() => setIsImageZoomed(true)} title={t("Click to view full image")}>
                 <Image src={coverImage} alt={award.title} width={800} height={600} className="w-full h-full object-contain group-hover:scale-102 transition-transform duration-300" unoptimized={coverImage.startsWith('http')} priority/>
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
                   <span className="opacity-0 group-hover:opacity-100 transition-opacity px-3 py-1.5 rounded-full bg-slate-900/80 text-white text-[11px] font-semibold backdrop-blur-md">
-                    Click to Zoom
-                  </span>
+                    {t("Click to Zoom")}</span>
                 </div>
               </div>
 
@@ -165,8 +162,7 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
                 <FiAward className="text-4xl"/>
               </div>
               <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-                Official Institutional Citation
-              </span>
+                {t("Official Institutional Citation")}</span>
             </div>)}
 
           <div className="p-6 sm:p-10 space-y-6">
@@ -176,12 +172,12 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
 
                   {award.year && (<span className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                       <FiCalendar className="text-xs text-primary"/>
-                      <span>Year {award.year}</span>
+                      <span>{t("Year")}{' '}{award.year}</span>
                     </span>)}
 
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60">
                     <FiCheckCircle className="text-xs"/>
-                    <span>Verified Credential</span>
+                    <span>{t("Verified Credential")}</span>
                   </span>
                 </div>
 
@@ -190,7 +186,7 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
                 </h1>
 
                 {award.issuer && (<p className="text-sm text-slate-600 dark:text-slate-300 font-medium">
-                    Conferred by:{' '}
+                    {t("Conferred by")}{":"}{' '}
                     <span className="font-semibold text-slate-900 dark:text-white">
                       {award.issuer}
                     </span>
@@ -198,59 +194,54 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
               </div>
 
               <div className="flex items-center gap-2 self-start shrink-0">
-                <button type="button" onClick={handleShare} className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer" title="Share this award">
+                <button type="button" onClick={handleShare} className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer" title={t("Share this award")}>
                   <FiShare2 className="text-xs"/>
-                  <span>Share</span>
+                  <span>{t("Share")}</span>
                 </button>
-                <button type="button" onClick={handlePrint} className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer" title="Print citation">
+                <button type="button" onClick={handlePrint} className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer" title={t("Print citation")}>
                   <FiPrinter className="text-xs"/>
-                  <span>Print</span>
+                  <span>{t("Print")}</span>
                 </button>
               </div>
             </div>
 
             <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Award Citation &amp; Statement
-              </h2>
+                {t("Award Citation & Statement")}</h2>
 
               {award.description ? (<div className="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed space-y-4 [&>p]:mb-4 [&>p:last-child]:mb-0 [&>ul]:list-disc [&>ul]:pl-5 [&>ol]:list-decimal [&>ol]:pl-5 [&>strong]:text-slate-900 dark:[&>strong]:text-white font-light" dangerouslySetInnerHTML={{ __html: award.description }}/>) : (<p className="text-sm text-slate-500 dark:text-slate-400 italic">
-                  This official institutional recognition was presented to {schoolName} in commendation of outstanding academic excellence, operational distinction, and student development achievements.
+                  {t("This official institutional recognition was presented to")}{' '}{schoolName} in commendation of outstanding academic excellence, operational distinction, and student development achievements.
                 </p>)}
             </div>
 
             <div className="bg-slate-50 dark:bg-slate-850/60 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
               <div>
                 <span className="text-slate-400 dark:text-slate-500 font-medium block">
-                  Institution
-                </span>
+                  {t("Institution")}</span>
                 <span className="font-semibold text-slate-900 dark:text-white truncate block mt-0.5">
                   {schoolName}
                 </span>
               </div>
               <div>
                 <span className="text-slate-400 dark:text-slate-500 font-medium block">
-                  Conferring Body
-                </span>
+                  {t("Conferring Body")}</span>
                 <span className="font-semibold text-slate-900 dark:text-white truncate block mt-0.5">
                   {award.issuer || 'Academic Board'}
                 </span>
               </div>
               <div>
                 <span className="text-slate-400 dark:text-slate-500 font-medium block">
-                  Conferred Year
-                </span>
+                  {t("Conferred Year")}</span>
                 <span className="font-semibold text-slate-900 dark:text-white font-mono block mt-0.5">
                   {award.year || 'Accredited'}
                 </span>
               </div>
               <div>
                 <span className="text-slate-400 dark:text-slate-500 font-medium block">
-                  Record Status
-                </span>
+                  {t("Record Status")}</span>
                 <span className="font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1 mt-0.5">
                   <FiShield className="text-xs"/>
-                  <span>Archived &amp; Verified</span>
+                  <span>{t("Archived & Verified")}</span>
                 </span>
               </div>
             </div>
@@ -261,11 +252,9 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
             <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-4">
               <div>
                 <span className="text-[11px] uppercase tracking-widest text-primary font-bold">
-                  Explore Accreditations
-                </span>
+                  {t("Explore Accreditations")}</span>
                 <h2 className="text-xl sm:text-2xl font-serif font-normal text-slate-900 dark:text-white tracking-tight mt-0.5">
-                  Other Institutional Awards
-                </h2>
+                  {t("Other Institutional Awards")}</h2>
               </div>
 
               <Link href={tenantUrl('/awards')} className="text-xs font-semibold text-primary hover:underline flex items-center gap-1">
@@ -284,8 +273,7 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
         {isImageZoomed && coverImage && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 cursor-zoom-out" onClick={() => setIsImageZoomed(false)}>
             <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }} className="relative max-w-4xl max-h-[85vh] w-full flex flex-col items-center" onClick={(e: any) => e.stopPropagation()}>
               <button type="button" onClick={() => setIsImageZoomed(false)} className="absolute -top-10 right-0 text-white/80 hover:text-white font-bold text-sm px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition-colors">
-                ✕ Close
-              </button>
+                {t("✕ Close")}</button>
               <div className="relative w-full max-h-[80vh] flex items-center justify-center">
                 <Image src={coverImage} alt={award.title} width={1200} height={900} className="max-h-[80vh] w-auto object-contain rounded-xl shadow-2xl" unoptimized={coverImage.startsWith('http')}/>
               </div>

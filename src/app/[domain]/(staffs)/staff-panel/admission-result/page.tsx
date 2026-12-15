@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
@@ -15,6 +16,7 @@ const DEFAULT_ACADEMIC_CONFIG = {
     },
 };
 function ResultsContent() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const { tenantUrl } = useTenantWebsite();
     const domain = params?.domain || '';
@@ -141,21 +143,17 @@ function ResultsContent() {
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
             
-            Merit Results Publication Workstation
-          </h1>
+            {t("Merit Results Publication Workstation")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Automatically rank and publish merit lists strictly for <strong>Selected</strong> candidates.
-          </p>
+            {t("Automatically rank and publish merit lists strictly for")}{' '}<strong>{t("Selected")}</strong> {t("candidates.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={fetchResults} className="px-3 py-2 border border-slate-200 dark:border-slate-800 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title="Refresh List">
-            Refresh
-          </button>
+          <button onClick={fetchResults} className="px-3 py-2 border border-slate-200 dark:border-slate-800 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Refresh List")}>
+            {t("Refresh")}</button>
 
           <Link href={tenantUrl('/admission/results')} target="_blank" className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded transition">
-            Public View ↗
-          </Link>
+            {t("Public View ↗")}</Link>
 
           {permissions.canEdit && (<button onClick={handleAutoPublish} disabled={publishing || loading} className="flex items-center gap-1.5 px-3.5 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded shadow-sm transition disabled:opacity-50 cursor-pointer">
             {publishing ? 'Publishing...' : 'Auto-Publish Selected Results'}
@@ -166,43 +164,42 @@ function ResultsContent() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-[10px] uppercase font-bold tracking-wider">Published Merit Records</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider">{t("Published Merit Records")}</span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
               {meta.total_published}
             </span>
-            <span className="text-xs text-primary dark:text-primary-light">Strictly Selected</span>
+            <span className="text-xs text-primary dark:text-primary-light">{t("Strictly Selected")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-[10px] uppercase font-bold tracking-wider">Eligible Selected Pool</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider">{t("Eligible Selected Pool")}</span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
               {meta.total_selected_available}
             </span>
-            <span className="text-xs text-secondary dark:text-secondary-light">Approved by staff</span>
+            <span className="text-xs text-secondary dark:text-secondary-light">{t("Approved by staff")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-[10px] uppercase font-bold tracking-wider">Next Operational Step</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider">{t("Next Operational Step")}</span>
           </div>
           <Link href={tenantUrl('/staff-panel/admission-enrollment')} className="inline-flex items-center gap-1 text-xs font-semibold text-primary dark:text-primary-light hover:underline mt-1">
-            Register to Student Portal →
-          </Link>
+            {t("Register to Student Portal")}{" →"}</Link>
         </div>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-1 max-w-md">
-          <span className="text-xs font-medium text-slate-500">Target Intake:</span>
+          <span className="text-xs font-medium text-slate-500">{t("Target Intake")}{":"}</span>
           <select value={selectedCircularId} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="flex-1 text-xs px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-medium focus:outline-hidden">
-            <option value="">All Admission Circulars</option>
+            <option value="">{t("All Admission Circulars")}</option>
             {circulars.map((c: any) => <option key={c.id} value={c.id}>
                 {c.title} ({[academicConfig.use_department ? c.department_name : '', academicConfig.use_class ? c.class_name : '', academicConfig.use_session ? c.session_name : ''].filter(Boolean).join(' • ') || 'Circular'})
               </option>)}
@@ -210,8 +207,7 @@ function ResultsContent() {
         </div>
 
         <div className="text-xs text-slate-500 italic">
-          * Unselected or rejected applicants are automatically excluded from public publication.
-        </div>
+          {"* "}{t("Unselected or rejected applicants are automatically excluded from public publication")}{"."}</div>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden shadow-2xs">
@@ -219,13 +215,13 @@ function ResultsContent() {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase text-[10px] font-semibold tracking-wider">
               <tr>
-                <th className="py-3 px-4">Merit Rank</th>
-                <th className="py-3 px-4">Candidate Name</th>
-                <th className="py-3 px-4">Roll / Application No</th>
-                <th className="py-3 px-4">Target Hierarchy</th>
-                <th className="py-3 px-4">Merit Score</th>
-                <th className="py-3 px-4">Decision</th>
-                <th className="py-3 px-4 text-right">Published Status</th>
+                <th className="py-3 px-4">{t("Merit Rank")}</th>
+                <th className="py-3 px-4">{t("Candidate Name")}</th>
+                <th className="py-3 px-4">{t("Roll / Application No")}</th>
+                <th className="py-3 px-4">{t("Target Hierarchy")}</th>
+                <th className="py-3 px-4">{t("Merit Score")}</th>
+                <th className="py-3 px-4">{t("Decision")}</th>
+                <th className="py-3 px-4 text-right">{t("Published Status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -237,8 +233,7 @@ function ResultsContent() {
                   </td>
                 </tr> : results.length === 0 ? <tr>
                   <td colSpan={7} className="text-center py-10 text-slate-400">
-                    No results published yet for this circular. Click &quot;Auto-Publish Selected Results&quot; above to publish all approved candidates.
-                  </td>
+                    {t("No results published yet for this circular. Click \"Auto-Publish Selected Results\" above to publish all approved candidates.")}</td>
                 </tr> : results.map((resItem: any, idx: any) => <tr key={resItem.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                     <td className="py-3 px-4 font-mono font-bold text-secondary dark:text-secondary-light text-sm">
                       #{resItem.merit_position || resItem.merit_rank || idx + 1}
@@ -257,7 +252,7 @@ function ResultsContent() {
                         {resItem.roll_no || 'Pending Roll'}
                       </div>
                       <div className="text-[10px] text-slate-400">
-                        App: {resItem.application_no}
+                        {t("App")}{":"}{' '}{resItem.application_no}
                       </div>
                     </td>
                     <td className="py-3 px-4">
@@ -276,8 +271,7 @@ function ResultsContent() {
                     </td>
                     <td className="py-3 px-4 text-right">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-secondary/10 text-secondary dark:bg-secondary/20 dark:text-secondary-light">
-                        Published
-                      </span>
+                        {t("Published")}</span>
                     </td>
                   </tr>)}
             </tbody>

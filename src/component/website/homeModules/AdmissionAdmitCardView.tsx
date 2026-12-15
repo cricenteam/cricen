@@ -7,7 +7,9 @@ import Image from 'next/image';
 import { toast } from 'react-hot-toast';
 import { FiFileText, FiSearch, FiPrinter, FiAlertCircle, FiCheckCircle, FiCalendar, FiMapPin, FiClock, FiArrowRight, FiInfo } from 'react-icons/fi';
 import { motion } from 'framer-motion';
+import useTranslation from 'next-translate/useTranslation';
 function AdmitCardContent() {
+  const { t } = useTranslation('common');
     const searchParams = useSearchParams();
     const params: any = useParams();
     const domain = params?.domain || '';
@@ -102,14 +104,11 @@ function AdmitCardContent() {
       <div className="w-full max-w-4xl mx-auto space-y-6">
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="print:hidden text-center space-y-2.5 py-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary border border-primary/25 rounded-full text-xs font-semibold uppercase tracking-wider">
-            <FiFileText className="w-3.5 h-3.5"/> Official Admission Examination
-          </div>
+            <FiFileText className="w-3.5 h-3.5"/> {t("Official Admission Examination")}</div>
           <h1 className="font-serif text-3xl sm:text-4xl font-normal text-slate-900 dark:text-white tracking-tight">
-            Download Admission Test Admit Card
-          </h1>
+            {t("Download Admission Test Admit Card")}</h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-lg mx-auto leading-relaxed">
-            Enter your Application Number, Exam Roll Number, or Registered Email to view and print your verified examination admit card.
-          </p>
+            {t("Enter your Application Number, Exam Roll Number, or Registered Email to view and print your verified examination admit card.")}</p>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="print:hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-3">
@@ -122,10 +121,10 @@ function AdmitCardContent() {
             <button type="submit" disabled={loading} className="w-full sm:w-auto px-6 py-2.5 bg-primary hover:bg-primary-dark text-white font-semibold text-xs rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50">
               {loading ? (<>
                   <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"/>
-                  <span>Searching...</span>
+                  <span>{t("Searching...")}</span>
                 </>) : (<>
                   <FiSearch className="w-3.5 h-3.5"/>
-                  <span>Get Admit Card</span>
+                  <span>{t("Get Admit Card")}</span>
                 </>)}
             </button>
           </form>
@@ -134,14 +133,13 @@ function AdmitCardContent() {
         {hasSearched && errorMsg && !admitCard && (<motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="print:hidden bg-secondary/10 border border-secondary/25 rounded-2xl p-6 text-center space-y-3 shadow-xs">
             <FiAlertCircle className="w-8 h-8 text-secondary mx-auto"/>
             <h4 className="font-semibold text-sm text-slate-900 dark:text-white">
-              Admit Card Notice
-            </h4>
+              {t("Admit Card Notice")}</h4>
             <p className="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto leading-relaxed">
               {errorMsg}
             </p>
             <div className="pt-2 flex justify-center gap-3">
               <Link href="/applicant/admit-cards" className="px-4 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-xl shadow-xs transition inline-flex items-center gap-1.5">
-                <span>Open Applicant Portal</span>
+                <span>{t("Open Applicant Portal")}</span>
                 <FiArrowRight className="w-3.5 h-3.5"/>
               </Link>
             </div>
@@ -151,9 +149,9 @@ function AdmitCardContent() {
             <div className="print:hidden flex flex-wrap items-center justify-between gap-3 bg-primary/10 border border-primary/25 rounded-xl px-4 py-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
                 <FiCheckCircle className="text-primary w-4 h-4"/>
-                <span>Admit Card Verified &amp; Ready for Examination</span>
+                <span>{t("Admit Card Verified & Ready for Examination")}</span>
                 {activeTemplate?.name && (<span className="text-[10px] font-mono px-2 py-0.5 rounded bg-primary/15 text-primary">
-                    Layout: {activeTemplate.name}
+                    {t("Layout")}{":"}{' '}{activeTemplate.name}
                   </span>)}
               </div>
 
@@ -162,17 +160,15 @@ function AdmitCardContent() {
                     <button type="button" onClick={() => setViewMode('template')} className={`px-2.5 py-1 rounded text-[11px] font-medium transition cursor-pointer ${viewMode === 'template'
                     ? 'bg-primary text-white font-semibold shadow-xs'
                     : 'text-slate-700 dark:text-slate-200 hover:text-primary'}`}>
-                      Template Design
-                    </button>
+                      {t("Template Design")}</button>
                     <button type="button" onClick={() => setViewMode('classic')} className={`px-2.5 py-1 rounded text-[11px] font-medium transition cursor-pointer ${viewMode === 'classic'
                     ? 'bg-primary text-white font-semibold shadow-xs'
                     : 'text-slate-700 dark:text-slate-200 hover:text-primary'}`}>
-                      Classic Grid
-                    </button>
+                      {t("Classic Grid")}</button>
                   </div>)}
                 <button onClick={handlePrint} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer">
                   <FiPrinter className="w-3.5 h-3.5"/>
-                  <span>Print / Save PDF</span>
+                  <span>{t("Print / Save PDF")}</span>
                 </button>
               </div>
             </div>
@@ -193,24 +189,22 @@ function AdmitCardContent() {
                       {admitCard.institution?.address || 'Main Campus'}
                     </p>
                     <p className="text-[10px] text-slate-500 font-mono mt-0.5">
-                      Phone: {admitCard.institution?.phone || 'N/A'} &bull; Email: {admitCard.institution?.email || 'N/A'}
+                      {t("Phone")}{":"}{' '}{admitCard.institution?.phone || 'N/A'} {t("&bull; Email")}{":"}{' '}{admitCard.institution?.email || 'N/A'}
                     </p>
                   </div>
                 </div>
 
                 <div className="text-right">
                   <div className="inline-block px-3 py-1 bg-slate-900 text-white text-[11px] font-bold uppercase tracking-wider rounded">
-                    ADMIT CARD
-                  </div>
+                    {t("ADMIT CARD")}</div>
                   <p className="text-[10px] text-slate-500 font-mono mt-1">
-                    Admission Intake
-                  </p>
+                    {t("Admission Intake")}</p>
                 </div>
               </div>
 
               <div className="bg-slate-100 p-2.5 rounded text-center border border-slate-300">
                 <span className="text-xs font-bold uppercase tracking-wide text-slate-800">
-                  {admitCard.admission?.title} &bull; Class: {admitCard.admission?.class_name || 'General'}
+                  {admitCard.admission?.title} {t("&bull; Class")}{":"}{' '}{admitCard.admission?.class_name || 'General'}
                   {admitCard.admission?.session_name ? ` (${admitCard.admission?.session_name})` : ''}
                 </span>
               </div>
@@ -220,45 +214,45 @@ function AdmitCardContent() {
                   <table className="w-full text-xs text-left">
                     <tbody className="divide-y divide-slate-200">
                       <tr>
-                        <td className="py-1.5 font-bold text-slate-500 w-36">Exam Roll No:</td>
+                        <td className="py-1.5 font-bold text-slate-500 w-36">{t("Exam Roll No")}{":"}</td>
                         <td className="py-1.5 font-mono font-bold text-base text-primary">
                           {admitCard.applicant?.exam_roll || admitCard.applicant?.roll_no || 'TBA'}
                         </td>
                       </tr>
                       <tr>
-                        <td className="py-1.5 font-bold text-slate-500">Application Tracking:</td>
+                        <td className="py-1.5 font-bold text-slate-500">{t("Application Tracking")}{":"}</td>
                         <td className="py-1.5 font-mono font-semibold text-slate-900">
                           {admitCard.applicant?.application_no}
                         </td>
                       </tr>
                       <tr>
-                        <td className="py-1.5 font-bold text-slate-500">Candidate Name:</td>
+                        <td className="py-1.5 font-bold text-slate-500">{t("Candidate Name")}{":"}</td>
                         <td className="py-1.5 font-bold text-slate-900 uppercase">
                           {admitCard.applicant?.applicant_name}
                         </td>
                       </tr>
                       <tr>
-                        <td className="py-1.5 font-bold text-slate-500">Father&apos;s Name:</td>
+                        <td className="py-1.5 font-bold text-slate-500">{t("Father's Name")}{":"}</td>
                         <td className="py-1.5 text-slate-800">
                           {admitCard.applicant?.father_name || 'N/A'}
                         </td>
                       </tr>
                       <tr>
-                        <td className="py-1.5 font-bold text-slate-500">Mother&apos;s Name:</td>
+                        <td className="py-1.5 font-bold text-slate-500">{t("Mother's Name")}{":"}</td>
                         <td className="py-1.5 text-slate-800">
                           {admitCard.applicant?.mother_name || 'N/A'}
                         </td>
                       </tr>
                       <tr>
-                        <td className="py-1.5 font-bold text-slate-500">Date of Birth &amp; Gender:</td>
+                        <td className="py-1.5 font-bold text-slate-500">{t("Date of Birth & Gender")}{":"}</td>
                         <td className="py-1.5 text-slate-800 font-mono">
-                          {admitCard.applicant?.date_of_birth ? new Date(admitCard.applicant.date_of_birth).toLocaleDateString() : 'N/A'} &bull; {admitCard.applicant?.gender || 'N/A'}
+                          {admitCard.applicant?.date_of_birth ? new Date(admitCard.applicant.date_of_birth).toLocaleDateString() : 'N/A'} {t("&bull")}{";"}{' '}{admitCard.applicant?.gender || 'N/A'}
                         </td>
                       </tr>
                       <tr>
-                        <td className="py-1.5 font-bold text-slate-500">Candidate Contact:</td>
+                        <td className="py-1.5 font-bold text-slate-500">{t("Candidate Contact")}{":"}</td>
                         <td className="py-1.5 font-mono text-slate-800">
-                          {admitCard.applicant?.phone} &bull; {admitCard.applicant?.email}
+                          {admitCard.applicant?.phone} {t("&bull")}{";"}{' '}{admitCard.applicant?.email}
                         </td>
                       </tr>
                     </tbody>
@@ -268,16 +262,14 @@ function AdmitCardContent() {
                 <div className="col-span-3 flex flex-col items-center gap-2">
                   <div className="w-28 h-28 border-2 border-slate-900 rounded bg-slate-100 overflow-hidden flex items-center justify-center">
                     {admitCard.applicant?.photo_url ? (<Image src={admitCard.applicant.photo_url} alt="Candidate Photo" width={112} height={112} className="w-full h-full object-cover"/>) : (<span className="text-[10px] text-slate-400 text-center px-1">
-                        Candidate Photo
-                      </span>)}
+                        {t("Candidate Photo")}</span>)}
                   </div>
 
                   <div className="w-28 h-10 border border-slate-400 rounded bg-slate-50 overflow-hidden flex items-center justify-center">
                     {admitCard.applicant?.signature_url ? (<Image src={admitCard.applicant.signature_url} alt="Signature" width={112} height={40} className="w-full h-full object-contain"/>) : (<span className="text-[9px] text-slate-400">
-                        Candidate Signature
-                      </span>)}
+                        {t("Candidate Signature")}</span>)}
                   </div>
-                  <span className="text-[9px] text-slate-400">Candidate Signature</span>
+                  <span className="text-[9px] text-slate-400">{t("Candidate Signature")}</span>
                 </div>
               </div>
 
@@ -286,7 +278,7 @@ function AdmitCardContent() {
                   <div className="flex items-start gap-2">
                     <FiCalendar className="w-4 h-4 text-primary mt-0.5 shrink-0"/>
                     <div>
-                      <span className="font-bold text-slate-700 block">Exam Date &amp; Time:</span>
+                      <span className="font-bold text-slate-700 block">{t("Exam Date & Time")}{":"}</span>
                       <span className="font-mono text-slate-900 font-semibold">
                         {admitCard.exam?.exam_date ? new Date(admitCard.exam.exam_date).toLocaleString('en-US', {
                     weekday: 'long',
@@ -303,7 +295,7 @@ function AdmitCardContent() {
                   <div className="flex items-start gap-2">
                     <FiMapPin className="w-4 h-4 text-primary mt-0.5 shrink-0"/>
                     <div>
-                      <span className="font-bold text-slate-700 block">Examination Venue:</span>
+                      <span className="font-bold text-slate-700 block">{t("Examination Venue")}{":"}</span>
                       <span className="text-slate-900 font-medium">
                         {admitCard.exam?.venue || 'Main Institutional Campus'}
                       </span>
@@ -314,15 +306,14 @@ function AdmitCardContent() {
 
               {Array.isArray(admitCard.exam?.subjects) && admitCard.exam.subjects.length > 0 && (<div className="space-y-1.5">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                    Subject Marks Breakdown &amp; Duration
-                  </span>
+                    {t("Subject Marks Breakdown & Duration")}</span>
                   <table className="w-full text-xs text-left border border-slate-300">
                     <thead className="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold">
                       <tr>
                         <th className="py-2 px-3 border-r border-slate-300">#</th>
-                        <th className="py-2 px-3 border-r border-slate-300">Subject Title</th>
-                        <th className="py-2 px-3 border-r border-slate-300 text-center">Full Marks</th>
-                        <th className="py-2 px-3 text-center">Duration</th>
+                        <th className="py-2 px-3 border-r border-slate-300">{t("Subject Title")}</th>
+                        <th className="py-2 px-3 border-r border-slate-300 text-center">{t("Full Marks")}</th>
+                        <th className="py-2 px-3 text-center">{t("Duration")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
@@ -337,7 +328,7 @@ function AdmitCardContent() {
                 </div>)}
 
               <div className="border-t border-slate-300 pt-3 text-[10px] text-slate-600 space-y-1">
-                <span className="font-bold text-slate-900 uppercase block">Important Instructions:</span>
+                <span className="font-bold text-slate-900 uppercase block">{t("Important Instructions")}{":"}</span>
                 <p className="leading-relaxed">
                   {admitCard.exam?.instructions ||
                     '1. Candidate must bring a printed copy of this admit card to the examination venue. 2. Please arrive at least 30 minutes prior to exam commencement. 3. Cellular devices, programmable calculators, and notes are strictly prohibited inside the hall. 4. Preserve this admit card for intake and enrollment procedures.'}
@@ -347,14 +338,12 @@ function AdmitCardContent() {
               <div className="pt-8 flex justify-between items-end text-xs">
                 <div className="text-center">
                   <div className="w-40 border-t border-slate-400 pt-1 text-[10px] font-medium text-slate-600">
-                    Candidate Signature
-                  </div>
+                    {t("Candidate Signature")}</div>
                 </div>
 
                 <div className="text-center">
                   <div className="w-40 border-t border-slate-900 pt-1 text-[10px] font-bold text-slate-900 uppercase">
-                    Authorized Controller of Exams
-                  </div>
+                    {t("Authorized Controller of Exams")}</div>
                 </div>
               </div>
             </div>)}

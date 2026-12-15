@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import { FiCompass, FiPlus, FiEdit2, FiTrash2, FiX, FiSearch, FiRefreshCw, FiAlertCircle, FiHash } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
     loading: () => (<div className="h-36 border border-slate-200 dark:border-slate-800 rounded-lg animate-pulse bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center text-xs text-slate-400">
@@ -13,6 +14,7 @@ const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor
     </div>),
 });
 export default function InstitutionalVisionsPage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [visions, setVisions] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -211,23 +213,20 @@ export default function InstitutionalVisionsPage() {
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 tracking-tight">
-              Institutional Visions & Core Principles
-            </h1>
+              {t("Institutional Visions & Core Principles")}</h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
-              Publish foundational educational visions and ethical guiding principles.
-              Format descriptions with the Tiptap rich text editor.
-            </p>
+              {t("Publish foundational educational visions and ethical guiding principles. Format descriptions with the Tiptap rich text editor.")}</p>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button type="button" onClick={() => fetchVisions(true)} disabled={refreshing || loading} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition shadow-xs cursor-pointer disabled:opacity-50" title="Refresh Records">
+            <button type="button" onClick={() => fetchVisions(true)} disabled={refreshing || loading} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition shadow-xs cursor-pointer disabled:opacity-50" title={t("Refresh Records")}>
               <FiRefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}/>
-              <span className="hidden sm:inline">Refresh</span>
+              <span className="hidden sm:inline">{t("Refresh")}</span>
             </button>
 
             <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-xs cursor-pointer active:scale-[0.98]">
               <FiPlus className="w-4 h-4"/>
-              <span>New Vision</span>
+              <span>{t("New Vision")}</span>
             </button>
           </div>
         </div>
@@ -235,17 +234,16 @@ export default function InstitutionalVisionsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="sm:col-span-8 relative">
             <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"/>
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search vision statements..." className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search vision statements...")} className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
             {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer">
-                Clear
-              </button>)}
+                {t("Clear")}</button>)}
           </div>
 
           <div className="sm:col-span-4 flex items-center gap-3">
             <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition">
-              <option value="all">Status: All Records</option>
-              <option value="active">Status: Active Only</option>
-              <option value="inactive">Status: Inactive Only</option>
+              <option value="all">{t("Status: All Records")}</option>
+              <option value="active">{t("Status: Active Only")}</option>
+              <option value="inactive">{t("Status: Inactive Only")}</option>
             </select>
           </div>
         </div>
@@ -257,8 +255,7 @@ export default function InstitutionalVisionsPage() {
               <FiAlertCircle className="w-6 h-6"/>
             </div>
             <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-              No visions found
-            </h3>
+              {t("No visions found")}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
               {searchTerm || statusFilter !== 'all'
                 ? 'No items match your active search filters.'
@@ -266,7 +263,7 @@ export default function InstitutionalVisionsPage() {
             </p>
             <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer">
               <FiPlus className="w-3.5 h-3.5"/>
-              <span>Create First Vision</span>
+              <span>{t("Create First Vision")}</span>
             </button>
           </div>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
@@ -277,17 +274,13 @@ export default function InstitutionalVisionsPage() {
                       #
                     </th>
                     <th scope="col" className="px-4 py-3.5">
-                      Vision Title & Description
-                    </th>
+                      {t("Vision Title & Description")}</th>
                     <th scope="col" className="px-4 py-3.5 w-24 text-center">
-                      Order
-                    </th>
+                      {t("Order")}</th>
                     <th scope="col" className="px-4 py-3.5 w-24 text-center">
-                      Status
-                    </th>
+                      {t("Status")}</th>
                     <th scope="col" className="px-4 py-3.5 w-28 text-right">
-                      Actions
-                    </th>
+                      {t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -310,21 +303,21 @@ export default function InstitutionalVisionsPage() {
                       <td className="px-4 py-3.5 text-center">
                         <button type="button" onClick={() => handleToggleStatus(item)} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition cursor-pointer ${item.is_active
                     ? 'bg-primary/10 text-primary border border-primary/20'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'}`} title="Click to toggle Active status">
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'}`} title={t("Click to toggle Active status")}>
                           <span className={`w-1.5 h-1.5 rounded-full ${item.is_active ? 'bg-primary' : 'bg-slate-400'}`}/>
                           <span>{item.is_active ? 'Active' : 'Inactive'}</span>
                         </button>
                       </td>
 
                       <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Edit">
+                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Edit")}>
                           <FiEdit2 className="w-3.5 h-3.5"/>
                         </button>
 
                         <button type="button" onClick={() => {
                     setVisionToDelete(item);
                     setDeleteConfirmOpen(true);
-                }} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title="Delete">
+                }} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title={t("Delete")}>
                           <FiTrash2 className="w-3.5 h-3.5"/>
                         </button>
                       </td>
@@ -346,8 +339,7 @@ export default function InstitutionalVisionsPage() {
                       {modalMode === 'create' ? 'Create New Vision' : 'Edit Vision'}
                     </h3>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Formulate institutional visions and strategic directions via Tiptap.
-                    </p>
+                      {t("Formulate institutional visions and strategic directions via Tiptap.")}</p>
                   </div>
                 </div>
 
@@ -359,7 +351,7 @@ export default function InstitutionalVisionsPage() {
               <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Vision Title <span className="text-secondary">*</span>
+                    {t("Vision Title")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} required placeholder="e.g. Global Academic Leadership" className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-medium"/>
                 </div>
@@ -374,8 +366,7 @@ export default function InstitutionalVisionsPage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Display Order Number
-                    </label>
+                      {t("Display Order Number")}</label>
                     <div className="relative">
                       <FiHash className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-3.5 h-3.5"/>
                       <input type="number" value={formOrderNo} onChange={(e: any) => setFormOrderNo(e.target.value)} min="0" className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-mono"/>
@@ -390,8 +381,7 @@ export default function InstitutionalVisionsPage() {
                       <span className="text-secondary">*</span>
                     </label>
                     <span className="text-[10px] text-slate-400">
-                      Supports headings, bold, italic, lists, and links
-                    </span>
+                      {t("Supports headings, bold, italic, lists, and links")}</span>
                   </div>
 
                   <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition">
@@ -408,8 +398,7 @@ export default function InstitutionalVisionsPage() {
 
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
                   <button type="button" onClick={() => setIsModalOpen(false)} disabled={submitting} className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer">
-                    Cancel
-                  </button>
+                    {t("Cancel")}</button>
 
                   <button type="submit" disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-5 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
                     {submitting ? <Loader size="sm" variant="white" /> : (<span>{modalMode === 'create' ? 'Publish Vision' : 'Save Changes'}</span>)}
@@ -427,15 +416,13 @@ export default function InstitutionalVisionsPage() {
 
               <div className="space-y-1">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Delete Vision?
-                </h3>
+                  {t("Delete Vision?")}</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Are you sure you want to permanently delete{' '}
+                  {t("Are you sure you want to permanently delete")}{' '}
                   <span className="font-semibold text-slate-800 dark:text-slate-200">
                     &quot;{visionToDelete.title}&quot;
                   </span>
-                  ? This action cannot be reversed.
-                </p>
+                  {t("? This action cannot be reversed.")}</p>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-2">
@@ -443,11 +430,10 @@ export default function InstitutionalVisionsPage() {
                 setDeleteConfirmOpen(false);
                 setVisionToDelete(null);
             }} disabled={submitting} className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
 
                 <button type="button" onClick={handleConfirmDelete} disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-4 py-2 text-xs font-semibold text-white bg-secondary hover:bg-secondary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
-                  {submitting ? <Loader size="sm" variant="white" /> : (<span>Confirm Delete</span>)}
+                  {submitting ? <Loader size="sm" variant="white" /> : (<span>{t("Confirm Delete")}</span>)}
                 </button>
               </div>
             </div>

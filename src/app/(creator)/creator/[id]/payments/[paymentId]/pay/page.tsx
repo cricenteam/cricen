@@ -3,8 +3,10 @@
 import { use, useState, useEffect } from 'react';
 import Link from 'next/link';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function CreatorPaymentPayPage({ params }: any) {
+  const { t } = useTranslation('common');
   const resolvedParams = params && typeof params.then === 'function' ? use(params) : params;
   const creatorId = resolvedParams?.id;
   const paymentId = resolvedParams?.paymentId;
@@ -100,15 +102,14 @@ export default function CreatorPaymentPayPage({ params }: any) {
       <div className="w-full space-y-4 text-xs text-slate-800">
         <div className="bg-white border border-slate-200 rounded p-4 flex items-center justify-between">
           <div>
-            <h1 className="text-base font-semibold text-slate-900">Invoice Checkout</h1>
-            <p className="text-slate-500 text-xs mt-0.5">Unable to load invoice record.</p>
+            <h1 className="text-base font-semibold text-slate-900">{t("Invoice Checkout")}</h1>
+            <p className="text-slate-500 text-xs mt-0.5">{t("Unable to load invoice record.")}</p>
           </div>
           <Link
             href={`/creator/${creatorId}/payments`}
             className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
           >
-            &larr; Back to Invoices
-          </Link>
+            {"← "}{t("Back to Invoices")}</Link>
         </div>
 
         <div className="p-4 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
@@ -141,7 +142,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-semibold text-slate-900">
-              Settle Invoice #{payment.invoice_no || payment.id}
+              {t("Settle Invoice #")}{payment.invoice_no || payment.id}
             </h1>
             <span
               className={`text-[9px] font-medium px-1.5 py-0.2 rounded border uppercase ${
@@ -156,8 +157,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
             </span>
           </div>
           <p className="text-slate-500 text-xs mt-0.5">
-            Complete your subscription payment securely online or review your invoice details.
-          </p>
+            {t("Complete your subscription payment securely online or review your invoice details.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -165,14 +165,12 @@ export default function CreatorPaymentPayPage({ params }: any) {
             href={`/creator/${creatorId}/payments/${paymentId}`}
             className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
           >
-            View Invoice
-          </Link>
+            {t("View Invoice")}</Link>
           <Link
             href={`/creator/${creatorId}/payments`}
             className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
           >
-            All Invoices
-          </Link>
+            {t("All Invoices")}</Link>
         </div>
       </div>
 
@@ -185,35 +183,35 @@ export default function CreatorPaymentPayPage({ params }: any) {
       {/* Invoice Summary Metric Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white border border-slate-200 rounded p-3">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Total Payable</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Total Payable")}</span>
           <div className="text-sm font-semibold text-slate-900 font-mono">
             {symbol}{totalAmount.toLocaleString()} {currency}
           </div>
-          <span className="text-[10px] text-slate-500">Invoice #{payment.id}</span>
+          <span className="text-[10px] text-slate-500">{t("Invoice #")}{payment.id}</span>
         </div>
 
         <div className="bg-white border border-slate-200 rounded p-3">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Package Plan</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Package Plan")}</span>
           <div className="text-sm font-semibold text-slate-900 truncate">
             {payment.package_name || 'SaaS Subscription'}
           </div>
-          <span className="text-[10px] text-slate-500">Included tier</span>
+          <span className="text-[10px] text-slate-500">{t("Included tier")}</span>
         </div>
 
         <div className="bg-white border border-slate-200 rounded p-3">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Billing Cycle</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Billing Cycle")}</span>
           <div className="text-sm font-semibold text-slate-900 capitalize">
             {payment.billing_interval || payment.billing_cycle || 'Monthly'}
           </div>
-          <span className="text-[10px] text-slate-500">Renewal term</span>
+          <span className="text-[10px] text-slate-500">{t("Renewal term")}</span>
         </div>
 
         <div className="bg-white border border-slate-200 rounded p-3">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Transaction Ref</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Transaction Ref")}</span>
           <div className="text-sm font-semibold text-slate-900 font-mono truncate">
             {payment.transaction_id || `PAY-${payment.id}`}
           </div>
-          <span className="text-[10px] text-slate-500">Gateway reference</span>
+          <span className="text-[10px] text-slate-500">{t("Gateway reference")}</span>
         </div>
       </div>
 
@@ -222,14 +220,12 @@ export default function CreatorPaymentPayPage({ params }: any) {
         <div className="lg:col-span-2 bg-white border border-slate-200 rounded p-4 space-y-4">
           <div className="border-b border-slate-100 pb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Online Payment Gateway</h2>
+              <h2 className="text-sm font-semibold text-slate-900">{t("Online Payment Gateway")}</h2>
               <p className="text-[11px] text-slate-500">
-                Instant automated verification and subscription activation after payment.
-              </p>
+                {t("Instant automated verification and subscription activation after payment.")}</p>
             </div>
             <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-mono font-medium self-start sm:self-auto">
-              Online Pay
-            </span>
+              {t("Online Pay")}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -245,21 +241,21 @@ export default function CreatorPaymentPayPage({ params }: any) {
 
           <div className="p-3 rounded bg-slate-50 border border-slate-200/80 space-y-1.5">
             <div className="flex justify-between text-slate-600">
-              <span>Package Subtotal</span>
+              <span>{t("Package Subtotal")}</span>
               <span className="font-mono text-slate-900 font-medium">
                 {symbol}{baseAmount.toLocaleString()} {currency}
               </span>
             </div>
             {discountAmount > 0 && (
               <div className="flex justify-between text-primary">
-                <span>Promo Discount</span>
+                <span>{t("Promo Discount")}</span>
                 <span className="font-mono font-medium">
                   -{symbol}{discountAmount.toLocaleString()} {currency}
                 </span>
               </div>
             )}
             <div className="flex justify-between border-t border-slate-200 pt-1.5 font-semibold text-slate-900">
-              <span>Total Payable</span>
+              <span>{t("Total Payable")}</span>
               <span className="font-mono">
                 {symbol}{totalAmount.toLocaleString()} {currency}
               </span>
@@ -269,45 +265,40 @@ export default function CreatorPaymentPayPage({ params }: any) {
           {isAlreadyPaid ? (
             <div className="p-4 rounded bg-primary/5 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p className="font-semibold text-primary">Invoice Paid &amp; Verified</p>
+                <p className="font-semibold text-primary">{t("Invoice Paid & Verified")}</p>
                 <p className="text-[11px] text-slate-600">
-                  This invoice has already been settled and your subscription is active.
-                </p>
+                  {t("This invoice has already been settled and your subscription is active.")}</p>
               </div>
               <Link
                 href={`/creator/${creatorId}/payments/${paymentId}`}
                 className="px-3 py-1.5 rounded bg-primary hover:bg-primary/90 text-white font-medium text-center transition-colors shrink-0"
               >
-                View Official Receipt &rarr;
-              </Link>
+                {t("View Official Receipt")}{" →"}</Link>
             </div>
           ) : !merchantConfigured ? (
             <div className="p-4 rounded bg-secondary/5 border border-secondary/30 space-y-3">
               <div className="space-y-1">
                 <h3 className="text-xs font-semibold text-slate-900">
-                  Merchant Gateway Not Configured — Contact Support Panel
-                </h3>
+                  {t("Merchant Gateway Not Configured — Contact Support Panel")}</h3>
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Online payment merchant processing is not active on this server yet. Please contact the Support Panel and share Invoice Ref <strong className="font-mono text-slate-900">#{payment.invoice_no || payment.id}</strong> (Payment ID <strong className="font-mono text-slate-900">#{payment.id}</strong>) so our team can assist you with payment verification and activation.
+                  {t("Online payment merchant processing is not active on this server yet. Please contact the Support Panel and share Invoice Ref")}{' '}<strong className="font-mono text-slate-900">#{payment.invoice_no || payment.id}</strong> {"("}{t("Payment ID")}{' '}<strong className="font-mono text-slate-900">#{payment.id}</strong>) so our team can assist you with payment verification and activation.
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-secondary/20">
                 <span className="text-[11px] font-mono text-slate-600">
-                  Amount Due: {symbol}{totalAmount.toLocaleString()} {currency}
+                  {t("Amount Due")}{":"}{' '}{symbol}{totalAmount.toLocaleString()} {currency}
                 </span>
                 <Link
                   href={`/creator/${creatorId}/tickets?subject=${encodeURIComponent(`Payment Settlement Request - Invoice #${payment.invoice_no || payment.id}`)}`}
                   className="px-4 py-2 rounded bg-primary hover:bg-primary/90 text-white font-medium text-xs transition-colors shrink-0"
                 >
-                  Open Support Ticket &rarr;
-                </Link>
+                  {t("Open Support Ticket")}{" →"}</Link>
               </div>
             </div>
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
               <p className="text-[11px] text-slate-500">
-                You will be redirected to the payment page to authorize your payment and return automatically.
-              </p>
+                {t("You will be redirected to the payment page to authorize your payment and return automatically.")}</p>
               <button
                 type="button"
                 onClick={handlePayPaystation}
@@ -322,30 +313,30 @@ export default function CreatorPaymentPayPage({ params }: any) {
 
         <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
           <div className="border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">Account &amp; Settlement Info</h2>
-            <p className="text-[11px] text-slate-500">Billing account and manual verification details.</p>
+            <h2 className="text-sm font-semibold text-slate-900">{t("Account & Settlement Info")}</h2>
+            <p className="text-[11px] text-slate-500">{t("Billing account and manual verification details.")}</p>
           </div>
 
           <div className="space-y-2 text-xs">
             <div className="p-2.5 rounded bg-slate-50 border border-slate-200/80 space-y-0.5">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">Billed To</span>
+              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Billed To")}</span>
               <div className="font-medium text-slate-900">{payment.creator_name || `Creator #${creatorId}`}</div>
               <div className="text-[11px] text-slate-500 truncate">{payment.creator_email || '—'}</div>
             </div>
 
             <div className="p-2.5 rounded bg-slate-50 border border-slate-200/80 space-y-1">
               <div className="flex justify-between text-slate-600">
-                <span>Payment ID:</span>
+                <span>{t("Payment ID")}{":"}</span>
                 <span className="font-mono font-semibold text-slate-900">#{payment.id}</span>
               </div>
               {payment.purchase_id && (
                 <div className="flex justify-between text-slate-600">
-                  <span>Order ID:</span>
+                  <span>{t("Order ID")}{":"}</span>
                   <span className="font-mono text-slate-800">#{payment.purchase_id}</span>
                 </div>
               )}
               <div className="flex justify-between text-slate-600">
-                <span>Method:</span>
+                <span>{t("Method")}{":"}</span>
                 <span className="font-mono uppercase text-slate-800">
                   {['sslcommerz', 'paystation'].includes(String(payment.payment_method || '').toLowerCase()) ? 'PayStation Online' : (payment.payment_method || 'PayStation Online')}
                 </span>
@@ -353,8 +344,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
             </div>
 
             <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
-              For direct bank transfer or manual developer settlement, share Payment ID <strong className="font-mono text-slate-800">#{payment.id}</strong> with platform support.
-            </p>
+              {t("For direct bank transfer or manual developer settlement, share Payment ID")}{' '}<strong className="font-mono text-slate-800">#{payment.id}</strong> {t("with platform support.")}</p>
           </div>
         </div>
       </div>

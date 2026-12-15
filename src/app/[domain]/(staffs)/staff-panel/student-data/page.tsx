@@ -5,8 +5,10 @@ import { FiEdit3 } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StudentDataPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<boolean>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
@@ -179,11 +181,9 @@ export default function StudentDataPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
-                        Students Data Registry
-                    </h1>
+                        {t("Students Data Registry")}</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Filter rosters and inspect or edit registered student records.
-                    </p>
+                        {t("Filter rosters and inspect or edit registered student records.")}</p>
                 </div>
             </div>
 
@@ -192,13 +192,13 @@ export default function StudentDataPage() {
                 onReset={handleReset}
                 onConfigLoaded={setAcademicConfig}
                 loading={loading}
-                title="Filter Students Data"
+                title={t("Filter Students Data")}
                 description="Select academic filters to load enrolled students"
             />
 
             {!hasFiltered ? (
                 <StudentFilterEmptyState
-                    title="Select Academic Filters to View Student Data"
+                    title={t("Select Academic Filters to View Student Data")}
                     description="Choose relevant academic filters in the bar above and click 'View Data' to display registered students."
                 />
             ) : (
@@ -206,8 +206,7 @@ export default function StudentDataPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                                Filtered Roster:
-                            </span>
+                                {t("Filtered Roster")}{":"}</span>
                             {academicConfig?.use_department && (
                                 <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
                                     {labels.department}: {filterInfo?.departmentName}
@@ -229,14 +228,13 @@ export default function StudentDataPage() {
                                 </span>
                             )}
                             <span className="text-xs text-slate-400">
-                                ({filteredStudents.length} of {students.length} students)
-                            </span>
+                                ({filteredStudents.length} {t("of")}{' '}{students.length} {t("students")}{")"}</span>
                         </div>
 
                         <div className="w-full sm:w-64">
                             <input
                                 type="text"
-                                placeholder="Search reg no, roll, name, email..."
+                                placeholder={t("Search reg no, roll, name, email...")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"
@@ -249,8 +247,7 @@ export default function StudentDataPage() {
                             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                                 <div>
                                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                                        Student Record Details
-                                    </h3>
+                                        {t("Student Record Details")}</h3>
                                     <p className="text-[11px] text-slate-500 font-mono">
                                         {selectedStudent.registration_no}{selectedStudent.student_unique_id ? ` • ${selectedStudent.student_unique_id}` : ''}
                                     </p>
@@ -260,8 +257,7 @@ export default function StudentDataPage() {
                                     onClick={() => setSelectedStudent(null)}
                                     className="px-2.5 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
                                 >
-                                    Close Details
-                                </button>
+                                    {t("Close Details")}</button>
                             </div>
 
                             {detailLoading ? (
@@ -272,11 +268,11 @@ export default function StudentDataPage() {
                                 <div className="space-y-4 text-xs">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 p-3 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                                         <div>
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">Registration No</span>
+                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Registration No")}</span>
                                             <span className="font-mono font-medium text-slate-900 dark:text-white">{selectedStudent.registration_no}</span>
                                         </div>
                                         <div>
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">Roll Number</span>
+                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Roll Number")}</span>
                                             <span className="font-mono font-medium text-slate-900 dark:text-white">{selectedStudent.roll_no || '—'}</span>
                                         </div>
                                         {academicConfig?.use_department && (
@@ -300,23 +296,23 @@ export default function StudentDataPage() {
                                             </div>
                                         )}
                                         <div>
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">Student Name</span>
+                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Student Name")}</span>
                                             <span className="text-slate-900 dark:text-white">{selectedStudent.name || 'Not provided'}</span>
                                         </div>
                                         <div>
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">Email</span>
+                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Email")}</span>
                                             <span className="text-slate-900 dark:text-white font-mono">{selectedStudent.email || 'Not provided'}</span>
                                         </div>
                                     </div>
 
                                     {detailData?.address && (
                                         <div className="p-3 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">Address Information</span>
+                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Address Information")}</span>
                                             <p className="text-slate-700 dark:text-slate-300">
-                                                <strong>Present:</strong> {detailData.address.present_address || '—'}
+                                                <strong>{t("Present")}{":"}</strong> {detailData.address.present_address || '—'}
                                             </p>
                                             <p className="text-slate-700 dark:text-slate-300">
-                                                <strong>Permanent:</strong> {detailData.address.permanent_address || '—'}
+                                                <strong>{t("Permanent")}{":"}</strong> {detailData.address.permanent_address || '—'}
                                             </p>
                                             <p className="text-slate-500 text-[11px]">
                                                 {[detailData.address.upazila, detailData.address.district, detailData.address.city].filter(Boolean).join(', ')}
@@ -326,15 +322,15 @@ export default function StudentDataPage() {
 
                                     {detailData?.guardian && (
                                         <div className="p-3 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">Guardian Information</span>
+                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Guardian Information")}</span>
                                             <p className="text-slate-700 dark:text-slate-300">
-                                                <strong>Father:</strong> {detailData.guardian.father_name || '—'} ({detailData.guardian.father_phone || 'No phone'})
+                                                <strong>{t("Father")}{":"}</strong> {detailData.guardian.father_name || '—'} ({detailData.guardian.father_phone || 'No phone'})
                                             </p>
                                             <p className="text-slate-700 dark:text-slate-300">
-                                                <strong>Mother:</strong> {detailData.guardian.mother_name || '—'} ({detailData.guardian.mother_phone || 'No phone'})
+                                                <strong>{t("Mother")}{":"}</strong> {detailData.guardian.mother_name || '—'} ({detailData.guardian.mother_phone || 'No phone'})
                                             </p>
                                             <p className="text-slate-700 dark:text-slate-300">
-                                                <strong>Primary Guardian:</strong> {detailData.guardian.guardian_name || '—'} ({detailData.guardian.guardian_relation || '—'}) • {detailData.guardian.guardian_phone || '—'}
+                                                <strong>{t("Primary Guardian")}{":"}</strong> {detailData.guardian.guardian_name || '—'} ({detailData.guardian.guardian_relation || '—'}) • {detailData.guardian.guardian_phone || '—'}
                                             </p>
                                         </div>
                                     )}
@@ -345,20 +341,19 @@ export default function StudentDataPage() {
 
                     {filteredStudents.length === 0 ? (
                         <div className="p-8 text-center text-xs text-slate-400">
-                            No students found matching your filters.
-                        </div>
+                            {t("No students found matching your filters.")}</div>
                     ) : (
                         <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
                             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
                                     <tr>
-                                        <th className="px-3 py-2.5">Reg No</th>
-                                        <th className="px-3 py-2.5">Roll</th>
-                                        <th className="px-3 py-2.5">Full Name</th>
-                                        <th className="px-3 py-2.5">Email</th>
-                                        <th className="px-3 py-2.5">Academic Scope</th>
-                                        <th className="px-3 py-2.5">Status</th>
-                                        <th className="px-3 py-2.5 text-right">Actions</th>
+                                        <th className="px-3 py-2.5">{t("Reg No")}</th>
+                                        <th className="px-3 py-2.5">{t("Roll")}</th>
+                                        <th className="px-3 py-2.5">{t("Full Name")}</th>
+                                        <th className="px-3 py-2.5">{t("Email")}</th>
+                                        <th className="px-3 py-2.5">{t("Academic Scope")}</th>
+                                        <th className="px-3 py-2.5">{t("Status")}</th>
+                                        <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -371,10 +366,10 @@ export default function StudentDataPage() {
                                                 {s.roll_no || '—'}
                                             </td>
                                             <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
-                                                {s.name || <span className="text-slate-400 italic">Not set</span>}
+                                                {s.name || <span className="text-slate-400 italic">{t("Not set")}</span>}
                                             </td>
                                             <td className="px-3 py-2 font-mono text-[11px] text-slate-600 dark:text-slate-300">
-                                                {s.email || <span className="text-slate-400 italic">None</span>}
+                                                {s.email || <span className="text-slate-400 italic">{t("None")}</span>}
                                             </td>
                                             <td className="px-3 py-2 text-slate-600 dark:text-slate-400">
                                                 {formatScopeCell(s)}
@@ -399,11 +394,10 @@ export default function StudentDataPage() {
                                                             type="button"
                                                             onClick={() => handleStartEditStudent(s)}
                                                             className="px-2 py-1 text-[11px] font-semibold rounded border border-secondary/30 bg-secondary/10 text-secondary-dark dark:text-secondary-light hover:bg-secondary/20 transition cursor-pointer flex items-center gap-1"
-                                                            title="Edit Student Info"
+                                                            title={t("Edit Student Info")}
                                                         >
                                                             <FiEdit3 className="w-3 h-3" />
-                                                            Edit
-                                                        </button>
+                                                            {t("Edit")}</button>
                                                     )}
                                                     <button
                                                         type="button"
@@ -436,10 +430,9 @@ export default function StudentDataPage() {
                             </div>
                             <div>
                                 <h3 className="font-bold text-sm text-slate-900 dark:text-white">
-                                    Edit Student Profile
-                                </h3>
+                                    {t("Edit Student Profile")}</h3>
                                 <p className="text-[11px] text-slate-400 font-mono">
-                                    ID #{editingStudent.id}{editingStudent.student_unique_id ? ` • ${editingStudent.student_unique_id}` : ''}
+                                    {t("ID #")}{editingStudent.id}{editingStudent.student_unique_id ? ` • ${editingStudent.student_unique_id}` : ''}
                                 </p>
                             </div>
                         </div>
@@ -459,8 +452,7 @@ export default function StudentDataPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <div>
                                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                    Registration Number *
-                                </label>
+                                    {t("Registration Number")}{" *"}</label>
                                 <input
                                     type="text"
                                     required
@@ -477,8 +469,7 @@ export default function StudentDataPage() {
 
                             <div>
                                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                    Roll Number
-                                </label>
+                                    {t("Roll Number")}</label>
                                 <input
                                     type="text"
                                     value={editingStudent.roll_no}
@@ -489,15 +480,14 @@ export default function StudentDataPage() {
 
                             <div>
                                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                    Student Type
-                                </label>
+                                    {t("Student Type")}</label>
                                 <select
                                     value={editingStudent.student_type || 'regular'}
                                     onChange={(e) => setEditingStudent({ ...editingStudent, student_type: e.target.value })}
                                     className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer"
                                 >
-                                    <option value="regular">Regular</option>
-                                    <option value="irregular">Irregular / Retake</option>
+                                    <option value="regular">{t("Regular")}</option>
+                                    <option value="irregular">{t("Irregular / Retake")}</option>
                                 </select>
                             </div>
                         </div>
@@ -505,8 +495,7 @@ export default function StudentDataPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                    Student Full Name
-                                </label>
+                                    {t("Student Full Name")}</label>
                                 <input
                                     type="text"
                                     value={editingStudent.name}
@@ -517,8 +506,7 @@ export default function StudentDataPage() {
 
                             <div>
                                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                    Student Email
-                                </label>
+                                    {t("Student Email")}</label>
                                 <input
                                     type="email"
                                     value={editingStudent.email}
@@ -536,7 +524,7 @@ export default function StudentDataPage() {
                                     onChange={(e) => setEditingStudent({ ...editingStudent, is_active: e.target.checked })}
                                     className="rounded border-slate-300 accent-primary w-4 h-4 cursor-pointer"
                                 />
-                                <span>Active Student Account</span>
+                                <span>{t("Active Student Account")}</span>
                             </label>
                         </div>
 
@@ -549,8 +537,7 @@ export default function StudentDataPage() {
                                 }}
                                 className="px-4 py-2 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
                             >
-                                Cancel
-                            </button>
+                                {t("Cancel")}</button>
                             <button
                                 type="submit"
                                 disabled={savingStudent}

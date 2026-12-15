@@ -5,7 +5,9 @@ import { useRouter, useParams } from 'next/navigation';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { Context } from 'src/component/helper/Context';
 import { FiArrowLeft, FiRefreshCw, FiGlobe, FiUser, FiPackage, FiCreditCard, FiLayers, FiCheckCircle, FiAlertCircle, FiExternalLink, FiCopy, FiSave, FiX, FiTrash2, FiShield, FiCheck, FiEye, FiSettings, FiActivity, FiHardDrive, FiMail, FiPhone, FiMapPin, FiFileText, FiShare2, FiToggleLeft, FiToggleRight } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 export default function WebsiteDetailsPage({ params }: any) {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const routeParams: any = useParams();
     const websiteId = routeParams?.id || (params ? (typeof params.then === 'function' ? (use(params) as any)?.id : params.id) : null);
@@ -515,11 +517,10 @@ export default function WebsiteDetailsPage({ params }: any) {
           <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiShield />
           </div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Access Restricted</h2>
-          <p className="text-xs text-slate-500 mb-4">You require website control permissions to access this page.</p>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{t("Access Restricted")}</h2>
+          <p className="text-xs text-slate-500 mb-4">{t("You require website control permissions to access this page.")}</p>
           <Link href="/developer/websites" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium">
-            <FiArrowLeft /> Return to Websites Directory
-          </Link>
+            <FiArrowLeft /> {t("Return to Websites Directory")}</Link>
         </div>
       </div>);
     }
@@ -535,12 +536,11 @@ export default function WebsiteDetailsPage({ params }: any) {
             <FiAlertCircle />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">Website Not Found</h3>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white">{t("Website Not Found")}</h3>
             <p className="text-xs text-slate-500 mt-1">{error || `No website instance found matching ID #${websiteId}`}</p>
           </div>
           <Link href="/developer/websites" className="inline-flex items-center gap-2 px-4 py-2 rounded bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">
-            <FiArrowLeft /> Back to Websites Directory
-          </Link>
+            <FiArrowLeft /> {t("Back to Websites Directory")}</Link>
         </div>
       </div>);
     }
@@ -555,12 +555,10 @@ export default function WebsiteDetailsPage({ params }: any) {
     return (<div className="w-full space-y-5 pb-12">
       <div className="flex items-center justify-between">
         <Link href="/developer/websites" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
-          <FiArrowLeft className="text-sm"/> Back to Hosted Websites
-        </Link>
+          <FiArrowLeft className="text-sm"/> {t("Back to Hosted Websites")}</Link>
         <div className="flex items-center gap-2">
           <button type="button" onClick={fetchWebsite} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors">
-            <FiRefreshCw className="text-xs"/> Refresh Data
-          </button>
+            <FiRefreshCw className="text-xs"/> {t("Refresh Data")}</button>
         </div>
       </div>
 
@@ -581,7 +579,7 @@ export default function WebsiteDetailsPage({ params }: any) {
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
-                Container #{website.id}
+                {t("Container #")}{website.id}
               </span>
 
               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${website.status === 'active'
@@ -600,7 +598,7 @@ export default function WebsiteDetailsPage({ params }: any) {
               </span>
 
               {website.theme && (<span className="text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium">
-                  Theme: {website.theme}
+                  {t("Theme")}{":"}{' '}{website.theme}
                 </span>)}
 
               {wiData?.verification_status && (<span className={`text-[10px] px-2 py-0.5 rounded border uppercase font-semibold ${wiData.verification_status === 'approved'
@@ -608,7 +606,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                 : wiData.verification_status === 'rejected'
                     ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90'
                     : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90'}`}>
-                  Verification: {wiData.verification_status}
+                  {t("Verification")}{":"}{' '}{wiData.verification_status}
                 </span>)}
             </div>
 
@@ -626,8 +624,8 @@ export default function WebsiteDetailsPage({ params }: any) {
                 {website.subdomain}.{baseDomain}
               </span>
               {website.custom_domain && (<span className="flex items-center gap-1 text-slate-700 dark:text-slate-300">
-                  &bull; {website.custom_domain}
-                  {website.custom_domain_verified ? (<span className="text-[9px] text-primary uppercase font-bold">(Verified)</span>) : (<span className="text-[9px] text-secondary uppercase font-bold">(Unverified)</span>)}
+                  {t("&bull")}{";"}{' '}{website.custom_domain}
+                  {website.custom_domain_verified ? (<span className="text-[9px] text-primary uppercase font-bold">{"("}{t("Verified")}{")"}</span>) : (<span className="text-[9px] text-secondary uppercase font-bold">{"("}{t("Unverified")}{")"}</span>)}
                 </span>)}
             </div>
           </div>
@@ -635,13 +633,12 @@ export default function WebsiteDetailsPage({ params }: any) {
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <a href={visitUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-semibold shadow-xs transition-colors">
               <FiEye />
-              <span>Visit Portal</span>
+              <span>{t("Visit Portal")}</span>
               <FiExternalLink className="text-[11px]"/>
             </a>
 
             {canDelete && (website.deletion_scheduled_at ? (<button type="button" disabled={quickStatusLoading} onClick={handleCancelScheduledDeletion} className="px-2.5 py-1.5 rounded border border-secondary/40 bg-secondary/10 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer transition-colors">
-                  Cancel 30-Day Deletion
-                </button>) : (<button type="button" onClick={() => setShowScheduleDeleteModal(true)} className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer transition-colors" title="Schedule 30-Day Website Deletion">
+                  {t("Cancel 30-Day Deletion")}</button>) : (<button type="button" onClick={() => setShowScheduleDeleteModal(true)} className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer transition-colors" title={t("Schedule 30-Day Website Deletion")}>
                   <FiTrash2 />
                 </button>))}
           </div>
@@ -649,46 +646,42 @@ export default function WebsiteDetailsPage({ params }: any) {
 
         {website.deletion_scheduled_at && (<div className="p-3 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="text-secondary dark:text-secondary/80">
-              <span className="font-semibold">Scheduled Deletion Active:</span> This website will be permanently deleted automatically on{' '}
+              <span className="font-semibold">{t("Scheduled Deletion Active")}{":"}</span> {t("This website will be permanently deleted automatically on")}{' '}
               <span className="font-mono font-semibold">{new Date(website.deletion_scheduled_at).toLocaleDateString()}</span>
               {website.deletion_requested_by ? ` (requested by ${website.deletion_requested_by}).` : '.'}
             </div>
             {canDelete && (<button type="button" disabled={quickStatusLoading} onClick={handleCancelScheduledDeletion} className="px-3 py-1 rounded bg-slate-900 text-white hover:bg-slate-800 text-xs font-medium cursor-pointer">
-                Cancel Deletion
-              </button>)}
+                {t("Cancel Deletion")}</button>)}
           </div>)}
 
         <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-              Quick Controls:
-            </span>
+              {t("Quick Controls")}{":"}</span>
             <div className="flex items-center gap-1.5">
-              <select aria-label="Direct Status Selector" disabled={quickStatusLoading} value={website.status} onChange={(e: any) => handleQuickStatusChange(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none">
-                <option value="active">Site: Active</option>
-                <option value="pending">Site: Pending</option>
-                <option value="suspended">Site: Suspended</option>
-                <option value="expired">Site: Expired</option>
-                <option value="archived">Site: Archived</option>
+              <select aria-label={t("Direct Status Selector")} disabled={quickStatusLoading} value={website.status} onChange={(e: any) => handleQuickStatusChange(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none">
+                <option value="active">{t("Site: Active")}</option>
+                <option value="pending">{t("Site: Pending")}</option>
+                <option value="suspended">{t("Site: Suspended")}</option>
+                <option value="expired">{t("Site: Expired")}</option>
+                <option value="archived">{t("Site: Archived")}</option>
               </select>
 
-              {subscription && (<select aria-label="Subscription Status Selector" disabled={quickStatusLoading} value={subscription.status || 'inactive'} onChange={(e: any) => handleQuickSubStatusChange(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none">
-                  <option value="active">Sub: Active</option>
-                  <option value="inactive">Sub: Inactive</option>
-                  <option value="suspended">Sub: Suspended</option>
-                  <option value="past_due">Sub: Past Due</option>
-                  <option value="expired">Sub: Expired</option>
-                  <option value="cancelled">Sub: Cancelled</option>
+              {subscription && (<select aria-label={t("Subscription Status Selector")} disabled={quickStatusLoading} value={subscription.status || 'inactive'} onChange={(e: any) => handleQuickSubStatusChange(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none">
+                  <option value="active">{t("Sub: Active")}</option>
+                  <option value="inactive">{t("Sub: Inactive")}</option>
+                  <option value="suspended">{t("Sub: Suspended")}</option>
+                  <option value="past_due">{t("Sub: Past Due")}</option>
+                  <option value="expired">{t("Sub: Expired")}</option>
+                  <option value="cancelled">{t("Sub: Cancelled")}</option>
                 </select>)}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {website.status === 'active' ? (<button type="button" disabled={quickStatusLoading} onClick={() => handleQuickStatusChange('suspended')} className="px-2.5 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 dark:border-secondary dark:text-secondary/80 dark:hover:bg-secondary/90 text-xs font-medium cursor-pointer transition-colors disabled:opacity-50">
-                Suspend Website
-              </button>) : (<button type="button" disabled={quickStatusLoading} onClick={() => handleQuickStatusChange('active')} className="px-2.5 py-1 rounded border border-primary/25 text-primary hover:bg-primary/10 dark:border-primary dark:text-primary/80 dark:hover:bg-primary/90 text-xs font-medium cursor-pointer transition-colors disabled:opacity-50">
-                Activate Website
-              </button>)}
+                {t("Suspend Website")}</button>) : (<button type="button" disabled={quickStatusLoading} onClick={() => handleQuickStatusChange('active')} className="px-2.5 py-1 rounded border border-primary/25 text-primary hover:bg-primary/10 dark:border-primary dark:text-primary/80 dark:hover:bg-primary/90 text-xs font-medium cursor-pointer transition-colors disabled:opacity-50">
+                {t("Activate Website")}</button>)}
 
             <button type="button" disabled={quickStatusLoading} onClick={handleQuickModeToggle} className={`px-2.5 py-1 rounded border text-xs font-medium cursor-pointer transition-colors disabled:opacity-50 ${isMaintenance
             ? 'border-primary/25 text-primary hover:bg-primary/10 dark:border-primary dark:text-primary/80'
@@ -704,29 +697,28 @@ export default function WebsiteDetailsPage({ params }: any) {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/80">
-            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Package Plan</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Package Plan")}</span>
             <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
               {pkg?.name || 'No Plan Linked'}
             </div>
           </div>
 
           <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/80">
-            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Owner / Creator</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Owner / Creator")}</span>
             <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
               {creator?.name || `ID: #${website.creator_id}`}
             </div>
           </div>
 
           <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/80">
-            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Storage Allocation</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Storage Allocation")}</span>
             <div className="text-xs font-mono font-semibold text-slate-900 dark:text-white flex items-center gap-1">
               <FiHardDrive className="text-slate-400"/>
-              {website.storage_used_mb ?? 0} MB / {pkg?.max_storage_mb || '5120'} MB
-            </div>
+              {website.storage_used_mb ?? 0} {t("MB")}{" /"}{' '}{pkg?.max_storage_mb || '5120'} {t("MB")}</div>
           </div>
 
           <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/80">
-            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Subscription Validity</span>
+            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Subscription Validity")}</span>
             <div className="text-xs font-mono font-semibold text-slate-900 dark:text-white">
               {website.subscription_expires_at ? new Date(website.subscription_expires_at).toLocaleDateString() : 'Active'}
               {website.days_remaining !== null && (<span className={`ml-1 text-[10px] ${website.days_remaining < 0
@@ -745,23 +737,19 @@ export default function WebsiteDetailsPage({ params }: any) {
         <button type="button" onClick={() => setActiveTab('overview')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'overview'
             ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
             : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-          Overview &amp; Entities
-        </button>
+          {t("Overview & Entities")}</button>
         <button type="button" onClick={() => setActiveTab('edit_website')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'edit_website'
             ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
             : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-          Control Website Data &amp; Status
-        </button>
+          {t("Control Website Data & Status")}</button>
         <button type="button" onClick={() => setActiveTab('verification')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'verification'
             ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
             : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-          Institutional Verification Data
-        </button>
+          {t("Institutional Verification Data")}</button>
         <button type="button" onClick={() => setActiveTab('edit_creator')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'edit_creator'
             ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
             : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-          Owner &amp; Ownership Transfer
-        </button>
+          {t("Owner & Ownership Transfer")}</button>
         <button type="button" onClick={() => setActiveTab('modules')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'modules'
             ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
             : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
@@ -770,8 +758,7 @@ export default function WebsiteDetailsPage({ params }: any) {
         <button type="button" onClick={() => setActiveTab('billing')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'billing'
             ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
             : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-          Billing &amp; Purchases
-        </button>
+          {t("Billing & Purchases")}</button>
       </div>
 
       {activeTab === 'overview' && (<div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -783,34 +770,33 @@ export default function WebsiteDetailsPage({ params }: any) {
                     <FiGlobe />
                   </div>
                   <div>
-                    <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Container Specification</h3>
-                    <p className="text-[11px] text-slate-400">Core parameters and institutional identity</p>
+                    <h3 className="text-xs font-semibold text-slate-900 dark:text-white">{t("Container Specification")}</h3>
+                    <p className="text-[11px] text-slate-400">{t("Core parameters and institutional identity")}</p>
                   </div>
                 </div>
                 <button type="button" onClick={() => setActiveTab('edit_website')} className="text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white inline-flex items-center gap-1 font-medium cursor-pointer">
-                  <FiSettings /> Control Data
-                </button>
+                  <FiSettings /> {t("Control Data")}</button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">Institution Name</span>
+                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">{t("Institution Name")}</span>
                   <div className="font-semibold text-slate-900 dark:text-white">{website.name}</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">Type: {website.institution_type || 'School'}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">{t("Type")}{":"}{' '}{website.institution_type || 'School'}</div>
                 </div>
 
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">EIIN / Government Code</span>
+                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">{t("EIIN / Government Code")}</span>
                   <div className="font-mono text-slate-800 dark:text-slate-200">{website.eiin_number || 'None specified'}</div>
                 </div>
 
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">Subdomain URL</span>
+                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">{t("Subdomain URL")}</span>
                   <div className="font-mono text-slate-800 dark:text-slate-200">{website.subdomain}.{baseDomain}</div>
                 </div>
 
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">Custom Domain Mapping</span>
+                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">{t("Custom Domain Mapping")}</span>
                   <div className="font-mono text-slate-800 dark:text-slate-200">
                     {website.custom_domain || 'Not configured'}
                     {website.custom_domain && (<span className={`ml-1 text-[10px] uppercase font-bold ${website.custom_domain_verified ? 'text-primary' : 'text-secondary'}`}>
@@ -820,37 +806,37 @@ export default function WebsiteDetailsPage({ params }: any) {
                 </div>
 
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">Contact Email &amp; Phone</span>
+                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">{t("Contact Email & Phone")}</span>
                   <div className="text-slate-700 dark:text-slate-300">
-                    {website.contact_email || '—'} &bull; {website.contact_phone || '—'}
+                    {website.contact_email || '—'} {t("&bull")}{";"}{' '}{website.contact_phone || '—'}
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">Campus Address</span>
+                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-0.5">{t("Campus Address")}</span>
                   <div className="text-slate-700 dark:text-slate-300 truncate">{website.address || '—'}</div>
                 </div>
               </div>
 
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                <span className="text-[10px] uppercase font-semibold text-slate-400 block">Branding Assets</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Branding Assets")}</span>
                 <div className="flex flex-wrap items-center gap-4">
                   {website.logo ? (<div className="flex items-center gap-2 p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40">
                       <img src={website.logo} alt="Website Logo" className="w-8 h-8 object-contain rounded"/>
-                      <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">Custom Logo</span>
-                    </div>) : (<div className="text-xs text-slate-400">Default Brand Logo</div>)}
+                      <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">{t("Custom Logo")}</span>
+                    </div>) : (<div className="text-xs text-slate-400">{t("Default Brand Logo")}</div>)}
 
                   {website.favicon && (<div className="flex items-center gap-2 p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40">
                       <img src={website.favicon} alt="Favicon" className="w-5 h-5 object-contain"/>
-                      <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">Favicon</span>
+                      <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">{t("Favicon")}</span>
                     </div>)}
 
-                  <div className="flex items-center gap-2 p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40" title="Primary Brand Color">
+                  <div className="flex items-center gap-2 p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40" title={t("Primary Brand Color")}>
                     <span className="w-4 h-4 rounded-full border border-white shadow-xs" style={{ backgroundColor: website.primary_color || '#1e40af' }}/>
                     <span className="text-xs font-mono">{website.primary_color || '#1e40af'}</span>
                   </div>
 
-                  <div className="flex items-center gap-2 p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40" title="Secondary Brand Color">
+                  <div className="flex items-center gap-2 p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40" title={t("Secondary Brand Color")}>
                     <span className="w-4 h-4 rounded-full border border-white shadow-xs" style={{ backgroundColor: website.secondary_color || '#0ea5e9' }}/>
                     <span className="text-xs font-mono">{website.secondary_color || '#0ea5e9'}</span>
                   </div>
@@ -865,36 +851,35 @@ export default function WebsiteDetailsPage({ params }: any) {
                     <FiPackage />
                   </div>
                   <div>
-                    <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Assigned Package Plan</h3>
+                    <h3 className="text-xs font-semibold text-slate-900 dark:text-white">{t("Assigned Package Plan")}</h3>
                     <p className="text-[11px] text-slate-400">{pkg?.name || 'No Plan Tier Assigned'}</p>
                   </div>
                 </div>
 
                 {pkg && (<Link href={`/developer/packages/${pkg.slug || ''}`} className="text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white inline-flex items-center gap-1 font-medium">
-                    View Package <FiExternalLink />
+                    {t("View Package")}{' '}<FiExternalLink />
                   </Link>)}
               </div>
 
               {pkg ? (<div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                   <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-                    <span className="text-slate-400 text-[10px] block">Max Students</span>
+                    <span className="text-slate-400 text-[10px] block">{t("Max Students")}</span>
                     <span className="text-sm font-semibold text-slate-900 dark:text-white">{pkg.max_students ?? 500}</span>
                   </div>
                   <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-                    <span className="text-slate-400 text-[10px] block">Max Teachers</span>
+                    <span className="text-slate-400 text-[10px] block">{t("Max Teachers")}</span>
                     <span className="text-sm font-semibold text-slate-900 dark:text-white">{pkg.max_teachers ?? 30}</span>
                   </div>
                   <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-                    <span className="text-slate-400 text-[10px] block">Max Staff</span>
+                    <span className="text-slate-400 text-[10px] block">{t("Max Staff")}</span>
                     <span className="text-sm font-semibold text-slate-900 dark:text-white">{pkg.max_staff ?? 20}</span>
                   </div>
                   <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-                    <span className="text-slate-400 text-[10px] block">Storage Quota</span>
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white font-mono">{pkg.max_storage_mb ?? 5120} MB</span>
+                    <span className="text-slate-400 text-[10px] block">{t("Storage Quota")}</span>
+                    <span className="text-sm font-semibold text-slate-900 dark:text-white font-mono">{pkg.max_storage_mb ?? 5120} {t("MB")}</span>
                   </div>
                 </div>) : (<div className="p-4 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs">
-                  No package plan currently mapped. Update website data to assign an active package tier.
-                </div>)}
+                  {t("No package plan currently mapped. Update website data to assign an active package tier.")}</div>)}
             </div>
           </div>
 
@@ -907,46 +892,46 @@ export default function WebsiteDetailsPage({ params }: any) {
                   </div>
                   <div>
                     <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Website Owner (Creator)</h3>
-                    <p className="text-[11px] text-slate-400">Registered SaaS tenant</p>
+                    <p className="text-[11px] text-slate-400">{t("Registered SaaS tenant")}</p>
                   </div>
                 </div>
 
                 {creator && (<Link href={`/developer/creators/${creator.id}`} className="text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white inline-flex items-center gap-1 font-medium">
-                    Profile <FiExternalLink />
+                    {t("Profile")}{' '}<FiExternalLink />
                   </Link>)}
               </div>
 
               {creator ? (<div className="space-y-2 text-xs">
                   <div>
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Name</span>
+                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Name")}</span>
                     <div className="font-semibold text-slate-900 dark:text-white">{creator.name}</div>
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Email Address</span>
+                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Email Address")}</span>
                     <div className="font-mono text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                       <span>{creator.email}</span>
                       <button type="button" onClick={() => handleCopy(creator.email, 'c_email')} className="cursor-pointer opacity-60 hover:opacity-100">
                         <FiCopy className="text-[10px]"/>
                       </button>
-                      {copiedKey === 'c_email' && <span className="text-[9px] text-primary">Copied</span>}
+                      {copiedKey === 'c_email' && <span className="text-[9px] text-primary">{t("Copied")}</span>}
                     </div>
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Phone</span>
+                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Phone")}</span>
                     <div className="font-mono text-slate-700 dark:text-slate-300">{creator.phone || 'Not provided'}</div>
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Location</span>
+                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Location")}</span>
                     <div className="text-slate-700 dark:text-slate-300">
                       {[creator.city, creator.country].filter(Boolean).join(', ') || 'Global'}
                     </div>
                   </div>
 
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                    <span className="text-slate-400">Account Active:</span>
+                    <span className="text-slate-400">{t("Account Active")}{":"}</span>
                     <span className={`font-semibold ${creator.is_active ? 'text-primary' : 'text-secondary'}`}>
                       {creator.is_active ? 'Active' : 'Disabled'}
                     </span>
@@ -954,33 +939,31 @@ export default function WebsiteDetailsPage({ params }: any) {
 
                   <div className="pt-2">
                     <button type="button" onClick={() => setActiveTab('edit_creator')} className="w-full text-center px-3 py-1.5 rounded border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer transition-colors">
-                      Manage Owner &amp; Transfer
-                    </button>
+                      {t("Manage Owner & Transfer")}</button>
                   </div>
-                </div>) : (<div className="text-xs text-secondary">No creator associated with this website container.</div>)}
+                </div>) : (<div className="text-xs text-secondary">{t("No creator associated with this website container.")}</div>)}
             </div>
 
             {subscription && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                   <h3 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <FiCreditCard /> Active Subscription
-                  </h3>
+                    <FiCreditCard /> {t("Active Subscription")}</h3>
                   <Link href={`/developer/subscriptions/${subscription.id}`} className="text-xs text-primary hover:text-primary font-medium inline-flex items-center gap-1">
-                    Inspect Plan <FiExternalLink />
+                    {t("Inspect Plan")}{' '}<FiExternalLink />
                   </Link>
                 </div>
 
                 <div className="space-y-1.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Status:</span>
+                    <span className="text-slate-400">{t("Status")}{":"}</span>
                     <span className="font-semibold uppercase text-primary">{subscription.status}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Billing Cycle:</span>
+                    <span className="text-slate-400">{t("Billing Cycle")}{":"}</span>
                     <span className="font-medium capitalize">{subscription.billing_cycle || 'Monthly'}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Expires:</span>
+                    <span className="text-slate-400">{t("Expires")}{":"}</span>
                     <span className="font-mono">
                       {subscription.current_period_end ? new Date(subscription.current_period_end).toLocaleDateString() : '—'}
                     </span>
@@ -993,10 +976,9 @@ export default function WebsiteDetailsPage({ params }: any) {
       {activeTab === 'edit_website' && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-xs max-w-5xl space-y-6">
           <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Control Website Data &amp; Status</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Control Website Data & Status")}</h3>
               <p className="text-xs text-slate-500">
-                Directly configure institutional data, domains, status, maintenance lock, and limits.
-              </p>
+                {t("Directly configure institutional data, domains, status, maintenance lock, and limits.")}</p>
             </div>
             <button type="button" disabled={saving} onClick={handleSaveWebsite} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5">
               <FiSave />
@@ -1007,12 +989,11 @@ export default function WebsiteDetailsPage({ params }: any) {
           <form onSubmit={handleSaveWebsite} className="space-y-5 text-xs">
             <div className="space-y-3">
               <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider pb-1 border-b border-slate-100 dark:border-slate-800">
-                1. Status &amp; Maintenance Controls
-              </h4>
+                {t("1. Status & Maintenance Controls")}</h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Container Status</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Container Status")}</label>
                   <select value={websiteForm.status} onChange={(e: any) => setWebsiteForm({ ...websiteForm, status: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
                     <option value="active">Active (Fully operational)</option>
                     <option value="pending">Pending (Awaiting setup)</option>
@@ -1023,7 +1004,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Public Online Mode</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Public Online Mode")}</label>
                   <select value={websiteForm.is_maintenance_mode ? 'false' : 'true'} onChange={(e: any) => setWebsiteForm({
                 ...websiteForm,
                 is_maintenance_mode: e.target.value === 'false',
@@ -1035,7 +1016,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Default Currency</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Default Currency")}</label>
                   <select value={websiteForm.currency} onChange={(e: any) => setWebsiteForm({ ...websiteForm, currency: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
                     <option value="BDT">BDT (৳ - Bangladeshi Taka)</option>
                     <option value="USD">USD ($ - US Dollar)</option>
@@ -1047,41 +1028,39 @@ export default function WebsiteDetailsPage({ params }: any) {
 
               {websiteForm.is_maintenance_mode && (<div className="space-y-1">
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Maintenance Notice Message
-                  </label>
+                    {t("Maintenance Notice Message")}</label>
                   <textarea rows={2} value={websiteForm.maintenance_message} onChange={(e: any) => setWebsiteForm({ ...websiteForm, maintenance_message: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>)}
             </div>
 
             <div className="space-y-3 pt-2">
               <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider pb-1 border-b border-slate-100 dark:border-slate-800">
-                2. Institutional Identity &amp; Domains
-              </h4>
+                {t("2. Institutional Identity & Domains")}</h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Institution Name *</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Institution Name")}{" *"}</label>
                   <input type="text" required value={websiteForm.name} onChange={(e: any) => setWebsiteForm({ ...websiteForm, name: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Institution Type</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Institution Type")}</label>
                   <select value={websiteForm.institution_type} onChange={(e: any) => setWebsiteForm({ ...websiteForm, institution_type: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
-                    <option value="School">School</option>
-                    <option value="High School">High School</option>
-                    <option value="College">College</option>
-                    <option value="University">University</option>
-                    <option value="Madrasah">Madrasah</option>
-                    <option value="Training Academy">Training Academy</option>
-                    <option value="Polytechnic Institute">Polytechnic Institute</option>
-                    <option value="Coaching Center">Coaching Center</option>
+                    <option value="School">{t("School")}</option>
+                    <option value="High School">{t("High School")}</option>
+                    <option value="College">{t("College")}</option>
+                    <option value="University">{t("University")}</option>
+                    <option value="Madrasah">{t("Madrasah")}</option>
+                    <option value="Training Academy">{t("Training Academy")}</option>
+                    <option value="Polytechnic Institute">{t("Polytechnic Institute")}</option>
+                    <option value="Coaching Center">{t("Coaching Center")}</option>
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Subdomain *</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Subdomain")}{" *"}</label>
                   <div className="flex items-center">
                     <input type="text" required value={websiteForm.subdomain} onChange={(e: any) => setWebsiteForm({
                 ...websiteForm,
@@ -1094,12 +1073,12 @@ export default function WebsiteDetailsPage({ params }: any) {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Custom Domain</label>
-                  <input type="text" aria-label="Custom Domain" value={websiteForm.custom_domain} onChange={(e: any) => setWebsiteForm({ ...websiteForm, custom_domain: e.target.value.toLowerCase().trim() })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Custom Domain")}</label>
+                  <input type="text" aria-label={t("Custom Domain")} value={websiteForm.custom_domain} onChange={(e: any) => setWebsiteForm({ ...websiteForm, custom_domain: e.target.value.toLowerCase().trim() })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Custom Domain Verification</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Custom Domain Verification")}</label>
                   <select value={websiteForm.custom_domain_verified ? 'true' : 'false'} onChange={(e: any) => setWebsiteForm({ ...websiteForm, custom_domain_verified: e.target.value === 'true' })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
                     <option value="true">Verified (Active DNS mapping)</option>
                     <option value="false">Unverified (Pending DNS verification)</option>
@@ -1109,12 +1088,12 @@ export default function WebsiteDetailsPage({ params }: any) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">EIIN / Government Code</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("EIIN / Government Code")}</label>
                   <input type="text" value={websiteForm.eiin_number} onChange={(e: any) => setWebsiteForm({ ...websiteForm, eiin_number: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Container Slug</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Container Slug")}</label>
                   <input type="text" value={websiteForm.slug} onChange={(e: any) => setWebsiteForm({ ...websiteForm, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '') })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
               </div>
@@ -1122,17 +1101,15 @@ export default function WebsiteDetailsPage({ params }: any) {
 
             <div className="space-y-3 pt-2">
               <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider pb-1 border-b border-slate-100 dark:border-slate-800">
-                3. Subscription &amp; Quota Allocations
-              </h4>
+                {t("3. Subscription & Quota Allocations")}</h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Linked Subscription
-                    </label>
+                      {t("Linked Subscription")}</label>
                     {websiteForm.subscription_id && (<Link href={`/developer/subscriptions/${websiteForm.subscription_id}`} className="text-[10px] text-primary dark:text-primary hover:underline inline-flex items-center gap-1 font-medium">
-                        Sub #{websiteForm.subscription_id} <FiExternalLink />
+                        {t("Sub #")}{websiteForm.subscription_id} <FiExternalLink />
                       </Link>)}
                   </div>
                   <select value={websiteForm.subscription_id} onChange={(e: any) => {
@@ -1148,7 +1125,7 @@ export default function WebsiteDetailsPage({ params }: any) {
             }} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
                     <option value="">-- No Subscription Attached (Unlinked) --</option>
                     {(creator_subscriptions.length > 0 ? creator_subscriptions : subscription ? [subscription] : []).map((s: any) => (<option key={s.id} value={s.id}>
-                          Sub #{s.id} &bull; {s.package_name || 'Plan #' + s.package_id} ({String(s.status).toUpperCase()})
+                          {t("Sub #")}{s.id} {t("&bull")}{";"}{' '}{s.package_name || 'Plan #' + s.package_id} ({String(s.status).toUpperCase()})
                         </option>))}
                   </select>
                 </div>
@@ -1159,64 +1136,63 @@ export default function WebsiteDetailsPage({ params }: any) {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Subscription Expiration</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Subscription Expiration")}</label>
                   <input type="date" value={websiteForm.subscription_expires_at} onChange={(e: any) => setWebsiteForm({ ...websiteForm, subscription_expires_at: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
               </div>
               {websiteForm.subscription_id && (<div className="max-w-xs space-y-1 pt-2">
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Subscription Status (Developer Control)</label>
-                  <select aria-label="Form Subscription Status" value={websiteForm.subscription_status} onChange={(e: any) => setWebsiteForm({ ...websiteForm, subscription_status: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                    <option value="suspended">Suspended</option>
-                    <option value="past_due">Past Due</option>
-                    <option value="expired">Expired</option>
-                    <option value="cancelled">Cancelled</option>
+                  <select aria-label={t("Form Subscription Status")} value={websiteForm.subscription_status} onChange={(e: any) => setWebsiteForm({ ...websiteForm, subscription_status: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
+                    <option value="active">{t("Active")}</option>
+                    <option value="inactive">{t("Inactive")}</option>
+                    <option value="suspended">{t("Suspended")}</option>
+                    <option value="past_due">{t("Past Due")}</option>
+                    <option value="expired">{t("Expired")}</option>
+                    <option value="cancelled">{t("Cancelled")}</option>
                   </select>
                 </div>)}
             </div>
 
             <div className="space-y-3 pt-2">
               <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider pb-1 border-b border-slate-100 dark:border-slate-800">
-                4. Visual Branding &amp; Color Scheme
-              </h4>
+                {t("4. Visual Branding & Color Scheme")}</h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Theme Template</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Theme Template")}</label>
                   <select value={websiteForm.theme} onChange={(e: any) => setWebsiteForm({ ...websiteForm, theme: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
-                    <option value="default">Default Modern</option>
-                    <option value="academic">Academic Classic</option>
-                    <option value="minimal">Minimal Dark</option>
-                    <option value="vibrant">Vibrant Campus</option>
+                    <option value="default">{t("Default Modern")}</option>
+                    <option value="academic">{t("Academic Classic")}</option>
+                    <option value="minimal">{t("Minimal Dark")}</option>
+                    <option value="vibrant">{t("Vibrant Campus")}</option>
                   </select>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Primary Brand Color</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Primary Brand Color")}</label>
                   <div className="flex items-center gap-2">
-                    <input type="color" aria-label="Primary Brand Color Picker" value={websiteForm.primary_color || '#1e40af'} onChange={(e: any) => setWebsiteForm({ ...websiteForm, primary_color: e.target.value })} className="w-9 h-8 rounded border border-slate-300 cursor-pointer p-0.5"/>
-                    <input type="text" aria-label="Primary Brand Color Hex" value={websiteForm.primary_color} onChange={(e: any) => setWebsiteForm({ ...websiteForm, primary_color: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
+                    <input type="color" aria-label={t("Primary Brand Color Picker")} value={websiteForm.primary_color || '#1e40af'} onChange={(e: any) => setWebsiteForm({ ...websiteForm, primary_color: e.target.value })} className="w-9 h-8 rounded border border-slate-300 cursor-pointer p-0.5"/>
+                    <input type="text" aria-label={t("Primary Brand Color Hex")} value={websiteForm.primary_color} onChange={(e: any) => setWebsiteForm({ ...websiteForm, primary_color: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Secondary Brand Color</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Secondary Brand Color")}</label>
                   <div className="flex items-center gap-2">
-                    <input type="color" aria-label="Secondary Brand Color Picker" value={websiteForm.secondary_color || '#0ea5e9'} onChange={(e: any) => setWebsiteForm({ ...websiteForm, secondary_color: e.target.value })} className="w-9 h-8 rounded border border-slate-300 cursor-pointer p-0.5"/>
-                    <input type="text" aria-label="Secondary Brand Color Hex" value={websiteForm.secondary_color} onChange={(e: any) => setWebsiteForm({ ...websiteForm, secondary_color: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
+                    <input type="color" aria-label={t("Secondary Brand Color Picker")} value={websiteForm.secondary_color || '#0ea5e9'} onChange={(e: any) => setWebsiteForm({ ...websiteForm, secondary_color: e.target.value })} className="w-9 h-8 rounded border border-slate-300 cursor-pointer p-0.5"/>
+                    <input type="text" aria-label={t("Secondary Brand Color Hex")} value={websiteForm.secondary_color} onChange={(e: any) => setWebsiteForm({ ...websiteForm, secondary_color: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Logo Image URL</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Logo Image URL")}</label>
                   <input type="text" value={websiteForm.logo} onChange={(e: any) => setWebsiteForm({ ...websiteForm, logo: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Favicon URL</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Favicon URL")}</label>
                   <input type="text" value={websiteForm.favicon} onChange={(e: any) => setWebsiteForm({ ...websiteForm, favicon: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
               </div>
@@ -1224,51 +1200,50 @@ export default function WebsiteDetailsPage({ params }: any) {
 
             <div className="space-y-3 pt-2">
               <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider pb-1 border-b border-slate-100 dark:border-slate-800">
-                5. Contact Information &amp; Social Links
-              </h4>
+                {t("5. Contact Information & Social Links")}</h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Official Contact Email</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Official Contact Email")}</label>
                   <input type="email" value={websiteForm.contact_email} onChange={(e: any) => setWebsiteForm({ ...websiteForm, contact_email: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Official Contact Phone</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Official Contact Phone")}</label>
                   <input type="text" value={websiteForm.contact_phone} onChange={(e: any) => setWebsiteForm({ ...websiteForm, contact_phone: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Campus Physical Address</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Campus Physical Address")}</label>
                 <textarea rows={2} value={websiteForm.address} onChange={(e: any) => setWebsiteForm({ ...websiteForm, address: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Facebook URL</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Facebook URL")}</label>
                   <input type="text" value={websiteForm.facebook_url} onChange={(e: any) => setWebsiteForm({ ...websiteForm, facebook_url: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Twitter / X URL</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Twitter / X URL")}</label>
                   <input type="text" value={websiteForm.twitter_url} onChange={(e: any) => setWebsiteForm({ ...websiteForm, twitter_url: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Instagram URL</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Instagram URL")}</label>
                   <input type="text" value={websiteForm.instagram_url} onChange={(e: any) => setWebsiteForm({ ...websiteForm, instagram_url: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">YouTube URL</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("YouTube URL")}</label>
                   <input type="text" value={websiteForm.youtube_url} onChange={(e: any) => setWebsiteForm({ ...websiteForm, youtube_url: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">LinkedIn URL</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("LinkedIn URL")}</label>
                   <input type="text" value={websiteForm.linkedin_url} onChange={(e: any) => setWebsiteForm({ ...websiteForm, linkedin_url: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
               </div>
@@ -1278,7 +1253,7 @@ export default function WebsiteDetailsPage({ params }: any) {
               <button type="submit" disabled={saving} className="px-6 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 transition-colors min-w-[170px]">
                 {saving ? (<div className="loader loader-sm loader-white"/>) : (<>
                     <FiSave />
-                    <span>Save All Changes</span>
+                    <span>{t("Save All Changes")}</span>
                   </>)}
               </button>
             </div>
@@ -1288,22 +1263,19 @@ export default function WebsiteDetailsPage({ params }: any) {
       {activeTab === 'verification' && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-xs max-w-4xl space-y-5">
           <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Institutional Verification Data</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Institutional Verification Data")}</h3>
               <p className="text-xs text-slate-500">
-                Review and control KYC/EIIN verification documents received for this website container.
-              </p>
+                {t("Review and control KYC/EIIN verification documents received for this website container.")}</p>
             </div>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => {
                 setVerificationForm({ ...verificationForm, verification_status: 'approved' });
             }} className="px-3 py-1 rounded bg-primary hover:bg-primary text-white text-xs font-semibold cursor-pointer">
-                Set Approved
-              </button>
+                {t("Set Approved")}</button>
               <button type="button" onClick={() => {
                 setVerificationForm({ ...verificationForm, verification_status: 'rejected' });
             }} className="px-3 py-1 rounded bg-secondary hover:bg-secondary text-white text-xs font-semibold cursor-pointer">
-                Set Rejected
-              </button>
+                {t("Set Rejected")}</button>
             </div>
           </div>
 
@@ -1311,19 +1283,17 @@ export default function WebsiteDetailsPage({ params }: any) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Verification Status
-                </label>
+                  {t("Verification Status")}</label>
                 <select value={verificationForm.verification_status} onChange={(e: any) => setVerificationForm({ ...verificationForm, verification_status: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
-                  <option value="pending">Pending Review</option>
-                  <option value="approved">Approved / Verified</option>
-                  <option value="rejected">Rejected / Needs Correction</option>
+                  <option value="pending">{t("Pending Review")}</option>
+                  <option value="approved">{t("Approved / Verified")}</option>
+                  <option value="rejected">{t("Rejected / Needs Correction")}</option>
                 </select>
               </div>
 
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Creator NID Number
-                </label>
+                  {t("Creator NID Number")}</label>
                 <input type="text" value={verificationForm.creator_nid} onChange={(e: any) => setVerificationForm({ ...verificationForm, creator_nid: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
               </div>
             </div>
@@ -1331,85 +1301,73 @@ export default function WebsiteDetailsPage({ params }: any) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Creator NID Front Image URL
-                </label>
+                  {t("Creator NID Front Image URL")}</label>
                 <div className="flex items-center gap-2">
                   <input type="text" value={verificationForm.creator_nid_front_image} onChange={(e: any) => setVerificationForm({ ...verificationForm, creator_nid_front_image: e.target.value, creator_nid_url: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                   {(verificationForm.creator_nid_front_image || verificationForm.creator_nid_url) && (<a href={verificationForm.creator_nid_front_image || verificationForm.creator_nid_url} target="_blank" rel="noopener noreferrer" className="px-2.5 py-2 rounded border border-slate-200 text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:border-slate-700 shrink-0 inline-flex items-center gap-1">
-                      <FiExternalLink /> View
-                    </a>)}
+                      <FiExternalLink /> {t("View")}</a>)}
                 </div>
-                <input type="text" aria-label="Creator NID Front Public ID" value={verificationForm.creator_nid_front_image_id} onChange={(e: any) => setVerificationForm({ ...verificationForm, creator_nid_front_image_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"/>
+                <input type="text" aria-label={t("Creator NID Front Public ID")} value={verificationForm.creator_nid_front_image_id} onChange={(e: any) => setVerificationForm({ ...verificationForm, creator_nid_front_image_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"/>
               </div>
 
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Creator NID Back Image URL
-                </label>
+                  {t("Creator NID Back Image URL")}</label>
                 <div className="flex items-center gap-2">
                   <input type="text" value={verificationForm.creator_nid_back_image} onChange={(e: any) => setVerificationForm({ ...verificationForm, creator_nid_back_image: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                   {verificationForm.creator_nid_back_image && (<a href={verificationForm.creator_nid_back_image} target="_blank" rel="noopener noreferrer" className="px-2.5 py-2 rounded border border-slate-200 text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:border-slate-700 shrink-0 inline-flex items-center gap-1">
-                      <FiExternalLink /> View
-                    </a>)}
+                      <FiExternalLink /> {t("View")}</a>)}
                 </div>
-                <input type="text" aria-label="Creator NID Back Public ID" value={verificationForm.creator_nid_back_image_id} onChange={(e: any) => setVerificationForm({ ...verificationForm, creator_nid_back_image_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"/>
+                <input type="text" aria-label={t("Creator NID Back Public ID")} value={verificationForm.creator_nid_back_image_id} onChange={(e: any) => setVerificationForm({ ...verificationForm, creator_nid_back_image_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"/>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  EIIN Certificate Number
-                </label>
+                  {t("EIIN Certificate Number")}</label>
                 <input type="text" value={verificationForm.eiin_certificate} onChange={(e: any) => setVerificationForm({ ...verificationForm, eiin_certificate: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
               </div>
 
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  EIIN Certificate Image / PDF URL
-                </label>
+                  {t("EIIN Certificate Image / PDF URL")}</label>
                 <div className="flex items-center gap-2">
                   <input type="text" value={verificationForm.eiin_certificate_image} onChange={(e: any) => setVerificationForm({ ...verificationForm, eiin_certificate_image: e.target.value, eiin_certificate_url: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                   {(verificationForm.eiin_certificate_image || verificationForm.eiin_certificate_url) && (<a href={verificationForm.eiin_certificate_image || verificationForm.eiin_certificate_url} target="_blank" rel="noopener noreferrer" className="px-2.5 py-2 rounded border border-slate-200 text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:border-slate-700 shrink-0 inline-flex items-center gap-1">
-                      <FiExternalLink /> View
-                    </a>)}
+                      <FiExternalLink /> {t("View")}</a>)}
                 </div>
-                <input type="text" aria-label="EIIN Certificate Public ID" value={verificationForm.eiin_certificate_image_id} onChange={(e: any) => setVerificationForm({ ...verificationForm, eiin_certificate_image_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"/>
+                <input type="text" aria-label={t("EIIN Certificate Public ID")} value={verificationForm.eiin_certificate_image_id} onChange={(e: any) => setVerificationForm({ ...verificationForm, eiin_certificate_image_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"/>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  UGC Certificate Document URL
-                </label>
+                  {t("UGC Certificate Document URL")}</label>
                 <div className="flex items-center gap-2">
                   <input type="text" value={verificationForm.ugc_certificate} onChange={(e: any) => setVerificationForm({ ...verificationForm, ugc_certificate: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                   {verificationForm.ugc_certificate && (<a href={verificationForm.ugc_certificate} target="_blank" rel="noopener noreferrer" className="px-2.5 py-2 rounded border border-slate-200 text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:border-slate-700 shrink-0 inline-flex items-center gap-1">
-                      <FiExternalLink /> View
-                    </a>)}
+                      <FiExternalLink /> {t("View")}</a>)}
                 </div>
-                <input type="text" aria-label="UGC Certificate Public ID" value={verificationForm.ugc_certificate_id} onChange={(e: any) => setVerificationForm({ ...verificationForm, ugc_certificate_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"/>
+                <input type="text" aria-label={t("UGC Certificate Public ID")} value={verificationForm.ugc_certificate_id} onChange={(e: any) => setVerificationForm({ ...verificationForm, ugc_certificate_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"/>
               </div>
 
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Additional Certificate Document URL
-                </label>
+                  {t("Additional Certificate Document URL")}</label>
                 <div className="flex items-center gap-2">
                   <input type="text" value={verificationForm.additional_certificate} onChange={(e: any) => setVerificationForm({ ...verificationForm, additional_certificate: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                   {verificationForm.additional_certificate && (<a href={verificationForm.additional_certificate} target="_blank" rel="noopener noreferrer" className="px-2.5 py-2 rounded border border-slate-200 text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:border-slate-700 shrink-0 inline-flex items-center gap-1">
-                      <FiExternalLink /> View
-                    </a>)}
+                      <FiExternalLink /> {t("View")}</a>)}
                 </div>
-                <input type="text" aria-label="Additional Certificate Public ID" value={verificationForm.additional_certificate_id} onChange={(e: any) => setVerificationForm({ ...verificationForm, additional_certificate_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"/>
+                <input type="text" aria-label={t("Additional Certificate Public ID")} value={verificationForm.additional_certificate_id} onChange={(e: any) => setVerificationForm({ ...verificationForm, additional_certificate_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"/>
               </div>
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Official Registered Institutional Address
-              </label>
+                {t("Official Registered Institutional Address")}</label>
               <textarea rows={2} value={verificationForm.address} onChange={(e: any) => setVerificationForm({ ...verificationForm, address: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
             </div>
 
@@ -1432,43 +1390,43 @@ export default function WebsiteDetailsPage({ params }: any) {
       {activeTab === 'edit_creator' && (<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-5xl">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-xs space-y-4">
             <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Current Owner Profile</h3>
-              <p className="text-xs text-slate-500">Edit account details for current client: &ldquo;{creator?.name}&rdquo;</p>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Current Owner Profile")}</h3>
+              <p className="text-xs text-slate-500">{t("Edit account details for current client: &ldquo")}{";"}{creator?.name}{t("&rdquo")}{";"}</p>
             </div>
 
             <form onSubmit={handleSaveCreator} className="space-y-3">
               <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Full Name</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Full Name")}</label>
                 <input type="text" required value={creatorForm.name} onChange={(e: any) => setCreatorForm({ ...creatorForm, name: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Phone</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Phone")}</label>
                 <input type="text" value={creatorForm.phone} onChange={(e: any) => setCreatorForm({ ...creatorForm, phone: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">City</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("City")}</label>
                   <input type="text" value={creatorForm.city} onChange={(e: any) => setCreatorForm({ ...creatorForm, city: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Country</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Country")}</label>
                   <input type="text" value={creatorForm.country} onChange={(e: any) => setCreatorForm({ ...creatorForm, country: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Address</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Address")}</label>
                 <textarea rows={2} value={creatorForm.address} onChange={(e: any) => setCreatorForm({ ...creatorForm, address: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Account Active</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Account Active")}</label>
                 <select value={creatorForm.is_active ? 'true' : 'false'} onChange={(e: any) => setCreatorForm({ ...creatorForm, is_active: e.target.value === 'true' })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
-                  <option value="true">Active Account</option>
-                  <option value="false">Suspended / Inactive</option>
+                  <option value="true">{t("Active Account")}</option>
+                  <option value="false">{t("Suspended / Inactive")}</option>
                 </select>
               </div>
 
@@ -1476,7 +1434,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                 <button type="submit" disabled={saving} className="w-full py-2 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 transition-colors min-h-[34px]">
                   {saving ? (<div className="loader loader-sm loader-white"/>) : (<>
                       <FiSave />
-                      <span>Save Creator Details</span>
+                      <span>{t("Save Creator Details")}</span>
                     </>)}
                 </button>
               </div>
@@ -1485,25 +1443,23 @@ export default function WebsiteDetailsPage({ params }: any) {
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-xs space-y-4">
             <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Transfer Website Ownership</h3>
-              <p className="text-xs text-slate-500">Reassign this hosted website container to a different client</p>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Transfer Website Ownership")}</h3>
+              <p className="text-xs text-slate-500">{t("Reassign this hosted website container to a different client")}</p>
             </div>
 
             <div className="p-3.5 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-xs text-secondary dark:text-secondary/80 space-y-1">
-              <span className="font-semibold block">Important Notice:</span>
+              <span className="font-semibold block">{t("Important Notice")}{":"}</span>
               <p className="text-[11px] leading-relaxed">
-                Reassigning ownership moves website management permissions to the new creator account. The previous creator will no longer have access to this portal in their client dashboard.
-              </p>
+                {t("Reassigning ownership moves website management permissions to the new creator account. The previous creator will no longer have access to this portal in their client dashboard.")}</p>
             </div>
 
             <div className="space-y-3">
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Select New Owner
-                </label>
+                  {t("Select New Owner")}</label>
                 <select value={websiteForm.creator_id} onChange={(e: any) => setWebsiteForm({ ...websiteForm, creator_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
                   {creators.map((c: any) => (<option key={c.id} value={c.id}>
-                      #{c.id} {c.name} &bull; {c.email} ({c.city || 'Creator'})
+                      #{c.id} {c.name} {t("&bull")}{";"}{' '}{c.email} ({c.city || 'Creator'})
                     </option>))}
                 </select>
               </div>
@@ -1511,7 +1467,7 @@ export default function WebsiteDetailsPage({ params }: any) {
               <div className="pt-2">
                 <button type="button" disabled={saving || Number(websiteForm.creator_id) === Number(creator?.id)} onClick={handleSaveWebsite} className="w-full py-2 rounded bg-secondary hover:bg-secondary text-white text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 transition-colors">
                   <FiCheckCircle />
-                  <span>Transfer Ownership to Selected Creator</span>
+                  <span>{t("Transfer Ownership to Selected Creator")}</span>
                 </button>
               </div>
             </div>
@@ -1523,26 +1479,22 @@ export default function WebsiteDetailsPage({ params }: any) {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Backoffice Control Modules ({control_modules.length} Included)
-                </h3>
+                  Backoffice Control Modules ({control_modules.length} {t("Included")}{")"}</h3>
                 <p className="text-xs text-slate-500">
-                  Administrative and operational modules granted through the active package subscription.
-                </p>
+                  {t("Administrative and operational modules granted through the active package subscription.")}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {control_modules.length === 0 ? (<div className="col-span-full py-6 text-center text-slate-400 text-xs">
-                  No control modules attached. Link an active package subscription to entitle modules.
-                </div>) : (control_modules.map((cm: any) => (<div key={cm.id} className="p-3.5 rounded border border-primary/25 dark:border-primary bg-slate-50/60 dark:bg-slate-800/40 space-y-1">
+                  {t("No control modules attached. Link an active package subscription to entitle modules.")}</div>) : (control_modules.map((cm: any) => (<div key={cm.id} className="p-3.5 rounded border border-primary/25 dark:border-primary bg-slate-50/60 dark:bg-slate-800/40 space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-slate-900 dark:text-white">{cm.name}</span>
                       <span className="px-1.5 py-0.2 rounded text-[8px] font-bold uppercase bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80">
-                        Entitled
-                      </span>
+                        {t("Entitled")}</span>
                     </div>
                     {cm.description && (<p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">{cm.description}</p>)}
-                    <span className="text-[10px] font-mono text-slate-400 block">Path: {cm.path || cm.slug}</span>
+                    <span className="text-[10px] font-mono text-slate-400 block">{t("Path")}{":"}{' '}{cm.path || cm.slug}</span>
                   </div>)))}
             </div>
           </div>
@@ -1551,26 +1503,22 @@ export default function WebsiteDetailsPage({ params }: any) {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Front Public Home Modules ({home_modules.length} Included)
-                </h3>
+                  Front Public Home Modules ({home_modules.length} {t("Included")}{")"}</h3>
                 <p className="text-xs text-slate-500">
-                  Public landing page sections and visitor modules granted through the active package.
-                </p>
+                  {t("Public landing page sections and visitor modules granted through the active package.")}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {home_modules.length === 0 ? (<div className="col-span-full py-6 text-center text-slate-400 text-xs">
-                  No home modules attached. Link an active package subscription to entitle modules.
-                </div>) : (home_modules.map((hm: any) => (<div key={hm.id} className="p-3.5 rounded border border-primary/25 dark:border-primary bg-slate-50/60 dark:bg-slate-800/40 space-y-1">
+                  {t("No home modules attached. Link an active package subscription to entitle modules.")}</div>) : (home_modules.map((hm: any) => (<div key={hm.id} className="p-3.5 rounded border border-primary/25 dark:border-primary bg-slate-50/60 dark:bg-slate-800/40 space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-slate-900 dark:text-white">{hm.name}</span>
                       <span className="px-1.5 py-0.2 rounded text-[8px] font-bold uppercase bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80">
-                        Active
-                      </span>
+                        {t("Active")}</span>
                     </div>
                     {hm.description && (<p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">{hm.description}</p>)}
-                    <span className="text-[10px] font-mono text-slate-400 block">Path: {hm.path || hm.slug}</span>
+                    <span className="text-[10px] font-mono text-slate-400 block">{t("Path")}{":"}{' '}{hm.path || hm.slug}</span>
                   </div>)))}
             </div>
           </div>
@@ -1579,11 +1527,11 @@ export default function WebsiteDetailsPage({ params }: any) {
       {activeTab === 'billing' && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Financial &amp; Contract Ledger</h3>
-              <p className="text-xs text-slate-500">Subscription cycles, orders, and payment records tied to this container</p>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Financial & Contract Ledger")}</h3>
+              <p className="text-xs text-slate-500">{t("Subscription cycles, orders, and payment records tied to this container")}</p>
             </div>
             {subscription && (<Link href={`/developer/subscriptions/${subscription.id}`} className="px-3 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-semibold inline-flex items-center gap-1.5">
-                <span>Manage / Renew Subscription</span>
+                <span>{t("Manage / Renew Subscription")}</span>
                 <FiExternalLink />
               </Link>)}
           </div>
@@ -1592,20 +1540,19 @@ export default function WebsiteDetailsPage({ params }: any) {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 text-[10px] uppercase font-semibold">
-                  <th className="pb-2">Order ID</th>
-                  <th className="pb-2">Purchase Code</th>
-                  <th className="pb-2">Package Tier</th>
-                  <th className="pb-2">Billing Term</th>
-                  <th className="pb-2">Amount</th>
-                  <th className="pb-2">Order Status</th>
-                  <th className="pb-2">Period Dates</th>
+                  <th className="pb-2">{t("Order ID")}</th>
+                  <th className="pb-2">{t("Purchase Code")}</th>
+                  <th className="pb-2">{t("Package Tier")}</th>
+                  <th className="pb-2">{t("Billing Term")}</th>
+                  <th className="pb-2">{t("Amount")}</th>
+                  <th className="pb-2">{t("Order Status")}</th>
+                  <th className="pb-2">{t("Period Dates")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
                 {purchases.length === 0 ? (<tr>
                     <td colSpan={7} className="py-8 text-center text-slate-400">
-                      No purchase orders recorded for this container.
-                    </td>
+                      {t("No purchase orders recorded for this container.")}</td>
                   </tr>) : (purchases.map((pu: any) => (<tr key={pu.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                       <td className="py-2.5 font-mono font-medium text-slate-400">#{pu.id}</td>
                       <td className="py-2.5 font-mono text-[11px] font-medium text-slate-900 dark:text-white">
@@ -1636,15 +1583,13 @@ export default function WebsiteDetailsPage({ params }: any) {
 
       {showScheduleDeleteModal && (<div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded w-full p-5 space-y-4 shadow-xs">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Schedule 30-Day Website Deletion
-            </h3>
+              {t("Schedule 30-Day Website Deletion")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Website &quot;{website.name}&quot; will not be deleted immediately. It will be scheduled for automatic permanent deletion after 30 days. You can cancel this deletion schedule at any time before then.
+              {t("Website")}{" \""}{website.name}&quot; will not be deleted immediately. It will be scheduled for automatic permanent deletion after 30 days. You can cancel this deletion schedule at any time before then.
             </p>
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={() => setShowScheduleDeleteModal(false)} className="px-3 py-1.5 rounded border border-slate-300 text-xs text-slate-700 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" disabled={quickStatusLoading} onClick={handleDeleteWebsite} className="px-3.5 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white text-xs font-medium cursor-pointer disabled:opacity-50">
                 {quickStatusLoading ? 'Scheduling...' : 'Schedule Deletion (30 Days)'}
               </button>

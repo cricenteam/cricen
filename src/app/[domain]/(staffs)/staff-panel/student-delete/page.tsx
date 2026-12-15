@@ -4,7 +4,9 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 export default function StudentDeletePage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<any>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
@@ -116,21 +118,18 @@ export default function StudentDeletePage() {
     return (<div className="w-full space-y-4">
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
         <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
-          Student Record Deletion
-        </h1>
+          {t("Student Record Deletion")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Filter by configured academic hierarchy to securely remove duplicate, test, or purged student enrollments.
-        </p>
+          {t("Filter by configured academic hierarchy to securely remove duplicate, test, or purged student enrollments.")}</p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title="Filter Students for Removal" description="Select configured hierarchy filters to view records"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title={t("Filter Students for Removal")} description="Select configured hierarchy filters to view records"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState title="Select Academic Filters to Manage Deletion" description="Choose active filters above and click 'View Data' to review and safely delete student records."/>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState title={t("Select Academic Filters to Manage Deletion")} description="Choose active filters above and click 'View Data' to review and safely delete student records."/>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                Active Filter:
-              </span>
+                {t("Active Filter")}{":"}</span>
               {academicConfig?.use_department && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
                 {labels.department}: {filterInfo?.departmentName}
               </span>)}
@@ -143,11 +142,11 @@ export default function StudentDeletePage() {
               {academicConfig?.use_section && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                 {labels.section}: {filterInfo?.sectionName}
               </span>)}
-              <span className="text-xs text-slate-400">({filtered.length} students)</span>
+              <span className="text-xs text-slate-400">({filtered.length} {t("students")}{")"}</span>
             </div>
 
             <div className="flex items-center gap-2">
-              <input type="text" placeholder="Search reg no, roll, name..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+              <input type="text" placeholder={t("Search reg no, roll, name...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
 
               {permissions?.canDelete !== false && selectedIds.length > 0 && (<button type="button" onClick={() => confirmModal?.ids?.length === selectedIds.length && !confirmModal.student
                     ? setConfirmModal(null)
@@ -164,23 +163,18 @@ export default function StudentDeletePage() {
           {confirmModal && (<div className="bg-primary/5 border border-primary/30 rounded p-4 space-y-3 shadow-2xs mb-4">
               <div className="flex items-center justify-between border-b border-primary/20 pb-2.5">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-primary-dark dark:text-primary-light">
-                  Confirm Record Deletion
-                </h3>
+                  {t("Confirm Record Deletion")}</h3>
                 <button type="button" onClick={() => setConfirmModal(null)} className="px-2.5 py-1 text-xs rounded border border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
               </div>
 
               <p className="text-xs text-slate-700 dark:text-slate-300">
-                Are you sure you want to delete {confirmModal.count} student record(s)
-                {confirmModal.student ? ` for "${confirmModal.student.name || 'Student'}" (Reg: ${confirmModal.student.registration_no})` : ''}?
-                This will permanently remove their profile, address, guardian, and attendance entries.
-              </p>
+                {t("Are you sure you want to delete")}{' '}{confirmModal.count} student record(s)
+                {confirmModal.student ? ` for "${confirmModal.student.name || 'Student'}" (Reg: ${confirmModal.student.registration_no})` : ''}{t("? This will permanently remove their profile, address, guardian, and attendance entries.")}</p>
 
               <div className="pt-2 flex justify-end gap-2 border-t border-primary/20">
                 <button type="button" onClick={() => setConfirmModal(null)} className="px-3.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-50">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="button" onClick={handleDeleteConfirmed} disabled={deleting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50 transition">
                   {deleting ? 'Deleting...' : 'Yes, Permanently Delete'}
                 </button>
@@ -188,20 +182,19 @@ export default function StudentDeletePage() {
             </div>)}
 
           {filtered.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400">
-              No students found for the active filter criteria.
-            </div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
+              {t("No students found for the active filter criteria.")}</div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
               <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
                   <tr>
                     <th className="px-3 py-2.5 w-8">
                       <input type="checkbox" checked={students.length > 0 && selectedIds.length === students.length} onChange={toggleSelectAll} className="cursor-pointer"/>
                     </th>
-                    <th className="px-3 py-2.5">Reg No</th>
-                    <th className="px-3 py-2.5">Roll No</th>
-                    <th className="px-3 py-2.5">Student Unique ID</th>
-                    <th className="px-3 py-2.5">Student Name</th>
-                    <th className="px-3 py-2.5">Academic Scope</th>
-                    <th className="px-3 py-2.5 text-right">Actions</th>
+                    <th className="px-3 py-2.5">{t("Reg No")}</th>
+                    <th className="px-3 py-2.5">{t("Roll No")}</th>
+                    <th className="px-3 py-2.5">{t("Student Unique ID")}</th>
+                    <th className="px-3 py-2.5">{t("Student Name")}</th>
+                    <th className="px-3 py-2.5">{t("Academic Scope")}</th>
+                    <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -221,7 +214,7 @@ export default function StudentDeletePage() {
                         {s.student_unique_id}
                       </td>
                       <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
-                        {s.name || <span className="text-slate-400 italic">Not set</span>}
+                        {s.name || <span className="text-slate-400 italic">{t("Not set")}</span>}
                       </td>
                       <td className="px-3 py-2 text-slate-600 dark:text-slate-400">
                         {formatScopeCell(s)}

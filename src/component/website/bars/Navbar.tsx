@@ -117,7 +117,7 @@ const Navbar = () => {
               </Link>
             </div>
 
-            <button type="button" onClick={() => setSidebar(!sidebar)} className="md:hidden px-3 py-1 rounded-md border border-white/30 text-xs font-bold text-white hover:bg-white/15 transition-all cursor-pointer flex items-center gap-1" aria-label="Toggle Navigation Menu">
+            <button type="button" onClick={() => setSidebar(!sidebar)} className="md:hidden px-3 py-1 rounded-md border border-white/30 text-xs font-bold text-white hover:bg-white/15 transition-all cursor-pointer flex items-center gap-1" aria-label={t("Toggle Navigation Menu")}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"/>
               </svg>
@@ -174,8 +174,8 @@ const Navbar = () => {
                           <thead className="bg-slate-50/70 dark:bg-slate-900/80 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800 sticky top-0">
                             <tr>
                               <th className="py-2 px-3 font-semibold">{primaryNav.triggerLabel}</th>
-                              <th className="py-2 px-2 font-semibold">Code</th>
-                              <th className="py-2 px-3 text-right font-semibold">Details</th>
+                              <th className="py-2 px-2 font-semibold">{t("Code")}</th>
+                              <th className="py-2 px-3 text-right font-semibold">{t("Details")}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -218,20 +218,18 @@ const Navbar = () => {
             {checkAllowed('/clubs') && (
               <div className="relative h-full flex items-center group" ref={clubsRef} onMouseEnter={() => setClubsOpen(true)} onMouseLeave={() => setClubsOpen(false)}>
                 <button type="button" onClick={() => setClubsOpen(!clubsOpen)} className={dropdownTriggerClass(clubsOpen)} aria-haspopup="true" aria-expanded={clubsOpen}>
-                  <span>Clubs</span>
+                  <span>{t("Clubs")}</span>
                   <span className="text-[9px] opacity-80">▾</span>
                 </button>
 
                 {clubsOpen && (<div className="absolute top-full left-0 z-50 pt-1">
                     <div className="flex flex-col min-w-48 max-h-60 overflow-y-auto bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-1.5">
                       <Link href={tenantUrl('/clubs')} className="px-3.5 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-b border-slate-100 dark:border-slate-800">
-                        All Clubs &amp; Societies &rarr;
-                      </Link>
+                        {t("All Clubs & Societies")}{" →"}</Link>
                       {clubs && clubs.length > 0 ? (clubs.map((cl: any) => (<Link key={cl.id || cl} href={tenantUrl(`/clubs/${cl.slug || cl.id || cl}`)} className="px-3.5 py-1.5 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                             {cl.name || cl}
                           </Link>))) : (<span className="px-3.5 py-1.5 text-slate-400 text-xs italic">
-                          No clubs found
-                        </span>)}
+                          {t("No clubs found")}</span>)}
                     </div>
                   </div>)}
               </div>

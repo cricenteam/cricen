@@ -122,7 +122,7 @@ const Sidebar = () => {
       {sidebar && (<div className="fixed inset-0 z-50 md:hidden flex justify-end">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onClick={closeSidebar} aria-hidden="true"/>
 
-          <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 26, stiffness: 260 }} className="relative w-76 max-w-[85vw] h-full bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex flex-col justify-between shadow-2xl border-l border-slate-200 dark:border-slate-800 z-10" aria-label="Mobile Navigation">
+          <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 26, stiffness: 260 }} className="relative w-76 max-w-[85vw] h-full bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex flex-col justify-between shadow-2xl border-l border-slate-200 dark:border-slate-800 z-10" aria-label={t("Mobile Navigation")}>
             <div className="px-5 py-4 text-white flex items-center justify-between shadow-xs" style={{ backgroundColor: navBg }}>
               <div className="min-w-0 pr-2">
                 <h2 className="text-sm font-serif font-medium tracking-tight truncate text-white">

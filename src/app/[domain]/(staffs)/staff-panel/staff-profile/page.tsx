@@ -4,7 +4,9 @@ import TenantLoader from 'src/component/tenant/TenantLoader';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { toast } from 'react-hot-toast';
+import useTranslation from 'next-translate/useTranslation';
 export default function StaffProfilePage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [loading, setLoading] = useState<any>(true);
     const [staff, setStaff] = useState<any>(null);
@@ -39,12 +41,11 @@ export default function StaffProfilePage() {
     }
     if (!staff) {
         return (<div className="w-full p-8 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded">
-        <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Staff Profile Unavailable</h2>
-        <p className="text-xs text-slate-500 mt-1">Please ensure your session is active or log in again.</p>
+        <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t("Staff Profile Unavailable")}</h2>
+        <p className="text-xs text-slate-500 mt-1">{t("Please ensure your session is active or log in again.")}</p>
         <div className="mt-4">
           <Link href={tenantUrl('/auth/access/staff/login')} className="px-3.5 py-1.5 rounded bg-primary text-white text-xs font-semibold">
-            Go to Staff Login
-          </Link>
+            {t("Go to Staff Login")}</Link>
         </div>
       </div>);
     }
@@ -80,17 +81,17 @@ export default function StaffProfilePage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                <span>Email: <strong className="text-slate-700 dark:text-slate-200 font-medium">{staff.email}</strong></span>
-                <span>Phone: <strong className="text-slate-700 dark:text-slate-200 font-medium">{staff.number || staff.phone || 'N/A'}</strong></span>
-                {staff.username && (<span>Username: <strong className="text-slate-700 dark:text-slate-200 font-mono">@{staff.username}</strong></span>)}
-                <span>Campus: <strong className="text-slate-700 dark:text-slate-200 font-medium">{website?.name || 'Main Campus'}</strong></span>
+                <span>{t("Email")}{":"}{' '}<strong className="text-slate-700 dark:text-slate-200 font-medium">{staff.email}</strong></span>
+                <span>{t("Phone")}{":"}{' '}<strong className="text-slate-700 dark:text-slate-200 font-medium">{staff.number || staff.phone || 'N/A'}</strong></span>
+                {staff.username && (<span>{t("Username")}{":"}{' '}<strong className="text-slate-700 dark:text-slate-200 font-mono">@{staff.username}</strong></span>)}
+                <span>{t("Campus")}{":"}{' '}<strong className="text-slate-700 dark:text-slate-200 font-medium">{website?.name || 'Main Campus'}</strong></span>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <Link href="/staff-panel/staff-settings" className="px-3.5 py-2 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition shadow-xs inline-flex items-center gap-1.5">
-              <span>Edit Staff Settings</span>
+              <span>{t("Edit Staff Settings")}</span>
               <span>→</span>
             </Link>
           </div>
@@ -103,39 +104,38 @@ export default function StaffProfilePage() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider block">Pay Grade &amp; Scale</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider block">{t("Pay Grade & Scale")}</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white truncate">
               {payGrade?.name || 'Default Tier'}
             </span>
             <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
-              ${grossMonthly.toFixed(2)}/mo
-            </span>
+              ${grossMonthly.toFixed(2)}{"/"}{t("mo")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider block">Authorized Modules</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider block">{t("Authorized Modules")}</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white font-mono">
               {allowedModules.length}
             </span>
-            <span className="text-[10px] text-blue-600 dark:text-blue-400">Modules Active</span>
+            <span className="text-[10px] text-blue-600 dark:text-blue-400">{t("Modules Active")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider block">Prior Experiences</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider block">{t("Prior Experiences")}</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white font-mono">
               {experiences.length}
             </span>
-            <span className="text-[10px] text-slate-500 dark:text-slate-400">Career Records</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400">{t("Career Records")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider block">Two-Factor Security</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider block">{t("Two-Factor Security")}</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
               {staff.isTwoFactorEnabled ? 'Enabled' : 'Disabled'}
@@ -166,53 +166,52 @@ export default function StaffProfilePage() {
         {activeTab === 'overview' && (<div className="space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-                Personal Identification Dossier
-              </h2>
-              <span className="text-[11px] text-slate-400">Institutional ID: #{staff.id}</span>
+                {t("Personal Identification Dossier")}</h2>
+              <span className="text-[11px] text-slate-400">{t("Institutional ID: #")}{staff.id}</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-0.5">
-                <span className="text-[10px] uppercase font-semibold text-slate-400">Legal Full Name</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Legal Full Name")}</span>
                 <p className="font-semibold text-slate-900 dark:text-white">{staff.name || 'N/A'}</p>
               </div>
 
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-0.5">
-                <span className="text-[10px] uppercase font-semibold text-slate-400">Official Staff Email</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Official Staff Email")}</span>
                 <p className="font-semibold text-slate-900 dark:text-white">{staff.email || 'N/A'}</p>
               </div>
 
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-0.5">
-                <span className="text-[10px] uppercase font-semibold text-slate-400">Contact Telephone</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Contact Telephone")}</span>
                 <p className="font-semibold text-slate-900 dark:text-white">{staff.number || staff.phone || 'N/A'}</p>
               </div>
 
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-0.5">
-                <span className="text-[10px] uppercase font-semibold text-slate-400">Username</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Username")}</span>
                 <p className="font-semibold font-mono text-slate-900 dark:text-white">
                   {staff.username ? `@${staff.username}` : 'Not assigned'}
                 </p>
               </div>
 
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-0.5">
-                <span className="text-[10px] uppercase font-semibold text-slate-400">Date of Birth</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Date of Birth")}</span>
                 <p className="font-semibold text-slate-900 dark:text-white">
                   {staff.date_of_birth ? new Date(staff.date_of_birth).toLocaleDateString() : 'Unspecified'}
                 </p>
               </div>
 
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-0.5">
-                <span className="text-[10px] uppercase font-semibold text-slate-400">Gender</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Gender")}</span>
                 <p className="font-semibold capitalize text-slate-900 dark:text-white">{staff.gender || 'Unspecified'}</p>
               </div>
 
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-0.5">
-                <span className="text-[10px] uppercase font-semibold text-slate-400">Blood Group</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Blood Group")}</span>
                 <p className="font-semibold text-slate-900 dark:text-white">{staff.blood_group || 'Unspecified'}</p>
               </div>
 
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-0.5">
-                <span className="text-[10px] uppercase font-semibold text-slate-400">Nationality</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Nationality")}</span>
                 <p className="font-semibold text-slate-900 dark:text-white">{staff.nationality || 'Unspecified'}</p>
               </div>
 
@@ -223,7 +222,7 @@ export default function StaffProfilePage() {
             </div>
 
             <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-1 text-xs">
-              <span className="text-[10px] uppercase font-semibold text-slate-400">Residential Address</span>
+              <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Residential Address")}</span>
               <p className="text-slate-800 dark:text-slate-200 leading-relaxed">{staff.address || 'No residential address configured.'}</p>
             </div>
           </div>)}
@@ -231,58 +230,53 @@ export default function StaffProfilePage() {
         {activeTab === 'compensation' && (<div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-                Institutional Pay Scale &amp; Remuneration
-              </h2>
-              <span className="text-[10px] font-mono text-slate-400">Scale Code: G-{payGrade?.id || 'N/A'}</span>
+                {t("Institutional Pay Scale & Remuneration")}</h2>
+              <span className="text-[10px] font-mono text-slate-400">{t("Scale Code: G")}{"-"}{payGrade?.id || 'N/A'}</span>
             </div>
 
             {payGrade ? (<div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-1">
-                  <span className="text-[10px] uppercase font-semibold text-slate-400">Assigned Grade</span>
+                  <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Assigned Grade")}</span>
                   <p className="text-base font-bold text-slate-900 dark:text-white">{payGrade.name}</p>
-                  <p className="text-[10px] text-slate-500">Official institutional pay band</p>
+                  <p className="text-[10px] text-slate-500">{t("Official institutional pay band")}</p>
                 </div>
 
                 <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-1">
-                  <span className="text-[10px] uppercase font-semibold text-slate-400">Basic Monthly Base</span>
+                  <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Basic Monthly Base")}</span>
                   <p className="text-base font-mono font-bold text-slate-900 dark:text-white">${basicSalary.toFixed(2)}</p>
-                  <p className="text-[10px] text-slate-500">Contractual monthly base salary</p>
+                  <p className="text-[10px] text-slate-500">{t("Contractual monthly base salary")}</p>
                 </div>
 
                 <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 space-y-1">
-                  <span className="text-[10px] uppercase font-semibold text-slate-400">Allowances &amp; Benefits</span>
+                  <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Allowances & Benefits")}</span>
                   <p className="text-base font-mono font-bold text-slate-900 dark:text-white">${allowance.toFixed(2)}</p>
-                  <p className="text-[10px] text-slate-500">Medical, transport &amp; utility allowances</p>
+                  <p className="text-[10px] text-slate-500">{t("Medical, transport & utility allowances")}</p>
                 </div>
               </div>) : (<div className="p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 rounded text-xs text-amber-800 dark:text-amber-300">
-                No formal pay grade has been associated with this staff member yet. Campus administration can assign an official pay grade from the operations roster.
-              </div>)}
+                {t("No formal pay grade has been associated with this staff member yet. Campus administration can assign an official pay grade from the operations roster.")}</div>)}
           </div>)}
 
         {activeTab === 'permissions' && (<div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-                  Operational Module Authorization Matrix
-                </h2>
+                  {t("Operational Module Authorization Matrix")}</h2>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Granular control over operational desks and campus facilities based on your subscription package.
-                </p>
+                  {t("Granular control over operational desks and campus facilities based on your subscription package.")}</p>
               </div>
             </div>
 
             {permissionKeys.length === 0 ? (<div className="p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-500 text-center py-8">
-                No explicit module overrides found. This staff account operates with default administrative desk access.
-              </div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
+                {t("No explicit module overrides found. This staff account operates with default administrative desk access.")}</div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
                 <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
                   <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
                     <tr>
-                      <th className="px-3 py-2.5">Module Name</th>
-                      <th className="px-3 py-2.5">Module Slug</th>
+                      <th className="px-3 py-2.5">{t("Module Name")}</th>
+                      <th className="px-3 py-2.5">{t("Module Slug")}</th>
                       <th className="px-3 py-2.5 text-center">View (Read)</th>
-                      <th className="px-3 py-2.5 text-center">Create</th>
-                      <th className="px-3 py-2.5 text-center">Edit / Update</th>
-                      <th className="px-3 py-2.5 text-center">Delete</th>
+                      <th className="px-3 py-2.5 text-center">{t("Create")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("Edit / Update")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("Delete")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -325,19 +319,15 @@ export default function StaffProfilePage() {
         {activeTab === 'experiences' && (<div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-                Professional Experience Records
-              </h2>
+                {t("Professional Experience Records")}</h2>
               <Link href="/staff-panel/staff-settings" className="text-xs font-semibold text-primary hover:underline">
-                + Add or Update Records
-              </Link>
+                {"+ "}{t("Add or Update Records")}</Link>
             </div>
 
             {experiences.length === 0 ? (<div className="p-6 text-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-500">
-                No past professional employment records have been added to your profile.
-                <div className="mt-2">
+                {t("No past professional employment records have been added to your profile.")}<div className="mt-2">
                   <Link href="/staff-panel/staff-settings" className="font-semibold text-primary hover:underline">
-                    Click here to add your employment history in Staff Settings →
-                  </Link>
+                    {t("Click here to add your employment history in Staff Settings")}{" →"}</Link>
                 </div>
               </div>) : (<div className="space-y-3">
                 {experiences.map((exp: any, idx: any) => (<div key={exp.id || idx} className="p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded space-y-1.5 text-xs">
@@ -362,9 +352,8 @@ export default function StaffProfilePage() {
         {activeTab === 'sessions' && (<div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-                Active Staff Device Sessions
-              </h2>
-              <span className="text-[10px] text-slate-400">Total Active: {activeSessions.length}</span>
+                {t("Active Staff Device Sessions")}</h2>
+              <span className="text-[10px] text-slate-400">{t("Total Active")}{":"}{' '}{activeSessions.length}</span>
             </div>
 
             <div className="space-y-2">
@@ -375,14 +364,13 @@ export default function StaffProfilePage() {
                         {sess.ip_address || '127.0.0.1'}
                       </span>
                       {sess.is_current_session && (<span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                          Current Device
-                        </span>)}
+                          {t("Current Device")}</span>)}
                     </div>
                     <p className="text-[11px] text-slate-500 truncate max-w-md">{sess.user_agent || 'Standard Web Browser'}</p>
                   </div>
 
                   <div className="text-[10px] font-mono text-slate-400 shrink-0 sm:text-right">
-                    <span>Last active: {sess.last_active_at ? new Date(sess.last_active_at).toLocaleString() : 'Just now'}</span>
+                    <span>{t("Last active")}{":"}{' '}{sess.last_active_at ? new Date(sess.last_active_at).toLocaleString() : 'Just now'}</span>
                   </div>
                 </div>))}
             </div>

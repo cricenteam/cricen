@@ -3,6 +3,7 @@ import { useState, useEffect, useContext, useMemo } from 'react';
 import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 
 function getModulePermissions(user: any, moduleKey: any) {
   if (!user) {
@@ -37,6 +38,7 @@ function getModulePermissions(user: any, moduleKey: any) {
 }
 
 export default function DeveloperPromosPage() {
+  const { t } = useTranslation('common');
   const { user } = useContext<any>(Context) || {};
   const { canView, canCreate, canEdit, canDelete } = getModulePermissions(user, [
     'promos',
@@ -394,17 +396,15 @@ export default function DeveloperPromosPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Permission Required</h2>
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Permission Required")}</h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            Your developer role does not have viewing permissions for the Promos &amp; Discounts module. Contact a super administrator to request access.
-          </p>
+            {t("Your developer role does not have viewing permissions for the Promos & Discounts module. Contact a super administrator to request access.")}</p>
           <div className="pt-2">
             <Link
               href="/developer"
               className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors"
             >
-              Return to Overview
-            </Link>
+              {t("Return to Overview")}</Link>
           </div>
         </div>
       </div>
@@ -417,20 +417,16 @@ export default function DeveloperPromosPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-              Promotions &amp; Discounts Management
-            </h1>
+              {t("Promotions & Discounts Management")}</h1>
             <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
-              Marketing
-            </span>
+              {t("Marketing")}</span>
             {!canCreate && !canEdit && !canDelete && (
               <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
-                Read-Only
-              </span>
+                {t("Read-Only")}</span>
             )}
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Configure promotional voucher codes, percentage discounts, creator redemption limits, and monitor checkout usages.
-          </p>
+            {t("Configure promotional voucher codes, percentage discounts, creator redemption limits, and monitor checkout usages.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -439,16 +435,14 @@ export default function DeveloperPromosPage() {
             onClick={fetchPromosData}
             className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors cursor-pointer"
           >
-            Refresh
-          </button>
+            {t("Refresh")}</button>
           {canCreate && (
             <button
               type="button"
               onClick={openCreateModal}
               className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 font-medium text-xs transition-colors cursor-pointer"
             >
-              New Promo
-            </button>
+              {t("New Promo")}</button>
           )}
         </div>
       </div>
@@ -468,52 +462,47 @@ export default function DeveloperPromosPage() {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
           <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
-            Total Campaigns
-          </div>
+            {t("Total Campaigns")}</div>
           <div className="text-base font-semibold text-slate-900 dark:text-white mt-1">
             {stats.totalPromos ?? promos.length}
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">All registered codes</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{t("All registered codes")}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
           <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
-            Active Codes
-          </div>
+            {t("Active Codes")}</div>
           <div className="text-base font-semibold text-primary dark:text-primary mt-1">
             {stats.activePromos ?? promos.filter((p) => p.is_active).length}
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Redeemable at checkout</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{t("Redeemable at checkout")}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
           <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
-            Public Offers
-          </div>
+            {t("Public Offers")}</div>
           <div className="text-base font-semibold text-primary dark:text-primary mt-1">
             {stats.publicPromos ?? promos.filter((p) => p.is_public).length}
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Homepage sliders</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{t("Homepage sliders")}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
           <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
-            Total Usages
-          </div>
+            {t("Total Usages")}</div>
           <div className="text-base font-semibold text-secondary dark:text-secondary mt-1">
             {stats.totalUsages ?? usages.length}
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Checkout redemptions</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{t("Checkout redemptions")}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 col-span-2 sm:col-span-1">
           <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
-            Discount Granted
-          </div>
+            {t("Discount Granted")}</div>
           <div className="text-base font-semibold text-secondary dark:text-secondary mt-1 font-mono">
             ৳{Number(stats.totalDiscountGranted || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Total creator savings</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{t("Total creator savings")}</p>
         </div>
       </div>
 
@@ -547,8 +536,7 @@ export default function DeveloperPromosPage() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div className="flex-1 max-w-md">
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                Search Promo Campaigns
-              </label>
+                {t("Search Promo Campaigns")}</label>
               <input
                 type="text"
                 value={searchTerm}
@@ -560,53 +548,50 @@ export default function DeveloperPromosPage() {
             <div className="flex flex-wrap items-center gap-2 self-end">
               <div>
                 <label className="block text-[10px] font-semibold text-slate-400 mb-0.5">
-                  Visibility
-                </label>
+                  {t("Visibility")}</label>
                 <select
                   value={visibilityFilter}
                   onChange={(e) => setVisibilityFilter(e.target.value)}
                   className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
                 >
-                  <option value="ALL">All Visibility</option>
-                  <option value="PUBLIC">Public Only</option>
-                  <option value="PRIVATE">Private Only</option>
+                  <option value="ALL">{t("All Visibility")}</option>
+                  <option value="PUBLIC">{t("Public Only")}</option>
+                  <option value="PRIVATE">{t("Private Only")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-[10px] font-semibold text-slate-400 mb-0.5">
-                  Status
-                </label>
+                  {t("Status")}</label>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
                   className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
                 >
-                  <option value="ALL">All Statuses</option>
-                  <option value="ACTIVE">Active Only</option>
-                  <option value="INACTIVE">Inactive Only</option>
+                  <option value="ALL">{t("All Statuses")}</option>
+                  <option value="ACTIVE">{t("Active Only")}</option>
+                  <option value="INACTIVE">{t("Inactive Only")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-[10px] font-semibold text-slate-400 mb-0.5">
-                  Sort By
-                </label>
+                  {t("Sort By")}</label>
                 <select
                   value={sortOrder}
                   onChange={(e) => setSortOrder(e.target.value)}
                   className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
                 >
-                  <option value="NEWEST">Newest First</option>
-                  <option value="DISCOUNT_DESC">Discount: High to Low</option>
-                  <option value="DISCOUNT_ASC">Discount: Low to High</option>
-                  <option value="MOST_USED">Most Usages</option>
+                  <option value="NEWEST">{t("Newest First")}</option>
+                  <option value="DISCOUNT_DESC">{t("Discount: High to Low")}</option>
+                  <option value="DISCOUNT_ASC">{t("Discount: Low to High")}</option>
+                  <option value="MOST_USED">{t("Most Usages")}</option>
                   <option value="NAME_ASC">Name (A-Z)</option>
                 </select>
               </div>
 
               <div className="text-xs text-slate-500 font-medium pl-1 hidden sm:block whitespace-nowrap pt-4">
-                {filteredPromos.length} of {promos.length}
+                {filteredPromos.length} {t("of")}{' '}{promos.length}
               </div>
             </div>
           </div>
@@ -615,14 +600,14 @@ export default function DeveloperPromosPage() {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
-                  <th className="pb-2 whitespace-nowrap">Coupon Code</th>
-                  <th className="pb-2 whitespace-nowrap">Campaign Name</th>
-                  <th className="pb-2 whitespace-nowrap">Discount</th>
-                  <th className="pb-2 whitespace-nowrap">Usages / Limit</th>
-                  <th className="pb-2 whitespace-nowrap">Visibility</th>
-                  <th className="pb-2 whitespace-nowrap">Status</th>
-                  <th className="pb-2 whitespace-nowrap">Validity Period</th>
-                  <th className="pb-2 text-right whitespace-nowrap">Actions</th>
+                  <th className="pb-2 whitespace-nowrap">{t("Coupon Code")}</th>
+                  <th className="pb-2 whitespace-nowrap">{t("Campaign Name")}</th>
+                  <th className="pb-2 whitespace-nowrap">{t("Discount")}</th>
+                  <th className="pb-2 whitespace-nowrap">{t("Usages / Limit")}</th>
+                  <th className="pb-2 whitespace-nowrap">{t("Visibility")}</th>
+                  <th className="pb-2 whitespace-nowrap">{t("Status")}</th>
+                  <th className="pb-2 whitespace-nowrap">{t("Validity Period")}</th>
+                  <th className="pb-2 text-right whitespace-nowrap">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -635,8 +620,7 @@ export default function DeveloperPromosPage() {
                 ) : filteredPromos.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-12 text-center text-slate-400 text-xs font-normal">
-                      No promo campaigns found matching your criteria.
-                    </td>
+                      {t("No promo campaigns found matching your criteria.")}</td>
                   </tr>
                 ) : (
                   filteredPromos.map((promo) => {
@@ -655,7 +639,7 @@ export default function DeveloperPromosPage() {
                               type="button"
                               onClick={() => handleCopyCode(promo.code)}
                               className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                              title="Copy code"
+                              title={t("Copy code")}
                             >
                               {isCopied ? (
                                 <svg className="w-3.5 h-3.5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -683,17 +667,14 @@ export default function DeveloperPromosPage() {
 
                         <td className="py-2.5">
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary border border-primary/25 dark:border-primary">
-                            {promo.discount_percentage}% OFF
-                          </span>
+                            {promo.discount_percentage}{"% "}{t("OFF")}</span>
                         </td>
 
                         <td className="py-2.5">
                           <div className="font-semibold text-slate-800 dark:text-slate-200">
-                            {usagesCount} redeemed
-                          </div>
+                            {usagesCount} {t("redeemed")}</div>
                           <div className="text-[10px] text-slate-400">
-                            Max {promo.max_uses_per_creator || 1}/creator
-                            {promo.max_total_uses ? ` • Cap: ${promo.max_total_uses}` : ''}
+                            {t("Max")}{' '}{promo.max_uses_per_creator || 1}{"/"}{t("creator")}{promo.max_total_uses ? ` • Cap: ${promo.max_total_uses}` : ''}
                           </div>
                         </td>
 
@@ -739,8 +720,7 @@ export default function DeveloperPromosPage() {
                           </div>
                           {isExpired && (
                             <span className="inline-block text-[9px] font-semibold text-secondary dark:text-secondary">
-                              Expired
-                            </span>
+                              {t("Expired")}</span>
                           )}
                         </td>
 
@@ -752,8 +732,7 @@ export default function DeveloperPromosPage() {
                                 onClick={() => openEditModal(promo)}
                                 className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
                               >
-                                Edit
-                              </button>
+                                {t("Edit")}</button>
                             )}
                             {canDelete && (
                               <button
@@ -761,8 +740,7 @@ export default function DeveloperPromosPage() {
                                 onClick={() => setDeleteConfirmModal(promo)}
                                 className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer"
                               >
-                                Delete
-                              </button>
+                                {t("Delete")}</button>
                             )}
                           </div>
                         </td>
@@ -781,8 +759,7 @@ export default function DeveloperPromosPage() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div className="flex-1 max-w-md">
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                Search Creator, Invoice, or Coupon
-              </label>
+                {t("Search Creator, Invoice, or Coupon")}</label>
               <input
                 type="text"
                 value={usagesSearchTerm}
@@ -794,14 +771,13 @@ export default function DeveloperPromosPage() {
             <div className="flex items-center gap-2 self-end">
               <div>
                 <label className="block text-[10px] font-semibold text-slate-400 mb-0.5">
-                  Filter by Promo Code
-                </label>
+                  {t("Filter by Promo Code")}</label>
                 <select
                   value={usagesPromoFilter}
                   onChange={(e) => setUsagesPromoFilter(e.target.value)}
                   className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
                 >
-                  <option value="ALL">All Promo Codes</option>
+                  <option value="ALL">{t("All Promo Codes")}</option>
                   {distinctPromoCodes.map((code) => (
                     <option key={code} value={code}>
                       {code}
@@ -811,7 +787,7 @@ export default function DeveloperPromosPage() {
               </div>
 
               <div className="text-xs text-slate-500 font-medium pl-1 hidden sm:block whitespace-nowrap pt-4">
-                {filteredUsages.length} of {usages.length}
+                {filteredUsages.length} {t("of")}{' '}{usages.length}
               </div>
             </div>
           </div>
@@ -820,12 +796,12 @@ export default function DeveloperPromosPage() {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
-                  <th className="pb-2 whitespace-nowrap">ID / Timestamp</th>
-                  <th className="pb-2 whitespace-nowrap">Promo Applied</th>
-                  <th className="pb-2 whitespace-nowrap">Creator Details</th>
-                  <th className="pb-2 whitespace-nowrap">Invoice Reference</th>
-                  <th className="pb-2 whitespace-nowrap">Payment Total</th>
-                  <th className="pb-2 text-right whitespace-nowrap">Discount Granted</th>
+                  <th className="pb-2 whitespace-nowrap">{t("ID / Timestamp")}</th>
+                  <th className="pb-2 whitespace-nowrap">{t("Promo Applied")}</th>
+                  <th className="pb-2 whitespace-nowrap">{t("Creator Details")}</th>
+                  <th className="pb-2 whitespace-nowrap">{t("Invoice Reference")}</th>
+                  <th className="pb-2 whitespace-nowrap">{t("Payment Total")}</th>
+                  <th className="pb-2 text-right whitespace-nowrap">{t("Discount Granted")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -838,8 +814,7 @@ export default function DeveloperPromosPage() {
                 ) : filteredUsages.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-12 text-center text-slate-400 text-xs font-normal">
-                      No promo redemptions found.
-                    </td>
+                      {t("No promo redemptions found.")}</td>
                   </tr>
                 ) : (
                   filteredUsages.map((usage) => (
@@ -859,8 +834,7 @@ export default function DeveloperPromosPage() {
                             {usage.promo_code}
                           </span>
                           <span className="text-[10px] font-semibold text-primary dark:text-primary">
-                            {usage.discount_percentage}% OFF
-                          </span>
+                            {usage.discount_percentage}{"% "}{t("OFF")}</span>
                         </div>
                         {usage.promo_name && (
                           <div className="text-[10px] text-slate-400 truncate max-w-xs mt-0.5">
@@ -889,7 +863,7 @@ export default function DeveloperPromosPage() {
                             {usage.invoice_no}
                           </span>
                         ) : (
-                          <span className="text-slate-400 italic">No invoice linked</span>
+                          <span className="text-slate-400 italic">{t("No invoice linked")}</span>
                         )}
                       </td>
 
@@ -923,8 +897,7 @@ export default function DeveloperPromosPage() {
                   {editingPromo ? 'Edit Promo Campaign' : 'Create New Promo Code'}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Configure discount percentages, usage caps, and activation rules.
-                </p>
+                  {t("Configure discount percentages, usage caps, and activation rules.")}</p>
               </div>
               <button
                 type="button"
@@ -945,8 +918,7 @@ export default function DeveloperPromosPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Campaign Name
-                  </label>
+                    {t("Campaign Name")}</label>
                   <input
                     type="text"
                     required
@@ -958,8 +930,7 @@ export default function DeveloperPromosPage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Promo Coupon Code
-                  </label>
+                    {t("Promo Coupon Code")}</label>
                   <input
                     type="text"
                     required
@@ -973,8 +944,7 @@ export default function DeveloperPromosPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Campaign Description
-                </label>
+                  {t("Campaign Description")}</label>
                 <textarea
                   rows={2}
                   value={formData.description}
@@ -1002,8 +972,7 @@ export default function DeveloperPromosPage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Max Uses Per Creator
-                  </label>
+                    {t("Max Uses Per Creator")}</label>
                   <input
                     type="number"
                     min="1"
@@ -1031,8 +1000,7 @@ export default function DeveloperPromosPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Start Date
-                  </label>
+                    {t("Start Date")}</label>
                   <input
                     type="date"
                     value={formData.start_date}
@@ -1064,11 +1032,9 @@ export default function DeveloperPromosPage() {
                   />
                   <div>
                     <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">
-                      Public Visibility
-                    </span>
+                      {t("Public Visibility")}</span>
                     <span className="text-[10px] text-slate-500 block">
-                      Feature this coupon code on the public homepage banner and marketing offers.
-                    </span>
+                      {t("Feature this coupon code on the public homepage banner and marketing offers.")}</span>
                   </div>
                 </label>
 
@@ -1081,11 +1047,9 @@ export default function DeveloperPromosPage() {
                   />
                   <div>
                     <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">
-                      Active Campaign
-                    </span>
+                      {t("Active Campaign")}</span>
                     <span className="text-[10px] text-slate-500 block">
-                      Enable this coupon code to be redeemed by creators during checkout.
-                    </span>
+                      {t("Enable this coupon code to be redeemed by creators during checkout.")}</span>
                   </div>
                 </label>
               </div>
@@ -1096,8 +1060,7 @@ export default function DeveloperPromosPage() {
                   onClick={() => setShowModal(false)}
                   className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
                 >
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={isSaving}
@@ -1113,23 +1076,20 @@ export default function DeveloperPromosPage() {
       {deleteConfirmModal && (
         <div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded w-full p-5 space-y-3 shadow-xs">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Confirm Delete Promo Code
-            </h3>
+              {t("Confirm Delete Promo Code")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Are you sure you want to permanently delete the promo coupon{' '}
+              {t("Are you sure you want to permanently delete the promo coupon")}{' '}
               <span className="font-mono font-bold text-slate-900 dark:text-white">
                 "{deleteConfirmModal.code}"
               </span>
-              ? This action cannot be reversed.
-            </p>
+              {t("? This action cannot be reversed.")}</p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setDeleteConfirmModal(null)}
                 className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
               >
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button
                 type="button"
                 disabled={isDeleting}

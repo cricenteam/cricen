@@ -187,11 +187,11 @@ export default function DeveloperSidebar({ isOpen, onClose, currentUser = null }
     return (<>
       <div className={`fixed inset-0 bg-black/40 z-50 md:hidden transition-opacity ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`} onClick={onClose} aria-hidden="true"/>
 
-      <aside className={`fixed top-0 left-0 bottom-0 w-64 max-w-[80vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-50 md:hidden flex flex-col justify-between shadow-sm transition-transform duration-200 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`} aria-label="Developer Mobile Navigation">
+      <aside className={`fixed top-0 left-0 bottom-0 w-64 max-w-[80vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-50 md:hidden flex flex-col justify-between shadow-sm transition-transform duration-200 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`} aria-label={t("Developer Mobile Navigation")}>
         {navContent}
       </aside>
 
-      <aside className="hidden md:flex md:w-56 md:flex-col md:shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-screen sticky top-0 z-30" aria-label="Developer Desktop Navigation">
+      <aside className="hidden md:flex md:w-56 md:flex-col md:shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-screen sticky top-0 z-30" aria-label={t("Developer Desktop Navigation")}>
         {navContent}
       </aside>
     </>);

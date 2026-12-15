@@ -21,6 +21,7 @@ import TeacherCard from 'src/component/website/cards/TeacherCard';
 import AwardCard from 'src/component/website/cards/AwardCard';
 import ClubCard from 'src/component/website/cards/ClubCard';
 import { FiArrowRight, FiCheck, FiChevronDown, FiBookOpen, FiDownload, FiGlobe, FiMail, FiMapPin, FiMonitor, FiPhone } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 function useSafeTenantSite() {
     const ctx = useContext<any>(TenantWebsiteContext);
@@ -1253,6 +1254,7 @@ export const DynamicClubsBlock = createDynamicFeedBlock({
 });
 
 function DynamicCourseItemCard({ course, site, cardStyleInfo }: any) {
+  const { t: __t } = useTranslation('common');
     const storedCard = useStoredThemeCard('course', course, course ? `/courses/${course.slug || course.id}` : undefined);
     if (storedCard) return <>{storedCard}</>;
     return (
@@ -1276,7 +1278,7 @@ function DynamicCourseItemCard({ course, site, cardStyleInfo }: any) {
                     </h3>
                     {(course.primary_teacher_name || course.instructor_name) && (
                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                            Instructor: {course.primary_teacher_name || course.instructor_name}
+                            {__t("Instructor")}{":"}{' '}{course.primary_teacher_name || course.instructor_name}
                         </p>
                     )}
                 </div>
@@ -1287,7 +1289,7 @@ function DynamicCourseItemCard({ course, site, cardStyleInfo }: any) {
                         ? 'Free'
                         : `${course.currency_symbol || course.currency_code || course.currency || 'BDT'} ${Number(course.price).toLocaleString()}`}
                 </span>
-                <span className="text-primary">View Course &rarr;</span>
+                <span className="text-primary">{__t("View Course")}{" →"}</span>
             </div>
         </Link>
     );
@@ -1403,6 +1405,7 @@ export const FaqItemBlock: ComponentConfig<any> = {
 };
 
 function FaqSingleItemRenderer({ puck, question, answer, defaultOpen = false, bgColor = '', textColor = '', borderColor = '', ...layoutProps }: any) {
+  const { t: __t } = useTranslation('common');
     const [open, setOpen] = useState<boolean>(Boolean(defaultOpen));
     const cardStyleInfo = useThemeCardStyle();
     const box = resolveTailwindBoxStyle({ bgColor, textColor, borderColor });
@@ -1422,7 +1425,7 @@ function FaqSingleItemRenderer({ puck, question, answer, defaultOpen = false, bg
                 className="w-full px-5 py-4 flex items-center justify-between text-left gap-4 cursor-pointer"
             >
                 <span className="text-sm font-semibold text-slate-900 dark:text-white flex-1">
-                    <InlinePuckText nodeId={puck?.id} propKey="question" rawValue={question || ''} isEditing={isEditing} placeholder="FAQ Question" />
+                    <InlinePuckText nodeId={puck?.id} propKey="question" rawValue={question || ''} isEditing={isEditing} placeholder={__t("FAQ Question")} />
                 </span>
                 <button
                     type="button"
@@ -1431,14 +1434,14 @@ function FaqSingleItemRenderer({ puck, question, answer, defaultOpen = false, bg
                         setOpen((v) => !v);
                     }}
                     className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
-                    aria-label="Toggle Answer"
+                    aria-label={__t("Toggle Answer")}
                 >
                     <FiChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
                 </button>
             </div>
             {(open || isEditing) && (
                 <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-3">
-                    <InlinePuckText nodeId={puck?.id} propKey="answer" rawValue={answer || ''} isEditing={isEditing} multiline placeholder="Write FAQ answer..." />
+                    <InlinePuckText nodeId={puck?.id} propKey="answer" rawValue={answer || ''} isEditing={isEditing} multiline placeholder={__t("Write FAQ answer...")} />
                 </div>
             )}
         </div>
@@ -1787,6 +1790,7 @@ function DesktopAppDownloadRenderer({
     tailwindClasses = '',
     ...layoutProps
 }: any) {
+  const { t: __t } = useTranslation('common');
     const site = useSafeTenantSite();
     const cardStyleInfo = useThemeCardStyle();
     const isEditing = Boolean(puck?.isEditing);
@@ -1897,7 +1901,7 @@ function DesktopAppDownloadRenderer({
                                     propKey="downloadButtonLabel"
                                     rawValue={downloadButtonLabel}
                                     isEditing={isEditing}
-                                    placeholder="Download Windows App (.exe)"
+                                    placeholder={__t("Download Windows App (.exe)")}
                                 />
                             </span>
                         </a>
@@ -1908,9 +1912,8 @@ function DesktopAppDownloadRenderer({
 
                     {showPlatformNote && (
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 text-left leading-relaxed">
-                            Runs on Windows 10 / 11 (x64 &amp; x86) using built-in Microsoft Edge / Chromium WebView. Double-click the downloaded{' '}
-                            <code className="font-mono text-[10px] px-1 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">.exe</code> to open directly.
-                        </p>
+                            {__t("Runs on Windows 10 / 11 (x64 & x86) using built-in Microsoft Edge / Chromium WebView. Double-click the downloaded")}{' '}
+                            <code className="font-mono text-[10px] px-1 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">.exe</code> {__t("to open directly.")}</p>
                     )}
                 </div>
             </div>

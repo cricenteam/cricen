@@ -2,7 +2,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 export default function OfficerLibraryShelvesPage() {
+  const { t } = useTranslation('common');
     const { tenantUrl, getApiEndpoint } = useTenantWebsite();
     const [shelves, setShelves] = useState<any>([]);
     const [metrics, setMetrics] = useState<any>({});
@@ -185,69 +187,61 @@ export default function OfficerLibraryShelvesPage() {
         <div>
           <div className="flex items-center gap-2">
             <Link href={tenantUrl('/officer/library')} className="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
-              ← Officer Library
-            </Link>
+              {"← "}{t("Officer Library")}</Link>
             <span className="text-slate-300 dark:text-slate-700">•</span>
-            <span className="text-xs font-semibold text-slate-900 dark:text-white">Book Shelves</span>
+            <span className="text-xs font-semibold text-slate-900 dark:text-white">{t("Book Shelves")}</span>
           </div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white mt-1">
-            Officer Book Shelves &amp; Racks Desk
-          </h1>
+            {t("Officer Book Shelves & Racks Desk")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Configure library bookshelf racks, assign floor/room locations, set physical capacities, and inspect books placed on each rack.
-          </p>
+            {t("Configure library bookshelf racks, assign floor/room locations, set physical capacities, and inspect books placed on each rack.")}</p>
         </div>
         <button onClick={handleOpenAdd} className="px-3.5 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer self-start sm:self-auto shadow-2xs">
-          + Add Shelf Rack
-        </button>
+          {"+ "}{t("Add Shelf Rack")}</button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Total Shelf Racks
-          </p>
+            {t("Total Shelf Racks")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">
               {metrics.total_shelves || shelves.length}
             </span>
-            <span className="text-[10px] font-medium text-slate-500">Storage Units</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Storage Units")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Total Capacity
-          </p>
+            {t("Total Capacity")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.total_capacity || 0}
             </span>
-            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Total volume slots</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">{t("Total volume slots")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Placed Books
-          </p>
+            {t("Placed Books")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-secondary-dark dark:text-secondary-light font-mono">
               {metrics.total_books_on_shelves ?? metrics.total_books_placed ?? 0}
             </span>
-            <span className="text-[10px] font-medium text-secondary-dark dark:text-secondary-light">Occupied volume slots</span>
+            <span className="text-[10px] font-medium text-secondary-dark dark:text-secondary-light">{t("Occupied volume slots")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Remaining Available Space
-          </p>
+            {t("Remaining Available Space")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary-dark dark:text-primary-light font-mono">
               {metrics.remaining_capacity ?? Math.max(0, (metrics.total_capacity || 0) - (metrics.total_books_on_shelves || 0))}
             </span>
-            <span className="text-[10px] font-medium text-primary-dark dark:text-primary-light">Slots open</span>
+            <span className="text-[10px] font-medium text-primary-dark dark:text-primary-light">{t("Slots open")}</span>
           </div>
         </div>
       </div>
@@ -257,8 +251,7 @@ export default function OfficerLibraryShelvesPage() {
                 : 'bg-primary/10 text-primary-dark border-primary/30 dark:text-primary-light'}`}>
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} className="text-[10px] font-semibold underline ml-2 cursor-pointer">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs space-y-3">
@@ -269,14 +262,13 @@ export default function OfficerLibraryShelvesPage() {
 
           <div className="flex items-center gap-2">
             <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Shelves</option>
-              <option value="active">Active Only</option>
-              <option value="inactive">Inactive Only</option>
+              <option value="all">{t("All Shelves")}</option>
+              <option value="active">{t("Active Only")}</option>
+              <option value="inactive">{t("Inactive Only")}</option>
             </select>
 
             <button onClick={loadShelves} className="px-2.5 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-              Refresh
-            </button>
+              {t("Refresh")}</button>
           </div>
         </div>
 
@@ -284,13 +276,13 @@ export default function OfficerLibraryShelvesPage() {
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="px-3 py-2">Shelf Rack &amp; Code</th>
-                <th className="px-3 py-2">Location</th>
-                <th className="px-3 py-2 text-center">Occupancy &amp; Bar</th>
-                <th className="px-3 py-2 text-center">Titles</th>
-                <th className="px-3 py-2 text-center">Books / Capacity</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2 text-right">Actions</th>
+                <th className="px-3 py-2">{t("Shelf Rack & Code")}</th>
+                <th className="px-3 py-2">{t("Location")}</th>
+                <th className="px-3 py-2 text-center">{t("Occupancy & Bar")}</th>
+                <th className="px-3 py-2 text-center">{t("Titles")}</th>
+                <th className="px-3 py-2 text-center">{t("Books / Capacity")}</th>
+                <th className="px-3 py-2">{t("Status")}</th>
+                <th className="px-3 py-2 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
@@ -302,8 +294,7 @@ export default function OfficerLibraryShelvesPage() {
                   </td>
                 </tr>) : paginatedShelves.length === 0 ? (<tr>
                   <td colSpan={7} className="px-3 py-8 text-center text-xs text-slate-400">
-                    No shelf racks found. Click "+ Add Shelf Rack" to register your first rack.
-                  </td>
+                    {t("No shelf racks found. Click \"+ Add Shelf Rack\" to register your first rack.")}</td>
                 </tr>) : (paginatedShelves.map((s: any) => {
             const pct = Math.min(100, Math.round(s.occupancy_percentage || 0));
             return (<tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
@@ -326,8 +317,8 @@ export default function OfficerLibraryShelvesPage() {
 
                       <td className="px-3 py-2.5 w-40">
                         <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                          <span>{pct}% Full</span>
-                          <span className="text-slate-400">{s.remaining_capacity} free</span>
+                          <span>{pct}{"% "}{t("Full")}</span>
+                          <span className="text-slate-400">{s.remaining_capacity} {t("free")}</span>
                         </div>
                         <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
                           <div className={`h-1.5 rounded-full transition-all duration-300 ${pct >= 90 ? 'bg-primary' : pct >= 70 ? 'bg-primary' : 'bg-secondary'}`} style={{ width: `${pct}%` }}/>
@@ -354,14 +345,11 @@ export default function OfficerLibraryShelvesPage() {
 
                       <td className="px-3 py-2.5 text-right space-x-1 whitespace-nowrap">
                         <button onClick={() => handleOpenRoster(s)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
-                          View Books
-                        </button>
+                          {t("View Books")}</button>
                         <button onClick={() => handleOpenEdit(s)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                          Edit
-                        </button>
+                          {t("Edit")}</button>
                         <button onClick={() => setDeleteTarget(s)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-primary/30 dark:border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer">
-                          Delete
-                        </button>
+                          {t("Delete")}</button>
                       </td>
                     </tr>);
         }))}
@@ -371,24 +359,21 @@ export default function OfficerLibraryShelvesPage() {
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
           <div>
-            Showing {totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1} to{' '}
-            {Math.min(currentPage * pageSize, totalItems)} of {totalItems} shelf racks
-          </div>
+            {t("Showing")}{' '}{totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1} {t("to")}{' '}
+            {Math.min(currentPage * pageSize, totalItems)} {t("of")}{' '}{totalItems} {t("shelf racks")}</div>
           <div className="flex items-center gap-1.5 font-mono">
             <button onClick={() => setCurrentPage((p: any) => Math.max(1, p - 1))} disabled={currentPage === 1} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
-              Previous
-            </button>
+              {t("Previous")}</button>
             <span className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded font-semibold text-slate-900 dark:text-white">
-              Page {currentPage} of {totalPages}
+              {t("Page")}{' '}{currentPage} {t("of")}{' '}{totalPages}
             </span>
             <button onClick={() => setCurrentPage((p: any) => Math.min(totalPages, p + 1))} disabled={currentPage >= totalPages} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
-              Next
-            </button>
+              {t("Next")}</button>
             <select value={pageSize} onChange={(e: any) => setPageSize(Number(e.target.value))} className="ml-2 text-xs px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">
-              <option value={5}>5 / page</option>
-              <option value={10}>10 / page</option>
-              <option value={20}>20 / page</option>
-              <option value={50}>50 / page</option>
+              <option value={5}>{t("5 / page")}</option>
+              <option value={10}>{t("10 / page")}</option>
+              <option value={20}>{t("20 / page")}</option>
+              <option value={50}>{t("50 / page")}</option>
             </select>
           </div>
         </div>
@@ -409,49 +394,47 @@ export default function OfficerLibraryShelvesPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">
-                    Shelf Name <span className="text-primary">*</span>
+                    {t("Shelf Name")}{' '}<span className="text-primary">*</span>
                   </label>
                   <input type="text" required value={formData.shelf_name} onChange={(e: any) => setFormData({ ...formData, shelf_name: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">
-                    Shelf Code / Tag
-                  </label>
+                    {t("Shelf Code / Tag")}</label>
                   <input type="text" value={formData.shelf_code} onChange={(e: any) => setFormData({ ...formData, shelf_code: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono"/>
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">Floor</label>
+                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">{t("Floor")}</label>
                   <input type="text" value={formData.floor} onChange={(e: any) => setFormData({ ...formData, floor: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">Room</label>
+                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">{t("Room")}</label>
                   <input type="text" value={formData.room} onChange={(e: any) => setFormData({ ...formData, room: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">Section</label>
+                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">{t("Section")}</label>
                   <input type="text" value={formData.section} onChange={(e: any) => setFormData({ ...formData, section: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
                 </div>
               </div>
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">
-                  Physical Book Capacity <span className="text-primary">*</span>
+                  {t("Physical Book Capacity")}{' '}<span className="text-primary">*</span>
                 </label>
                 <input type="number" min="1" required value={formData.capacity} onChange={(e: any) => setFormData({ ...formData, capacity: Number(e.target.value) })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono"/>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">Description</label>
+                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5">{t("Description")}</label>
                 <textarea rows={2} value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setModalOpen(false)} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer disabled:opacity-50">
                   {submitting ? 'Saving...' : 'Save Shelf'}
                 </button>
@@ -465,11 +448,10 @@ export default function OfficerLibraryShelvesPage() {
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Books on Rack: {rosterShelf.shelf_name}
+                  {t("Books on Rack")}{":"}{' '}{rosterShelf.shelf_name}
                 </h3>
                 <p className="text-[10px] text-slate-400">
-                  Capacity: {rosterShelf.capacity} • Placed: {rosterShelf.total_books_count || 0} books
-                </p>
+                  {t("Capacity")}{":"}{' '}{rosterShelf.capacity} {"• "}{t("Placed")}{":"}{' '}{rosterShelf.total_books_count || 0} {t("books")}</p>
               </div>
               <button onClick={() => setRosterShelf(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold cursor-pointer">
                 ✕
@@ -480,8 +462,7 @@ export default function OfficerLibraryShelvesPage() {
               {rosterLoading ? (<div className="py-12 flex justify-center items-center">
                   <div className="loader loader-sm"/>
                 </div>) : rosterBooks.length === 0 ? (<div className="py-8 text-center text-xs text-slate-400">
-                  No books are currently assigned to this shelf rack.
-                </div>) : (rosterBooks.map((bk: any) => (<div key={bk.id} className="py-2 flex items-center justify-between text-xs">
+                  {t("No books are currently assigned to this shelf rack.")}</div>) : (rosterBooks.map((bk: any) => (<div key={bk.id} className="py-2 flex items-center justify-between text-xs">
                     <div>
                       <div className="font-semibold text-slate-900 dark:text-white">{bk.title}</div>
                       <div className="text-[10px] text-slate-400 font-mono">
@@ -497,8 +478,7 @@ export default function OfficerLibraryShelvesPage() {
 
             <div className="flex justify-end pt-2 border-t border-slate-200 dark:border-slate-800">
               <button onClick={() => setRosterShelf(null)} className="px-3 py-1.5 rounded text-xs font-medium bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 cursor-pointer">
-                Close
-              </button>
+                {t("Close")}</button>
             </div>
           </div>
         </div>)}
@@ -506,15 +486,12 @@ export default function OfficerLibraryShelvesPage() {
       {deleteTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded max-w-sm w-full p-4 shadow-xl space-y-3">
             <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Delete Shelf Rack?
-            </h4>
+              {t("Delete Shelf Rack?")}</h4>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Are you sure you want to delete shelf rack <strong>{deleteTarget.shelf_name}</strong>? Any books currently assigned to this rack will have their shelf assignment unlinked.
-            </p>
+              {t("Are you sure you want to delete shelf rack")}{' '}<strong>{deleteTarget.shelf_name}</strong>{t("? Any books currently assigned to this rack will have their shelf assignment unlinked.")}</p>
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button onClick={handleDeleteShelf} disabled={submitting} className="px-3.5 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                 {submitting ? 'Deleting...' : 'Confirm Delete'}
               </button>

@@ -4,8 +4,10 @@ import TenantLoader from 'src/component/tenant/TenantLoader';
 import { toast } from 'react-hot-toast';
 import { FiRefreshCw, FiX } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function ResidenceDisallocationsPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useTenantWebsite();
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('active');
@@ -98,11 +100,9 @@ export default function ResidenceDisallocationsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Hall Clearance &amp; Disallocation Desk
-          </h1>
+            {t("Hall Clearance & Disallocation Desk")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Process student checkout, vacate assigned hall beds, release room seats, and audit historical disallocations.
-          </p>
+            {t("Process student checkout, vacate assigned hall beds, release room seats, and audit historical disallocations.")}</p>
         </div>
 
         <button
@@ -110,8 +110,7 @@ export default function ResidenceDisallocationsPage() {
           disabled={loading}
           className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer transition flex items-center gap-1.5 self-start sm:self-auto"
         >
-          <FiRefreshCw className="w-3.5 h-3.5" /> Refresh
-        </button>
+          <FiRefreshCw className="w-3.5 h-3.5" /> {t("Refresh")}</button>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-4">
@@ -135,8 +134,7 @@ export default function ResidenceDisallocationsPage() {
                   : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
               }`}
             >
-              Vacated / Disallocated Archive
-            </button>
+              {t("Vacated / Disallocated Archive")}</button>
           </div>
 
           <form
@@ -151,7 +149,7 @@ export default function ResidenceDisallocationsPage() {
               onChange={(e) => setSelectedHall(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer outline-none"
             >
-              <option value="">All Halls</option>
+              <option value="">{t("All Halls")}</option>
               {halls.map((h: any) => (
                 <option key={h.id} value={h.id}>{h.name}</option>
               ))}
@@ -160,7 +158,7 @@ export default function ResidenceDisallocationsPage() {
             <div className="flex items-center gap-1.5 max-w-xs w-full">
               <input
                 type="text"
-                placeholder="Search student, reg no, seat..."
+                placeholder={t("Search student, reg no, seat...")}
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
@@ -172,8 +170,7 @@ export default function ResidenceDisallocationsPage() {
                 type="submit"
                 className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium cursor-pointer"
               >
-                Filter
-              </button>
+                {t("Filter")}</button>
             </div>
           </form>
         </div>
@@ -183,10 +180,9 @@ export default function ResidenceDisallocationsPage() {
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <div>
                 <span className="text-[10px] uppercase font-bold text-secondary dark:text-secondary-light tracking-wider">
-                  Check-out &amp; Disallocate Desk
-                </span>
+                  {t("Check-out & Disallocate Desk")}</span>
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Vacate Student from Seat: {selectedAlloc.student_name}
+                  {t("Vacate Student from Seat")}{":"}{' '}{selectedAlloc.student_name}
                 </h2>
               </div>
               <button
@@ -194,25 +190,24 @@ export default function ResidenceDisallocationsPage() {
                 onClick={() => setSelectedAlloc(null)}
                 className="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 cursor-pointer flex items-center gap-1 font-medium"
               >
-                <FiX className="w-3.5 h-3.5" /> Close
-              </button>
+                <FiX className="w-3.5 h-3.5" /> {t("Close")}</button>
             </div>
 
             <form onSubmit={handleVacateSubmit} className="space-y-3 text-xs">
               <div className="p-3 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                 <div className="font-semibold text-slate-900 dark:text-white text-sm">{selectedAlloc.student_name}</div>
                 <div className="text-[11px] text-slate-500 font-mono mt-0.5">
-                  Reg No: {selectedAlloc.registration_no} • Roll: {selectedAlloc.roll_no || '—'}
+                  {t("Reg No")}{":"}{' '}{selectedAlloc.registration_no} {"• "}{t("Roll")}{":"}{' '}{selectedAlloc.roll_no || '—'}
                 </div>
                 <div className="text-xs text-slate-700 dark:text-slate-300 font-medium mt-1">
-                  Assigned: {selectedAlloc.hall_name} • Room {selectedAlloc.room_number} • {selectedAlloc.seat_number}
+                  {t("Assigned")}{":"}{' '}{selectedAlloc.hall_name} {"• "}{t("Room")}{' '}{selectedAlloc.room_number} • {selectedAlloc.seat_number}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Vacate / Departure Date <span className="text-secondary">*</span>
+                    {t("Vacate / Departure Date")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <input
                     type="date"
@@ -225,7 +220,7 @@ export default function ResidenceDisallocationsPage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Clearance / Vacation Reason <span className="text-secondary">*</span>
+                    {t("Clearance / Vacation Reason")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <input
                     type="text"
@@ -243,8 +238,7 @@ export default function ResidenceDisallocationsPage() {
                   onClick={() => setSelectedAlloc(null)}
                   className="px-3.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer"
                 >
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
@@ -270,13 +264,13 @@ export default function ResidenceDisallocationsPage() {
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
                 <tr>
-                  <th className="px-3 py-2.5">Student Info</th>
-                  <th className="px-3 py-2.5">Registration &amp; Roll</th>
-                  <th className="px-3 py-2.5">Hall &amp; Room</th>
-                  <th className="px-3 py-2.5">Seat</th>
-                  <th className="px-3 py-2.5">Allocated Since</th>
-                  {activeTab === 'history' && <th className="px-3 py-2.5">Vacated On &amp; Reason</th>}
-                  <th className="px-3 py-2.5 text-right">Clearance Action</th>
+                  <th className="px-3 py-2.5">{t("Student Info")}</th>
+                  <th className="px-3 py-2.5">{t("Registration & Roll")}</th>
+                  <th className="px-3 py-2.5">{t("Hall & Room")}</th>
+                  <th className="px-3 py-2.5">{t("Seat")}</th>
+                  <th className="px-3 py-2.5">{t("Allocated Since")}</th>
+                  {activeTab === 'history' && <th className="px-3 py-2.5">{t("Vacated On & Reason")}</th>}
+                  <th className="px-3 py-2.5 text-right">{t("Clearance Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -289,13 +283,13 @@ export default function ResidenceDisallocationsPage() {
 
                     <td className="px-3 py-2.5 font-mono text-[11px]">
                       <div className="font-bold text-slate-800 dark:text-slate-200">{r.registration_no}</div>
-                      <div className="text-[10px] text-slate-400">Roll: {r.roll_no || '—'}</div>
+                      <div className="text-[10px] text-slate-400">{t("Roll")}{":"}{' '}{r.roll_no || '—'}</div>
                     </td>
 
                     <td className="px-3 py-2.5">
                       <div className="font-semibold text-slate-900 dark:text-white">{r.hall_name}</div>
                       <div className="text-[10px] text-slate-500 font-mono">
-                        Room {r.room_number} (Floor {r.floor_number})
+                        {t("Room")}{' '}{r.room_number} {"("}{t("Floor")}{' '}{r.floor_number})
                       </div>
                     </td>
 
@@ -343,10 +337,10 @@ export default function ResidenceDisallocationsPage() {
                             {selectedAlloc?.id === r.id ? 'Cancel Clearance' : 'Clear & Vacate Seat'}
                           </button>
                         ) : (
-                          <span className="text-[10px] text-slate-400">Read-only</span>
+                          <span className="text-[10px] text-slate-400">{t("Read-only")}</span>
                         )
                       ) : (
-                        <span className="text-[10px] font-medium text-primary dark:text-primary-light">Clearance Complete</span>
+                        <span className="text-[10px] font-medium text-primary dark:text-primary-light">{t("Clearance Complete")}</span>
                       )}
                     </td>
                   </tr>

@@ -3,7 +3,9 @@ import { useState, useEffect, useContext, useCallback } from 'react';
 import ReportForm from 'src/component/marketing/developer/forms/ReportForm';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function AdminReportsPage() {
+  const { t } = useTranslation('common');
     const { user } = useContext<any>(Context);
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
     const canManage = permissions.includes('reports') || permissions.includes('report') || permissions.includes('*') || Number(user?.id) === 1 || String(user?.email).toLowerCase() === 'tanvir004006@gmail.com' || ['admin', 'manager', 'developer'].includes((user?.role || '').toLowerCase());
@@ -143,23 +145,19 @@ export default function AdminReportsPage() {
                 : 'bg-primary/10 border border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
           <span>{actionNotice.text}</span>
           <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-slate-500 hover:text-slate-700 cursor-pointer">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-2 mb-0.5 flex-wrap">
             <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Platform Reports &amp; Moderation
-            </h1>
+              {t("Platform Reports & Moderation")}</h1>
             <span className="text-[9px] font-medium uppercase px-1.5 py-0.2 rounded border bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-              Support &amp; Comms
-            </span>
+              {t("Support & Comms")}</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Investigate content moderation flags, DMCA notices, and terms of service inquiries.
-          </p>
+            {t("Investigate content moderation flags, DMCA notices, and terms of service inquiries.")}</p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
@@ -174,19 +172,19 @@ export default function AdminReportsPage() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <div className="text-[10px] uppercase font-semibold text-slate-400">Total Reports</div>
+          <div className="text-[10px] uppercase font-semibold text-slate-400">{t("Total Reports")}</div>
           <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{totalReports}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <div className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary">Open Pending</div>
+          <div className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary">{t("Open Pending")}</div>
           <div className="text-xl font-semibold text-secondary dark:text-secondary">{openReports}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary">In Progress</div>
+          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary">{t("In Progress")}</div>
           <div className="text-xl font-semibold text-primary dark:text-primary">{inProgressReports}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary">Resolved</div>
+          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary">{t("Resolved")}</div>
           <div className="text-xl font-semibold text-primary dark:text-primary">{resolvedReports}</div>
         </div>
       </div>
@@ -208,30 +206,29 @@ export default function AdminReportsPage() {
               </h2>
             </div>
             <button type="button" onClick={() => setSelectedReport(null)} className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer">
-              Close
-            </button>
+              {t("Close")}</button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 text-xs text-slate-600 dark:text-slate-300">
             <div className="space-y-1.5 bg-slate-50 dark:bg-slate-800/40 p-3 rounded border border-slate-200 dark:border-slate-800">
               <div>
-                <span className="font-medium text-slate-500">Reporter: </span>
+                <span className="font-medium text-slate-500">{t("Reporter")}{":"}</span>
                 <span className="font-semibold text-slate-900 dark:text-slate-100">{selectedReport.reporter_name}</span> ({selectedReport.reporter_email})
               </div>
               <div>
-                <span className="font-medium text-slate-500">Category: </span>
+                <span className="font-medium text-slate-500">{t("Category")}{":"}</span>
                 <span className="px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 text-[10px] font-medium">
                   {selectedReport.category}
                 </span>
               </div>
               <div>
-                <span className="font-medium text-slate-500">Filed On: </span>
+                <span className="font-medium text-slate-500">{t("Filed On")}{":"}</span>
                 <span>{selectedReport.created_at ? new Date(selectedReport.created_at).toLocaleString() : '—'}</span>
               </div>
             </div>
 
             <div className="bg-slate-50 dark:bg-slate-800/40 p-3 rounded border border-slate-200 dark:border-slate-800">
-              <span className="font-medium text-slate-500 block mb-1">Description:</span>
+              <span className="font-medium text-slate-500 block mb-1">{t("Description")}{":"}</span>
               <p className="text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
                 {selectedReport.description}
               </p>
@@ -241,37 +238,35 @@ export default function AdminReportsPage() {
           <form onSubmit={handleUpdateReport} className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Update Status</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Update Status")}</label>
                 <select value={updateStatus} onChange={(e: any) => setUpdateStatus(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800">
-                  <option value="OPEN">OPEN</option>
-                  <option value="IN_PROGRESS">IN_PROGRESS</option>
-                  <option value="RESOLVED">RESOLVED</option>
-                  <option value="CLOSED">CLOSED</option>
+                  <option value="OPEN">{t("OPEN")}</option>
+                  <option value="IN_PROGRESS">{t("IN_PROGRESS")}</option>
+                  <option value="RESOLVED">{t("RESOLVED")}</option>
+                  <option value="CLOSED">{t("CLOSED")}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Update Priority</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Update Priority")}</label>
                 <select value={updatePriority} onChange={(e: any) => setUpdatePriority(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800">
-                  <option value="LOW">LOW</option>
-                  <option value="MEDIUM">MEDIUM</option>
-                  <option value="HIGH">HIGH</option>
-                  <option value="URGENT">URGENT</option>
+                  <option value="LOW">{t("LOW")}</option>
+                  <option value="MEDIUM">{t("MEDIUM")}</option>
+                  <option value="HIGH">{t("HIGH")}</option>
+                  <option value="URGENT">{t("URGENT")}</option>
                 </select>
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Staff / Admin Resolution Notes
-              </label>
+                {t("Staff / Admin Resolution Notes")}</label>
               <textarea rows={2} value={adminResponse} onChange={(e: any) => setAdminResponse(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div className="flex items-center justify-end gap-2">
               <button type="button" onClick={() => setSelectedReport(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-                Close
-              </button>
+                {t("Close")}</button>
               <button type="submit" disabled={updating} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
                 {updating ? 'Saving...' : 'Save Resolution'}
               </button>
@@ -284,40 +279,37 @@ export default function AdminReportsPage() {
           <div className="flex flex-wrap items-end gap-2 w-full sm:w-auto flex-1">
             <div className="w-full sm:w-72">
               <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
-                Search Reports
-              </label>
+                {t("Search Reports")}</label>
               <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-slate-800"/>
             </div>
             <div>
               <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
-                Status
-              </label>
+                {t("Status")}</label>
               <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800">
-                <option value="ALL">All Status</option>
-                <option value="OPEN">Open</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="RESOLVED">Resolved</option>
-                <option value="CLOSED">Closed</option>
+                <option value="ALL">{t("All Status")}</option>
+                <option value="OPEN">{t("Open")}</option>
+                <option value="IN_PROGRESS">{t("In Progress")}</option>
+                <option value="RESOLVED">{t("Resolved")}</option>
+                <option value="CLOSED">{t("Closed")}</option>
               </select>
             </div>
           </div>
           <div className="text-xs text-slate-500 dark:text-slate-400 font-medium self-end sm:self-center">
-            Showing <span className="font-semibold text-slate-800 dark:text-slate-200">{filtered.length}</span> of {reports.length} records
-          </div>
+            {t("Showing")}{' '}<span className="font-semibold text-slate-800 dark:text-slate-200">{filtered.length}</span> {t("of")}{' '}{reports.length} {t("records")}</div>
         </div>
 
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px]">
-                <th className="px-4 py-2.5 whitespace-nowrap">ID</th>
-                <th className="px-4 py-2.5 whitespace-nowrap">Reporter</th>
-                <th className="px-4 py-2.5">Subject &amp; Description</th>
-                <th className="px-4 py-2.5 whitespace-nowrap">Category</th>
-                <th className="px-4 py-2.5 whitespace-nowrap">Priority</th>
-                <th className="px-4 py-2.5 whitespace-nowrap">Status</th>
-                <th className="px-4 py-2.5 whitespace-nowrap">Filed Date</th>
-                <th className="px-4 py-2.5 text-right whitespace-nowrap">Actions</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("ID")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Reporter")}</th>
+                <th className="px-4 py-2.5">{t("Subject & Description")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Category")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Priority")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Status")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Filed Date")}</th>
+                <th className="px-4 py-2.5 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300 font-normal">
@@ -326,7 +318,7 @@ export default function AdminReportsPage() {
                     <LoadingScreen fullScreen={false} size="sm" label="Loading moderation reports..."/>
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">No reports found matching your criteria.</td>
+                  <td colSpan={8} className="py-12 text-center text-slate-400">{t("No reports found matching your criteria.")}</td>
                 </tr>) : (filtered.map((r: any) => (<tr key={r.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
                     <td className="px-4 py-2.5 font-mono font-medium text-slate-500 dark:text-slate-400">#{r.id}</td>
                     <td className="px-4 py-2.5">
@@ -366,11 +358,9 @@ export default function AdminReportsPage() {
                     <td className="px-4 py-2.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-2">
                         <button type="button" onClick={() => openReviewModal(r)} className="text-slate-800 dark:text-slate-200 hover:underline font-medium text-xs cursor-pointer">
-                          Review
-                        </button>
-                        {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(r.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(r.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(r.id))} className="text-secondary hover:text-secondary font-medium text-xs cursor-pointer">
-                            Delete
-                          </button>))}
+                          {t("Review")}</button>
+                        {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(r.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(r.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(r.id))} className="text-secondary hover:text-secondary font-medium text-xs cursor-pointer">
+                            {t("Delete")}</button>))}
                       </div>
                     </td>
                   </tr>)))}
@@ -381,7 +371,7 @@ export default function AdminReportsPage() {
         <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
           {loading ? (<div className="py-10">
               <LoadingScreen fullScreen={false} size="sm" label="Loading reports..."/>
-            </div>) : filtered.length === 0 ? (<div className="py-10 text-center text-slate-400 text-xs">No reports found.</div>) : (filtered.map((r: any) => (<div key={r.id} className="p-4 space-y-2">
+            </div>) : filtered.length === 0 ? (<div className="py-10 text-center text-slate-400 text-xs">{t("No reports found.")}</div>) : (filtered.map((r: any) => (<div key={r.id} className="p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <span className="font-mono text-xs font-semibold text-slate-500">#{r.id}</span>
@@ -417,11 +407,9 @@ export default function AdminReportsPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <button type="button" onClick={() => openReviewModal(r)} className="text-xs font-medium text-slate-800 dark:text-slate-200 hover:underline cursor-pointer">
-                      Review
-                    </button>
-                    {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(r.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(r.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(r.id))} className="text-xs font-medium text-secondary hover:text-secondary cursor-pointer">
-                        Delete
-                      </button>))}
+                      {t("Review")}</button>
+                    {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(r.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(r.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(r.id))} className="text-xs font-medium text-secondary hover:text-secondary cursor-pointer">
+                        {t("Delete")}</button>))}
                   </div>
                 </div>
               </div>)))}

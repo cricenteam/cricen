@@ -12,6 +12,7 @@ import {
   FiX,
   FiZap,
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEFAULT_CFG = {
   use_department: false,
@@ -54,6 +55,7 @@ function computeSuggestedCycle(rule: any): string {
 }
 
 export default function OfficerFeesEducationMakePage() {
+  const { t } = useTranslation('common');
   const params: any = useParams();
   const domain = params?.domain || '';
 
@@ -327,10 +329,9 @@ export default function OfficerFeesEducationMakePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
           <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <FiSend className="text-primary" /> Apply / Dispatch Education Fees
-          </h1>
+            <FiSend className="text-primary" /> {t("Apply / Dispatch Education Fees")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Apply configured fee rules manually to matching students or trigger scheduled automatic rules across {labels.department}, {labels.class}, {labels.session}, and {labels.semester}.
+            {t("Apply configured fee rules manually to matching students or trigger scheduled automatic rules across")}{' '}{labels.department}, {labels.class}, {labels.session}{", "}{t("and")}{' '}{labels.semester}.
           </p>
         </div>
         <button
@@ -350,19 +351,18 @@ export default function OfficerFeesEducationMakePage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs space-y-4">
             <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-              <FiDollarSign className="text-primary" /> Manual Fee Dispatch Setup
-            </h2>
+              <FiDollarSign className="text-primary" /> {t("Manual Fee Dispatch Setup")}</h2>
 
             {rules.length === 0 ? (
               <div className="p-4 rounded-lg bg-secondary/10 border border-secondary/30 text-secondary text-xs flex items-center gap-2">
                 <FiAlertCircle className="shrink-0" />
-                <span>No active education fee rules found. Create a rule in &quot;Configure Fees&quot; first.</span>
+                <span>{t("No active education fee rules found. Create a rule in \"Configure Fees\" first.")}</span>
               </div>
             ) : (
               <form onSubmit={handleMakeDueSubmit} className="space-y-4">
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                    Select Configured Fee Rule <span className="text-secondary">*</span>
+                    {t("Select Configured Fee Rule")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <select
                     value={formData.education_fee_id}
@@ -378,7 +378,7 @@ export default function OfficerFeesEducationMakePage() {
                   </select>
                   {selectedRule && (
                     <p className="text-[11px] text-slate-500 mt-1">
-                      Default Scope: {[
+                      {t("Default Scope")}{":"}{' '}{[
                         selectedRule.department_name && `${labels.department}: ${selectedRule.department_name}`,
                         selectedRule.session_name && `${labels.session}: ${selectedRule.session_name}`,
                         selectedRule.semester_name && `${labels.semester}: ${selectedRule.semester_name}`,
@@ -393,14 +393,14 @@ export default function OfficerFeesEducationMakePage() {
                   {cfg.use_department && (
                     <div>
                       <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                        Target {labels.department}
+                        {t("Target")}{' '}{labels.department}
                       </label>
                       <select
                         value={formData.department_id}
                         onChange={(e) => setFormData({ ...formData, department_id: e.target.value })}
                         className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                       >
-                        <option value="">All {labels.department}s</option>
+                        <option value="">{t("All")}{' '}{labels.department}s</option>
                         {meta.departments.map((d: any) => (
                           <option key={d.id} value={d.id}>
                             {d.department_name || d.name}
@@ -413,14 +413,14 @@ export default function OfficerFeesEducationMakePage() {
                   {cfg.use_session && (
                     <div>
                       <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                        Target {labels.session}
+                        {t("Target")}{' '}{labels.session}
                       </label>
                       <select
                         value={formData.session_id}
                         onChange={(e) => setFormData({ ...formData, session_id: e.target.value })}
                         className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                       >
-                        <option value="">All {labels.session}s</option>
+                        <option value="">{t("All")}{' '}{labels.session}s</option>
                         {meta.sessions.map((s: any) => (
                           <option key={s.id} value={s.id}>
                             {s.session_name || s.name}
@@ -433,14 +433,14 @@ export default function OfficerFeesEducationMakePage() {
                   {cfg.use_semester && (
                     <div>
                       <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                        Target {labels.semester}
+                        {t("Target")}{' '}{labels.semester}
                       </label>
                       <select
                         value={formData.semester_id}
                         onChange={(e) => setFormData({ ...formData, semester_id: e.target.value })}
                         className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                       >
-                        <option value="">All {labels.semester}s</option>
+                        <option value="">{t("All")}{' '}{labels.semester}s</option>
                         {meta.semesters.map((sem: any) => (
                           <option key={sem.id} value={sem.id}>
                             {sem.semester_name || sem.name}
@@ -453,14 +453,14 @@ export default function OfficerFeesEducationMakePage() {
                   {cfg.use_class && (
                     <div>
                       <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                        Target {labels.class}
+                        {t("Target")}{' '}{labels.class}
                       </label>
                       <select
                         value={formData.class_id}
                         onChange={(e) => setFormData({ ...formData, class_id: e.target.value, section_id: '' })}
                         className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                       >
-                        <option value="">All {labels.class}es</option>
+                        <option value="">{t("All")}{' '}{labels.class}{t("es")}</option>
                         {meta.classes.map((c: any) => (
                           <option key={c.id} value={c.id}>
                             {c.class_name || c.name}
@@ -473,14 +473,14 @@ export default function OfficerFeesEducationMakePage() {
                   {cfg.use_section && (
                     <div>
                       <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                        Target {labels.section}
+                        {t("Target")}{' '}{labels.section}
                       </label>
                       <select
                         value={formData.section_id}
                         onChange={(e) => setFormData({ ...formData, section_id: e.target.value })}
                         className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                       >
-                        <option value="">All {labels.section}s</option>
+                        <option value="">{t("All")}{' '}{labels.section}s</option>
                         {filteredSections.map((s: any) => (
                           <option key={s.id} value={s.id}>
                             {s.section_name || s.name}
@@ -494,7 +494,7 @@ export default function OfficerFeesEducationMakePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                      Billing Cycle / Period <span className="text-secondary">*</span>
+                      {t("Billing Cycle / Period")}{' '}<span className="text-secondary">*</span>
                     </label>
                     <input
                       type="text"
@@ -563,8 +563,7 @@ export default function OfficerFeesEducationMakePage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                    Dispatch Remarks / Invoice Notes
-                  </label>
+                    {t("Dispatch Remarks / Invoice Notes")}</label>
                   <textarea
                     rows={2}
                     value={formData.notes}
@@ -584,7 +583,7 @@ export default function OfficerFeesEducationMakePage() {
                     ) : (
                       <>
                         <FiSend className="text-sm" />
-                        <span>Apply Fee to {previewData?.eligibleStudentsCount || 0} Students</span>
+                        <span>{t("Apply Fee to")}{' '}{previewData?.eligibleStudentsCount || 0} {t("Students")}</span>
                       </>
                     )}
                   </button>
@@ -596,8 +595,7 @@ export default function OfficerFeesEducationMakePage() {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-                <FiUsers className="text-primary" /> Eligibility Preview
-              </h3>
+                <FiUsers className="text-primary" /> {t("Eligibility Preview")}</h3>
 
               {previewLoading ? (
                 <TenantLoader fullScreen={false} size="sm" />
@@ -605,8 +603,7 @@ export default function OfficerFeesEducationMakePage() {
                 <div className="space-y-2.5">
                   <div className="p-3 rounded-xl bg-primary/5 border border-primary/20">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">
-                      Matched Students
-                    </span>
+                      {t("Matched Students")}</span>
                     <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">
                       {previewData.totalStudents}
                     </span>
@@ -614,20 +611,17 @@ export default function OfficerFeesEducationMakePage() {
 
                   <div className="p-3 rounded-xl bg-secondary/10 border border-secondary/20">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-secondary block">
-                      Already Invoiced for Cycle
-                    </span>
+                      {t("Already Invoiced for Cycle")}</span>
                     <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">
                       {previewData.existingDuesCount}
                     </span>
                     <span className="text-[11px] text-secondary block">
-                      Skipped automatically to prevent double-billing.
-                    </span>
+                      {t("Skipped automatically to prevent double-billing.")}</span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-primary/10 border border-primary/25">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">
-                      Ready to Generate
-                    </span>
+                      {t("Ready to Generate")}</span>
                     <span className="text-xl font-bold text-primary font-mono">
                       {previewData.eligibleStudentsCount}
                     </span>
@@ -636,8 +630,7 @@ export default function OfficerFeesEducationMakePage() {
                   {previewData.sampleStudents && previewData.sampleStudents.length > 0 && (
                     <div className="pt-1">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                        Sample Matched Students:
-                      </p>
+                        {t("Sample Matched Students")}{":"}</p>
                       <div className="space-y-1 max-h-52 overflow-y-auto pr-1">
                         {previewData.sampleStudents.map((st: any) => (
                           <div
@@ -653,7 +646,7 @@ export default function OfficerFeesEducationMakePage() {
                               </span>
                             </div>
                             <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 shrink-0">
-                              Roll {st.roll_no || '—'}
+                              {t("Roll")}{' '}{st.roll_no || '—'}
                             </span>
                           </div>
                         ))}
@@ -662,15 +655,14 @@ export default function OfficerFeesEducationMakePage() {
                   )}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400 py-6 text-center">Select a fee rule to preview matched students.</p>
+                <p className="text-xs text-slate-400 py-6 text-center">{t("Select a fee rule to preview matched students.")}</p>
               )}
             </div>
 
             <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 text-[11px] flex items-start gap-2">
               <FiInfo className="text-primary mt-0.5 shrink-0" />
               <span>
-                Invoices track Apply From and Last Day deadlines so students and fee counters see clear payment windows.
-              </span>
+                {t("Invoices track Apply From and Last Day deadlines so students and fee counters see clear payment windows.")}</span>
             </div>
           </div>
         </div>

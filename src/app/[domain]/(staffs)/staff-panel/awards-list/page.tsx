@@ -4,8 +4,10 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function AwardsListPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const router = useRouter();
     const domain = params?.domain || '';
@@ -139,38 +141,37 @@ export default function AwardsListPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">Total Accolades</p>
+                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Accolades")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-slate-900 dark:text-white font-mono">{summaryStats.total}</span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">Award entries</span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">{t("Award entries")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">Publicly Active</p>
+                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Publicly Active")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-primary font-mono">{summaryStats.active}</span>
-                        <span className="text-[11px] text-primary">Showcased</span>
+                        <span className="text-[11px] text-primary">{t("Showcased")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">Trophy Photos</p>
+                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Trophy Photos")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-primary font-mono">{summaryStats.withImages}</span>
-                        <span className="text-[11px] text-primary">Stored</span>
+                        <span className="text-[11px] text-primary">{t("Stored")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">Chronicle Span</p>
+                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Chronicle Span")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-base font-semibold text-slate-900 dark:text-white font-mono">
                             {allYears.length > 0 ? `${allYears[allYears.length - 1]} – ${allYears[0]}` : 'Current'}
                         </span>
                         <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {allYears.length} Years
-                        </span>
+                            {allYears.length} {t("Years")}</span>
                     </div>
                 </div>
             </div>
@@ -179,8 +180,7 @@ export default function AwardsListPage() {
                 <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div>
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                            Awards & Recognitions Catalog
-                        </h2>
+                            {t("Awards & Recognitions Catalog")}</h2>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                             Manage school awards, certificates, and trophy photographs (single photo per award).
                         </p>
@@ -191,7 +191,7 @@ export default function AwardsListPage() {
                             type="text"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            placeholder="Search awards or granting bodies..."
+                            placeholder={t("Search awards or granting bodies...")}
                             className="text-xs px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition min-w-[210px]"
                         />
 
@@ -201,10 +201,10 @@ export default function AwardsListPage() {
                                 onChange={(e) => setSelectedYear(e.target.value)}
                                 className="text-xs px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer"
                             >
-                                <option value="all">All Years</option>
+                                <option value="all">{t("All Years")}</option>
                                 {allYears.map((yr) => (
                                     <option key={yr} value={yr}>
-                                        Year {yr}
+                                        {t("Year")}{' '}{yr}
                                     </option>
                                 ))}
                             </select>
@@ -215,24 +215,22 @@ export default function AwardsListPage() {
                             onChange={(e) => setSelectedStatus(e.target.value)}
                             className="text-xs px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer"
                         >
-                            <option value="all">All Status</option>
-                            <option value="active">Active Only</option>
-                            <option value="inactive">Inactive Only</option>
+                            <option value="all">{t("All Status")}</option>
+                            <option value="active">{t("Active Only")}</option>
+                            <option value="inactive">{t("Inactive Only")}</option>
                         </select>
 
                         <button
                             onClick={fetchAwards}
                             className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
                         >
-                            Refresh
-                        </button>
+                            {t("Refresh")}</button>
 
                         <button
                             onClick={() => router.push(`/${domain}/staff-panel/awards-create`)}
                             className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer"
                         >
-                            Create Award
-                        </button>
+                            {t("Create Award")}</button>
                     </div>
                 </div>
 
@@ -240,12 +238,12 @@ export default function AwardsListPage() {
                     <table className="w-full text-left text-xs border-collapse">
                         <thead>
                             <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400">
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">Photo</th>
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">Award Title</th>
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">Year</th>
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">Granting Body</th>
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">Status</th>
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider text-right">Actions</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Photo")}</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Award Title")}</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Year")}</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Granting Body")}</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Status")}</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider text-right">{t("Actions")}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -260,8 +258,7 @@ export default function AwardsListPage() {
                             ) : awards.length === 0 ? (
                                 <tr>
                                     <td colSpan={6} className="py-12 text-center text-slate-400 dark:text-slate-500">
-                                        No awards found. Click &quot;Create Award&quot; to add institutional honours.
-                                    </td>
+                                        {t("No awards found. Click \"Create Award\" to add institutional honours.")}</td>
                                 </tr>
                             ) : (
                                 awards.map((award) => (
@@ -273,8 +270,7 @@ export default function AwardsListPage() {
                                                 </div>
                                             ) : (
                                                 <div className="w-10 h-10 rounded border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-400 text-[10px] bg-slate-50 dark:bg-slate-800/40">
-                                                    No Pic
-                                                </div>
+                                                    {t("No Pic")}</div>
                                             )}
                                         </td>
 
@@ -291,7 +287,7 @@ export default function AwardsListPage() {
                                         </td>
 
                                         <td className="py-2.5 px-3 whitespace-nowrap text-slate-600 dark:text-slate-300">
-                                            {award.issuer || <span className="text-slate-400 italic">Not specified</span>}
+                                            {award.issuer || <span className="text-slate-400 italic">{t("Not specified")}</span>}
                                         </td>
 
                                         <td className="py-2.5 px-3 whitespace-nowrap">
@@ -322,7 +318,7 @@ export default function AwardsListPage() {
                                                         setDeleteModalOpen(true);
                                                     }}
                                                     className="p-1.5 rounded hover:bg-secondary/10 text-secondary transition cursor-pointer"
-                                                    title="Delete Award"
+                                                    title={t("Delete Award")}
                                                 >
                                                     <FiTrash2 className="text-xs" />
                                                 </button>
@@ -341,11 +337,10 @@ export default function AwardsListPage() {
                     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md w-full max-w-md shadow-2xl p-5 space-y-4 animate-scale-up">
                         <div className="flex items-center gap-2 text-secondary">
                             <FiTrash2 className="text-lg" />
-                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete Award Entry</h3>
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Delete Award Entry")}</h3>
                         </div>
                         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Are you sure you want to delete <strong className="text-slate-800 dark:text-slate-200">&ldquo;{awardToDelete.title}&rdquo;</strong>? This will permanently remove the record and trophy image.
-                        </p>
+                            {t("Are you sure you want to delete")}{' '}<strong className="text-slate-800 dark:text-slate-200">{t("&ldquo")}{";"}{awardToDelete.title}{t("&rdquo")}{";"}</strong>{t("? This will permanently remove the record and trophy image.")}</p>
                         <div className="flex items-center justify-end gap-2 pt-2">
                             <button
                                 type="button"
@@ -355,15 +350,14 @@ export default function AwardsListPage() {
                                 }}
                                 className="px-3 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
                             >
-                                Cancel
-                            </button>
+                                {t("Cancel")}</button>
                             <button
                                 type="button"
                                 disabled={deleting}
                                 onClick={handleDeleteAward}
                                 className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-secondary hover:bg-secondary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[130px]"
                             >
-                                {deleting ? <Loader size="sm" variant="white" /> : <span>Delete Permanently</span>}
+                                {deleting ? <Loader size="sm" variant="white" /> : <span>{t("Delete Permanently")}</span>}
                             </button>
                         </div>
                     </div>

@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { FiCalendar, FiClock, FiCheckCircle, FiPlay, FiAward, FiBook, FiX } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StudentExamsPage() {
+  const { t: __t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useTenantWebsite();
   const [exams, setExams] = useState<any[]>([]);
   const [routines, setRoutines] = useState<any[]>([]);
@@ -156,25 +158,21 @@ export default function StudentExamsPage() {
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Examinations, Routines &amp; Online Papers
-          </h1>
+            {__t("Examinations, Routines & Online Papers")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {[student?.department_name, student?.class_name, student?.semester_name, student?.section_name, student?.session_name].filter(Boolean).join(' • ') || 'Student Portal'} — Register for exams, view routines, and take public online exams.
-          </p>
+            {[student?.department_name, student?.class_name, student?.semester_name, student?.section_name, student?.session_name].filter(Boolean).join(' • ') || 'Student Portal'} {"— "}{__t("Register for exams, view routines, and take public online exams")}{"."}</p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href={tenantUrl('/student/cards')}
             className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
           >
-            Admit Cards Desk
-          </Link>
+            {__t("Admit Cards Desk")}</Link>
           <Link
             href={tenantUrl('/student/fees')}
             className="px-3 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition cursor-pointer shadow-xs"
           >
-            Pay Exam Fees
-          </Link>
+            {__t("Pay Exam Fees")}</Link>
         </div>
       </div>
 
@@ -197,7 +195,7 @@ export default function StudentExamsPage() {
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">{activeRunner.paper?.title}</h3>
               <p className="text-[11px] text-slate-500">
-                {activeRunner.paper?.subject_name || 'Online Exam'} • Total Marks: {activeRunner.paper?.total_marks}
+                {activeRunner.paper?.subject_name || 'Online Exam'} {"• "}{__t("Total Marks")}{":"}{' '}{activeRunner.paper?.total_marks}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -215,8 +213,8 @@ export default function StudentExamsPage() {
           {activeRunner.is_finished && (
             <div className="px-5 py-3 bg-secondary/10 border-b border-secondary/30 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="font-semibold text-secondary-dark dark:text-secondary-light">
-                Score Obtained: <strong className="font-mono text-sm">{activeRunner.attempt?.score_obtained}</strong> / {activeRunner.paper?.total_marks}
-                {' '}• Correct: {activeRunner.attempt?.total_correct} • Wrong: {activeRunner.attempt?.total_wrong}
+                {__t("Score Obtained")}{":"}{' '}<strong className="font-mono text-sm">{activeRunner.attempt?.score_obtained}</strong> / {activeRunner.paper?.total_marks}
+                {' '}{"• "}{__t("Correct")}{":"}{' '}{activeRunner.attempt?.total_correct} {"• "}{__t("Wrong")}{":"}{' '}{activeRunner.attempt?.total_wrong}
               </div>
               <span className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 font-semibold uppercase text-[10px]">
                 {activeRunner.attempt?.is_evaluated ? 'Evaluated & Synced' : 'Pending Written Grading'}
@@ -227,7 +225,7 @@ export default function StudentExamsPage() {
           <div className="p-5 space-y-4">
             {activeRunner.paper?.instructions && (
               <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-xs">
-                <strong>Instructions:</strong> {activeRunner.paper.instructions}
+                <strong>{__t("Instructions")}{":"}</strong> {activeRunner.paper.instructions}
               </div>
             )}
 
@@ -250,7 +248,7 @@ export default function StudentExamsPage() {
                     <textarea
                       rows={q.question_type === 'essay' ? 4 : 2}
                       disabled={activeRunner.is_finished}
-                      placeholder="Write your answer here..."
+                      placeholder={__t("Write your answer here...")}
                       value={typeof val === 'string' ? val : val?.text_answer || ''}
                       onChange={(e) => setRunnerAnswers({ ...runnerAnswers, [qKey]: e.target.value })}
                       className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
@@ -298,7 +296,7 @@ export default function StudentExamsPage() {
                             />
                             <span className="flex-1">{opt.option_text}</span>
                             {activeRunner.is_finished && opt.is_correct && (
-                              <span className="text-[10px] font-bold text-secondary-dark dark:text-secondary-light">Correct Answer</span>
+                              <span className="text-[10px] font-bold text-secondary-dark dark:text-secondary-light">{__t("Correct Answer")}</span>
                             )}
                           </label>
                         );
@@ -317,8 +315,7 @@ export default function StudentExamsPage() {
                 onClick={() => setActiveRunner(null)}
                 className="px-4 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-700 cursor-pointer"
               >
-                Save &amp; Close
-              </button>
+                {__t("Save & Close")}</button>
               <button
                 type="button"
                 onClick={handleSubmitOnlineExam}
@@ -338,9 +335,8 @@ export default function StudentExamsPage() {
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <FiAward className="text-primary" /> Public Online Exam Papers
-              </h2>
-              <p className="text-xs text-slate-500">Take published online assessments directly in your portal with instant score tracking.</p>
+                <FiAward className="text-primary" /> {__t("Public Online Exam Papers")}</h2>
+              <p className="text-xs text-slate-500">{__t("Take published online assessments directly in your portal with instant score tracking.")}</p>
             </div>
           </div>
 
@@ -357,22 +353,21 @@ export default function StudentExamsPage() {
                       </p>
                     </div>
                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-primary/10 text-primary dark:text-primary-light">
-                      {p.duration_minutes} mins
-                    </span>
+                      {p.duration_minutes} {__t("mins")}</span>
                   </div>
 
                   <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
-                    <span>Questions: <strong className="font-mono">{p.question_count}</strong></span>
-                    <span>Marks: <strong className="font-mono">{p.total_marks}</strong> (Pass {p.pass_marks})</span>
+                    <span>{__t("Questions")}{":"}{' '}<strong className="font-mono">{p.question_count}</strong></span>
+                    <span>{__t("Marks")}{":"}{' '}<strong className="font-mono">{p.total_marks}</strong> {"("}{__t("Pass")}{' '}{p.pass_marks})</span>
                   </div>
 
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
                     {isSubmitted ? (
                       <div className="flex items-center gap-2 text-xs">
                         <span className="inline-flex items-center gap-1 text-secondary-dark dark:text-secondary-light font-semibold">
-                          <FiCheckCircle /> Score: <strong className="font-mono">{p.score_obtained} / {p.total_marks}</strong>
+                          <FiCheckCircle /> {__t("Score")}{":"}{' '}<strong className="font-mono">{p.score_obtained} / {p.total_marks}</strong>
                         </span>
-                        {!p.is_evaluated && <span className="text-[10px] text-primary">(Pending teacher review)</span>}
+                        {!p.is_evaluated && <span className="text-[10px] text-primary">{"("}{__t("Pending teacher review")}{")"}</span>}
                       </div>
                     ) : (
                       <span className="text-[11px] text-slate-400">
@@ -398,29 +393,28 @@ export default function StudentExamsPage() {
       {/* Examinations List */}
       {exams.length === 0 ? (
         <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-8 text-center space-y-1">
-          <p className="text-xs font-medium text-slate-700 dark:text-slate-300">No Examinations Scheduled</p>
-          <p className="text-xs text-slate-400">There are currently no active or published examinations for your academic scope.</p>
+          <p className="text-xs font-medium text-slate-700 dark:text-slate-300">{__t("No Examinations Scheduled")}</p>
+          <p className="text-xs text-slate-400">{__t("There are currently no active or published examinations for your academic scope.")}</p>
         </div>
       ) : (
         <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
           <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Scheduled Assessments Roster</h2>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{__t("Scheduled Assessments Roster")}</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Review examination dates, category (online/offline), candidate status, and fee clearance.
-            </p>
+              {__t("Review examination dates, category (online/offline), candidate status, and fee clearance.")}</p>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
-                  <th className="py-2.5 px-3 font-medium">Exam Name</th>
-                  <th className="py-2.5 px-3 font-medium">Category</th>
-                  <th className="py-2.5 px-3 font-medium">Term</th>
-                  <th className="py-2.5 px-3 font-medium">Start – End Date</th>
-                  <th className="py-2.5 px-3 font-medium">Exam Fee</th>
-                  <th className="py-2.5 px-3 font-medium text-center">Registration</th>
-                  <th className="py-2.5 px-3 text-right font-medium">Action</th>
+                  <th className="py-2.5 px-3 font-medium">{__t("Exam Name")}</th>
+                  <th className="py-2.5 px-3 font-medium">{__t("Category")}</th>
+                  <th className="py-2.5 px-3 font-medium">{__t("Term")}</th>
+                  <th className="py-2.5 px-3 font-medium">{__t("Start – End Date")}</th>
+                  <th className="py-2.5 px-3 font-medium">{__t("Exam Fee")}</th>
+                  <th className="py-2.5 px-3 font-medium text-center">{__t("Registration")}</th>
+                  <th className="py-2.5 px-3 text-right font-medium">{__t("Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -467,12 +461,10 @@ export default function StudentExamsPage() {
                       <td className="py-2.5 px-3 text-center">
                         {isRegistered ? (
                           <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary-dark border border-secondary/30 dark:text-secondary-light">
-                            Registered
-                          </span>
+                            {__t("Registered")}</span>
                         ) : (
                           <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-                            Not Registered
-                          </span>
+                            {__t("Not Registered")}</span>
                         )}
                       </td>
                       <td className="py-2.5 px-3 text-right">
@@ -491,15 +483,13 @@ export default function StudentExamsPage() {
                               href={tenantUrl('/student/fees')}
                               className="px-2.5 py-1 rounded border border-primary/40 text-primary-dark bg-primary/10 hover:bg-primary/15 text-xs font-medium transition"
                             >
-                              Pay Fee
-                            </Link>
+                              {__t("Pay Fee")}</Link>
                           ) : (
                             <Link
                               href={tenantUrl('/student/cards')}
                               className="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-medium transition"
                             >
-                              Admit Card
-                            </Link>
+                              {__t("Admit Card")}</Link>
                           )}
                         </div>
                       </td>
@@ -518,7 +508,7 @@ export default function StudentExamsPage() {
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Select Subjects for {retakeExam.name}
+                {__t("Select Subjects for")}{' '}{retakeExam.name}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Choose subjects to register for ({retakeExam.exam_type || 'retake'}). Total calculated fee:{' '}
@@ -560,8 +550,7 @@ export default function StudentExamsPage() {
           </div>
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <button type="button" onClick={() => setRetakeExam(null)} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-xs cursor-pointer">
-              Cancel
-            </button>
+              {__t("Cancel")}</button>
             <button
               type="button"
               disabled={selectedSubjectIds.length === 0 || applyingExamId === retakeExam.id}
@@ -579,18 +568,17 @@ export default function StudentExamsPage() {
         <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
           <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-              <FiCalendar className="text-primary" /> Subject Exam Routine
-            </h2>
+              <FiCalendar className="text-primary" /> {__t("Subject Exam Routine")}</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                  <th className="py-2 px-3">Date</th>
-                  <th className="py-2 px-3">Exam</th>
-                  <th className="py-2 px-3">Subject</th>
-                  <th className="py-2 px-3">Time</th>
-                  <th className="py-2 px-3">Room / Hall</th>
+                  <th className="py-2 px-3">{__t("Date")}</th>
+                  <th className="py-2 px-3">{__t("Exam")}</th>
+                  <th className="py-2 px-3">{__t("Subject")}</th>
+                  <th className="py-2 px-3">{__t("Time")}</th>
+                  <th className="py-2 px-3">{__t("Room / Hall")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

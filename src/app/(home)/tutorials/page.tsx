@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { BiSearch, BiVideo, BiRefresh, BiRightArrowAlt, BiPlayCircle, BiCalendar, BiLinkExternal, } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 function extractYoutubeId(url: any) {
     if (!url)
         return null;
@@ -12,6 +13,7 @@ function extractYoutubeId(url: any) {
     return match && match[2].length === 11 ? match[2] : null;
 }
 export default function TutorialsPage() {
+  const { t } = useTranslation('common');
     const [tutorials, setTutorials] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [search, setSearch] = useState<any>('');
@@ -75,20 +77,17 @@ export default function TutorialsPage() {
         <div className="absolute inset-0 bg-linear-to-b from-primary/10 via-transparent to-transparent pointer-events-none"/>
         <div className="max-w-6xl mx-auto text-center relative z-10 space-y-4">
           <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight max-w-3xl mx-auto leading-tight">
-            Learn How to Build, Customize &amp; Scale
-          </h1>
+            {t("Learn How to Build, Customize & Scale")}</h1>
 
           <p className="text-sm sm:text-base max-w-2xl mx-auto leading-relaxed text-slate-200">
-            Step-by-step masterclasses covering visual portfolio building, custom domain routing, e-commerce storefronts, and team workflows.
-          </p>
+            {t("Step-by-step masterclasses covering visual portfolio building, custom domain routing, e-commerce storefronts, and team workflows.")}</p>
 
           <div className="pt-6 max-w-xl mx-auto">
             <div className="relative">
               <BiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-400"/>
               <input type="text" value={search} onChange={(e: any) => setSearch(e.target.value)} className="w-full bg-white dark:bg-slate-900/10 border border-white/15 rounded-2xl pl-11 pr-4 py-3 text-sm text-white placeholder-slate-300 focus:outline-none focus:border-white focus:bg-white/15 transition-all "/>
               {search && (<button type="button" onClick={() => setSearch('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold hover:text-white px-2 py-1 rounded-md bg-white dark:bg-slate-900/10 cursor-pointer">
-                  Clear
-                </button>)}
+                  {t("Clear")}</button>)}
             </div>
           </div>
         </div>
@@ -98,24 +97,22 @@ export default function TutorialsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-200 dark:border-slate-800">
           <div>
             <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <BiVideo className="text-secondary text-2xl"/> Video Masterclasses
-            </h2>
+              <BiVideo className="text-secondary text-2xl"/> {t("Video Masterclasses")}</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Showing {filteredTutorials.length} video tutorial{filteredTutorials.length === 1 ? '' : 's'}
+              {t("Showing")}{' '}{filteredTutorials.length} {t("video tutorial")}{filteredTutorials.length === 1 ? '' : 's'}
             </p>
           </div>
 
           <button type="button" onClick={fetchPublishedTutorials} disabled={loading} className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 hover:text-slate-900 hover:bg-white text-xs font-semibold transition-colors cursor-pointer">
             <BiRefresh className={`text-sm ${loading ? 'animate-spin' : ''}`}/>
-            <span>Refresh</span>
+            <span>{t("Refresh")}</span>
           </button>
         </div>
 
         {error && (<div className="mt-6 p-4 rounded-2xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-semibold flex items-center justify-between">
             <span>{error}</span>
             <button type="button" onClick={fetchPublishedTutorials} className="text-secondary hover:underline font-semibold cursor-pointer">
-              Retry
-            </button>
+              {t("Retry")}</button>
           </div>)}
 
         {loading ? (<div className="pt-8">
@@ -133,8 +130,7 @@ export default function TutorialsPage() {
                 : 'New step-by-step masterclasses are being recorded and will appear here shortly.'}
             </p>
             {search && (<button type="button" onClick={() => setSearch('')} className="mt-4 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
-                Clear Search Filter
-              </button>)}
+                {t("Clear Search Filter")}</button>)}
           </div>) : (<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 pt-8">
             {filteredTutorials.map((tut: any) => {
                 const videoLink = tut.youtube_link || '#';
@@ -155,8 +151,7 @@ export default function TutorialsPage() {
                       {thumbUrl ? (<Image src={thumbUrl} alt={tut.title || 'Tutorial video cover'} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500"/>) : (<div className="w-full h-full bg-linear-to-br from-slate-900 via-slate-800 to-slate-950 flex flex-col items-center justify-center text-slate-400 p-6 text-center">
                           <BiVideo className="text-4xl text-slate-500 mb-2"/>
                           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                            YouTube Guide
-                          </span>
+                            {t("YouTube Guide")}</span>
                         </div>)}
 
                       <div className="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/40 transition-colors flex items-center justify-center">
@@ -179,7 +174,7 @@ export default function TutorialsPage() {
 
                   <div className="px-6 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-secondary group-hover:text-secondary-dark transition-colors">
-                      <span>Watch on YouTube</span>
+                      <span>{t("Watch on YouTube")}</span>
                       <BiLinkExternal className="text-sm group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
                     </span>
                     {formattedDate && (<span className="flex items-center gap-1 text-slate-400 shrink-0">
@@ -195,14 +190,12 @@ export default function TutorialsPage() {
         <div className="bg-linear-to-r from-slate-900 to-slate-950 rounded-xl p-8 sm:p-12 text-white border border-white/10 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl text-center md:text-left">
             <h3 className="text-2xl font-semibold tracking-tight">
-              Ready to master your creator presence?
-            </h3>
+              {t("Ready to master your creator presence?")}</h3>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Create your account in seconds, connect your custom domain, and launch a complete online presence with step-by-step guidance.
-            </p>
+              {t("Create your account in seconds, connect your custom domain, and launch a complete online presence with step-by-step guidance.")}</p>
           </div>
           <Link href="/creator/login" className="px-6 py-3.5 rounded-2xl bg-secondary hover:bg-secondary-dark text-white font-semibold text-sm shadow-xl flex items-center gap-2 shrink-0 transition-all hover:scale-105 cursor-pointer">
-            <span>Get Started Now</span>
+            <span>{t("Get Started Now")}</span>
             <BiRightArrowAlt className="text-lg"/>
           </Link>
         </div>

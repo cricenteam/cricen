@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function LearnerLoginPage() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
   const [identifier, setIdentifier] = useState('');
@@ -84,30 +86,27 @@ export default function LearnerLoginPage() {
             </p>
           )}
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Course Learner Login
-          </h1>
+            {t("Course Learner Login")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Sign in with your Enrollment ID (CRS-... or LRN-...) or registered email address.
-          </p>
+            {t("Sign in with your Enrollment ID (CRS-... or LRN-...) or registered email address.")}</p>
         </div>
 
         {lockoutState.isLocked && (
           <div className="p-3 rounded-lg bg-secondary/10 border border-secondary/30 text-xs text-secondary-dark dark:text-secondary-light space-y-1">
             <p className="font-semibold">{lockoutState.message}</p>
-            <p>Retry in: {formatTimer(lockoutState.remainingSeconds)}</p>
+            <p>{t("Retry in")}{":"}{' '}{formatTimer(lockoutState.remainingSeconds)}</p>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-              Enrollment ID or Email Address
-            </label>
+              {t("Enrollment ID or Email Address")}</label>
             <input
               type="text"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="CRS-2026-XXXXXX or you@example.com"
+              placeholder={t("CRS-2026-XXXXXX or you@example.com")}
               className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40"
               required
             />
@@ -116,21 +115,19 @@ export default function LearnerLoginPage() {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                Password
-              </label>
+                {t("Password")}</label>
               <Link
                 href={tenantUrl('/auth/learner/recovery')}
                 className="text-xs text-primary hover:underline font-medium"
               >
-                Forgot password?
-              </Link>
+                {t("Forgot password?")}</Link>
             </div>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password sent to your email"
+                placeholder={t("Enter password sent to your email")}
                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white pr-16 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 required
               />
@@ -155,15 +152,12 @@ export default function LearnerLoginPage() {
 
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2 text-center text-xs">
           <Link href={tenantUrl('/courses')} className="text-primary hover:underline font-semibold">
-            Browse &amp; Enroll in Courses →
-          </Link>
+            {t("Browse & Enroll in Courses")}{" →"}</Link>
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <Link href={tenantUrl('/auth/student/login')} className="hover:underline">
-              Institutional Student Login
-            </Link>
+              {t("Institutional Student Login")}</Link>
             <Link href={tenantUrl('/')} className="hover:underline">
-              ← Homepage
-            </Link>
+              {"← "}{t("Homepage")}</Link>
           </div>
         </div>
       </div>

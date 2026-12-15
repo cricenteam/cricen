@@ -3,8 +3,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function OfficerResidentialPage() {
+  const { t: __t } = useTranslation('common');
   const { website, getApiEndpoint } = useTenantWebsite();
   const currency = website?.currency_symbol || (website?.currency ? `${website.currency} ` : 'BDT ');
   const [loading, setLoading] = useState(true);
@@ -209,11 +211,9 @@ export default function OfficerResidentialPage() {
       <div className="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Residential &amp; Hall Management Desk
-          </h1>
+            {__t("Residential & Hall Management Desk")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Live Hall Provost workstation for room seats, student allocations, pending requests, and residence dues.
-          </p>
+            {__t("Live Hall Provost workstation for room seats, student allocations, pending requests, and residence dues.")}</p>
         </div>
         <button
           onClick={loadAll}
@@ -232,31 +232,31 @@ export default function OfficerResidentialPage() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Hall Rooms</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Hall Rooms")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{reportKpi.total_rooms ?? 0}</span>
-            <span className="text-[10px] text-slate-500">{reportKpi.total_halls ?? 0} Halls</span>
+            <span className="text-[10px] text-slate-500">{reportKpi.total_halls ?? 0} {__t("Halls")}</span>
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Allocated Seats</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Allocated Seats")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary font-mono">{reportKpi.occupied_seats ?? 0}</span>
-            <span className="text-[10px] text-primary">Occupied</span>
+            <span className="text-[10px] text-primary">{__t("Occupied")}</span>
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Vacant Seats</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Vacant Seats")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary-dark dark:text-primary-light font-mono">{reportKpi.vacant_seats ?? 0}</span>
-            <span className="text-[10px] text-primary-dark dark:text-primary-light">Available</span>
+            <span className="text-[10px] text-primary-dark dark:text-primary-light">{__t("Available")}</span>
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Maintenance Holds</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Maintenance Holds")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-secondary font-mono">{reportKpi.maintenance_seats ?? 0}</span>
-            <span className="text-[10px] text-secondary">Hold / Repair</span>
+            <span className="text-[10px] text-secondary">{__t("Hold / Repair")}</span>
           </div>
         </div>
       </div>
@@ -286,11 +286,11 @@ export default function OfficerResidentialPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Hall Fee Billing &amp; Officer Collection</h2>
-              <p className="text-xs text-slate-500">Collected: {currency}{Number(feeMetrics.total_collected ?? 0).toLocaleString()} &bull; Due: {currency}{Number(feeMetrics.total_due ?? 0).toLocaleString()}</p>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Hall Fee Billing & Officer Collection")}</h2>
+              <p className="text-xs text-slate-500">{__t("Collected")}{":"}{' '}{currency}{Number(feeMetrics.total_collected ?? 0).toLocaleString()} {__t("&bull; Due")}{":"}{' '}{currency}{Number(feeMetrics.total_due ?? 0).toLocaleString()}</p>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={loadHallFees} disabled={feeLoading} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer">Refresh</button>
+              <button onClick={loadHallFees} disabled={feeLoading} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer">{__t("Refresh")}</button>
               <button onClick={() => setGenOpen(!genOpen)} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer">{genOpen ? 'Close Generator' : '+ Generate Bills'}</button>
             </div>
           </div>
@@ -298,13 +298,13 @@ export default function OfficerResidentialPage() {
           {genOpen && (
             <form onSubmit={handleGenerateHallBills} className="p-3.5 rounded border border-primary/30 bg-slate-50 dark:bg-slate-800/40 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
               <select value={genHallId} onChange={(e) => setGenHallId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-                <option value="">All Residence Halls</option>
+                <option value="">{__t("All Residence Halls")}</option>
                 {halls.map((h: any) => (<option key={h.id} value={h.id}>{h.name}</option>))}
               </select>
-              <input type="text" required value={genMonth} onChange={(e) => setGenMonth(e.target.value)} placeholder="Month" className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <input type="text" required value={genMonth} onChange={(e) => setGenMonth(e.target.value)} placeholder={__t("Month")} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
               <input type="date" value={genDueDate} onChange={(e) => setGenDueDate(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
               <div className="flex gap-2">
-                <input type="text" value={genTitle} onChange={(e) => setGenTitle(e.target.value)} placeholder="Title (optional)" className="flex-1 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                <input type="text" value={genTitle} onChange={(e) => setGenTitle(e.target.value)} placeholder={__t("Title (optional)")} className="flex-1 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
                 <button type="submit" disabled={genSubmitting} className="px-3 py-1.5 rounded bg-primary text-white text-xs font-semibold cursor-pointer">{genSubmitting ? '...' : 'Generate'}</button>
               </div>
             </form>
@@ -313,29 +313,29 @@ export default function OfficerResidentialPage() {
           {collectTarget && (
             <form onSubmit={handleCollectHallFee} className="p-3.5 rounded border border-secondary/30 bg-slate-50 dark:bg-slate-800/40 grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
               <div>
-                <span className="block text-[10px] text-slate-500">Collecting: {collectTarget.invoice_no} ({collectTarget.student_name})</span>
+                <span className="block text-[10px] text-slate-500">{__t("Collecting")}{":"}{' '}{collectTarget.invoice_no} ({collectTarget.student_name})</span>
                 <input type="number" step="0.01" required value={collectAmount} onChange={(e) => setCollectAmount(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono" />
               </div>
               <select value={collectMethod} onChange={(e) => setCollectMethod(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-                <option value="cash">Cash Counter</option>
-                <option value="bank_transfer">Bank Deposit</option>
-                <option value="mobile_banking">Mobile Banking</option>
+                <option value="cash">{__t("Cash Counter")}</option>
+                <option value="bank_transfer">{__t("Bank Deposit")}</option>
+                <option value="mobile_banking">{__t("Mobile Banking")}</option>
               </select>
-              <input type="text" value={collectNotes} onChange={(e) => setCollectNotes(e.target.value)} placeholder="Receipt / notes" className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <input type="text" value={collectNotes} onChange={(e) => setCollectNotes(e.target.value)} placeholder={__t("Receipt / notes")} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
               <div className="flex gap-2">
-                <button type="button" onClick={() => setCollectTarget(null)} className="px-3 py-1.5 rounded border border-slate-300 text-xs cursor-pointer">Cancel</button>
+                <button type="button" onClick={() => setCollectTarget(null)} className="px-3 py-1.5 rounded border border-slate-300 text-xs cursor-pointer">{__t("Cancel")}</button>
                 <button type="submit" disabled={collectSubmitting} className="px-3 py-1.5 rounded bg-primary text-white text-xs font-semibold cursor-pointer">{collectSubmitting ? '...' : 'Collect'}</button>
               </div>
             </form>
           )}
 
           <div className="flex flex-wrap gap-2">
-            <input type="text" value={feeSearch} onChange={(e) => setFeeSearch(e.target.value)} placeholder="Search student or invoice..." className="text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+            <input type="text" value={feeSearch} onChange={(e) => setFeeSearch(e.target.value)} placeholder={__t("Search student or invoice...")} className="text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
             <select value={feeStatusFilter} onChange={(e) => setFeeStatusFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <option value="all">All Status</option>
-              <option value="unpaid">Unpaid</option>
-              <option value="paid">Paid</option>
-              <option value="waived">Waived</option>
+              <option value="all">{__t("All Status")}</option>
+              <option value="unpaid">{__t("Unpaid")}</option>
+              <option value="paid">{__t("Paid")}</option>
+              <option value="waived">{__t("Waived")}</option>
             </select>
           </div>
 
@@ -344,12 +344,12 @@ export default function OfficerResidentialPage() {
               <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
                   <tr>
-                    <th className="px-3 py-2">Invoice</th>
-                    <th className="px-3 py-2">Student</th>
-                    <th className="px-3 py-2">Hall</th>
-                    <th className="px-3 py-2">Amount / Paid</th>
-                    <th className="px-3 py-2">Status</th>
-                    <th className="px-3 py-2 text-right">Action</th>
+                    <th className="px-3 py-2">{__t("Invoice")}</th>
+                    <th className="px-3 py-2">{__t("Student")}</th>
+                    <th className="px-3 py-2">{__t("Hall")}</th>
+                    <th className="px-3 py-2">{__t("Amount / Paid")}</th>
+                    <th className="px-3 py-2">{__t("Status")}</th>
+                    <th className="px-3 py-2 text-right">{__t("Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -362,12 +362,12 @@ export default function OfficerResidentialPage() {
                       <td className="px-3 py-2 uppercase text-[10px] font-semibold">{p.payment_status}</td>
                       <td className="px-3 py-2 text-right">
                         {p.payment_status !== 'paid' && p.payment_status !== 'waived' && (
-                          <button onClick={() => { setCollectTarget(p); setCollectAmount(String(p.net_due ?? Math.max(0, Number(p.amount) - Number(p.paid_amount || 0)))); }} className="px-2 py-1 rounded bg-primary text-white text-[10px] font-semibold cursor-pointer">Collect</button>
+                          <button onClick={() => { setCollectTarget(p); setCollectAmount(String(p.net_due ?? Math.max(0, Number(p.amount) - Number(p.paid_amount || 0)))); }} className="px-2 py-1 rounded bg-primary text-white text-[10px] font-semibold cursor-pointer">{__t("Collect")}</button>
                         )}
                       </td>
                     </tr>
                   ))}
-                  {feePayments.length === 0 && (<tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">No hall invoices found.</td></tr>)}
+                  {feePayments.length === 0 && (<tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">{__t("No hall invoices found.")}</td></tr>)}
                 </tbody>
               </table>
             </div>
@@ -380,7 +380,7 @@ export default function OfficerResidentialPage() {
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search room, seat, hall, or student..."
+              placeholder={__t("Search room, seat, hall, or student...")}
               className="w-full sm:max-w-sm text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-primary"
             />
             <div className="flex items-center gap-2">
@@ -389,7 +389,7 @@ export default function OfficerResidentialPage() {
                 onChange={(e) => setSelectedHall(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="">All Halls</option>
+                <option value="">{__t("All Halls")}</option>
                 {halls.map((h: any) => (
                   <option key={h.id} value={h.id}>{h.name}</option>
                 ))}
@@ -400,11 +400,11 @@ export default function OfficerResidentialPage() {
                   onChange={(e) => setStatusFilter(e.target.value)}
                   className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
-                  <option value="all">All Seats</option>
-                  <option value="allocated">Allocated</option>
-                  <option value="available">Available</option>
-                  <option value="reserved">Reserved</option>
-                  <option value="maintenance">Maintenance</option>
+                  <option value="all">{__t("All Seats")}</option>
+                  <option value="allocated">{__t("Allocated")}</option>
+                  <option value="available">{__t("Available")}</option>
+                  <option value="reserved">{__t("Reserved")}</option>
+                  <option value="maintenance">{__t("Maintenance")}</option>
                 </select>
               )}
             </div>
@@ -415,22 +415,22 @@ export default function OfficerResidentialPage() {
               <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
                   <tr>
-                    <th className="px-3 py-2">Room / Seat</th>
-                    <th className="px-3 py-2">Hall</th>
-                    <th className="px-3 py-2">Resident Student</th>
-                    <th className="px-3 py-2">Allocation Date</th>
-                    <th className="px-3 py-2">Status</th>
-                    <th className="px-3 py-2 text-right">Actions</th>
+                    <th className="px-3 py-2">{__t("Room / Seat")}</th>
+                    <th className="px-3 py-2">{__t("Hall")}</th>
+                    <th className="px-3 py-2">{__t("Resident Student")}</th>
+                    <th className="px-3 py-2">{__t("Allocation Date")}</th>
+                    <th className="px-3 py-2">{__t("Status")}</th>
+                    <th className="px-3 py-2 text-right">{__t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {filteredSeats.length === 0 ? (
-                    <tr><td colSpan={6} className="px-3 py-8 text-center text-slate-400">No seats match filter.</td></tr>
+                    <tr><td colSpan={6} className="px-3 py-8 text-center text-slate-400">{__t("No seats match filter.")}</td></tr>
                   ) : (
                     filteredSeats.map((s: any) => (
                       <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                         <td className="px-3 py-2 font-mono text-slate-900 dark:text-slate-200">
-                          Rm {s.room_number} - {s.seat_number}
+                          {__t("Rm")}{' '}{s.room_number} - {s.seat_number}
                         </td>
                         <td className="px-3 py-2">{s.hall_name}</td>
                         <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
@@ -458,8 +458,7 @@ export default function OfficerResidentialPage() {
                               onClick={() => handleVacate(s.allocation_id)}
                               className="px-2 py-0.5 rounded text-[10px] font-medium border border-secondary/30 text-secondary hover:bg-secondary/10 cursor-pointer"
                             >
-                              Vacate
-                            </button>
+                              {__t("Vacate")}</button>
                           ) : (
                             <button
                               onClick={() => handleToggleMaintenance(s)}
@@ -482,24 +481,24 @@ export default function OfficerResidentialPage() {
               <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
                   <tr>
-                    <th className="px-3 py-2">Student</th>
-                    <th className="px-3 py-2">Hall &amp; Seat</th>
-                    <th className="px-3 py-2">Allocated Since</th>
-                    <th className="px-3 py-2">Monthly Rent</th>
-                    <th className="px-3 py-2 text-right">Action</th>
+                    <th className="px-3 py-2">{__t("Student")}</th>
+                    <th className="px-3 py-2">{__t("Hall & Seat")}</th>
+                    <th className="px-3 py-2">{__t("Allocated Since")}</th>
+                    <th className="px-3 py-2">{__t("Monthly Rent")}</th>
+                    <th className="px-3 py-2 text-right">{__t("Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {allocations.length === 0 ? (
-                    <tr><td colSpan={5} className="px-3 py-8 text-center text-slate-400">No active allocations.</td></tr>
+                    <tr><td colSpan={5} className="px-3 py-8 text-center text-slate-400">{__t("No active allocations.")}</td></tr>
                   ) : (
                     allocations.map((a: any) => (
                       <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                         <td className="px-3 py-2">
                           <div className="font-semibold text-slate-900 dark:text-white">{a.student_name}</div>
-                          <div className="text-[10px] font-mono text-slate-400">Reg: {a.registration_no}</div>
+                          <div className="text-[10px] font-mono text-slate-400">{__t("Reg")}{":"}{' '}{a.registration_no}</div>
                         </td>
-                        <td className="px-3 py-2">{a.hall_name} • Rm {a.room_number} • {a.seat_number}</td>
+                        <td className="px-3 py-2">{a.hall_name} {"• "}{__t("Rm")}{' '}{a.room_number} • {a.seat_number}</td>
                         <td className="px-3 py-2 font-mono">{a.allocated_date ? new Date(a.allocated_date).toLocaleDateString('en-GB') : '—'}</td>
                         <td className="px-3 py-2 font-mono">{currency}{Number(a.fee_monthly || 0).toFixed(2)}</td>
                         <td className="px-3 py-2 text-right">
@@ -508,8 +507,7 @@ export default function OfficerResidentialPage() {
                               onClick={() => handleVacate(a.id)}
                               className="px-2 py-0.5 rounded text-[10px] font-medium border border-secondary/30 text-secondary hover:bg-secondary/10 cursor-pointer"
                             >
-                              Vacate Seat
-                            </button>
+                              {__t("Vacate Seat")}</button>
                           )}
                         </td>
                       </tr>
@@ -525,22 +523,22 @@ export default function OfficerResidentialPage() {
               <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
                   <tr>
-                    <th className="px-3 py-2">Student</th>
-                    <th className="px-3 py-2">Preferred Hall</th>
-                    <th className="px-3 py-2">Reason</th>
-                    <th className="px-3 py-2">Status</th>
-                    <th className="px-3 py-2 text-right">Review</th>
+                    <th className="px-3 py-2">{__t("Student")}</th>
+                    <th className="px-3 py-2">{__t("Preferred Hall")}</th>
+                    <th className="px-3 py-2">{__t("Reason")}</th>
+                    <th className="px-3 py-2">{__t("Status")}</th>
+                    <th className="px-3 py-2 text-right">{__t("Review")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {applications.length === 0 ? (
-                    <tr><td colSpan={5} className="px-3 py-8 text-center text-slate-400">No applications recorded.</td></tr>
+                    <tr><td colSpan={5} className="px-3 py-8 text-center text-slate-400">{__t("No applications recorded.")}</td></tr>
                   ) : (
                     applications.map((app: any) => (
                       <tr key={app.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                         <td className="px-3 py-2">
                           <div className="font-semibold text-slate-900 dark:text-white">{app.student_name}</div>
-                          <div className="text-[10px] font-mono text-slate-400">Reg: {app.registration_no}</div>
+                          <div className="text-[10px] font-mono text-slate-400">{__t("Reg")}{":"}{' '}{app.registration_no}</div>
                         </td>
                         <td className="px-3 py-2">{app.preferred_hall_name || 'Any Hall'}</td>
                         <td className="px-3 py-2 max-w-xs truncate">{app.reason || '—'}</td>
@@ -552,14 +550,12 @@ export default function OfficerResidentialPage() {
                                 onClick={() => handleReviewApplication(app.id, 'approved')}
                                 className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer"
                               >
-                                Approve
-                              </button>
+                                {__t("Approve")}</button>
                               <button
                                 onClick={() => handleReviewApplication(app.id, 'rejected')}
                                 className="px-2 py-0.5 rounded text-[10px] border border-secondary/30 text-secondary hover:bg-secondary/10 cursor-pointer"
                               >
-                                Reject
-                              </button>
+                                {__t("Reject")}</button>
                             </>
                           )}
                         </td>

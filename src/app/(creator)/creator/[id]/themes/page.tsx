@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useCreator } from '../layout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { FiCheck, FiCopy, FiEdit3, FiGlobe, FiLayout, FiTrash2 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function CreatorThemesPage() {
+  const { t: __t } = useTranslation('common');
     const { creatorId, refetch: refetchCreator } = useCreator();
     const router = useRouter();
 
@@ -159,11 +161,10 @@ export default function CreatorThemesPage() {
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                         <FiLayout className="w-4 h-4 text-slate-900" />
-                        <span>Custom Themes &amp; Puck Editor</span>
+                        <span>{__t("Custom Themes & Puck Editor")}</span>
                     </h1>
                     <p className="text-slate-500 mt-0.5">
-                        Pick any developer-designed theme, extract a separate editable copy into your account, customize pages/navbar/footer/sidebar/cards with Puck, and apply it to your public campus website.
-                    </p>
+                        {__t("Pick any developer-designed theme, extract a separate editable copy into your account, customize pages/navbar/footer/sidebar/cards with Puck, and apply it to your public campus website.")}</p>
                 </div>
 
                 <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded border border-slate-200 shrink-0">
@@ -194,8 +195,7 @@ export default function CreatorThemesPage() {
                 }`}>
                     <span>{error || feedback}</span>
                     <button type="button" onClick={() => { setError(''); setFeedback(''); }} className="underline cursor-pointer">
-                        Dismiss
-                    </button>
+                        {__t("Dismiss")}</button>
                 </div>
             )}
 
@@ -203,17 +203,15 @@ export default function CreatorThemesPage() {
                 <div className="space-y-4">
                     {myThemes.length === 0 ? (
                         <div className="bg-white border border-slate-200 rounded p-8 text-center space-y-3">
-                            <p className="text-sm font-semibold text-slate-900">No extracted themes saved yet</p>
+                            <p className="text-sm font-semibold text-slate-900">{__t("No extracted themes saved yet")}</p>
                             <p className="text-slate-500 max-w-md mx-auto">
-                                Browse published themes from the Developer Library and extract one into your account to customize its Navbar, Footer, Sidebar, Cards, and Pages.
-                            </p>
+                                {__t("Browse published themes from the Developer Library and extract one into your account to customize its Navbar, Footer, Sidebar, Cards, and Pages.")}</p>
                             <button
                                 type="button"
                                 onClick={() => setActiveTab('library')}
                                 className="px-4 py-2 rounded bg-slate-900 text-white font-semibold cursor-pointer"
                             >
-                                Browse Developer Theme Library
-                            </button>
+                                {__t("Browse Developer Theme Library")}</button>
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -230,8 +228,7 @@ export default function CreatorThemesPage() {
                                                     </span>
                                                     {ct.is_active && (
                                                         <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-primary text-white">
-                                                            Live on Site
-                                                        </span>
+                                                            {__t("Live on Site")}</span>
                                                     )}
                                                 </div>
                                                 <div className="text-sm font-semibold truncate">{ct.name}</div>
@@ -239,14 +236,14 @@ export default function CreatorThemesPage() {
 
                                             <div className="flex flex-wrap gap-1.5 text-[10px] font-mono text-slate-600">
                                                 <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
-                                                    Pages: {ct.pages_count ?? 0}
+                                                    {__t("Pages")}{":"}{' '}{ct.pages_count ?? 0}
                                                 </span>
                                                 <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
-                                                    Card: {ct.card_styles?.variant || 'elevated'}
+                                                    {__t("Card")}{":"}{' '}{ct.card_styles?.variant || 'elevated'}
                                                 </span>
                                                 {ct.website_name && (
                                                     <span className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/25">
-                                                        Site: {ct.website_name}
+                                                        {__t("Site")}{":"}{' '}{ct.website_name}
                                                     </span>
                                                 )}
                                             </div>
@@ -273,7 +270,7 @@ export default function CreatorThemesPage() {
                                                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-primary hover:bg-primary text-white font-semibold cursor-pointer"
                                                     >
                                                         <FiCheck className="w-3.5 h-3.5" />
-                                                        <span>Apply</span>
+                                                        <span>{__t("Apply")}</span>
                                                     </button>
                                                 </div>
                                             )}
@@ -284,7 +281,7 @@ export default function CreatorThemesPage() {
                                                     className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold"
                                                 >
                                                     <FiEdit3 className="w-3.5 h-3.5" />
-                                                    <span>Edit in Puck Studio</span>
+                                                    <span>{__t("Edit in Puck Studio")}</span>
                                                 </Link>
 
                                                 {ct.is_active && ct.website_id && (
@@ -293,8 +290,7 @@ export default function CreatorThemesPage() {
                                                         onClick={() => handleDetachWebsite(ct.website_id)}
                                                         className="px-2.5 py-1.5 rounded border border-secondary/40 text-secondary bg-secondary/10 font-medium cursor-pointer"
                                                     >
-                                                        Revert
-                                                    </button>
+                                                        {__t("Revert")}</button>
                                                 )}
 
                                                 <button
@@ -302,7 +298,7 @@ export default function CreatorThemesPage() {
                                                     disabled={busyId === ct.id}
                                                     onClick={() => handleDeleteCreatorTheme(ct)}
                                                     className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 cursor-pointer"
-                                                    title="Delete Saved Theme"
+                                                    title={__t("Delete Saved Theme")}
                                                 >
                                                     <FiTrash2 className="w-3.5 h-3.5" />
                                                 </button>
@@ -320,8 +316,7 @@ export default function CreatorThemesPage() {
                 <div className="space-y-4">
                     {publishedThemes.length === 0 ? (
                         <div className="bg-white border border-slate-200 rounded p-8 text-center text-slate-500">
-                            No published developer themes are available yet.
-                        </div>
+                            {__t("No published developer themes are available yet.")}</div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             {publishedThemes.map((t) => {
@@ -338,12 +333,10 @@ export default function CreatorThemesPage() {
                                                     <div className="flex items-center gap-1">
                                                         {t.is_default && (
                                                             <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-primary text-white">
-                                                                Default
-                                                            </span>
+                                                                {__t("Default")}</span>
                                                         )}
                                                         <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/20">
-                                                            {t.pages_count ?? 0} Pages
-                                                        </span>
+                                                            {t.pages_count ?? 0} {__t("Pages")}</span>
                                                     </div>
                                                 </div>
                                                 <div className="text-sm font-semibold truncate">{t.name}</div>
@@ -354,9 +347,9 @@ export default function CreatorThemesPage() {
                                             </p>
 
                                             <div className="flex flex-wrap gap-1.5 text-[10px] font-mono text-slate-600">
-                                                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">Navbar</span>
-                                                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">Footer</span>
-                                                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">Sidebar</span>
+                                                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">{__t("Navbar")}</span>
+                                                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">{__t("Footer")}</span>
+                                                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">{__t("Sidebar")}</span>
                                                 <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
                                                     Cards ({t.card_styles?.variant || 'elevated'})
                                                 </span>
@@ -366,7 +359,7 @@ export default function CreatorThemesPage() {
                                         {isExpanded ? (
                                             <div className="pt-3 border-t border-slate-200 space-y-2.5 bg-slate-50 p-3 rounded">
                                                 <div>
-                                                    <label className="block font-medium text-slate-700 mb-1">Saved Theme Name</label>
+                                                    <label className="block font-medium text-slate-700 mb-1">{__t("Saved Theme Name")}</label>
                                                     <input
                                                         type="text"
                                                         value={customCopyName}
@@ -383,7 +376,7 @@ export default function CreatorThemesPage() {
                                                             onChange={(e) => setTargetWebsiteId(e.target.value)}
                                                             className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white"
                                                         >
-                                                            <option value="">Save to Library Only</option>
+                                                            <option value="">{__t("Save to Library Only")}</option>
                                                             {websites.map((w) => (
                                                                 <option key={w.id} value={String(w.id)}>{w.name} ({w.slug})</option>
                                                             ))}
@@ -395,7 +388,7 @@ export default function CreatorThemesPage() {
                                                                     checked={applyOnExtract}
                                                                     onChange={(e) => setApplyOnExtract(e.target.checked)}
                                                                 />
-                                                                <span>Activate immediately on website frontend</span>
+                                                                <span>{__t("Activate immediately on website frontend")}</span>
                                                             </label>
                                                         )}
                                                     </div>
@@ -414,8 +407,7 @@ export default function CreatorThemesPage() {
                                                         onClick={() => setExtractingThemeId(null)}
                                                         className="px-2.5 py-1.5 rounded border border-slate-300 bg-white text-slate-700 cursor-pointer"
                                                     >
-                                                        Cancel
-                                                    </button>
+                                                        {__t("Cancel")}</button>
                                                 </div>
                                             </div>
                                         ) : (
@@ -429,7 +421,7 @@ export default function CreatorThemesPage() {
                                                     className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer"
                                                 >
                                                     <FiCopy className="w-3.5 h-3.5" />
-                                                    <span>Extract &amp; Customize Theme</span>
+                                                    <span>{__t("Extract & Customize Theme")}</span>
                                                 </button>
                                             </div>
                                         )}

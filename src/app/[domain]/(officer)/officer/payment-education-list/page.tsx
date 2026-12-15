@@ -17,6 +17,7 @@ import {
   FiCheck,
 } from 'react-icons/fi';
 import { printStudentFeeReceipt } from 'src/lib/receipts/student_fee';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEFAULT_CFG = {
   use_department: false,
@@ -34,6 +35,7 @@ const DEFAULT_CFG = {
 };
 
 export default function OfficerPaymentEducationListPage() {
+  const { t: __t } = useTranslation('common');
   const params: any = useParams();
   const domain = params?.domain || '';
 
@@ -216,27 +218,23 @@ export default function OfficerPaymentEducationListPage() {
       case 'paid':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">
-            <FiCheck className="text-xs" /> Paid
-          </span>
+            <FiCheck className="text-xs" /> {__t("Paid")}</span>
         );
       case 'partially_paid':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-secondary/15 text-secondary border border-secondary/30">
-            Partial
-          </span>
+            {__t("Partial")}</span>
         );
       case 'waived':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
-            Waived
-          </span>
+            {__t("Waived")}</span>
         );
       case 'unpaid':
       default:
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-secondary/10 text-secondary border border-secondary/25">
-            <FiClock className="text-xs" /> Due
-          </span>
+            <FiClock className="text-xs" /> {__t("Due")}</span>
         );
     }
   };
@@ -264,53 +262,48 @@ export default function OfficerPaymentEducationListPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
           <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <FiDollarSign className="text-primary" /> Education Fees &amp; Dues Ledger
-          </h1>
+            <FiDollarSign className="text-primary" /> {__t("Education Fees & Dues Ledger")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Unified billing directory of student fee dues, counter collections, and payment vouchers.
-          </p>
+            {__t("Unified billing directory of student fee dues, counter collections, and payment vouchers.")}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Total Invoiced</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{__t("Total Invoiced")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">
               ৳{parseFloat(stats.total_billed || 0).toLocaleString()}
             </span>
             <span className="text-[11px] font-medium text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-              {stats.total_records} Invoices
-            </span>
+              {stats.total_records} {__t("Invoices")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Total Collected</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{__t("Total Collected")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary font-mono">
               ৳{parseFloat(stats.total_collected || 0).toLocaleString()}
             </span>
             <span className="text-[11px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-              {stats.paid_count} Cleared
-            </span>
+              {stats.paid_count} {__t("Cleared")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Pending Dues</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{__t("Pending Dues")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary font-mono">
               ৳{parseFloat(stats.total_pending || 0).toLocaleString()}
             </span>
             <span className="text-[11px] font-medium text-secondary bg-secondary/10 px-2 py-0.5 rounded-full">
-              {stats.unpaid_count} Unpaid
-            </span>
+              {stats.unpaid_count} {__t("Unpaid")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Collection Rate</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{__t("Collection Rate")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary font-mono">
               {parseFloat(stats.total_billed || 0) > 0
@@ -318,8 +311,7 @@ export default function OfficerPaymentEducationListPage() {
                 : '0.0%'}
             </span>
             <span className="text-[11px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-              Settled
-            </span>
+              {__t("Settled")}</span>
           </div>
         </div>
       </div>
@@ -328,9 +320,9 @@ export default function OfficerPaymentEducationListPage() {
         <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-xl p-4 shadow-2xs space-y-3">
           <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Record Student Payment</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Record Student Payment")}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Invoice {selectedPayment.invoice_no} &bull; {selectedPayment.student_name}
+                {__t("Invoice")}{' '}{selectedPayment.invoice_no} {__t("&bull")}{";"}{' '}{selectedPayment.student_name}
               </p>
             </div>
             <button onClick={() => setCollectPanelOpen(false)} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer">
@@ -354,24 +346,22 @@ export default function OfficerPaymentEducationListPage() {
             </div>
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                Payment Method
-              </label>
+                {__t("Payment Method")}</label>
               <select
                 value={collectData.payment_method}
                 onChange={(e) => setCollectData({ ...collectData, payment_method: e.target.value })}
                 className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
               >
                 <option value="cash">Cash Collection (Office Desk)</option>
-                <option value="bank">Bank Deposit / Cheque</option>
-                <option value="pos">POS / Card Terminal</option>
+                <option value="bank">{__t("Bank Deposit / Cheque")}</option>
+                <option value="pos">{__t("POS / Card Terminal")}</option>
                 <option value="bkash">bKash Manual / Agent</option>
-                <option value="nagad">Nagad Manual / Agent</option>
+                <option value="nagad">{__t("Nagad Manual / Agent")}</option>
               </select>
             </div>
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                Transaction / Money Receipt #
-              </label>
+                {__t("Transaction / Money Receipt #")}</label>
               <input
                 type="text"
                 value={collectData.transaction_id}
@@ -381,8 +371,7 @@ export default function OfficerPaymentEducationListPage() {
             </div>
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                Collection Notes
-              </label>
+                {__t("Collection Notes")}</label>
               <input
                 type="text"
                 value={collectData.notes}
@@ -396,8 +385,7 @@ export default function OfficerPaymentEducationListPage() {
                 onClick={() => setCollectPanelOpen(false)}
                 className="px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
               >
-                Cancel
-              </button>
+                {__t("Cancel")}</button>
               <button
                 type="submit"
                 disabled={collecting}
@@ -419,7 +407,7 @@ export default function OfficerPaymentEducationListPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary"
-              placeholder="Search invoice, student, roll..."
+              placeholder={__t("Search invoice, student, roll...")}
             />
           </form>
 
@@ -429,10 +417,10 @@ export default function OfficerPaymentEducationListPage() {
               onChange={(e) => setSelectedStatus(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
             >
-              <option value="all">All Statuses</option>
-              <option value="unpaid">Unpaid / Due</option>
-              <option value="paid">Paid</option>
-              <option value="waived">Waived</option>
+              <option value="all">{__t("All Statuses")}</option>
+              <option value="unpaid">{__t("Unpaid / Due")}</option>
+              <option value="paid">{__t("Paid")}</option>
+              <option value="waived">{__t("Waived")}</option>
             </select>
 
             {cfg.use_department && (
@@ -441,7 +429,7 @@ export default function OfficerPaymentEducationListPage() {
                 onChange={(e) => setSelectedDepartment(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="all">All {labels.department || 'Dept'}s</option>
+                <option value="all">{__t("All")}{' '}{labels.department || 'Dept'}s</option>
                 {meta.departments.map((d: any) => (
                   <option key={d.id} value={d.id}>
                     {d.department_name || d.name}
@@ -456,7 +444,7 @@ export default function OfficerPaymentEducationListPage() {
                 onChange={(e) => setSelectedSession(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="all">All {labels.session || 'Session'}s</option>
+                <option value="all">{__t("All")}{' '}{labels.session || 'Session'}s</option>
                 {meta.sessions.map((s: any) => (
                   <option key={s.id} value={s.id}>
                     {s.session_name || s.name}
@@ -471,7 +459,7 @@ export default function OfficerPaymentEducationListPage() {
                 onChange={(e) => setSelectedSemester(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="all">All {labels.semester || 'Semester'}s</option>
+                <option value="all">{__t("All")}{' '}{labels.semester || 'Semester'}s</option>
                 {meta.semesters.map((sem: any) => (
                   <option key={sem.id} value={sem.id}>
                     {sem.semester_name || sem.name}
@@ -486,7 +474,7 @@ export default function OfficerPaymentEducationListPage() {
                 onChange={(e) => setSelectedClass(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="all">All {labels.class || 'Class'}es</option>
+                <option value="all">{__t("All")}{' '}{labels.class || 'Class'}{__t("es")}</option>
                 {meta.classes.map((cls: any) => (
                   <option key={cls.id} value={cls.id}>
                     {cls.class_name || cls.name}
@@ -500,7 +488,7 @@ export default function OfficerPaymentEducationListPage() {
               onChange={(e) => setSelectedFeeType(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
             >
-              <option value="all">All Fee Types</option>
+              <option value="all">{__t("All Fee Types")}</option>
               {(meta.feeTypeRecords || []).map((t: any) => (
                 <option key={t.id} value={t.code}>
                   {t.name}
@@ -511,7 +499,7 @@ export default function OfficerPaymentEducationListPage() {
             <button
               onClick={() => loadPayments(pagination.page)}
               className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
-              title="Refresh"
+              title={__t("Refresh")}
             >
               <FiRefreshCw className={`text-xs ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -523,25 +511,24 @@ export default function OfficerPaymentEducationListPage() {
         ) : payments.length === 0 ? (
           <div className="py-12 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
             <FiDollarSign className="text-2xl text-slate-300 mx-auto mb-1.5" />
-            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">No student fee entries found</p>
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">{__t("No student fee entries found")}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Use &quot;Apply / Dispatch Fees&quot; or automatic rules to generate billing invoices.
-            </p>
+              {__t("Use \"Apply / Dispatch Fees\" or automatic rules to generate billing invoices.")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
             <table className="w-full text-left border-collapse min-w-[920px]">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Invoice # &amp; Cycle</th>
-                  <th className="py-2.5 px-3">Student Info</th>
-                  <th className="py-2.5 px-3">Scope &amp; Fee Title</th>
-                  <th className="py-2.5 px-3">Window / Deadline</th>
-                  <th className="py-2.5 px-3 text-right">Fee Amount</th>
-                  <th className="py-2.5 px-3 text-right">Paid</th>
-                  <th className="py-2.5 px-3 text-right">Net Due</th>
-                  <th className="py-2.5 px-3 text-center">Status</th>
-                  <th className="py-2.5 px-3 text-right">Actions</th>
+                  <th className="py-2.5 px-3">{__t("Invoice # & Cycle")}</th>
+                  <th className="py-2.5 px-3">{__t("Student Info")}</th>
+                  <th className="py-2.5 px-3">{__t("Scope & Fee Title")}</th>
+                  <th className="py-2.5 px-3">{__t("Window / Deadline")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Fee Amount")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Paid")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Net Due")}</th>
+                  <th className="py-2.5 px-3 text-center">{__t("Status")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
@@ -567,9 +554,9 @@ export default function OfficerPaymentEducationListPage() {
                       <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
                         <span className="font-bold block">{p.student_name || 'Enrolled Student'}</span>
                         <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-mono mt-0.5">
-                          <span>Roll: {p.roll_no || '—'}</span>
+                          <span>{__t("Roll")}{":"}{' '}{p.roll_no || '—'}</span>
                           <span>•</span>
-                          <span>Reg: {p.registration_no || '—'}</span>
+                          <span>{__t("Reg")}{":"}{' '}{p.registration_no || '—'}</span>
                         </div>
                       </td>
                       <td className="py-2.5 px-3">
@@ -582,17 +569,16 @@ export default function OfficerPaymentEducationListPage() {
                         <span className="text-[10px] text-primary font-medium block mt-0.5">{scopeLabel || 'General'}</span>
                       </td>
                       <td className="py-2.5 px-3 text-[10px] font-mono text-slate-500">
-                        {p.apply_from && <div>From: {String(p.apply_from).slice(0, 10)}</div>}
+                        {p.apply_from && <div>{__t("From")}{":"}{' '}{String(p.apply_from).slice(0, 10)}</div>}
                         <div>
-                          Last: {p.last_day ? String(p.last_day).slice(0, 10) : p.due_date ? String(p.due_date).slice(0, 10) : '—'}
+                          {__t("Last")}{":"}{' '}{p.last_day ? String(p.last_day).slice(0, 10) : p.due_date ? String(p.due_date).slice(0, 10) : '—'}
                         </div>
                       </td>
                       <td className="py-2.5 px-3 font-mono text-slate-800 dark:text-slate-200 text-right text-xs">
                         ৳{parseFloat(p.amount).toFixed(2)}
                         {parseFloat(p.fine_amount || 0) > 0 && (
                           <span className="text-[10px] text-secondary block font-normal">
-                            +৳{parseFloat(p.fine_amount).toFixed(2)} fine
-                          </span>
+                            +৳{parseFloat(p.fine_amount).toFixed(2)} {__t("fine")}</span>
                         )}
                       </td>
                       <td className="py-2.5 px-3 font-mono text-primary font-semibold text-right text-xs">
@@ -608,10 +594,9 @@ export default function OfficerPaymentEducationListPage() {
                             <button
                               onClick={() => openCollectPanel(p)}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-primary hover:bg-primary-dark text-white transition-colors cursor-pointer"
-                              title="Collect Payment"
+                              title={__t("Collect Payment")}
                             >
-                              <FiCreditCard className="text-xs" /> Collect
-                            </button>
+                              <FiCreditCard className="text-xs" /> {__t("Collect")}</button>
                           )}
                           <button
                             onClick={() =>
@@ -621,7 +606,7 @@ export default function OfficerPaymentEducationListPage() {
                               )
                             }
                             className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                            title="Print Voucher Receipt"
+                            title={__t("Print Voucher Receipt")}
                           >
                             <FiPrinter className="text-xs" />
                           </button>
@@ -629,7 +614,7 @@ export default function OfficerPaymentEducationListPage() {
                             <button
                               onClick={() => handleWaiveFee(p)}
                               className="p-1.5 rounded-lg text-slate-400 hover:text-secondary hover:bg-secondary/10 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                              title="Waive Fee Invoice"
+                              title={__t("Waive Fee Invoice")}
                             >
                               <FiAlertCircle className="text-xs" />
                             </button>
@@ -647,8 +632,7 @@ export default function OfficerPaymentEducationListPage() {
         {pagination.totalPages > 1 && (
           <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
             <span className="text-slate-400 font-medium">
-              Showing page {pagination.page} of {pagination.totalPages} ({pagination.total} records)
-            </span>
+              {__t("Showing page")}{' '}{pagination.page} {__t("of")}{' '}{pagination.totalPages} ({pagination.total} {__t("records")}{")"}</span>
             <div className="flex items-center gap-1.5">
               <button
                 disabled={pagination.page <= 1}

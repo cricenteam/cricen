@@ -2,8 +2,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function PortalLibraryView({ role }: { role: 'student' | 'teacher' }) {
+  const { t: __t } = useTranslation('common');
   const { getApiEndpoint } = useTenantWebsite();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -67,14 +69,13 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
             {role === 'student' ? 'Student Library & Borrowed Books' : 'Faculty Library & Reference Desk'}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Track issued volumes, due dates, overdue fines, and browse available books in the institutional library catalog.
-          </p>
+            {__t("Track issued volumes, due dates, overdue fines, and browse available books in the institutional library catalog.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           {role === 'student' && data?.student?.card_number && (
             <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-              Card: {data.student.card_number}
+              {__t("Card")}{":"}{' '}{data.student.card_number}
             </span>
           )}
           <button
@@ -95,35 +96,35 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Active Borrowed</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Active Borrowed")}</p>
           <div className="text-lg font-semibold font-mono text-primary dark:text-primary-light mt-1">
             {stats.active_loans ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500">Currently in possession</span>
+          <span className="text-[10px] text-slate-500">{__t("Currently in possession")}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Overdue Items</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Overdue Items")}</p>
           <div className="text-lg font-semibold font-mono text-primary-dark dark:text-primary-light mt-1">
             {stats.overdue_loans ?? 0}
           </div>
-          <span className="text-[10px] text-primary">Please return promptly</span>
+          <span className="text-[10px] text-primary">{__t("Please return promptly")}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Returned History</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Returned History")}</p>
           <div className="text-lg font-semibold font-mono text-secondary-dark dark:text-secondary-light mt-1">
             {stats.returned_count ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500">Completed loans</span>
+          <span className="text-[10px] text-slate-500">{__t("Completed loans")}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Pending Fines</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Pending Fines")}</p>
           <div className="text-lg font-semibold font-mono text-primary dark:text-primary-light mt-1">
             ৳{Number(stats.pending_fines ?? 0).toFixed(2)}
           </div>
-          <span className="text-[10px] text-slate-500">Outstanding library dues</span>
+          <span className="text-[10px] text-slate-500">{__t("Outstanding library dues")}</span>
         </div>
       </div>
 
@@ -154,8 +155,7 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden space-y-3 p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Circulation &amp; Borrowing Ledger
-            </h2>
+              {__t("Circulation & Borrowing Ledger")}</h2>
             <div className="flex items-center gap-1 border border-slate-200 dark:border-slate-700 rounded p-0.5 bg-slate-50 dark:bg-slate-800 text-xs">
               {[
                 { key: 'all', label: 'All' },
@@ -182,20 +182,19 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
                 <tr>
-                  <th className="px-3 py-2">Book Title &amp; Author</th>
-                  <th className="px-3 py-2">Issue Date</th>
-                  <th className="px-3 py-2">Due Date</th>
-                  <th className="px-3 py-2">Return / Condition</th>
-                  <th className="px-3 py-2">Fine</th>
-                  <th className="px-3 py-2 text-right">Status</th>
+                  <th className="px-3 py-2">{__t("Book Title & Author")}</th>
+                  <th className="px-3 py-2">{__t("Issue Date")}</th>
+                  <th className="px-3 py-2">{__t("Due Date")}</th>
+                  <th className="px-3 py-2">{__t("Return / Condition")}</th>
+                  <th className="px-3 py-2">{__t("Fine")}</th>
+                  <th className="px-3 py-2 text-right">{__t("Status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredIssues.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-3 py-8 text-center text-slate-400">
-                      No borrowing records match your current filter.
-                    </td>
+                      {__t("No borrowing records match your current filter.")}</td>
                   </tr>
                 ) : (
                   filteredIssues.map((iss: any) => {
@@ -218,17 +217,17 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
                             {iss.due_date ? new Date(iss.due_date).toLocaleDateString('en-GB') : '—'}
                           </span>
                           {isOverdue && (
-                            <span className="block text-[10px] text-primary">{iss.days_overdue} days overdue</span>
+                            <span className="block text-[10px] text-primary">{iss.days_overdue} {__t("days overdue")}</span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-[11px]">
                           {isReturned ? (
                             <span>
-                              Returned {iss.actual_return_date ? new Date(iss.actual_return_date).toLocaleDateString('en-GB') : ''}
+                              {__t("Returned")}{' '}{iss.actual_return_date ? new Date(iss.actual_return_date).toLocaleDateString('en-GB') : ''}
                               {iss.condition_note ? <span className="block text-[10px] text-slate-400">{iss.condition_note}</span> : null}
                             </span>
                           ) : (
-                            <span className="text-slate-400">With borrower</span>
+                            <span className="text-slate-400">{__t("With borrower")}</span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 font-mono text-[11px]">
@@ -268,7 +267,7 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search title, ISBN, author, call number..."
+              placeholder={__t("Search title, ISBN, author, call number...")}
               className="w-full sm:max-w-sm text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"
             />
             <select
@@ -276,7 +275,7 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
               onChange={(e) => setCategoryFilter(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer"
             >
-              <option value="">All Categories</option>
+              <option value="">{__t("All Categories")}</option>
               {categories.map((c: any) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -287,19 +286,18 @@ export default function PortalLibraryView({ role }: { role: 'student' | 'teacher
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
                 <tr>
-                  <th className="px-3 py-2">Book Title &amp; Call No</th>
-                  <th className="px-3 py-2">Author &amp; Category</th>
-                  <th className="px-3 py-2">Shelf Location</th>
-                  <th className="px-3 py-2 text-center">Copies Available</th>
-                  <th className="px-3 py-2 text-right">Status</th>
+                  <th className="px-3 py-2">{__t("Book Title & Call No")}</th>
+                  <th className="px-3 py-2">{__t("Author & Category")}</th>
+                  <th className="px-3 py-2">{__t("Shelf Location")}</th>
+                  <th className="px-3 py-2 text-center">{__t("Copies Available")}</th>
+                  <th className="px-3 py-2 text-right">{__t("Status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {books.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-3 py-8 text-center text-slate-400">
-                      No library books matched your search.
-                    </td>
+                      {__t("No library books matched your search.")}</td>
                   </tr>
                 ) : (
                   books.map((b: any) => {

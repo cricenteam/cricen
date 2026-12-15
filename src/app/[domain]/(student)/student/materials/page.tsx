@@ -4,7 +4,9 @@ import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const StudentMaterialsPageContent = () => {
+  const { t } = useTranslation('common');
     const searchParams = useSearchParams();
     const { getApiEndpoint, tenantUrl } = useTenantWebsite();
     const classSubjectId = searchParams.get('class_subject_id');
@@ -41,30 +43,26 @@ const StudentMaterialsPageContent = () => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Link href={tenantUrl('/student/subjects')} className="text-xs font-medium text-primary hover:underline">
-              ← Back to Subjects
-            </Link>
+              {"← "}{t("Back to Subjects")}</Link>
 
           </div>
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">{subjectName}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Download syllabus modules, notes, and study guides published for this curriculum course.
-          </p>
+            {t("Download syllabus modules, notes, and study guides published for this curriculum course.")}</p>
         </div>
 
         <div className="px-3 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold self-start sm:self-auto font-mono">
-          {materials.length} resource{materials.length !== 1 ? 's' : ''}
+          {materials.length} {t("resource")}{materials.length !== 1 ? 's' : ''}
         </div>
       </div>
 
       {materials.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-2">
-          <h3 className="font-semibold text-slate-900 dark:text-white text-sm">No Materials Available Yet</h3>
+          <h3 className="font-semibold text-slate-900 dark:text-white text-sm">{t("No Materials Available Yet")}</h3>
           <p className="text-slate-500 dark:text-slate-400 text-xs max-w-xs mx-auto">
-            Your course instructor has not published downloadable learning files for this subject yet.
-          </p>
+            {t("Your course instructor has not published downloadable learning files for this subject yet.")}</p>
           <div className="pt-2">
             <Link href={tenantUrl('/student/subjects')} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors inline-block">
-              Return to Subjects List
-            </Link>
+              {t("Return to Subjects List")}</Link>
           </div>
         </div>) : (<div className="space-y-3">
           {materials.map((mat: any) => (<div key={mat.id} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
@@ -87,8 +85,7 @@ const StudentMaterialsPageContent = () => {
 
               {mat.file_url && (<div className="shrink-0 self-start sm:self-auto">
                   <a href={mat.file_url} target="_blank" rel="noopener noreferrer" className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition-colors shadow-xs inline-block">
-                    Download Resource
-                  </a>
+                    {t("Download Resource")}</a>
                 </div>)}
             </div>))}
         </div>)}

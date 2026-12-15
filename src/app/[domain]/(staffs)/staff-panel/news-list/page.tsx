@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEFAULT_CATEGORIES = [
     'General',
@@ -16,6 +17,7 @@ const DEFAULT_CATEGORIES = [
 ];
 
 export default function NewsListPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const router = useRouter();
     const domain = params?.domain || '';
@@ -145,34 +147,34 @@ export default function NewsListPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">Total Articles</p>
+                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Articles")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-slate-900 dark:text-white font-mono">{summaryStats.total}</span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">Stories posted</span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">{t("Stories posted")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">Live Feed</p>
+                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Live Feed")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-primary font-mono">{summaryStats.published}</span>
-                        <span className="text-[11px] text-primary">Active online</span>
+                        <span className="text-[11px] text-primary">{t("Active online")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">Pending Drafts</p>
+                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Pending Drafts")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-secondary font-mono">{summaryStats.drafts}</span>
-                        <span className="text-[11px] text-secondary">In review</span>
+                        <span className="text-[11px] text-secondary">{t("In review")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">Media Gallery</p>
+                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Media Gallery")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-primary font-mono">{summaryStats.images}</span>
-                        <span className="text-[11px] text-primary">Photos attached</span>
+                        <span className="text-[11px] text-primary">{t("Photos attached")}</span>
                     </div>
                 </div>
             </div>
@@ -181,11 +183,9 @@ export default function NewsListPage() {
                 <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div>
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                            Campus News & Announcements
-                        </h2>
+                            {t("Campus News & Announcements")}</h2>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            Comprehensive list of academic events, bulletin posts, and institutional achievements.
-                        </p>
+                            {t("Comprehensive list of academic events, bulletin posts, and institutional achievements.")}</p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -193,7 +193,7 @@ export default function NewsListPage() {
                             type="text"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            placeholder="Search articles by title or content..."
+                            placeholder={t("Search articles by title or content...")}
                             className="text-xs px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition min-w-[210px]"
                         />
 
@@ -202,7 +202,7 @@ export default function NewsListPage() {
                             onChange={(e) => setSelectedCategory(e.target.value)}
                             className="text-xs px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer"
                         >
-                            <option value="all">All Categories</option>
+                            <option value="all">{t("All Categories")}</option>
                             {DEFAULT_CATEGORIES.map((cat) => (
                                 <option key={cat} value={cat}>
                                     {cat}
@@ -215,24 +215,22 @@ export default function NewsListPage() {
                             onChange={(e) => setSelectedStatus(e.target.value)}
                             className="text-xs px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer"
                         >
-                            <option value="all">All Status</option>
-                            <option value="published">Published Only</option>
-                            <option value="draft">Drafts Only</option>
+                            <option value="all">{t("All Status")}</option>
+                            <option value="published">{t("Published Only")}</option>
+                            <option value="draft">{t("Drafts Only")}</option>
                         </select>
 
                         <button
                             onClick={fetchNews}
                             className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
                         >
-                            Refresh
-                        </button>
+                            {t("Refresh")}</button>
 
                         <button
                             onClick={() => router.push(`/${domain}/staff-panel/news-create`)}
                             className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer"
                         >
-                            Create News
-                        </button>
+                            {t("Create News")}</button>
                     </div>
                 </div>
 
@@ -240,13 +238,13 @@ export default function NewsListPage() {
                     <table className="w-full text-left text-xs border-collapse">
                         <thead>
                             <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400">
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">Cover</th>
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">Headline</th>
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">Category</th>
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">Photos</th>
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">Date</th>
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">Status</th>
-                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider text-right">Actions</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Cover")}</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Headline")}</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Category")}</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Photos")}</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Date")}</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Status")}</th>
+                                <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider text-right">{t("Actions")}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -261,8 +259,7 @@ export default function NewsListPage() {
                             ) : newsList.length === 0 ? (
                                 <tr>
                                     <td colSpan={7} className="py-12 text-center text-slate-400 dark:text-slate-500">
-                                        No news articles found. Click &quot;Create News&quot; to publish your first story.
-                                    </td>
+                                        {t("No news articles found. Click \"Create News\" to publish your first story.")}</td>
                                 </tr>
                             ) : (
                                 newsList.map((article) => {
@@ -279,8 +276,7 @@ export default function NewsListPage() {
                                                     </div>
                                                 ) : (
                                                     <div className="w-10 h-10 rounded border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-400 text-[10px] bg-slate-50 dark:bg-slate-800/40">
-                                                        No Pic
-                                                    </div>
+                                                        {t("No Pic")}</div>
                                                 )}
                                             </td>
 
@@ -298,7 +294,7 @@ export default function NewsListPage() {
 
                                             <td className="py-2.5 px-3 whitespace-nowrap">
                                                 <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                                                    {photosCount} photo{photosCount !== 1 ? 's' : ''}
+                                                    {photosCount} {t("photo")}{photosCount !== 1 ? 's' : ''}
                                                 </span>
                                             </td>
 
@@ -334,7 +330,7 @@ export default function NewsListPage() {
                                                             setDeleteModalOpen(true);
                                                         }}
                                                         className="p-1.5 rounded hover:bg-secondary/10 text-secondary transition cursor-pointer"
-                                                        title="Delete News Article"
+                                                        title={t("Delete News Article")}
                                                     >
                                                         <FiTrash2 className="text-xs" />
                                                     </button>
@@ -354,11 +350,10 @@ export default function NewsListPage() {
                     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md w-full max-w-md shadow-2xl p-5 space-y-4 animate-scale-up">
                         <div className="flex items-center gap-2 text-secondary">
                             <FiTrash2 className="text-lg" />
-                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete News Article</h3>
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Delete News Article")}</h3>
                         </div>
                         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Are you sure you want to delete <strong className="text-slate-800 dark:text-slate-200">&ldquo;{newsToDelete.title}&rdquo;</strong>? This will permanently remove the article and all attached gallery photos.
-                        </p>
+                            {t("Are you sure you want to delete")}{' '}<strong className="text-slate-800 dark:text-slate-200">{t("&ldquo")}{";"}{newsToDelete.title}{t("&rdquo")}{";"}</strong>{t("? This will permanently remove the article and all attached gallery photos.")}</p>
                         <div className="flex items-center justify-end gap-2 pt-2">
                             <button
                                 type="button"
@@ -368,15 +363,14 @@ export default function NewsListPage() {
                                 }}
                                 className="px-3 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
                             >
-                                Cancel
-                            </button>
+                                {t("Cancel")}</button>
                             <button
                                 type="button"
                                 disabled={deleting}
                                 onClick={handleDeleteNews}
                                 className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-secondary hover:bg-secondary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[130px]"
                             >
-                                {deleting ? <Loader size="sm" variant="white" /> : <span>Delete Permanently</span>}
+                                {deleting ? <Loader size="sm" variant="white" /> : <span>{t("Delete Permanently")}</span>}
                             </button>
                         </div>
                     </div>

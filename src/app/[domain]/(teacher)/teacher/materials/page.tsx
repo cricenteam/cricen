@@ -6,7 +6,9 @@ import { FiFile, FiPlus, FiDownload, FiInfo, FiTrash2, FiClock, FiEdit3, FiX, Fi
 import toast from 'react-hot-toast';
 import TiptapEditor from 'src/component/helper/TiptapEditor';
 import RichTextDisplay from 'src/component/helper/RichTextDisplay';
+import useTranslation from 'next-translate/useTranslation';
 const MaterialsPageContent = () => {
+  const { t } = useTranslation('common');
     const searchParams = useSearchParams();
     const classSubjectId = searchParams.get('class_subject_id');
     const subjectName = searchParams.get('subject_name') || 'Subject Details';
@@ -120,18 +122,18 @@ const MaterialsPageContent = () => {
     return (<div className="flex flex-col gap-6 w-full pb-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/70 shadow-2xs">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-800">Study Materials</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-800">{t("Study Materials")}</h1>
           <p className="text-slate-500 text-xs sm:text-sm font-medium mt-0.5">
-            Subject: <strong className="text-emerald-700">{subjectName}</strong>
+            {t("Subject")}{":"}{' '}<strong className="text-emerald-700">{subjectName}</strong>
           </p>
         </div>
         <button onClick={showAddForm ? handleCancelForm : handleOpenCreate} className="flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition-all shadow-2xs cursor-pointer w-fit">
           {showAddForm ? (<>
               <FiX className="text-sm"/>
-              <span>Cancel</span>
+              <span>{t("Cancel")}</span>
             </>) : (<>
               <FiPlus className="text-sm"/>
-              <span>Upload Material</span>
+              <span>{t("Upload Material")}</span>
             </>)}
         </button>
       </div>
@@ -148,24 +150,23 @@ const MaterialsPageContent = () => {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-slate-600">Material Title *</label>
+              <label className="text-xs font-bold text-slate-600">{t("Material Title")}{" *"}</label>
               <input type="text" value={formData.title} onChange={(e: any) => setFormData({ ...formData, title: e.target.value })} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600"/>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-slate-600">Resource URL / Google Drive File Link *</label>
+              <label className="text-xs font-bold text-slate-600">{t("Resource URL / Google Drive File Link")}{" *"}</label>
               <input type="url" value={formData.file_url} onChange={(e: any) => setFormData({ ...formData, file_url: e.target.value })} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-600"/>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-slate-600">Description / Instructions</label>
+              <label className="text-xs font-bold text-slate-600">{t("Description / Instructions")}</label>
               <TiptapEditor value={formData.description} onChange={(val: any) => setFormData({ ...formData, description: val })}/>
             </div>
 
             <div className="flex items-center justify-end gap-3 mt-4">
               <button type="button" onClick={handleCancelForm} className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="submit" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5">
                 <FiCheck />
                 <span>{editingId ? 'Save Changes' : 'Post Material'}</span>
@@ -178,10 +179,9 @@ const MaterialsPageContent = () => {
           <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl text-slate-400 mb-3">
             <FiInfo className="text-3xl"/>
           </div>
-          <h3 className="font-bold text-slate-800 text-base mb-1">No Study Materials Shared Yet</h3>
+          <h3 className="font-bold text-slate-800 text-base mb-1">{t("No Study Materials Shared Yet")}</h3>
           <p className="text-slate-400 text-xs font-normal max-w-xs">
-            Click "Upload Material" above to share reference resources with students.
-          </p>
+            {t("Click \"Upload Material\" above to share reference resources with students.")}</p>
         </div>) : (<div className="flex flex-col gap-4">
           {materials.map((mat: any) => (<div key={mat.id} className="bg-white border border-slate-200/70 rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:shadow-xs transition-all duration-200">
               <div className="flex items-start gap-4 flex-1">
@@ -207,13 +207,13 @@ const MaterialsPageContent = () => {
               <div className="shrink-0 flex items-center gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
                 <a href={mat.file_url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/60 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
                   <FiDownload className="text-xs"/>
-                  <span>View File</span>
+                  <span>{t("View File")}</span>
                 </a>
-                <button onClick={() => handleOpenEdit(mat)} className="flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/60 rounded-xl text-xs font-semibold transition-colors cursor-pointer" title="Edit material">
+                <button onClick={() => handleOpenEdit(mat)} className="flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/60 rounded-xl text-xs font-semibold transition-colors cursor-pointer" title={t("Edit material")}>
                   <FiEdit3 className="text-xs text-blue-600"/>
-                  <span>Edit</span>
+                  <span>{t("Edit")}</span>
                 </button>
-                <button onClick={() => handleDelete(mat.id)} className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer border border-slate-200/60" title="Delete material">
+                <button onClick={() => handleDelete(mat.id)} className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer border border-slate-200/60" title={t("Delete material")}>
                   <FiTrash2 className="text-xs"/>
                 </button>
               </div>

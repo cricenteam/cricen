@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
     loading: () => (<div className="h-32 border border-slate-200 dark:border-slate-800 rounded-md animate-pulse bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center text-xs text-slate-400">
@@ -13,6 +14,7 @@ const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor
     </div>),
 });
 export default function BoardMembersPage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [boardMembers, setBoardMembers] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -254,17 +256,14 @@ export default function BoardMembersPage() {
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 gap-3">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Governing Body & Board of Members
-          </h1>
+            {t("Governing Body & Board of Members")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Manage governing trustees, executive committee members, and leadership council records.
-          </p>
+            {t("Manage governing trustees, executive committee members, and leadership council records.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           {!isFormOpen && (<button type="button" onClick={handleOpenCreate} className="px-3.5 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer">
-              + New Board Member
-            </button>)}
+              {"+ "}{t("New Board Member")}</button>)}
 
           <button type="button" onClick={() => fetchBoardMembers(true)} disabled={refreshing} className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer disabled:opacity-50">
             {refreshing ? 'Refreshing...' : 'Refresh'}
@@ -275,8 +274,7 @@ export default function BoardMembersPage() {
       <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 p-3.5 rounded-md border border-slate-200 dark:border-slate-800">
           <div className="text-[10px] font-semibold uppercase text-slate-400 tracking-wider">
-            Total Members
-          </div>
+            {t("Total Members")}</div>
           <div className="text-xl font-semibold text-slate-900 dark:text-white font-mono mt-1">
             {totalCount}
           </div>
@@ -284,8 +282,7 @@ export default function BoardMembersPage() {
 
         <div className="bg-white dark:bg-slate-900 p-3.5 rounded-md border border-slate-200 dark:border-slate-800">
           <div className="text-[10px] font-semibold uppercase text-slate-400 tracking-wider">
-            Active Members
-          </div>
+            {t("Active Members")}</div>
           <div className="text-xl font-semibold text-primary font-mono mt-1">
             {activeCount}
           </div>
@@ -293,8 +290,7 @@ export default function BoardMembersPage() {
 
         <div className="bg-white dark:bg-slate-900 p-3.5 rounded-md border border-slate-200 dark:border-slate-800">
           <div className="text-[10px] font-semibold uppercase text-slate-400 tracking-wider">
-            Inactive Members
-          </div>
+            {t("Inactive Members")}</div>
           <div className="text-xl font-semibold text-secondary font-mono mt-1">
             {inactiveCount}
           </div>
@@ -302,11 +298,9 @@ export default function BoardMembersPage() {
 
         <div className="bg-white dark:bg-slate-900 p-3.5 rounded-md border border-slate-200 dark:border-slate-800">
           <div className="text-[10px] font-semibold uppercase text-slate-400 tracking-wider">
-            Display Status
-          </div>
+            {t("Display Status")}</div>
           <div className="text-xs font-medium text-slate-800 dark:text-slate-200 mt-2">
-            Published at /about/board
-          </div>
+            {t("Published at /about/board")}</div>
         </div>
       </div>
 
@@ -314,16 +308,14 @@ export default function BoardMembersPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-secondary">
-                Confirm Deletion: "{memberToDelete.name}"
+                {t("Confirm Deletion")}{": \""}{memberToDelete.name}"
               </p>
               <p className="text-[11px] text-secondary mt-0.5">
-                Are you sure you want to permanently delete this board member? This action cannot be reversed.
-              </p>
+                {t("Are you sure you want to permanently delete this board member? This action cannot be reversed.")}</p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button type="button" onClick={() => setMemberToDelete(null)} disabled={deleting} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 transition cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" onClick={handleConfirmDelete} disabled={deleting} className="px-3.5 py-1.5 rounded-md bg-secondary hover:bg-secondary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50">
                 {deleting ? 'Deleting...' : 'Delete Permanently'}
               </button>
@@ -338,34 +330,29 @@ export default function BoardMembersPage() {
                 {formMode === 'create' ? 'Create Board Member' : `Edit Board Member: ${editingMember?.name}`}
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Fill in the details below. Photos are automatically uploaded to Cloudinary CDN.
-              </p>
+                {t("Fill in the details below. Photos are automatically uploaded to Cloudinary CDN.")}</p>
             </div>
             <button type="button" onClick={handleCloseForm} className="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-              Close
-            </button>
+              {t("Close")}</button>
           </div>
 
           <form onSubmit={handleFormSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Member Name *
-                </label>
+                  {t("Member Name")}{" *"}</label>
                 <input type="text" value={formName} onChange={(e: any) => setFormName(e.target.value)} required placeholder="e.g. Prof. Dr. Hasan Ali" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Designation / Role *
-                </label>
+                  {t("Designation / Role")}{" *"}</label>
                 <input type="text" value={formDesignation} onChange={(e: any) => setFormDesignation(e.target.value)} required placeholder="e.g. Chairman, Board of Trustees" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Title / Honorific Prefix
-                </label>
+                  {t("Title / Honorific Prefix")}</label>
                 <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} placeholder="e.g. Prof. / Dr." className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
@@ -379,31 +366,26 @@ export default function BoardMembersPage() {
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Biography / Profile Summary
-              </label>
+                {t("Biography / Profile Summary")}</label>
               <TiptapEditor value={formBio} onChange={(html: any) => setFormBio(html)} minHeight="140px"/>
             </div>
 
             <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block">
-                Official Portrait Photo
-              </label>
+                {t("Official Portrait Photo")}</label>
 
               <div className="flex items-center gap-4">
                 {formImageUrl ? (<div className="relative w-16 h-16 rounded border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0">
                     <img src={formImageUrl} alt="Portrait preview" className="w-full h-full object-cover"/>
                   </div>) : (<div className="w-16 h-16 rounded border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-[10px] text-slate-400 shrink-0">
-                    No Photo
-                  </div>)}
+                    {t("No Photo")}</div>)}
 
                 <div className="space-y-1.5">
                   <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="block w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 dark:file:bg-slate-800 dark:file:text-slate-300 cursor-pointer"/>
                   {formImageUrl && (<button type="button" onClick={handleRemoveImage} className="text-[11px] text-secondary hover:underline cursor-pointer">
-                      Remove Photo
-                    </button>)}
+                      {t("Remove Photo")}</button>)}
                   <p className="text-[10px] text-slate-400">
-                    Max size: 5MB. Formats: JPG, PNG, WEBP.
-                  </p>
+                    {t("Max size: 5MB. Formats: JPG, PNG, WEBP.")}</p>
                 </div>
               </div>
             </div>
@@ -417,8 +399,7 @@ export default function BoardMembersPage() {
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={handleCloseForm} className="px-3.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50">
                 {submitting ? 'Saving...' : formMode === 'create' ? 'Create Member' : 'Update Member'}
               </button>
@@ -428,14 +409,14 @@ export default function BoardMembersPage() {
 
       <div className="w-full grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-md border border-slate-200 dark:border-slate-800 shadow-xs">
         <div className="sm:col-span-8">
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search members by name, title, or designation..." className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search members by name, title, or designation...")} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
         </div>
 
         <div className="sm:col-span-4">
           <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
-            <option value="all">Status: All Records</option>
-            <option value="active">Status: Active Only</option>
-            <option value="inactive">Status: Inactive Only</option>
+            <option value="all">{t("Status: All Records")}</option>
+            <option value="active">{t("Status: Active Only")}</option>
+            <option value="inactive">{t("Status: Inactive Only")}</option>
           </select>
         </div>
       </div>
@@ -444,16 +425,14 @@ export default function BoardMembersPage() {
           <Loader size="md" />
         </div>) : filteredMembers.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-2">
           <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-            No board members found
-          </h3>
+            {t("No board members found")}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             {searchTerm || statusFilter !== 'all'
                 ? 'No items match your active search filters.'
                 : 'There are currently no board members published.'}
           </p>
           <button type="button" onClick={handleOpenCreate} className="px-3 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer mt-2">
-            + Create First Member
-          </button>
+            {"+ "}{t("Create First Member")}</button>
         </div>) : (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
@@ -463,20 +442,15 @@ export default function BoardMembersPage() {
                     #
                   </th>
                   <th scope="col" className="px-3 py-2.5 w-48">
-                    Member Name &amp; Designation
-                  </th>
+                    {t("Member Name & Designation")}</th>
                   <th scope="col" className="px-3 py-2.5">
-                    Bio &amp; Profile Summary
-                  </th>
+                    {t("Bio & Profile Summary")}</th>
                   <th scope="col" className="px-3 py-2.5 w-16 text-center">
-                    Photo
-                  </th>
+                    {t("Photo")}</th>
                   <th scope="col" className="px-3 py-2.5 w-24 text-center">
-                    Status
-                  </th>
+                    {t("Status")}</th>
                   <th scope="col" className="px-3 py-2.5 w-20 text-right">
-                    Actions
-                  </th>
+                    {t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -498,7 +472,7 @@ export default function BoardMembersPage() {
                     </td>
 
                     <td className="px-3 py-2.5 max-w-md">
-                      {item.bio ? (<div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed" dangerouslySetInnerHTML={{ __html: item.bio }}/>) : (<span className="text-[10px] text-slate-400 italic">No bio provided</span>)}
+                      {item.bio ? (<div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed" dangerouslySetInnerHTML={{ __html: item.bio }}/>) : (<span className="text-[10px] text-slate-400 italic">{t("No bio provided")}</span>)}
                     </td>
 
                     <td className="px-3 py-2.5 text-center">
@@ -510,17 +484,17 @@ export default function BoardMembersPage() {
                     <td className="px-3 py-2.5 text-center">
                       <button type="button" onClick={() => handleToggleStatus(item)} className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium transition cursor-pointer ${item.is_active
                     ? 'bg-primary/10 text-primary border border-primary/20'
-                    : 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`} title="Click to toggle status">
+                    : 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`} title={t("Click to toggle status")}>
                         {item.is_active ? 'Active' : 'Inactive'}
                       </button>
                     </td>
 
                     <td className="px-3 py-2.5 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button type="button" onClick={() => handleOpenEdit(item)} className="p-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition cursor-pointer" title="Edit">
+                        <button type="button" onClick={() => handleOpenEdit(item)} className="p-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition cursor-pointer" title={t("Edit")}>
                           <FiEdit2 className="w-3.5 h-3.5"/>
                         </button>
-                        <button type="button" onClick={() => setMemberToDelete(item)} className="p-1.5 rounded border border-secondary/30 text-secondary hover:bg-secondary/10 transition cursor-pointer" title="Delete">
+                        <button type="button" onClick={() => setMemberToDelete(item)} className="p-1.5 rounded border border-secondary/30 text-secondary hover:bg-secondary/10 transition cursor-pointer" title={t("Delete")}>
                           <FiTrash2 className="w-3.5 h-3.5"/>
                         </button>
                       </div>

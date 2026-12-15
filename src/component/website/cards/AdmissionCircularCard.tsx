@@ -5,7 +5,9 @@ import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
 import { useStoredThemeCard } from 'src/component/themes/cardBridge';
+import useTranslation from 'next-translate/useTranslation';
 const AdmissionCircularCard = ({ circular }: any) => {
+  const { t } = useTranslation('common');
     const { tenantUrl } = useTenantWebsite();
     const themeCard = useThemeCardStyle();
     const storedCard = useStoredThemeCard('admission', circular, circular ? `/apply?admission_id=${circular.id}` : undefined);
@@ -19,14 +21,14 @@ const AdmissionCircularCard = ({ circular }: any) => {
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-            Class: {class_name}
+            {t("Class")}{":"}{' '}{class_name}
           </span>
           <div className="flex items-center gap-1.5 flex-wrap">
             {fees !== undefined && fees !== null && (<span className="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full border bg-primary/10 text-primary border-primary/20">
-                Admission: ৳{parseFloat(fees).toFixed(2)}
+                {t("Admission: ৳")}{parseFloat(fees).toFixed(2)}
               </span>)}
             {monthly_fee !== undefined && monthly_fee !== null && parseFloat(monthly_fee) > 0 && (<span className="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-                Monthly: ৳{parseFloat(monthly_fee).toFixed(2)}
+                {t("Monthly: ৳")}{parseFloat(monthly_fee).toFixed(2)}
               </span>)}
           </div>
         </div>
@@ -38,8 +40,7 @@ const AdmissionCircularCard = ({ circular }: any) => {
         <div className="grid grid-cols-2 gap-2 text-xs pt-2.5 border-t border-slate-100 dark:border-slate-800">
           <div>
             <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono block">
-              Deadline
-            </span>
+              {t("Deadline")}</span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">
               {finish_date ? new Date(finish_date).toLocaleDateString() : 'Open'}
             </span>
@@ -47,18 +48,15 @@ const AdmissionCircularCard = ({ circular }: any) => {
 
           {(min_age !== null || max_age !== null) && (<div>
               <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono block">
-                Age Range
-              </span>
+                {t("Age Range")}</span>
               <span className="font-semibold text-slate-800 dark:text-slate-200">
-                {min_age || 0} &ndash; {max_age || '∞'} yrs
-              </span>
+                {min_age || 0} {t("&ndash")}{";"}{' '}{max_age || '∞'} {t("yrs")}</span>
             </div>)}
         </div>
       </div>
 
       <Link href={applyUrl} className="w-full text-center py-2.5 px-4 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold shadow-xs hover:shadow-md hover:shadow-primary/20 transition-all duration-200">
-        Apply for Admission &rarr;
-      </Link>
+        {t("Apply for Admission")}{" →"}</Link>
     </motion.div>);
 };
 export default AdmissionCircularCard;

@@ -18,6 +18,7 @@ import {
     TAILWIND_BOX_FIELDS,
 } from 'src/lib/puck/tailwindStyleHelpers';
 import { createColorPickerField } from 'src/component/themes/puckFields';
+import useTranslation from 'next-translate/useTranslation';
 
 function useTenantApiHelper() {
     const ctx = useContext<any>(TenantWebsiteContext);
@@ -265,6 +266,7 @@ const SOURCE_TO_CARD_KEY: Record<string, string> = {
 };
 
 function DynamicApiCollectionRenderer(props: any) {
+  const { t: __t } = useTranslation('common');
     const api = useTenantApiHelper();
     const themeCard = useThemeCardStyle();
     const { findCardByKey } = useTenantTheme();
@@ -408,7 +410,7 @@ function DynamicApiCollectionRenderer(props: any) {
                                         type="text"
                                         value={search}
                                         onChange={(e) => setSearch(e.target.value)}
-                                        placeholder="Filter records..."
+                                        placeholder={__t("Filter records...")}
                                         className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:border-primary"
                                     />
                                 </div>
@@ -433,7 +435,7 @@ function DynamicApiCollectionRenderer(props: any) {
                 {loading ? (
                     <div className="py-12 flex flex-col items-center justify-center gap-2">
                         <div className="loader loader-sm" />
-                        <span className="text-xs opacity-60">Fetching {endpoint} from database...</span>
+                        <span className="text-xs opacity-60">{__t("Fetching")}{' '}{endpoint} {__t("from database...")}</span>
                     </div>
                 ) : fetchError ? (
                     <div className="p-6 rounded-2xl border border-amber-200 bg-amber-50/70 dark:bg-amber-950/30 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
@@ -442,17 +444,16 @@ function DynamicApiCollectionRenderer(props: any) {
                     </div>
                 ) : filteredRows.length === 0 ? (
                     <div className="p-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 text-center text-xs text-slate-500">
-                        No records found for this query.
-                    </div>
+                        {__t("No records found for this query.")}</div>
                 ) : props.layoutMode === 'table' ? (
                     <div className={`overflow-x-auto ${cardBox.className}`} style={{ ...themeCard.cardStyle, ...cardBox.style, padding: 0 }}>
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-[11px] uppercase tracking-wider font-semibold">
-                                    <th className="py-3 px-4">Title</th>
-                                    {subtitleField && <th className="py-3 px-4">Subtitle</th>}
-                                    {metaField && <th className="py-3 px-4">Meta</th>}
-                                    {linkPrefix && <th className="py-3 px-4 text-right">Action</th>}
+                                    <th className="py-3 px-4">{__t("Title")}</th>
+                                    {subtitleField && <th className="py-3 px-4">{__t("Subtitle")}</th>}
+                                    {metaField && <th className="py-3 px-4">{__t("Meta")}</th>}
+                                    {linkPrefix && <th className="py-3 px-4 text-right">{__t("Action")}</th>}
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -768,6 +769,7 @@ export const DynamicDetailRecordBlock: ComponentConfig<any> = {
 };
 
 function DynamicDetailRecordRenderer(props: any) {
+  const { t: __t } = useTranslation('common');
     const api = useTenantApiHelper();
     const routeParams = useSafeHomeRouteParams();
     const paramVal = routeParams?.slug || routeParams?.id || routeParams?.username || '';
@@ -889,10 +891,10 @@ function DynamicDetailRecordRenderer(props: any) {
                             <h1 className="text-2xl sm:text-3xl font-serif font-semibold">{headingText}</h1>
                             {(displayItem.published_date || displayItem.event_date || displayItem.location || displayItem.department_name) && (
                                 <div className="flex flex-wrap gap-4 text-xs opacity-70">
-                                    {displayItem.published_date && <span>Published: {formatMetaValue(displayItem.published_date)}</span>}
-                                    {displayItem.event_date && <span>Event Date: {formatMetaValue(displayItem.event_date)}</span>}
-                                    {displayItem.location && <span>Location: {displayItem.location}</span>}
-                                    {displayItem.department_name && <span>Department: {displayItem.department_name}</span>}
+                                    {displayItem.published_date && <span>{__t("Published")}{":"}{' '}{formatMetaValue(displayItem.published_date)}</span>}
+                                    {displayItem.event_date && <span>{__t("Event Date")}{":"}{' '}{formatMetaValue(displayItem.event_date)}</span>}
+                                    {displayItem.location && <span>{__t("Location")}{":"}{' '}{displayItem.location}</span>}
+                                    {displayItem.department_name && <span>{__t("Department")}{":"}{' '}{displayItem.department_name}</span>}
                                 </div>
                             )}
                         </div>
@@ -909,8 +911,7 @@ function DynamicDetailRecordRenderer(props: any) {
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark"
                                 >
-                                    Download Attached Document &rarr;
-                                </a>
+                                    {__t("Download Attached Document")}{" →"}</a>
                             </div>
                         )}
                     </article>

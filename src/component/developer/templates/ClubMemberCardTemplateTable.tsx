@@ -3,8 +3,10 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function ClubMemberCardTemplateTable() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const [templates, setTemplates] = useState<any[]>([]);
     const [searchTerm, setSearchTerm] = useState<string>('');
@@ -123,11 +125,9 @@ export default function ClubMemberCardTemplateTable() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
                 <div>
                     <h1 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
-                        Club Member ID Card Templates
-                    </h1>
+                        {t("Club Member ID Card Templates")}</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Design and manage official campus club and society membership pass templates.
-                    </p>
+                        {t("Design and manage official campus club and society membership pass templates.")}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -136,8 +136,7 @@ export default function ClubMemberCardTemplateTable() {
                         onClick={() => setIsNewModalOpen(true)}
                         className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium transition-colors cursor-pointer shadow-xs"
                     >
-                        + Create Club Card Template
-                    </button>
+                        {"+ "}{t("Create Club Card Template")}</button>
                 </div>
             </div>
 
@@ -147,31 +146,27 @@ export default function ClubMemberCardTemplateTable() {
                         type="text"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        placeholder="Search club card templates..."
+                        placeholder={t("Search club card templates...")}
                         className="w-full px-3 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary"
                     />
                 </div>
                 <span className="text-xs text-slate-500 font-mono">
-                    {templates.length} template{templates.length !== 1 ? 's' : ''} found
-                </span>
+                    {templates.length} {t("template")}{templates.length !== 1 ? 's' : ''} {t("found")}</span>
             </div>
 
             {loading ? (
                 <div className="p-8 text-center text-xs text-slate-500">
-                    Loading club member card templates...
-                </div>
+                    {t("Loading club member card templates...")}</div>
             ) : templates.length === 0 ? (
                 <div className="p-8 border border-dashed border-slate-300 dark:border-slate-800 rounded text-center">
                     <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
-                        No club member card templates found.
-                    </p>
+                        {t("No club member card templates found.")}</p>
                     <button
                         type="button"
                         onClick={() => setIsNewModalOpen(true)}
                         className="mt-3 px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer"
                     >
-                        Create First Template
-                    </button>
+                        {t("Create First Template")}</button>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -183,12 +178,11 @@ export default function ClubMemberCardTemplateTable() {
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
                                     <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-                                        ID #{tpl.id}
+                                        {t("ID #")}{tpl.id}
                                     </span>
                                     {tpl.is_system_default && (
                                         <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20">
-                                            Default
-                                        </span>
+                                            {t("Default")}</span>
                                     )}
                                 </div>
 
@@ -206,7 +200,7 @@ export default function ClubMemberCardTemplateTable() {
                                         {parseFloat(tpl.dimension_width) >= parseFloat(tpl.dimension_height) ? 'Landscape' : 'Portrait'}
                                     </span>
                                     <span>•</span>
-                                    <span className="text-primary dark:text-primary-light">Dual-Sided</span>
+                                    <span className="text-primary dark:text-primary-light">{t("Dual-Sided")}</span>
                                 </div>
                             </div>
 
@@ -217,8 +211,7 @@ export default function ClubMemberCardTemplateTable() {
                                         onClick={() => handleClone(tpl.id, tpl.name)}
                                         className="px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                                     >
-                                        Duplicate
-                                    </button>
+                                        {t("Duplicate")}</button>
                                     {confirmDeleteId === tpl.id ? (
                                         <span className="inline-flex items-center gap-1">
                                             <button
@@ -226,15 +219,13 @@ export default function ClubMemberCardTemplateTable() {
                                                 onClick={() => handleDelete(tpl.id, tpl.name)}
                                                 className="px-2 py-1 text-[11px] rounded bg-secondary text-white font-medium cursor-pointer"
                                             >
-                                                Confirm
-                                            </button>
+                                                {t("Confirm")}</button>
                                             <button
                                                 type="button"
                                                 onClick={() => setConfirmDeleteId(null)}
                                                 className="px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
                                             >
-                                                Cancel
-                                            </button>
+                                                {t("Cancel")}</button>
                                         </span>
                                     ) : (
                                         <button
@@ -242,8 +233,7 @@ export default function ClubMemberCardTemplateTable() {
                                             onClick={() => setConfirmDeleteId(tpl.id)}
                                             className="px-2 py-1 text-[11px] rounded border border-secondary/30 text-secondary hover:bg-secondary/10 cursor-pointer"
                                         >
-                                            Delete
-                                        </button>
+                                            {t("Delete")}</button>
                                     )}
                                 </div>
 
@@ -251,8 +241,7 @@ export default function ClubMemberCardTemplateTable() {
                                     href={`/developer/templates/club-member-card/builder/${tpl.id}`}
                                     className="px-3 py-1 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer"
                                 >
-                                    Edit in Studio
-                                </Link>
+                                    {t("Edit in Studio")}</Link>
                             </div>
                         </div>
                     ))}
@@ -263,22 +252,19 @@ export default function ClubMemberCardTemplateTable() {
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 space-y-4 shadow-xs">
                         <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                                Create Club Member Card Template
-                            </h3>
+                                {t("Create Club Member Card Template")}</h3>
                             <button
                                 type="button"
                                 onClick={() => setIsNewModalOpen(false)}
                                 className="text-xs text-slate-400 hover:text-slate-200 cursor-pointer"
                             >
-                                Close
-                            </button>
+                                {t("Close")}</button>
                         </div>
 
                         <form onSubmit={handleCreate} className="space-y-4 text-xs">
                             <div>
                                 <label className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
-                                    Template Name *
-                                </label>
+                                    {t("Template Name")}{" *"}</label>
                                 <input
                                     type="text"
                                     required
@@ -290,8 +276,7 @@ export default function ClubMemberCardTemplateTable() {
 
                             <div>
                                 <label className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
-                                    Description
-                                </label>
+                                    {t("Description")}</label>
                                 <textarea
                                     rows={2}
                                     value={newDescription}
@@ -302,11 +287,10 @@ export default function ClubMemberCardTemplateTable() {
 
                             <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                                 <span className="font-semibold text-slate-700 dark:text-slate-300 block">
-                                    Manual Size &amp; Orientation
-                                </span>
+                                    {t("Manual Size & Orientation")}</span>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="text-slate-500 block mb-1">Width</label>
+                                        <label className="text-slate-500 block mb-1">{t("Width")}</label>
                                         <input
                                             type="number"
                                             step="0.5"
@@ -316,7 +300,7 @@ export default function ClubMemberCardTemplateTable() {
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-slate-500 block mb-1">Height</label>
+                                        <label className="text-slate-500 block mb-1">{t("Height")}</label>
                                         <input
                                             type="number"
                                             step="0.5"
@@ -329,19 +313,19 @@ export default function ClubMemberCardTemplateTable() {
 
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="text-slate-500 block mb-1">Unit</label>
+                                        <label className="text-slate-500 block mb-1">{t("Unit")}</label>
                                         <select
                                             value={newUnit}
                                             onChange={(e) => setNewUnit(e.target.value)}
                                             className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                                         >
-                                            <option value="mm">mm</option>
-                                            <option value="px">px</option>
-                                            <option value="in">in</option>
+                                            <option value="mm">{t("mm")}</option>
+                                            <option value="px">{t("px")}</option>
+                                            <option value="in">{t("in")}</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="text-slate-500 block mb-1">Orientation</label>
+                                        <label className="text-slate-500 block mb-1">{t("Orientation")}</label>
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -350,12 +334,12 @@ export default function ClubMemberCardTemplateTable() {
                                                 setNewHeight(tempW);
                                             }}
                                             className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white flex items-center justify-between text-xs hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
-                                            title="Click to swap dimensions"
+                                            title={t("Click to swap dimensions")}
                                         >
                                             <span className="capitalize">
                                                 {parseFloat(newWidth) >= parseFloat(newHeight) ? 'Landscape' : 'Portrait'}
                                             </span>
-                                            <span className="text-[10px] text-slate-400">⇄ Swap</span>
+                                            <span className="text-[10px] text-slate-400">{t("⇄ Swap")}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -367,8 +351,7 @@ export default function ClubMemberCardTemplateTable() {
                                     onClick={() => setIsNewModalOpen(false)}
                                     className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                                 >
-                                    Cancel
-                                </button>
+                                    {t("Cancel")}</button>
                                 <button
                                     type="submit"
                                     disabled={isCreating}

@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { BiMessageRoundedDots, BiX, BiMinus, BiSend, BiSupport, BiPowerOff, BiTime } from 'react-icons/bi';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
+import useTranslation from 'next-translate/useTranslation';
 const COOKIE_EXPIRY_MS = 24 * 60 * 60 * 1000;
 
 /** Deduplicate chat messages by stringified ID while preserving chronological order. */
@@ -57,6 +58,7 @@ function clearLiveCookie() {
     catch (_: any) { }
 }
 export default function LiveChatPopup() {
+  const { t } = useTranslation('common');
     const [isOpen, setIsOpen] = useState<any>(false);
     const [visitorName, setVisitorName] = useState<any>('');
     const [visitorEmail, setVisitorEmail] = useState<any>('');
@@ -542,19 +544,19 @@ export default function LiveChatPopup() {
                         <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-secondary-light border-2 border-primary-dark rounded-full" />
                     </div>
                     <div>
-                        <h3 className="text-sm font-bold leading-tight">Live Chat</h3>
+                        <h3 className="text-sm font-bold leading-tight">{t("Live Chat")}</h3>
 
                     </div>
                 </div>
 
                 <div className="flex items-center gap-1">
-                    {chatSession && (<button type="button" onClick={handleEndChat} className="p-1.5 text-white/75 hover:text-white rounded-lg transition-colors cursor-pointer" title="End chat session (clears 24h cookie)" aria-label="End chat session">
+                    {chatSession && (<button type="button" onClick={handleEndChat} className="p-1.5 text-white/75 hover:text-white rounded-lg transition-colors cursor-pointer" title={t("End chat session (clears 24h cookie)")} aria-label={t("End chat session")}>
                         <BiPowerOff className="text-base" />
                     </button>)}
-                    <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-white/75 hover:text-white rounded-lg transition-colors cursor-pointer" title="Minimize chat" aria-label="Minimize chat">
+                    <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-white/75 hover:text-white rounded-lg transition-colors cursor-pointer" title={t("Minimize chat")} aria-label={t("Minimize chat")}>
                         <BiMinus className="text-lg" />
                     </button>
-                    <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-white/75 hover:text-white rounded-lg transition-colors cursor-pointer" title="Close chat" aria-label="Close chat">
+                    <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-white/75 hover:text-white rounded-lg transition-colors cursor-pointer" title={t("Close chat")} aria-label={t("Close chat")}>
                         <BiX className="text-xl" />
                     </button>
                 </div>
@@ -566,10 +568,9 @@ export default function LiveChatPopup() {
                         <BiMessageRoundedDots />
                     </div>
                     <div className="text-center space-y-1">
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white">How can we help you?</h4>
+                        <h4 className="text-base font-bold text-slate-900 dark:text-white">{t("How can we help you?")}</h4>
                         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Connect directly with a dedicated developer or support specialist. A 24-hour cookie keeps your session saved across visits.
-                        </p>
+                            {t("Connect directly with a dedicated developer or support specialist. A 24-hour cookie keeps your session saved across visits.")}</p>
                     </div>
 
                     {chatError && (
@@ -581,7 +582,7 @@ export default function LiveChatPopup() {
                     <form onSubmit={handleStartChat} className="space-y-3 pt-2">
                         <div>
                             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                Your Full Name <span className="text-primary">*</span>
+                                {t("Your Full Name")}{' '}<span className="text-primary">*</span>
                             </label>
                             <input type="text" required value={visitorName} onChange={(e: any) => setVisitorName(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-secondary transition-colors shadow-2xs" />
                         </div>
@@ -594,7 +595,7 @@ export default function LiveChatPopup() {
                         </div>
 
                         <button type="submit" disabled={loading || !visitorName.trim()} className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 mt-4">
-                            {loading ? (<div className="loader loader-sm loader-white" />) : (<span>Start Live Chat →</span>)}
+                            {loading ? (<div className="loader loader-sm loader-white" />) : (<span>{t("Start Live Chat")}{" →"}</span>)}
                         </button>
                     </form>
                 </div>
@@ -602,7 +603,7 @@ export default function LiveChatPopup() {
             </div>) : (<div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 dark:bg-slate-950">
                 <div className="px-4 py-2 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 flex items-center justify-between shrink-0">
                     <span className="truncate">
-                        Chatting as <strong className="text-slate-800 dark:text-white">{chatSession.visitor_name}</strong>
+                        {t("Chatting as")}{' '}<strong className="text-slate-800 dark:text-white">{chatSession.visitor_name}</strong>
                     </span>
                 </div>
 
@@ -641,7 +642,7 @@ export default function LiveChatPopup() {
 
                 <form onSubmit={handleSendMessage} className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0">
                     <input type="text" value={inputMessage} onChange={(e: any) => setInputMessage(e.target.value)} className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-secondary focus:bg-white dark:focus:bg-slate-900 transition-all shadow-2xs" />
-                    <button type="submit" disabled={!inputMessage.trim() || sending} className="p-2.5 rounded-xl bg-primary hover:bg-primary-dark disabled:opacity-40 text-white transition-all cursor-pointer shadow-xs" title="Send message" aria-label="Send message">
+                    <button type="submit" disabled={!inputMessage.trim() || sending} className="p-2.5 rounded-xl bg-primary hover:bg-primary-dark disabled:opacity-40 text-white transition-all cursor-pointer shadow-xs" title={t("Send message")} aria-label={t("Send message")}>
                         {sending ? (<div className="loader loader-sm loader-white" />) : (<BiSend className="text-base" />)}
                     </button>
                 </form>
@@ -672,7 +673,7 @@ export default function LiveChatPopup() {
                 if (e.touches && e.touches[0]) {
                     handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
                 }
-            }} className={`relative flex items-center justify-center w-14 h-14 rounded-full bg-primary hover:bg-primary-dark text-white shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-150 select-none ${isDragging ? 'cursor-grabbing scale-105 shadow-primary/30' : 'cursor-grab'}`} aria-label="Live chat support (click to chat or drag anywhere)" title={isDragging ? 'Dragging...' : 'Click to chat, or drag anywhere on screen'}>
+            }} className={`relative flex items-center justify-center w-14 h-14 rounded-full bg-primary hover:bg-primary-dark text-white shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-150 select-none ${isDragging ? 'cursor-grabbing scale-105 shadow-primary/30' : 'cursor-grab'}`} aria-label={t("Live chat support (click to chat or drag anywhere)")} title={isDragging ? 'Dragging...' : 'Click to chat, or drag anywhere on screen'}>
                 {isOpen ? (<BiX className="text-2xl pointer-events-none" />) : (<>
                     <BiMessageRoundedDots className="text-2xl pointer-events-none" />
 

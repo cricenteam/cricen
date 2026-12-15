@@ -5,6 +5,7 @@ import { getActiveTenantFrontendTheme } from 'src/lib/themes/themeService';
 import { PuckPageRenderer } from 'src/component/themes/ThemeRenderer';
 import { matchThemePageByPath } from 'src/lib/themes/homePagesPreset';
 import { isHomePathAllowed } from 'src/lib/modules/homeModuleAccess';
+import T from 'src/component/common/T';
 
 async function resolveThemePageForRequest(paramsInput: any) {
     const resolvedParams = paramsInput && typeof paramsInput.then === 'function' ? await paramsInput : paramsInput;
@@ -62,7 +63,7 @@ export default async function CustomThemeCatchAllPage({ params }: any) {
     if ((resolved as any).blockedModule) {
         return (
             <div className="py-20 px-4 text-center text-sm text-slate-500">
-                This module is not included in the active subscription package.
+                <T text="This module is not included in the active subscription package." />
             </div>
         );
     }

@@ -2,7 +2,9 @@
 import { useState, useEffect } from 'react';
 import LeadForm from 'src/component/marketing/developer/forms/LeadForm';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function AdminLeadsPage() {
+  const { t } = useTranslation('common');
     const [leads, setLeads] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [confirmInlineDeleteKey, setConfirmInlineDeleteKey] = useState<any>(null);
@@ -63,16 +65,15 @@ export default function AdminLeadsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">Sales &amp; Growth Leads</h1>
+            <h1 className="text-base font-semibold text-slate-900 dark:text-white">{t("Sales & Growth Leads")}</h1>
 
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Inbound prospect inquiries, enterprise evaluations, and high-value sales opportunities.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t("Inbound prospect inquiries, enterprise evaluations, and high-value sales opportunities.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button type="button" onClick={fetchLeads} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
-            Refresh
-          </button>
+            {t("Refresh")}</button>
           <button type="button" onClick={() => setShowForm(!showForm)} className={`px-3 py-1.5 rounded text-xs font-medium transition-colors cursor-pointer ${showForm
             ? 'border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
             : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900'}`}>
@@ -89,25 +90,24 @@ export default function AdminLeadsPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="w-full sm:w-72">
-            <input type="text" aria-label="Search leads by name, email, or company" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-800"/>
+            <input type="text" aria-label={t("Search leads by name, email, or company")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-800"/>
           </div>
           <div className="text-xs text-slate-500 font-medium">
-            Showing {filtered.length} of {leads.length} records
-          </div>
+            {t("Showing")}{' '}{filtered.length} {t("of")}{' '}{leads.length} {t("records")}</div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
-                <th className="pb-2 whitespace-nowrap">ID</th>
-                <th className="pb-2 whitespace-nowrap">Prospect Name</th>
-                <th className="pb-2 whitespace-nowrap">Contact Info</th>
-                <th className="pb-2 whitespace-nowrap">Company</th>
-                <th className="pb-2 whitespace-nowrap">Source</th>
-                <th className="pb-2 whitespace-nowrap">Status</th>
-                <th className="pb-2 whitespace-nowrap">Captured Date</th>
-                <th className="pb-2 text-right whitespace-nowrap">Actions</th>
+                <th className="pb-2 whitespace-nowrap">{t("ID")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Prospect Name")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Contact Info")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Company")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Source")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Status")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Captured Date")}</th>
+                <th className="pb-2 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -116,7 +116,7 @@ export default function AdminLeadsPage() {
                     <LoadingScreen fullScreen={false} size="sm" label="Loading leads..."/>
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs font-normal">No sales leads found.</td>
+                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs font-normal">{t("No sales leads found.")}</td>
                 </tr>) : (filtered.map((l: any) => (<tr key={l.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="py-2.5 font-mono font-medium text-slate-400">#{l.id}</td>
                     <td className="py-2.5 font-medium text-slate-900 dark:text-white">{l.name}</td>
@@ -141,9 +141,8 @@ export default function AdminLeadsPage() {
                       {l.created_at ? new Date(l.created_at).toLocaleDateString() : '—'}
                     </td>
                     <td className="py-2.5 text-right whitespace-nowrap">
-                      {confirmInlineDeleteKey === ("handleDelete:" + String(l.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(l.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(l.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer">
-                        Delete
-                      </button>)}
+                      {confirmInlineDeleteKey === ("handleDelete:" + String(l.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(l.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(l.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer">
+                        {t("Delete")}</button>)}
                     </td>
                   </tr>)))}
             </tbody>

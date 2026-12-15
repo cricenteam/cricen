@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { SITE_NAME } from 'src/lib/database/secret';
 import { Context } from 'src/component/helper/Context';
+import useTranslation from 'next-translate/useTranslation';
 export default function AdminLoginForm() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const searchParams = useSearchParams();
     const context = useContext<any>(Context);
@@ -150,8 +152,7 @@ export default function AdminLoginForm() {
     return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-xs space-y-5">
       <div className="space-y-1">
         <h1 className="text-xl font-medium text-slate-900 dark:text-white">
-          {SITE_NAME} Developer Access
-        </h1>
+          {SITE_NAME} {t("Developer Access")}</h1>
         <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
           {twoFactorRequired
             ? 'Two-Factor Authentication required to verify your identity.'
@@ -160,8 +161,8 @@ export default function AdminLoginForm() {
       </div>
 
       {verifiedSuccess && (<div className="p-3 rounded border border-primary/40 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs font-normal space-y-0.5">
-          <p className="font-medium">Account verified successfully.</p>
-          <p>Your administrator account is now active. Please login below.</p>
+          <p className="font-medium">{t("Account verified successfully.")}</p>
+          <p>{t("Your administrator account is now active. Please login below.")}</p>
         </div>)}
 
       {unverifiedInfo && (<div className="p-3 rounded border border-secondary/40 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 text-xs font-normal space-y-2">
@@ -175,8 +176,7 @@ export default function AdminLoginForm() {
               </button>
 
               <Link href={`/developer-auth/verify?email=${encodeURIComponent(unverifiedInfo.email)}`} className="text-xs text-secondary dark:text-secondary/80 hover:underline font-normal">
-                Enter code manually
-              </Link>
+                {t("Enter code manually")}</Link>
             </div>)}
         </div>)}
 
@@ -191,17 +191,14 @@ export default function AdminLoginForm() {
       {twoFactorRequired ? (<form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
           <div className="p-3 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs space-y-1">
             <p className="font-medium">
-              Email Code Dispatched
-            </p>
+              {t("Email Code Dispatched")}</p>
             <p>
-              Please enter the 6-digit verification code sent to your registered email address.
-            </p>
+              {t("Please enter the 6-digit verification code sent to your registered email address.")}</p>
           </div>
 
           <div className="space-y-1">
             <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
-              Verification Code *
-            </label>
+              {t("Verification Code")}{" *"}</label>
             <input type="text" name="dev_2fa_code" autoComplete="one-time-code" required maxLength={6} value={twoFactorCode} onChange={(e: any) => setTwoFactorCode(e.target.value.replace(/\D/g, ''))} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-center text-lg tracking-widest font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
           </div>
 
@@ -217,8 +214,7 @@ export default function AdminLoginForm() {
             </div>
 
             <button type="button" onClick={handleCancelTwoFactor} disabled={loading} className="w-full py-2 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-normal hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-              Cancel &amp; Re-enter Credentials
-            </button>
+              {t("Cancel & Re-enter Credentials")}</button>
           </div>
         </form>) : (<form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
           <input type="text" name="decoy_username_prevent_autofill" tabIndex={-1} aria-hidden="true" autoComplete="username" className="sr-only opacity-0 absolute -z-50 pointer-events-none h-0 w-0"/>
@@ -226,19 +222,16 @@ export default function AdminLoginForm() {
 
           <div className="space-y-1">
             <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
-              Email or Phone Number *
-            </label>
+              {t("Email or Phone Number")}{" *"}</label>
             <input type="text" name="dev_auth_identifier" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
           </div>
 
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <label className="text-xs font-normal text-slate-700 dark:text-slate-300">
-                Password *
-              </label>
+                {t("Password")}{" *"}</label>
               <Link href="/developer-auth/recovery" className="text-xs font-normal text-slate-500 dark:text-slate-400 hover:underline">
-                Forgot password?
-              </Link>
+                {t("Forgot password?")}</Link>
             </div>
             <div className="relative">
               <input type={showPassword ? 'text' : 'password'} name="dev_auth_secret" autoComplete="new-password" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={password} onChange={(e: any) => setPassword(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800 pr-12"/>
@@ -255,8 +248,7 @@ export default function AdminLoginForm() {
 
       <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
         <Link href="/" className="text-xs font-normal text-slate-500 dark:text-slate-400 hover:underline">
-          Return to Home
-        </Link>
+          {t("Return to Home")}</Link>
       </div>
     </div>);
 }

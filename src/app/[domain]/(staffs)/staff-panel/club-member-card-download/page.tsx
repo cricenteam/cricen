@@ -6,8 +6,10 @@ import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw, FiDownload, FiCheck, FiShare2, FiUser } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function ClubMemberCardDownloadPage() {
+  const { t: __t } = useTranslation('common');
     const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [activeTab, setActiveTab] = useState<'generate' | 'archive'>('generate');
     const [loading, setLoading] = useState<boolean>(false);
@@ -274,11 +276,10 @@ export default function ClubMemberCardDownloadPage() {
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                         <FiShare2 className="text-primary dark:text-primary-light" />
-                        <span>Club Member ID Card Issuance &amp; Download</span>
+                        <span>{__t("Club Member ID Card Issuance & Download")}</span>
                     </h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Issue official campus club and society membership cards to enrolled student members and export print-ready passes.
-                    </p>
+                        {__t("Issue official campus club and society membership cards to enrolled student members and export print-ready passes.")}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -292,8 +293,7 @@ export default function ClubMemberCardDownloadPage() {
                                     : 'text-slate-600 dark:text-slate-400'
                             }`}
                         >
-                            Issue &amp; Print
-                        </button>
+                            {__t("Issue & Print")}</button>
                         <button
                             type="button"
                             onClick={() => setActiveTab('archive')}
@@ -303,16 +303,14 @@ export default function ClubMemberCardDownloadPage() {
                                     : 'text-slate-600 dark:text-slate-400'
                             }`}
                         >
-                            <FiList /> Issued Registry
-                        </button>
+                            <FiList /> {__t("Issued Registry")}</button>
                     </div>
 
                     <Link
                         href={tenantUrl('/staff-panel/club-member-card-templates')}
                         className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300"
                     >
-                        Select Template
-                    </Link>
+                        {__t("Select Template")}</Link>
                 </div>
             </div>
 
@@ -325,10 +323,10 @@ export default function ClubMemberCardDownloadPage() {
                                 onChange={(e) => setArchiveStatus(e.target.value)}
                                 className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                             >
-                                <option value="all">All Statuses</option>
-                                <option value="active">Active</option>
-                                <option value="revoked">Revoked</option>
-                                <option value="lost">Lost</option>
+                                <option value="all">{__t("All Statuses")}</option>
+                                <option value="active">{__t("Active")}</option>
+                                <option value="revoked">{__t("Revoked")}</option>
+                                <option value="lost">{__t("Lost")}</option>
                             </select>
                         </div>
 
@@ -338,7 +336,7 @@ export default function ClubMemberCardDownloadPage() {
                                     type="text"
                                     value={archiveSearch}
                                     onChange={(e) => setArchiveSearch(e.target.value)}
-                                    placeholder="Search card no, member, club..."
+                                    placeholder={__t("Search card no, member, club...")}
                                     className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                                 />
                                 <FiSearch className="absolute left-2.5 top-2.5 text-slate-400 text-xs" />
@@ -360,19 +358,18 @@ export default function ClubMemberCardDownloadPage() {
                             </div>
                         ) : issuedCards.length === 0 ? (
                             <div className="p-12 text-center text-xs text-slate-400">
-                                No issued Club Member Cards found in the registry.
-                            </div>
+                                {__t("No issued Club Member Cards found in the registry.")}</div>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
                                     <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
                                         <tr>
-                                            <th className="px-3.5 py-2.5">Card #</th>
-                                            <th className="px-3.5 py-2.5">Member</th>
-                                            <th className="px-3.5 py-2.5">Club &amp; Role</th>
-                                            <th className="px-3.5 py-2.5">Validity</th>
-                                            <th className="px-3.5 py-2.5">Status</th>
-                                            <th className="px-3.5 py-2.5 text-right">Actions</th>
+                                            <th className="px-3.5 py-2.5">{__t("Card #")}</th>
+                                            <th className="px-3.5 py-2.5">{__t("Member")}</th>
+                                            <th className="px-3.5 py-2.5">{__t("Club & Role")}</th>
+                                            <th className="px-3.5 py-2.5">{__t("Validity")}</th>
+                                            <th className="px-3.5 py-2.5">{__t("Status")}</th>
+                                            <th className="px-3.5 py-2.5 text-right">{__t("Actions")}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -412,22 +409,20 @@ export default function ClubMemberCardDownloadPage() {
                                                             onClick={() => handleUpdateStatus(c.id, 'revoked')}
                                                             className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-[10px] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                                                         >
-                                                            Revoke
-                                                        </button>
+                                                            {__t("Revoke")}</button>
                                                     ) : (
                                                         <button
                                                             type="button"
                                                             onClick={() => handleUpdateStatus(c.id, 'active')}
                                                             className="px-2 py-1 rounded bg-secondary text-white text-[10px] cursor-pointer"
                                                         >
-                                                            Reactivate
-                                                        </button>
+                                                            {__t("Reactivate")}</button>
                                                     )}
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDeleteCard(c.id)}
                                                         className="p-1.5 rounded text-slate-400 hover:text-primary cursor-pointer"
-                                                        title="Delete"
+                                                        title={__t("Delete")}
                                                     >
                                                         <FiTrash2 />
                                                     </button>
@@ -446,8 +441,7 @@ export default function ClubMemberCardDownloadPage() {
                         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
                             <div className="flex items-center justify-between">
                                 <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                                    1. Select Club Members
-                                </h2>
+                                    {__t("1. Select Club Members")}</h2>
                                 <button
                                     type="button"
                                     onClick={toggleSelectAll}
@@ -463,7 +457,7 @@ export default function ClubMemberCardDownloadPage() {
                                     onChange={(e) => setSelectedClub(e.target.value)}
                                     className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                                 >
-                                    <option value="all">All Clubs</option>
+                                    <option value="all">{__t("All Clubs")}</option>
                                     {clubs.map((cl) => (
                                         <option key={cl.id} value={cl.id}>
                                             {cl.name}
@@ -475,13 +469,13 @@ export default function ClubMemberCardDownloadPage() {
                                     type="text"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    placeholder="Search member name, reg no..."
+                                    placeholder={__t("Search member name, reg no...")}
                                     className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                                 />
 
                                 <div className="grid grid-cols-2 gap-2">
                                     <div>
-                                        <label className="text-[10px] text-slate-500 block mb-1">Valid Upto</label>
+                                        <label className="text-[10px] text-slate-500 block mb-1">{__t("Valid Upto")}</label>
                                         <input
                                             type="text"
                                             value={validUpto}
@@ -518,8 +512,7 @@ export default function ClubMemberCardDownloadPage() {
                                 </div>
                             ) : filteredMembers.length === 0 ? (
                                 <div className="p-4 text-center text-xs text-slate-400">
-                                    No club members found.
-                                </div>
+                                    {__t("No club members found.")}</div>
                             ) : (
                                 <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded">
                                     {filteredMembers.map((m) => {
@@ -564,8 +557,7 @@ export default function ClubMemberCardDownloadPage() {
                                     disabled={isExporting || selectedMembers.length === 0}
                                     className="w-full py-2 px-3 rounded bg-primary hover:bg-primary-dark text-white font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                                 >
-                                    <FiDownload /> Export Batch A4 Print PDF
-                                </button>
+                                    <FiDownload /> {__t("Export Batch A4 Print PDF")}</button>
                             </div>
                         </div>
                     </div>
@@ -573,7 +565,7 @@ export default function ClubMemberCardDownloadPage() {
                     <div className="lg:col-span-8 space-y-4">
                         <div className="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 text-xs">
                             <span className="font-semibold text-slate-700 dark:text-slate-200">
-                                Previewing {selectedMembers.length} Selected Card(s)
+                                {__t("Previewing")}{' '}{selectedMembers.length} Selected Card(s)
                             </span>
                             <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded border border-slate-200 dark:border-slate-700">
                                 {(['both', 'front', 'back'] as const).map((s) => (
@@ -596,8 +588,7 @@ export default function ClubMemberCardDownloadPage() {
                         {selectedMembers.length === 0 ? (
                             <div className="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-12 text-center text-xs text-slate-400">
                                 <FiUser className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                                Select club members on the left to preview and issue cards.
-                            </div>
+                                {__t("Select club members on the left to preview and issue cards.")}</div>
                         ) : (
                             <div className="grid grid-cols-1 gap-4">
                                 {selectedMembers.map((m) => {
@@ -623,16 +614,14 @@ export default function ClubMemberCardDownloadPage() {
                                                         disabled={isExporting}
                                                         className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-[11px] hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                                                     >
-                                                        JPEG
-                                                    </button>
+                                                        {__t("JPEG")}</button>
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDownloadSinglePdf(m)}
                                                         disabled={isExporting}
                                                         className="px-2 py-1 rounded bg-primary hover:bg-primary-dark text-white text-[11px] font-semibold cursor-pointer"
                                                     >
-                                                        PDF
-                                                    </button>
+                                                        {__t("PDF")}</button>
                                                 </div>
                                             </div>
 

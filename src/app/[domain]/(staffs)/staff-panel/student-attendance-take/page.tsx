@@ -4,7 +4,9 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 export default function StudentAttendanceTakePage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<any>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
@@ -98,8 +100,7 @@ export default function StudentAttendanceTakePage() {
     };
     const extraDateFilter = (<div>
       <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-        Attendance Date *
-      </label>
+        {t("Attendance Date")}{" *"}</label>
       <input type="date" value={attendanceDate} onChange={(e: any) => setAttendanceDate(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
     </div>);
     const presentCount = attendanceRecords.filter((r: any) => r.status === 'present').length;
@@ -109,42 +110,38 @@ export default function StudentAttendanceTakePage() {
     return (<div className="w-full space-y-4">
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
         <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Take Student Daily Attendance
-        </h1>
+          {t("Take Student Daily Attendance")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Filter by session, class, and section to record daily classroom attendance and roll calls.
-        </p>
+          {t("Filter by session, class, and section to record daily classroom attendance and roll calls.")}</p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraDateFilter} submitLabel="Load Roll Call" title="Classroom Roll Call Filter" description="Select session, class, section, and date to take attendance"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraDateFilter} submitLabel="Load Roll Call" title={t("Classroom Roll Call Filter")} description="Select session, class, section, and date to take attendance"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState icon="📅" title="Filter by Session, Class & Section to Take Attendance" description="Please select Academic Session, Class, Section, and Attendance Date above, then click 'Load Roll Call' to record attendance."/>) : (<div className="space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState icon="📅" title={t("Filter by Session, Class & Section to Take Attendance")} description="Please select Academic Session, Class, Section, and Attendance Date above, then click 'Load Roll Call' to record attendance."/>) : (<div className="space-y-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="font-semibold text-slate-900 dark:text-white">
-                Date: {attendanceDate}
+                {t("Date")}{":"}{' '}{attendanceDate}
               </span>
               <span className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 font-semibold text-[11px]">
-                Present: {presentCount}
+                {t("Present")}{":"}{' '}{presentCount}
               </span>
               <span className="px-2.5 py-1 rounded bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 font-semibold text-[11px]">
-                Absent: {absentCount}
+                {t("Absent")}{":"}{' '}{absentCount}
               </span>
               <span className="px-2.5 py-1 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 font-semibold text-[11px]">
-                Late: {lateCount}
+                {t("Late")}{":"}{' '}{lateCount}
               </span>
               <span className="px-2.5 py-1 rounded bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 font-semibold text-[11px]">
-                Leave: {leaveCount}
+                {t("Leave")}{":"}{' '}{leaveCount}
               </span>
             </div>
 
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => setAllStatus('present')} className="px-2.5 py-1 text-[11px] font-medium rounded border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 cursor-pointer">
-                All Present
-              </button>
+                {t("All Present")}</button>
               <button type="button" onClick={() => setAllStatus('absent')} className="px-2.5 py-1 text-[11px] font-medium rounded border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer">
-                All Absent
-              </button>
+                {t("All Absent")}</button>
               <button type="button" onClick={handleSaveAttendance} disabled={saving} className="px-4 py-1.5 bg-primary hover:bg-primary/90 text-white rounded text-xs font-semibold shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
                 {saving ? 'Saving...' : '💾 Save Roll Call'}
               </button>
@@ -153,16 +150,15 @@ export default function StudentAttendanceTakePage() {
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-3">
             {attendanceRecords.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400">
-                No active students found in this class/section.
-              </div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+                {t("No active students found in this class/section.")}</div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
                 <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                   <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
                     <tr>
-                      <th className="px-3 py-2.5">Roll No</th>
-                      <th className="px-3 py-2.5">Reg No</th>
-                      <th className="px-3 py-2.5">Student Name</th>
-                      <th className="px-3 py-2.5 text-center">Status</th>
-                      <th className="px-3 py-2.5">Remark</th>
+                      <th className="px-3 py-2.5">{t("Roll No")}</th>
+                      <th className="px-3 py-2.5">{t("Reg No")}</th>
+                      <th className="px-3 py-2.5">{t("Student Name")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("Status")}</th>
+                      <th className="px-3 py-2.5">{t("Remark")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -174,7 +170,7 @@ export default function StudentAttendanceTakePage() {
                           {r.registration_no}
                         </td>
                         <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
-                          {r.name || <span className="text-slate-400 italic">Unnamed</span>}
+                          {r.name || <span className="text-slate-400 italic">{t("Unnamed")}</span>}
                         </td>
                         <td className="px-3 py-2 text-center">
                           <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800 gap-0.5">

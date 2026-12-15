@@ -15,6 +15,7 @@ import {
 } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { sanitizeHtml } from 'src/lib/security/sanitizeHtml';
+import useTranslation from 'next-translate/useTranslation';
 
 function isSafeLinkUrl(url: any): boolean {
   const s = String(url || '').trim();
@@ -22,6 +23,7 @@ function isSafeLinkUrl(url: any): boolean {
 }
 
 export default function StudentClassroomsPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const [classrooms, setClassrooms] = useState<any[]>([]);
   const [selectedClassroom, setSelectedClassroom] = useState<any>(null);
@@ -103,10 +105,9 @@ export default function StudentClassroomsPage() {
         <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center text-3xl">
           <FiInfo />
         </div>
-        <h3 className="text-lg font-bold text-slate-900 dark:text-white">No Active Classrooms</h3>
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t("No Active Classrooms")}</h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md leading-relaxed">
-          No subject classrooms match your enrolled academic profile yet. Once an administrator configures your department/class/session classrooms, they will appear here.
-        </p>
+          {t("No subject classrooms match your enrolled academic profile yet. Once an administrator configures your department/class/session classrooms, they will appear here.")}</p>
       </div>
     );
   }
@@ -208,7 +209,7 @@ export default function StudentClassroomsPage() {
                 )}
                 {selectedClassroom.room_number && (
                   <span className="px-2.5 py-0.5 rounded-lg bg-secondary/40 text-white border border-white/20 text-xs font-semibold">
-                    Room {selectedClassroom.room_number}
+                    {t("Room")}{' '}{selectedClassroom.room_number}
                   </span>
                 )}
               </div>
@@ -219,7 +220,7 @@ export default function StudentClassroomsPage() {
 
               {selectedClassroom.teacher_name && (
                 <p className="text-xs text-white/85 mt-1.5 flex items-center gap-1.5">
-                  <FiUser className="text-xs" /> Instructor: <span className="font-semibold">{selectedClassroom.teacher_name}</span>
+                  <FiUser className="text-xs" /> {t("Instructor")}{":"}{' '}<span className="font-semibold">{selectedClassroom.teacher_name}</span>
                 </p>
               )}
 
@@ -255,8 +256,7 @@ export default function StudentClassroomsPage() {
                     <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{lc.title}</p>
                   </div>
                   <p className="text-[11px] text-slate-500 font-mono">
-                    {lc.start_time ? new Date(lc.start_time).toLocaleString() : 'TBA'} • {lc.duration_minutes || 45} mins
-                    {lc.meeting_password ? ` • Pass: ${lc.meeting_password}` : ''}
+                    {lc.start_time ? new Date(lc.start_time).toLocaleString() : 'TBA'} • {lc.duration_minutes || 45} {t("mins")}{lc.meeting_password ? ` • Pass: ${lc.meeting_password}` : ''}
                   </p>
                 </div>
                 {isSafeLinkUrl(lc.join_url) && (
@@ -266,8 +266,7 @@ export default function StudentClassroomsPage() {
                     rel="noopener noreferrer"
                     className="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold shrink-0 text-center"
                   >
-                    Join Zoom Class
-                  </a>
+                    {t("Join Zoom Class")}</a>
                 )}
               </div>
             ))}
@@ -358,10 +357,9 @@ export default function StudentClassroomsPage() {
           <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-2xl">
             <FiBookOpen />
           </div>
-          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Nothing Uploaded Here Yet</h3>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">{t("Nothing Uploaded Here Yet")}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Topics, study content, links, and materials published by your subject teacher will appear here.
-          </p>
+            {t("Topics, study content, links, and materials published by your subject teacher will appear here.")}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -389,7 +387,7 @@ export default function StudentClassroomsPage() {
 
                       {item._type === 'assignment' && item.submission_date && (
                         <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary-dark dark:text-primary-light text-[10px] font-bold border border-primary/20 flex items-center gap-1">
-                          <FiCalendar className="text-[10px]" /> Due:{' '}
+                          <FiCalendar className="text-[10px]" /> {t("Due")}{":"}{' '}
                           {new Date(item.submission_date).toLocaleDateString()}
                         </span>
                       )}
@@ -442,8 +440,7 @@ export default function StudentClassroomsPage() {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold shadow-sm transition-colors"
                       >
-                        <FiDownload className="text-xs" /> Open Resource
-                      </a>
+                        <FiDownload className="text-xs" /> {t("Open Resource")}</a>
                     </div>
                   )}
                 </div>

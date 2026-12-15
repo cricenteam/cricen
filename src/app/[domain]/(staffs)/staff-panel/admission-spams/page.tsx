@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { FiTrash2, FiCopy, FiCheckCircle, FiDollarSign, FiRefreshCw, FiDownload } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
@@ -19,6 +20,7 @@ const DEFAULT_ACADEMIC_CONFIG = {
     },
 };
 export default function AdmissionSpamPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const { tenantUrl } = useTenantWebsite();
     const domain = params?.domain || '';
@@ -229,57 +231,49 @@ export default function AdmissionSpamPage() {
       <div className="p-4 rounded-lg border border-secondary/30 dark:border-secondary/40 bg-secondary/5 dark:bg-secondary/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
         <div>
           <span className="text-[10px] font-bold text-secondary-dark dark:text-secondary-light bg-secondary/15 dark:bg-secondary/25 px-2.5 py-0.5 rounded uppercase tracking-wider">
-            Strict Isolation &bull; Unpaid & Spam Desk
-          </span>
+            {t("Strict Isolation &bull; Unpaid & Spam Desk")}</span>
           <h1 className="text-base font-bold text-slate-900 dark:text-white mt-1">
-            Unpaid Admission Applications Registry
-          </h1>
+            {t("Unpaid Admission Applications Registry")}</h1>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            Per system policy, all applicants with status &quot;unpaid&quot; appear strictly in this desk and are excluded from the main applicants list.
-          </p>
+            {t("Per system policy, all applicants with status \"unpaid\" appear strictly in this desk and are excluded from the main applicants list.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link href={tenantUrl('/staff-panel/admission-applicants')} className="px-3 py-1.5 rounded text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition">
-            &larr; Completed Applicants Desk
-          </Link>
+            {"← "}{t("Completed Applicants Desk")}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Total Unpaid Applications
-          </p>
+            {t("Total Unpaid Applications")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary dark:text-secondary-light font-mono">
               {metrics.totalUnpaid}
             </span>
-            <span className="text-[10px] font-medium text-slate-500">Uncollected</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Uncollected")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Outstanding Revenue
-          </p>
+            {t("Outstanding Revenue")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">
-              {metrics.totalDues.toLocaleString('en-US', { minimumFractionDigits: 2 })} BDT
-            </span>
-            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Pending</span>
+              {metrics.totalDues.toLocaleString('en-US', { minimumFractionDigits: 2 })} {t("BDT")}</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">{t("Pending")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Circulars Affected
-          </p>
+            {t("Circulars Affected")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">
               {metrics.circularsCount}
             </span>
-            <span className="text-[10px] font-medium text-slate-500">Intake streams</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Intake streams")}</span>
           </div>
         </div>
       </div>
@@ -287,11 +281,11 @@ export default function AdmissionSpamPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           <div className="relative flex-1 sm:w-64">
-            <input type="text" placeholder="Search name, app no, phone..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+            <input type="text" placeholder={t("Search name, app no, phone...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
           </div>
 
           <select value={selectedCircularId} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-            <option value="">All Admission Circulars</option>
+            <option value="">{t("All Admission Circulars")}</option>
             {circulars.map((c: any) => (<option key={c.id} value={c.id}>
                 {c.title} ({formatTargetSummary(c)})
               </option>))}
@@ -299,14 +293,14 @@ export default function AdmissionSpamPage() {
         </div>
 
         <div className="flex items-center gap-2 w-full md:w-auto justify-end">
-          <button onClick={() => fetchSpamApplicants(true)} className="px-2.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer" title="Refresh spam list">
+          <button onClick={() => fetchSpamApplicants(true)} className="px-2.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer" title={t("Refresh spam list")}>
             <FiRefreshCw className="w-3.5 h-3.5"/>
-            <span>Refresh</span>
+            <span>{t("Refresh")}</span>
           </button>
 
           <button onClick={handleExportExcel} className="px-3 py-1.5 rounded text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer">
             <FiDownload className="w-3.5 h-3.5"/>
-            <span>Export Excel</span>
+            <span>{t("Export Excel")}</span>
           </button>
         </div>
       </div>
@@ -316,14 +310,14 @@ export default function AdmissionSpamPage() {
           <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
             <thead>
               <tr className="bg-slate-50/75 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
-                <th className="py-2.5 px-3">App No</th>
-                <th className="py-2.5 px-3">Applicant Name</th>
-                <th className="py-2.5 px-3">Contact</th>
-                <th className="py-2.5 px-3">Circular & Target</th>
-                <th className="py-2.5 px-3">Fee Due</th>
-                <th className="py-2.5 px-3">Submitted At</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Actions</th>
+                <th className="py-2.5 px-3">{t("App No")}</th>
+                <th className="py-2.5 px-3">{t("Applicant Name")}</th>
+                <th className="py-2.5 px-3">{t("Contact")}</th>
+                <th className="py-2.5 px-3">{t("Circular & Target")}</th>
+                <th className="py-2.5 px-3">{t("Fee Due")}</th>
+                <th className="py-2.5 px-3">{t("Submitted At")}</th>
+                <th className="py-2.5 px-3">{t("Status")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -338,11 +332,9 @@ export default function AdmissionSpamPage() {
                     <div className="flex flex-col items-center justify-center gap-1">
                       <FiCheckCircle className="w-6 h-6 text-primary mb-1"/>
                       <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        No unpaid spam applications!
-                      </span>
+                        {t("No unpaid spam applications!")}</span>
                       <span className="text-[11px] text-slate-500">
-                        All applicants have completed their fee payments or no unpaid records match your filter.
-                      </span>
+                        {t("All applicants have completed their fee payments or no unpaid records match your filter.")}</span>
                     </div>
                   </td>
                 </tr>) : (filteredApplicants.map((app: any) => (<tr key={app.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
@@ -355,7 +347,7 @@ export default function AdmissionSpamPage() {
                         {app.applicant_name}
                       </div>
                       <div className="text-[10px] text-slate-400 font-mono">
-                        Gender: {app.gender || 'N/A'}
+                        {t("Gender")}{":"}{' '}{app.gender || 'N/A'}
                       </div>
                     </td>
 
@@ -387,8 +379,7 @@ export default function AdmissionSpamPage() {
 
                     <td className="py-2 px-3">
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-secondary/10 text-secondary-dark dark:bg-secondary/20 dark:text-secondary-light border border-secondary/30">
-                        UNPAID
-                      </span>
+                        {t("UNPAID")}</span>
                     </td>
 
                     <td className="py-2 px-3 text-right">
@@ -396,20 +387,19 @@ export default function AdmissionSpamPage() {
                         {permissions.canEdit && (<button onClick={() => {
                     setCashClearModalApp(app);
                     setCashReceiptNo(`RCP-${Date.now().toString().slice(-6)}`);
-                }} className="px-2 py-1 rounded text-[11px] font-semibold bg-primary hover:bg-primary-dark text-white transition flex items-center gap-1 cursor-pointer shadow-2xs" title="Collect cash at counter and mark as Paid">
+                }} className="px-2 py-1 rounded text-[11px] font-semibold bg-primary hover:bg-primary-dark text-white transition flex items-center gap-1 cursor-pointer shadow-2xs" title={t("Collect cash at counter and mark as Paid")}>
                             <FiDollarSign className="w-3 h-3"/>
-                            <span>Cash Clear</span>
+                            <span>{t("Cash Clear")}</span>
                           </button>)}
 
-                        <button onClick={() => handleCopyPayLink(app)} className="p-1 rounded text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Copy online payment checkout URL">
+                        <button onClick={() => handleCopyPayLink(app)} className="p-1 rounded text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Copy online payment checkout URL")}>
                           <FiCopy className="w-3.5 h-3.5"/>
                         </button>
 
-                        <button onClick={() => handleSendReminder(app)} className="px-2 py-1 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Queue payment reminder notification">
-                          Remind
-                        </button>
+                        <button onClick={() => handleSendReminder(app)} className="px-2 py-1 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Queue payment reminder notification")}>
+                          {t("Remind")}</button>
 
-                        {permissions.canDelete && (<button onClick={() => handleDeleteApplicant(app.id)} disabled={actionLoadingId === app.id} className="p-1 rounded text-secondary hover:bg-secondary/10 transition cursor-pointer disabled:opacity-50" title="Purge spam applicant">
+                        {permissions.canDelete && (<button onClick={() => handleDeleteApplicant(app.id)} disabled={actionLoadingId === app.id} className="p-1 rounded text-secondary hover:bg-secondary/10 transition cursor-pointer disabled:opacity-50" title={t("Purge spam applicant")}>
                             <FiTrash2 className="w-3.5 h-3.5"/>
                           </button>)}
                       </div>
@@ -425,38 +415,33 @@ export default function AdmissionSpamPage() {
             <div className="flex items-start justify-between">
               <div>
                 <span className="text-[10px] font-bold text-primary dark:text-primary-light bg-primary/10 dark:bg-primary/20 px-2 py-0.5 rounded uppercase">
-                  Cash Counter Clearance
-                </span>
+                  {t("Cash Counter Clearance")}</span>
                 <h2 className="text-base font-bold text-slate-900 dark:text-white mt-1">
                   Collect Cash &amp; Clear Applicant ({cashClearModalApp.applicant_name})
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Collect cash from applicant at the counter. Once cleared, applicant status transitions to &apos;paid&apos; and moves out of unpaid queue.
-                </p>
+                  {t("Collect cash from applicant at the counter. Once cleared, applicant status transitions to 'paid' and moves out of unpaid queue.")}</p>
               </div>
               <button type="button" onClick={() => setCashClearModalApp(null)} disabled={cashClearing} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer">
-                Close
-              </button>
+                {t("Close")}</button>
             </div>
 
             <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div><span className="text-slate-500 block">Applicant</span><span className="font-semibold text-slate-900 dark:text-white">{cashClearModalApp.applicant_name}</span></div>
-              <div><span className="text-slate-500 block">App No</span><span className="font-mono text-slate-800 dark:text-slate-200">{cashClearModalApp.application_no}</span></div>
-              <div><span className="text-slate-500 block">Circular</span><span className="font-medium text-slate-800 dark:text-slate-200">{cashClearModalApp.circular_title}</span></div>
-              <div><span className="text-slate-500 block">Fee Due</span><span className="text-primary font-bold font-mono">{cashClearModalApp.fee_amount} {cashClearModalApp.fee_currency || 'BDT'}</span></div>
+              <div><span className="text-slate-500 block">{t("Applicant")}</span><span className="font-semibold text-slate-900 dark:text-white">{cashClearModalApp.applicant_name}</span></div>
+              <div><span className="text-slate-500 block">{t("App No")}</span><span className="font-mono text-slate-800 dark:text-slate-200">{cashClearModalApp.application_no}</span></div>
+              <div><span className="text-slate-500 block">{t("Circular")}</span><span className="font-medium text-slate-800 dark:text-slate-200">{cashClearModalApp.circular_title}</span></div>
+              <div><span className="text-slate-500 block">{t("Fee Due")}</span><span className="text-primary font-bold font-mono">{cashClearModalApp.fee_amount} {cashClearModalApp.fee_currency || 'BDT'}</span></div>
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div className="flex-1 space-y-1">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Cash Receipt / Voucher No:
-                </label>
+                  {t("Cash Receipt / Voucher No")}{":"}</label>
                 <input type="text" value={cashReceiptNo} onChange={(e: any) => setCashReceiptNo(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden font-mono"/>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setCashClearModalApp(null)} disabled={cashClearing} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 transition cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="button" onClick={handleMarkCashPaid} disabled={cashClearing} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
                   {cashClearing ? 'Clearing...' : 'Confirm Cash Received'}
                 </button>

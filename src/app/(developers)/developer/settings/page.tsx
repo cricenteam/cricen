@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 function parseUserAgent(ua: any) {
     if (!ua || ua === 'Unknown')
         return { browser: 'Web Browser', os: 'Device', isMobile: false, label: 'Web Browser' };
@@ -52,6 +53,7 @@ function formatDate(isoStr: any) {
     }
 }
 export default function DeveloperSettingsPage() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const { refetchUser, setUser } = useContext<any>(Context) || {};
     const [profile, setProfile] = useState<any>({
@@ -347,75 +349,69 @@ export default function DeveloperSettingsPage() {
                 : 'bg-primary/10 dark:bg-primary/90 border-primary/25 dark:border-primary text-primary dark:text-primary/80'}`}>
           <span>{feedback}</span>
           <button type="button" onClick={() => setFeedback(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 cursor-pointer">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-base font-medium text-slate-900 dark:text-white">Account Settings</h1>
+          <h1 className="text-base font-medium text-slate-900 dark:text-white">{t("Account Settings")}</h1>
           <p className="text-xs text-slate-500 font-normal">
-            Manage your personal profile details, authentication password, and active devices.
-          </p>
+            {t("Manage your personal profile details, authentication password, and active devices.")}</p>
         </div>
 
         <Link href="/developer/profile" className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-normal shrink-0">
-          View Profile
-        </Link>
+          {t("View Profile")}</Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
           <h2 className="text-sm font-medium text-slate-900 dark:text-white pb-2 border-b border-slate-100 dark:border-slate-800">
-            Profile Information
-          </h2>
+            {t("Profile Information")}</h2>
 
           <form onSubmit={handleSaveProfile} className="space-y-3">
             <div className="space-y-1">
-              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">Full Name</label>
+              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Full Name")}</label>
               <input type="text" required value={profile.name} onChange={(e: any) => setProfile({ ...profile, name: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">Email Address</label>
+              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Email Address")}</label>
               <input type="email" required value={profile.email} onChange={(e: any) => setProfile({ ...profile, email: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
               <p className="text-[11px] text-slate-500 font-normal">
-                Updating your email address requires a 6-digit OTP verification code sent to your registered email.
-              </p>
+                {t("Updating your email address requires a 6-digit OTP verification code sent to your registered email.")}</p>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">Phone</label>
+              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Phone")}</label>
               <input type="text" required value={profile.phone} onChange={(e: any) => setProfile({ ...profile, phone: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
               <p className="text-[11px] text-slate-500 font-normal">
-                Updating your phone number requires a 6-digit OTP verification code sent to your registered email.
-              </p>
+                {t("Updating your phone number requires a 6-digit OTP verification code sent to your registered email.")}</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">GitHub Profile URL</label>
+                <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("GitHub Profile URL")}</label>
                 <input type="text" value={profile.github_profile} onChange={(e: any) => setProfile({ ...profile, github_profile: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">LinkedIn Profile URL</label>
+                <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("LinkedIn Profile URL")}</label>
                 <input type="text" value={profile.linkedin_profile} onChange={(e: any) => setProfile({ ...profile, linkedin_profile: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">Bio</label>
+              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Bio")}</label>
               <textarea rows={2} value={profile.bio} onChange={(e: any) => setProfile({ ...profile, bio: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
             </div>
 
             {profileOtpRequired ? (<div className="p-3.5 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs space-y-2.5">
-                <p className="font-medium">Verification Code Sent</p>
+                <p className="font-medium">{t("Verification Code Sent")}</p>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300">
                   A 6-digit security verification code has been dispatched to your registered email ({profile.email}) to confirm updating your contact details.
                 </p>
                 <div className="space-y-1">
-                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">Enter 6-Digit OTP Code *</label>
+                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Enter 6-Digit OTP Code")}{" *"}</label>
                   <input type="text" required maxLength={6} value={profileOtpCode} onChange={(e: any) => setProfileOtpCode(e.target.value.replace(/\D/g, ''))} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-center text-base tracking-widest font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-500"/>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -423,14 +419,12 @@ export default function DeveloperSettingsPage() {
                     {savingProfile ? 'Verifying...' : 'Verify OTP & Save Profile'}
                   </button>
                   <button type="button" onClick={handleResendOtp} disabled={savingProfile} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50">
-                    Resend Code
-                  </button>
+                    {t("Resend Code")}</button>
                   <button type="button" onClick={() => {
                 setProfileOtpRequired(false);
                 setProfileOtpCode('');
             }} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                    Cancel
-                  </button>
+                    {t("Cancel")}</button>
                 </div>
               </div>) : (<div className="pt-2">
                 <button type="submit" disabled={savingProfile} className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium disabled:opacity-50 cursor-pointer">
@@ -443,23 +437,22 @@ export default function DeveloperSettingsPage() {
         <div className="space-y-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
             <h2 className="text-sm font-medium text-slate-900 dark:text-white pb-2 border-b border-slate-100 dark:border-slate-800">
-              Change Password
-            </h2>
+              {t("Change Password")}</h2>
 
             <form onSubmit={handleChangePassword} className="space-y-3">
               <div className="space-y-1">
-                <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">Current Password</label>
+                <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Current Password")}</label>
                 <input type="password" required value={passwordData.currentPassword} onChange={(e: any) => setPasswordData({ ...passwordData, currentPassword: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">New Password</label>
+                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("New Password")}</label>
                   <input type="password" required value={passwordData.newPassword} onChange={(e: any) => setPasswordData({ ...passwordData, newPassword: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">Confirm Password</label>
+                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Confirm Password")}</label>
                   <input type="password" required value={passwordData.confirmPassword} onChange={(e: any) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
                 </div>
               </div>
@@ -479,8 +472,7 @@ export default function DeveloperSettingsPage() {
                   Two-Factor Authentication (2FA)
                 </h2>
                 <p className="text-[11px] text-slate-500 font-normal mt-0.5">
-                  Protect your developer console by requiring a one-time verification code sent to your registered email on login.
-                </p>
+                  {t("Protect your developer console by requiring a one-time verification code sent to your registered email on login.")}</p>
               </div>
               <span className={`text-[10px] font-medium px-2 py-0.5 rounded border ${profile.two_factor_enabled
             ? 'bg-primary/10 dark:bg-primary/90 border-primary/40 dark:border-primary text-primary dark:text-primary'
@@ -490,8 +482,7 @@ export default function DeveloperSettingsPage() {
             </div>
             <div className="flex items-center justify-between pt-1">
               <span className="text-xs text-slate-700 dark:text-slate-300">
-                Email verification code upon login
-              </span>
+                {t("Email verification code upon login")}</span>
               <button type="button" onClick={handleToggle2FA} disabled={toggling2fa} className={`px-3 py-1.5 rounded text-xs font-medium cursor-pointer transition-colors disabled:opacity-50 ${profile.two_factor_enabled
             ? 'bg-secondary/10 hover:bg-secondary/10 text-secondary border border-secondary/25 dark:bg-secondary/90 dark:hover:bg-secondary/90 dark:text-secondary dark:border-secondary'
             : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900'}`}>
@@ -505,15 +496,12 @@ export default function DeveloperSettingsPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-sm font-medium text-slate-900 dark:text-white">
-                    Logged-in Sessions &amp; Devices
-                  </h2>
+                    {t("Logged-in Sessions & Devices")}</h2>
                   <span className="text-[10px] font-normal px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-                    {sessionsList.length} Active
-                  </span>
+                    {sessionsList.length} {t("Active")}</span>
                 </div>
                 <p className="text-[11px] text-slate-500 font-normal mt-0.5">
-                  Devices currently authenticated to your developer console. You can log out sessions on devices you don&apos;t recognize.
-                </p>
+                  {t("Devices currently authenticated to your developer console. You can log out sessions on devices you don't recognize.")}</p>
               </div>
 
               {sessionsList.length > 1 && (<button type="button" onClick={() => handleRevokeSession(null, true)} disabled={revokingSessionId === 'others'} className="inline-flex items-center px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 hover:bg-secondary/10 dark:hover:bg-secondary/90 text-xs font-normal transition-colors disabled:opacity-50 cursor-pointer shrink-0">
@@ -522,7 +510,7 @@ export default function DeveloperSettingsPage() {
             </div>
 
             <div className="space-y-2">
-              {sessionsList.length === 0 ? (<p className="text-xs text-slate-400 font-normal py-2 text-center">No active sessions found.</p>) : (sessionsList.map((sess: any) => {
+              {sessionsList.length === 0 ? (<p className="text-xs text-slate-400 font-normal py-2 text-center">{t("No active sessions found.")}</p>) : (sessionsList.map((sess: any) => {
             const uaInfo = parseUserAgent(sess.user_agent);
             return (<div key={sess.id} className={`p-3 rounded border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${sess.is_current
                     ? 'border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90'
@@ -538,22 +526,20 @@ export default function DeveloperSettingsPage() {
                               {uaInfo.label}
                             </span>
                             {sess.is_current && (<span className="inline-flex items-center text-[10px] font-normal px-1.5 py-0.5 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80">
-                                This Device
-                              </span>)}
+                                {t("This Device")}</span>)}
                             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500">
                               {sess.ip_address || '127.0.0.1'}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 text-[11px] text-slate-500 font-normal">
-                            <span>Last active: {formatDate(sess.last_active_at || sess.created_at)}</span>
+                            <span>{t("Last active")}{":"}{' '}{formatDate(sess.last_active_at || sess.created_at)}</span>
                           </div>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                         {sess.is_current ? (<span className="text-[11px] font-normal text-primary dark:text-primary">
-                            Current Session
-                          </span>) : (<button type="button" disabled={revokingSessionId === sess.id} onClick={() => handleRevokeSession(sess.id)} className="inline-flex items-center px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary bg-white dark:bg-slate-800 hover:bg-secondary/10 dark:hover:bg-secondary/90 text-secondary dark:text-secondary text-xs font-normal transition-colors disabled:opacity-50 cursor-pointer">
+                            {t("Current Session")}</span>) : (<button type="button" disabled={revokingSessionId === sess.id} onClick={() => handleRevokeSession(sess.id)} className="inline-flex items-center px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary bg-white dark:bg-slate-800 hover:bg-secondary/10 dark:hover:bg-secondary/90 text-secondary dark:text-secondary text-xs font-normal transition-colors disabled:opacity-50 cursor-pointer">
                             <span>{revokingSessionId === sess.id ? 'Logging out...' : 'Log Out'}</span>
                           </button>)}
                       </div>

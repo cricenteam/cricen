@@ -15,6 +15,7 @@ import {
   FiGlobe,
   FiLayers,
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 const GATEWAY_INTEGRATIONS = [
   {
@@ -204,6 +205,7 @@ const BACKEND_HANDLERS = [
 ];
 
 export default function PaymentHandlersPage() {
+  const { t } = useTranslation('common');
   const fadeUp: any = {
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
@@ -222,28 +224,30 @@ export default function PaymentHandlersPage() {
             variants={fadeUp}
             className="inline-block uppercase tracking-[0.25em] text-xs font-semibold text-slate-400 dark:text-slate-500 mb-8"
           >
-            Payment Gateway Architecture
-          </motion.span>
+            {t("Payment Gateway Architecture")}</motion.span>
 
           <motion.h1
             variants={fadeUp}
             className="text-4xl sm:text-5xl lg:text-8xl font-semibold leading-[1.05] tracking-tight text-slate-900 dark:text-white mb-10"
           >
-            Multi-Currency
-            <br />
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
-              Payment Handlers
-            </span>
+            <>
+              {t("Multi-Currency")}<br />
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
+                {t("Payment Handlers")}
+              </span>
+            </>
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
             className="text-2xl md:text-3xl font-medium leading-snug text-slate-600 dark:text-slate-300 mb-10 max-w-4xl"
           >
-            Connect institutional merchant accounts directly—{' '}
-            <span className="text-slate-900 dark:text-white font-semibold">
-              encrypted at rest, routed by fee purpose, and verified before settlement.
-            </span>
+            <>
+              {t("Connect institutional merchant accounts directly")}—{' '}
+              <span className="text-slate-900 dark:text-white font-semibold">
+                {t("encrypted at rest, routed by fee purpose, and verified before settlement.")}
+              </span>
+            </>
           </motion.p>
 
           <motion.p
@@ -260,14 +264,12 @@ export default function PaymentHandlersPage() {
               href="/systems/academics"
               className="inline-flex items-center justify-center px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-full hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all duration-300 shadow-md"
             >
-              Explore Academic Architecture &rarr;
-            </Link>
+              {t("Explore Academic Architecture")}{" →"}</Link>
             <Link
               href="/packages"
               className="inline-flex items-center justify-center px-8 py-4 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-full hover:border-primary-light hover:text-primary hover:bg-primary/10 transition-all duration-300"
             >
-              Explore Packages
-            </Link>
+              {t("Explore Packages")}</Link>
           </motion.div>
         </motion.div>
       </section>
@@ -308,17 +310,12 @@ export default function PaymentHandlersPage() {
             variants={fadeUp}
           >
             <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-3">
-              Gateway Adapter Drivers
-            </span>
+              {t("Gateway Adapter Drivers")}</span>
             <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white leading-tight mb-6">
-              10 Supported Payment
-              <br />
-              Gateway Integrations
-            </h2>
+              {t("10 Supported Payment")}<br />
+              {t("Gateway Integrations")}</h2>
             <p className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed">
-              Each provider runs through a dedicated adapter file supporting connection testing, checkout creation,
-              live status polling, and cryptographic verification—allowing institutions to run multiple gateways in parallel.
-            </p>
+              {t("Each provider runs through a dedicated adapter file supporting connection testing, checkout creation, live status polling, and cryptographic verification—allowing institutions to run multiple gateways in parallel.")}</p>
           </motion.div>
 
           <motion.div
@@ -353,7 +350,7 @@ export default function PaymentHandlersPage() {
                 <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{gw.name}</h3>
                 <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed mb-3">{gw.desc}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">Merchant Credentials:</span>{' '}
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">{t("Merchant Credentials")}{":"}</span>{' '}
                   {gw.setupNeeds}
                 </p>
               </motion.div>
@@ -377,18 +374,14 @@ export default function PaymentHandlersPage() {
             variants={fadeUp}
             className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
           >
-            Intelligent Routing Engine
-          </motion.span>
+            {t("Intelligent Routing Engine")}</motion.span>
           <motion.h2
             variants={fadeUp}
             className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
           >
-            Fee Purpose Assignment &amp; Failover Matrix
-          </motion.h2>
+            {t("Fee Purpose Assignment & Failover Matrix")}</motion.h2>
           <motion.p variants={fadeUp} className="text-sm sm:text-base text-slate-500 dark:text-slate-400">
-            Assign universal defaults or map dedicated primary and fallback merchant accounts—including per-hostel
-            residential overrides—to all seven institutional fee workflows.
-          </motion.p>
+            {t("Assign universal defaults or map dedicated primary and fallback merchant accounts—including per-hostel residential overrides—to all seven institutional fee workflows.")}</motion.p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -418,13 +411,10 @@ export default function PaymentHandlersPage() {
           variants={fadeUp}
         >
           <span className="text-xs font-semibold tracking-widest text-primary-light uppercase mb-4">
-            Four-Stage Orchestration Pipeline
-          </span>
+            {t("Four-Stage Orchestration Pipeline")}</span>
           <h2 className="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.08] text-white mb-10">
-            Encrypt. Route.
-            <br />
-            Initiate. Settle.
-          </h2>
+            {t("Encrypt. Route.")}<br />
+            {t("Initiate. Settle.")}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full text-left">
             {[
               {
@@ -449,7 +439,7 @@ export default function PaymentHandlersPage() {
               },
             ].map((st) => (
               <div key={st.num} className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
-                <span className="text-xs font-mono font-bold text-primary-light">STAGE {st.num}</span>
+                <span className="text-xs font-mono font-bold text-primary-light">{t("STAGE")}{' '}{st.num}</span>
                 <h3 className="text-base font-semibold text-white">{st.title}</h3>
                 <p className="text-xs text-slate-300 leading-relaxed">{st.text}</p>
               </div>
@@ -462,11 +452,9 @@ export default function PaymentHandlersPage() {
       <section className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40">
         <div className="text-center mb-16 max-w-3xl mx-auto">
           <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2">
-            Frontend Systems
-          </span>
+            {t("Frontend Systems")}</span>
           <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4">
-            Interactive Checkout &amp; Administration Interfaces
-          </h2>
+            {t("Interactive Checkout & Administration Interfaces")}</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -510,14 +498,12 @@ export default function PaymentHandlersPage() {
             variants={fadeUp}
             className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
           >
-            Backend Handler Pipeline
-          </motion.span>
+            {t("Backend Handler Pipeline")}</motion.span>
           <motion.h2
             variants={fadeUp}
             className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
           >
-            Server-Side Processing, Callbacks &amp; Webhooks
-          </motion.h2>
+            {t("Server-Side Processing, Callbacks & Webhooks")}</motion.h2>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -538,8 +524,7 @@ export default function PaymentHandlersPage() {
 
         <div className="mt-16 pt-10 border-t border-slate-100 dark:border-slate-800 text-center">
           <div className="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-4">
-            <FiLayers className="text-primary" /> Built with full tenant ledger isolation, currency sync, and receipt automation
-          </div>
+            <FiLayers className="text-primary" /> {t("Built with full tenant ledger isolation, currency sync, and receipt automation")}</div>
         </div>
       </section>
     </div>

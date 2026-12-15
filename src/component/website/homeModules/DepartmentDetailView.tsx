@@ -7,7 +7,9 @@ import Image from 'next/image';
 import { FiMail, FiPhone, FiCalendar, FiUser, FiAward, FiArrowLeft, FiMessageSquare, FiCheckCircle, FiBookOpen, FiLayers, } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const DepartmentDetailPage = () => {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const router = useRouter();
     const rawIdentifier = params?.slug || params?.id;
@@ -65,8 +67,7 @@ const DepartmentDetailPage = () => {
 
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="flex items-center justify-between">
           <Link href={tenantUrl('/departments')} className="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm shadow-xs hover:border-primary/40 transition-colors">
-            <FiArrowLeft className="w-3.5 h-3.5"/> Back to All Departments
-          </Link>
+            <FiArrowLeft className="w-3.5 h-3.5"/> {t("Back to All Departments")}</Link>
         </motion.div>
 
         {loading ? (<div className="space-y-6">
@@ -86,14 +87,13 @@ const DepartmentDetailPage = () => {
                             {headInitials}
                           </span>
                           <span className="text-[10px] uppercase font-semibold text-primary-light mt-1">
-                            Leadership
-                          </span>
+                            {t("Leadership")}</span>
                         </div>)}
                     </div>
 
                     <div className="mt-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/20 text-secondary-light border border-secondary/30 text-[11px] font-bold tracking-wide uppercase shadow-xs">
                       <FiAward className="w-3.5 h-3.5 text-secondary-light"/>
-                      <span>Department Head</span>
+                      <span>{t("Department Head")}</span>
                     </div>
                   </div>
 
@@ -119,11 +119,10 @@ const DepartmentDetailPage = () => {
 
                     {deptHead.message ? (<div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs sm:text-sm text-slate-200 leading-relaxed italic relative">
                         <FiMessageSquare className="w-4 h-4 text-primary-light mb-1.5 opacity-80"/>
-                        &ldquo;{deptHead.message}&rdquo;
-                      </div>) : deptHead.bio ? (<p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        {t("&ldquo")}{";"}{deptHead.message}{t("&rdquo")}{";"}</div>) : deptHead.bio ? (<p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                         {deptHead.bio}
                       </p>) : (<p className="text-xs text-slate-400 leading-relaxed">
-                        Leading academic faculty, pedagogical standards, and student research excellence within the{' '}
+                        {t("Leading academic faculty, pedagogical standards, and student research excellence within the")}{' '}
                         {department.name}.
                       </p>)}
 
@@ -139,7 +138,7 @@ const DepartmentDetailPage = () => {
                       {deptHead.joining_date && (<div className="flex items-center gap-1.5 text-slate-400">
                           <FiCalendar className="w-4 h-4 text-primary-light shrink-0"/>
                           <span>
-                            Appointed:{' '}
+                            {t("Appointed")}{":"}{' '}
                             {new Date(deptHead.joining_date).toLocaleDateString('en-US', {
                         month: 'short',
                         year: 'numeric',
@@ -155,11 +154,9 @@ const DepartmentDetailPage = () => {
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                    Department Leadership
-                  </h3>
+                    {t("Department Leadership")}</h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Faculty administration and department head appointment is managed under the institutional registrar office.
-                  </p>
+                    {t("Faculty administration and department head appointment is managed under the institutional registrar office.")}</p>
                 </div>
               </div>)}
 
@@ -168,21 +165,20 @@ const DepartmentDetailPage = () => {
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div className="flex items-center gap-2">
                   {department.code && (<span className="text-xs font-mono font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/20">
-                      Code: {department.code}
+                      {t("Code")}{":"}{' '}{department.code}
                     </span>)}
                   {department.slug && (<span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
-                      slug: {department.slug}
+                      {t("slug")}{":"}{' '}{department.slug}
                     </span>)}
                 </div>
 
                 {department.expected_cost && parseFloat(department.expected_cost) > 0 && (<div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/10 dark:bg-primary/20 border border-primary/20 text-primary-dark dark:text-primary-light text-xs font-semibold">
-                    <span>Estimated Commitment:</span>
+                    <span>{t("Estimated Commitment")}{":"}</span>
                     <span className="font-bold text-primary-dark dark:text-white">
                       ৳{parseFloat(department.expected_cost).toLocaleString()}
                     </span>
                     <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">
-                      / academic session
-                    </span>
+                      {"/ "}{t("academic session")}</span>
                   </div>)}
               </div>
 
@@ -191,14 +187,12 @@ const DepartmentDetailPage = () => {
                   {department.name}
                 </h1>
                 {department.motto && (<p className="text-sm italic font-medium text-primary dark:text-primary-light mt-2">
-                    &ldquo;{department.motto}&rdquo;
-                  </p>)}
+                    {t("&ldquo")}{";"}{department.motto}{t("&rdquo")}{";"}</p>)}
               </div>
 
               {department.summary && (<div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-1">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-primary block">
-                    Discipline Scope &amp; Focus
-                  </span>
+                    {t("Discipline Scope & Focus")}</span>
                   <p>{department.summary}</p>
                 </div>)}
 
@@ -215,8 +209,7 @@ const DepartmentDetailPage = () => {
                       [&_th]:bg-slate-100 [&_th]:dark:bg-slate-800 [&_th]:p-2 [&_th]:text-left [&_th]:font-semibold [&_th]:text-xs
                       [&_td]:p-2 [&_td]:border-b [&_td]:border-slate-100 [&_td]:dark:border-slate-800 [&_td]:text-xs" dangerouslySetInnerHTML={{ __html: descriptionHtml }}/>
                 </div>) : (<div className="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
-                  Detailed curriculum description for this department is currently being finalized.
-                </div>)}
+                  {t("Detailed curriculum description for this department is currently being finalized.")}</div>)}
             </div>
 
             {department.teachers && department.teachers.length > 0 && (<div className="bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4">
@@ -224,12 +217,10 @@ const DepartmentDetailPage = () => {
                   <div className="flex items-center gap-2">
                     <FiLayers className="w-4 h-4 text-primary"/>
                     <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-                      Department Faculty &amp; Instructors
-                    </h2>
+                      {t("Department Faculty & Instructors")}</h2>
                   </div>
                   <span className="text-xs text-slate-500 dark:text-slate-400">
-                    {department.teachers.length} Faculty Members
-                  </span>
+                    {department.teachers.length} {t("Faculty Members")}</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
@@ -254,32 +245,25 @@ const DepartmentDetailPage = () => {
             <div className="bg-linear-to-br from-white via-slate-50 to-primary/5 dark:from-slate-900 dark:via-slate-900 dark:to-primary/10 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xs">
               <div className="space-y-1.5 text-center md:text-left">
                 <h3 className="text-base sm:text-lg font-serif font-medium text-slate-900 dark:text-white">
-                  Interested in Enrolling or Academic Collaboration?
-                </h3>
+                  {t("Interested in Enrolling or Academic Collaboration?")}</h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-xl">
-                  Contact the department directly or review active admission circulars to submit your application online.
-                </p>
+                  {t("Contact the department directly or review active admission circulars to submit your application online.")}</p>
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <Link href={tenantUrl('/contact')} className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-colors">
-                  Contact Department
-                </Link>
+                  {t("Contact Department")}</Link>
                 <Link href={tenantUrl('/admission')} className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-all shadow-xs hover:shadow-primary/20">
-                  Apply Online
-                </Link>
+                  {t("Apply Online")}</Link>
               </div>
             </div>
 
           </motion.div>) : (<div className="bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-12 text-center max-w-md mx-auto space-y-3">
             <h3 className="font-serif text-lg font-medium text-slate-900 dark:text-white">
-              Department Not Found
-            </h3>
+              {t("Department Not Found")}</h3>
             <p className="text-slate-500 dark:text-slate-400 text-xs">
-              The academic discipline you are seeking could not be found or has been restructured.
-            </p>
+              {t("The academic discipline you are seeking could not be found or has been restructured.")}</p>
             <Link href={tenantUrl('/departments')} className="inline-block mt-2 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold transition-all shadow-xs">
-              Browse All Departments
-            </Link>
+              {t("Browse All Departments")}</Link>
           </div>)}
 
       </div>

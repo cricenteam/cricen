@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import { useSearchParams } from 'next/navigation';
 import { FiRefreshCw, FiPlus, FiX, FiTrash2, FiEdit2 } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEFAULT_ACADEMIC_CONFIG = {
   use_department: false,
@@ -20,6 +21,7 @@ const DEFAULT_ACADEMIC_CONFIG = {
 };
 
 function ResidenceRoomContent() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useTenantWebsite();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
@@ -341,11 +343,9 @@ function ResidenceRoomContent() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Hall Rooms &amp; Bed Seats Setup
-          </h1>
+            {t("Hall Rooms & Bed Seats Setup")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Define hall rooms, floors, bed capacity, monthly rents, and manage individual seat availability.
-          </p>
+            {t("Define hall rooms, floors, bed capacity, monthly rents, and manage individual seat availability.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -355,7 +355,7 @@ function ResidenceRoomContent() {
             className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer transition flex items-center gap-1.5"
           >
             <FiRefreshCw className="w-3.5 h-3.5" />
-            <span>Refresh</span>
+            <span>{t("Refresh")}</span>
           </button>
 
           {permissions.canCreate && (
@@ -383,34 +383,34 @@ function ResidenceRoomContent() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Rooms</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Rooms")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{rooms.length}</span>
-            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Listed</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">{t("Listed")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Beds</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Beds")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{totalCapacity}</span>
-            <span className="text-[10px] font-medium text-slate-500">Inventory</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Inventory")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">Vacant Beds</p>
+          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">{t("Vacant Beds")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">{totalAvailable}</span>
-            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Ready</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">{t("Ready")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">Occupied Beds</p>
+          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">{t("Occupied Beds")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary dark:text-secondary-light font-mono">{totalAllocated}</span>
-            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Active</span>
+            <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">{t("Active")}</span>
           </div>
         </div>
       </div>
@@ -434,15 +434,14 @@ function ResidenceRoomContent() {
               }}
               className="text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 cursor-pointer flex items-center gap-1 font-medium"
             >
-              <FiX className="w-3.5 h-3.5" /> Close Form
-            </button>
+              <FiX className="w-3.5 h-3.5" /> {t("Close Form")}</button>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Residence Hall <span className="text-secondary">*</span>
+                  {t("Residence Hall")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <select
                   required
@@ -458,7 +457,7 @@ function ResidenceRoomContent() {
                   }}
                   className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-60"
                 >
-                  <option value="">Select Hall</option>
+                  <option value="">{t("Select Hall")}</option>
                   {halls.map((h: any) => (
                     <option key={h.id} value={h.id}>
                       {h.name} ({h.gender})
@@ -469,7 +468,7 @@ function ResidenceRoomContent() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Room Number <span className="text-secondary">*</span>
+                  {t("Room Number")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input
                   type="text"
@@ -482,8 +481,7 @@ function ResidenceRoomContent() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Floor Level
-                </label>
+                  {t("Floor Level")}</label>
                 <input
                   type="number"
                   min={1}
@@ -498,25 +496,24 @@ function ResidenceRoomContent() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Room Type
-                </label>
+                  {t("Room Type")}</label>
                 <select
                   value={formData.room_type}
                   onChange={(e) => setFormData({ ...formData, room_type: e.target.value })}
                   className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer"
                 >
-                  <option value="single">Single Bed</option>
+                  <option value="single">{t("Single Bed")}</option>
                   <option value="double">Double (2 Beds)</option>
                   <option value="triple">Triple (3 Beds)</option>
                   <option value="quad">Quad (4 Beds)</option>
-                  <option value="dormitory">Dormitory</option>
-                  <option value="standard">Standard</option>
+                  <option value="dormitory">{t("Dormitory")}</option>
+                  <option value="standard">{t("Standard")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Bed Capacity <span className="text-secondary">*</span>
+                  {t("Bed Capacity")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input
                   type="number"
@@ -546,8 +543,7 @@ function ResidenceRoomContent() {
 
             <div>
               <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Description / Amenities
-              </label>
+                {t("Description / Amenities")}</label>
               <textarea
                 rows={2}
                 value={formData.description}
@@ -578,7 +574,7 @@ function ResidenceRoomContent() {
                   onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
                   className="rounded border-slate-300 text-primary cursor-pointer"
                 />
-                <span>Room Active</span>
+                <span>{t("Room Active")}</span>
               </label>
             </div>
 
@@ -591,8 +587,7 @@ function ResidenceRoomContent() {
                 }}
                 className="px-3.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
               >
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button
                 type="submit"
                 disabled={isSubmitting}
@@ -610,10 +605,9 @@ function ResidenceRoomContent() {
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
               <span className="text-[10px] uppercase font-bold text-secondary dark:text-secondary-light tracking-wider">
-                Room Seats Inventory &amp; Real-Time Roster
-              </span>
+                {t("Room Seats Inventory & Real-Time Roster")}</span>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                Room {inspectingRoom.room_number} • {inspectingRoom.hall_name}
+                {t("Room")}{' '}{inspectingRoom.room_number} • {inspectingRoom.hall_name}
               </h2>
             </div>
             <button
@@ -621,15 +615,14 @@ function ResidenceRoomContent() {
               onClick={() => setInspectingRoom(null)}
               className="text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 cursor-pointer flex items-center gap-1 font-medium"
             >
-              <FiX className="w-3.5 h-3.5" /> Close Seats
-            </button>
+              <FiX className="w-3.5 h-3.5" /> {t("Close Seats")}</button>
           </div>
 
           {permissions.canCreate && (
             <form onSubmit={handleAddSeat} className="flex flex-wrap items-center gap-2">
               <input
                 type="text"
-                placeholder="New seat label (e.g. Seat-5 or A-1)"
+                placeholder={t("New seat label (e.g. Seat-5 or A-1)")}
                 value={newSeatNumber}
                 onChange={(e) => setNewSeatNumber(e.target.value)}
                 className="flex-1 min-w-[180px] text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"
@@ -639,16 +632,15 @@ function ResidenceRoomContent() {
                 onChange={(e) => setNewSeatStatus(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer"
               >
-                <option value="available">Available</option>
-                <option value="reserved">Reserved</option>
-                <option value="maintenance">Maintenance</option>
+                <option value="available">{t("Available")}</option>
+                <option value="reserved">{t("Reserved")}</option>
+                <option value="maintenance">{t("Maintenance")}</option>
               </select>
               <button
                 type="submit"
                 className="px-3.5 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold cursor-pointer shrink-0 flex items-center gap-1"
               >
-                <FiPlus className="w-3.5 h-3.5" /> Add Seat
-              </button>
+                <FiPlus className="w-3.5 h-3.5" /> {t("Add Seat")}</button>
             </form>
           )}
 
@@ -656,8 +648,7 @@ function ResidenceRoomContent() {
             <TenantLoader fullScreen={false} size="sm" />
           ) : roomSeats.length === 0 ? (
             <div className="text-center py-6 text-xs text-slate-400">
-              No seats generated for this room yet. Enter a seat identifier above to add one.
-            </div>
+              {t("No seats generated for this room yet. Enter a seat identifier above to add one.")}</div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto pr-1">
               {roomSeats.map((seat: any) => {
@@ -683,8 +674,7 @@ function ResidenceRoomContent() {
                             onClick={() => handleRenameSeat(seat)}
                             className="px-1.5 py-0.5 text-[10px] rounded bg-primary text-white cursor-pointer"
                           >
-                            Save
-                          </button>
+                            {t("Save")}</button>
                           <button
                             type="button"
                             onClick={() => setEditingSeatId(null)}
@@ -706,7 +696,7 @@ function ResidenceRoomContent() {
                                 setEditingSeatNumber(seat.seat_number || '');
                               }}
                               className="text-slate-400 hover:text-primary cursor-pointer"
-                              title="Rename seat"
+                              title={t("Rename seat")}
                             >
                               <FiEdit2 className="w-3 h-3" />
                             </button>
@@ -732,9 +722,9 @@ function ResidenceRoomContent() {
                     {seat.status === 'allocated' && seat.student_name ? (
                       <div className="text-[11px] text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 p-2 rounded border border-slate-100 dark:border-slate-800 space-y-0.5">
                         <div>
-                          Resident: <strong className="text-slate-900 dark:text-white">{seat.student_name}</strong>
+                          {t("Resident")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{seat.student_name}</strong>
                         </div>
-                        <div className="text-[10px] font-mono">Reg: {seat.student_reg || '—'}</div>
+                        <div className="text-[10px] font-mono">{t("Reg")}{":"}{' '}{seat.student_reg || '—'}</div>
                         {stuHier && <div className="text-[10px] text-slate-400">{stuHier}</div>}
                       </div>
                     ) : null}
@@ -748,9 +738,9 @@ function ResidenceRoomContent() {
                             onChange={(e) => handleSetSeatStatus(seat, e.target.value)}
                             className="flex-1 text-[10px] px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 cursor-pointer"
                           >
-                            <option value="available">Available</option>
-                            <option value="reserved">Reserved</option>
-                            <option value="maintenance">Maintenance</option>
+                            <option value="available">{t("Available")}</option>
+                            <option value="reserved">{t("Reserved")}</option>
+                            <option value="maintenance">{t("Maintenance")}</option>
                           </select>
                         )}
                         {permissions.canDelete && (
@@ -759,7 +749,7 @@ function ResidenceRoomContent() {
                             disabled={busy}
                             onClick={() => handleDeleteSeat(seat)}
                             className="p-1.5 rounded border border-secondary/30 text-secondary dark:text-secondary-light hover:bg-secondary/10 cursor-pointer disabled:opacity-50"
-                            title="Delete unallocated seat"
+                            title={t("Delete unallocated seat")}
                           >
                             <FiTrash2 className="w-3 h-3" />
                           </button>
@@ -785,7 +775,7 @@ function ResidenceRoomContent() {
           <div className="flex items-center gap-2 flex-1 max-w-sm">
             <input
               type="text"
-              placeholder="Search room number or hall..."
+              placeholder={t("Search room number or hall...")}
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -797,8 +787,7 @@ function ResidenceRoomContent() {
               type="submit"
               className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium cursor-pointer"
             >
-              Filter
-            </button>
+              {t("Filter")}</button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -807,7 +796,7 @@ function ResidenceRoomContent() {
               onChange={(e) => setSelectedHallId(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer outline-none font-medium"
             >
-              <option value="">All Residence Halls</option>
+              <option value="">{t("All Residence Halls")}</option>
               {halls.map((h: any) => (
                 <option key={h.id} value={h.id}>
                   {h.name} ({h.gender === 'male' ? 'Boys' : h.gender === 'female' ? 'Girls' : 'Co-ed'})
@@ -820,10 +809,10 @@ function ResidenceRoomContent() {
               onChange={(e) => setSelectedFloor(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer outline-none"
             >
-              <option value="all">All Floors</option>
+              <option value="all">{t("All Floors")}</option>
               {floorOptions.map((fl) => (
                 <option key={fl} value={fl}>
-                  Floor {fl}
+                  {t("Floor")}{' '}{fl}
                 </option>
               ))}
             </select>
@@ -833,13 +822,13 @@ function ResidenceRoomContent() {
               onChange={(e) => setSelectedType(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer outline-none"
             >
-              <option value="all">All Room Types</option>
-              <option value="single">Single Bed</option>
+              <option value="all">{t("All Room Types")}</option>
+              <option value="single">{t("Single Bed")}</option>
               <option value="double">Double (2 Beds)</option>
               <option value="triple">Triple (3 Beds)</option>
               <option value="quad">Quad (4 Beds)</option>
-              <option value="dormitory">Dormitory</option>
-              <option value="standard">Standard</option>
+              <option value="dormitory">{t("Dormitory")}</option>
+              <option value="standard">{t("Standard")}</option>
             </select>
           </div>
         </form>
@@ -848,21 +837,21 @@ function ResidenceRoomContent() {
           <TenantLoader fullScreen={false} size="sm" />
         ) : rooms.length === 0 ? (
           <div className="text-center py-12 text-xs text-slate-400">
-            <p className="font-semibold text-slate-700 dark:text-slate-300">No rooms found.</p>
-            <p className="mt-1">Select a hall or click &quot;Add Room&quot; above to configure hall rooms.</p>
+            <p className="font-semibold text-slate-700 dark:text-slate-300">{t("No rooms found.")}</p>
+            <p className="mt-1">{t("Select a hall or click \"Add Room\" above to configure hall rooms.")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
                 <tr>
-                  <th className="px-3 py-2.5">Room &amp; Floor</th>
-                  <th className="px-3 py-2.5">Hall Name</th>
-                  <th className="px-3 py-2.5">Type</th>
-                  <th className="px-3 py-2.5">Capacity / Rent</th>
-                  <th className="px-3 py-2.5">Seats Inventory</th>
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="px-3 py-2.5 text-right">Actions</th>
+                  <th className="px-3 py-2.5">{t("Room & Floor")}</th>
+                  <th className="px-3 py-2.5">{t("Hall Name")}</th>
+                  <th className="px-3 py-2.5">{t("Type")}</th>
+                  <th className="px-3 py-2.5">{t("Capacity / Rent")}</th>
+                  <th className="px-3 py-2.5">{t("Seats Inventory")}</th>
+                  <th className="px-3 py-2.5">{t("Status")}</th>
+                  <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -873,7 +862,7 @@ function ResidenceRoomContent() {
                         {room.room_number}
                       </div>
                       <div className="text-[10px] text-slate-400">
-                        Floor {room.floor_number}
+                        {t("Floor")}{' '}{room.floor_number}
                         {room.description ? ` • ${room.description}` : ''}
                       </div>
                     </td>
@@ -896,22 +885,18 @@ function ResidenceRoomContent() {
                         {room.capacity} {room.capacity === 1 ? 'Bed' : 'Beds'}
                       </div>
                       <div className="text-[10px] text-slate-500 font-mono">
-                        {currency} {parseFloat(room.rent_monthly || 0).toLocaleString()}/mo
-                      </div>
+                        {currency} {parseFloat(room.rent_monthly || 0).toLocaleString()}{"/"}{t("mo")}</div>
                     </td>
 
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light text-[10px] font-semibold border border-primary/30">
-                          {room.available_seats || 0} vacant
-                        </span>
+                          {room.available_seats || 0} {t("vacant")}</span>
                         <span className="px-1.5 py-0.5 rounded bg-secondary/10 text-secondary-dark dark:bg-secondary/20 dark:text-secondary-light text-[10px] font-semibold border border-secondary/30">
-                          {room.allocated_seats || 0} occupied
-                        </span>
+                          {room.allocated_seats || 0} {t("occupied")}</span>
                         {(room.maintenance_seats || 0) > 0 && (
                           <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-semibold border border-slate-300 dark:border-slate-700">
-                            {room.maintenance_seats} maint.
-                          </span>
+                            {room.maintenance_seats} {t("maint.")}</span>
                         )}
                       </div>
                     </td>
@@ -967,8 +952,7 @@ function ResidenceRoomContent() {
                           onClick={() => setDeleteRoomTarget(room)}
                           className="px-2 py-1 rounded border border-secondary/30 text-secondary dark:text-secondary-light hover:bg-secondary/10 text-[11px] font-medium cursor-pointer"
                         >
-                          Delete
-                        </button>
+                          {t("Delete")}</button>
                       )}
                     </td>
                   </tr>
@@ -983,11 +967,10 @@ function ResidenceRoomContent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-md w-full p-5 shadow-xl space-y-4 text-xs">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Delete Room &quot;{deleteRoomTarget.room_number}&quot;?
+              {t("Delete Room")}{" \""}{deleteRoomTarget.room_number}&quot;?
             </h3>
             <p className="text-slate-600 dark:text-slate-400">
-              This will delete the room and all its seats in {deleteRoomTarget.hall_name}. Rooms with active student allocations cannot be deleted.
-            </p>
+              {t("This will delete the room and all its seats in")}{' '}{deleteRoomTarget.hall_name}{". "}{t("Rooms with active student allocations cannot be deleted")}{"."}</p>
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button
                 type="button"
@@ -995,8 +978,7 @@ function ResidenceRoomContent() {
                 onClick={() => setDeleteRoomTarget(null)}
                 className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
               >
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button
                 type="button"
                 disabled={deletingRoom}

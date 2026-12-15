@@ -9,6 +9,7 @@ import {
     FiArrowUp,
     FiRepeat,
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 function findZoneArrayInData(data: any, zoneKey: string): any[] | null {
     if (!data) return null;
@@ -222,6 +223,7 @@ export function CanvasSizeBoxes({
     minSize?: number;
     onApplyDimensions: (w: number, h: number, u: 'mm' | 'px' | 'in') => void;
 }) {
+  const { t } = useTranslation('common');
     const [draftW, setDraftW] = useState<string>(String(dimWidth));
     const [draftH, setDraftH] = useState<string>(String(dimHeight));
 
@@ -266,7 +268,7 @@ export function CanvasSizeBoxes({
                     }
                 }}
                 className="h-7 bg-slate-800 border border-slate-700 rounded px-2 text-xs text-slate-200 max-w-[165px]"
-                title="Size Presets"
+                title={t("Size Presets")}
             >
                 <option value="">
                     Custom ({dimWidth}×{dimHeight} {dimUnit})
@@ -300,7 +302,7 @@ export function CanvasSizeBoxes({
                         }
                     }}
                     className="w-12 h-5 bg-slate-900 border border-slate-700 rounded px-1 text-center text-white font-mono text-[11px] focus:outline-none focus:border-sky-500"
-                    title="Canvas Width"
+                    title={t("Canvas Width")}
                 />
                 <span className="text-slate-500 select-none">×</span>
                 <span className="text-[10px] font-bold text-slate-400 select-none">H</span>
@@ -324,29 +326,28 @@ export function CanvasSizeBoxes({
                         }
                     }}
                     className="w-12 h-5 bg-slate-900 border border-slate-700 rounded px-1 text-center text-white font-mono text-[11px] focus:outline-none focus:border-sky-500"
-                    title="Canvas Height"
+                    title={t("Canvas Height")}
                 />
                 <select
                     value={dimUnit}
                     onChange={(e) => onApplyDimensions(dimWidth, dimHeight, e.target.value as 'mm' | 'px' | 'in')}
                     className="h-5 bg-slate-900 border border-slate-700 rounded px-1 text-[11px] text-sky-300 font-mono focus:outline-none focus:border-sky-500"
-                    title="Dimension Unit"
+                    title={t("Dimension Unit")}
                 >
-                    <option value="mm">mm</option>
-                    <option value="px">px</option>
-                    <option value="in">in</option>
+                    <option value="mm">{t("mm")}</option>
+                    <option value="px">{t("px")}</option>
+                    <option value="in">{t("in")}</option>
                 </select>
                 <button
                     type="button"
                     onClick={() => onApplyDimensions(dimHeight, dimWidth, dimUnit)}
                     className="p-1 text-slate-300 hover:text-white cursor-pointer"
-                    title="Swap Width & Height (Portrait / Landscape)"
+                    title={t("Swap Width & Height (Portrait / Landscape)")}
                 >
                     <FiRepeat className="w-3.5 h-3.5" />
                 </button>
                 <span className="hidden xl:inline text-[10px] font-mono text-slate-400 pl-1 border-l border-slate-700">
-                    {pixelW}×{pixelH}px
-                </span>
+                    {pixelW}×{pixelH}{t("px")}</span>
             </div>
         </div>
     );

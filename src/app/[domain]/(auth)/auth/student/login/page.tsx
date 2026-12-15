@@ -4,7 +4,9 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 export default function StudentLoginPage() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [identifier, setIdentifier] = useState<any>('');
@@ -93,20 +95,18 @@ export default function StudentLoginPage() {
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
 
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Student Portal Login
-          </h1>
+            {t("Student Portal Login")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Log in with your verified student registration credentials.
-          </p>
+            {t("Log in with your verified student registration credentials.")}</p>
         </div>
 
         {lockoutState.isLocked && (<div className="p-4 rounded-md border border-primary/40 bg-primary/10 text-primary-dark dark:text-primary-light space-y-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider">Account Locked</span>
+              <span className="text-xs font-bold uppercase tracking-wider">{t("Account Locked")}</span>
             </div>
             <p className="text-xs leading-relaxed">{lockoutState.message}</p>
             <div className="flex items-center justify-between text-xs font-mono font-semibold pt-1 border-t border-primary/20">
-              <span>Time Remaining:</span>
+              <span>{t("Time Remaining")}{":"}</span>
               <span>{formatLockoutTimer(lockoutState.remainingSeconds)}</span>
             </div>
           </div>)}
@@ -123,35 +123,29 @@ export default function StudentLoginPage() {
             <p className="text-[11px] leading-relaxed">{statusFeedback.message}</p>
             {statusFeedback.status === 'pending_setup' && (<div className="pt-1">
                 <Link href={tenantUrl('/auth/student/setup')} className="font-bold underline text-primary dark:text-primary-light">
-                  Go to Account Setup →
-                </Link>
+                  {t("Go to Account Setup")}{" →"}</Link>
               </div>)}
             {statusFeedback.status === 'admission_fee_pending' && (<div className="pt-1 flex flex-wrap gap-3">
                 <Link href={tenantUrl('/pay/education-fees')} className="font-bold underline text-primary dark:text-primary-light">
-                  Pay Admission Fee →
-                </Link>
+                  {t("Pay Admission Fee")}{" →"}</Link>
                 <Link href={tenantUrl('/contact')} className="font-medium underline text-slate-600 dark:text-slate-300">
-                  Contact Campus Authority
-                </Link>
+                  {t("Contact Campus Authority")}</Link>
               </div>)}
           </div>)}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Registration Number, Email, or Phone Number *
-            </label>
+              {t("Registration Number, Email, or Phone Number")}{" *"}</label>
             <input type="text" required value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} disabled={loading || lockoutState.isLocked} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-colors"/>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Password *
-              </label>
+                {t("Password")}{" *"}</label>
               <Link href={tenantUrl('/auth/student/recovery')} className="text-xs font-medium text-primary hover:underline">
-                Forgot Password?
-              </Link>
+                {t("Forgot Password?")}</Link>
             </div>
             <div className="relative">
               <input type={showPassword ? 'text' : 'password'} required value={password} onChange={(e: any) => setPassword(e.target.value)} disabled={loading || lockoutState.isLocked} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-colors pr-12"/>
@@ -166,20 +160,17 @@ export default function StudentLoginPage() {
           </button>
 
           <div className="text-center text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-            Received your enrollment invitation?{' '}
+            {t("Received your enrollment invitation?")}{' '}
             <Link href={tenantUrl('/auth/student/setup')} className="font-semibold text-primary hover:underline">
-              Setup your account here
-            </Link>
+              {t("Setup your account here")}</Link>
           </div>
         </form>
 
         <div className="pt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <Link href={tenantUrl('/auth/access')} className="hover:text-slate-800 dark:hover:text-slate-200">
-            ← Switch Role
-          </Link>
+            {"← "}{t("Switch Role")}</Link>
           <Link href={tenantUrl('/')} className="hover:text-slate-800 dark:hover:text-slate-200">
-            Homepage
-          </Link>
+            {t("Homepage")}</Link>
         </div>
       </div>
     </div>);

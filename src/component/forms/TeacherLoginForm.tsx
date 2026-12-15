@@ -1,5 +1,8 @@
+'use client';
 import React from 'react';
+import useTranslation from 'next-translate/useTranslation';
 const TeacherLoginForm = () => {
-    return (<div>TeacherLoginForm</div>);
+  const { t } = useTranslation('common');
+    return (<div>{t("TeacherLoginForm")}</div>);
 };
 export default TeacherLoginForm;

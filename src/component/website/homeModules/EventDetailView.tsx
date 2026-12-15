@@ -7,7 +7,9 @@ import { toast } from 'react-hot-toast';
 import { FiCalendar, FiClock, FiMapPin, FiStar, FiUsers, FiCheckCircle, FiArrowLeft, FiUserCheck, FiUserPlus, FiUserMinus } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const EventDetailPage = ({ params: paramsPromise }: any) => {
+  const { t } = useTranslation('common');
     const params: any = use(paramsPromise);
     const slug = params?.slug;
     const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
@@ -124,13 +126,12 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
           <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mx-auto">
             <FiCalendar className="text-xl"/>
           </div>
-          <h2 className="font-serif text-lg font-medium text-slate-900 dark:text-slate-100">Event Not Found</h2>
+          <h2 className="font-serif text-lg font-medium text-slate-900 dark:text-slate-100">{t("Event Not Found")}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            The requested campus event could not be found or has concluded.
-          </p>
+            {t("The requested campus event could not be found or has concluded.")}</p>
           <Link href={tenantUrl('/events')} className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold shadow-xs transition-colors">
             <FiArrowLeft className="text-xs"/>
-            <span>Back to Campus Calendar</span>
+            <span>{t("Back to Campus Calendar")}</span>
           </Link>
         </div>
       </div>);
@@ -154,7 +155,7 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
         <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
           <Link href={tenantUrl('/events')} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm shadow-xs">
             <FiArrowLeft className="text-xs"/>
-            <span>Back to Campus Calendar</span>
+            <span>{t("Back to Campus Calendar")}</span>
           </Link>
         </motion.div>
 
@@ -164,7 +165,7 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
             </div>) : (<div className="w-full h-44 bg-linear-to-r from-primary to-primary-dark flex items-center justify-center text-white/90">
               <div className="flex items-center gap-2">
                 <FiCalendar className="text-3xl text-primary-light"/>
-                <span className="font-serif font-medium text-lg">Campus Event</span>
+                <span className="font-serif font-medium text-lg">{t("Campus Event")}</span>
               </div>
             </div>)}
 
@@ -173,10 +174,8 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
               <div className="flex flex-wrap items-center gap-2">
 
                 {event.is_applicable ? (<span className="text-[11px] font-bold text-secondary-dark dark:text-secondary-light px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20">
-                    Registration Open
-                  </span>) : (<span className="text-[11px] font-medium text-slate-500 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                    Informational Only
-                  </span>)}
+                    {t("Registration Open")}</span>) : (<span className="text-[11px] font-medium text-slate-500 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    {t("Informational Only")}</span>)}
               </div>
 
               <h1 className="text-3xl sm:text-4xl font-serif font-normal text-slate-900 dark:text-white tracking-tight leading-snug">
@@ -189,7 +188,7 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
                     <FiCalendar className="text-sm"/>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase font-bold text-slate-400">Date</div>
+                    <div className="text-[10px] uppercase font-bold text-slate-400">{t("Date")}</div>
                     <div className="font-semibold text-slate-900 dark:text-white">{formattedDate}</div>
                   </div>
                 </div>
@@ -199,7 +198,7 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
                     <FiClock className="text-sm"/>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase font-bold text-slate-400">Time</div>
+                    <div className="text-[10px] uppercase font-bold text-slate-400">{t("Time")}</div>
                     <div className="font-semibold text-slate-900 dark:text-white">{formattedTime}</div>
                   </div>
                 </div>
@@ -209,7 +208,7 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
                     <FiMapPin className="text-sm"/>
                   </div>
                   <div className="truncate">
-                    <div className="text-[10px] uppercase font-bold text-slate-400">Location</div>
+                    <div className="text-[10px] uppercase font-bold text-slate-400">{t("Location")}</div>
                     <div className="font-semibold text-slate-900 dark:text-white truncate">
                       {event.location || 'Campus Auditorium'}
                     </div>
@@ -244,7 +243,7 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-sm uppercase font-bold text-slate-400 tracking-wider">About This Event</h2>
+              <h2 className="text-sm uppercase font-bold text-slate-400 tracking-wider">{t("About This Event")}</h2>
               <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
                 {event.description || 'No detailed description provided for this campus event.'}
               </div>
@@ -270,15 +269,15 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
                 {isStudentUser ? (<button onClick={handleToggleParticipation} disabled={actionLoading} className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer shrink-0 ${isJoined
                     ? 'bg-secondary/10 hover:bg-secondary/20 text-secondary border border-secondary/30'
                     : 'bg-primary hover:bg-primary-dark text-white'} disabled:opacity-50`}>
-                    {actionLoading ? (<span>Updating...</span>) : isJoined ? (<>
+                    {actionLoading ? (<span>{t("Updating...")}</span>) : isJoined ? (<>
                         <FiUserMinus />
-                        <span>Cancel Attendance</span>
+                        <span>{t("Cancel Attendance")}</span>
                       </>) : (<>
                         <FiUserPlus />
-                        <span>Register Attendance</span>
+                        <span>{t("Register Attendance")}</span>
                       </>)}
                   </button>) : (<Link href={tenantUrl('/student/login')} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-xs transition-colors shrink-0">
-                    <span>Login to Register</span>
+                    <span>{t("Login to Register")}</span>
                   </Link>)}
               </div>)}
           </div>

@@ -5,7 +5,9 @@ import { useCreator } from '../layout';
 import Link from 'next/link';
 import { printSubscriptionReceipt } from 'src/lib/receipts/subscription_receipt';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 function PaymentsContent() {
+  const { t } = useTranslation('common');
     const { creator, payments = [], stats = {}, refetch } = useCreator();
     const searchParams = useSearchParams();
     const orderPlaced = searchParams.get('orderPlaced');
@@ -66,49 +68,43 @@ function PaymentsContent() {
       <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-base font-semibold text-slate-900">
-            Billing & Invoices
-          </h1>
+            {t("Billing & Invoices")}</h1>
           <p className="text-slate-500 text-xs">
-            Review transaction receipts, payment statuses, and printable invoices.
-          </p>
+            {t("Review transaction receipts, payment statuses, and printable invoices.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link href="/packages" className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors">
-            Upgrade Plan
-          </Link>
+            {t("Upgrade Plan")}</Link>
         </div>
       </div>
 
       {orderPlaced && (<div className="p-3 rounded bg-primary/10 border border-primary/25 text-primary font-medium">
-          Order placed successfully. Complete your payment below to activate.
-        </div>)}
+          {t("Order placed successfully. Complete your payment below to activate.")}</div>)}
       {actionError && (<div className="p-3 rounded bg-secondary/10 border border-secondary/25 text-secondary font-medium">
           {actionError}
         </div>)}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div className="bg-white border border-slate-200 rounded p-3">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Total Settled</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Total Settled")}</span>
           {spentUsd > 0 && spentBdt > 0 ? (<div className="text-sm font-semibold text-slate-900 font-mono space-y-0.5">
-              <div>${spentUsd.toFixed(2)} USD</div>
-              <div className="text-xs text-slate-600 font-medium">৳{spentBdt.toLocaleString()} BDT</div>
+              <div>${spentUsd.toFixed(2)} {t("USD")}</div>
+              <div className="text-xs text-slate-600 font-medium">৳{spentBdt.toLocaleString()} {t("BDT")}</div>
             </div>) : spentBdt > 0 ? (<div className="text-sm font-semibold text-slate-900 font-mono">
-              ৳{spentBdt.toLocaleString()} BDT
-            </div>) : (<div className="text-sm font-semibold text-slate-900 font-mono">
-              ${spentUsd.toFixed(2)} USD
-            </div>)}
-          <span className="text-[10px] text-slate-500">Lifetime payments</span>
+              ৳{spentBdt.toLocaleString()} {t("BDT")}</div>) : (<div className="text-sm font-semibold text-slate-900 font-mono">
+              ${spentUsd.toFixed(2)} {t("USD")}</div>)}
+          <span className="text-[10px] text-slate-500">{t("Lifetime payments")}</span>
         </div>
 
         <div className="bg-white border border-slate-200 rounded p-3">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Total Transactions</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Total Transactions")}</span>
           <div className="text-sm font-semibold text-slate-900 font-mono">{payments.length}</div>
-          <span className="text-[10px] text-slate-500">Issued records</span>
+          <span className="text-[10px] text-slate-500">{t("Issued records")}</span>
         </div>
 
         <div className="bg-white border border-slate-200 rounded p-3 col-span-2 sm:col-span-1">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">Pending Invoices</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Pending Invoices")}</span>
           <div className="text-sm font-semibold text-slate-900 font-mono">{unpaidCount}</div>
           <span className="text-[10px] text-slate-500">{unpaidCount === 0 ? 'All settled' : 'Requires attention'}</span>
         </div>
@@ -119,22 +115,21 @@ function PaymentsContent() {
           <h2 className="text-sm font-semibold text-slate-900">
             Payment History ({filtered.length})
           </h2>
-          <input type="text" aria-label="Search payment history" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full sm:w-60 bg-white border border-slate-300 rounded px-2.5 py-1 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+          <input type="text" aria-label={t("Search payment history")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full sm:w-60 bg-white border border-slate-300 rounded px-2.5 py-1 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
         </div>
 
         {filtered.length === 0 ? (<div className="py-8 text-center text-slate-400">
-            No payment invoices match your search.
-          </div>) : (<div className="overflow-x-auto">
+            {t("No payment invoices match your search.")}</div>) : (<div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-semibold">
-                  <th className="pb-2">Invoice ID</th>
-                  <th className="pb-2">Package</th>
-                  <th className="pb-2">Amount</th>
-                  <th className="pb-2">Gateway</th>
-                  <th className="pb-2">Status</th>
-                  <th className="pb-2">Date</th>
-                  <th className="pb-2 text-right">Actions</th>
+                  <th className="pb-2">{t("Invoice ID")}</th>
+                  <th className="pb-2">{t("Package")}</th>
+                  <th className="pb-2">{t("Amount")}</th>
+                  <th className="pb-2">{t("Gateway")}</th>
+                  <th className="pb-2">{t("Status")}</th>
+                  <th className="pb-2">{t("Date")}</th>
+                  <th className="pb-2 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
@@ -177,11 +172,9 @@ function PaymentsContent() {
                       </td>
                       <td className="py-2.5 text-right space-x-2.5 whitespace-nowrap">
                         {isPending && (<Link href={`/creator/${creator?.id}/payments/${p.id}/pay`} className="text-primary hover:underline font-semibold">
-                            Pay Now
-                          </Link>)}
+                            {t("Pay Now")}</Link>)}
                         <Link href={`/creator/${creator?.id}/payments/${p.id}`} className="text-slate-800 hover:text-primary hover:underline font-medium">
-                          View Receipt
-                        </Link>
+                          {t("View Receipt")}</Link>
                         <button type="button" onClick={() => {
                         printSubscriptionReceipt(p, creator, {
                             id: p.package_id,
@@ -198,18 +191,15 @@ function PaymentsContent() {
                             period_end: p.period_end,
                         });
                     }} className="text-primary hover:text-primary hover:underline font-medium cursor-pointer">
-                          Print
-                        </button>
+                          {t("Print")}</button>
                         {isPending && (confirmDeleteId === Number(p.id) ? (<span className="inline-flex items-center gap-1 ml-1">
                             <button type="button" disabled={deletingId === Number(p.id)} onClick={() => handleDeleteUnpaidInvoice(Number(p.id))} className="px-2 py-0.5 rounded bg-secondary hover:bg-secondary text-white text-[10px] font-medium cursor-pointer disabled:opacity-50">
                               {deletingId === Number(p.id) ? 'Deleting...' : 'Confirm'}
                             </button>
                             <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 text-[10px] cursor-pointer">
-                              Cancel
-                            </button>
+                              {t("Cancel")}</button>
                           </span>) : (<button type="button" onClick={() => setConfirmDeleteId(Number(p.id))} className="text-secondary hover:underline font-medium cursor-pointer">
-                            Delete
-                          </button>))}
+                            {t("Delete")}</button>))}
                       </td>
                     </tr>);
             })}

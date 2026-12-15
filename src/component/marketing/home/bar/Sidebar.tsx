@@ -12,13 +12,13 @@ export default function Sidebar({ isOpen, onClose }: any) {
     return (<>
       <div className={`fixed inset-0 bg-black/60 backdrop-blur-xs z-50 lg:hidden transition-opacity duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`} onClick={onClose} aria-hidden="true"/>
 
-      <aside className={`fixed top-0 right-0 bottom-0 w-80 max-w-[85vw] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 z-50 lg:hidden flex flex-col justify-between shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`} aria-label="Mobile Navigation">
+      <aside className={`fixed top-0 right-0 bottom-0 w-80 max-w-[85vw] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 z-50 lg:hidden flex flex-col justify-between shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`} aria-label={t("Mobile Navigation")}>
         <div className="flex flex-col h-full overflow-y-auto">
           <div className="h-16 px-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
             <Link href="/" onClick={onClose} className="text-lg font-bold text-slate-900 dark:text-white hover:text-secondary transition-colors">
               {SITE_NAME}
             </Link>
-            <button type="button" onClick={onClose} className="text-2xl p-1.5 text-slate-500 dark:text-slate-400 hover:text-secondary rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" aria-label="Close menu">
+            <button type="button" onClick={onClose} className="text-2xl p-1.5 text-slate-500 dark:text-slate-400 hover:text-secondary rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" aria-label={t("Close menu")}>
               <BiX />
             </button>
           </div>

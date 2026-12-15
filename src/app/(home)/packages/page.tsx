@@ -7,7 +7,9 @@ import Package from 'src/component/marketing/home/cards/Package';
 import { SITE_MAIL, SITE_CONTACT } from 'src/lib/database/secret';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { Context } from 'src/component/helper/Context';
+import useTranslation from 'next-translate/useTranslation';
 export default function PackagesPage() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const { setCurrency: setContextCurrency } = useContext<any>(Context) || {};
     const currency = 'BDT';
@@ -133,12 +135,10 @@ export default function PackagesPage() {
 
       <div className="text-center max-w-3xl mx-auto space-y-4">
         <h1 className="text-4xl sm:text-5xl font-semibold text-slate-900 dark:text-white tracking-tight">
-          Invest in Your Educational Excellence
-        </h1>
+          {t("Invest in Your Educational Excellence")}</h1>
 
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-          Predictable subscription tiers designed for schools, academies, colleges, and training institutes. Every plan includes automated student records, dedicated portal isolation, and instant subdomain provisioning.
-        </p>
+          {t("Predictable subscription tiers designed for schools, academies, colleges, and training institutes. Every plan includes automated student records, dedicated portal isolation, and instant subdomain provisioning.")}</p>
 
         <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
           <div className="bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 inline-flex items-center gap-1.5 text-xs font-semibold shadow-xs">
@@ -155,13 +155,11 @@ export default function PackagesPage() {
             <button type="button" onClick={() => setBillingCycle('MONTHLY')} className={`px-4 py-1.5 rounded-xl transition-all cursor-pointer ${billingCycle === 'MONTHLY'
             ? 'bg-secondary text-white shadow-md shadow-secondary/25'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
-              Monthly Billing
-            </button>
+              {t("Monthly Billing")}</button>
             <button type="button" onClick={() => setBillingCycle('YEARLY')} className={`px-4 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${billingCycle === 'YEARLY'
             ? 'bg-secondary text-white shadow-md shadow-secondary/25'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
-              Annual Billing
-            </button>
+              {t("Annual Billing")}</button>
           </div>
         </div>
       </div>
@@ -171,23 +169,21 @@ export default function PackagesPage() {
             <BiPackage />
           </div>
           <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-            No Packages Found
-          </h3>
+            {t("No Packages Found")}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            Subscription tiers will appear here once published in the administrative system.
-          </p>
+            {t("Subscription tiers will appear here once published in the administrative system.")}</p>
           <button type="button" onClick={fetchPackages} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-secondary hover:bg-secondary-dark transition-all cursor-pointer">
             <BiRefresh className="text-base"/>
-            <span>Refresh Plans</span>
+            <span>{t("Refresh Plans")}</span>
           </button>
         </div>) : (<div className="space-y-6">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
             <span>
-              Showing {sortedPackages.length} available {sortedPackages.length === 1 ? 'plan' : 'plans'} (arranged from lowest to highest)
+              {t("Showing")}{' '}{sortedPackages.length} {t("available")}{' '}{sortedPackages.length === 1 ? 'plan' : 'plans'} (arranged from lowest to highest)
             </span>
             <button type="button" onClick={fetchPackages} className="flex items-center gap-1 hover:text-secondary transition-colors cursor-pointer">
               <BiRefresh className="text-sm"/>
-              <span>Refresh</span>
+              <span>{t("Refresh")}</span>
             </button>
           </div>
 
@@ -211,10 +207,9 @@ export default function PackagesPage() {
             <BiRocket />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white">Instant Provisioning</h4>
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t("Instant Provisioning")}</h4>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-              Subdomain, SSL encryption, and institutional databases are initialized automatically upon checkout settlement.
-            </p>
+              {t("Subdomain, SSL encryption, and institutional databases are initialized automatically upon checkout settlement.")}</p>
           </div>
         </div>
 
@@ -223,10 +218,9 @@ export default function PackagesPage() {
             <BiCheckShield />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white">Full Data Isolation</h4>
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t("Full Data Isolation")}</h4>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-              Every institution operates with separated security boundaries, automated audit logs, and encrypted cloud backups.
-            </p>
+              {t("Every institution operates with separated security boundaries, automated audit logs, and encrypted cloud backups.")}</p>
           </div>
         </div>
 
@@ -235,10 +229,9 @@ export default function PackagesPage() {
             <BiServer />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white">99.9% High Availability</h4>
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t("99.9% High Availability")}</h4>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-              Enterprise-grade uptime with geo-redundant server clusters ensuring seamless online classes, exams, and attendance.
-            </p>
+              {t("Enterprise-grade uptime with geo-redundant server clusters ensuring seamless online classes, exams, and attendance.")}</p>
           </div>
         </div>
       </div>
@@ -251,47 +244,44 @@ export default function PackagesPage() {
           <div className="space-y-4 max-w-2xl">
 
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-white leading-snug">
-              Need a Custom Package for Your Educational Network?
-            </h2>
+              {t("Need a Custom Package for Your Educational Network?")}</h2>
 
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Managing a multi-campus school, large university, or district education board? Require custom student capacity, dedicated cloud VPS or on-premise servers, custom tenant modules, or legacy SIS data migration?
-            </p>
+              {t("Managing a multi-campus school, large university, or district education board? Require custom student capacity, dedicated cloud VPS or on-premise servers, custom tenant modules, or legacy SIS data migration?")}</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs text-slate-200">
               <div className="flex items-center gap-2">
                 <BiCheckCircle className="text-primary text-base shrink-0"/>
-                <span>Custom Student, Teacher & Staff Quotas</span>
+                <span>{t("Custom Student, Teacher & Staff Quotas")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <BiCheckCircle className="text-primary text-base shrink-0"/>
-                <span>Dedicated High-Availability Server Clusters</span>
+                <span>{t("Dedicated High-Availability Server Clusters")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <BiCheckCircle className="text-primary text-base shrink-0"/>
-                <span>Bespoke Tenant Modules & API Integrations</span>
+                <span>{t("Bespoke Tenant Modules & API Integrations")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <BiCheckCircle className="text-primary text-base shrink-0"/>
-                <span>Direct 24/7 Creator Support & Dedicated SLA</span>
+                <span>{t("Direct 24/7 Creator Support & Dedicated SLA")}</span>
               </div>
             </div>
           </div>
 
           <div className="lg:w-80 shrink-0 bg-white/5 backdrop-blur-md p-6 rounded-2xl border border-white/10 flex flex-col gap-3.5">
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-white">Support Desk</h3>
+              <h3 className="text-sm font-bold text-white">{t("Support Desk")}</h3>
               <p className="text-[11px] text-slate-300">
-                Talk directly with our technical architecture & creator support team.
-              </p>
+                {t("Talk directly with our technical architecture & creator support team.")}</p>
             </div>
 
             {creator?.id && (<Link href={`/creator/${creator.id}/tickets`} className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-secondary hover:bg-secondary-dark text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-secondary/30 cursor-pointer">
-              <span>Open Support Ticket</span>
+              <span>{t("Open Support Ticket")}</span>
               </Link>)}
 
             <Link href="/contact?subject=Custom+Institutional+Package+Request" className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center gap-2 transition-all cursor-pointer">
-              <span>Contact via Contact Page</span>
+              <span>{t("Contact via Contact Page")}</span>
             </Link>
 
             <div className="pt-2 border-t border-white/10 flex flex-col gap-1.5 text-[11px] text-slate-300">

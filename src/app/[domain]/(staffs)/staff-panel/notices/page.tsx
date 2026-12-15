@@ -17,6 +17,7 @@ import {
 } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
   ssr: false,
@@ -30,6 +31,7 @@ const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor
 const TARGET_AUDIENCES = ['All', 'Students', 'Teachers', 'Officers', 'Parents', 'Staff'];
 
 export default function NoticesStaffPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const [notices, setNotices] = useState<any[]>([]);
   const [academicConfig, setAcademicConfig] = useState<any>(null);
@@ -317,11 +319,9 @@ export default function NoticesStaffPage() {
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <FiFileText className="text-primary w-4 h-4" />
-            Notices &amp; Circulars
-          </h2>
+            {t("Notices & Circulars")}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Publish institutional notices, circulars, and audience-scoped bulletins.
-          </p>
+            {t("Publish institutional notices, circulars, and audience-scoped bulletins.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -332,7 +332,7 @@ export default function NoticesStaffPage() {
               className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition flex items-center gap-1.5"
             >
               <FiPlus className="w-3.5 h-3.5" />
-              <span>New Notice</span>
+              <span>{t("New Notice")}</span>
             </button>
           )}
           <button
@@ -350,45 +350,41 @@ export default function NoticesStaffPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Total Notices
-          </span>
+            {t("Total Notices")}</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">{totalCount}</span>
-            <span className="text-[10px] text-slate-400">All Bulletins</span>
+            <span className="text-[10px] text-slate-400">{t("All Bulletins")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Live / Published
-          </span>
+            {t("Live / Published")}</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-secondary dark:text-secondary-light font-mono">
               {activeCount}
             </span>
-            <span className="text-[10px] text-secondary dark:text-secondary-light">Active</span>
+            <span className="text-[10px] text-secondary dark:text-secondary-light">{t("Active")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Pinned Circulars
-          </span>
+            {t("Pinned Circulars")}</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-primary dark:text-primary-light font-mono">
               {pinnedCount}
             </span>
-            <span className="text-[10px] text-primary dark:text-primary-light">Featured</span>
+            <span className="text-[10px] text-primary dark:text-primary-light">{t("Featured")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            PDF Documents
-          </span>
+            {t("PDF Documents")}</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-primary font-mono">{pdfCount}</span>
-            <span className="text-[10px] text-primary">CDN Hosted</span>
+            <span className="text-[10px] text-primary">{t("CDN Hosted")}</span>
           </div>
         </div>
       </div>
@@ -398,11 +394,10 @@ export default function NoticesStaffPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-primary-dark dark:text-primary-light">
-                Confirm Deletion: &quot;{noticeToDelete.title}&quot;
+                {t("Confirm Deletion")}{": \""}{noticeToDelete.title}&quot;
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-                Permanently delete this notice record and its uploaded PDF file?
-              </p>
+                {t("Permanently delete this notice record and its uploaded PDF file?")}</p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
@@ -411,8 +406,7 @@ export default function NoticesStaffPage() {
                 disabled={deleting}
                 className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 transition cursor-pointer"
               >
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
@@ -434,34 +428,32 @@ export default function NoticesStaffPage() {
                 {editingNotice ? `Edit Notice: ${editingNotice.title}` : 'Publish New Notice'}
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Upload PDF documents to Cloudinary or attach a Google Drive URL.
-              </p>
+                {t("Upload PDF documents to Cloudinary or attach a Google Drive URL.")}</p>
             </div>
             <button
               type="button"
               onClick={handleCloseForm}
               className="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
             >
-              Close
-            </button>
+              {t("Close")}</button>
           </div>
 
           <form onSubmit={handleSaveNotice} className="space-y-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Notice Title *</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Notice Title")}{" *"}</label>
               <input
                 type="text"
                 required
                 value={formTitle}
                 onChange={(e) => setFormTitle(e.target.value)}
-                placeholder="Enter notice title or subject..."
+                placeholder={t("Enter notice title or subject...")}
                 className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Target Audience</label>
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Target Audience")}</label>
                 <select
                   value={formAudience}
                   onChange={(e) => setFormAudience(e.target.value)}
@@ -476,7 +468,7 @@ export default function NoticesStaffPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Publish Date</label>
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Publish Date")}</label>
                 <input
                   type="date"
                   value={formPublishedDate}
@@ -513,7 +505,7 @@ export default function NoticesStaffPage() {
                       onChange={(e) => setFormDepartmentId(e.target.value)}
                       className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white cursor-pointer"
                     >
-                      <option value="">All {deptLabel}s</option>
+                      <option value="">{t("All")}{' '}{deptLabel}s</option>
                       {(meta.departments || []).map((d: any) => (
                         <option key={d.id} value={d.id}>
                           {d.name}
@@ -526,14 +518,13 @@ export default function NoticesStaffPage() {
                 {academicConfig?.use_session && (
                   <div className="space-y-1">
                     <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                      {sessionLabel} (Optional)
-                    </label>
+                      {sessionLabel} {"("}{t("Optional")}{")"}</label>
                     <select
                       value={formSessionId}
                       onChange={(e) => setFormSessionId(e.target.value)}
                       className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white cursor-pointer"
                     >
-                      <option value="">All {sessionLabel}s</option>
+                      <option value="">{t("All")}{' '}{sessionLabel}s</option>
                       {(meta.sessions || []).map((s: any) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
@@ -546,14 +537,13 @@ export default function NoticesStaffPage() {
                 {academicConfig?.use_class && (
                   <div className="space-y-1">
                     <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                      {classLabel} (Optional)
-                    </label>
+                      {classLabel} {"("}{t("Optional")}{")"}</label>
                     <select
                       value={formClassId}
                       onChange={(e) => setFormClassId(e.target.value)}
                       className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white cursor-pointer"
                     >
-                      <option value="">All {classLabel}es</option>
+                      <option value="">{t("All")}{' '}{classLabel}{t("es")}</option>
                       {(meta.classes || []).map((c: any) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
@@ -566,14 +556,13 @@ export default function NoticesStaffPage() {
                 {academicConfig?.use_section && (
                   <div className="space-y-1">
                     <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                      {sectionLabel} (Optional)
-                    </label>
+                      {sectionLabel} {"("}{t("Optional")}{")"}</label>
                     <select
                       value={formSectionId}
                       onChange={(e) => setFormSectionId(e.target.value)}
                       className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white cursor-pointer"
                     >
-                      <option value="">All {sectionLabel}s</option>
+                      <option value="">{t("All")}{' '}{sectionLabel}s</option>
                       {(meta.sections || []).map((sec: any) => (
                         <option key={sec.id} value={sec.id}>
                           {sec.name}
@@ -591,7 +580,7 @@ export default function NoticesStaffPage() {
                   <FiUploadCloud className="text-primary w-4 h-4" />
                   <span>Attach Official PDF Document (Uploaded to Cloudinary CDN)</span>
                 </label>
-                <span className="text-[10px] text-slate-400">PDF up to 25MB</span>
+                <span className="text-[10px] text-slate-400">{t("PDF up to 25MB")}</span>
               </div>
 
               {existingPdfUrl && !removeExistingPdf && (
@@ -615,25 +604,23 @@ export default function NoticesStaffPage() {
                       className="text-primary hover:underline font-medium text-xs flex items-center gap-1"
                     >
                       <FiExternalLink className="w-3 h-3" />
-                      <span>View PDF</span>
+                      <span>{t("View PDF")}</span>
                     </a>
                     <button
                       type="button"
                       onClick={() => setRemoveExistingPdf(true)}
                       className="px-2 py-1 text-[11px] rounded bg-primary/10 text-primary-dark dark:text-primary-light hover:bg-primary/20 transition cursor-pointer"
                     >
-                      Remove
-                    </button>
+                      {t("Remove")}</button>
                   </div>
                 </div>
               )}
 
               {removeExistingPdf && (
                 <div className="flex items-center justify-between p-2 bg-primary/10 border border-primary/25 rounded-md text-xs text-primary-dark dark:text-primary-light">
-                  <span>Current PDF will be removed upon saving.</span>
+                  <span>{t("Current PDF will be removed upon saving.")}</span>
                   <button type="button" onClick={() => setRemoveExistingPdf(false)} className="text-xs font-medium underline cursor-pointer">
-                    Undo
-                  </button>
+                    {t("Undo")}</button>
                 </div>
               )}
 
@@ -648,7 +635,7 @@ export default function NoticesStaffPage() {
                   <p className="text-[11px] text-secondary-dark dark:text-secondary-light flex items-center gap-1 mt-1">
                     <FiCheckCircle className="w-3.5 h-3.5" />
                     <span>
-                      Selected: {selectedPdfFile.name} ({formatBytes(selectedPdfFile.size)})
+                      {t("Selected")}{":"}{' '}{selectedPdfFile.name} ({formatBytes(selectedPdfFile.size)})
                     </span>
                   </p>
                 )}
@@ -656,13 +643,12 @@ export default function NoticesStaffPage() {
 
               <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800">
                 <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 block mb-1">
-                  Optional External Document / Google Drive Link
-                </label>
+                  {t("Optional External Document / Google Drive Link")}</label>
                 <input
                   type="url"
                   value={formDriveUrl}
                   onChange={(e) => setFormDriveUrl(e.target.value)}
-                  placeholder="https://drive.google.com/file/..."
+                  placeholder={t("https://drive.google.com/file/...")}
                   className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
                 />
               </div>
@@ -670,8 +656,8 @@ export default function NoticesStaffPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center justify-between">
-                <span>Notice Briefing &amp; Text Content</span>
-                <span className="text-[10px] text-slate-400">Rich Text Formatted</span>
+                <span>{t("Notice Briefing & Text Content")}</span>
+                <span className="text-[10px] text-slate-400">{t("Rich Text Formatted")}</span>
               </label>
               <TiptapEditor value={formDescription} onChange={(html: string) => setFormDescription(html)} minHeight="160px" />
             </div>
@@ -684,7 +670,7 @@ export default function NoticesStaffPage() {
                   onChange={(e) => setFormIsPinned(e.target.checked)}
                   className="w-4 h-4 rounded-sm border-slate-300 text-primary focus:ring-primary cursor-pointer"
                 />
-                <span>Pin notice to top of bulletin</span>
+                <span>{t("Pin notice to top of bulletin")}</span>
               </label>
 
               <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -694,7 +680,7 @@ export default function NoticesStaffPage() {
                   onChange={(e) => setFormIsActive(e.target.checked)}
                   className="w-4 h-4 rounded-sm border-slate-300 text-primary focus:ring-primary cursor-pointer"
                 />
-                <span>Publish notice immediately as Active / Live</span>
+                <span>{t("Publish notice immediately as Active / Live")}</span>
               </label>
             </div>
 
@@ -704,8 +690,7 @@ export default function NoticesStaffPage() {
                 onClick={handleCloseForm}
                 className="px-3.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
               >
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button
                 type="submit"
                 disabled={submitting}
@@ -725,7 +710,7 @@ export default function NoticesStaffPage() {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search notice title or content..."
+            placeholder={t("Search notice title or content...")}
             className="w-full pl-9 pr-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
           />
         </div>
@@ -753,7 +738,7 @@ export default function NoticesStaffPage() {
             onChange={(e) => setSelectedAudience(e.target.value)}
             className="px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
           >
-            <option value="all">All Audiences</option>
+            <option value="all">{t("All Audiences")}</option>
             {TARGET_AUDIENCES.map((a) => (
               <option key={a} value={a}>
                 {a}
@@ -771,20 +756,20 @@ export default function NoticesStaffPage() {
         ) : notices.length === 0 ? (
           <div className="py-16 text-center space-y-2">
             <FiFileText className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">No notices found.</p>
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("No notices found.")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Notice Title &amp; Details</th>
-                  <th className="py-2.5 px-3">Audience / Scope</th>
-                  <th className="py-2.5 px-3">Attachment / Link</th>
-                  <th className="py-2.5 px-3">Published / Expiry</th>
-                  <th className="py-2.5 px-3">Views</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3 text-right">Actions</th>
+                  <th className="py-2.5 px-3">{t("Notice Title & Details")}</th>
+                  <th className="py-2.5 px-3">{t("Audience / Scope")}</th>
+                  <th className="py-2.5 px-3">{t("Attachment / Link")}</th>
+                  <th className="py-2.5 px-3">{t("Published / Expiry")}</th>
+                  <th className="py-2.5 px-3">{t("Views")}</th>
+                  <th className="py-2.5 px-3">{t("Status")}</th>
+                  <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -799,8 +784,7 @@ export default function NoticesStaffPage() {
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {isPinned && (
                               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/25 uppercase tracking-wider">
-                                Pinned
-                              </span>
+                                {t("Pinned")}</span>
                             )}
                             <span className="font-medium text-slate-900 dark:text-white line-clamp-2">
                               {n.title}
@@ -851,10 +835,10 @@ export default function NoticesStaffPage() {
                             className="inline-flex items-center gap-1 text-[11px] text-secondary-dark dark:text-secondary-light hover:underline"
                           >
                             <FiExternalLink className="w-3 h-3" />
-                            <span>External Drive</span>
+                            <span>{t("External Drive")}</span>
                           </a>
                         ) : (
-                          <span className="text-[10px] text-slate-400">Text Only</span>
+                          <span className="text-[10px] text-slate-400">{t("Text Only")}</span>
                         )}
                       </td>
 
@@ -862,7 +846,7 @@ export default function NoticesStaffPage() {
                         <div>{n.published_date ? new Date(n.published_date).toLocaleDateString() : '—'}</div>
                         {n.expiry_date && (
                           <div className="text-[10px] text-slate-400">
-                            Exp: {new Date(n.expiry_date).toLocaleDateString()}
+                            {t("Exp")}{":"}{' '}{new Date(n.expiry_date).toLocaleDateString()}
                           </div>
                         )}
                       </td>
@@ -895,7 +879,7 @@ export default function NoticesStaffPage() {
                               type="button"
                               onClick={() => handleOpenEdit(n)}
                               className="p-1.5 text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-primary rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                              title="Edit Notice"
+                              title={t("Edit Notice")}
                             >
                               <FiEdit2 className="w-3.5 h-3.5" />
                             </button>
@@ -905,7 +889,7 @@ export default function NoticesStaffPage() {
                               type="button"
                               onClick={() => setNoticeToDelete(n)}
                               className="p-1.5 text-slate-500 hover:text-primary-dark dark:text-slate-400 rounded-md hover:bg-primary/10 transition cursor-pointer"
-                              title="Delete Notice"
+                              title={t("Delete Notice")}
                             >
                               <FiTrash2 className="w-3.5 h-3.5" />
                             </button>

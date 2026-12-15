@@ -31,89 +31,73 @@ const Footer = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 ">
         <div className="space-y-3">
           <p className="text-sm font-semibold uppercase tracking-wider text-white">
-            Website
-          </p>
+            {t("Website")}</p>
           <ul className="space-y-2 text-sm text-white font-normal">
             <li>
               <Link href="/" className=" transition-colors">
-                Home
-              </Link>
+                {t("Home")}</Link>
             </li>
             <li>
               <Link href="/about" className=" transition-colors">
-                About Us
-              </Link>
+                {t("About Us")}</Link>
             </li>
             <li>
               <Link href="/packages" className=" transition-colors">
-                Pricing
-              </Link>
+                {t("Pricing")}</Link>
             </li>
             <li>
               <Link href="/reviews" className=" transition-colors">
-                Reviews
-              </Link>
+                {t("Reviews")}</Link>
             </li>
             <li>
               <Link href="/careers" className=" transition-colors">
-                Careers
-              </Link>
+                {t("Careers")}</Link>
             </li>
             <li>
               <Link href="/policies" className=" transition-colors">
-                Policies
-              </Link>
+                {t("Policies")}</Link>
             </li>
           </ul>
         </div>
 
         <div className="space-y-3">
           <p className="text-sm font-semibold uppercase tracking-wider text-white">
-            Resources
-          </p>
+            {t("Resources")}</p>
           <ul className="space-y-2 text-sm text-white font-normal">
             <li>
               <Link href="/updates" className=" transition-colors">
-                Updates
-              </Link>
+                {t("Updates")}</Link>
             </li>
             <li>
               <Link href="/tutorials" className=" transition-colors">
-                Tutorials
-              </Link>
+                {t("Tutorials")}</Link>
             </li>
             <li>
               <Link href="/blogs" className=" transition-colors">
-                Blogs
-              </Link>
+                {t("Blogs")}</Link>
             </li>
             <li>
               <Link href="/faqs" className=" transition-colors">
-                FAQs
-              </Link>
+                {t("FAQs")}</Link>
             </li>
           </ul>
         </div>
 
         <div className="space-y-3">
           <p className="text-sm font-semibold uppercase tracking-wider text-white">
-            Websites
-          </p>
+            {t("Websites")}</p>
           <ul className="space-y-2 text-sm text-white font-normal">
             <li>
               <Link href="/systems/academics" className=" transition-colors">
-                Academic system
-              </Link>
+                {t("Academic system")}</Link>
             </li>
             <li>
               <Link href="/systems/payment-handlers" className=" transition-colors">
-                Payment Gateways
-              </Link>
+                {t("Payment Gateways")}</Link>
             </li>
             <li>
               <Link href="/themes" className=" transition-colors">
-                Themes
-              </Link>
+                {t("Themes")}</Link>
             </li>
             <li>
               <Link href={creator?.id ? `/creator/${creator.id}/workspace` : '/creator/login'} className=" transition-colors">
@@ -125,12 +109,11 @@ const Footer = () => {
 
         <div className="space-y-3">
           <p className="text-sm font-semibold uppercase tracking-wider text-white">
-            Contact &amp; Address
-          </p>
+            {t("Contact & Address")}</p>
           <div className="space-y-2 text-sm text-white font-normal">
             <div>
               <Link href="/contact" className="inline-flex items-center gap-1 text-primary hover:text-primary/80 font-medium transition-colors">
-                <span>Contact &amp; Support</span>
+                <span>{t("Contact & Support")}</span>
                 <span>&rarr;</span>
               </Link>
             </div>
@@ -163,7 +146,7 @@ const Footer = () => {
       </div>
       <div className="w-full flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-white pt-2">
         <p className="text-center md:text-left font-normal">
-          &copy; {new Date().getFullYear()} {SITE_NAME}. {t('footer.allRightsReserved')}
+          {t("&copy")}{";"}{' '}{new Date().getFullYear()} {SITE_NAME}. {t('footer.allRightsReserved')}
         </p>
         <div className='w-auto flex flex-row items-center text-base sm:text-xl md:text-3xl justify-center gap-4'>
           <Link href={WA_LINK} className=" transition-colors">
@@ -184,10 +167,10 @@ const Footer = () => {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <LanguageSwitcher scope="platform" variant="navbar-transparent" />
           <div className="inline-flex items-center  p-0.5 text-sm">
-            <button type="button" onClick={() => (typeof setTheme === 'function' ? setTheme('light') : typeof toggleTheme === 'function' ? toggleTheme() : null)} className={`px-2.5 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${!isDark ? 'bg-white text-slate-900 font-semibold' : 'text-white '}`} title="Light Mode">
+            <button type="button" onClick={() => (typeof setTheme === 'function' ? setTheme('light') : typeof toggleTheme === 'function' ? toggleTheme() : null)} className={`px-2.5 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${!isDark ? 'bg-white text-slate-900 font-semibold' : 'text-white '}`} title={t("Light Mode")}>
               <CgSun/>
             </button>
-            <button type="button" onClick={() => (typeof setTheme === 'function' ? setTheme('dark') : typeof toggleTheme === 'function' ? toggleTheme() : null)} className={`px-2.5 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${isDark ? 'bg-slate-800 text-white font-semibold' : 'text-white '}`} title="Dark Mode">
+            <button type="button" onClick={() => (typeof setTheme === 'function' ? setTheme('dark') : typeof toggleTheme === 'function' ? toggleTheme() : null)} className={`px-2.5 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${isDark ? 'bg-slate-800 text-white font-semibold' : 'text-white '}`} title={t("Dark Mode")}>
               <CgMoon/>
             </button>
           </div>
@@ -207,7 +190,7 @@ const Footer = () => {
                     </option>
                   ))
               ) : (
-                <option value="BDT" className="bg-slate-900 text-white">BDT (৳) - Bangladeshi Taka</option>
+                <option value="BDT" className="bg-slate-900 text-white">{t("BDT (৳) - Bangladeshi Taka")}</option>
               )}
             </select>
           </div>

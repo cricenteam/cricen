@@ -2,7 +2,9 @@
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { FiSearch, FiCheckCircle, FiXCircle, FiFileText, FiEdit2, FiTrash2, FiUsers, FiClock, FiPrinter, FiPlus, FiAlertCircle, FiX } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 function ExamAdmitCardsContent() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const searchParams = useSearchParams();
     const domain = params?.domain || '';
@@ -170,34 +172,34 @@ function ExamAdmitCardsContent() {
     return (<div className="w-full space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Total Candidates</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Candidates")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{pagination.total}</span>
-            <span className="text-[11px] font-semibold text-secondary-dark dark:text-secondary-light">Total Enrolled</span>
+            <span className="text-[11px] font-semibold text-secondary-dark dark:text-secondary-light">{t("Total Enrolled")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Admit Cards Issued</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Admit Cards Issued")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary-dark dark:text-secondary-light font-mono">{admitIssuedCount}</span>
-            <span className="text-[11px] font-medium text-slate-500">Admit Active</span>
+            <span className="text-[11px] font-medium text-slate-500">{t("Admit Active")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Approved Candidates</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Approved Candidates")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">{approvedCount}</span>
-            <span className="text-[11px] font-medium text-primary/80 dark:text-primary-light/80">Ready for Admit</span>
+            <span className="text-[11px] font-medium text-primary/80 dark:text-primary-light/80">{t("Ready for Admit")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Pending Review</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Pending Review")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{pendingCount}</span>
-            <span className="text-[11px] font-medium text-slate-500">Action needed</span>
+            <span className="text-[11px] font-medium text-slate-500">{t("Action needed")}</span>
           </div>
         </div>
       </div>
@@ -211,21 +213,21 @@ function ExamAdmitCardsContent() {
             </div>
 
             <select value={selectedExam} onChange={(e: any) => setSelectedExam(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Examinations</option>
+              <option value="all">{t("All Examinations")}</option>
               {meta.exams.map((ex: any) => (<option key={ex.id} value={ex.id}>{ex.name} ({ex.term})</option>))}
             </select>
 
             <select value={selectedClass} onChange={(e: any) => setSelectedClass(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Classes</option>
+              <option value="all">{t("All Classes")}</option>
               {meta.classes.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
             </select>
 
             <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Candidate Status</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="admit_issued">Admit Issued</option>
-              <option value="rejected">Rejected</option>
+              <option value="all">{t("All Candidate Status")}</option>
+              <option value="pending">{t("Pending")}</option>
+              <option value="approved">{t("Approved")}</option>
+              <option value="admit_issued">{t("Admit Issued")}</option>
+              <option value="rejected">{t("Rejected")}</option>
             </select>
           </div>
         </div>
@@ -234,14 +236,14 @@ function ExamAdmitCardsContent() {
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="px-3 py-2.5">Candidate / Student</th>
-                <th className="px-3 py-2.5">Roll & Registration</th>
-                <th className="px-3 py-2.5">Examination</th>
-                <th className="px-3 py-2.5">Class / Session</th>
-                <th className="px-3 py-2.5">Admit Card No</th>
-                <th className="px-3 py-2.5">Fee Status</th>
-                <th className="px-3 py-2.5">Candidate Status</th>
-                <th className="px-3 py-2.5 text-right">Actions</th>
+                <th className="px-3 py-2.5">{t("Candidate / Student")}</th>
+                <th className="px-3 py-2.5">{t("Roll & Registration")}</th>
+                <th className="px-3 py-2.5">{t("Examination")}</th>
+                <th className="px-3 py-2.5">{t("Class / Session")}</th>
+                <th className="px-3 py-2.5">{t("Admit Card No")}</th>
+                <th className="px-3 py-2.5">{t("Fee Status")}</th>
+                <th className="px-3 py-2.5">{t("Candidate Status")}</th>
+                <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -253,16 +255,15 @@ function ExamAdmitCardsContent() {
                   </td>
                 </tr>) : candidates.length === 0 ? (<tr>
                   <td colSpan={8} className="px-3 py-8 text-center text-slate-400">
-                    No candidates found matching your search criteria.
-                  </td>
+                    {t("No candidates found matching your search criteria.")}</td>
                 </tr>) : (candidates.map((row: any) => (<tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="px-3 py-2.5">
                       <div className="font-semibold text-slate-900 dark:text-white">{row.student_name || 'Student #' + row.student_id}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">ID: {row.student_id}</div>
+                      <div className="text-[10px] text-slate-400 font-mono">{t("ID")}{":"}{' '}{row.student_id}</div>
                     </td>
                     <td className="px-3 py-2.5 font-mono text-[11px]">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200">Roll: {row.roll_no || 'N/A'}</div>
-                      <div className="text-slate-400 text-[10px]">Reg: {row.registration_no || 'N/A'}</div>
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">{t("Roll")}{":"}{' '}{row.roll_no || 'N/A'}</div>
+                      <div className="text-slate-400 text-[10px]">{t("Reg")}{":"}{' '}{row.registration_no || 'N/A'}</div>
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="font-medium text-slate-900 dark:text-slate-100">{row.exam_name}</div>
@@ -275,7 +276,7 @@ function ExamAdmitCardsContent() {
                     <td className="px-3 py-2.5 font-mono font-bold">
                       {row.admit_card_number ? (<span className="text-primary dark:text-primary-light bg-primary/10 px-2 py-0.5 rounded text-[10px] border border-primary/25">
                           {row.admit_card_number}
-                        </span>) : (<span className="text-slate-400 italic text-[10px]">Not Issued</span>)}
+                        </span>) : (<span className="text-slate-400 italic text-[10px]">{t("Not Issued")}</span>)}
                     </td>
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${row.payment_status === 'paid'
@@ -296,16 +297,14 @@ function ExamAdmitCardsContent() {
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-                      {row.candidate_status !== 'admit_issued' && (<button onClick={() => handleQuickStatus(row.id, 'admit_issued', true)} title="Generate & Issue Admit Card" className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer">
-                          Issue Admit
-                        </button>)}
-                      {row.candidate_status === 'pending' && (<button onClick={() => handleQuickStatus(row.id, 'approved')} title="Approve Candidate" className="px-2 py-1 rounded text-[10px] font-semibold bg-secondary hover:bg-secondary-dark text-white transition cursor-pointer">
-                          Approve
-                        </button>)}
-                      <button onClick={() => handleOpenEdit(row)} title="Edit / Review" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
+                      {row.candidate_status !== 'admit_issued' && (<button onClick={() => handleQuickStatus(row.id, 'admit_issued', true)} title={t("Generate & Issue Admit Card")} className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer">
+                          {t("Issue Admit")}</button>)}
+                      {row.candidate_status === 'pending' && (<button onClick={() => handleQuickStatus(row.id, 'approved')} title={t("Approve Candidate")} className="px-2 py-1 rounded text-[10px] font-semibold bg-secondary hover:bg-secondary-dark text-white transition cursor-pointer">
+                          {t("Approve")}</button>)}
+                      <button onClick={() => handleOpenEdit(row)} title={t("Edit / Review")} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
                         <FiEdit2 className="text-xs"/>
                       </button>
-                      <button onClick={() => setDeleteTarget(row)} title="Delete Candidate" className="p-1 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 transition cursor-pointer">
+                      <button onClick={() => setDeleteTarget(row)} title={t("Delete Candidate")} className="p-1 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 transition cursor-pointer">
                         <FiTrash2 className="text-xs"/>
                       </button>
                     </td>
@@ -316,19 +315,16 @@ function ExamAdmitCardsContent() {
 
         <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
           <span>
-            Showing {candidates.length > 0 ? (pagination.page - 1) * pagination.limit + 1 : 0} to{' '}
-            {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} entries
-          </span>
+            {t("Showing")}{' '}{candidates.length > 0 ? (pagination.page - 1) * pagination.limit + 1 : 0} {t("to")}{' '}
+            {Math.min(pagination.page * pagination.limit, pagination.total)} {t("of")}{' '}{pagination.total} {t("entries")}</span>
           <div className="flex items-center gap-1 font-mono">
             <button onClick={() => fetchCandidates(pagination.page - 1)} disabled={pagination.page <= 1} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
-              Previous
-            </button>
+              {t("Previous")}</button>
             <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded font-bold text-slate-900 dark:text-white">
               {pagination.page} / {pagination.totalPages || 1}
             </span>
             <button onClick={() => fetchCandidates(pagination.page + 1)} disabled={pagination.page >= pagination.totalPages} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
-              Next
-            </button>
+              {t("Next")}</button>
           </div>
         </div>
       </div>
@@ -336,8 +332,7 @@ function ExamAdmitCardsContent() {
       {isModalOpen && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 w-full shadow-xs overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white text-base">
-                Review Candidate Registration
-              </h3>
+                {t("Review Candidate Registration")}</h3>
               <button type="button" onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg cursor-pointer">
                 <FiX className="text-lg"/>
               </button>
@@ -356,42 +351,38 @@ function ExamAdmitCardsContent() {
                   {editingCand?.student_name}
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Exam: <strong className="text-slate-700 dark:text-slate-300">{editingCand?.exam_name}</strong> | Class: {editingCand?.class_name} | Roll: {editingCand?.roll_no}
+                  {t("Exam")}{":"}{' '}<strong className="text-slate-700 dark:text-slate-300">{editingCand?.exam_name}</strong> {"| "}{t("Class")}{":"}{' '}{editingCand?.class_name} {"| "}{t("Roll")}{":"}{' '}{editingCand?.roll_no}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Candidate Status *
-                  </label>
+                    {t("Candidate Status")}{" *"}</label>
                   <select value={formData.candidate_status} onChange={(e: any) => setFormData({ ...formData, candidate_status: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="admit_issued">Admit Card Issued</option>
-                    <option value="rejected">Rejected</option>
+                    <option value="pending">{t("Pending")}</option>
+                    <option value="approved">{t("Approved")}</option>
+                    <option value="admit_issued">{t("Admit Card Issued")}</option>
+                    <option value="rejected">{t("Rejected")}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Admit Card Number
-                  </label>
+                    {t("Admit Card Number")}</label>
                   <input type="text" value={formData.admit_card_number} onChange={(e: any) => setFormData({ ...formData, admit_card_number: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                 </div>
 
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Staff Remarks
-                  </label>
+                    {t("Staff Remarks")}</label>
                   <textarea rows={2} value={formData.remarks} onChange={(e: any) => setFormData({ ...formData, remarks: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
                 </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                   {submitting ? 'Saving...' : 'Update Status'}
                 </button>
@@ -401,15 +392,13 @@ function ExamAdmitCardsContent() {
 
       {deleteTarget && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Remove Candidate Registration</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Remove Candidate Registration")}</h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Remove <strong>{deleteTarget.student_name || `Student #${deleteTarget.student_id}`}</strong> from this exam?
-              </p>
+                {t("Remove")}{' '}<strong>{deleteTarget.student_name || `Student #${deleteTarget.student_id}`}</strong> {t("from this exam?")}</p>
             </div>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setDeleteTarget(null)} className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" onClick={handleConfirmDelete} disabled={deleting} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer">
                 {deleting ? 'Deleting...' : 'Delete'}
               </button>

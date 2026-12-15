@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { FiUserPlus, FiUser, FiMail, FiPhone, FiCalendar, FiDollarSign, FiUpload, FiTrash2, FiCheck, FiX, FiArrowLeft, FiList, FiCheckCircle, FiLock, FiMapPin, FiBriefcase, FiCopy } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 const GENDERS = [
     { label: 'Male', value: 'male' },
@@ -22,6 +23,7 @@ const DEPARTMENTS = [
 ];
 const RELIGIONS = ['Islam', 'Hinduism', 'Christianity', 'Buddhism', 'Other'];
 export default function OfficerRegistrationPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const router = useRouter();
     const { website } = useTenantWebsite();
@@ -245,33 +247,27 @@ export default function OfficerRegistrationPage() {
         <div>
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
             <Link href={`/${domain}/staff-panel`} className="hover:text-primary transition-colors">
-              Staff Portal
-            </Link>
+              {t("Staff Portal")}</Link>
             <span>/</span>
             <Link href={`/${domain}/staff-panel/officer-list`} className="hover:text-primary transition-colors">
-              Officers
-            </Link>
+              {t("Officers")}</Link>
             <span>/</span>
-            <span className="text-slate-800 dark:text-slate-200 font-medium">New Registration</span>
+            <span className="text-slate-800 dark:text-slate-200 font-medium">{t("New Registration")}</span>
           </div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
             <FiUserPlus className="text-primary w-6 h-6"/>
-            Officer Registration
-          </h1>
+            {t("Officer Registration")}</h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Enroll an administrative officer and directly assign an institutional payroll scale.
-          </p>
+            {t("Enroll an administrative officer and directly assign an institutional payroll scale.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link href={`/${domain}/staff-panel/officer-list`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 text-xs font-medium shadow-xs transition">
             <FiList className="w-3.5 h-3.5"/>
-            Officer Roster
-          </Link>
+            {t("Officer Roster")}</Link>
           <Link href={`/${domain}/staff-panel/officer-payroll`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 text-xs font-medium shadow-xs transition">
             <FiDollarSign className="w-3.5 h-3.5"/>
-            Payroll Scales
-          </Link>
+            {t("Payroll Scales")}</Link>
         </div>
       </div>
 
@@ -280,11 +276,9 @@ export default function OfficerRegistrationPage() {
             <FiCheckCircle className="w-6 h-6 text-primary shrink-0 mt-0.5"/>
             <div className="space-y-1">
               <h3 className="font-semibold text-base text-slate-900 dark:text-white">
-                Officer {successData.officer?.name} registered successfully!
-              </h3>
+                {t("Officer")}{' '}{successData.officer?.name} {t("registered successfully!")}</h3>
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                A verification invitation link has been generated. The officer can use this link to establish their password and verify their account.
-              </p>
+                {t("A verification invitation link has been generated. The officer can use this link to establish their password and verify their account.")}</p>
             </div>
           </div>
 
@@ -298,11 +292,9 @@ export default function OfficerRegistrationPage() {
 
           <div className="flex items-center gap-3 pt-2">
             <Link href={`/${domain}/staff-panel/officer-list`} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-medium transition cursor-pointer shadow-2xs">
-              Go to Officer List →
-            </Link>
+              {t("Go to Officer List")}{" →"}</Link>
             <button type="button" onClick={handleResetForm} className="px-4 py-2 rounded-lg border border-primary/40 text-primary hover:bg-primary/10 text-xs font-medium transition cursor-pointer">
-              Register Another Officer
-            </button>
+              {t("Register Another Officer")}</button>
           </div>
         </div>)}
 
@@ -313,35 +305,34 @@ export default function OfficerRegistrationPage() {
               <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <FiUser className="w-4 h-4 text-primary"/>
                 <h2 className="text-sm font-semibold text-slate-800 dark:text-white uppercase tracking-wider">
-                  1. Personal Information
-                </h2>
+                  {t("1. Personal Information")}</h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Officer Full Name <span className="text-secondary">*</span>
+                    {t("Officer Full Name")}{' '}<span className="text-secondary">*</span>
                   </label>
-                  <input type="text" name="name" value={formData.name} onChange={handleChange} required placeholder="e.g. Tariqul Islam" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                  <input type="text" name="name" value={formData.name} onChange={handleChange} required placeholder={t("e.g. Tariqul Islam")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Official Email <span className="text-secondary">*</span>
+                    {t("Official Email")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <div className="relative">
                     <FiMail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3 pointer-events-none"/>
-                    <input type="email" name="email" value={formData.email} onChange={handleChange} required placeholder="officer@institution.edu" className="w-full text-xs pl-8 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                    <input type="email" name="email" value={formData.email} onChange={handleChange} required placeholder={t("officer@institution.edu")} className="w-full text-xs pl-8 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Primary Contact Phone <span className="text-secondary">*</span>
+                    {t("Primary Contact Phone")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <div className="relative">
                     <FiPhone className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3 pointer-events-none"/>
-                    <input type="tel" name="phone" value={formData.phone} onChange={handleChange} required placeholder="+880 1XXX-XXXXXX" className="w-full text-xs pl-8 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                    <input type="tel" name="phone" value={formData.phone} onChange={handleChange} required placeholder={t("+880 1XXX-XXXXXX")} className="w-full text-xs pl-8 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                   </div>
                 </div>
 
@@ -349,13 +340,12 @@ export default function OfficerRegistrationPage() {
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     National ID (NID / Smart Card)
                   </label>
-                  <input type="text" name="nid_number" value={formData.nid_number} onChange={handleChange} placeholder="NID or Smart Card number" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                  <input type="text" name="nid_number" value={formData.nid_number} onChange={handleChange} placeholder={t("NID or Smart Card number")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Date of Birth
-                  </label>
+                    {t("Date of Birth")}</label>
                   <div className="relative">
                     <FiCalendar className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3 pointer-events-none"/>
                     <input type="date" name="date_of_birth" value={formData.date_of_birth} onChange={handleChange} className="w-full text-xs pl-8 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
@@ -364,8 +354,7 @@ export default function OfficerRegistrationPage() {
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Gender
-                  </label>
+                    {t("Gender")}</label>
                   <select name="gender" value={formData.gender} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary">
                     {GENDERS.map((g: any) => (<option key={g.value} value={g.value}>
                         {g.label}
@@ -375,10 +364,9 @@ export default function OfficerRegistrationPage() {
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Blood Group
-                  </label>
+                    {t("Blood Group")}</label>
                   <select name="blood_group" value={formData.blood_group} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary">
-                    <option value="">Select Blood Group</option>
+                    <option value="">{t("Select Blood Group")}</option>
                     {BLOOD_GROUPS.map((bg: any) => (<option key={bg} value={bg}>
                         {bg}
                       </option>))}
@@ -387,8 +375,7 @@ export default function OfficerRegistrationPage() {
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Religion
-                  </label>
+                    {t("Religion")}</label>
                   <select name="religion" value={formData.religion} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary">
                     {RELIGIONS.map((rel: any) => (<option key={rel} value={rel}>
                         {rel}
@@ -402,14 +389,13 @@ export default function OfficerRegistrationPage() {
               <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <FiBriefcase className="w-4 h-4 text-primary"/>
                 <h2 className="text-sm font-semibold text-slate-800 dark:text-white uppercase tracking-wider">
-                  2. Department & Administrative Designation
-                </h2>
+                  {t("2. Department & Administrative Designation")}</h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Department Unit <span className="text-secondary">*</span>
+                    {t("Department Unit")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <select name="department" value={formData.department} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-primary">
                     {DEPARTMENTS.map((dept: any) => (<option key={dept.value} value={dept.value}>
@@ -420,15 +406,14 @@ export default function OfficerRegistrationPage() {
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Designation Title <span className="text-secondary">*</span>
+                    {t("Designation Title")}{' '}<span className="text-secondary">*</span>
                   </label>
-                  <input type="text" name="designation" value={formData.designation} onChange={handleChange} required placeholder="e.g. Senior Officer" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                  <input type="text" name="designation" value={formData.designation} onChange={handleChange} required placeholder={t("e.g. Senior Officer")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Date of Joining
-                  </label>
+                    {t("Date of Joining")}</label>
                   <input type="date" name="joining_date" value={formData.joining_date} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"/>
                 </div>
               </div>
@@ -438,30 +423,26 @@ export default function OfficerRegistrationPage() {
               <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <FiMapPin className="w-4 h-4 text-primary"/>
                 <h2 className="text-sm font-semibold text-slate-800 dark:text-white uppercase tracking-wider">
-                  3. Address & Biography
-                </h2>
+                  {t("3. Address & Biography")}</h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Current / Present Address
-                  </label>
-                  <textarea rows={2} name="address" value={formData.address} onChange={handleChange} placeholder="Present residential address" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
+                    {t("Current / Present Address")}</label>
+                  <textarea rows={2} name="address" value={formData.address} onChange={handleChange} placeholder={t("Present residential address")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Permanent Address
-                  </label>
-                  <textarea rows={2} name="permanent_address" value={formData.permanent_address} onChange={handleChange} placeholder="Permanent residential address" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
+                    {t("Permanent Address")}</label>
+                  <textarea rows={2} name="permanent_address" value={formData.permanent_address} onChange={handleChange} placeholder={t("Permanent residential address")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
                 </div>
 
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Professional Biography & Responsibilities
-                  </label>
-                  <textarea rows={3} name="bio" value={formData.bio} onChange={handleChange} placeholder="Key duties and administrative background..." className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
+                    {t("Professional Biography & Responsibilities")}</label>
+                  <textarea rows={3} name="bio" value={formData.bio} onChange={handleChange} placeholder={t("Key duties and administrative background...")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
                 </div>
               </div>
             </div>
@@ -474,96 +455,90 @@ export default function OfficerRegistrationPage() {
                   <FiDollarSign className="w-5 h-5 text-primary"/>
                   <div>
                     <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                      Payroll Scale Assignment
-                    </h2>
+                      {t("Payroll Scale Assignment")}</h2>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400">
                       Direct mapping (no separate salary entry required)
                     </p>
                   </div>
                 </div>
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                  Direct Sync
-                </span>
+                  {t("Direct Sync")}</span>
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Assign Officer Payroll Scale
-                </label>
+                  {t("Assign Officer Payroll Scale")}</label>
                 <select name="payroll_id" value={formData.payroll_id} onChange={handleChange} className="w-full text-xs px-3 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-primary">
                   <option value="">-- No Scale Assigned (0.00) --</option>
-                  {loadingPayrolls ? (<option disabled>Loading payroll scales...</option>) : (payrolls.map((p: any) => (<option key={p.id} value={p.id}>
+                  {loadingPayrolls ? (<option disabled>{t("Loading payroll scales...")}</option>) : (payrolls.map((p: any) => (<option key={p.id} value={p.id}>
                         {p.title} ({p.grade_code || 'STANDARD'}) — Net: {currency}{Number(p.net_salary || 0).toLocaleString()}
                       </option>)))}
                 </select>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                  Select grade scale to automatically link salary components upon creation.
-                </p>
+                  {t("Select grade scale to automatically link salary components upon creation.")}</p>
               </div>
 
               {selectedPayroll ? (<div className="p-3.5 rounded-lg border border-primary/25 bg-white/90 dark:bg-slate-800/90 space-y-2.5 text-xs animate-in fade-in duration-200">
                   <div className="flex items-center justify-between font-semibold text-slate-800 dark:text-slate-200 border-b border-slate-100 dark:border-slate-700 pb-2">
-                    <span>Grade Scale:</span>
+                    <span>{t("Grade Scale")}{":"}</span>
                     <span className="font-mono text-primary">
                       {selectedPayroll.grade_code || selectedPayroll.title}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-y-1.5 text-slate-600 dark:text-slate-300 text-[11px]">
-                    <span>Basic Salary:</span>
+                    <span>{t("Basic Salary")}{":"}</span>
                     <span className="text-right font-mono font-medium">
                       {currency}{Number(selectedPayroll.basic_salary || 0).toLocaleString()}
                     </span>
 
-                    <span>House Rent:</span>
+                    <span>{t("House Rent")}{":"}</span>
                     <span className="text-right font-mono">
                       +{currency}{Number(selectedPayroll.house_rent || 0).toLocaleString()}
                     </span>
 
-                    <span>Medical Allowance:</span>
+                    <span>{t("Medical Allowance")}{":"}</span>
                     <span className="text-right font-mono">
                       +{currency}{Number(selectedPayroll.medical_allowance || 0).toLocaleString()}
                     </span>
 
-                    <span>Transport / Other:</span>
+                    <span>{t("Transport / Other")}{":"}</span>
                     <span className="text-right font-mono">
                       +{currency}{(Number(selectedPayroll.transport_allowance || 0) + Number(selectedPayroll.other_allowance || 0)).toLocaleString()}
                     </span>
 
-                    <span className="text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-700">Gross Monthly:</span>
+                    <span className="text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-700">{t("Gross Monthly")}{":"}</span>
                     <span className="text-right font-mono font-semibold pt-1 border-t border-slate-100 dark:border-slate-700 text-slate-900 dark:text-white">
                       {currency}{Number(selectedPayroll.gross_salary || 0).toLocaleString()}
                     </span>
 
-                    <span className="text-secondary">Total Deductions:</span>
+                    <span className="text-secondary">{t("Total Deductions")}{":"}</span>
                     <span className="text-right font-mono text-secondary">
                       -{currency}{Number(selectedPayroll.total_deductions || 0).toLocaleString()}
                     </span>
                   </div>
 
                   <div className="p-2.5 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-between text-primary font-bold">
-                    <span>Net Monthly Pay:</span>
+                    <span>{t("Net Monthly Pay")}{":"}</span>
                     <span className="font-mono text-sm">
                       {currency}{Number(selectedPayroll.net_salary || 0).toLocaleString()}
                     </span>
                   </div>
                 </div>) : (<div className="p-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-center text-xs text-slate-500 dark:text-slate-400">
-                  No payroll scale selected. Officer can be assigned to a scale later or choose one above.
-                </div>)}
+                  {t("No payroll scale selected. Officer can be assigned to a scale later or choose one above.")}</div>)}
             </div>
 
             <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs space-y-4">
               <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <FiUpload className="w-4 h-4 text-primary"/>
                 <h2 className="text-sm font-semibold text-slate-800 dark:text-white uppercase tracking-wider">
-                  Officer Photo
-                </h2>
+                  {t("Officer Photo")}</h2>
               </div>
 
               <div className="flex flex-col items-center justify-center text-center">
                 {photoPreview ? (<div className="relative group mb-3">
                     <img src={photoPreview} alt="Officer Preview" className="w-32 h-32 rounded-xl object-cover border-2 border-primary shadow-md"/>
-                    <button type="button" onClick={handleRemovePhoto} className="absolute -top-2 -right-2 p-1.5 rounded-full bg-secondary hover:bg-secondary-dark text-white shadow-md transition cursor-pointer" title="Remove Photo">
+                    <button type="button" onClick={handleRemovePhoto} className="absolute -top-2 -right-2 p-1.5 rounded-full bg-secondary hover:bg-secondary-dark text-white shadow-md transition cursor-pointer" title={t("Remove Photo")}>
                       <FiTrash2 className="w-3.5 h-3.5"/>
                     </button>
                   </div>) : (<div onClick={() => fileInputRef.current?.click()} className="w-full py-8 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-primary rounded-xl flex flex-col items-center justify-center gap-2 cursor-pointer transition bg-slate-50/50 dark:bg-slate-800/30">
@@ -571,11 +546,9 @@ export default function OfficerRegistrationPage() {
                       <FiUpload className="w-5 h-5"/>
                     </div>
                     <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                      Click to choose officer photo
-                    </span>
+                      {t("Click to choose officer photo")}</span>
                     <span className="text-[10px] text-slate-400">
-                      PNG, JPG, WEBP up to 5MB
-                    </span>
+                      {t("PNG, JPG, WEBP up to 5MB")}</span>
                   </div>)}
 
                 <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoSelect} className="hidden"/>
@@ -586,28 +559,23 @@ export default function OfficerRegistrationPage() {
               <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <FiLock className="w-4 h-4 text-primary"/>
                 <h2 className="text-sm font-semibold text-slate-800 dark:text-white uppercase tracking-wider">
-                  Account Credentials
-                </h2>
+                  {t("Account Credentials")}</h2>
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Temporary Initial Password
-                </label>
-                <input type="text" name="password" value={formData.password} onChange={handleChange} placeholder="Leave blank for email setup link" className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary font-mono"/>
+                  {t("Temporary Initial Password")}</label>
+                <input type="text" name="password" value={formData.password} onChange={handleChange} placeholder={t("Leave blank for email setup link")} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary font-mono"/>
                 <p className="text-[10px] text-slate-400 mt-1">
-                  The officer will configure their permanent password through the verification link.
-                </p>
+                  {t("The officer will configure their permanent password through the verification link.")}</p>
               </div>
 
               <div className="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
                 <div>
                   <span className="text-xs font-medium text-slate-800 dark:text-slate-200 block">
-                    Active Officer Status
-                  </span>
+                    {t("Active Officer Status")}</span>
                   <span className="text-[10px] text-slate-400 block">
-                    Allow login and active duty upon verification
-                  </span>
+                    {t("Allow login and active duty upon verification")}</span>
                 </div>
                 <input type="checkbox" name="is_active" checked={formData.is_active} onChange={handleChange} className="w-4 h-4 rounded accent-primary focus:ring-primary cursor-pointer"/>
               </div>
@@ -618,8 +586,7 @@ export default function OfficerRegistrationPage() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
           <Link href={`/${domain}/staff-panel/officer-list`} className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition cursor-pointer">
             <FiArrowLeft className="w-3.5 h-3.5"/>
-            Cancel & Return to List
-          </Link>
+            {t("Cancel & Return to List")}</Link>
 
           <button type="submit" disabled={submitting} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-md transition disabled:opacity-50 cursor-pointer min-w-[200px]">
             {submitting ? (<div className="loader loader-sm loader-white"/>) : (<>

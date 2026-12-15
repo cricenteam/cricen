@@ -1,6 +1,8 @@
 'use client';
 import { MoveVerticalIcon, PlusIcon, CheckCircleIcon, StarIcon, } from 'src/component/website/ui/Icons';
+import useTranslation from 'next-translate/useTranslation';
 export default function Canvas({ sections = [], activeSectionId, onSelectSection, onMoveUp, onMoveDown, onDeleteSection, themeConfig = {}, }: any) {
+  const { t } = useTranslation('common');
     const primaryColor = themeConfig.primaryColor || '#6366f1';
     return (<div className="space-y-6 pb-20">
       {sections.map((section: any, index: any) => {
@@ -26,19 +28,19 @@ export default function Canvas({ sections = [], activeSectionId, onSelectSection
                 <button type="button" disabled={index === 0} onClick={(e: any) => {
                     e.stopPropagation();
                     onMoveUp(index);
-                }} className="p-0.5 rounded text-slate-400 hover:text-white disabled:opacity-30" title="Move Section Up">
+                }} className="p-0.5 rounded text-slate-400 hover:text-white disabled:opacity-30" title={t("Move Section Up")}>
                   ▲
                 </button>
                 <button type="button" disabled={index === sections.length - 1} onClick={(e: any) => {
                     e.stopPropagation();
                     onMoveDown(index);
-                }} className="p-0.5 rounded text-slate-400 hover:text-white disabled:opacity-30" title="Move Section Down">
+                }} className="p-0.5 rounded text-slate-400 hover:text-white disabled:opacity-30" title={t("Move Section Down")}>
                   ▼
                 </button>
                 <button type="button" onClick={(e: any) => {
                     e.stopPropagation();
                     onDeleteSection(section.id);
-                }} className="p-0.5 rounded text-rose-400 hover:text-rose-300 ml-1" title="Delete Section">
+                }} className="p-0.5 rounded text-rose-400 hover:text-rose-300 ml-1" title={t("Delete Section")}>
                   ✕
                 </button>
               </div>
@@ -70,11 +72,11 @@ export default function Canvas({ sections = [], activeSectionId, onSelectSection
                   </h2>
                   <div className="p-4 rounded-xl bg-slate-950/60 border border-white/5 space-y-2 text-left">
                     <div className="flex justify-between text-xs">
-                      <strong className="text-white">Principal Software Architect</strong>
-                      <span className="text-indigo-400 font-semibold">2023 - Present</span>
+                      <strong className="text-white">{t("Principal Software Architect")}</strong>
+                      <span className="text-indigo-400 font-semibold">{t("2023 - Present")}</span>
                     </div>
-                    <div className="text-xs text-slate-400">CloudScale Technologies • San Francisco, CA</div>
-                    <p className="text-xs text-slate-300">Leading development of distributed cloud platforms and websites.</p>
+                    <div className="text-xs text-slate-400">{t("CloudScale Technologies • San Francisco, CA")}</div>
+                    <p className="text-xs text-slate-300">{t("Leading development of distributed cloud platforms and websites.")}</p>
                   </div>
                 </div>)}
 
@@ -84,14 +86,14 @@ export default function Canvas({ sections = [], activeSectionId, onSelectSection
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
                     <div className="p-4 rounded-xl bg-slate-950/60 border border-white/5 space-y-1">
-                      <div className="text-[10px] text-emerald-400 font-bold uppercase">Case Study</div>
-                      <div className="font-bold text-white text-sm">Low-Latency Canvas Engines</div>
-                      <div className="text-xs text-slate-400">60fps visual mutations and state synchronization.</div>
+                      <div className="text-[10px] text-emerald-400 font-bold uppercase">{t("Case Study")}</div>
+                      <div className="font-bold text-white text-sm">{t("Low-Latency Canvas Engines")}</div>
+                      <div className="text-xs text-slate-400">{t("60fps visual mutations and state synchronization.")}</div>
                     </div>
                     <div className="p-4 rounded-xl bg-slate-950/60 border border-white/5 space-y-1">
-                      <div className="text-[10px] text-purple-400 font-bold uppercase">Architecture</div>
-                      <div className="font-bold text-white text-sm">PostgreSQL Multi-Tenancy</div>
-                      <div className="text-xs text-slate-400">Strict table segregation and security row design.</div>
+                      <div className="text-[10px] text-purple-400 font-bold uppercase">{t("Architecture")}</div>
+                      <div className="font-bold text-white text-sm">{t("PostgreSQL Multi-Tenancy")}</div>
+                      <div className="text-xs text-slate-400">{t("Strict table segregation and security row design.")}</div>
                     </div>
                   </div>
                 </div>)}
@@ -101,8 +103,7 @@ export default function Canvas({ sections = [], activeSectionId, onSelectSection
                     {content.heading || 'Appointment Booking'}
                   </h2>
                   <div className="inline-block p-4 rounded-2xl bg-indigo-950/30 border border-indigo-500/20 text-xs text-indigo-300">
-                    Interactive booking calendar widget rendered for visitors
-                  </div>
+                    {t("Interactive booking calendar widget rendered for visitors")}</div>
                 </div>)}
 
               {type === 'REVIEWS' && (<div className="space-y-4 text-center">
@@ -114,15 +115,15 @@ export default function Canvas({ sections = [], activeSectionId, onSelectSection
                       <div className="flex text-amber-400">
                         {[...Array(5)].map((_: any, i: any) => (<StarIcon key={i} className="w-3.5 h-3.5" filled/>))}
                       </div>
-                      <div className="font-bold text-white text-xs">&quot;World-class technical execution&quot;</div>
-                      <div className="text-[11px] text-slate-400">— Marcus Thorne</div>
+                      <div className="font-bold text-white text-xs">{"\""}{t("World-class technical execution")}{"\""}</div>
+                      <div className="text-[11px] text-slate-400">{"— "}{t("Marcus Thorne")}</div>
                     </div>
                     <div className="p-4 rounded-xl bg-slate-950/60 border border-white/5 space-y-1">
                       <div className="flex text-amber-400">
                         {[...Array(5)].map((_: any, i: any) => (<StarIcon key={i} className="w-3.5 h-3.5" filled/>))}
                       </div>
-                      <div className="font-bold text-white text-xs">&quot;Fluid appointment booking&quot;</div>
-                      <div className="text-[11px] text-slate-400">— Sarah Lin</div>
+                      <div className="font-bold text-white text-xs">{"\""}{t("Fluid appointment booking")}{"\""}</div>
+                      <div className="text-[11px] text-slate-400">{"— "}{t("Sarah Lin")}</div>
                     </div>
                   </div>
                 </div>)}

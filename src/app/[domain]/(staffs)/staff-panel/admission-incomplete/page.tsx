@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { FiTrash2, FiCopy, FiCheckCircle, FiRefreshCw, FiDownload } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
@@ -19,6 +20,7 @@ const DEFAULT_ACADEMIC_CONFIG = {
     },
 };
 export default function AdmissionIncompletePage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const { tenantUrl } = useTenantWebsite();
     const domain = params?.domain || '';
@@ -184,45 +186,39 @@ export default function AdmissionIncompletePage() {
       <div className="p-4 rounded-lg border border-secondary/30 dark:border-secondary/40 bg-secondary/5 dark:bg-secondary/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
         <div>
           <span className="text-[10px] font-bold text-secondary-dark dark:text-secondary-light bg-secondary/15 dark:bg-secondary/25 px-2.5 py-0.5 rounded uppercase tracking-wider">
-            Strict Isolation &bull; Incomplete Desk
-          </span>
+            {t("Strict Isolation &bull; Incomplete Desk")}</span>
           <h1 className="text-base font-bold text-slate-900 dark:text-white mt-1">
-            Incomplete Applications Workstation
-          </h1>
+            {t("Incomplete Applications Workstation")}</h1>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            Per system policy, all applicants with status &quot;incomplete&quot; appear strictly in this desk and are excluded from the main applicants list.
-          </p>
+            {t("Per system policy, all applicants with status \"incomplete\" appear strictly in this desk and are excluded from the main applicants list.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link href={tenantUrl('/staff-panel/admission-applicants')} className="px-3 py-1.5 rounded text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition">
-            &larr; Completed Applicants Desk
-          </Link>
+            {"← "}{t("Completed Applicants Desk")}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Total Incomplete Submissions
-          </p>
+            {t("Total Incomplete Submissions")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary dark:text-secondary-light font-mono">
               {metrics.totalIncomplete}
             </span>
-            <span className="text-[10px] font-medium text-slate-500">Draft drop-offs</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Draft drop-offs")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-            Circulars Impacted
-          </p>
+            {t("Circulars Impacted")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">
               {metrics.circularsCount}
             </span>
-            <span className="text-[10px] font-medium text-slate-500">Active programs</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Active programs")}</span>
           </div>
         </div>
       </div>
@@ -230,11 +226,11 @@ export default function AdmissionIncompletePage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           <div className="relative flex-1 sm:w-64">
-            <input type="text" placeholder="Search name, app no, phone..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+            <input type="text" placeholder={t("Search name, app no, phone...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
           </div>
 
           <select value={selectedCircularId} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-            <option value="">All Admission Circulars</option>
+            <option value="">{t("All Admission Circulars")}</option>
             {circulars.map((c: any) => (<option key={c.id} value={c.id}>
                 {c.title} ({formatTargetSummary(c)})
               </option>))}
@@ -242,14 +238,14 @@ export default function AdmissionIncompletePage() {
         </div>
 
         <div className="flex items-center gap-2 w-full md:w-auto justify-end">
-          <button onClick={() => fetchIncompleteApplicants(true)} className="px-2.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer" title="Refresh list">
+          <button onClick={() => fetchIncompleteApplicants(true)} className="px-2.5 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer" title={t("Refresh list")}>
             <FiRefreshCw className="w-3.5 h-3.5"/>
-            <span>Refresh</span>
+            <span>{t("Refresh")}</span>
           </button>
 
           <button onClick={handleExportExcel} className="px-3 py-1.5 rounded text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer">
             <FiDownload className="w-3.5 h-3.5"/>
-            <span>Export Excel</span>
+            <span>{t("Export Excel")}</span>
           </button>
         </div>
       </div>
@@ -259,13 +255,13 @@ export default function AdmissionIncompletePage() {
           <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
             <thead>
               <tr className="bg-slate-50/75 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
-                <th className="py-2.5 px-3">App No</th>
-                <th className="py-2.5 px-3">Applicant Name</th>
-                <th className="py-2.5 px-3">Contact</th>
-                <th className="py-2.5 px-3">Circular & Target</th>
-                <th className="py-2.5 px-3">Started Date</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Actions</th>
+                <th className="py-2.5 px-3">{t("App No")}</th>
+                <th className="py-2.5 px-3">{t("Applicant Name")}</th>
+                <th className="py-2.5 px-3">{t("Contact")}</th>
+                <th className="py-2.5 px-3">{t("Circular & Target")}</th>
+                <th className="py-2.5 px-3">{t("Started Date")}</th>
+                <th className="py-2.5 px-3">{t("Status")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -280,11 +276,9 @@ export default function AdmissionIncompletePage() {
                     <div className="flex flex-col items-center justify-center gap-1">
                       <FiCheckCircle className="w-6 h-6 text-primary mb-1"/>
                       <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        No incomplete draft applications!
-                      </span>
+                        {t("No incomplete draft applications!")}</span>
                       <span className="text-[11px] text-slate-500">
-                        All applicants who started an application have completed Step 1.
-                      </span>
+                        {t("All applicants who started an application have completed Step 1.")}</span>
                     </div>
                   </td>
                 </tr>) : (filteredApplicants.map((app: any) => (<tr key={app.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
@@ -297,7 +291,7 @@ export default function AdmissionIncompletePage() {
                         {app.applicant_name}
                       </div>
                       <div className="text-[10px] text-slate-400 font-mono">
-                        Draft ID: #{app.id}
+                        {t("Draft ID: #")}{app.id}
                       </div>
                     </td>
 
@@ -325,22 +319,20 @@ export default function AdmissionIncompletePage() {
 
                     <td className="py-2 px-3">
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-secondary/10 text-secondary-dark dark:bg-secondary/20 dark:text-secondary-light border border-secondary/30">
-                        INCOMPLETE
-                      </span>
+                        {t("INCOMPLETE")}</span>
                     </td>
 
                     <td className="py-2 px-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button onClick={() => handleCopyResumeLink(app)} className="px-2 py-1 rounded text-[11px] font-semibold border border-primary/40 text-primary dark:text-primary-light hover:bg-primary/10 transition flex items-center gap-1 cursor-pointer" title="Copy candidate Smart Resume URL">
+                        <button onClick={() => handleCopyResumeLink(app)} className="px-2 py-1 rounded text-[11px] font-semibold border border-primary/40 text-primary dark:text-primary-light hover:bg-primary/10 transition flex items-center gap-1 cursor-pointer" title={t("Copy candidate Smart Resume URL")}>
                           <FiCopy className="w-3 h-3"/>
-                          <span>Resume Link</span>
+                          <span>{t("Resume Link")}</span>
                         </button>
 
-                        <button onClick={() => handleSendReminder(app)} className="px-2 py-1 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Queue resume reminder notification">
-                          Remind
-                        </button>
+                        <button onClick={() => handleSendReminder(app)} className="px-2 py-1 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Queue resume reminder notification")}>
+                          {t("Remind")}</button>
 
-                        {permissions.canDelete && (<button onClick={() => handleDeleteApplicant(app.id)} disabled={actionLoadingId === app.id} className="p-1 rounded text-secondary hover:bg-secondary/10 transition cursor-pointer disabled:opacity-50" title="Delete draft applicant">
+                        {permissions.canDelete && (<button onClick={() => handleDeleteApplicant(app.id)} disabled={actionLoadingId === app.id} className="p-1 rounded text-secondary hover:bg-secondary/10 transition cursor-pointer disabled:opacity-50" title={t("Delete draft applicant")}>
                             <FiTrash2 className="w-3.5 h-3.5"/>
                           </button>)}
                       </div>

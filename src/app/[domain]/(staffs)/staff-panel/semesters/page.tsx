@@ -2,8 +2,10 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function SemestersPage() {
+  const { t } = useTranslation('common');
   const params: any = useParams();
   const domain = params?.domain || '';
   const [semesters, setSemesters] = useState<any[]>([]);
@@ -167,16 +169,15 @@ export default function SemestersPage() {
   if (isLocked) {
     return (
       <div className="w-full max-w-xl mx-auto my-8 p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-center space-y-3 shadow-2xs">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{semesterLabel} Module Disabled</h2>
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{semesterLabel} {t("Module Disabled")}</h2>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          The {semesterLabel} dimension is currently turned off in Education System settings. Enable it in Academic Hierarchy to manage semesters.
+          {t("The")}{' '}{semesterLabel} dimension is currently turned off in Education System settings. Enable it in Academic Hierarchy to manage semesters.
         </p>
         <Link
           href={`/${domain}/staff-panel/system`}
           className="inline-flex items-center px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium"
         >
-          Configure Education System
-        </Link>
+          {t("Configure Education System")}</Link>
       </div>
     );
   }
@@ -186,18 +187,17 @@ export default function SemestersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
           <h1 className="text-lg font-bold text-slate-900 dark:text-white">
-            Academic {semesterLabel}s
+            {t("Academic")}{' '}{semesterLabel}s
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Configure academic semesters and term cycles used across subjects, admissions, students, exams, and education fees.
-          </p>
+            {t("Configure academic semesters and term cycles used across subjects, admissions, students, exams, and education fees.")}</p>
         </div>
         {permissions.canCreate && !isFormOpen && (
           <button
             onClick={openCreateForm}
             className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer shadow-2xs self-start sm:self-center"
           >
-            Create {semesterLabel}
+            {t("Create")}{' '}{semesterLabel}
           </button>
         )}
       </div>
@@ -205,33 +205,32 @@ export default function SemestersPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">
-            Total {semesterLabel}s
+            {t("Total")}{' '}{semesterLabel}s
           </p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{semesters.length}</span>
-            <span className="text-[11px] font-medium text-slate-500">Configured Terms</span>
+            <span className="text-[11px] font-medium text-slate-500">{t("Configured Terms")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Active</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Active")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary font-mono">
               {semesters.filter((s: any) => s.status === 'active').length}
             </span>
-            <span className="text-[11px] font-medium text-primary">In Operation</span>
+            <span className="text-[11px] font-medium text-primary">{t("In Operation")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">
-            Upcoming / Archived
-          </p>
+            {t("Upcoming / Archived")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary font-mono">
               {semesters.filter((s: any) => s.status !== 'active').length}
             </span>
-            <span className="text-[11px] font-medium text-slate-500">Other Cycles</span>
+            <span className="text-[11px] font-medium text-slate-500">{t("Other Cycles")}</span>
           </div>
         </div>
       </div>
@@ -240,16 +239,14 @@ export default function SemestersPage() {
         <div className="px-3.5 py-2.5 rounded-lg text-xs font-medium bg-primary/10 border border-primary/30 text-primary flex items-center justify-between">
           <span>{successMsg}</span>
           <button onClick={() => setSuccessMsg('')} className="text-[10px] font-mono cursor-pointer hover:underline">
-            DISMISS
-          </button>
+            {t("DISMISS")}</button>
         </div>
       )}
       {errorMsg && (
         <div className="px-3.5 py-2.5 rounded-lg text-xs font-medium bg-secondary/10 border border-secondary/30 text-secondary flex items-center justify-between">
           <span>{errorMsg}</span>
           <button onClick={() => setErrorMsg('')} className="text-[10px] font-mono cursor-pointer hover:underline">
-            DISMISS
-          </button>
+            {t("DISMISS")}</button>
         </div>
       )}
 
@@ -257,10 +254,10 @@ export default function SemestersPage() {
         <div className="p-4 rounded-xl bg-secondary/10 border border-secondary/30 text-slate-900 dark:text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold text-secondary">
-              Confirm Deleting {semesterLabel}: {semesters.find((s: any) => s.id === deleteConfirmId)?.name || `#${deleteConfirmId}`}?
+              {t("Confirm Deleting")}{' '}{semesterLabel}: {semesters.find((s: any) => s.id === deleteConfirmId)?.name || `#${deleteConfirmId}`}?
             </p>
             <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-              Students, subjects, and fee rules linked to this {semesterLabel.toLowerCase()} will have their semester reference cleared.
+              {t("Students, subjects, and fee rules linked to this")}{' '}{semesterLabel.toLowerCase()} will have their semester reference cleared.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -268,8 +265,7 @@ export default function SemestersPage() {
               onClick={() => setDeleteConfirmId(null)}
               className="px-3 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 cursor-pointer"
             >
-              Cancel
-            </button>
+              {t("Cancel")}</button>
             <button
               onClick={() => handleDelete(deleteConfirmId)}
               disabled={deletingId === deleteConfirmId}
@@ -291,15 +287,14 @@ export default function SemestersPage() {
               onClick={closeForm}
               className="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-white px-2 py-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
-              Close
-            </button>
+              {t("Close")}</button>
           </div>
 
           <form onSubmit={handleFormSubmit} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                  {semesterLabel} Name <span className="text-secondary">*</span>
+                  {semesterLabel} {t("Name")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input
                   type="text"
@@ -320,15 +315,14 @@ export default function SemestersPage() {
                   type="text"
                   value={formData.code}
                   onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-                  placeholder="e.g. SEM-01"
+                  placeholder={t("e.g. SEM-01")}
                   className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
                 />
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                  Order No
-                </label>
+                  {t("Order No")}</label>
                 <input
                   type="number"
                   min="1"
@@ -340,25 +334,23 @@ export default function SemestersPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                  Status
-                </label>
+                  {t("Status")}</label>
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                   className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                 >
-                  <option value="active">Active</option>
-                  <option value="upcoming">Upcoming</option>
-                  <option value="archived">Archived</option>
-                  <option value="inactive">Inactive</option>
+                  <option value="active">{t("Active")}</option>
+                  <option value="upcoming">{t("Upcoming")}</option>
+                  <option value="archived">{t("Archived")}</option>
+                  <option value="inactive">{t("Inactive")}</option>
                 </select>
               </div>
             </div>
 
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                Description / Remarks
-              </label>
+                {t("Description / Remarks")}</label>
               <input
                 type="text"
                 value={formData.description}
@@ -373,8 +365,7 @@ export default function SemestersPage() {
                 onClick={closeForm}
                 className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
               >
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button
                 type="submit"
                 disabled={submitting}
@@ -403,32 +394,31 @@ export default function SemestersPage() {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer"
             >
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="upcoming">Upcoming</option>
-              <option value="archived">Archived</option>
-              <option value="inactive">Inactive</option>
+              <option value="all">{t("All Status")}</option>
+              <option value="active">{t("Active")}</option>
+              <option value="upcoming">{t("Upcoming")}</option>
+              <option value="archived">{t("Archived")}</option>
+              <option value="inactive">{t("Inactive")}</option>
             </select>
           </div>
           <button
             onClick={() => fetchSemesters(false)}
             className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer self-end md:self-auto"
           >
-            Refresh
-          </button>
+            {t("Refresh")}</button>
         </div>
 
         <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
           <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-wider">
-                <th className="py-2.5 px-3">Order</th>
-                <th className="py-2.5 px-3">{semesterLabel} Name</th>
-                <th className="py-2.5 px-3">Code</th>
-                <th className="py-2.5 px-3">Students</th>
-                <th className="py-2.5 px-3">Subjects</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Actions</th>
+                <th className="py-2.5 px-3">{t("Order")}</th>
+                <th className="py-2.5 px-3">{semesterLabel} {t("Name")}</th>
+                <th className="py-2.5 px-3">{t("Code")}</th>
+                <th className="py-2.5 px-3">{t("Students")}</th>
+                <th className="py-2.5 px-3">{t("Subjects")}</th>
+                <th className="py-2.5 px-3">{t("Status")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -441,8 +431,7 @@ export default function SemestersPage() {
               ) : filteredSemesters.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-slate-400">
-                    No {semesterLabel.toLowerCase()} records found.
-                  </td>
+                    {t("No")}{' '}{semesterLabel.toLowerCase()} {t("records found.")}</td>
                 </tr>
               ) : (
                 filteredSemesters.map((sem: any) => (
@@ -475,16 +464,14 @@ export default function SemestersPage() {
                             onClick={() => openEditForm(sem)}
                             className="px-2 py-1 rounded text-slate-600 hover:text-primary hover:bg-primary/10 cursor-pointer"
                           >
-                            Edit
-                          </button>
+                            {t("Edit")}</button>
                         )}
                         {permissions.canDelete && (
                           <button
                             onClick={() => setDeleteConfirmId(sem.id)}
                             className="px-2 py-1 rounded text-secondary hover:bg-secondary/10 cursor-pointer"
                           >
-                            Delete
-                          </button>
+                            {t("Delete")}</button>
                         )}
                       </div>
                     </td>

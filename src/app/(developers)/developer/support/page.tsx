@@ -6,8 +6,10 @@ import { Context } from 'src/component/helper/Context';
 import ChatUsersSwipeBar from 'src/component/marketing/developer/ChatUsersSwipeBar';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function SupportChatPage() {
+  const { t: __t } = useTranslation('common');
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryTicketId = searchParams.get('id') || searchParams.get('ticketId');
@@ -319,11 +321,9 @@ export default function SupportChatPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-              Support Tickets &amp; Helpdesk
-            </h1>
+              {__t("Support Tickets & Helpdesk")}</h1>
             <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
-              Support &amp; Comms
-            </span>
+              {__t("Support & Comms")}</span>
             <span
               className={`inline-flex items-center gap-1 text-[9px] font-medium px-1.5 py-0.5 rounded border ${
                 socketConnected
@@ -336,15 +336,13 @@ export default function SupportChatPage() {
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Resolve creator inquiries, manage ticket lifecycles, and communicate via real-time thread.
-          </p>
+            {__t("Resolve creator inquiries, manage ticket lifecycles, and communicate via real-time thread.")}</p>
         </div>
 
         <div className="flex flex-wrap items-end gap-2.5">
           <div className="w-full sm:w-56">
             <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
-              Search Tickets
-            </label>
+              {__t("Search Tickets")}</label>
             <input
               type="text"
               value={searchTerm}
@@ -355,17 +353,16 @@ export default function SupportChatPage() {
 
           <div>
             <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
-              Status Filter
-            </label>
+              {__t("Status Filter")}</label>
             <select
               value={statusFilter}
               onChange={(e: any) => setStatusFilter(e.target.value)}
               className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
             >
-              <option value="ALL">All Statuses</option>
-              <option value="OPEN">Open Only</option>
-              <option value="IN_PROGRESS">In Progress</option>
-              <option value="RESOLVED">Resolved Only</option>
+              <option value="ALL">{__t("All Statuses")}</option>
+              <option value="OPEN">{__t("Open Only")}</option>
+              <option value="IN_PROGRESS">{__t("In Progress")}</option>
+              <option value="RESOLVED">{__t("Resolved Only")}</option>
             </select>
           </div>
 
@@ -375,14 +372,12 @@ export default function SupportChatPage() {
               onClick={() => fetchTickets(true)}
               className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
             >
-              Refresh
-            </button>
+              {__t("Refresh")}</button>
             <Link
               href="/developer/support/details"
               className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors cursor-pointer"
             >
-              Table View
-            </Link>
+              {__t("Table View")}</Link>
           </div>
         </div>
       </div>
@@ -417,8 +412,7 @@ export default function SupportChatPage() {
       ) : filteredTickets.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 text-center">
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">
-            No support tickets found
-          </h3>
+            {__t("No support tickets found")}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
             {searchTerm || statusFilter !== 'ALL'
               ? 'No tickets match your search keyword or status filter criteria.'
@@ -433,8 +427,7 @@ export default function SupportChatPage() {
               }}
               className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer"
             >
-              Clear Filters
-            </button>
+              {__t("Clear Filters")}</button>
           )}
         </div>
       ) : activeTicket ? (
@@ -475,24 +468,21 @@ export default function SupportChatPage() {
                   onClick={() => handleToggleStatus('resolved')}
                   className="px-2.5 py-1 text-xs font-medium rounded border border-primary/25 text-primary bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary transition-colors cursor-pointer"
                 >
-                  Resolve
-                </button>
+                  {__t("Resolve")}</button>
               ) : (
                 <button
                   type="button"
                   onClick={() => handleToggleStatus('in_progress')}
                   className="px-2.5 py-1 text-xs font-medium rounded border border-primary/25 text-primary bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary transition-colors cursor-pointer"
                 >
-                  Re-open
-                </button>
+                  {__t("Re-open")}</button>
               )}
 
               <Link
                 href="/developer/support/details"
                 className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors"
               >
-                Details
-              </Link>
+                {__t("Details")}</Link>
             </div>
           </div>
 
@@ -500,7 +490,7 @@ export default function SupportChatPage() {
             <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-4 text-xs space-y-1.5">
               <div className="flex items-center justify-between text-[11px] text-slate-400">
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
-                  {activeTicket.requester_name || activeTicket.creator_name || 'Requester'} (Ticket {activeTicket.ticket_number || `#${activeTicket.id}`})
+                  {activeTicket.requester_name || activeTicket.creator_name || 'Requester'} {"("}{__t("Ticket")}{' '}{activeTicket.ticket_number || `#${activeTicket.id}`})
                 </span>
                 <span>
                   {activeTicket.created_at ? new Date(activeTicket.created_at).toLocaleDateString() : ''}
@@ -580,7 +570,7 @@ export default function SupportChatPage() {
                                   className="w-full h-auto block rounded"
                                 />
                                 <div className="absolute inset-0 rounded bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[11px] font-medium pointer-events-none">
-                                  <span>Click to enlarge</span>
+                                  <span>{__t("Click to enlarge")}</span>
                                 </div>
                               </div>
                             );
@@ -597,8 +587,7 @@ export default function SupportChatPage() {
 
           {typingUser && (
             <div className="px-4 py-1 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50/40 dark:bg-slate-900/40 border-t border-slate-100 dark:border-slate-800">
-              {typingUser} is typing...
-            </div>
+              {typingUser} {__t("is typing...")}</div>
           )}
 
           {selectedImage && imagePreview && (
@@ -614,15 +603,14 @@ export default function SupportChatPage() {
                     {selectedImage.name}
                   </p>
                   <p className="text-[10px] text-slate-400 font-mono">
-                    {(selectedImage.size / 1024).toFixed(1)} KB
-                  </p>
+                    {(selectedImage.size / 1024).toFixed(1)} {__t("KB")}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleRemoveSelectedImage}
                 className="text-slate-400 hover:text-secondary p-1.5 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700 cursor-pointer transition-colors"
-                title="Remove image"
+                title={__t("Remove image")}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -646,7 +634,7 @@ export default function SupportChatPage() {
             <label
               htmlFor="support-hub-image-input"
               className="p-2 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors flex items-center justify-center shrink-0"
-              title="Attach image (or paste image with Ctrl+V)"
+              title={__t("Attach image (or paste image with Ctrl+V)")}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -659,7 +647,7 @@ export default function SupportChatPage() {
             </label>
             <input
               type="text"
-              aria-label="Reply message"
+              aria-label={__t("Reply message")}
               value={replyMessage}
               onPaste={handlePaste}
               onChange={(e: any) => {
@@ -689,7 +677,7 @@ export default function SupportChatPage() {
       {previewModalImage && (
         <div className="bg-white dark:bg-slate-900 rounded p-3 space-y-2 border border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between pb-2 px-1 border-b border-slate-100 dark:border-slate-800">
-            <span className="text-xs font-medium text-slate-800 dark:text-slate-100">Attachment Preview</span>
+            <span className="text-xs font-medium text-slate-800 dark:text-slate-100">{__t("Attachment Preview")}</span>
             <div className="flex items-center gap-3">
               <a
                 href={previewModalImage}
@@ -697,15 +685,14 @@ export default function SupportChatPage() {
                 rel="noopener noreferrer"
                 className="text-xs text-primary dark:text-primary hover:underline font-medium inline-flex items-center gap-1"
               >
-                <span>Open in New Tab</span>
+                <span>{__t("Open in New Tab")}</span>
               </a>
               <button
                 type="button"
                 onClick={() => setPreviewModalImage(null)}
                 className="px-2 py-1 rounded text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer"
               >
-                Close
-              </button>
+                {__t("Close")}</button>
             </div>
           </div>
           <div className="p-2 max-h-[75vh] overflow-y-auto bg-slate-50 dark:bg-slate-950/50 rounded">

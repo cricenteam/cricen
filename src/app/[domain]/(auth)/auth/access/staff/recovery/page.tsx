@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { FiEye, FiEyeOff, FiCheckCircle } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 function StaffRecoveryInner() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const searchParams = useSearchParams();
     const initialToken = searchParams.get('token') || '';
@@ -119,16 +121,13 @@ function StaffRecoveryInner() {
         </div>
         <div className="space-y-1">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            Password Reset Complete
-          </h2>
+            {t("Password Reset Complete")}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
-            Your staff account credentials have been updated successfully. Redirecting you to the staff portal login...
-          </p>
+            {t("Your staff account credentials have been updated successfully. Redirecting you to the staff portal login...")}</p>
         </div>
         <div className="pt-2">
           <Link href={tenantUrl('/auth/access/staff/login')} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
-            Go to Staff Login Now →
-          </Link>
+            {t("Go to Staff Login Now")}{" →"}</Link>
         </div>
       </div>);
     }
@@ -136,16 +135,14 @@ function StaffRecoveryInner() {
       {step === 'request' ? (<form onSubmit={(e: any) => handleRequestCode(e)} className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Staff Email Address or Phone Number *
-            </label>
+              {t("Staff Email Address or Phone Number")}{" *"}</label>
             <div className="relative">
               <input type="text" required autoComplete="username" autoFocus value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-sm text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-colors"/>
             </div>
           </div>
 
           <div className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-600 dark:text-slate-400">
-            Recovery code &amp; reset link will be dispatched to your registered email address.
-          </div>
+            {t("Recovery code & reset link will be dispatched to your registered email address.")}</div>
 
           <button type="submit" disabled={loading} className="w-full py-2.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 text-center">
             {loading ? 'Dispatching Recovery Code...' : 'Send Recovery Code →'}
@@ -153,17 +150,15 @@ function StaffRecoveryInner() {
         </form>) : (<form onSubmit={handleResetPassword} className="space-y-4">
           <div className="p-3 bg-primary/5 dark:bg-primary/10 border border-primary/20 rounded text-center space-y-1">
             <span className="text-[10px] font-semibold text-primary uppercase tracking-wider">
-              Verification Code Dispatched
-            </span>
+              {t("Verification Code Dispatched")}</span>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Code dispatched to <strong className="text-slate-900 dark:text-white">{identifier || 'your account'}</strong> via {channel.toUpperCase()}.
+              {t("Code dispatched to")}{' '}<strong className="text-slate-900 dark:text-white">{identifier || 'your account'}</strong> {t("via")}{' '}{channel.toUpperCase()}.
             </p>
           </div>
 
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              6-Digit Recovery Code *
-            </label>
+              {t("6-Digit Recovery Code")}{" *"}</label>
             <div className="relative">
               <input type="text" required maxLength={6} autoFocus value={token} onChange={(e: any) => setToken(e.target.value.replace(/[^0-9]/g, ''))} disabled={loading} className="w-full text-center px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-base font-mono tracking-widest text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900"/>
             </div>
@@ -171,8 +166,7 @@ function StaffRecoveryInner() {
 
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              New Password *
-            </label>
+              {t("New Password")}{" *"}</label>
             <div className="relative">
               <input type={showPassword ? 'text' : 'password'} required minLength={6} value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 pr-10 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-sm text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-colors"/>
               <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer">
@@ -183,8 +177,7 @@ function StaffRecoveryInner() {
 
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Confirm New Password *
-            </label>
+              {t("Confirm New Password")}{" *"}</label>
             <div className="relative">
               <input type={showConfirmPassword ? 'text' : 'password'} required minLength={6} value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 pr-10 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-sm text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-colors"/>
               <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer">
@@ -199,8 +192,7 @@ function StaffRecoveryInner() {
 
           <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
             <button type="button" onClick={() => setStep('request')} className="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
-              ← Change identifier
-            </button>
+              {"← "}{t("Change identifier")}</button>
 
             <button type="button" onClick={(e: any) => handleRequestCode(e, channel)} disabled={loading || cooldown > 0} className="text-primary hover:underline font-semibold cursor-pointer disabled:opacity-50">
               {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend Code'}
@@ -210,25 +202,22 @@ function StaffRecoveryInner() {
 
       <div className="pt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
         <Link href={tenantUrl('/auth/access/staff/login')} className="hover:text-slate-800 dark:hover:text-slate-200">
-          ← Back to Staff Login
-        </Link>
+          {"← "}{t("Back to Staff Login")}</Link>
         <Link href={tenantUrl('/')} className="hover:text-slate-800 dark:hover:text-slate-200">
-          Homepage
-        </Link>
+          {t("Homepage")}</Link>
       </div>
     </div>);
 }
 export default function StaffRecoveryPage() {
+  const { t } = useTranslation('common');
     const { website } = useTenantWebsite();
     return (<div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-6 sm:p-8 shadow-xs space-y-6">
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
           <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
-            Staff Account Recovery
-          </h1>
+            {t("Staff Account Recovery")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Reset credentials for your {website?.name || 'institution'} staff account.
-          </p>
+            {t("Reset credentials for your")}{' '}{website?.name || 'institution'} {t("staff account.")}</p>
         </div>
 
         <Suspense fallback={<div className="py-6 text-center text-xs text-slate-400">Loading recovery workstation...</div>}>

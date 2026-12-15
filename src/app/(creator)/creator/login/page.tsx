@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import CreatorAuthLayout from 'src/component/marketing/creator/CreatorAuthLayout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { Context } from 'src/component/helper/Context';
+import useTranslation from 'next-translate/useTranslation';
 function resolveCreatorDestination(redirect: any, creatorId: any) {
     if (!redirect || typeof redirect !== 'string' || !redirect.startsWith('/')) {
         return `/creator/${creatorId}`;
@@ -20,6 +21,7 @@ function resolveCreatorDestination(redirect: any, creatorId: any) {
     return redirect;
 }
 function CreatorLoginForm() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const searchParams = useSearchParams();
     const redirectParam = searchParams.get('redirect');
@@ -188,12 +190,11 @@ function CreatorLoginForm() {
     };
     if (checkingAuth) {
         return (<div className="p-8 text-center text-xs text-slate-500 font-medium">
-        Verifying session...
-      </div>);
+        {t("Verifying session...")}</div>);
     }
     return (<div className="w-full bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-4 text-xs text-slate-800 shadow-xs">
       <div>
-        <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Login</h1>
+        <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">{t("Login")}</h1>
         <p className="text-slate-500 text-xs mt-1 leading-relaxed">
           {is2FARequired
             ? 'Two-Factor Authentication required to verify your identity.'
@@ -205,8 +206,7 @@ function CreatorLoginForm() {
           <div>{error}</div>
           {(error.toLowerCase().includes('register') || error.toLowerCase().includes('no creator account')) && (<div className="pt-0.5">
               <Link href="/creator/register" className="font-semibold text-primary underline hover:opacity-80 text-xs">
-                Create a new Creator account &rarr;
-              </Link>
+                {t("Create a new Creator account")}{" →"}</Link>
             </div>)}
         </div>)}
 
@@ -216,12 +216,10 @@ function CreatorLoginForm() {
 
       {isUnverified ? (<div className="space-y-3 pt-1">
           <p className="text-slate-600 text-xs leading-relaxed">
-            A 6-digit confirmation code was sent to your registered email address.
-          </p>
+            {t("A 6-digit confirmation code was sent to your registered email address.")}</p>
           <div className="flex flex-col sm:flex-row gap-2 pt-1">
             <Link href={`/creator/verify?email=${encodeURIComponent(unverifiedEmail)}`} className="flex-1 text-center py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-sm transition-colors">
-              Enter Code
-            </Link>
+              {t("Enter Code")}</Link>
             <button type="button" disabled={resending} onClick={handleResendVerification} className="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs sm:text-sm cursor-pointer disabled:opacity-50 transition-colors">
               {resending ? 'Sending...' : 'Resend'}
             </button>
@@ -229,17 +227,14 @@ function CreatorLoginForm() {
         </div>) : is2FARequired ? (<form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
           <div className="p-3 rounded-lg border border-primary/20 bg-primary/5 text-slate-900 text-xs space-y-1">
             <p className="font-semibold">
-              Email Code Dispatched
-            </p>
+              {t("Email Code Dispatched")}</p>
             <p className="leading-relaxed">
-              Please enter the 6-digit verification code sent to your registered email address.
-            </p>
+              {t("Please enter the 6-digit verification code sent to your registered email address.")}</p>
           </div>
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Verification Code *
-            </label>
+              {t("Verification Code")}{" *"}</label>
             <input type="text" name="creator_2fa_code" autoComplete="one-time-code" required maxLength={6} value={twoFactorCode} onChange={(e: any) => setTwoFactorCode(e.target.value.replace(/\D/g, ''))} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-center text-xl tracking-widest font-mono font-medium text-slate-900 focus:outline-none focus:border-slate-800 transition-colors"/>
           </div>
 
@@ -260,27 +255,23 @@ function CreatorLoginForm() {
                 setError('');
                 setResendMsg('');
             }} className="w-full py-2 rounded-lg border border-slate-300 text-slate-600 text-xs hover:bg-slate-50 text-center cursor-pointer transition-colors">
-              Cancel &amp; Re-enter Credentials
-            </button>
+              {t("Cancel & Re-enter Credentials")}</button>
           </div>
         </form>) : (<form onSubmit={handleLogin} autoComplete="off" className="space-y-3.5">
           <input type="text" name="decoy_username_prevent_autofill" tabIndex={-1} aria-hidden="true" autoComplete="username" className="sr-only opacity-0 absolute -z-50 pointer-events-none h-0 w-0"/>
           <input type="password" name="decoy_password_prevent_autofill" tabIndex={-1} aria-hidden="true" autoComplete="current-password" className="sr-only opacity-0 absolute -z-50 pointer-events-none h-0 w-0"/>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Email or Phone Number *
-            </label>
+              {t("Email or Phone Number")}{" *"}</label>
             <input type="text" name="creator_auth_identifier" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-slate-800 transition-colors"/>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="block text-xs font-medium text-slate-700">
-                Password *
-              </label>
+                {t("Password")}{" *"}</label>
               <Link href="/creator/recovery" className="text-xs text-slate-500 hover:text-slate-800 underline">
-                Forgot password?
-              </Link>
+                {t("Forgot password?")}</Link>
             </div>
             <div className="relative flex items-center">
               <input type={showPassword ? 'text' : 'password'} name="creator_auth_secret" autoComplete="new-password" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={password} onChange={(e: any) => setPassword(e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-slate-800 pr-14 transition-colors"/>
@@ -296,10 +287,9 @@ function CreatorLoginForm() {
         </form>)}
 
       <div className="pt-3 border-t border-slate-100 text-center text-slate-500 text-xs">
-        Don&apos;t have a creator account?{' '}
+        {t("Don't have a creator account?")}{' '}
         <Link href="/creator/register" className="font-semibold text-slate-900 hover:underline">
-          Register here
-        </Link>
+          {t("Register here")}</Link>
       </div>
     </div>);
 }

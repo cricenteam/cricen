@@ -3,7 +3,9 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 export default function AuthPortalSelectionPage() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const { website, tenantUrl } = useTenantWebsite();
     const [selectedRole, setSelectedRole] = useState<any>('');
@@ -24,11 +26,9 @@ export default function AuthPortalSelectionPage() {
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
          
           <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
-            Select Portal Access
-          </h1>
+            {t("Select Portal Access")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Choose your designated academic or administrative access desk.
-          </p>
+            {t("Choose your designated academic or administrative access desk.")}</p>
         </div>
 
         <div className="space-y-3">
@@ -38,8 +38,7 @@ export default function AuthPortalSelectionPage() {
             <input type="radio" name="portalRole" value="student" checked={selectedRole === 'student'} onChange={() => setSelectedRole('student')} className="mt-1"/>
             <div className="flex-1">
               <span className="text-sm font-semibold text-slate-900 dark:text-white block">
-                Student
-              </span>
+                {t("Student")}</span>
             </div>
           </label>
 
@@ -49,8 +48,7 @@ export default function AuthPortalSelectionPage() {
             <input type="radio" name="portalRole" value="learner" checked={selectedRole === 'learner'} onChange={() => setSelectedRole('learner')} className="mt-1"/>
             <div className="flex-1">
               <span className="text-sm font-semibold text-slate-900 dark:text-white block">
-                Learner
-              </span>
+                {t("Learner")}</span>
             </div>
           </label>
 
@@ -60,20 +58,18 @@ export default function AuthPortalSelectionPage() {
             <input type="radio" name="portalRole" value="administration" checked={selectedRole === 'administration'} onChange={() => setSelectedRole('administration')} className="mt-1"/>
             <div className="flex-1">
               <span className="text-sm font-semibold text-slate-900 dark:text-white block">
-                Administration
-              </span>
+                {t("Administration")}</span>
             </div>
           </label>
         </div>
 
         {selectedRole && (<button onClick={handleNext} className="w-full py-2.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors cursor-pointer text-center">
-            Continue to {selectedRole === 'student' ? 'Student' : selectedRole === 'learner' ? 'Learner' : 'Administration'} →
+            {t("Continue to")}{' '}{selectedRole === 'student' ? 'Student' : selectedRole === 'learner' ? 'Learner' : 'Administration'} →
           </button>)}
 
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-center">
           <Link href={tenantUrl('/')} className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
-            ← Return to Homepage
-          </Link>
+            {"← "}{t("Return to Homepage")}</Link>
         </div>
 
       </div>

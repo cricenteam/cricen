@@ -2,7 +2,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 export default function ClubMembersPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const searchParams = useSearchParams();
     const domain = params?.domain || '';
@@ -286,43 +288,43 @@ export default function ClubMembersPage() {
     return (<div className="w-full space-y-4">
       {toastMessage && (<div className="p-3 rounded text-xs bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 text-secondary-dark dark:text-secondary-light flex items-center justify-between shadow-2xs">
           <span>{toastMessage}</span>
-          <span className="text-[10px] font-mono uppercase">OK</span>
+          <span className="text-[10px] font-mono uppercase">{t("OK")}</span>
         </div>)}
       {toastError && (<div className="p-3 rounded text-xs bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 text-primary-dark dark:text-primary-light flex items-center justify-between shadow-2xs">
           <span>{toastError}</span>
-          <span className="text-[10px] font-mono uppercase">ERROR</span>
+          <span className="text-[10px] font-mono uppercase">{t("ERROR")}</span>
         </div>)}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Enrolled</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Enrolled")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{totalMembers}</span>
-            <span className="text-[10px] font-medium text-slate-500">Student Members</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Student Members")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Active Status</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Active Status")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">{activeMembers}</span>
-            <span className="text-[10px] font-medium text-secondary">Active</span>
+            <span className="text-[10px] font-medium text-secondary">{t("Active")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Chat Authorized</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Chat Authorized")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary font-mono">{chatMembers}</span>
-            <span className="text-[10px] font-medium text-primary">Live Chat Access</span>
+            <span className="text-[10px] font-medium text-primary">{t("Live Chat Access")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Executive Board</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Executive Board")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{execMembers}</span>
-            <span className="text-[10px] font-medium text-slate-500">Officers</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Officers")}</span>
           </div>
         </div>
       </div>
@@ -340,20 +342,18 @@ export default function ClubMembersPage() {
               </p>
             </div>
             <button onClick={closeForm} className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
-              Cancel
-            </button>
+              {t("Cancel")}</button>
           </div>
 
           <form onSubmit={handleSaveMember} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-3 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Target Club *
-                </label>
+                  {t("Target Club")}{" *"}</label>
                 {editingMember ? (<p className="text-xs font-medium text-slate-900 dark:text-white py-1.5 px-2 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
                     {editingMember.club_name}
                   </p>) : (<select required value={formClubId} onChange={(e: any) => setFormClubId(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
-                    <option value="">Select Target Club...</option>
+                    <option value="">{t("Select Target Club...")}</option>
                     {clubs.map((c: any) => (<option key={c.id} value={c.id}>
                         {c.name}
                       </option>))}
@@ -362,25 +362,23 @@ export default function ClubMembersPage() {
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Role / Position
-                </label>
+                  {t("Role / Position")}</label>
                 <select value={formRole} onChange={(e: any) => setFormRole(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
-                  <option value="member">General Member</option>
-                  <option value="executive">Executive Member</option>
-                  <option value="president">Club President</option>
-                  <option value="general_secretary">General Secretary</option>
-                  <option value="treasurer">Treasurer</option>
+                  <option value="member">{t("General Member")}</option>
+                  <option value="executive">{t("Executive Member")}</option>
+                  <option value="president">{t("Club President")}</option>
+                  <option value="general_secretary">{t("General Secretary")}</option>
+                  <option value="treasurer">{t("Treasurer")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Enrollment Status
-                </label>
+                  {t("Enrollment Status")}</label>
                 <select value={formStatus} onChange={(e: any) => setFormStatus(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
-                  <option value="active">Active</option>
-                  <option value="pending">Pending</option>
-                  <option value="inactive">Inactive</option>
+                  <option value="active">{t("Active")}</option>
+                  <option value="pending">{t("Pending")}</option>
+                  <option value="inactive">{t("Inactive")}</option>
                 </select>
               </div>
 
@@ -388,8 +386,7 @@ export default function ClubMembersPage() {
                 <div className="flex items-center gap-2 py-1.5">
                   <input type="checkbox" id="formCanChat" checked={formCanChat} onChange={(e: any) => setFormCanChat(e.target.checked)} className="rounded border-slate-300 text-primary focus:ring-primary cursor-pointer"/>
                   <label htmlFor="formCanChat" className="text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer">
-                    Grant Live Chat Access
-                  </label>
+                    {t("Grant Live Chat Access")}</label>
                 </div>
               </div>
             </div>
@@ -398,18 +395,16 @@ export default function ClubMembersPage() {
                 <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded p-3 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                      Candidate Student Filters
-                    </span>
+                      {t("Candidate Student Filters")}</span>
                     <span className="text-[10px] text-slate-500 font-mono">
-                      {candidateStudents.length} candidate(s) loaded
-                    </span>
+                      {candidateStudents.length} {t("candidate(s) loaded")}</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     <div>
-                      <label className="block text-[10px] font-medium text-slate-500 mb-0.5">Department</label>
+                      <label className="block text-[10px] font-medium text-slate-500 mb-0.5">{t("Department")}</label>
                       <select value={candidateDept} onChange={(e: any) => setCandidateDept(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-                        <option value="all">All Departments</option>
+                        <option value="all">{t("All Departments")}</option>
                         {departments.map((d: any) => (<option key={d.id} value={d.id}>
                             {d.name}
                           </option>))}
@@ -417,9 +412,9 @@ export default function ClubMembersPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-medium text-slate-500 mb-0.5">Class</label>
+                      <label className="block text-[10px] font-medium text-slate-500 mb-0.5">{t("Class")}</label>
                       <select value={candidateClass} onChange={(e: any) => setCandidateClass(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-                        <option value="all">All Classes</option>
+                        <option value="all">{t("All Classes")}</option>
                         {filteredCandidateClasses.map((c: any) => (<option key={c.id} value={c.id}>
                             {c.name}
                           </option>))}
@@ -427,21 +422,20 @@ export default function ClubMembersPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-medium text-slate-500 mb-0.5">Registration Number</label>
+                      <label className="block text-[10px] font-medium text-slate-500 mb-0.5">{t("Registration Number")}</label>
                       <input type="text" value={candidateRegNo} onChange={(e: any) => setCandidateRegNo(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary font-mono"/>
                     </div>
 
                     <div className="flex items-end gap-1.5">
                       <div className="flex-1">
-                        <label className="block text-[10px] font-medium text-slate-500 mb-0.5">Name / Roll No</label>
+                        <label className="block text-[10px] font-medium text-slate-500 mb-0.5">{t("Name / Roll No")}</label>
                         <input type="text" value={candidateKeyword} onChange={(e: any) => setCandidateKeyword(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
                       </div>
                       <button type="button" onClick={handleSearchCandidates} disabled={searchingCandidates} className="px-3 py-1.5 rounded text-xs font-medium bg-slate-900 dark:bg-slate-700 text-white hover:bg-slate-800 cursor-pointer transition whitespace-nowrap">
                         {searchingCandidates ? 'Searching...' : 'Filter'}
                       </button>
-                      <button type="button" onClick={handleResetCandidateFilters} className="px-2 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Reset Filters">
-                        Reset
-                      </button>
+                      <button type="button" onClick={handleResetCandidateFilters} className="px-2 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title={t("Reset Filters")}>
+                        {t("Reset")}</button>
                     </div>
                   </div>
                 </div>
@@ -460,18 +454,15 @@ export default function ClubMembersPage() {
 
                     <div className="flex items-center gap-2">
                       {selectedStudentIds.length > 0 && (<button type="button" onClick={() => setSelectedStudentIds([])} className="text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
-                          Deselect All
-                        </button>)}
+                          {t("Deselect All")}</button>)}
                       <span className="text-[11px] text-slate-400">
-                        Showing {candidateStudents.length} candidate students
-                      </span>
+                        {t("Showing")}{' '}{candidateStudents.length} {t("candidate students")}</span>
                     </div>
                   </div>
 
                   <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-xs bg-white dark:bg-slate-900">
                     {candidateStudents.length === 0 ? (<div className="p-6 text-center text-slate-400 text-xs">
-                        No candidate students found matching the selected department, class, or registration number.
-                      </div>) : (candidateStudents.map((stu: any) => {
+                        {t("No candidate students found matching the selected department, class, or registration number.")}</div>) : (candidateStudents.map((stu: any) => {
                     const isSelected = selectedStudentIds.includes(stu.id);
                     return (<div key={stu.id} onClick={() => handleToggleSelectStudent(stu.id)} className={`flex items-center justify-between px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition ${isSelected ? 'bg-primary/5 dark:bg-primary/10' : ''}`}>
                             <div className="flex items-center gap-3">
@@ -482,9 +473,9 @@ export default function ClubMembersPage() {
                                 </p>
                                 <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
                                   <span className="font-mono font-medium text-primary">
-                                    Reg: {stu.registration_no}
+                                    {t("Reg")}{":"}{' '}{stu.registration_no}
                                   </span>
-                                  {stu.roll_no && <span>Roll: {stu.roll_no}</span>}
+                                  {stu.roll_no && <span>{t("Roll")}{":"}{' '}{stu.roll_no}</span>}
                                   {stu.department_name && <span>• {stu.department_name}</span>}
                                   {stu.class_name && <span>• {stu.class_name}</span>}
                                 </div>
@@ -493,10 +484,8 @@ export default function ClubMembersPage() {
 
                             <div>
                               {stu.is_already_member ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-primary/10 text-primary-dark border border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30">
-                                  Already in Club
-                                </span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-slate-50 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400">
-                                  Eligible
-                                </span>)}
+                                  {t("Already in Club")}</span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-slate-50 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400">
+                                  {t("Eligible")}</span>)}
                             </div>
                           </div>);
                 }))}
@@ -507,14 +496,13 @@ export default function ClubMembersPage() {
             <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
               <span className="text-xs text-slate-500">
                 {!editingMember && (<span>
-                    Selected: <strong className="text-slate-900 dark:text-white">{selectedStudentIds.length}</strong> student(s)
+                    {t("Selected")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{selectedStudentIds.length}</strong> student(s)
                   </span>)}
               </span>
 
               <div className="flex items-center gap-2">
                 <button type="button" onClick={closeForm} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting || (!editingMember && selectedStudentIds.length === 0)} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer transition disabled:opacity-50">
                   {submitting
                 ? 'Saving...'
@@ -530,41 +518,39 @@ export default function ClubMembersPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
-            <input type="text" placeholder="Search member name, student reg or position..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+            <input type="text" placeholder={t("Search member name, student reg or position...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
             <button type="submit" className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">
-              Filter
-            </button>
+              {t("Filter")}</button>
           </form>
 
           <div className="flex items-center gap-2 flex-wrap">
             <select value={selectedClub} onChange={(e: any) => setSelectedClub(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Clubs</option>
+              <option value="all">{t("All Clubs")}</option>
               {clubs.map((c: any) => (<option key={c.id} value={c.id}>
                   {c.name}
                 </option>))}
             </select>
 
             <select value={selectedRole} onChange={(e: any) => setSelectedRole(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Roles</option>
-              <option value="member">General Member</option>
-              <option value="executive">Executive</option>
-              <option value="president">President</option>
-              <option value="general_secretary">Secretary</option>
-              <option value="treasurer">Treasurer</option>
+              <option value="all">{t("All Roles")}</option>
+              <option value="member">{t("General Member")}</option>
+              <option value="executive">{t("Executive")}</option>
+              <option value="president">{t("President")}</option>
+              <option value="general_secretary">{t("Secretary")}</option>
+              <option value="treasurer">{t("Treasurer")}</option>
             </select>
 
             <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="pending">Pending</option>
-              <option value="inactive">Inactive</option>
+              <option value="all">{t("All Status")}</option>
+              <option value="active">{t("Active")}</option>
+              <option value="pending">{t("Pending")}</option>
+              <option value="inactive">{t("Inactive")}</option>
             </select>
 
             <button onClick={() => setChatOnly(!chatOnly)} className={`px-2.5 py-1.5 rounded text-xs border cursor-pointer transition ${chatOnly
             ? 'bg-primary text-white border-primary'
             : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
-              Chat Access Only
-            </button>
+              {t("Chat Access Only")}</button>
 
             <button onClick={isFormOpen ? closeForm : openAddForm} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer transition whitespace-nowrap">
               {isFormOpen ? 'Close Panel' : '+ Enroll Members'}
@@ -576,24 +562,22 @@ export default function ClubMembersPage() {
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="px-3 py-2">Student Identity</th>
-                <th className="px-3 py-2">Club Name</th>
-                <th className="px-3 py-2">Department / Class</th>
-                <th className="px-3 py-2">Role & Position</th>
-                <th className="px-3 py-2">Chat Room Access</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2 text-right">Actions</th>
+                <th className="px-3 py-2">{t("Student Identity")}</th>
+                <th className="px-3 py-2">{t("Club Name")}</th>
+                <th className="px-3 py-2">{t("Department / Class")}</th>
+                <th className="px-3 py-2">{t("Role & Position")}</th>
+                <th className="px-3 py-2">{t("Chat Room Access")}</th>
+                <th className="px-3 py-2">{t("Status")}</th>
+                <th className="px-3 py-2 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
               {loading ? (<tr>
                   <td colSpan={7} className="px-3 py-8 text-center text-slate-400">
-                    Loading club members directory...
-                  </td>
+                    {t("Loading club members directory...")}</td>
                 </tr>) : members.length === 0 ? (<tr>
                   <td colSpan={7} className="px-3 py-8 text-center text-slate-400">
-                    No club members enrolled yet. Click &quot;+ Enroll Members&quot; to filter students by department, class, or registration number and enroll them.
-                  </td>
+                    {t("No club members enrolled yet. Click \"+ Enroll Members\" to filter students by department, class, or registration number and enroll them.")}</td>
                 </tr>) : (members.map((item: any) => (<tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
@@ -603,7 +587,7 @@ export default function ClubMembersPage() {
                         <div>
                           <p className="font-medium text-slate-900 dark:text-white leading-tight">{item.student_name}</p>
                           <p className="text-[10px] text-primary font-mono mt-0.5">
-                            Reg: {item.registration_no || '—'} {item.roll_no ? `| Roll: ${item.roll_no}` : ''}
+                            {t("Reg")}{":"}{' '}{item.registration_no || '—'} {item.roll_no ? `| Roll: ${item.roll_no}` : ''}
                           </p>
                         </div>
                       </div>
@@ -616,7 +600,7 @@ export default function ClubMembersPage() {
 
                     <td className="px-3 py-2 text-slate-600 dark:text-slate-400">
                       <span>{[item.department_name, item.class_name].filter(Boolean).join(' • ') || 'General'}</span>
-                      {item.section_name && <span className="text-[10px] text-slate-400 block">Sec: {item.section_name}</span>}
+                      {item.section_name && <span className="text-[10px] text-slate-400 block">{t("Sec")}{":"}{' '}{item.section_name}</span>}
                     </td>
 
                     <td className="px-3 py-2">
@@ -632,7 +616,7 @@ export default function ClubMembersPage() {
                     <td className="px-3 py-2">
                       <button onClick={() => handleQuickToggleChat(item)} className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border cursor-pointer transition ${item.can_access_chat
                 ? 'bg-secondary/15 text-secondary-dark border-secondary/25 dark:text-secondary-light hover:bg-secondary/25'
-                : 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-100'}`} title="Click to toggle live chat permissions">
+                : 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-100'}`} title={t("Click to toggle live chat permissions")}>
                         {item.can_access_chat ? 'Authorized' : 'Restricted'}
                       </button>
                     </td>
@@ -649,18 +633,17 @@ export default function ClubMembersPage() {
 
                     <td className="px-3 py-2 text-right space-x-1 whitespace-nowrap">
                       {confirmDeleteId === item.id ? (<div className="inline-flex items-center gap-1.5">
-                          <span className="text-[10px] text-primary font-semibold">Confirm?</span>
+                          <span className="text-[10px] text-primary font-semibold">{t("Confirm?")}</span>
                           <button onClick={() => handleDeleteMember(item.id)} disabled={deletingId === item.id} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer transition disabled:opacity-50">
                             {deletingId === item.id ? '...' : 'Yes'}
                           </button>
                           <button onClick={() => setConfirmDeleteId(null)} className="px-2 py-0.5 rounded text-[10px] border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                            No
-                          </button>
+                            {t("No")}</button>
                         </div>) : (<>
-                          <button onClick={() => openEditForm(item)} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer inline-flex items-center" title="Edit Role & Permissions">
+                          <button onClick={() => openEditForm(item)} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer inline-flex items-center" title={t("Edit Role & Permissions")}>
                             <FiEdit2 className="text-xs"/>
                           </button>
-                          <button onClick={() => setConfirmDeleteId(item.id)} className="p-1 rounded text-primary hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer inline-flex items-center" title="Remove Member">
+                          <button onClick={() => setConfirmDeleteId(item.id)} className="p-1 rounded text-primary hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer inline-flex items-center" title={t("Remove Member")}>
                             <FiTrash2 className="text-xs"/>
                           </button>
                         </>)}

@@ -4,7 +4,9 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 export default function StudentMeritMigrationPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<any>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
@@ -156,33 +158,29 @@ export default function StudentMeritMigrationPage() {
     return (<div className="w-full space-y-4">
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
         <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
-          Merit-Based Student Migration
-        </h1>
+          {t("Merit-Based Student Migration")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Filter by configured academic hierarchy to review merit ranking order and promote students.
-        </p>
+          {t("Filter by configured academic hierarchy to review merit ranking order and promote students.")}</p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title="Merit Roster Filter" description="Select configured hierarchy filters to inspect academic merit standings"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title={t("Merit Roster Filter")} description="Select configured hierarchy filters to inspect academic merit standings"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState title="Select Academic Filters to View Merit Roster" description="Choose configured academic filters above and click 'View Data' to load the merit-ranked student roster."/>) : (<div className="space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState title={t("Select Academic Filters to View Merit Roster")} description="Choose configured academic filters above and click 'View Data' to load the merit-ranked student roster."/>) : (<div className="space-y-4">
           {permissions?.canEdit !== false && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                Merit Placement Destination
-              </h3>
+                {t("Merit Placement Destination")}</h3>
               <p className="text-[11px] text-slate-500">
-                Choose the target promotion academic fields for selected students
-              </p>
+                {t("Choose the target promotion academic fields for selected students")}</p>
             </div>
 
             <form onSubmit={handleMigrate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
               {academicConfig?.use_department && (<div>
                 <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                  Target {labels.department}
+                  {t("Target")}{' '}{labels.department}
                 </label>
                 <select value={targetDepartmentId} onChange={(e: any) => setTargetDepartmentId(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                  <option value="">Keep Current {labels.department}</option>
+                  <option value="">{t("Keep Current")}{' '}{labels.department}</option>
                   {allDepartments.map((d: any) => (<option key={d.id} value={d.id}>
                       {d.name} {d.code ? `(${d.code})` : ''}
                     </option>))}
@@ -191,10 +189,10 @@ export default function StudentMeritMigrationPage() {
 
               {academicConfig?.use_session && (<div>
                 <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                  Target {labels.session}
+                  {t("Target")}{' '}{labels.session}
                 </label>
                 <select value={targetSessionId} onChange={(e: any) => setTargetSessionId(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                  <option value="">Keep Current {labels.session}</option>
+                  <option value="">{t("Keep Current")}{' '}{labels.session}</option>
                   {allSessions.map((ses: any) => (<option key={ses.id} value={ses.id}>
                       {ses.name} {ses.status === 'active' ? '(Active)' : ''}
                     </option>))}
@@ -203,10 +201,10 @@ export default function StudentMeritMigrationPage() {
 
               {academicConfig?.use_semester && (<div>
                 <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                  Target {labels.semester || 'Semester'}
+                  {t("Target")}{' '}{labels.semester || 'Semester'}
                 </label>
                 <select value={targetSemesterId} onChange={(e: any) => setTargetSemesterId(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                  <option value="">Keep Current {labels.semester || 'Semester'}</option>
+                  <option value="">{t("Keep Current")}{' '}{labels.semester || 'Semester'}</option>
                   {allSemesters.map((sem: any) => (<option key={sem.id} value={sem.id}>
                       {sem.name} {sem.status === 'active' ? '(Active)' : ''}
                     </option>))}
@@ -215,10 +213,10 @@ export default function StudentMeritMigrationPage() {
 
               {academicConfig?.use_class && (<div>
                 <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                  Target {labels.class}
+                  {t("Target")}{' '}{labels.class}
                 </label>
                 <select value={targetClassId} onChange={(e: any) => setTargetClassId(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                  <option value="">Keep Current {labels.class}</option>
+                  <option value="">{t("Keep Current")}{' '}{labels.class}</option>
                   {allClasses.map((cls: any) => (<option key={cls.id} value={cls.id}>
                       {cls.name} {cls.code ? `(${cls.code})` : ''}
                     </option>))}
@@ -227,10 +225,10 @@ export default function StudentMeritMigrationPage() {
 
               {academicConfig?.use_section && (<div>
                 <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                  Target {labels.section}
+                  {t("Target")}{' '}{labels.section}
                 </label>
                 <select value={targetSectionId} onChange={(e: any) => setTargetSectionId(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                  <option value="">Keep / Unassigned {labels.section}</option>
+                  <option value="">{t("Keep / Unassigned")}{' '}{labels.section}</option>
                   {allSections.map((sec: any) => (<option key={sec.id} value={sec.id}>
                       {sec.name}
                     </option>))}
@@ -248,7 +246,7 @@ export default function StudentMeritMigrationPage() {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3">
             <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-100 dark:border-slate-800">
               <span className="font-semibold text-slate-800 dark:text-slate-200">
-                Merit Standing Table ({students.length} students in {activeRosterLabel})
+                Merit Standing Table ({students.length} {t("students in")}{' '}{activeRosterLabel})
               </span>
               <span className="text-slate-500 text-[11px]">
                 {selectedIds.length} students selected for merit promotion
@@ -256,18 +254,17 @@ export default function StudentMeritMigrationPage() {
             </div>
 
             {students.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400">
-                No students found in source roster.
-              </div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
+                {t("No students found in source roster.")}</div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
                 <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                   <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
                     <tr>
-                      <th className="px-3 py-2.5 w-8">Select</th>
-                      <th className="px-3 py-2.5">Merit Rank</th>
-                      <th className="px-3 py-2.5">Roll No</th>
-                      <th className="px-3 py-2.5">Reg No</th>
-                      <th className="px-3 py-2.5">Student Name</th>
-                      <th className="px-3 py-2.5">Academic Scope</th>
-                      <th className="px-3 py-2.5">Status</th>
+                      <th className="px-3 py-2.5 w-8">{t("Select")}</th>
+                      <th className="px-3 py-2.5">{t("Merit Rank")}</th>
+                      <th className="px-3 py-2.5">{t("Roll No")}</th>
+                      <th className="px-3 py-2.5">{t("Reg No")}</th>
+                      <th className="px-3 py-2.5">{t("Student Name")}</th>
+                      <th className="px-3 py-2.5">{t("Academic Scope")}</th>
+                      <th className="px-3 py-2.5">{t("Status")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -287,15 +284,14 @@ export default function StudentMeritMigrationPage() {
                           {s.registration_no}
                         </td>
                         <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
-                          {s.name || <span className="text-slate-400 italic">Unnamed</span>}
+                          {s.name || <span className="text-slate-400 italic">{t("Unnamed")}</span>}
                         </td>
                         <td className="px-3 py-2 text-slate-600 dark:text-slate-400">
                           {formatScopeCell(s)}
                         </td>
                         <td className="px-3 py-2">
                           <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20 font-medium">
-                            Eligible
-                          </span>
+                            {t("Eligible")}</span>
                         </td>
                       </tr>))}
                   </tbody>

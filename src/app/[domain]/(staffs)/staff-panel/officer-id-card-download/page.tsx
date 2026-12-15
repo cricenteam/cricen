@@ -6,7 +6,9 @@ import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw, FiDownload, FiCheck, FiShield, FiUser } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 export default function OfficerIdCardDownloadPage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [activeTab, setActiveTab] = useState<any>('generate');
     const [loading, setLoading] = useState<any>(false);
@@ -325,11 +327,9 @@ export default function OfficerIdCardDownloadPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800 print:hidden">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Officer ID Card Generation &amp; Registry
-          </h1>
+            {t("Officer ID Card Generation & Registry")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Generate high-resolution administrative passes, persist issued records in database, and export print files.
-          </p>
+            {t("Generate high-resolution administrative passes, persist issued records in database, and export print files.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -337,32 +337,29 @@ export default function OfficerIdCardDownloadPage() {
             <button type="button" onClick={() => setActiveTab('generate')} className={`px-3 py-1 rounded font-medium transition cursor-pointer ${activeTab === 'generate'
             ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
-              Generate Cards
-            </button>
+              {t("Generate Cards")}</button>
             <button type="button" onClick={() => setActiveTab('archive')} className={`px-3 py-1 rounded font-medium transition cursor-pointer flex items-center gap-1.5 ${activeTab === 'archive'
             ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
-              <FiList /> Issued Officer Registry
-            </button>
+              <FiList /> {t("Issued Officer Registry")}</button>
           </div>
 
           <Link href={tenantUrl('/staff-panel/officer-id-card-templates')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
-            Change Template
-          </Link>
+            {t("Change Template")}</Link>
         </div>
       </div>
 
       {activeTab === 'archive' ? (<div className="space-y-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">Status:</span>
+              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{t("Status")}{":"}</span>
               <select value={archiveStatus} onChange={(e: any) => setArchiveStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
-                <option value="all">All</option>
-                <option value="active">Active</option>
-                <option value="expired">Expired</option>
-                <option value="lost">Lost</option>
-                <option value="revoked">Revoked</option>
-                <option value="reissued">Reissued</option>
+                <option value="all">{t("All")}</option>
+                <option value="active">{t("Active")}</option>
+                <option value="expired">{t("Expired")}</option>
+                <option value="lost">{t("Lost")}</option>
+                <option value="revoked">{t("Revoked")}</option>
+                <option value="reissued">{t("Reissued")}</option>
               </select>
             </div>
 
@@ -371,7 +368,7 @@ export default function OfficerIdCardDownloadPage() {
                 <input type="text" value={archiveSearch} onChange={(e: any) => setArchiveSearch(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 <FiSearch className="absolute left-2.5 top-2.5 text-slate-400 text-xs"/>
               </div>
-              <button type="button" onClick={fetchIssuedArchive} className="p-2 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer" title="Refresh Registry">
+              <button type="button" onClick={fetchIssuedArchive} className="p-2 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer" title={t("Refresh Registry")}>
                 <FiRefreshCw className={loadingArchive ? 'animate-spin' : ''}/>
               </button>
             </div>
@@ -380,19 +377,18 @@ export default function OfficerIdCardDownloadPage() {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
             {loadingArchive ? (<div className="py-16 flex flex-col items-center justify-center gap-2">
                 <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"/>
-                <span className="text-xs text-slate-400">Loading officer cards...</span>
+                <span className="text-xs text-slate-400">{t("Loading officer cards...")}</span>
               </div>) : issuedCards.length === 0 ? (<div className="p-12 text-center text-xs text-slate-400">
-                No issued officer ID cards found. Switch to &quot;Generate Cards&quot; to issue new cards.
-              </div>) : (<div className="overflow-x-auto">
+                {t("No issued officer ID cards found. Switch to \"Generate Cards\" to issue new cards.")}</div>) : (<div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                   <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider border-b border-slate-200 dark:border-slate-800">
                     <tr>
-                      <th className="px-3.5 py-2.5">Card Number</th>
-                      <th className="px-3.5 py-2.5">Officer</th>
-                      <th className="px-3.5 py-2.5">Department &amp; Designation</th>
-                      <th className="px-3.5 py-2.5">Issue &amp; Expiry</th>
-                      <th className="px-3.5 py-2.5">Status</th>
-                      <th className="px-3.5 py-2.5 text-right">Actions</th>
+                      <th className="px-3.5 py-2.5">{t("Card Number")}</th>
+                      <th className="px-3.5 py-2.5">{t("Officer")}</th>
+                      <th className="px-3.5 py-2.5">{t("Department & Designation")}</th>
+                      <th className="px-3.5 py-2.5">{t("Issue & Expiry")}</th>
+                      <th className="px-3.5 py-2.5">{t("Status")}</th>
+                      <th className="px-3.5 py-2.5 text-right">{t("Actions")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
@@ -427,10 +423,10 @@ export default function OfficerIdCardDownloadPage() {
                         </td>
                         <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">
                           <div>
-                            Issued: {card.issue_date ? new Date(card.issue_date).toLocaleDateString() : '-'}
+                            {t("Issued")}{":"}{' '}{card.issue_date ? new Date(card.issue_date).toLocaleDateString() : '-'}
                           </div>
                           <div className="text-[10px] text-slate-400">
-                            Valid: {card.valid_upto || (card.expiry_date ? new Date(card.expiry_date).toLocaleDateString() : 'Dec 2028')}
+                            {t("Valid")}{":"}{' '}{card.valid_upto || (card.expiry_date ? new Date(card.expiry_date).toLocaleDateString() : 'Dec 2028')}
                           </div>
                         </td>
                         <td className="px-3.5 py-2.5">
@@ -439,15 +435,15 @@ export default function OfficerIdCardDownloadPage() {
                         : card.card_status === 'expired'
                             ? 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'
                             : 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'}`}>
-                            <option value="active">Active</option>
-                            <option value="expired">Expired</option>
-                            <option value="lost">Lost</option>
-                            <option value="revoked">Revoked</option>
-                            <option value="reissued">Reissued</option>
+                            <option value="active">{t("Active")}</option>
+                            <option value="expired">{t("Expired")}</option>
+                            <option value="lost">{t("Lost")}</option>
+                            <option value="revoked">{t("Revoked")}</option>
+                            <option value="reissued">{t("Reissued")}</option>
                           </select>
                         </td>
                         <td className="px-3.5 py-2.5 text-right">
-                          <button type="button" onClick={() => handleDeleteIssuedOfficerCard(card.id)} className="text-primary hover:text-primary-dark p-1.5 rounded hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer" title="Delete Record">
+                          <button type="button" onClick={() => handleDeleteIssuedOfficerCard(card.id)} className="text-primary hover:text-primary-dark p-1.5 rounded hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer" title={t("Delete Record")}>
                             <FiTrash2 />
                           </button>
                         </td>
@@ -465,7 +461,7 @@ export default function OfficerIdCardDownloadPage() {
               </div>
 
               <select value={selectedDept} onChange={(e: any) => setSelectedDept(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
-                <option value="all">All Departments</option>
+                <option value="all">{t("All Departments")}</option>
                 {departments.map((d: any) => (<option key={d} value={d}>
                     {d}
                   </option>))}
@@ -482,13 +478,11 @@ export default function OfficerIdCardDownloadPage() {
                 <button type="button" onClick={() => setCardSideView('front')} className={`px-2.5 py-1 rounded font-medium transition cursor-pointer ${cardSideView === 'front'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
-                  Front Only
-                </button>
+                  {t("Front Only")}</button>
                 <button type="button" onClick={() => setCardSideView('back')} className={`px-2.5 py-1 rounded font-medium transition cursor-pointer ${cardSideView === 'back'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
-                  Back Only
-                </button>
+                  {t("Back Only")}</button>
               </div>
 
               <button type="button" onClick={toggleSelectAll} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
@@ -513,8 +507,7 @@ export default function OfficerIdCardDownloadPage() {
                     {cardData ? (<>
                         {(cardSideView === 'both' || cardSideView === 'front') && (<div className="flex flex-col items-center gap-1.5">
                             {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
-                                Front Side
-                              </span>)}
+                                {t("Front Side")}</span>)}
                             <div ref={(el: any) => {
                                 cardFrontRefs.current[o.id] = el;
                             }} className="rounded overflow-hidden shadow-xs bg-white text-slate-900 border border-slate-200 dark:border-slate-800" style={{
@@ -528,8 +521,7 @@ export default function OfficerIdCardDownloadPage() {
 
                         {(cardSideView === 'both' || cardSideView === 'back') && (<div className="flex flex-col items-center gap-1.5">
                             {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
-                                Back Side
-                              </span>)}
+                                {t("Back Side")}</span>)}
                             <div ref={(el: any) => {
                                 cardBackRefs.current[o.id] = el;
                             }} className="rounded overflow-hidden shadow-xs bg-white text-slate-900 border border-slate-200 dark:border-slate-800" style={{
@@ -543,8 +535,7 @@ export default function OfficerIdCardDownloadPage() {
                       </>) : (<>
                         {(cardSideView === 'both' || cardSideView === 'front') && (<div className="flex flex-col items-center gap-1.5">
                             {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
-                                Front Side
-                              </span>)}
+                                {t("Front Side")}</span>)}
                             <div ref={(el: any) => {
                                 cardFrontRefs.current[o.id] = el;
                             }} className="rounded overflow-hidden shadow-xs bg-white text-slate-900 border border-slate-200 dark:border-slate-800" style={{
@@ -570,12 +561,11 @@ export default function OfficerIdCardDownloadPage() {
                                     <div style={{ fontSize: '10px', fontWeight: '700', letterSpacing: '0.2px', textTransform: 'uppercase' }}>
                                       {website?.name || 'CAMPUS PORTAL'}
                                     </div>
-                                    <div style={{ fontSize: '7px', opacity: 0.8 }}>OFFICIAL IDENTITY CARD</div>
+                                    <div style={{ fontSize: '7px', opacity: 0.8 }}>{t("OFFICIAL IDENTITY CARD")}</div>
                                   </div>
                                 </div>
                                 <span style={{ fontSize: '7px', background: 'rgba(255,255,255,0.2)', padding: '2px 5px', borderRadius: '4px', textTransform: 'uppercase', fontWeight: '700' }}>
-                                  STAFF
-                                </span>
+                                  {t("STAFF")}</span>
                               </div>
 
                               <div style={{ flex: 1, display: 'flex', padding: '8px 10px', gap: '10px', alignItems: 'center', background: '#f8fafc' }}>
@@ -593,23 +583,23 @@ export default function OfficerIdCardDownloadPage() {
                                     {o.designation || 'Administrative Officer'}
                                   </div>
                                   <div style={{ fontSize: '8px', color: '#64748b', marginTop: '1px' }}>
-                                    Dept: <b>{o.department || 'General'}</b>
+                                    {t("Dept")}{":"}{' '}<b>{o.department || 'General'}</b>
                                   </div>
                                   <div style={{ fontSize: '7px', color: '#64748b', marginTop: '2px' }}>
-                                    ID: <b style={{ color: '#0f172a' }}>OFF-{String(o.id).padStart(4, '0')}</b>
+                                    {t("ID")}{":"}{' '}<b style={{ color: '#0f172a' }}>{t("OFF")}{"-"}{String(o.id).padStart(4, '0')}</b>
                                   </div>
                                   <div style={{ fontSize: '7px', color: '#64748b' }}>
-                                    Phone: {o.phone || '-'}
+                                    {t("Phone")}{":"}{' '}{o.phone || '-'}
                                   </div>
                                 </div>
                               </div>
 
                               <div style={{ padding: '4px 10px', background: '#ffffff', borderTop: '1px dashed #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                 <div style={{ fontSize: '7px', color: '#64748b' }}>
-                                  Valid Thru: <b>Dec 2028</b>
+                                  {t("Valid Thru")}{":"}{' '}<b>{t("Dec 2028")}</b>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                                  <span style={{ fontSize: '6px', color: '#94a3b8', textTransform: 'uppercase' }}>Verified</span>
+                                  <span style={{ fontSize: '6px', color: '#94a3b8', textTransform: 'uppercase' }}>{t("Verified")}</span>
                                   <div style={{ width: '40px', height: '8px', background: 'repeating-linear-gradient(90deg, #000, #000 1px, transparent 1px, transparent 3px)' }}/>
                                 </div>
                               </div>
@@ -618,8 +608,7 @@ export default function OfficerIdCardDownloadPage() {
 
                         {(cardSideView === 'both' || cardSideView === 'back') && (<div className="flex flex-col items-center gap-1.5">
                             {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
-                                Back Side
-                              </span>)}
+                                {t("Back Side")}</span>)}
                             <div ref={(el: any) => {
                                 cardBackRefs.current[o.id] = el;
                             }} className="rounded overflow-hidden shadow-xs bg-white text-slate-900 border border-slate-200 dark:border-slate-800" style={{
@@ -634,22 +623,21 @@ export default function OfficerIdCardDownloadPage() {
                                 background: '#f8fafc',
                             }}>
                               <div style={{ fontSize: '8px', color: '#475569', lineHeight: '1.4' }}>
-                                <b>TERMS &amp; CONDITIONS:</b>
+                                <b>{t("TERMS & CONDITIONS")}{":"}</b>
                                 <br />
-                                1. This card is non-transferable and property of {website?.name || 'Institution'}.
+                                {t("1. This card is non-transferable and property of")}{' '}{website?.name || 'Institution'}.
                                 <br />
-                                2. If found, please return to Admin Office.
-                                <br />
-                                3. Emergency: {o.phone || website?.phone || '+880 2 000000'}
+                                {t("2. If found, please return to Admin Office.")}<br />
+                                {t("3. Emergency")}{":"}{' '}{o.phone || website?.phone || '+880 2 000000'}
                               </div>
                               <div style={{ borderTop: '1px solid #cbd5e1', paddingTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                                 <div>
-                                  <div style={{ fontSize: '7px', color: '#64748b' }}>Emergency Contact:</div>
+                                  <div style={{ fontSize: '7px', color: '#64748b' }}>{t("Emergency Contact")}{":"}</div>
                                   <div style={{ fontSize: '8px', fontWeight: '600', color: '#0f172a' }}>{website?.phone || '+880 1900-000000'}</div>
                                 </div>
                                 <div style={{ textAlign: 'right' }}>
                                   <div style={{ width: '50px', borderBottom: '1px solid #0f172a', marginBottom: '2px' }}/>
-                                  <div style={{ fontSize: '7px', color: '#64748b', fontWeight: '600' }}>Authorized Signature</div>
+                                  <div style={{ fontSize: '7px', color: '#64748b', fontWeight: '600' }}>{t("Authorized Signature")}</div>
                                 </div>
                               </div>
                             </div>
@@ -661,17 +649,14 @@ export default function OfficerIdCardDownloadPage() {
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input type="checkbox" checked={selectedIds.includes(o.id)} onChange={() => toggleSelect(o.id)} className="rounded border-slate-300 text-primary focus:ring-primary/30 cursor-pointer"/>
                       <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300">
-                        Include
-                      </span>
+                        {t("Include")}</span>
                     </label>
 
                     <div className="flex items-center gap-1">
                       <button type="button" onClick={() => handleDownloadSingleJpeg(o)} className="px-2 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded text-[10px] font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as high-res JPEG`}>
-                        JPEG
-                      </button>
+                        {t("JPEG")}</button>
                       <button type="button" onClick={() => handleDownloadSinglePdf(o)} className="px-2 py-1 bg-primary/10 hover:bg-primary/10 dark:bg-primary/15 dark:hover:bg-primary/15 text-primary-dark dark:text-primary-light rounded text-[10px] font-medium transition-colors cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as print-grade PDF`}>
-                        PDF
-                      </button>
+                        {t("PDF")}</button>
                     </div>
                   </div>
                 </div>);
@@ -679,8 +664,7 @@ export default function OfficerIdCardDownloadPage() {
           </div>
 
           {selectedOfficers.length === 0 && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-8 text-center text-xs text-slate-500">
-              No officers found matching the selected criteria.
-            </div>)}
+              {t("No officers found matching the selected criteria.")}</div>)}
         </div>)}
     </div>);
 }

@@ -6,7 +6,9 @@ import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
 import { useStoredThemeCard } from 'src/component/themes/cardBridge';
+import useTranslation from 'next-translate/useTranslation';
 const NewsCard = ({ news, href, className = '' }: any) => {
+  const { t } = useTranslation('common');
     const { tenantUrl } = useTenantWebsite();
     const themeCard = useThemeCardStyle();
     const storedCard = useStoredThemeCard('news', news, href || (news ? `/news/${news.slug || news.id}` : undefined), className);
@@ -27,7 +29,7 @@ const NewsCard = ({ news, href, className = '' }: any) => {
       <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 gap-2.5">
         <div className="space-y-1.5">
           {newsDate && (<span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-              Published: {newsDate.toLocaleDateString(undefined, { dateStyle: 'medium' })}
+              {t("Published")}{":"}{' '}{newsDate.toLocaleDateString(undefined, { dateStyle: 'medium' })}
             </span>)}
 
           <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug group-hover:text-primary transition-colors line-clamp-2">
@@ -40,7 +42,7 @@ const NewsCard = ({ news, href, className = '' }: any) => {
         </div>
 
         <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-primary">
-          <span>Read Full Article</span>
+          <span>{t("Read Full Article")}</span>
           <span className="font-mono text-xs group-hover:translate-x-1 transition-transform duration-200">&rarr;</span>
         </div>
       </div>

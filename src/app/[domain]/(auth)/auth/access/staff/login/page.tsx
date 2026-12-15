@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { FiEye, FiEyeOff, FiAlertCircle } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 export default function StaffLoginPage() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [step, setStep] = useState<any>('credentials');
@@ -149,10 +151,9 @@ export default function StaffLoginPage() {
       <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-6 sm:p-8 shadow-xs space-y-6">
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
           <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
-            Staff Portal Login
-          </h1>
+            {t("Staff Portal Login")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Log in to access {website?.name || 'institution'} operational desks & management workstations.
+            {t("Log in to access")}{' '}{website?.name || 'institution'} operational desks & management workstations.
           </p>
         </div>
 
@@ -166,17 +167,14 @@ export default function StaffLoginPage() {
         {step === '2fa' ? (<form onSubmit={handleOtpSubmit} className="space-y-4">
             <div className="p-3 bg-primary/5 dark:bg-primary/10 border border-primary/20 rounded text-center space-y-1">
               <span className="text-[10px] font-semibold text-primary uppercase tracking-wider">
-                Two-Factor Security Verification
-              </span>
+                {t("Two-Factor Security Verification")}</span>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                A 6-digit passcode was dispatched to <strong className="text-slate-900 dark:text-white">{maskedTarget || identifier}</strong> via EMAIL.
-              </p>
+                {t("A 6-digit passcode was dispatched to")}{' '}<strong className="text-slate-900 dark:text-white">{maskedTarget || identifier}</strong> {t("via EMAIL.")}</p>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                6-Digit Security Code *
-              </label>
+                {t("6-Digit Security Code")}{" *"}</label>
               <input type="text" required maxLength={6} autoFocus value={twoFactorCode} onChange={(e: any) => setTwoFactorCode(e.target.value.replace(/[^0-9]/g, ''))} disabled={loading} className="w-full text-center px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-base font-mono tracking-widest text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900"/>
             </div>
 
@@ -186,8 +184,7 @@ export default function StaffLoginPage() {
 
             <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
               <button type="button" onClick={() => setStep('credentials')} className="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
-                ← Back to credentials
-              </button>
+                {"← "}{t("Back to credentials")}</button>
 
               <button type="button" onClick={() => handleResendCode(channel)} disabled={resending || cooldown > 0} className="text-primary hover:underline font-semibold cursor-pointer disabled:opacity-50">
                 {cooldown > 0 ? `Resend in ${cooldown}s` : (resending ? 'Sending...' : 'Resend Code')}
@@ -196,19 +193,16 @@ export default function StaffLoginPage() {
           </form>) : (<form onSubmit={(e: any) => handleCredentialsSubmit(e)} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Staff Email Address or Phone Number *
-              </label>
+                {t("Staff Email Address or Phone Number")}{" *"}</label>
               <input type="text" required autoComplete="username" value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-sm text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-colors"/>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  Password *
-                </label>
+                  {t("Password")}{" *"}</label>
                 <Link href={tenantUrl('/auth/access/staff/recovery')} className="text-xs font-medium text-primary hover:underline">
-                  Forgot Password?
-                </Link>
+                  {t("Forgot Password?")}</Link>
               </div>
               <div className="relative">
                 <input type={showPassword ? 'text' : 'password'} required autoComplete="current-password" value={password} onChange={(e: any) => setPassword(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 pr-10 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-sm text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-colors"/>
@@ -225,11 +219,9 @@ export default function StaffLoginPage() {
 
         <div className="pt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
           <Link href={tenantUrl('/auth/access')} className="hover:text-slate-800 dark:hover:text-slate-200">
-            ← Switch Role
-          </Link>
+            {"← "}{t("Switch Role")}</Link>
           <Link href={tenantUrl('/')} className="hover:text-slate-800 dark:hover:text-slate-200">
-            Homepage
-          </Link>
+            {t("Homepage")}</Link>
         </div>
       </div>
     </div>);

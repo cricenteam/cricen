@@ -3,7 +3,9 @@ import React, { useEffect, useState } from 'react';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { printSingleMarkSheet } from 'src/lib/receipts/singleMarkSheet';
+import useTranslation from 'next-translate/useTranslation';
 const ResultsPage = () => {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [data, setData] = useState<any>({ results: [], marks: [], student: {} });
     const [loading, setLoading] = useState<any>(true);
@@ -140,33 +142,28 @@ const ResultsPage = () => {
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Academic Examination Results &amp; Marksheets
-          </h1>
+            {t("Academic Examination Results & Marksheets")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Review certified marks, GPA averages, merit ranks, and print official term transcripts.
-          </p>
+            {t("Review certified marks, GPA averages, merit ranks, and print official term transcripts.")}</p>
         </div>
 
         {currentResult && (<div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={handleDownloadMarksheetJpeg} className="px-3.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium cursor-pointer transition">
-              Download JPEG
-            </button>
+              {t("Download JPEG")}</button>
             <button type="button" onClick={() => printSingleMarkSheet({
                 student: student,
                 exam: { name: currentResult.exam_name, term: currentResult.exam_term },
                 result: { ...currentResult, gpa: currentGpa, status: currentStatus },
                 marks: filteredMarks,
             })} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition">
-              Print / Download PDF
-            </button>
+              {t("Print / Download PDF")}</button>
           </div>)}
       </div>
 
       {results.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-8 text-center space-y-1">
-          <p className="text-xs font-medium text-slate-700 dark:text-slate-300">No Published Results Found</p>
+          <p className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("No Published Results Found")}</p>
           <p className="text-xs text-slate-400">
-            There are no compiled examination results published for your account yet.
-          </p>
+            {t("There are no compiled examination results published for your account yet.")}</p>
         </div>) : (<>
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {results.map((res: any) => {
@@ -181,27 +178,27 @@ const ResultsPage = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-1">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Grade Point Average</span>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("Grade Point Average")}</span>
               <div className="text-xl font-semibold font-mono text-slate-900 dark:text-white">{currentGpa}</div>
-              <p className="text-[11px] text-slate-400">Scale of 5.00</p>
+              <p className="text-[11px] text-slate-400">{t("Scale of 5.00")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-1">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Letter Grade</span>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("Letter Grade")}</span>
               <div className="text-xl font-semibold font-mono text-primary">{currentGrade}</div>
-              <p className="text-[11px] text-slate-400">Evaluation level</p>
+              <p className="text-[11px] text-slate-400">{t("Evaluation level")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-1">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Marks Scored</span>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("Total Marks Scored")}</span>
               <div className="text-xl font-semibold font-mono text-slate-900 dark:text-white">
                 {totalObtainedMarks} <span className="text-xs text-slate-400 font-normal">/ {totalFullMarks}</span>
               </div>
-              <p className="text-[11px] text-slate-400">{overallPercentage}% overall score</p>
+              <p className="text-[11px] text-slate-400">{overallPercentage}{"% "}{t("overall score")}</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-1">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Assessment Status</span>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("Assessment Status")}</span>
               <div className="pt-0.5">
                 <span className={`px-2 py-0.5 rounded text-xs font-medium ${isPassed
                 ? 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:text-secondary-light'
@@ -218,27 +215,25 @@ const ResultsPage = () => {
           <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
             <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Subject-Wise Score Breakdown
-              </h2>
+                {t("Subject-Wise Score Breakdown")}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Detailed marks and grade points obtained in {currentResult?.exam_name}.
+                {t("Detailed marks and grade points obtained in")}{' '}{currentResult?.exam_name}.
               </p>
             </div>
 
             {filteredMarks.length === 0 ? (<div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded">
-                Detailed subject marks have not been uploaded for this assessment yet.
-              </div>) : (<div className="overflow-x-auto">
+                {t("Detailed subject marks have not been uploaded for this assessment yet.")}</div>) : (<div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
-                      <th className="py-2.5 px-3 font-medium">SL</th>
-                      <th className="py-2.5 px-3 font-medium">Subject Name</th>
-                      <th className="py-2.5 px-3 font-medium">Subject Code</th>
-                      <th className="py-2.5 px-3 font-medium">Full Marks</th>
-                      <th className="py-2.5 px-3 font-medium">Pass Marks</th>
-                      <th className="py-2.5 px-3 font-medium">Marks Scored</th>
-                      <th className="py-2.5 px-3 font-medium">Letter Grade</th>
-                      <th className="py-2.5 px-3 font-medium text-right">Grade Point</th>
+                      <th className="py-2.5 px-3 font-medium">{t("SL")}</th>
+                      <th className="py-2.5 px-3 font-medium">{t("Subject Name")}</th>
+                      <th className="py-2.5 px-3 font-medium">{t("Subject Code")}</th>
+                      <th className="py-2.5 px-3 font-medium">{t("Full Marks")}</th>
+                      <th className="py-2.5 px-3 font-medium">{t("Pass Marks")}</th>
+                      <th className="py-2.5 px-3 font-medium">{t("Marks Scored")}</th>
+                      <th className="py-2.5 px-3 font-medium">{t("Letter Grade")}</th>
+                      <th className="py-2.5 px-3 font-medium text-right">{t("Grade Point")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -261,7 +256,7 @@ const ResultsPage = () => {
                             {pass}
                           </td>
                           <td className="py-2.5 px-3 font-mono font-medium text-slate-900 dark:text-white">
-                            {m.is_absent ? (<span className="text-primary font-semibold">Absent</span>) : (<span className={isSubPassed ? 'text-slate-900 dark:text-white' : 'text-primary font-semibold'}>
+                            {m.is_absent ? (<span className="text-primary font-semibold">{t("Absent")}</span>) : (<span className={isSubPassed ? 'text-slate-900 dark:text-white' : 'text-primary font-semibold'}>
                                 {obtained}
                               </span>)}
                           </td>

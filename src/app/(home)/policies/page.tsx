@@ -3,7 +3,9 @@ import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { BiFile, BiSearch, BiTime, BiCheck, BiLoaderAlt, BiCheckShield, BiChevronDown, BiCopy, BiRefresh, } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function PoliciesPage() {
+  const { t } = useTranslation('common');
     const [policies, setPolicies] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [openIndex, setOpenIndex] = useState<any>(0);
@@ -67,24 +69,20 @@ export default function PoliciesPage() {
     return (<div className="w-full min-h-screen bg-slate-50/60 dark:bg-slate-950 py-14 md:py-20 px-4 sm:px-6 lg:px-8 space-y-12">
       <div className="max-w-4xl mx-auto text-center space-y-4">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 shadow-2xs">
-          <BiCheckShield className="text-sm"/> Compliance &amp; Trust Center
-        </div>
+          <BiCheckShield className="text-sm"/> {t("Compliance & Trust Center")}</div>
 
         <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
-          Platform Policies &amp; Legal Terms
-        </h1>
+          {t("Platform Policies & Legal Terms")}</h1>
 
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-          Transparency and security are foundational to our platform. Browse our official policies, terms of service, and compliance agreements below.
-        </p>
+          {t("Transparency and security are foundational to our platform. Browse our official policies, terms of service, and compliance agreements below.")}</p>
 
         <div className="pt-2 max-w-xl mx-auto">
           <div className="relative">
             <BiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-base"/>
             <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full pl-11 pr-10 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-hidden focus:border-primary shadow-xs transition-all"/>
             {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 cursor-pointer">
-                Clear
-              </button>)}
+                {t("Clear")}</button>)}
           </div>
         </div>
       </div>
@@ -94,16 +92,15 @@ export default function PoliciesPage() {
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <BiFile className="text-primary text-xl"/>
-              <span>Official Policies Directory</span>
+              <span>{t("Official Policies Directory")}</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Showing {filteredPolicies.length} published document{filteredPolicies.length === 1 ? '' : 's'}. Click any policy to view its full details.
-            </p>
+              {t("Showing")}{' '}{filteredPolicies.length} {t("published document")}{filteredPolicies.length === 1 ? '' : 's'}{". "}{t("Click any policy to view its full details")}{"."}</p>
           </div>
 
           <button type="button" onClick={fetchPolicies} disabled={loading} className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-900 text-xs font-semibold transition-colors cursor-pointer">
             <BiRefresh className={`text-sm ${loading ? 'animate-spin' : ''}`}/>
-            <span>Refresh</span>
+            <span>{t("Refresh")}</span>
           </button>
         </div>
 
@@ -122,8 +119,7 @@ export default function PoliciesPage() {
                 : 'Legal compliance documentation will appear here soon.'}
             </p>
             {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="mt-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
-                Clear Search Filter
-              </button>)}
+                {t("Clear Search Filter")}</button>)}
           </div>) : (<div className="space-y-4 pt-2">
             {filteredPolicies.map((policy: any, index: any) => {
                 const isOpen = openIndex === index;
@@ -151,7 +147,7 @@ export default function PoliciesPage() {
                         </h3>
                         {formattedDate && (<p className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
                             <BiTime className="text-xs"/>
-                            <span>Updated {formattedDate}</span>
+                            <span>{t("Updated")}{' '}{formattedDate}</span>
                           </p>)}
                       </div>
                     </div>
@@ -165,13 +161,13 @@ export default function PoliciesPage() {
 
                   {isOpen && (<div className="px-5 sm:px-7 pb-6 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-5">
                       <div className="flex justify-end pt-2">
-                        <button type="button" onClick={() => handleCopyText(policy)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition-colors cursor-pointer" title="Copy policy content">
+                        <button type="button" onClick={() => handleCopyText(policy)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition-colors cursor-pointer" title={t("Copy policy content")}>
                           {copiedId === policy.id ? (<>
                               <BiCheck className="text-primary text-base"/>
-                              <span className="text-primary">Copied!</span>
+                              <span className="text-primary">{t("Copied!")}</span>
                             </>) : (<>
                               <BiCopy className="text-sm"/>
-                              <span>Copy Text</span>
+                              <span>{t("Copy Text")}</span>
                             </>)}
                         </button>
                       </div>
@@ -182,11 +178,9 @@ export default function PoliciesPage() {
 
                       <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
                         <p>
-                          By using our platform services, you acknowledge having read and agreed to these terms.
-                        </p>
+                          {t("By using our platform services, you acknowledge having read and agreed to these terms.")}</p>
                         <Link href="/contact" className="text-primary font-semibold hover:underline shrink-0">
-                          Contact Legal Team &rarr;
-                        </Link>
+                          {t("Contact Legal Team")}{" →"}</Link>
                       </div>
                     </div>)}
                 </div>);
@@ -198,15 +192,12 @@ export default function PoliciesPage() {
         <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left shadow-xs">
           <div className="space-y-1">
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-              Need clarification on any compliance clause?
-            </h4>
+              {t("Need clarification on any compliance clause?")}</h4>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Our legal and compliance team is available to assist partner institutions with customized agreements.
-            </p>
+              {t("Our legal and compliance team is available to assist partner institutions with customized agreements.")}</p>
           </div>
           <Link href="/contact" className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-semibold transition-colors shrink-0 shadow-xs">
-            Contact Support
-          </Link>
+            {t("Contact Support")}</Link>
         </div>
       </div>
     </div>);

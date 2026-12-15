@@ -4,7 +4,9 @@ import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function ContactDetailPage({ params }: any) {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const routeParams: any = useParams();
     const resolvedParams = params ? (typeof params.then === 'function' ? use(params) : params) : null;
@@ -186,11 +188,9 @@ export default function ContactDetailPage({ params }: any) {
         return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 text-center space-y-4">
         <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{error || 'Inquiry Not Found'}</h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-          The requested contact message could not be loaded or may have been deleted.
-        </p>
+          {t("The requested contact message could not be loaded or may have been deleted.")}</p>
         <Link href="/developer/contacts" className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer">
-          Back to All Contacts
-        </Link>
+          {t("Back to All Contacts")}</Link>
       </div>);
     }
     const isClosed = String(statusVal).toLowerCase() === 'closed';
@@ -201,18 +201,16 @@ export default function ContactDetailPage({ params }: any) {
                 : 'bg-primary/10 border border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
           <span>{actionNotice.text}</span>
           <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-slate-500 hover:text-slate-700 cursor-pointer">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <Link href="/developer/contacts" className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">
-              Contacts
-            </Link>
+              {t("Contacts")}</Link>
             <span className="text-slate-300 dark:text-slate-700">/</span>
-            <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">Inquiry #{contact.id}</span>
+            <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">{t("Inquiry #")}{contact.id}</span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -224,43 +222,40 @@ export default function ContactDetailPage({ params }: any) {
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Received from <strong className="text-slate-800 dark:text-slate-200 font-medium">{contact.name}</strong> on{' '}
+            {t("Received from")}{' '}<strong className="text-slate-800 dark:text-slate-200 font-medium">{contact.name}</strong> {t("on")}{' '}
             {new Date(contact.created_at).toLocaleString()}
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-medium text-slate-500">Status:</span>
+            <span className="text-xs font-medium text-slate-500">{t("Status")}{":"}</span>
             <select value={statusVal} disabled={statusLoading} onChange={(e: any) => handleStatusChange(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-800 dark:text-slate-100 font-medium focus:outline-none focus:border-slate-800 cursor-pointer">
-              <option value="new">New</option>
-              <option value="read">Read</option>
-              <option value="in_progress">In Progress</option>
-              <option value="replied">Replied</option>
-              <option value="closed">Closed</option>
+              <option value="new">{t("New")}</option>
+              <option value="read">{t("Read")}</option>
+              <option value="in_progress">{t("In Progress")}</option>
+              <option value="replied">{t("Replied")}</option>
+              <option value="closed">{t("Closed")}</option>
             </select>
           </div>
 
           <button type="button" onClick={() => fetchContact(true)} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer">
-            Refresh
-          </button>
+            {t("Refresh")}</button>
 
-          {canDelete && (confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDelete} className="px-2.5 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">Confirm Delete</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="px-2.5 py-1 rounded border border-slate-300 text-slate-600 text-xs cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary text-secondary bg-secondary/10 dark:bg-secondary/90 hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
-              Delete
-            </button>))}
+          {canDelete && (confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDelete} className="px-2.5 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">{t("Confirm Delete")}</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="px-2.5 py-1 rounded border border-slate-300 text-slate-600 text-xs cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary text-secondary bg-secondary/10 dark:bg-secondary/90 hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+              {t("Delete")}</button>))}
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
           <h2 className="text-[10px] font-semibold text-slate-400 uppercase">
-            Sender Information
-          </h2>
+            {t("Sender Information")}</h2>
 
           <div className="space-y-2 text-xs">
             <div>
               <span className="font-semibold text-slate-900 dark:text-slate-100 block">{contact.name}</span>
-              <span className="text-[11px] text-slate-400">Inquiry Sender</span>
+              <span className="text-[11px] text-slate-400">{t("Inquiry Sender")}</span>
             </div>
 
             <div>
@@ -275,14 +270,13 @@ export default function ContactDetailPage({ params }: any) {
 
             {contact.institution && (<div>
                 <span className="text-slate-700 dark:text-slate-300 font-medium">{contact.institution}</span>
-                <span className="text-[11px] text-slate-400 block">Institution / Company</span>
+                <span className="text-[11px] text-slate-400 block">{t("Institution / Company")}</span>
               </div>)}
           </div>
 
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-              Staff Internal Notes
-            </label>
+              {t("Staff Internal Notes")}</label>
             <textarea rows={3} value={adminNotes} onChange={(e: any) => setAdminNotes(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded p-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800 resize-none"/>
             <button type="button" disabled={notesSaving} onClick={handleSaveNotes} className="w-full py-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer">
               {notesSaving ? 'Saving...' : 'Save Internal Note'}
@@ -293,7 +287,7 @@ export default function ContactDetailPage({ params }: any) {
         <div className="md:col-span-2 space-y-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-2">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-xs font-semibold text-slate-800 dark:text-slate-200">Inquiry Message</h2>
+              <h2 className="text-xs font-semibold text-slate-800 dark:text-slate-200">{t("Inquiry Message")}</h2>
               <span className="text-xs text-slate-400">
                 {new Date(contact.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </span>
@@ -309,7 +303,7 @@ export default function ContactDetailPage({ params }: any) {
                 {isClosed ? 'Sent Reply (Closed)' : isReplied ? 'Previous Response / Send Follow-Up' : 'Compose Email Reply'}
               </h3>
               {contact.replied_by_name && (<span className="text-[11px] text-slate-400">
-                  Last reply by: <span className="font-medium text-slate-700 dark:text-slate-300">{contact.replied_by_name}</span>
+                  {t("Last reply by")}{":"}{' '}<span className="font-medium text-slate-700 dark:text-slate-300">{contact.replied_by_name}</span>
                 </span>)}
             </div>
 
@@ -318,19 +312,18 @@ export default function ContactDetailPage({ params }: any) {
                   {contact.reply || 'This contact inquiry has been closed.'}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  This contact inquiry has been replied to and closed. Allowed developers can view this record in read-only mode.
-                </p>
+                  {t("This contact inquiry has been replied to and closed. Allowed developers can view this record in read-only mode.")}</p>
               </div>) : (<form onSubmit={handleSendReply} className="space-y-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Email Message to {contact.email}
+                    {t("Email Message to")}{' '}{contact.email}
                   </label>
                   <textarea rows={5} required value={replyText} onChange={(e: any) => setReplyText(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded p-2.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800 resize-none"/>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <span className="text-[11px] text-slate-400">
-                    Automatically sends as: Dear {contact.name || 'Name'}, your message, - Disibin
+                    {t("Automatically sends as: Dear")}{' '}{contact.name || 'Name'}, your message, - Disibin
                   </span>
 
                   <button type="submit" disabled={replySending || !replyText.trim() || !canReply} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-medium transition-colors cursor-pointer">

@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import { FiLayers, FiPlus, FiEdit2, FiTrash2, FiX, FiSearch, FiRefreshCw, FiUploadCloud, FiCheckCircle, FiAlertCircle, FiImage, FiHash, FiExternalLink } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
     loading: () => (<div className="h-36 border border-slate-200 dark:border-slate-800 rounded-lg animate-pulse bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center text-xs text-slate-400">
@@ -26,6 +27,7 @@ const FACILITY_TYPES = [
     'Other Facility'
 ];
 export default function InstitutionalInfrastructurePage() {
+  const { t: __t } = useTranslation('common');
     const { website, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [facilities, setFacilities] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -287,23 +289,20 @@ export default function InstitutionalInfrastructurePage() {
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 tracking-tight">
-              Campus Infrastructure & Facilities
-            </h1>
+              {__t("Campus Infrastructure & Facilities")}</h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
-              Showcase campus complexes, academic laboratories, digital libraries, and sports centers.
-              Upload facility photos to Cloudinary and format details via Tiptap.
-            </p>
+              {__t("Showcase campus complexes, academic laboratories, digital libraries, and sports centers. Upload facility photos to Cloudinary and format details via Tiptap.")}</p>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button type="button" onClick={() => fetchFacilities(true)} disabled={refreshing || loading} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition shadow-xs cursor-pointer disabled:opacity-50" title="Refresh Records">
+            <button type="button" onClick={() => fetchFacilities(true)} disabled={refreshing || loading} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition shadow-xs cursor-pointer disabled:opacity-50" title={__t("Refresh Records")}>
               <FiRefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}/>
-              <span className="hidden sm:inline">Refresh</span>
+              <span className="hidden sm:inline">{__t("Refresh")}</span>
             </button>
 
             <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-xs cursor-pointer active:scale-[0.98]">
               <FiPlus className="w-4 h-4"/>
-              <span>New Facility</span>
+              <span>{__t("New Facility")}</span>
             </button>
           </div>
         </div>
@@ -311,23 +310,22 @@ export default function InstitutionalInfrastructurePage() {
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="sm:col-span-6 relative">
             <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"/>
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search infrastructure facilities..." className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={__t("Search infrastructure facilities...")} className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
             {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer">
-                Clear
-              </button>)}
+                {__t("Clear")}</button>)}
           </div>
 
           <div className="sm:col-span-3">
             <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition">
-              <option value="all">Status: All Records</option>
-              <option value="active">Status: Active Only</option>
-              <option value="inactive">Status: Inactive Only</option>
+              <option value="all">{__t("Status: All Records")}</option>
+              <option value="active">{__t("Status: Active Only")}</option>
+              <option value="inactive">{__t("Status: Inactive Only")}</option>
             </select>
           </div>
 
           <div className="sm:col-span-3">
             <select value={facilityTypeFilter} onChange={(e: any) => setFacilityTypeFilter(e.target.value)} className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition">
-              <option value="all">Facility: All Classifications</option>
+              <option value="all">{__t("Facility: All Classifications")}</option>
               {FACILITY_TYPES.map((t: any) => (<option key={t} value={t}>
                   {t}
                 </option>))}
@@ -342,8 +340,7 @@ export default function InstitutionalInfrastructurePage() {
               <FiAlertCircle className="w-6 h-6"/>
             </div>
             <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-              No facilities found
-            </h3>
+              {__t("No facilities found")}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
               {searchTerm || statusFilter !== 'all' || facilityTypeFilter !== 'all'
                 ? 'No items match your active search filters.'
@@ -351,7 +348,7 @@ export default function InstitutionalInfrastructurePage() {
             </p>
             <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer">
               <FiPlus className="w-3.5 h-3.5"/>
-              <span>Showcase First Facility</span>
+              <span>{__t("Showcase First Facility")}</span>
             </button>
           </div>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
@@ -362,23 +359,17 @@ export default function InstitutionalInfrastructurePage() {
                       #
                     </th>
                     <th scope="col" className="px-4 py-3.5 w-24">
-                      Photo
-                    </th>
+                      {__t("Photo")}</th>
                     <th scope="col" className="px-4 py-3.5">
-                      Facility Title & Details
-                    </th>
+                      {__t("Facility Title & Details")}</th>
                     <th scope="col" className="px-4 py-3.5 w-36">
-                      Classification
-                    </th>
+                      {__t("Classification")}</th>
                     <th scope="col" className="px-4 py-3.5 w-24 text-center">
-                      Order
-                    </th>
+                      {__t("Order")}</th>
                     <th scope="col" className="px-4 py-3.5 w-24 text-center">
-                      Status
-                    </th>
+                      {__t("Status")}</th>
                     <th scope="col" className="px-4 py-3.5 w-28 text-right">
-                      Actions
-                    </th>
+                      {__t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -388,7 +379,7 @@ export default function InstitutionalInfrastructurePage() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        {item.image ? (<a href={item.image} target="_blank" rel="noreferrer" className="block w-14 h-12 rounded-md overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 group relative" title="Click to view full Cloudinary image">
+                        {item.image ? (<a href={item.image} target="_blank" rel="noreferrer" className="block w-14 h-12 rounded-md overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 group relative" title={__t("Click to view full Cloudinary image")}>
                             <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition"/>
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition text-white">
                               <FiExternalLink className="w-3 h-3"/>
@@ -423,21 +414,21 @@ export default function InstitutionalInfrastructurePage() {
                       <td className="px-4 py-3.5 text-center">
                         <button type="button" onClick={() => handleToggleStatus(item)} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition cursor-pointer ${item.is_active
                     ? 'bg-primary/10 text-primary border border-primary/20'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'}`} title="Click to toggle Active status">
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'}`} title={__t("Click to toggle Active status")}>
                           <span className={`w-1.5 h-1.5 rounded-full ${item.is_active ? 'bg-primary' : 'bg-slate-400'}`}/>
                           <span>{item.is_active ? 'Active' : 'Inactive'}</span>
                         </button>
                       </td>
 
                       <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Edit">
+                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title={__t("Edit")}>
                           <FiEdit2 className="w-3.5 h-3.5"/>
                         </button>
 
                         <button type="button" onClick={() => {
                     setFacilityToDelete(item);
                     setDeleteConfirmOpen(true);
-                }} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title="Delete">
+                }} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title={__t("Delete")}>
                           <FiTrash2 className="w-3.5 h-3.5"/>
                         </button>
                       </td>
@@ -459,8 +450,7 @@ export default function InstitutionalInfrastructurePage() {
                       {modalMode === 'create' ? 'Create New Facility' : 'Edit Facility'}
                     </h3>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Showcase infrastructure facilities with Cloudinary imagery and Tiptap descriptions.
-                    </p>
+                      {__t("Showcase infrastructure facilities with Cloudinary imagery and Tiptap descriptions.")}</p>
                   </div>
                 </div>
 
@@ -473,7 +463,7 @@ export default function InstitutionalInfrastructurePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Facility Classification <span className="text-secondary">*</span>
+                      {__t("Facility Classification")}{' '}<span className="text-secondary">*</span>
                     </label>
                     <select value={formFacilityType} onChange={(e: any) => setFormFacilityType(e.target.value)} className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition">
                       {FACILITY_TYPES.map((t: any) => (<option key={t} value={t}>
@@ -484,8 +474,7 @@ export default function InstitutionalInfrastructurePage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Display Order Number
-                    </label>
+                      {__t("Display Order Number")}</label>
                     <div className="relative">
                       <FiHash className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-3.5 h-3.5"/>
                       <input type="number" value={formOrderNo} onChange={(e: any) => setFormOrderNo(e.target.value)} min="0" className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-mono"/>
@@ -495,15 +484,14 @@ export default function InstitutionalInfrastructurePage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Facility Title <span className="text-secondary">*</span>
+                    {__t("Facility Title")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} required placeholder="e.g. Science & Innovation Wing" className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-medium"/>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Subtitle / Key Highlight
-                  </label>
+                    {__t("Subtitle / Key Highlight")}</label>
                   <input type="text" value={formSubtitle} onChange={(e: any) => setFormSubtitle(e.target.value)} placeholder="e.g. 5-story multipurpose block" className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
                 </div>
 
@@ -514,8 +502,7 @@ export default function InstitutionalInfrastructurePage() {
                       <span>Facility Photo (Cloudinary Stored)</span>
                     </label>
                     {formImageUrl && (<button type="button" onClick={handleRemoveImage} className="text-[11px] text-secondary hover:underline font-medium cursor-pointer">
-                        Remove Photo
-                      </button>)}
+                        {__t("Remove Photo")}</button>)}
                   </div>
 
                   {formImageUrl ? (<div className="flex items-center gap-4 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
@@ -526,23 +513,21 @@ export default function InstitutionalInfrastructurePage() {
                           <span>{selectedImageFile ? 'Ready to upload' : 'Stored on Cloudinary'}</span>
                         </div>
                         <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">
-                          URL: {formImageUrl}
+                          {__t("URL")}{":"}{' '}{formImageUrl}
                         </p>
                         {formImageId && (<p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono truncate">
-                            Public ID: {formImageId}
+                            {__t("Public ID")}{":"}{' '}{formImageId}
                           </p>)}
                         <div className="pt-1">
                           <button type="button" onClick={() => fileInputRef.current?.click()} className="text-[11px] font-medium text-primary hover:underline cursor-pointer">
-                            Replace Photo
-                          </button>
+                            {__t("Replace Photo")}</button>
                         </div>
                       </div>
                     </div>) : (<div onClick={() => fileInputRef.current?.click()} className="border-2 border-dashed border-slate-300 dark:border-slate-800 rounded-xl p-6 text-center cursor-pointer transition hover:border-primary/60 hover:bg-slate-100/50 dark:hover:bg-slate-800/40">
                       <div className="space-y-1">
                           <FiUploadCloud className="w-8 h-8 text-slate-400 mx-auto mb-2"/>
                           <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                            Click to select a photo to upload
-                          </p>
+                            {__t("Click to select a photo to upload")}</p>
                           <p className="text-[11px] text-slate-400">
                             Uploads directly to Cloudinary (PNG, JPG, WEBP, up to 10MB)
                           </p>
@@ -559,8 +544,7 @@ export default function InstitutionalInfrastructurePage() {
                       <span className="text-secondary">*</span>
                     </label>
                     <span className="text-[10px] text-slate-400">
-                      Supports headings, bold, italic, lists, and links
-                    </span>
+                      {__t("Supports headings, bold, italic, lists, and links")}</span>
                   </div>
 
                   <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition">
@@ -577,8 +561,7 @@ export default function InstitutionalInfrastructurePage() {
 
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
                   <button type="button" onClick={() => setIsModalOpen(false)} disabled={submitting} className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer">
-                    Cancel
-                  </button>
+                    {__t("Cancel")}</button>
 
                   <button type="submit" disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-5 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
                     {submitting ? <Loader size="sm" variant="white" /> : (<span>{modalMode === 'create' ? 'Publish Facility' : 'Save Changes'}</span>)}
@@ -596,16 +579,13 @@ export default function InstitutionalInfrastructurePage() {
 
               <div className="space-y-1">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Delete Facility?
-                </h3>
+                  {__t("Delete Facility?")}</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Are you sure you want to permanently delete{' '}
+                  {__t("Are you sure you want to permanently delete")}{' '}
                   <span className="font-semibold text-slate-800 dark:text-slate-200">
                     &quot;{facilityToDelete.title}&quot;
                   </span>
-                  ? This action cannot be reversed. If a Cloudinary photo was attached, it will also
-                  be cleaned up.
-                </p>
+                  {__t("? This action cannot be reversed. If a Cloudinary photo was attached, it will also be cleaned up.")}</p>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-2">
@@ -613,11 +593,10 @@ export default function InstitutionalInfrastructurePage() {
                 setDeleteConfirmOpen(false);
                 setFacilityToDelete(null);
             }} disabled={submitting} className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer">
-                  Cancel
-                </button>
+                  {__t("Cancel")}</button>
 
                 <button type="button" onClick={handleConfirmDelete} disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-4 py-2 text-xs font-semibold text-white bg-secondary hover:bg-secondary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
-                  {submitting ? <Loader size="sm" variant="white" /> : (<span>Confirm Delete</span>)}
+                  {submitting ? <Loader size="sm" variant="white" /> : (<span>{__t("Confirm Delete")}</span>)}
                 </button>
               </div>
             </div>

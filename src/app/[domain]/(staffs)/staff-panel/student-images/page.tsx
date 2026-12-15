@@ -4,8 +4,10 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StudentImagesPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<boolean>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
@@ -74,11 +76,9 @@ export default function StudentImagesPage() {
         <div className="w-full space-y-4">
             <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
                 <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
-                    Student Photo Directory
-                </h1>
+                    {t("Student Photo Directory")}</h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Inspect uploaded student identification photos by academic scope.
-                </p>
+                    {t("Inspect uploaded student identification photos by academic scope.")}</p>
             </div>
 
             <StudentFilterBar
@@ -86,13 +86,13 @@ export default function StudentImagesPage() {
                 onReset={handleReset}
                 onConfigLoaded={setAcademicConfig}
                 loading={loading}
-                title="Filter Student Photos"
+                title={t("Filter Student Photos")}
                 description="Select academic filters to view photo gallery"
             />
 
             {!hasFiltered ? (
                 <StudentFilterEmptyState
-                    title="Select Academic Filters to View Photos"
+                    title={t("Select Academic Filters to View Photos")}
                     description="Choose the academic filters above and click 'View Data' to display student photo galleries."
                 />
             ) : (
@@ -100,8 +100,7 @@ export default function StudentImagesPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                                Active Filter:
-                            </span>
+                                {t("Active Filter")}{":"}</span>
                             {academicConfig?.use_department && (
                                 <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
                                     {labels.department}: {filterInfo?.departmentName}
@@ -122,13 +121,13 @@ export default function StudentImagesPage() {
                                     {filterInfo?.sectionName}
                                 </span>
                             )}
-                            <span className="text-xs text-slate-400">({filtered.length} students)</span>
+                            <span className="text-xs text-slate-400">({filtered.length} {t("students")}{")"}</span>
                         </div>
 
                         <div className="w-full sm:w-64">
                             <input
                                 type="text"
-                                placeholder="Search student..."
+                                placeholder={t("Search student...")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"
@@ -140,15 +139,13 @@ export default function StudentImagesPage() {
                         <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded p-4 shadow-sm mb-4">
                             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2 mb-3">
                                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                                    Student Photo Preview
-                                </span>
+                                    {t("Student Photo Preview")}</span>
                                 <button
                                     type="button"
                                     onClick={() => setPreviewImage(null)}
                                     className="px-2.5 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
                                 >
-                                    Close Preview
-                                </button>
+                                    {t("Close Preview")}</button>
                             </div>
                             <div className="flex justify-center p-2 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800">
                                 <img src={previewImage} alt="Enlarged" className="max-h-72 object-contain rounded shadow-xs" />
@@ -158,8 +155,7 @@ export default function StudentImagesPage() {
 
                     {filtered.length === 0 ? (
                         <div className="p-8 text-center text-xs text-slate-400">
-                            No students found for the selected filters.
-                        </div>
+                            {t("No students found for the selected filters.")}</div>
                     ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                             {filtered.map((s) => (
@@ -180,7 +176,7 @@ export default function StudentImagesPage() {
                                         {s.primary_photo_url ? (
                                             <img src={s.primary_photo_url} alt={s.name || s.registration_no} className="w-full h-full object-cover" />
                                         ) : (
-                                            <span className="text-[10px] text-slate-400 italic">No Photo</span>
+                                            <span className="text-[10px] text-slate-400 italic">{t("No Photo")}</span>
                                         )}
                                     </div>
                                     <div className="w-full min-w-0">
@@ -188,10 +184,10 @@ export default function StudentImagesPage() {
                                             {s.name || 'Unnamed'}
                                         </p>
                                         <p className="text-[10px] text-slate-500 font-mono">
-                                            Reg: {s.registration_no}
+                                            {t("Reg")}{":"}{' '}{s.registration_no}
                                         </p>
                                         <p className="text-[10px] text-slate-400">
-                                            Roll: {s.roll_no || '—'}
+                                            {t("Roll")}{":"}{' '}{s.roll_no || '—'}
                                         </p>
                                     </div>
                                 </div>

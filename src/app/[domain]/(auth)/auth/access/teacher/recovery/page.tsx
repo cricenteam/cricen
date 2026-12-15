@@ -4,7 +4,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 function TeacherRecoveryInner() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const searchParams = useSearchParams();
     const urlToken = searchParams.get('token') || '';
@@ -93,8 +95,7 @@ function TeacherRecoveryInner() {
       <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
 
         <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
-          Teacher Password Recovery
-        </h1>
+          {t("Teacher Password Recovery")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           {step === 1
             ? 'Enter your registered faculty email or phone number to receive a security recovery code.'
@@ -107,14 +108,12 @@ function TeacherRecoveryInner() {
       {step === 1 ? (<form onSubmit={handleRequestToken} className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Faculty Email Address or Phone Number *
-            </label>
+              {t("Faculty Email Address or Phone Number")}{" *"}</label>
             <input type="text" required value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-sm text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-colors"/>
           </div>
 
             <div className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-600 dark:text-slate-400">
-              Recovery code &amp; reset link will be sent to your registered email address.
-            </div>
+              {t("Recovery code & reset link will be sent to your registered email address.")}</div>
 
           <button type="submit" disabled={loading} className="w-full py-2.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 text-center">
             {loading ? 'Dispatching Recovery Code...' : 'Request Recovery Code →'}
@@ -122,15 +121,13 @@ function TeacherRecoveryInner() {
         </form>) : (<form onSubmit={handleResetPassword} className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Recovery Code or Token *
-            </label>
+              {t("Recovery Code or Token")}{" *"}</label>
             <input type="text" required value={recoveryToken} onChange={(e: any) => setRecoveryToken(e.target.value)} disabled={loading} className="w-full text-center px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-sm font-mono text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-colors"/>
           </div>
 
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              New Password *
-            </label>
+              {t("New Password")}{" *"}</label>
             <div className="relative">
               <input type={showNewPassword ? 'text' : 'password'} required value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-sm text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-colors pr-12"/>
               <button type="button" onClick={() => setShowNewPassword(!showNewPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer select-none">
@@ -141,8 +138,7 @@ function TeacherRecoveryInner() {
 
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Confirm New Password *
-            </label>
+              {t("Confirm New Password")}{" *"}</label>
             <div className="relative">
               <input type={showConfirmPassword ? 'text' : 'password'} required value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-sm text-slate-900 dark:text-white outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-colors pr-12"/>
               <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer select-none">
@@ -159,17 +155,14 @@ function TeacherRecoveryInner() {
                 setStep(1);
                 setRecoveryToken('');
             }} disabled={loading} className="w-full text-center text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
-            Request a new recovery code
-          </button>
+            {t("Request a new recovery code")}</button>
         </form>)}
 
       <div className="pt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
         <Link href={tenantUrl('/auth/access/teacher/login')} className="hover:underline font-medium text-primary">
-          ← Back to Teacher Login
-        </Link>
+          {"← "}{t("Back to Teacher Login")}</Link>
         <Link href={tenantUrl('/')} className="hover:text-slate-800 dark:hover:text-slate-200">
-          Homepage
-        </Link>
+          {t("Homepage")}</Link>
       </div>
     </div>);
 }

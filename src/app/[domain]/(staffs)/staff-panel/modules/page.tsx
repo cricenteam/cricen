@@ -4,7 +4,9 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { toast } from 'react-hot-toast';
 import Link from 'next/link';
+import useTranslation from 'next-translate/useTranslation';
 export default function TenantModulesPage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [activeTab, setActiveTab] = useState<any>('control');
     const [loading, setLoading] = useState<any>(true);
@@ -119,67 +121,53 @@ export default function TenantModulesPage() {
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-              School Modules &amp; Services Directory
-            </h1>
+              {t("School Modules & Services Directory")}</h1>
 
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Browse and configure all functional modules enabled on this campus website, including public portal pages and staff back-office workstations.
-          </p>
+            {t("Browse and configure all functional modules enabled on this campus website, including public portal pages and staff back-office workstations.")}</p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <button type="button" onClick={fetchModules} className="px-4 py-1.5 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer">
-            Refresh Catalog
-          </button>
+            {t("Refresh Catalog")}</button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            Control Workstations
-          </div>
+            {t("Control Workstations")}</div>
           <div className="text-xl font-bold text-slate-900 dark:text-white">
-            {controlModules.length} Modules
-          </div>
+            {controlModules.length} {t("Modules")}</div>
           <div className="text-[11px] text-primary mt-1 font-medium">
-            {controlModules.filter((m: any) => m.is_active).length} Active &amp; Ready
-          </div>
+            {controlModules.filter((m: any) => m.is_active).length} {t("Active & Ready")}</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            Public Website Pages
-          </div>
+            {t("Public Website Pages")}</div>
           <div className="text-xl font-bold text-slate-900 dark:text-white">
-            {homeModules.length} Modules
-          </div>
+            {homeModules.length} {t("Modules")}</div>
           <div className="text-[11px] text-primary mt-1 font-medium">
-            {homeModules.filter((m: any) => m.is_active).length} Publicly Enabled
-          </div>
+            {homeModules.filter((m: any) => m.is_active).length} {t("Publicly Enabled")}</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            Functional Departments
-          </div>
+            {t("Functional Departments")}</div>
           <div className="text-xl font-bold text-primary">
-            {controlCategories.length} Categories
-          </div>
-          <div className="text-[11px] text-slate-400 mt-1">SIS, LMS, Exams, Fees, Library, etc.</div>
+            {controlCategories.length} {t("Categories")}</div>
+          <div className="text-[11px] text-slate-400 mt-1">{t("SIS, LMS, Exams, Fees, Library, etc.")}</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            Current Filter View
-          </div>
+            {t("Current Filter View")}</div>
           <div className="text-xl font-bold text-slate-800 dark:text-slate-200">
-            {currentCount} Listed
-          </div>
+            {currentCount} {t("Listed")}</div>
           <div className="text-[11px] text-slate-400 mt-1">
-            {activeCount} of {totalCount} active
-          </div>
+            {activeCount} {t("of")}{' '}{totalCount} {t("active")}</div>
         </div>
       </div>
 
@@ -191,7 +179,7 @@ export default function TenantModulesPage() {
         }} className={`px-4 py-2.5 rounded-t text-xs font-semibold transition border-b-2 -mb-px cursor-pointer flex items-center gap-2 ${activeTab === 'control'
             ? 'border-primary text-primary bg-white dark:bg-slate-900'
             : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}>
-          <span>Staff Workstation Modules</span>
+          <span>{t("Staff Workstation Modules")}</span>
           <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20">
             {controlModules.length}
           </span>
@@ -204,7 +192,7 @@ export default function TenantModulesPage() {
         }} className={`px-4 py-2.5 rounded-t text-xs font-semibold transition border-b-2 -mb-px cursor-pointer flex items-center gap-2 ${activeTab === 'home'
             ? 'border-primary text-primary bg-white dark:bg-slate-900'
             : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}>
-          <span>Public Website Modules</span>
+          <span>{t("Public Website Modules")}</span>
           <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20">
             {homeModules.length}
           </span>
@@ -213,7 +201,7 @@ export default function TenantModulesPage() {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
         <div className="flex items-center gap-2 flex-wrap">
-          <label className="text-xs font-semibold text-slate-500">Filter Category:</label>
+          <label className="text-xs font-semibold text-slate-500">{t("Filter Category")}{":"}</label>
           <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-800 dark:text-white">
             <option value="all">All Categories ({currentCategories.length})</option>
             {currentCategories.map((cat: any) => (<option key={cat} value={cat}>
@@ -233,19 +221,18 @@ export default function TenantModulesPage() {
             <thead>
               <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-normal uppercase tracking-wider text-[10px]">
                 <th className="px-4 py-3 whitespace-nowrap">#</th>
-                <th className="px-4 py-3 whitespace-nowrap">Module Name</th>
-                <th className="px-4 py-3 whitespace-nowrap">Route Path</th>
-                <th className="px-4 py-3 whitespace-nowrap">Category</th>
-                <th className="px-4 py-3 whitespace-nowrap">Description</th>
-                <th className="px-4 py-3 whitespace-nowrap">Status</th>
-                <th className="px-4 py-3 text-right whitespace-nowrap">Toggle Action</th>
+                <th className="px-4 py-3 whitespace-nowrap">{t("Module Name")}</th>
+                <th className="px-4 py-3 whitespace-nowrap">{t("Route Path")}</th>
+                <th className="px-4 py-3 whitespace-nowrap">{t("Category")}</th>
+                <th className="px-4 py-3 whitespace-nowrap">{t("Description")}</th>
+                <th className="px-4 py-3 whitespace-nowrap">{t("Status")}</th>
+                <th className="px-4 py-3 text-right whitespace-nowrap">{t("Toggle Action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {(activeTab === 'control' ? filteredControlModules : filteredHomeModules).length === 0 ? (<tr>
                   <td colSpan={7} className="py-16 text-center text-slate-400">
-                    No modules match your current search criteria.
-                  </td>
+                    {t("No modules match your current search criteria.")}</td>
                 </tr>) : ((activeTab === 'control' ? filteredControlModules : filteredHomeModules).map((mod: any, idx: any) => (<tr key={mod.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                     <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
                     <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">

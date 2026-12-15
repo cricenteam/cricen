@@ -4,7 +4,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 function OfficerVerifyContent() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const searchParams = useSearchParams();
     const tokenParam = searchParams.get('token');
@@ -132,11 +134,9 @@ function OfficerVerifyContent() {
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
 
           <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
-            Officer Account Setup
-          </h1>
+            {t("Officer Account Setup")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Verify your official invitation and establish your permanent password.
-          </p>
+            {t("Verify your official invitation and establish your permanent password.")}</p>
         </div>
 
         {validating ? (<div className="py-12 flex items-center justify-center">
@@ -146,26 +146,21 @@ function OfficerVerifyContent() {
               {errorMsg}
             </div>
             <p className="text-xs text-slate-500">
-              If your verification link has expired, please request the campus administration staff to resend your invitation.
-            </p>
+              {t("If your verification link has expired, please request the campus administration staff to resend your invitation.")}</p>
             <div className="pt-2 flex justify-between items-center text-xs">
               <Link href={tenantUrl('/auth/access/officer/login')} className="text-slate-900 dark:text-white font-medium hover:underline">
-                Return to Login
-              </Link>
+                {t("Return to Login")}</Link>
               <button type="button" onClick={() => setErrorMsg('')} className="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
-                Enter token manually
-              </button>
+                {t("Enter token manually")}</button>
             </div>
           </div>) : !officerData ? (<form onSubmit={handleManualTokenSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Invitation Security Token *
-              </label>
+                {t("Invitation Security Token")}{" *"}</label>
               <input type="text" required value={token} onChange={(e: any) => setToken(e.target.value)} className="w-full px-3 py-2 text-xs font-mono rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
             </div>
             <button type="submit" disabled={validating} className="w-full py-2 px-4 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition-colors cursor-pointer disabled:opacity-50">
-              Verify Token
-            </button>
+              {t("Verify Token")}</button>
           </form>) : (<form onSubmit={handleSetupSubmit} className="space-y-4">
             <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded text-xs space-y-1">
               <div className="font-semibold text-slate-900 dark:text-white text-sm">
@@ -186,29 +181,25 @@ function OfficerVerifyContent() {
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Permanent Login Password *
-              </label>
+                {t("Permanent Login Password")}{" *"}</label>
               <input type="password" required minLength={6} value={password} onChange={(e: any) => setPassword(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Confirm Password *
-              </label>
+                {t("Confirm Password")}{" *"}</label>
               <input type="password" required minLength={6} value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Contact Phone Number
-              </label>
+                {t("Contact Phone Number")}</label>
               <input type="text" value={phone} onChange={(e: any) => setPhone(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Residential / Work Address
-              </label>
+                {t("Residential / Work Address")}</label>
               <input type="text" value={address} onChange={(e: any) => setAddress(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
             </div>
 
@@ -219,8 +210,7 @@ function OfficerVerifyContent() {
 
         <div className="border-t border-slate-100 dark:border-slate-800 pt-4 text-center">
           <Link href={tenantUrl('/auth/access/officer/login')} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
-            Already verified? Login here →
-          </Link>
+            {t("Already verified? Login here")}{" →"}</Link>
         </div>
 
       </div>

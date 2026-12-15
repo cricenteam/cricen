@@ -65,8 +65,7 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="px-2 py-1 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 md:hidden cursor-pointer"
           >
-            Menu
-          </button>
+            {t("Menu")}</button>
           <Link href={tenantUrl('/learner')} className="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">
             {website?.name ? `${website.name} — Learner Portal` : 'Course Learner Portal'}
           </Link>
@@ -111,8 +110,7 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
         >
           <div className="p-3 space-y-1">
             <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2.5 pt-2 pb-1">
-              Course Learner
-            </p>
+              {t("Course Learner")}</p>
             <nav className="flex flex-col space-y-0.5">
               {links.map((l) => {
                 const target = tenantUrl(l.href);
@@ -138,7 +136,7 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
             </nav>
             {learner?.enrollment_uid && (
               <div className="mt-4 mx-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] space-y-0.5">
-                <p className="text-slate-400 uppercase font-semibold text-[10px]">Learner ID</p>
+                <p className="text-slate-400 uppercase font-semibold text-[10px]">{t("Learner ID")}</p>
                 <p className="font-mono font-bold text-slate-800 dark:text-slate-200">{learner.enrollment_uid}</p>
               </div>
             )}

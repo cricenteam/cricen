@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function PaymentGatewayCheckout({
   creatorId,
@@ -10,6 +11,7 @@ export default function PaymentGatewayCheckout({
   onSuccess,
   onClose,
 }: any) {
+  const { t } = useTranslation('common');
   const [payment, setPayment] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(() => Boolean(creatorId && paymentId));
   const [paying, setPaying] = useState<boolean>(false);
@@ -95,15 +97,14 @@ export default function PaymentGatewayCheckout({
     return (
       <div className="bg-primary/5 border border-primary/20 rounded p-4 space-y-3 text-xs">
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-primary">Invoice Completed</h3>
+          <h3 className="text-sm font-semibold text-primary">{t("Invoice Completed")}</h3>
           <p className="text-slate-700">
-            This invoice has been verified and settled. Your subscription duration is active.
-          </p>
+            {t("This invoice has been verified and settled. Your subscription duration is active.")}</p>
         </div>
 
         {confirmedTxnId && (
           <div className="p-2.5 rounded bg-white border border-primary/20 font-mono">
-            <span className="text-slate-400 block text-[10px] uppercase font-semibold">Transaction Ref</span>
+            <span className="text-slate-400 block text-[10px] uppercase font-semibold">{t("Transaction Ref")}</span>
             <span className="text-slate-900 font-semibold">{confirmedTxnId}</span>
           </div>
         )}
@@ -113,16 +114,14 @@ export default function PaymentGatewayCheckout({
             href={`/creator/${creatorId}/payments/${paymentId}`}
             className="px-3 py-1.5 rounded bg-primary hover:bg-primary/90 text-white font-medium transition-colors"
           >
-            View Receipt
-          </Link>
+            {t("View Receipt")}</Link>
           {typeof onClose === 'function' && (
             <button
               type="button"
               onClick={onClose}
               className="px-3 py-1.5 rounded border border-primary/30 bg-white text-primary hover:bg-primary/5 font-medium cursor-pointer"
             >
-              Done
-            </button>
+              {t("Done")}</button>
           )}
         </div>
       </div>
@@ -152,7 +151,7 @@ export default function PaymentGatewayCheckout({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <div className="p-2.5 rounded bg-slate-50 border border-slate-200 space-y-0.5">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block">Package</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Package")}</span>
           <div className="font-semibold text-slate-900 truncate">
             {payment?.package_name || 'Standard Package'}
           </div>
@@ -160,7 +159,7 @@ export default function PaymentGatewayCheckout({
         </div>
 
         <div className="p-2.5 rounded bg-slate-50 border border-slate-200 space-y-0.5">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block">Invoice Reference</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Invoice Reference")}</span>
           <div className="font-mono font-semibold text-slate-900">
             #{payment?.id} {payment?.purchase_id ? `(Order #${payment.purchase_id})` : ''}
           </div>
@@ -168,7 +167,7 @@ export default function PaymentGatewayCheckout({
         </div>
 
         <div className="p-2.5 rounded bg-slate-50 border border-slate-200 space-y-0.5">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block">Total Payable</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Total Payable")}</span>
           <div className="font-mono font-semibold text-slate-900 text-sm">
             {currencySymbol}{displayAmount.toLocaleString()} {displayCurrency}
           </div>
@@ -182,10 +181,9 @@ export default function PaymentGatewayCheckout({
         <div className="p-3.5 rounded bg-secondary/5 border border-secondary/30 space-y-2.5">
           <div className="space-y-1">
             <h4 className="text-xs font-semibold text-slate-900">
-              Online Merchant Gateway Not Set Up
-            </h4>
+              {t("Online Merchant Gateway Not Set Up")}</h4>
             <p className="text-[11px] text-slate-600 leading-relaxed">
-              Live online card/mobile wallet checkout is currently unavailable. Please contact the Support Panel with your Invoice Reference <strong className="font-mono text-slate-900">#{payment?.invoice_no || payment?.id}</strong> to complete manual payment and activate your subscription.
+              {t("Live online card/mobile wallet checkout is currently unavailable. Please contact the Support Panel with your Invoice Reference")}{' '}<strong className="font-mono text-slate-900">#{payment?.invoice_no || payment?.id}</strong> to complete manual payment and activate your subscription.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-secondary/20">
@@ -195,21 +193,19 @@ export default function PaymentGatewayCheckout({
                 onClick={onClose}
                 className="px-3 py-1.5 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium cursor-pointer"
               >
-                Back
-              </button>
+                {t("Back")}</button>
             )}
             <Link
               href={`/creator/${creatorId}/tickets?subject=${encodeURIComponent(`Payment Settlement Request - Invoice #${payment?.invoice_no || payment?.id || ''}`)}`}
               className="px-4 py-1.5 rounded bg-primary hover:bg-primary/90 text-white font-medium transition-colors"
             >
-              Contact Support Panel &rarr;
-            </Link>
+              {t("Contact Support Panel")}{" →"}</Link>
           </div>
         </div>
       ) : (
         <div className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-slate-900">Supported Methods</span>
+            <span className="font-semibold text-slate-900">{t("Supported Methods")}</span>
             <div className="flex flex-wrap gap-1.5">
               {['bKash', 'Nagad', 'Rocket', 'Visa', 'Mastercard', 'Net Banking'].map((m) => (
                 <span key={m} className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 text-[10px] font-medium">
@@ -226,8 +222,7 @@ export default function PaymentGatewayCheckout({
                 onClick={onClose}
                 className="px-3 py-1.5 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium cursor-pointer"
               >
-                Back
-              </button>
+                {t("Back")}</button>
             )}
             <button
               type="button"
@@ -242,8 +237,7 @@ export default function PaymentGatewayCheckout({
       )}
 
       <p className="text-[11px] text-slate-500">
-        For offline bank deposit verification, share Payment ID <span className="font-mono font-semibold text-slate-800">#{payment?.id}</span> with platform support.
-      </p>
+        {t("For offline bank deposit verification, share Payment ID")}{' '}<span className="font-mono font-semibold text-slate-800">#{payment?.id}</span> {t("with platform support.")}</p>
     </div>
   );
 }

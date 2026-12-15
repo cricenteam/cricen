@@ -5,8 +5,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 function RecoveryForm() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const searchParams = useSearchParams();
   const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
@@ -102,8 +104,7 @@ function RecoveryForm() {
             </p>
           )}
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Applicant Password Recovery
-          </h1>
+            {t("Applicant Password Recovery")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {step === 'request'
               ? 'Request a 6-digit recovery code via your registered email.'
@@ -115,14 +116,13 @@ function RecoveryForm() {
           <form onSubmit={handleRequestCode} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Registered Email
-              </label>
+                {t("Registered Email")}</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="applicant@example.com"
+                placeholder={t("applicant@example.com")}
                 className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
               />
             </div>
@@ -139,8 +139,7 @@ function RecoveryForm() {
           <form onSubmit={handleReset} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Registered Email
-              </label>
+                {t("Registered Email")}</label>
               <input
                 type="email"
                 required
@@ -152,8 +151,7 @@ function RecoveryForm() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                6-Digit Recovery Code
-              </label>
+                {t("6-Digit Recovery Code")}</label>
               <input
                 type="text"
                 required
@@ -180,8 +178,7 @@ function RecoveryForm() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Confirm New Password
-              </label>
+                {t("Confirm New Password")}</label>
               <input
                 type="password"
                 required
@@ -198,8 +195,7 @@ function RecoveryForm() {
                 onClick={() => setStep('request')}
                 className="px-3 py-2.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer"
               >
-                Back
-              </button>
+                {t("Back")}</button>
               <button
                 type="submit"
                 disabled={loading}
@@ -213,8 +209,7 @@ function RecoveryForm() {
 
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
           <Link href={tenantUrl('/auth/applicant/login')} className="text-primary font-semibold hover:underline">
-            Return to Applicant Sign In
-          </Link>
+            {t("Return to Applicant Sign In")}</Link>
         </div>
       </div>
     </div>

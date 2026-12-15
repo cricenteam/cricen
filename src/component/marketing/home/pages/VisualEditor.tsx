@@ -15,6 +15,7 @@ import {
   FiType,
   FiEdit2,
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 type LayoutElementType = 'row' | 'columns' | 'container' | 'section';
 
@@ -45,6 +46,7 @@ const LAYOUT_ELEMENTS: LayoutTemplate[] = [
 ];
 
 const VisualEditor: React.FC = () => {
+  const { t } = useTranslation('common');
   const [elements, setElements] = useState<CanvasElement[]>([
     {
       id: 'el-1',
@@ -276,11 +278,9 @@ const VisualEditor: React.FC = () => {
       <aside className="w-full md:w-64 lg:w-72 bg-slate-50 border-b md:border-b-0 md:border-r border-slate-200 p-4 sm:p-5 flex flex-col shrink-0 md:sticky md:top-0 md:h-screen overflow-y-auto">
         <div className="flex items-center justify-between md:justify-center mb-3 sm:mb-4">
           <h2 className="text-sm font-medium text-slate-600">
-            Layout Elements
-          </h2>
+            {t("Layout Elements")}</h2>
           <span className="text-[11px] text-slate-400 md:hidden">
-            Tap or drag
-          </span>
+            {t("Tap or drag")}</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-1 gap-2.5 sm:gap-3">
@@ -305,8 +305,7 @@ const VisualEditor: React.FC = () => {
         {/* Content / Text Element Section */}
         <div className="mt-4 pt-4 border-t border-slate-200">
           <h3 className="text-center text-xs font-medium text-slate-500 mb-2.5">
-            Content Elements
-          </h3>
+            {t("Content Elements")}</h3>
           <div
             draggable
             onDragStart={handleTextToolDragStart}
@@ -329,15 +328,13 @@ const VisualEditor: React.FC = () => {
             className="w-full py-2.5 sm:py-3 px-4 bg-white border border-slate-400 rounded-md shadow-xs flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-grab active:cursor-grabbing hover:border-slate-700 hover:shadow-sm transition"
           >
             <FiType className="w-4 h-4 text-slate-500 shrink-0" />
-            <span>Add Text</span>
+            <span>{t("Add Text")}</span>
           </div>
         </div>
 
         <p className="hidden md:block mt-5 text-xs text-slate-400 text-center leading-relaxed">
-          Click any box on the canvas to write directly, or drag{' '}
-          <strong className="font-medium text-slate-500">Add Text</strong> into
-          a column.
-        </p>
+          {t("Click any box on the canvas to write directly, or drag")}{' '}
+          <strong className="font-medium text-slate-500">{t("Add Text")}</strong> {t("into a column.")}</p>
       </aside>
 
       {/* Main Canvas */}
@@ -373,7 +370,7 @@ const VisualEditor: React.FC = () => {
                     onClick={() => moveElement(index, 'up')}
                     disabled={index === 0}
                     className="p-1 rounded bg-white border border-slate-300 text-slate-500 hover:bg-slate-100 disabled:opacity-30 md:hidden"
-                    title="Move Up"
+                    title={t("Move Up")}
                   >
                     <FiArrowUp className="w-3 h-3" />
                   </button>
@@ -382,7 +379,7 @@ const VisualEditor: React.FC = () => {
                     onClick={() => moveElement(index, 'down')}
                     disabled={index === elements.length - 1}
                     className="p-1 rounded bg-white border border-slate-300 text-slate-500 hover:bg-slate-100 disabled:opacity-30 md:hidden"
-                    title="Move Down"
+                    title={t("Move Down")}
                   >
                     <FiArrowDown className="w-3 h-3" />
                   </button>
@@ -391,16 +388,15 @@ const VisualEditor: React.FC = () => {
                       type="button"
                       onClick={() => addColumn(el.id)}
                       className="text-[11px] flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:bg-slate-100"
-                      title="Add Column"
+                      title={t("Add Column")}
                     >
-                      <FiPlus className="w-3 h-3" /> Col
-                    </button>
+                      <FiPlus className="w-3 h-3" /> {t("Col")}</button>
                   )}
                   <button
                     type="button"
                     onClick={() => removeElement(el.id)}
                     className="p-1 rounded bg-white border border-slate-300 text-slate-500 hover:text-secondary hover:border-secondary/40"
-                    title="Remove"
+                    title={t("Remove")}
                   >
                     <FiTrash2 className="w-3 h-3" />
                   </button>
@@ -487,8 +483,7 @@ const VisualEditor: React.FC = () => {
                 : 'border-slate-400 text-slate-400 md:text-transparent'
             }`}
           >
-            Drop or tap an element to add here
-          </div>
+            {t("Drop or tap an element to add here")}</div>
         </div>
       </main>
     </div>

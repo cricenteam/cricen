@@ -1,7 +1,10 @@
+'use client';
 import React from 'react';
 import Image from 'next/image';
 import { BiUser, BiStar, BiCheckShield, BiCube } from 'react-icons/bi';
+import useTranslation from 'next-translate/useTranslation';
 export default function Review({ review }: any) {
+  const { t } = useTranslation('common');
   if (!review)
     return null;
   const name = review.creator_name || review.reviewer_name || review.name || 'Verified Client';
@@ -22,8 +25,7 @@ export default function Review({ review }: any) {
       </h4>)}
 
       <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed italic line-clamp-4 min-h-[4.5rem]">
-        &ldquo;{review.comment || review.review_text}&rdquo;
-      </p>
+        {t("&ldquo")}{";"}{review.comment || review.review_text}{t("&rdquo")}{";"}</p>
     </div>
 
     <div className="pt-3 border-t border-slate-200/70 dark:border-slate-700/80 flex items-center gap-3">

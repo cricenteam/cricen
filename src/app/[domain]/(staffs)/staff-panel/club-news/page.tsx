@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
     loading: () => (<div className="w-full h-44 bg-slate-50 dark:bg-slate-800/60 rounded border border-slate-200 dark:border-slate-700 animate-pulse flex items-center justify-center text-xs text-slate-400">
@@ -10,6 +11,7 @@ const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor
     </div>),
 });
 export default function ClubNewsPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
     const [news, setNews] = useState<any>([]);
@@ -204,43 +206,43 @@ export default function ClubNewsPage() {
     return (<div className="w-full space-y-4">
       {toastMessage && (<div className="p-3 rounded text-xs bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 text-secondary-dark dark:text-secondary-light flex items-center justify-between shadow-2xs">
           <span>{toastMessage}</span>
-          <span className="text-[10px] font-mono uppercase">OK</span>
+          <span className="text-[10px] font-mono uppercase">{t("OK")}</span>
         </div>)}
       {toastError && (<div className="p-3 rounded text-xs bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 text-primary-dark dark:text-primary-light flex items-center justify-between shadow-2xs">
           <span>{toastError}</span>
-          <span className="text-[10px] font-mono uppercase">ERROR</span>
+          <span className="text-[10px] font-mono uppercase">{t("ERROR")}</span>
         </div>)}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Articles</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Articles")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{totalNews}</span>
-            <span className="text-[10px] font-medium text-slate-500">Dispatches</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Dispatches")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Published</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Published")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">{publishedCount}</span>
-            <span className="text-[10px] font-medium text-secondary">Live Online</span>
+            <span className="text-[10px] font-medium text-secondary">{t("Live Online")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Covered Clubs</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Covered Clubs")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{distinctClubs}</span>
-            <span className="text-[10px] font-medium text-primary">Active Societies</span>
+            <span className="text-[10px] font-medium text-primary">{t("Active Societies")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">System Cycle</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("System Cycle")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">2026-T1</span>
-            <span className="text-[10px] font-medium text-slate-500">Current Session</span>
+            <span className="text-[10px] font-medium text-slate-500">{t("Current Session")}</span>
           </div>
         </div>
       </div>
@@ -258,18 +260,16 @@ export default function ClubNewsPage() {
               </p>
             </div>
             <button type="button" onClick={closeForm} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
-              Cancel
-            </button>
+              {t("Cancel")}</button>
           </div>
 
           <form onSubmit={handleSaveNews} className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Target Club *
-                </label>
+                  {t("Target Club")}{" *"}</label>
                 <select required value={formClubId} onChange={(e: any) => setFormClubId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
-                  <option value="">Select Club...</option>
+                  <option value="">{t("Select Club...")}</option>
                   {clubs.map((c: any) => (<option key={c.id} value={c.id}>
                       {c.name} ({c.category || 'General'})
                     </option>))}
@@ -278,23 +278,20 @@ export default function ClubNewsPage() {
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Publish Date
-                </label>
+                  {t("Publish Date")}</label>
                 <input type="date" value={formPublishedDate} onChange={(e: any) => setFormPublishedDate(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
               </div>
             </div>
 
             <div>
               <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Article Title *
-              </label>
+                {t("Article Title")}{" *"}</label>
               <input type="text" required value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
             </div>
 
             <div>
               <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Featured Cover Image
-              </label>
+                {t("Featured Cover Image")}</label>
               <div className="flex items-center gap-2">
                 <input type="file" accept="image/*" onChange={handleImageFileChange} className="w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer"/>
                 {formImagePreview && (<img src={formImagePreview} alt="Preview" className="w-10 h-8 rounded object-cover border border-slate-200 shrink-0"/>)}
@@ -304,17 +301,15 @@ export default function ClubNewsPage() {
 
             <div>
               <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Summary / Excerpt
-              </label>
+                {t("Summary / Excerpt")}</label>
               <textarea rows={2} value={formSummary} onChange={(e: any) => setFormSummary(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
             </div>
 
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300">
-                  Full Article Content
-                </label>
-                <span className="text-[10px] text-slate-400">Tiptap Rich Editor</span>
+                  {t("Full Article Content")}</label>
+                <span className="text-[10px] text-slate-400">{t("Tiptap Rich Editor")}</span>
               </div>
               <TiptapEditor value={formContent} onChange={(val: any) => setFormContent(val)} minHeight="220px"/>
             </div>
@@ -322,14 +317,12 @@ export default function ClubNewsPage() {
             <div className="flex items-center gap-2 pt-1">
               <input type="checkbox" id="newsIsPublished" checked={formIsPublished} onChange={(e: any) => setFormIsPublished(e.target.checked)} className="rounded border-slate-300 text-primary focus:ring-primary cursor-pointer"/>
               <label htmlFor="newsIsPublished" className="text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
-                Publish Article to Campus Public Feed
-              </label>
+                {t("Publish Article to Campus Public Feed")}</label>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={closeForm} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer transition disabled:opacity-50">
                 {submitting ? 'Saving...' : editingNews ? 'Update Article' : 'Publish Article'}
               </button>
@@ -340,24 +333,23 @@ export default function ClubNewsPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
-            <input type="text" placeholder="Search club news headline or content..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+            <input type="text" placeholder={t("Search club news headline or content...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
             <button type="submit" className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">
-              Filter
-            </button>
+              {t("Filter")}</button>
           </form>
 
           <div className="flex items-center gap-2 flex-wrap">
             <select value={selectedClub} onChange={(e: any) => setSelectedClub(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Clubs</option>
+              <option value="all">{t("All Clubs")}</option>
               {clubs.map((c: any) => (<option key={c.id} value={c.id}>
                   {c.name}
                 </option>))}
             </select>
 
             <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Status</option>
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
+              <option value="all">{t("All Status")}</option>
+              <option value="published">{t("Published")}</option>
+              <option value="draft">{t("Draft")}</option>
             </select>
 
             <button onClick={isFormOpen ? closeForm : openCreateForm} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer transition whitespace-nowrap">
@@ -370,29 +362,26 @@ export default function ClubNewsPage() {
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="px-3 py-2">Article</th>
-                <th className="px-3 py-2">Club Name</th>
-                <th className="px-3 py-2">Excerpt / Summary</th>
-                <th className="px-3 py-2">Publish Date</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2 text-right">Actions</th>
+                <th className="px-3 py-2">{t("Article")}</th>
+                <th className="px-3 py-2">{t("Club Name")}</th>
+                <th className="px-3 py-2">{t("Excerpt / Summary")}</th>
+                <th className="px-3 py-2">{t("Publish Date")}</th>
+                <th className="px-3 py-2">{t("Status")}</th>
+                <th className="px-3 py-2 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
               {loading ? (<tr>
                   <td colSpan={6} className="px-3 py-8 text-center text-slate-400">
-                    Loading club news articles...
-                  </td>
+                    {t("Loading club news articles...")}</td>
                 </tr>) : news.length === 0 ? (<tr>
                   <td colSpan={6} className="px-3 py-8 text-center text-slate-400">
-                    No news articles published yet. Click &quot;+ Publish News&quot; to post a new activity dispatch.
-                  </td>
+                    {t("No news articles published yet. Click \"+ Publish News\" to post a new activity dispatch.")}</td>
                 </tr>) : (news.map((item: any) => (<tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2.5">
                         {item.image_url ? (<img src={item.image_url} alt={item.title} className="w-10 h-8 rounded object-cover border border-slate-200 shrink-0"/>) : (<div className="w-10 h-8 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-semibold text-[10px] text-slate-500 shrink-0">
-                            News
-                          </div>)}
+                            {t("News")}</div>)}
                         <div>
                           <p className="font-medium text-slate-900 dark:text-white leading-tight">{item.title}</p>
                         </div>
@@ -422,18 +411,17 @@ export default function ClubNewsPage() {
 
                     <td className="px-3 py-2 text-right space-x-1 whitespace-nowrap">
                       {confirmDeleteId === item.id ? (<div className="inline-flex items-center gap-1.5">
-                          <span className="text-[10px] text-primary font-semibold">Delete?</span>
+                          <span className="text-[10px] text-primary font-semibold">{t("Delete?")}</span>
                           <button onClick={() => handleDeleteNews(item.id)} disabled={deletingId === item.id} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer transition disabled:opacity-50">
                             {deletingId === item.id ? '...' : 'Yes'}
                           </button>
                           <button onClick={() => setConfirmDeleteId(null)} className="px-2 py-0.5 rounded text-[10px] border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                            No
-                          </button>
+                            {t("No")}</button>
                         </div>) : (<>
-                          <button onClick={() => openEditForm(item)} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer inline-flex items-center" title="Edit Article">
+                          <button onClick={() => openEditForm(item)} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer inline-flex items-center" title={t("Edit Article")}>
                             <FiEdit2 className="text-xs"/>
                           </button>
-                          <button onClick={() => setConfirmDeleteId(item.id)} className="p-1 rounded text-primary hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer inline-flex items-center" title="Delete Article">
+                          <button onClick={() => setConfirmDeleteId(item.id)} className="p-1 rounded text-primary hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer inline-flex items-center" title={t("Delete Article")}>
                             <FiTrash2 className="text-xs"/>
                           </button>
                         </>)}

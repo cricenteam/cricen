@@ -2,6 +2,7 @@
 import { useState, useEffect, useContext, useRef } from 'react';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 function getModulePermissions(user: any, moduleKey: any) {
     if (!user)
         return { canView: false, canCreate: false, canEdit: false, canDelete: false, canManage: false };
@@ -29,6 +30,7 @@ function getModulePermissions(user: any, moduleKey: any) {
     return { canView: false, canCreate: false, canEdit: false, canDelete: false, canManage: false };
 }
 export default function DeveloperFaqsPage() {
+  const { t } = useTranslation('common');
     const { user } = useContext<any>(Context);
     const [faqs, setFaqs] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -194,24 +196,19 @@ export default function DeveloperFaqsPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-              Platform FAQs Management
-            </h1>
+              {t("Platform FAQs Management")}</h1>
             <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
-              Support
-            </span>
+              {t("Support")}</span>
             {!canCreate && !canEdit && !canDelete && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
-                Read-Only
-              </span>)}
+                {t("Read-Only")}</span>)}
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Create, update, and manage frequently asked questions displayed on the public /faqs portal.
-          </p>
+            {t("Create, update, and manage frequently asked questions displayed on the public /faqs portal.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button type="button" onClick={fetchFaqs} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
-            Refresh
-          </button>
+            {t("Refresh")}</button>
           {canCreate && (<button type="button" onClick={showForm && !editingFaq ? closeForm : openCreateForm} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer">
               {showForm && !editingFaq ? 'Close Form' : 'Add FAQ'}
             </button>)}
@@ -219,8 +216,7 @@ export default function DeveloperFaqsPage() {
       </div>
 
       {!canCreate && !canEdit && !canDelete && (<div className="bg-secondary/10 border border-secondary/25 text-secondary rounded p-3 text-xs">
-          You are currently viewing FAQs in read-only mode.
-        </div>)}
+          {t("You are currently viewing FAQs in read-only mode.")}</div>)}
 
       {showForm && (<div ref={formRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
@@ -241,22 +237,21 @@ export default function DeveloperFaqsPage() {
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Question <span className="text-secondary">*</span>
+                {t("Question")}{' '}<span className="text-secondary">*</span>
               </label>
               <input type="text" required value={formData.question} onChange={(e: any) => setFormData({ ...formData, question: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Answer <span className="text-secondary">*</span>
+                {t("Answer")}{' '}<span className="text-secondary">*</span>
               </label>
               <textarea rows={4} required value={formData.answer} onChange={(e: any) => setFormData({ ...formData, answer: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={closeForm} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="submit" disabled={submitting} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
                 {submitting ? 'Saving...' : editingFaq ? 'Update FAQ' : 'Create FAQ'}
               </button>
@@ -268,8 +263,7 @@ export default function DeveloperFaqsPage() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
             <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              Search FAQs
-            </label>
+              {t("Search FAQs")}</label>
             <div className="relative">
               <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">
@@ -279,8 +273,7 @@ export default function DeveloperFaqsPage() {
           </div>
 
           <div className="text-xs text-slate-500 font-medium shrink-0 self-end">
-            Showing <span className="font-semibold text-slate-800 dark:text-slate-100">{filteredFaqs.length}</span> of {faqs.length} FAQs
-          </div>
+            {t("Showing")}{' '}<span className="font-semibold text-slate-800 dark:text-slate-100">{filteredFaqs.length}</span> {t("of")}{' '}{faqs.length} {t("FAQs")}</div>
         </div>
 
         <div className="overflow-x-auto">
@@ -288,9 +281,9 @@ export default function DeveloperFaqsPage() {
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
                 <th className="pb-2 w-12">#</th>
-                <th className="pb-2">Question &amp; Answer Summary</th>
-                <th className="pb-2 text-center w-28 hidden sm:table-cell">Updated</th>
-                <th className="pb-2 text-right w-24">Actions</th>
+                <th className="pb-2">{t("Question & Answer Summary")}</th>
+                <th className="pb-2 text-center w-28 hidden sm:table-cell">{t("Updated")}</th>
+                <th className="pb-2 text-right w-24">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
@@ -300,8 +293,7 @@ export default function DeveloperFaqsPage() {
                   </td>
                 </tr>) : filteredFaqs.length === 0 ? (<tr>
                   <td colSpan={4} className="py-8 text-center text-slate-400">
-                    No FAQs found.
-                  </td>
+                    {t("No FAQs found.")}</td>
                 </tr>) : (filteredFaqs.map((faq: any) => {
             const formattedDate = faq.updated_at || faq.created_at
                 ? new Date(faq.updated_at || faq.created_at).toLocaleDateString('en-US', {
@@ -325,7 +317,7 @@ export default function DeveloperFaqsPage() {
 
                           {faq.answer ? (<p className="text-[11px] text-slate-500 line-clamp-2 max-w-xl">
                               {faq.answer}
-                            </p>) : (<span className="text-[11px] text-slate-400 italic">No answer provided</span>)}
+                            </p>) : (<span className="text-[11px] text-slate-400 italic">{t("No answer provided")}</span>)}
                         </div>
                       </td>
 
@@ -336,11 +328,9 @@ export default function DeveloperFaqsPage() {
                       <td className="py-2.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           {canEdit && (<button type="button" onClick={() => openEditForm(faq)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
-                              Edit
-                            </button>)}
-                          {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(faq.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(faq.id, faq.question); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(faq.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer disabled:opacity-50">
-                              Delete
-                            </button>))}
+                              {t("Edit")}</button>)}
+                          {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(faq.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(faq.id, faq.question); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(faq.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer disabled:opacity-50">
+                              {t("Delete")}</button>))}
                         </div>
                       </td>
                     </tr>);

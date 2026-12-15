@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { FiUserPlus, FiUser, FiAward, FiUpload, FiTrash2, FiPlus, FiCheck, FiX, FiArrowLeft, FiList, FiCheckCircle, FiMapPin, FiCopy, FiExternalLink, FiDollarSign } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 const GENDERS = [
@@ -13,6 +14,7 @@ const GENDERS = [
 ];
 
 export default function TeacherRegistrationPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const { tenantUrl, slug } = useTenantWebsite();
     const domain = params?.domain || slug || '';
@@ -370,11 +372,10 @@ export default function TeacherRegistrationPage() {
                 <div>
                     <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                         <FiUserPlus className="w-4 h-4 text-primary" />
-                        <span>Teacher Registration</span>
+                        <span>{t("Teacher Registration")}</span>
                     </h1>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Register new institutional faculty members, assign designations, payroll scales, and academic qualifications.
-                    </p>
+                        {t("Register new institutional faculty members, assign designations, payroll scales, and academic qualifications.")}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Link
@@ -382,14 +383,14 @@ export default function TeacherRegistrationPage() {
                         className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                         <FiAward className="w-3.5 h-3.5 text-primary" />
-                        <span>Designations</span>
+                        <span>{t("Designations")}</span>
                     </Link>
                     <Link
                         href={tenantUrl('/staff-panel/teacher-list')}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-secondary hover:bg-secondary/90 text-white transition"
                     >
                         <FiList className="w-3.5 h-3.5" />
-                        <span>Teacher Directory</span>
+                        <span>{t("Teacher Directory")}</span>
                     </Link>
                 </div>
             </div>
@@ -400,7 +401,7 @@ export default function TeacherRegistrationPage() {
                         <div className="flex items-center gap-2 text-slate-900 dark:text-white">
                             <FiCheckCircle className="w-5 h-5 text-secondary shrink-0" />
                             <div>
-                                <h3 className="text-sm font-bold">Faculty Member Successfully Registered</h3>
+                                <h3 className="text-sm font-bold">{t("Faculty Member Successfully Registered")}</h3>
                                 <p className="text-xs text-slate-600 dark:text-slate-300">
                                     {createdResult.teacher.name} ({createdResult.teacher.email})
                                 </p>
@@ -412,13 +413,12 @@ export default function TeacherRegistrationPage() {
                                 onClick={resetForm}
                                 className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                             >
-                                Register Another
-                            </button>
+                                {t("Register Another")}</button>
                             <Link
                                 href={tenantUrl('/staff-panel/teacher-list')}
                                 className="px-3.5 py-1.5 rounded text-xs font-semibold bg-secondary hover:bg-secondary/90 text-white transition flex items-center gap-1"
                             >
-                                <span>Teacher Directory</span>
+                                <span>{t("Teacher Directory")}</span>
                                 <FiArrowLeft className="w-3.5 h-3.5 rotate-180" />
                             </Link>
                         </div>
@@ -428,8 +428,7 @@ export default function TeacherRegistrationPage() {
                         <div className="p-2.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
                             <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <span className="font-semibold text-slate-800 dark:text-slate-200 text-[11px]">
-                                    Account Activation &amp; Password Setup Link:
-                                </span>
+                                    {t("Account Activation & Password Setup Link")}{":"}</span>
                                 <div className="flex items-center gap-2">
                                     <button
                                         type="button"
@@ -445,7 +444,7 @@ export default function TeacherRegistrationPage() {
                                         rel="noreferrer"
                                         className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium text-primary hover:underline"
                                     >
-                                        <span>Open</span>
+                                        <span>{t("Open")}</span>
                                         <FiExternalLink className="w-3 h-3" />
                                     </a>
                                 </div>
@@ -468,7 +467,7 @@ export default function TeacherRegistrationPage() {
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
                     <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-2">
                         <FiUser className="w-4 h-4 text-primary" />
-                        <span>1. Personal &amp; Contact Information</span>
+                        <span>{t("1. Personal & Contact Information")}</span>
                     </h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -482,13 +481,13 @@ export default function TeacherRegistrationPage() {
                                         className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity text-xs gap-1 cursor-pointer"
                                     >
                                         <FiTrash2 className="w-4 h-4 text-primary" />
-                                        <span>Remove</span>
+                                        <span>{t("Remove")}</span>
                                     </button>
                                 </div>
                             ) : (
                                 <div className="w-32 h-32 rounded bg-slate-200 dark:bg-slate-800 flex flex-col items-center justify-center text-slate-400">
                                     <FiUser className="w-12 h-12" />
-                                    <span className="text-[10px] mt-1 font-medium">No Photo</span>
+                                    <span className="text-[10px] mt-1 font-medium">{t("No Photo")}</span>
                                 </div>
                             )}
 
@@ -517,13 +516,13 @@ export default function TeacherRegistrationPage() {
                         <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Full Name <span className="text-primary">*</span>
+                                    {t("Full Name")}{' '}<span className="text-primary">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     required
                                     name="name"
-                                    aria-label="Teacher Full Name"
+                                    aria-label={t("Teacher Full Name")}
                                     value={formData.name}
                                     onChange={handleInputChange}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -532,13 +531,13 @@ export default function TeacherRegistrationPage() {
 
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Email Address <span className="text-primary">*</span>
+                                    {t("Email Address")}{' '}<span className="text-primary">*</span>
                                 </label>
                                 <input
                                     type="email"
                                     required
                                     name="email"
-                                    aria-label="Teacher Email Address"
+                                    aria-label={t("Teacher Email Address")}
                                     value={formData.email}
                                     onChange={handleInputChange}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -547,13 +546,13 @@ export default function TeacherRegistrationPage() {
 
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Primary Phone Number <span className="text-primary">*</span>
+                                    {t("Primary Phone Number")}{' '}<span className="text-primary">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     required
                                     name="number"
-                                    aria-label="Teacher Phone Number"
+                                    aria-label={t("Teacher Phone Number")}
                                     value={formData.number}
                                     onChange={handleInputChange}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -562,12 +561,11 @@ export default function TeacherRegistrationPage() {
 
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Emergency Contact
-                                </label>
+                                    {t("Emergency Contact")}</label>
                                 <input
                                     type="text"
                                     name="emergency_contact"
-                                    aria-label="Emergency Contact Number"
+                                    aria-label={t("Emergency Contact Number")}
                                     value={formData.emergency_contact}
                                     onChange={handleInputChange}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -576,11 +574,10 @@ export default function TeacherRegistrationPage() {
 
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Gender
-                                </label>
+                                    {t("Gender")}</label>
                                 <select
                                     name="gender"
-                                    aria-label="Gender"
+                                    aria-label={t("Gender")}
                                     value={formData.gender}
                                     onChange={handleInputChange}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
@@ -593,16 +590,15 @@ export default function TeacherRegistrationPage() {
 
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Blood Group
-                                </label>
+                                    {t("Blood Group")}</label>
                                 <select
                                     name="blood_group"
-                                    aria-label="Blood Group"
+                                    aria-label={t("Blood Group")}
                                     value={formData.blood_group}
                                     onChange={handleInputChange}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                                 >
-                                    <option value="">Select blood group</option>
+                                    <option value="">{t("Select blood group")}</option>
                                     {BLOOD_GROUPS.map((bg) => (
                                         <option key={bg} value={bg}>{bg}</option>
                                     ))}
@@ -611,12 +607,11 @@ export default function TeacherRegistrationPage() {
 
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Date of Birth
-                                </label>
+                                    {t("Date of Birth")}</label>
                                 <input
                                     type="date"
                                     name="date_of_birth"
-                                    aria-label="Date of Birth"
+                                    aria-label={t("Date of Birth")}
                                     value={formData.date_of_birth}
                                     onChange={handleInputChange}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -625,12 +620,11 @@ export default function TeacherRegistrationPage() {
 
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Religion
-                                </label>
+                                    {t("Religion")}</label>
                                 <input
                                     type="text"
                                     name="religion"
-                                    aria-label="Religion"
+                                    aria-label={t("Religion")}
                                     value={formData.religion}
                                     onChange={handleInputChange}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -644,7 +638,7 @@ export default function TeacherRegistrationPage() {
                                 <input
                                     type="password"
                                     name="password"
-                                    aria-label="Initial Password"
+                                    aria-label={t("Initial Password")}
                                     value={formData.password}
                                     onChange={handleInputChange}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -660,12 +654,12 @@ export default function TeacherRegistrationPage() {
                         <div>
                             <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
                                 <FiMapPin className="w-3 h-3 text-slate-400" />
-                                <span>Present / Residential Address</span>
+                                <span>{t("Present / Residential Address")}</span>
                             </label>
                             <textarea
                                 rows={2}
                                 name="address"
-                                aria-label="Present Address"
+                                aria-label={t("Present Address")}
                                 value={formData.address}
                                 onChange={handleInputChange}
                                 className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary resize-none"
@@ -675,12 +669,12 @@ export default function TeacherRegistrationPage() {
                         <div>
                             <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
                                 <FiMapPin className="w-3 h-3 text-slate-400" />
-                                <span>Permanent Address</span>
+                                <span>{t("Permanent Address")}</span>
                             </label>
                             <textarea
                                 rows={2}
                                 name="permanent_address"
-                                aria-label="Permanent Address"
+                                aria-label={t("Permanent Address")}
                                 value={formData.permanent_address}
                                 onChange={handleInputChange}
                                 className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary resize-none"
@@ -693,7 +687,7 @@ export default function TeacherRegistrationPage() {
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
                     <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-2">
                         <FiAward className="w-4 h-4 text-secondary" />
-                        <span>2. Institutional Role &amp; Employment</span>
+                        <span>{t("2. Institutional Role & Employment")}</span>
                     </h2>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -701,7 +695,7 @@ export default function TeacherRegistrationPage() {
                             <div className="flex items-center justify-between mb-1">
                                 <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
                                     <FiAward className="w-3.5 h-3.5 text-secondary" />
-                                    <span>Designation <span className="text-primary">*</span></span>
+                                    <span>{t("Designation")}{' '}<span className="text-primary">*</span></span>
                                 </label>
                                 {permissions?.canCreate !== false && (
                                     <button
@@ -710,19 +704,19 @@ export default function TeacherRegistrationPage() {
                                         className="text-[10px] font-semibold text-secondary hover:underline flex items-center gap-0.5 cursor-pointer"
                                     >
                                         <FiPlus className="w-2.5 h-2.5" />
-                                        <span>Quick Add</span>
+                                        <span>{t("Quick Add")}</span>
                                     </button>
                                 )}
                             </div>
                             <select
                                 name="designation_id"
-                                aria-label="Designation"
+                                aria-label={t("Designation")}
                                 required
                                 value={formData.designation_id}
                                 onChange={handleInputChange}
                                 className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                             >
-                                <option value="">-- Choose Designation --</option>
+                                <option value="">{"-- "}{t("Choose Designation")}{" --"}</option>
                                 {designations.map((d) => (
                                     <option key={d.id} value={d.id}>
                                         {d.title} {d.display_order ? `(#${d.display_order})` : ''}
@@ -731,22 +725,20 @@ export default function TeacherRegistrationPage() {
                             </select>
                             {designations.length === 0 && (
                                 <div className="flex items-center gap-1 mt-1 text-[10px] text-primary">
-                                    <span>No designations found.</span>
+                                    <span>{t("No designations found.")}</span>
                                     <button type="button" onClick={() => setQuickDesigModal(true)} className="underline font-semibold cursor-pointer">
-                                        Add one now
-                                    </button>
+                                        {t("Add one now")}</button>
                                 </div>
                             )}
                         </div>
 
                         <div>
                             <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                Joining Date
-                            </label>
+                                {t("Joining Date")}</label>
                             <input
                                 type="date"
                                 name="joining_date"
-                                aria-label="Joining Date"
+                                aria-label={t("Joining Date")}
                                 value={formData.joining_date}
                                 onChange={handleInputChange}
                                 className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -757,15 +749,14 @@ export default function TeacherRegistrationPage() {
                             <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
                                 <span className="flex items-center gap-1">
                                     <FiDollarSign className="w-3.5 h-3.5 text-secondary" />
-                                    <span>Payroll Scale / Grade</span>
+                                    <span>{t("Payroll Scale / Grade")}</span>
                                 </span>
                                 <Link href={tenantUrl('/staff-panel/teacher-payroll')} target="_blank" className="text-[10px] text-primary hover:underline">
-                                    Manage
-                                </Link>
+                                    {t("Manage")}</Link>
                             </label>
                             <select
                                 name="payroll_id"
-                                aria-label="Payroll Scale"
+                                aria-label={t("Payroll Scale")}
                                 value={formData.payroll_id}
                                 onChange={handleInputChange}
                                 className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
@@ -779,10 +770,9 @@ export default function TeacherRegistrationPage() {
                             </select>
                             {payrolls.length === 0 && (
                                 <p className="text-[10px] text-slate-500 mt-1">
-                                    No active payroll scales.{' '}
+                                    {t("No active payroll scales.")}{' '}
                                     <Link href={tenantUrl('/staff-panel/teacher-payroll')} className="underline font-semibold text-primary">
-                                        Create in Payroll
-                                    </Link>
+                                        {t("Create in Payroll")}</Link>
                                 </p>
                             )}
                         </div>
@@ -796,7 +786,7 @@ export default function TeacherRegistrationPage() {
                                     onChange={handleInputChange}
                                     className="rounded border-slate-300 text-secondary focus:ring-0 w-4 h-4 cursor-pointer"
                                 />
-                                <span className="text-xs font-semibold text-slate-900 dark:text-white">Activate Immediately</span>
+                                <span className="text-xs font-semibold text-slate-900 dark:text-white">{t("Activate Immediately")}</span>
                             </label>
                             <p className="text-[10px] text-slate-400 mt-0.5 ml-6">
                                 {formData.is_active
@@ -819,45 +809,45 @@ export default function TeacherRegistrationPage() {
                                 </div>
                                 <div className="flex items-center gap-3 text-xs flex-wrap">
                                     <span className="text-slate-600 dark:text-slate-300">
-                                        Gross: <strong className="text-slate-900 dark:text-white">৳{Number(selectedPayroll.gross_salary || 0).toLocaleString()}</strong>
+                                        {t("Gross")}{":"}{' '}<strong className="text-slate-900 dark:text-white">৳{Number(selectedPayroll.gross_salary || 0).toLocaleString()}</strong>
                                     </span>
                                     <span className="text-slate-400">|</span>
                                     <span className="text-primary">
-                                        Deductions: <strong>-৳{Number(selectedPayroll.total_deductions || 0).toLocaleString()}</strong>
+                                        {t("Deductions")}{":"}{' '}<strong>-৳{Number(selectedPayroll.total_deductions || 0).toLocaleString()}</strong>
                                     </span>
                                     <span className="text-slate-400">|</span>
                                     <span className="text-secondary font-bold">
-                                        Net Monthly: ৳{Number(selectedPayroll.net_salary || 0).toLocaleString()}
+                                        {t("Net Monthly: ৳")}{Number(selectedPayroll.net_salary || 0).toLocaleString()}
                                     </span>
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-[11px] text-slate-600 dark:text-slate-400">
                                 <div>
-                                    <span className="block text-[10px] uppercase text-slate-400">Basic</span>
+                                    <span className="block text-[10px] uppercase text-slate-400">{t("Basic")}</span>
                                     <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.basic_salary || 0).toLocaleString()}</span>
                                 </div>
                                 <div>
-                                    <span className="block text-[10px] uppercase text-slate-400">House Rent</span>
+                                    <span className="block text-[10px] uppercase text-slate-400">{t("House Rent")}</span>
                                     <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.house_rent || 0).toLocaleString()}</span>
                                 </div>
                                 <div>
-                                    <span className="block text-[10px] uppercase text-slate-400">Medical</span>
+                                    <span className="block text-[10px] uppercase text-slate-400">{t("Medical")}</span>
                                     <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.medical_allowance || 0).toLocaleString()}</span>
                                 </div>
                                 <div>
-                                    <span className="block text-[10px] uppercase text-slate-400">Transport</span>
+                                    <span className="block text-[10px] uppercase text-slate-400">{t("Transport")}</span>
                                     <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.transport_allowance || 0).toLocaleString()}</span>
                                 </div>
                                 <div>
-                                    <span className="block text-[10px] uppercase text-slate-400">Other Allow.</span>
+                                    <span className="block text-[10px] uppercase text-slate-400">{t("Other Allow.")}</span>
                                     <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.other_allowance || 0).toLocaleString()}</span>
                                 </div>
                                 <div>
-                                    <span className="block text-[10px] uppercase text-slate-400">PF Ded.</span>
+                                    <span className="block text-[10px] uppercase text-slate-400">{t("PF Ded.")}</span>
                                     <span className="font-medium text-primary">৳{Number(selectedPayroll.provident_fund || 0).toLocaleString()}</span>
                                 </div>
                                 <div>
-                                    <span className="block text-[10px] uppercase text-slate-400">Tax Ded.</span>
+                                    <span className="block text-[10px] uppercase text-slate-400">{t("Tax Ded.")}</span>
                                     <span className="font-medium text-primary">৳{Number(selectedPayroll.tax_deduction || 0).toLocaleString()}</span>
                                 </div>
                             </div>
@@ -879,7 +869,7 @@ export default function TeacherRegistrationPage() {
                             className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                         >
                             <FiPlus className="w-3 h-3" />
-                            <span>Add Degree</span>
+                            <span>{t("Add Degree")}</span>
                         </button>
                     </div>
 
@@ -888,11 +878,10 @@ export default function TeacherRegistrationPage() {
                             <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 items-end">
                                 <div className="sm:col-span-3">
                                     <label className="block text-[10px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                        Degree / Certificate
-                                    </label>
+                                        {t("Degree / Certificate")}</label>
                                     <input
                                         type="text"
-                                        aria-label="Degree or Certificate"
+                                        aria-label={t("Degree or Certificate")}
                                         value={qual.degree}
                                         onChange={(e) => handleQualChange(idx, 'degree', e.target.value)}
                                         className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -901,11 +890,10 @@ export default function TeacherRegistrationPage() {
 
                                 <div className="sm:col-span-3">
                                     <label className="block text-[10px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                        Institute / University
-                                    </label>
+                                        {t("Institute / University")}</label>
                                     <input
                                         type="text"
-                                        aria-label="Institute or University"
+                                        aria-label={t("Institute or University")}
                                         value={qual.institute}
                                         onChange={(e) => handleQualChange(idx, 'institute', e.target.value)}
                                         className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -914,11 +902,10 @@ export default function TeacherRegistrationPage() {
 
                                 <div className="sm:col-span-2">
                                     <label className="block text-[10px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                        Board / Department
-                                    </label>
+                                        {t("Board / Department")}</label>
                                     <input
                                         type="text"
-                                        aria-label="Board or Department"
+                                        aria-label={t("Board or Department")}
                                         value={qual.board}
                                         onChange={(e) => handleQualChange(idx, 'board', e.target.value)}
                                         className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -927,13 +914,12 @@ export default function TeacherRegistrationPage() {
 
                                 <div className="sm:col-span-2">
                                     <label className="block text-[10px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                        Passing Year
-                                    </label>
+                                        {t("Passing Year")}</label>
                                     <input
                                         type="number"
                                         min="1950"
                                         max="2035"
-                                        aria-label="Passing Year"
+                                        aria-label={t("Passing Year")}
                                         value={qual.passing_year}
                                         onChange={(e) => handleQualChange(idx, 'passing_year', e.target.value)}
                                         className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -942,11 +928,10 @@ export default function TeacherRegistrationPage() {
 
                                 <div className="sm:col-span-1">
                                     <label className="block text-[10px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                        GPA / Result
-                                    </label>
+                                        {t("GPA / Result")}</label>
                                     <input
                                         type="text"
-                                        aria-label="GPA or Result"
+                                        aria-label={t("GPA or Result")}
                                         value={qual.result}
                                         onChange={(e) => handleQualChange(idx, 'result', e.target.value)}
                                         className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -959,7 +944,7 @@ export default function TeacherRegistrationPage() {
                                             type="button"
                                             onClick={() => removeQualificationRow(idx)}
                                             className="p-1.5 text-primary hover:bg-primary/10 rounded transition cursor-pointer"
-                                            title="Remove Degree"
+                                            title={t("Remove Degree")}
                                         >
                                             <FiTrash2 className="w-4 h-4" />
                                         </button>
@@ -976,8 +961,7 @@ export default function TeacherRegistrationPage() {
                         href={tenantUrl('/staff-panel/teacher-list')}
                         className="px-4 py-2 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
-                        Cancel
-                    </Link>
+                        {t("Cancel")}</Link>
                     {permissions?.canCreate !== false && (
                         <button
                             type="submit"
@@ -998,7 +982,7 @@ export default function TeacherRegistrationPage() {
                         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                                 <FiAward className="w-4 h-4 text-secondary" />
-                                <span>Quick Add Designation</span>
+                                <span>{t("Quick Add Designation")}</span>
                             </h3>
                             <button
                                 type="button"
@@ -1012,13 +996,13 @@ export default function TeacherRegistrationPage() {
                         <form onSubmit={handleQuickCreateDesignation} className="space-y-3">
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Designation Title <span className="text-primary">*</span>
+                                    {t("Designation Title")}{' '}<span className="text-primary">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     required
                                     autoFocus
-                                    aria-label="New Designation Title"
+                                    aria-label={t("New Designation Title")}
                                     value={newDesigTitle}
                                     onChange={(e) => setNewDesigTitle(e.target.value)}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -1031,7 +1015,7 @@ export default function TeacherRegistrationPage() {
                                 </label>
                                 <textarea
                                     rows={2}
-                                    aria-label="New Designation Description"
+                                    aria-label={t("New Designation Description")}
                                     value={newDesigDesc}
                                     onChange={(e) => setNewDesigDesc(e.target.value)}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary resize-none"
@@ -1044,8 +1028,7 @@ export default function TeacherRegistrationPage() {
                                     onClick={() => setQuickDesigModal(false)}
                                     className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                                 >
-                                    Cancel
-                                </button>
+                                    {t("Cancel")}</button>
                                 <button
                                     type="submit"
                                     disabled={creatingDesig}

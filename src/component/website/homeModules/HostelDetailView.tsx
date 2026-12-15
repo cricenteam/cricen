@@ -3,8 +3,10 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSafeHomeRouteParams as useParams } from 'src/component/themes/TenantRouteParamsContext';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function HostelDetailPage() {
+  const { t } = useTranslation('common');
   const params = useParams();
   const hallId = params?.id ? String(params.id) : '';
   const { getApiEndpoint, tenantUrl } = useTenantWebsite();
@@ -30,8 +32,7 @@ export default function HostelDetailPage() {
           href={tenantUrl('/facilities/hostels')}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
         >
-          ← Back to Hostels
-        </Link>
+          {"← "}{t("Back to Hostels")}</Link>
 
         {loading ? (
           <div className="py-16 flex justify-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -39,8 +40,7 @@ export default function HostelDetailPage() {
           </div>
         ) : !hall ? (
           <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-sm text-slate-500">
-            Residence hall record not found.
-          </div>
+            {t("Residence hall record not found.")}</div>
         ) : (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-xs">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -59,8 +59,7 @@ export default function HostelDetailPage() {
                 href={tenantUrl(`/student/residence?hall_id=${hall.id}`)}
                 className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
               >
-                Apply via Student Portal →
-              </Link>
+                {t("Apply via Student Portal")}{" →"}</Link>
             </div>
 
             {hall.description && (
@@ -71,19 +70,19 @@ export default function HostelDetailPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                <span className="text-[10px] uppercase font-mono text-slate-400 block">Rooms</span>
+                <span className="text-[10px] uppercase font-mono text-slate-400 block">{t("Rooms")}</span>
                 <span className="font-semibold text-slate-900 dark:text-white">{hall.total_rooms ?? hall.total_room ?? 0}</span>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                <span className="text-[10px] uppercase font-mono text-slate-400 block">Available Seats</span>
+                <span className="text-[10px] uppercase font-mono text-slate-400 block">{t("Available Seats")}</span>
                 <span className="font-semibold text-emerald-600">{hall.available_seats ?? 0} / {hall.total_seats ?? 0}</span>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                <span className="text-[10px] uppercase font-mono text-slate-400 block">Monthly Fee</span>
+                <span className="text-[10px] uppercase font-mono text-slate-400 block">{t("Monthly Fee")}</span>
                 <span className="font-semibold text-slate-900 dark:text-white font-mono">৳{Number(hall.monthly_fee || 0).toFixed(2)}</span>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                <span className="text-[10px] uppercase font-mono text-slate-400 block">Provost</span>
+                <span className="text-[10px] uppercase font-mono text-slate-400 block">{t("Provost")}</span>
                 <span className="font-semibold text-slate-900 dark:text-white">{hall.warden_name || hall.provost_name || 'Administration'}</span>
               </div>
             </div>

@@ -5,8 +5,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 function VerifyForm() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const searchParams = useSearchParams();
   const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
@@ -96,32 +98,28 @@ function VerifyForm() {
             </p>
           )}
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Verify Applicant Email
-          </h1>
+            {t("Verify Applicant Email")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Enter the 6-digit verification code sent to your email address.
-          </p>
+            {t("Enter the 6-digit verification code sent to your email address.")}</p>
         </div>
 
         <form onSubmit={handleVerify} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Registered Email
-            </label>
+              {t("Registered Email")}</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="applicant@example.com"
+              placeholder={t("applicant@example.com")}
               className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              6-Digit Verification Code
-            </label>
+              {t("6-Digit Verification Code")}</label>
             <input
               type="text"
               required
@@ -151,8 +149,7 @@ function VerifyForm() {
             {resending ? 'Sending...' : 'Resend Verification Code'}
           </button>
           <Link href={tenantUrl('/auth/applicant/login')} className="hover:underline">
-            Back to Sign In
-          </Link>
+            {t("Back to Sign In")}</Link>
         </div>
       </div>
     </div>

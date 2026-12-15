@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback, useContext } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
   ssr: false,
@@ -14,6 +15,7 @@ const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor
 });
 
 export default function StaffClassroomsPage() {
+  const { t: __t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [classrooms, setClassrooms] = useState<any[]>([]);
   const [metaDepartments, setMetaDepartments] = useState<any[]>([]);
@@ -294,11 +296,9 @@ export default function StaffClassroomsPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-            Academic Subject Classrooms
-          </h1>
+            {__t("Academic Subject Classrooms")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Dedicated classroom spaces for every academic subject where assigned teachers publish topics, links, syllabus, and tasks for enrolled students.
-          </p>
+            {__t("Dedicated classroom spaces for every academic subject where assigned teachers publish topics, links, syllabus, and tasks for enrolled students.")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -316,16 +316,14 @@ export default function StaffClassroomsPage() {
             href={academicSubjectsUrl}
             className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded text-xs font-semibold transition"
           >
-            Manage Academic Subjects
-          </Link>
+            {__t("Manage Academic Subjects")}</Link>
           {permissions.canCreate && (
             <button
               type="button"
               onClick={openCreateModal}
               className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold transition cursor-pointer"
             >
-              + Create Classroom
-            </button>
+              {"+ "}{__t("Create Classroom")}</button>
           )}
         </div>
       </div>
@@ -346,7 +344,7 @@ export default function StaffClassroomsPage() {
         <div className="p-3.5 bg-primary/5 border border-primary/25 rounded flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="text-xs text-slate-700 dark:text-slate-300">
             <span className="font-semibold text-primary-dark dark:text-primary-light">{missingCount}</span>{' '}
-            academic subject{missingCount > 1 ? 's do' : ' does'} not yet have a classroom workspace.
+            {__t("academic subject")}{missingCount > 1 ? 's do' : ' does'} not yet have a classroom workspace.
           </div>
           {permissions.canCreate && (
             <button
@@ -364,27 +362,25 @@ export default function StaffClassroomsPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div>
           <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-            Search
-          </label>
+            {__t("Search")}</label>
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Subject, classroom, room..."
+            placeholder={__t("Subject, classroom, room...")}
             className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
           />
         </div>
 
         <div>
           <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-            Subject
-          </label>
+            {__t("Subject")}</label>
           <select
             value={filterSubject}
             onChange={(e) => setFilterSubject(e.target.value)}
             className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary cursor-pointer"
           >
-            <option value="">All Subjects</option>
+            <option value="">{__t("All Subjects")}</option>
             {metaSubjects.map((s: any) => (
               <option key={s.id} value={s.id}>
                 {s.name} {s.code ? `(${s.code})` : ''}
@@ -403,7 +399,7 @@ export default function StaffClassroomsPage() {
               onChange={(e) => setFilterDepartment(e.target.value)}
               className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary cursor-pointer"
             >
-              <option value="">All {deptLabel}s</option>
+              <option value="">{__t("All")}{' '}{deptLabel}s</option>
               {metaDepartments.map((d: any) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -423,7 +419,7 @@ export default function StaffClassroomsPage() {
               onChange={(e) => setFilterClass(e.target.value)}
               className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary cursor-pointer"
             >
-              <option value="">All {classLabel}es</option>
+              <option value="">{__t("All")}{' '}{classLabel}{__t("es")}</option>
               {metaClasses.map((c: any) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -443,7 +439,7 @@ export default function StaffClassroomsPage() {
               onChange={(e) => setFilterSession(e.target.value)}
               className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary cursor-pointer"
             >
-              <option value="">All {sessionLabel}s</option>
+              <option value="">{__t("All")}{' '}{sessionLabel}s</option>
               {metaSessions.map((s: any) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -463,7 +459,7 @@ export default function StaffClassroomsPage() {
               onChange={(e) => setFilterSemester(e.target.value)}
               className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary cursor-pointer"
             >
-              <option value="">All {academicConfig?.labels?.semester || 'Semester'}s</option>
+              <option value="">{__t("All")}{' '}{academicConfig?.labels?.semester || 'Semester'}s</option>
               {metaSemesters.map((sem: any) => (
                 <option key={sem.id} value={sem.id}>
                   {sem.name}
@@ -480,10 +476,9 @@ export default function StaffClassroomsPage() {
         </div>
       ) : classrooms.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-10 text-center space-y-3">
-          <h3 className="text-sm font-bold text-slate-800 dark:text-white">No Subject Classrooms Found</h3>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-white">{__t("No Subject Classrooms Found")}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            Create academic subject mappings or sync classrooms so assigned teachers and students can collaborate inside each subject classroom.
-          </p>
+            {__t("Create academic subject mappings or sync classrooms so assigned teachers and students can collaborate inside each subject classroom.")}</p>
           <div className="flex items-center justify-center gap-2 pt-2">
             {permissions.canCreate && missingCount > 0 && (
               <button
@@ -491,8 +486,7 @@ export default function StaffClassroomsPage() {
                 onClick={handleSyncMissing}
                 className="px-4 py-2 bg-secondary hover:bg-secondary-dark text-white rounded text-xs font-semibold cursor-pointer"
               >
-                Generate Subject Classrooms
-              </button>
+                {__t("Generate Subject Classrooms")}</button>
             )}
             {permissions.canCreate && (
               <button
@@ -500,8 +494,7 @@ export default function StaffClassroomsPage() {
                 onClick={openCreateModal}
                 className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold cursor-pointer"
               >
-                + Create Classroom
-              </button>
+                {"+ "}{__t("Create Classroom")}</button>
             )}
           </div>
         </div>
@@ -561,22 +554,20 @@ export default function StaffClassroomsPage() {
                     </h3>
                     {cr.room_number && (
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        Room: <span className="font-semibold text-slate-700 dark:text-slate-300">{cr.room_number}</span>
+                        {__t("Room")}{":"}{' '}<span className="font-semibold text-slate-700 dark:text-slate-300">{cr.room_number}</span>
                       </p>
                     )}
                   </div>
 
                   <div className="p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded border border-slate-100 dark:border-slate-800 space-y-1.5">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Assigned Teachers</span>
+                      <span className="text-slate-500 font-medium">{__t("Assigned Teachers")}</span>
                       <span className="font-semibold text-slate-700 dark:text-slate-300">
-                        {cr.student_count || 0} Students
-                      </span>
+                        {cr.student_count || 0} {__t("Students")}</span>
                     </div>
                     {teachers.length === 0 ? (
                       <p className="text-[11px] text-primary dark:text-primary-light font-medium">
-                        No teacher assigned yet — assign in Academic Subjects
-                      </p>
+                        {__t("No teacher assigned yet — assign in Academic Subjects")}</p>
                     ) : (
                       <div className="flex flex-wrap gap-1">
                         {teachers.map((t: any) => (
@@ -594,30 +585,30 @@ export default function StaffClassroomsPage() {
 
                   <div className="grid grid-cols-5 gap-1.5 text-center">
                     <div className="p-1.5 bg-slate-50 dark:bg-slate-800/40 rounded">
-                      <p className="text-[9px] uppercase text-slate-400 font-semibold">Topics</p>
+                      <p className="text-[9px] uppercase text-slate-400 font-semibold">{__t("Topics")}</p>
                       <p className="text-xs font-bold text-primary dark:text-primary-light">{cr.topics_count || 0}</p>
                     </div>
                     <div className="p-1.5 bg-slate-50 dark:bg-slate-800/40 rounded">
-                      <p className="text-[9px] uppercase text-slate-400 font-semibold">Syllabus</p>
+                      <p className="text-[9px] uppercase text-slate-400 font-semibold">{__t("Syllabus")}</p>
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{cr.syllabus_count || 0}</p>
                     </div>
                     <div className="p-1.5 bg-slate-50 dark:bg-slate-800/40 rounded">
-                      <p className="text-[9px] uppercase text-slate-400 font-semibold">Tasks</p>
+                      <p className="text-[9px] uppercase text-slate-400 font-semibold">{__t("Tasks")}</p>
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{cr.assignments_count || 0}</p>
                     </div>
                     <div className="p-1.5 bg-slate-50 dark:bg-slate-800/40 rounded">
-                      <p className="text-[9px] uppercase text-slate-400 font-semibold">Lectures</p>
+                      <p className="text-[9px] uppercase text-slate-400 font-semibold">{__t("Lectures")}</p>
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{cr.lectures_count || 0}</p>
                     </div>
                     <div className="p-1.5 bg-slate-50 dark:bg-slate-800/40 rounded">
-                      <p className="text-[9px] uppercase text-slate-400 font-semibold">Notes</p>
+                      <p className="text-[9px] uppercase text-slate-400 font-semibold">{__t("Notes")}</p>
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{cr.notes_count || 0}</p>
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-slate-400 font-mono">ID: #{cr.id}</span>
+                  <span className="text-[10px] text-slate-400 font-mono">{__t("ID: #")}{cr.id}</span>
                   <div className="flex items-center gap-1.5 text-xs">
                     {permissions.canEdit && (
                       <button
@@ -625,8 +616,7 @@ export default function StaffClassroomsPage() {
                         onClick={() => openEditModal(cr)}
                         className="px-2.5 py-1 rounded text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-primary/10 font-medium transition cursor-pointer"
                       >
-                        Edit
-                      </button>
+                        {__t("Edit")}</button>
                     )}
                     {permissions.canDelete && (
                       <button
@@ -634,8 +624,7 @@ export default function StaffClassroomsPage() {
                         onClick={() => setDeleteTarget(cr)}
                         className="px-2.5 py-1 rounded text-primary dark:text-primary-light hover:bg-primary/10 font-medium transition cursor-pointer"
                       >
-                        Delete
-                      </button>
+                        {__t("Delete")}</button>
                     )}
                   </div>
                 </div>
@@ -657,8 +646,7 @@ export default function StaffClassroomsPage() {
                 onClick={() => setIsModalOpen(false)}
                 className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-2 py-0.5 rounded cursor-pointer"
               >
-                Close
-              </button>
+                {__t("Close")}</button>
             </div>
 
             <form onSubmit={handleSave} className="p-5 space-y-4">
@@ -680,8 +668,7 @@ export default function StaffClassroomsPage() {
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      From Academic Subject ({unmappedAcademicSubjects.length} available)
-                    </button>
+                      From Academic Subject ({unmappedAcademicSubjects.length} {__t("available")}{")"}</button>
                     <button
                       type="button"
                       onClick={() => setCreationMode('custom')}
@@ -691,14 +678,13 @@ export default function StaffClassroomsPage() {
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      Custom Scope Classroom
-                    </button>
+                      {__t("Custom Scope Classroom")}</button>
                   </div>
 
                   {creationMode === 'academic_subject' ? (
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Academic Subject <span className="text-primary">*</span>
+                        {__t("Academic Subject")}{' '}<span className="text-primary">*</span>
                       </label>
                       <select
                         value={formData.academic_subject_id}
@@ -706,7 +692,7 @@ export default function StaffClassroomsPage() {
                         required
                         className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary cursor-pointer"
                       >
-                        <option value="">Select Academic Subject</option>
+                        <option value="">{__t("Select Academic Subject")}</option>
                         {metaAcademicSubjects.map((asItem: any) => (
                           <option key={asItem.id} value={asItem.id} disabled={asItem.has_classroom}>
                             {formatAcademicSubjectTitle(asItem)}
@@ -720,14 +706,13 @@ export default function StaffClassroomsPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                          Subject
-                        </label>
+                          {__t("Subject")}</label>
                         <select
                           value={formData.subject_id}
                           onChange={(e) => setFormData({ ...formData, subject_id: e.target.value })}
                           className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200"
                         >
-                          <option value="">Optional Subject</option>
+                          <option value="">{__t("Optional Subject")}</option>
                           {metaSubjects.map((s: any) => (
                             <option key={s.id} value={s.id}>
                               {s.name} {s.code ? `(${s.code})` : ''}
@@ -746,7 +731,7 @@ export default function StaffClassroomsPage() {
                             onChange={(e) => setFormData({ ...formData, department_id: e.target.value })}
                             className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200"
                           >
-                            <option value="">All {deptLabel}s</option>
+                            <option value="">{__t("All")}{' '}{deptLabel}s</option>
                             {metaDepartments.map((d: any) => (
                               <option key={d.id} value={d.id}>
                                 {d.name}
@@ -766,7 +751,7 @@ export default function StaffClassroomsPage() {
                             onChange={(e) => setFormData({ ...formData, session_id: e.target.value })}
                             className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200"
                           >
-                            <option value="">All {sessionLabel}s</option>
+                            <option value="">{__t("All")}{' '}{sessionLabel}s</option>
                             {metaSessions.map((s: any) => (
                               <option key={s.id} value={s.id}>
                                 {s.name}
@@ -786,7 +771,7 @@ export default function StaffClassroomsPage() {
                             onChange={(e) => setFormData({ ...formData, class_id: e.target.value })}
                             className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200"
                           >
-                            <option value="">All {classLabel}es</option>
+                            <option value="">{__t("All")}{' '}{classLabel}{__t("es")}</option>
                             {metaClasses.map((c: any) => (
                               <option key={c.id} value={c.id}>
                                 {c.name}
@@ -806,7 +791,7 @@ export default function StaffClassroomsPage() {
                             onChange={(e) => setFormData({ ...formData, section_id: e.target.value })}
                             className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200"
                           >
-                            <option value="">All {sectionLabel}s</option>
+                            <option value="">{__t("All")}{' '}{sectionLabel}s</option>
                             {metaSections.map((sec: any) => (
                               <option key={sec.id} value={sec.id}>
                                 {sec.name}
@@ -823,7 +808,7 @@ export default function StaffClassroomsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Classroom Title <span className="text-primary">*</span>
+                    {__t("Classroom Title")}{' '}<span className="text-primary">*</span>
                   </label>
                   <input
                     type="text"
@@ -836,13 +821,12 @@ export default function StaffClassroomsPage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Room / Location
-                  </label>
+                    {__t("Room / Location")}</label>
                   <input
                     type="text"
                     value={formData.room_number}
                     onChange={(e) => setFormData({ ...formData, room_number: e.target.value })}
-                    placeholder="e.g. Lab 204"
+                    placeholder={__t("e.g. Lab 204")}
                     className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
                   />
                 </div>
@@ -850,8 +834,7 @@ export default function StaffClassroomsPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Classroom Overview &amp; Instructions
-                </label>
+                  {__t("Classroom Overview & Instructions")}</label>
                 <TiptapEditor
                   value={formData.description}
                   onChange={(html: string) => setFormData({ ...formData, description: html })}
@@ -880,8 +863,7 @@ export default function StaffClassroomsPage() {
                   onClick={() => setIsModalOpen(false)}
                   className="px-3.5 py-1.5 rounded text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
-                  Cancel
-                </button>
+                  {__t("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={saving}
@@ -899,10 +881,9 @@ export default function StaffClassroomsPage() {
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full max-w-md p-5 shadow-xl space-y-4">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete Classroom</h3>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{__t("Delete Classroom")}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Are you sure you want to delete <strong className="text-slate-800 dark:text-slate-200">{deleteTarget.name}</strong>? This will permanently remove all topics, syllabus, assignments, lectures, and notes inside it.
-              </p>
+                {__t("Are you sure you want to delete")}{' '}<strong className="text-slate-800 dark:text-slate-200">{deleteTarget.name}</strong>{__t("? This will permanently remove all topics, syllabus, assignments, lectures, and notes inside it.")}</p>
             </div>
             <div className="pt-2 flex items-center justify-end gap-2">
               <button
@@ -910,8 +891,7 @@ export default function StaffClassroomsPage() {
                 onClick={() => setDeleteTarget(null)}
                 className="px-3.5 py-1.5 rounded text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
-                Cancel
-              </button>
+                {__t("Cancel")}</button>
               <button
                 type="button"
                 onClick={handleDelete}

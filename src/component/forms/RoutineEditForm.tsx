@@ -2,7 +2,9 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import { FiClock, FiBook, FiLayers } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 const RoutineEditForm = ({ routine, onSuccess, onCancel }: any) => {
+  const { t } = useTranslation('common');
     const [classes, setClasses] = useState<any>([]);
     const [sections, setSections] = useState<any>([]);
     const [classSubjects, setClassSubjects] = useState<any>([]);
@@ -143,17 +145,15 @@ const RoutineEditForm = ({ routine, onSuccess, onCancel }: any) => {
     }
     return (<div className="w-full bg-white border border-slate-100 rounded-3xl p-6 md:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.02)] animate-fade-up">
       <h2 className="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
-        📅 Edit Class Routine Entry
-      </h2>
+        {t("📅 Edit Class Routine Entry")}</h2>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiClock className="text-slate-400"/> Day of Week
-            </label>
+              <FiClock className="text-slate-400"/> {t("Day of Week")}</label>
             <select required value={dayId} onChange={(e: any) => setDayId(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-55 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5">
-              <option value="">Select Day...</option>
+              <option value="">{t("Select Day...")}</option>
               {days.map((day: any) => (<option key={day.id} value={day.id} disabled={day.status === 'off'}>
                   {day.name} {day.status === 'off' ? '(Off)' : ''}
                 </option>))}
@@ -162,10 +162,9 @@ const RoutineEditForm = ({ routine, onSuccess, onCancel }: any) => {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiLayers className="text-slate-400"/> Class
-            </label>
+              <FiLayers className="text-slate-400"/> {t("Class")}</label>
             <select required value={classId} onChange={(e: any) => setClassId(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5">
-              <option value="">Select Class...</option>
+              <option value="">{t("Select Class...")}</option>
               {classes.map((c: any) => (<option key={c.id} value={c.id}>
                   {c.name}
                 </option>))}
@@ -186,10 +185,9 @@ const RoutineEditForm = ({ routine, onSuccess, onCancel }: any) => {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiBook className="text-slate-400"/> Subject
-            </label>
+              <FiBook className="text-slate-400"/> {t("Subject")}</label>
             <select required value={classSubjectId} onChange={(e: any) => setClassSubjectId(e.target.value)} disabled={submitting || !classId} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 disabled:opacity-60">
-              <option value="">Select Subject...</option>
+              <option value="">{t("Select Subject...")}</option>
               {filteredClassSubjects.map((cs: any) => (<option key={cs.id} value={cs.id}>
                   {cs.subject_name} ({cs.subject_code})
                 </option>))}
@@ -200,23 +198,20 @@ const RoutineEditForm = ({ routine, onSuccess, onCancel }: any) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiClock className="text-slate-400"/> Start Time *
-            </label>
+              <FiClock className="text-slate-400"/> {t("Start Time")}{" *"}</label>
             <input type="time" required value={startTime} onChange={(e: any) => setStartTime(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary/5 bg-slate-50"/>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiClock className="text-slate-400"/> Finish Time *
-            </label>
+              <FiClock className="text-slate-400"/> {t("Finish Time")}{" *"}</label>
             <input type="time" required value={endTime} onChange={(e: any) => setEndTime(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary/5 bg-slate-50"/>
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
           <button type="button" onClick={onCancel} disabled={submitting} className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-semibold rounded-xl transition-all duration-150 cursor-pointer disabled:opacity-60 bg-white">
-            Cancel
-          </button>
+            {t("Cancel")}</button>
           <button type="submit" disabled={submitting} className="px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl shadow-xs transition-all duration-150 cursor-pointer flex items-center gap-2 disabled:opacity-60">
             {submitting ? 'Saving...' : 'Save Routine'}
           </button>

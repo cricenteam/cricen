@@ -6,7 +6,9 @@ import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
 import { useStoredThemeCard } from 'src/component/themes/cardBridge';
+import useTranslation from 'next-translate/useTranslation';
 const ClubNewsCard = ({ clubNews, href, className = '' }: any) => {
+  const { t } = useTranslation('common');
     const { tenantUrl } = useTenantWebsite();
     const themeCard = useThemeCardStyle();
     const storedCard = useStoredThemeCard('club_news', clubNews, href || (clubNews ? `/club-news/${clubNews.slug || clubNews.id}` : undefined), className);
@@ -47,7 +49,7 @@ const ClubNewsCard = ({ clubNews, href, className = '' }: any) => {
       </div>
 
       <div className="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-primary">
-        <span>Read Bulletin</span>
+        <span>{t("Read Bulletin")}</span>
         <span className="font-mono text-xs group-hover:translate-x-1 transition-transform duration-200">&rarr;</span>
       </div>
       </Link>

@@ -4,7 +4,9 @@ import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import { useEffect } from 'react';
 import { BiBold, BiItalic, BiStrikethrough, BiCode, BiCodeBlock, BiListUl, BiListOl, BiParagraph, BiUndo, BiRedo, BiReset, } from 'react-icons/bi';
+import useTranslation from 'next-translate/useTranslation';
 export default function TiptapEditor({ value = '', onChange, placeholder = 'Write detailed description...', minHeight = '180px', editable = true, className = '', }: any) {
+  const { t } = useTranslation('common');
     const editor = useEditor({
         immediatelyRender: false,
         editable,
@@ -54,19 +56,18 @@ export default function TiptapEditor({ value = '', onChange, placeholder = 'Writ
       <div className="bg-slate-100/80 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 px-2 py-1.5 flex flex-wrap items-center gap-1">
         <button type="button" onClick={() => editor.chain().focus().setParagraph().run()} className={`px-2 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('paragraph')
             ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title="Normal Paragraph">
-          <BiParagraph className="text-sm inline mr-0.5"/> Normal
-        </button>
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Normal Paragraph")}>
+          <BiParagraph className="text-sm inline mr-0.5"/> {t("Normal")}</button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={`px-2 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer ${editor.isActive('heading', { level: 2 })
             ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title="Heading 2">
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Heading 2")}>
           H2
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} className={`px-2 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer ${editor.isActive('heading', { level: 3 })
             ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title="Heading 3">
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Heading 3")}>
           H3
         </button>
 
@@ -74,25 +75,25 @@ export default function TiptapEditor({ value = '', onChange, placeholder = 'Writ
 
         <button type="button" onClick={() => editor.chain().focus().toggleBold().run()} disabled={!editor.can().chain().focus().toggleBold().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('bold')
             ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title="Bold (Ctrl+B)">
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Bold (Ctrl+B)")}>
           <BiBold className="text-base"/>
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleItalic().run()} disabled={!editor.can().chain().focus().toggleItalic().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('italic')
             ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title="Italic (Ctrl+I)">
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Italic (Ctrl+I)")}>
           <BiItalic className="text-base"/>
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleStrike().run()} disabled={!editor.can().chain().focus().toggleStrike().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('strike')
             ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title="Strikethrough">
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Strikethrough")}>
           <BiStrikethrough className="text-base"/>
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleCode().run()} disabled={!editor.can().chain().focus().toggleCode().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('code')
             ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title="Inline Code">
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Inline Code")}>
           <BiCode className="text-base"/>
         </button>
 
@@ -100,39 +101,38 @@ export default function TiptapEditor({ value = '', onChange, placeholder = 'Writ
 
         <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('bulletList')
             ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title="Bullet List">
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Bullet List")}>
           <BiListUl className="text-base"/>
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('orderedList')
             ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title="Ordered List">
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Ordered List")}>
           <BiListOl className="text-base"/>
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleCodeBlock().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('codeBlock')
             ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title="Code Block">
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Code Block")}>
           <BiCodeBlock className="text-base"/>
         </button>
 
         <button type="button" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={`px-2 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('blockquote')
             ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title="Quote">
-          &ldquo; Quote
-        </button>
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Quote")}>
+          {t("&ldquo; Quote")}</button>
 
         <div className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-1"/>
 
-        <button type="button" onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().chain().focus().undo().run()} className="p-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700 disabled:opacity-30 disabled:hover:bg-transparent rounded-lg transition-colors cursor-pointer" title="Undo (Ctrl+Z)">
+        <button type="button" onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().chain().focus().undo().run()} className="p-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700 disabled:opacity-30 disabled:hover:bg-transparent rounded-lg transition-colors cursor-pointer" title={t("Undo (Ctrl+Z)")}>
           <BiUndo className="text-base"/>
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().chain().focus().redo().run()} className="p-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700 disabled:opacity-30 disabled:hover:bg-transparent rounded-lg transition-colors cursor-pointer" title="Redo (Ctrl+Y)">
+        <button type="button" onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().chain().focus().redo().run()} className="p-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700 disabled:opacity-30 disabled:hover:bg-transparent rounded-lg transition-colors cursor-pointer" title={t("Redo (Ctrl+Y)")}>
           <BiRedo className="text-base"/>
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()} className="p-1.5 text-xs text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer ml-auto" title="Clear formatting">
+        <button type="button" onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()} className="p-1.5 text-xs text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer ml-auto" title={t("Clear formatting")}>
           <BiReset className="text-base"/>
         </button>
       </div>

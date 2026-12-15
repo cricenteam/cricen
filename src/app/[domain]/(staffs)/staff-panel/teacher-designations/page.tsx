@@ -3,8 +3,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { FiAward, FiPlus, FiEdit2, FiTrash2, FiSearch, FiCheckCircle, FiXCircle, FiRefreshCw, FiCheck, FiX, FiUsers, FiLayers } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function TeacherDesignationsPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const { slug } = useTenantWebsite();
     const domain = params?.domain || slug || '';
@@ -189,20 +191,19 @@ export default function TeacherDesignationsPage() {
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                         <FiAward className="w-4 h-4 text-primary dark:text-primary-light" />
-                        <span>Teacher Designations &amp; Ranks</span>
+                        <span>{t("Teacher Designations & Ranks")}</span>
                     </h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Manage faculty hierarchy titles, ordering, and rank availability.
-                    </p>
+                        {t("Manage faculty hierarchy titles, ordering, and rank availability.")}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                    <button type="button" onClick={() => fetchDesignations(false)} className="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded border border-slate-300 dark:border-slate-700 transition cursor-pointer" title="Refresh">
+                    <button type="button" onClick={() => fetchDesignations(false)} className="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded border border-slate-300 dark:border-slate-700 transition cursor-pointer" title={t("Refresh")}>
                         <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                     </button>
                     {permissions.canCreate && (
                         <button type="button" onClick={handleOpenCreate} className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer">
                             <FiPlus className="w-3.5 h-3.5" />
-                            <span>Add Designation</span>
+                            <span>{t("Add Designation")}</span>
                         </button>
                     )}
                 </div>
@@ -211,45 +212,45 @@ export default function TeacherDesignationsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
                     <div className="flex items-center justify-between">
-                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Designations</p>
+                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Designations")}</p>
                         <FiLayers className="w-3.5 h-3.5 text-slate-400" />
                     </div>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">{designations.length}</span>
-                        <span className="text-[10px] font-medium text-slate-500">Configured</span>
+                        <span className="text-[10px] font-medium text-slate-500">{t("Configured")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
                     <div className="flex items-center justify-between">
-                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Active Status</p>
+                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Active Status")}</p>
                         <FiCheckCircle className="w-3.5 h-3.5 text-secondary dark:text-secondary-light" />
                     </div>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-xl font-semibold text-secondary dark:text-secondary-light font-mono">{activeCount}</span>
-                        <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">Available</span>
+                        <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">{t("Available")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
                     <div className="flex items-center justify-between">
-                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Inactive</p>
+                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Inactive")}</p>
                         <FiXCircle className="w-3.5 h-3.5 text-slate-400" />
                     </div>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-xl font-semibold text-slate-600 dark:text-slate-400 font-mono">{inactiveCount}</span>
-                        <span className="text-[10px] font-medium text-slate-500">Disabled</span>
+                        <span className="text-[10px] font-medium text-slate-500">{t("Disabled")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
                     <div className="flex items-center justify-between">
-                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Teachers Assigned</p>
+                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Teachers Assigned")}</p>
                         <FiUsers className="w-3.5 h-3.5 text-primary dark:text-primary-light" />
                     </div>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-xl font-semibold text-primary dark:text-primary-light font-mono">{totalTeachersAssigned}</span>
-                        <span className="text-[10px] font-medium text-primary dark:text-primary-light">Faculty Members</span>
+                        <span className="text-[10px] font-medium text-primary dark:text-primary-light">{t("Faculty Members")}</span>
                     </div>
                 </div>
             </div>
@@ -261,8 +262,8 @@ export default function TeacherDesignationsPage() {
                             <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 w-3.5 h-3.5" />
                             <input
                                 type="text"
-                                placeholder="Search designations..."
-                                aria-label="Search designations by title or description"
+                                placeholder={t("Search designations...")}
+                                aria-label={t("Search designations by title or description")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary transition"
@@ -272,9 +273,9 @@ export default function TeacherDesignationsPage() {
 
                     <div className="flex items-center gap-2">
                         <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-primary cursor-pointer">
-                            <option value="all">All Status</option>
-                            <option value="active">Active Only</option>
-                            <option value="inactive">Inactive Only</option>
+                            <option value="all">{t("All Status")}</option>
+                            <option value="active">{t("Active Only")}</option>
+                            <option value="inactive">{t("Inactive Only")}</option>
                         </select>
                     </div>
                 </div>
@@ -283,12 +284,12 @@ export default function TeacherDesignationsPage() {
                     <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
                         <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
                             <tr>
-                                <th className="px-3 py-2 w-14">Order</th>
-                                <th className="px-3 py-2">Designation Title</th>
-                                <th className="px-3 py-2">Description</th>
-                                <th className="px-3 py-2 text-center w-28">Assigned Faculty</th>
-                                <th className="px-3 py-2 text-center w-24">Status</th>
-                                <th className="px-3 py-2 text-right w-24">Actions</th>
+                                <th className="px-3 py-2 w-14">{t("Order")}</th>
+                                <th className="px-3 py-2">{t("Designation Title")}</th>
+                                <th className="px-3 py-2">{t("Description")}</th>
+                                <th className="px-3 py-2 text-center w-28">{t("Assigned Faculty")}</th>
+                                <th className="px-3 py-2 text-center w-24">{t("Status")}</th>
+                                <th className="px-3 py-2 text-right w-24">{t("Actions")}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
@@ -304,7 +305,7 @@ export default function TeacherDesignationsPage() {
                                 <tr>
                                     <td colSpan={6} className="px-3 py-8 text-center text-slate-400">
                                         <FiAward className="w-6 h-6 mx-auto mb-2 text-slate-300 dark:text-slate-700" />
-                                        <p className="font-medium text-slate-600 dark:text-slate-400">No designations found</p>
+                                        <p className="font-medium text-slate-600 dark:text-slate-400">{t("No designations found")}</p>
                                     </td>
                                 </tr>
                             ) : (
@@ -317,12 +318,11 @@ export default function TeacherDesignationsPage() {
                                             {row.title}
                                         </td>
                                         <td className="px-3 py-2 text-slate-500 dark:text-slate-400 max-w-xs truncate">
-                                            {row.description || <span className="text-slate-400 italic">None</span>}
+                                            {row.description || <span className="text-slate-400 italic">{t("None")}</span>}
                                         </td>
                                         <td className="px-3 py-2 text-center">
                                             <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/25">
-                                                {row.teacher_count || 0} teachers
-                                            </span>
+                                                {row.teacher_count || 0} {t("teachers")}</span>
                                         </td>
                                         <td className="px-3 py-2 text-center">
                                             <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border ${row.is_active
@@ -333,12 +333,12 @@ export default function TeacherDesignationsPage() {
                                         </td>
                                         <td className="px-3 py-2 text-right space-x-1">
                                             {permissions.canEdit && (
-                                                <button type="button" onClick={() => handleOpenEdit(row)} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light hover:bg-primary/10 transition cursor-pointer" title="Edit Designation">
+                                                <button type="button" onClick={() => handleOpenEdit(row)} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light hover:bg-primary/10 transition cursor-pointer" title={t("Edit Designation")}>
                                                     <FiEdit2 className="w-3.5 h-3.5" />
                                                 </button>
                                             )}
                                             {permissions.canDelete && (
-                                                <button type="button" onClick={() => confirmDelete(row)} className="p-1 rounded text-primary dark:text-primary-light hover:bg-primary/10 transition cursor-pointer" title="Delete Designation">
+                                                <button type="button" onClick={() => confirmDelete(row)} className="p-1 rounded text-primary dark:text-primary-light hover:bg-primary/10 transition cursor-pointer" title={t("Delete Designation")}>
                                                     <FiTrash2 className="w-3.5 h-3.5" />
                                                 </button>
                                             )}
@@ -351,7 +351,7 @@ export default function TeacherDesignationsPage() {
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <span>Showing {filteredList.length} of {designations.length} total designations</span>
+                    <span>{t("Showing")}{' '}{filteredList.length} {t("of")}{' '}{designations.length} {t("total designations")}</span>
                 </div>
             </div>
 
@@ -371,40 +371,38 @@ export default function TeacherDesignationsPage() {
                         <form onSubmit={handleSave} className="space-y-3">
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Designation Title <span className="text-primary">*</span>
+                                    {t("Designation Title")}{' '}<span className="text-primary">*</span>
                                 </label>
-                                <input type="text" required aria-label="Designation Title" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
+                                <input type="text" required aria-label={t("Designation Title")} value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
                             </div>
 
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
                                     Description / Responsibilities (Optional)
                                 </label>
-                                <textarea rows={3} aria-label="Description / Responsibilities" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary resize-none" />
+                                <textarea rows={3} aria-label={t("Description / Responsibilities")} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary resize-none" />
                             </div>
 
                             <div className="grid grid-cols-2 gap-3 pt-1">
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Display Order
-                                    </label>
+                                        {t("Display Order")}</label>
                                     <input type="number" min="0" value={formData.display_order} onChange={(e) => setFormData({ ...formData, display_order: parseInt(e.target.value, 10) || 0 })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
-                                    <p className="text-[10px] text-slate-400 mt-0.5">Lower numbers appear first</p>
+                                    <p className="text-[10px] text-slate-400 mt-0.5">{t("Lower numbers appear first")}</p>
                                 </div>
 
                                 <div className="flex flex-col justify-center pt-2">
                                     <label className="flex items-center gap-2 cursor-pointer">
                                         <input type="checkbox" checked={formData.is_active} onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })} className="rounded accent-primary w-4 h-4 cursor-pointer" />
-                                        <span className="text-xs font-medium text-slate-800 dark:text-slate-200">Active Status</span>
+                                        <span className="text-xs font-medium text-slate-800 dark:text-slate-200">{t("Active Status")}</span>
                                     </label>
-                                    <p className="text-[10px] text-slate-400 mt-0.5 ml-6">Available in dropdowns</p>
+                                    <p className="text-[10px] text-slate-400 mt-0.5 ml-6">{t("Available in dropdowns")}</p>
                                 </div>
                             </div>
 
                             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                                    Cancel
-                                </button>
+                                    {t("Cancel")}</button>
                                 <button type="submit" disabled={saving} className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white disabled:opacity-50 transition min-w-[130px] flex items-center justify-center cursor-pointer">
                                     {saving ? (<div className="loader loader-sm loader-white" />) : modalMode === 'create' ? 'Create Designation' : 'Update Designation'}
                                 </button>
@@ -422,23 +420,22 @@ export default function TeacherDesignationsPage() {
                                 <FiTrash2 className="w-5 h-5" />
                             </div>
                             <div>
-                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete Designation?</h3>
+                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Delete Designation?")}</h3>
                                 <p className="text-xs text-slate-500 mt-0.5">
-                                    Are you sure you want to remove &quot;{itemToDelete.title}&quot;?
+                                    {t("Are you sure you want to remove")}{" \""}{itemToDelete.title}&quot;?
                                 </p>
                             </div>
                         </div>
 
                         {itemToDelete.teacher_count > 0 && (
                             <div className="p-2.5 rounded bg-primary/10 border border-primary/30 text-primary-dark dark:text-primary-light text-xs">
-                                Action blocked: <strong>{itemToDelete.teacher_count}</strong> teacher(s) are currently assigned to this mandatory designation. Reassign them before deleting.
+                                {t("Action blocked")}{":"}{' '}<strong>{itemToDelete.teacher_count}</strong> teacher(s) are currently assigned to this mandatory designation. Reassign them before deleting.
                             </div>
                         )}
 
                         <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                             <button type="button" onClick={() => setDeleteModalOpen(false)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                                Cancel
-                            </button>
+                                {t("Cancel")}</button>
                             <button type="button" onClick={handleDelete} disabled={deleting || itemToDelete.teacher_count > 0} className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white disabled:opacity-50 transition cursor-pointer">
                                 {deleting ? 'Deleting...' : 'Confirm Delete'}
                             </button>

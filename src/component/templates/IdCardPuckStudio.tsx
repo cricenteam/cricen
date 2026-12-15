@@ -31,6 +31,7 @@ import {
     StudioActionBar,
     useCreateViewportSyncOverride,
 } from './puckCanvasControls';
+import useTranslation from 'next-translate/useTranslation';
 
 const CARD_SIZE_PRESETS = [
     { label: 'CR80 Landscape (86 × 54 mm)', w: 86, h: 54, u: 'mm' as const },
@@ -176,6 +177,7 @@ export default function IdCardPuckStudio({
     onSave,
     onExitUrl,
 }: IdCardPuckStudioProps) {
+  const { t: __t } = useTranslation('common');
     const [name, setName] = useState<string>(initialTemplate?.name || 'Untitled ID Card');
     const [description] = useState<string>(initialTemplate?.description || '');
     const [dimWidth, setDimWidth] = useState<number>(Number(initialTemplate?.dimension_width) || 86);
@@ -411,7 +413,7 @@ export default function IdCardPuckStudio({
                         className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium shrink-0"
                     >
                         <FiArrowLeft className="w-3.5 h-3.5" />
-                        <span>Back</span>
+                        <span>{__t("Back")}</span>
                     </Link>
 
                     <input
@@ -419,7 +421,7 @@ export default function IdCardPuckStudio({
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         className="bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs font-semibold text-white w-40 sm:w-52"
-                        placeholder="ID Template Name"
+                        placeholder={__t("ID Template Name")}
                     />
 
                     <span className="hidden lg:inline-block text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-indigo-950/80 text-indigo-300 border border-indigo-700">
@@ -434,8 +436,7 @@ export default function IdCardPuckStudio({
                                 activeSide === 'front' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
                             }`}
                         >
-                            Front
-                        </button>
+                            {__t("Front")}</button>
                         <button
                             type="button"
                             onClick={() => setActiveSide('back')}
@@ -443,8 +444,7 @@ export default function IdCardPuckStudio({
                                 activeSide === 'back' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
                             }`}
                         >
-                            Back
-                        </button>
+                            {__t("Back")}</button>
                     </div>
                 </div>
 
@@ -470,7 +470,7 @@ export default function IdCardPuckStudio({
                         value={selectedRecordId}
                         onChange={(e) => setSelectedRecordId(e.target.value)}
                         className="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 max-w-[160px]"
-                        title="Preview API Record"
+                        title={__t("Preview API Record")}
                     >
                         {apiRecords.map((r: any) => (
                             <option key={String(r.id)} value={String(r.id)}>
@@ -486,7 +486,7 @@ export default function IdCardPuckStudio({
                             onChange={(e) => setUseLivePreview(e.target.checked)}
                             className="accent-sky-500"
                         />
-                        <span>Live Data</span>
+                        <span>{__t("Live Data")}</span>
                     </label>
 
                     <button
@@ -499,7 +499,7 @@ export default function IdCardPuckStudio({
                         }`}
                     >
                         <FiDatabase className="w-3.5 h-3.5" />
-                        <span>Add API Fields</span>
+                        <span>{__t("Add API Fields")}</span>
                     </button>
 
                     <button
@@ -510,7 +510,7 @@ export default function IdCardPuckStudio({
                                 ? 'bg-sky-600/20 border-sky-500 text-sky-300'
                                 : 'bg-slate-800 border-slate-700 text-slate-400'
                         }`}
-                        title="Toggle Grid"
+                        title={__t("Toggle Grid")}
                     >
                         <FiGrid className="w-3.5 h-3.5" />
                     </button>
@@ -521,7 +521,7 @@ export default function IdCardPuckStudio({
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer"
                     >
                         <FiRefreshCw className="w-3.5 h-3.5" />
-                        <span>Starter</span>
+                        <span>{__t("Starter")}</span>
                     </button>
 
                     <button
@@ -567,7 +567,7 @@ export default function IdCardPuckStudio({
                                 type="text"
                                 value={addableSearch}
                                 onChange={(e) => setAddableSearch(e.target.value)}
-                                placeholder="Search fields..."
+                                placeholder={__t("Search fields...")}
                                 className="w-full px-2 py-1 rounded bg-slate-800 border border-slate-700 text-[11px] text-white"
                             />
                             <div className="flex flex-wrap gap-1">

@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function ApplicantLoginPage() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
   const [identifier, setIdentifier] = useState('');
@@ -93,31 +95,28 @@ export default function ApplicantLoginPage() {
             </p>
           )}
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Admission Applicant Login
-          </h1>
+            {t("Admission Applicant Login")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Access circulars, application forms, fees, admit cards, and admission results.
-          </p>
+            {t("Access circulars, application forms, fees, admit cards, and admission results.")}</p>
         </div>
 
         {lockoutState.isLocked && (
           <div className="p-3 rounded border border-secondary/30 bg-secondary/10 text-secondary text-xs space-y-1">
             <div className="font-semibold">{lockoutState.message}</div>
-            <div>Try again in {formatTimer(lockoutState.remainingSeconds)}</div>
+            <div>{t("Try again in")}{' '}{formatTimer(lockoutState.remainingSeconds)}</div>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Registered Email or Phone
-            </label>
+              {t("Registered Email or Phone")}</label>
             <input
               type="text"
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="applicant@example.com or +8801..."
+              placeholder={t("applicant@example.com or +8801...")}
               className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
             />
           </div>
@@ -125,14 +124,12 @@ export default function ApplicantLoginPage() {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Password
-              </label>
+                {t("Password")}</label>
               <Link
                 href={tenantUrl('/auth/applicant/recovery')}
                 className="text-[11px] font-medium text-primary hover:underline"
               >
-                Forgot password?
-              </Link>
+                {t("Forgot password?")}</Link>
             </div>
             <div className="relative">
               <input
@@ -140,7 +137,7 @@ export default function ApplicantLoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder={t("Enter your password")}
                 className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 pr-14 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
               />
               <button
@@ -164,14 +161,12 @@ export default function ApplicantLoginPage() {
 
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span>
-            New applicant?{' '}
+            {t("New applicant?")}{' '}
             <Link href={tenantUrl('/auth/applicant/register')} className="text-primary font-semibold hover:underline">
-              Create Applicant Account
-            </Link>
+              {t("Create Applicant Account")}</Link>
           </span>
           <Link href={tenantUrl('/admission')} className="hover:underline text-slate-600 dark:text-slate-300">
-            Admission Circulars
-          </Link>
+            {t("Admission Circulars")}</Link>
         </div>
       </div>
     </div>

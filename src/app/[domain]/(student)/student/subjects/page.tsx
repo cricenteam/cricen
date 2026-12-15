@@ -3,7 +3,9 @@ import React, { useEffect, useState, useMemo } from 'react';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const SubjectsPage = () => {
+  const { t } = useTranslation('common');
     const { getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [subjects, setSubjects] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -45,26 +47,21 @@ const SubjectsPage = () => {
         <div>
 
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
-            Enrolled Subjects &amp; Syllabus
-          </h1>
+            {t("Enrolled Subjects & Syllabus")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Review curriculum subjects, download course syllabi, verify pass marks, and access LMS study materials.
-          </p>
+            {t("Review curriculum subjects, download course syllabi, verify pass marks, and access LMS study materials.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="bg-slate-100 dark:bg-slate-800 p-0.5 rounded-md flex items-center gap-0.5 border border-slate-200 dark:border-slate-700">
             <button type="button" onClick={() => setViewMode('table')} className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${viewMode === 'table' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}`}>
-              Table View
-            </button>
+              {t("Table View")}</button>
             <button type="button" onClick={() => setViewMode('grid')} className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}`}>
-              Cards View
-            </button>
+              {t("Cards View")}</button>
           </div>
 
           <div className="px-3 py-1 bg-primary/10 rounded-md border border-primary/20 text-primary text-xs font-semibold">
-            {subjects.length} Subjects
-          </div>
+            {subjects.length} {t("Subjects")}</div>
         </div>
       </div>
 
@@ -73,7 +70,7 @@ const SubjectsPage = () => {
       </div>
 
       {filteredSubjects.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-1.5">
-          <h3 className="font-semibold text-slate-800 dark:text-slate-200 text-xs uppercase tracking-wider">No Matching Subjects Found</h3>
+          <h3 className="font-semibold text-slate-800 dark:text-slate-200 text-xs uppercase tracking-wider">{t("No Matching Subjects Found")}</h3>
           <p className="text-slate-500 dark:text-slate-400 text-xs max-w-xs mx-auto">
             {searchTerm ? `No subjects match "${searchTerm}"` : 'There are no subjects assigned to your current class level.'}
           </p>
@@ -82,13 +79,13 @@ const SubjectsPage = () => {
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
                 <tr>
-                  <th className="py-2.5 px-3">Code</th>
-                  <th className="py-2.5 px-3">Subject Name</th>
-                  <th className="py-2.5 px-3">Instructor</th>
-                  <th className="py-2.5 px-3 text-center">Full Marks</th>
-                  <th className="py-2.5 px-3 text-center">Pass Marks</th>
-                  <th className="py-2.5 px-3 text-center">Official Syllabus</th>
-                  <th className="py-2.5 px-3 text-right">LMS Materials</th>
+                  <th className="py-2.5 px-3">{t("Code")}</th>
+                  <th className="py-2.5 px-3">{t("Subject Name")}</th>
+                  <th className="py-2.5 px-3">{t("Instructor")}</th>
+                  <th className="py-2.5 px-3 text-center">{t("Full Marks")}</th>
+                  <th className="py-2.5 px-3 text-center">{t("Pass Marks")}</th>
+                  <th className="py-2.5 px-3 text-center">{t("Official Syllabus")}</th>
+                  <th className="py-2.5 px-3 text-right">{t("LMS Materials")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
@@ -114,13 +111,11 @@ const SubjectsPage = () => {
                     </td>
                     <td className="py-3 px-3 text-center">
                       {sub.syllabus_link ? (<a href={sub.syllabus_link} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 text-[11px] font-medium transition-colors inline-block">
-                          Syllabus PDF
-                        </a>) : (<span className="text-[11px] text-slate-400 italic">Pending Upload</span>)}
+                          {t("Syllabus PDF")}</a>) : (<span className="text-[11px] text-slate-400 italic">{t("Pending Upload")}</span>)}
                     </td>
                     <td className="py-3 px-3 text-right">
                       <Link href={tenantUrl(`/student/materials?class_subject_id=${sub.class_subject_id || sub.id}&subject_name=${encodeURIComponent(sub.subject_name)}`)} className="px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors inline-block">
-                        Study Resources →
-                      </Link>
+                        {t("Study Resources")}{" →"}</Link>
                     </td>
                   </tr>))}
               </tbody>
@@ -140,25 +135,23 @@ const SubjectsPage = () => {
                 {sub.description && (<p className="text-slate-500 dark:text-slate-400 text-xs line-clamp-2">{sub.description}</p>)}
 
                 <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pt-1">
-                  <span>Full: <strong className="font-medium text-slate-800 dark:text-slate-200 font-mono">{sub.full_marks || 100}</strong></span>
+                  <span>{t("Full")}{":"}{' '}<strong className="font-medium text-slate-800 dark:text-slate-200 font-mono">{sub.full_marks || 100}</strong></span>
                   <span>•</span>
-                  <span>Pass: <strong className="font-medium text-slate-800 dark:text-slate-200 font-mono">{sub.pass_marks || 33}</strong></span>
+                  <span>{t("Pass")}{":"}{' '}<strong className="font-medium text-slate-800 dark:text-slate-200 font-mono">{sub.pass_marks || 33}</strong></span>
                 </div>
               </div>
 
               <div className="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500 dark:text-slate-400">Instructor:</span>
+                  <span className="text-slate-500 dark:text-slate-400">{t("Instructor")}{":"}</span>
                   <span className="font-medium text-slate-800 dark:text-slate-200 truncate">{sub.teacher_name || 'Assigned Faculty'}</span>
                 </div>
 
                 <div className="flex items-center gap-2 pt-1">
                   {sub.syllabus_link ? (<a href={sub.syllabus_link} target="_blank" rel="noopener noreferrer" className="flex-1 text-center py-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-                      Syllabus PDF
-                    </a>) : null}
+                      {t("Syllabus PDF")}</a>) : null}
                   <Link href={tenantUrl(`/student/materials?class_subject_id=${sub.class_subject_id || sub.id}&subject_name=${encodeURIComponent(sub.subject_name)}`)} className="flex-1 text-center py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition-colors shadow-xs">
-                    Study Materials →
-                  </Link>
+                    {t("Study Materials")}{" →"}</Link>
                 </div>
               </div>
             </div>))}

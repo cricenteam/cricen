@@ -3,8 +3,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function PaymentResidenceListPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useTenantWebsite();
   const [loading, setLoading] = useState(true);
   const [payments, setPayments] = useState<any[]>([]);
@@ -171,8 +173,8 @@ export default function PaymentResidenceListPage() {
     <div className="w-full space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Residence Payment List</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Complete ledger of all generated dormitory fee invoices, collections, and pending dues.</p>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">{t("Residence Payment List")}</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t("Complete ledger of all generated dormitory fee invoices, collections, and pending dues.")}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -180,8 +182,7 @@ export default function PaymentResidenceListPage() {
             disabled={loading}
             className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer"
           >
-            Refresh
-          </button>
+            {t("Refresh")}</button>
           {permissions.canCreate && (
             <button
               onClick={() => setGenOpen(!genOpen)}
@@ -196,19 +197,19 @@ export default function PaymentResidenceListPage() {
       {genOpen && (
         <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-lg p-4 shadow-xs space-y-3">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Generate Monthly Residential Bills</h3>
-            <button onClick={() => setGenOpen(false)} className="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">Close</button>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Generate Monthly Residential Bills")}</h3>
+            <button onClick={() => setGenOpen(false)} className="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">{t("Close")}</button>
           </div>
           <form onSubmit={handleGenerate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Target Hall (optional)</label>
               <select value={genHallId} onChange={(e) => setGenHallId(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                <option value="">All Active Residence Halls</option>
+                <option value="">{t("All Active Residence Halls")}</option>
                 {halls.map((h: any) => (<option key={h.id} value={h.id}>{h.name}</option>))}
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Billing Month *</label>
+              <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Billing Month")}{" *"}</label>
               <input type="text" required value={genMonth} onChange={(e) => setGenMonth(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
             </div>
             <div>
@@ -217,10 +218,10 @@ export default function PaymentResidenceListPage() {
             </div>
             <div>
               <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Custom Invoice Title (optional)</label>
-              <input type="text" value={genTitle} onChange={(e) => setGenTitle(e.target.value)} placeholder="Auto-generated if left blank" className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+              <input type="text" value={genTitle} onChange={(e) => setGenTitle(e.target.value)} placeholder={t("Auto-generated if left blank")} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
             </div>
             <div className="sm:col-span-2 lg:col-span-4 flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <button type="button" onClick={() => setGenOpen(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs cursor-pointer">Cancel</button>
+              <button type="button" onClick={() => setGenOpen(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs cursor-pointer">{t("Cancel")}</button>
               <button type="submit" disabled={genSubmitting} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer inline-flex items-center justify-center min-w-[130px]">
                 {genSubmitting ? <div className="loader loader-sm loader-white" /> : 'Generate Invoices'}
               </button>
@@ -233,10 +234,10 @@ export default function PaymentResidenceListPage() {
         <div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded-lg p-4 shadow-xs space-y-3">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Collect Residential Fee</h3>
-              <p className="text-xs text-slate-500">Invoice <strong className="font-mono text-slate-900 dark:text-white">{collectTarget.invoice_no}</strong> &bull; {collectTarget.student_name}</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Collect Residential Fee")}</h3>
+              <p className="text-xs text-slate-500">{t("Invoice")}{' '}<strong className="font-mono text-slate-900 dark:text-white">{collectTarget.invoice_no}</strong> {t("&bull")}{";"}{' '}{collectTarget.student_name}</p>
             </div>
-            <button onClick={() => setCollectTarget(null)} className="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">Close</button>
+            <button onClick={() => setCollectTarget(null)} className="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">{t("Close")}</button>
           </div>
           <form onSubmit={handleCollect} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -244,19 +245,19 @@ export default function PaymentResidenceListPage() {
               <input type="number" step="0.01" min="0" required value={collectAmount} onChange={(e) => setCollectAmount(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono" />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Method</label>
+              <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Method")}</label>
               <select value={collectMethod} onChange={(e) => setCollectMethod(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                <option value="cash">Cash Counter</option>
-                <option value="bank_transfer">Bank Deposit</option>
-                <option value="mobile_banking">Mobile Banking Counter</option>
+                <option value="cash">{t("Cash Counter")}</option>
+                <option value="bank_transfer">{t("Bank Deposit")}</option>
+                <option value="mobile_banking">{t("Mobile Banking Counter")}</option>
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Receipt / Remarks</label>
+              <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Receipt / Remarks")}</label>
               <input type="text" value={collectNotes} onChange={(e) => setCollectNotes(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
             </div>
             <div className="sm:col-span-3 flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <button type="button" onClick={() => setCollectTarget(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs cursor-pointer">Cancel</button>
+              <button type="button" onClick={() => setCollectTarget(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs cursor-pointer">{t("Cancel")}</button>
               <button type="submit" disabled={collectSubmitting} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer inline-flex items-center justify-center min-w-[130px]">
                 {collectSubmitting ? <div className="loader loader-sm loader-white" /> : 'Confirm Payment'}
               </button>
@@ -267,48 +268,48 @@ export default function PaymentResidenceListPage() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Total Invoices</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Total Invoices")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-bold font-mono text-slate-900 dark:text-white">{metrics.total_invoices ?? 0}</span>
             <span className="text-[10px] text-slate-500">{currency} {Number(metrics.total_billed ?? 0).toLocaleString()}</span>
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">Collected</p>
+          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">{t("Collected")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-bold font-mono text-primary dark:text-primary-light">{currency} {Number(metrics.total_collected ?? 0).toLocaleString()}</span>
-            <span className="text-[10px] text-primary dark:text-primary-light">{metrics.paid_count ?? 0} paid</span>
+            <span className="text-[10px] text-primary dark:text-primary-light">{metrics.paid_count ?? 0} {t("paid")}</span>
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">Outstanding Due</p>
+          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">{t("Outstanding Due")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-bold font-mono text-secondary dark:text-secondary-light">{currency} {Number(metrics.total_due ?? 0).toLocaleString()}</span>
-            <span className="text-[10px] text-secondary dark:text-secondary-light">{metrics.unpaid_count ?? 0} unpaid</span>
+            <span className="text-[10px] text-secondary dark:text-secondary-light">{metrics.unpaid_count ?? 0} {t("unpaid")}</span>
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Waived</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Waived")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-bold font-mono text-slate-700 dark:text-slate-300">{metrics.waived_count ?? 0}</span>
-            <span className="text-[10px] text-slate-500">Exempted bills</span>
+            <span className="text-[10px] text-slate-500">{t("Exempted bills")}</span>
           </div>
         </div>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-          <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search student, reg no, invoice no..." className="w-full sm:max-w-xs text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary" />
+          <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t("Search student, reg no, invoice no...")} className="w-full sm:max-w-xs text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary" />
           <div className="flex flex-wrap items-center gap-2">
             <select value={hallFilter} onChange={(e) => setHallFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">
-              <option value="">All Halls</option>
+              <option value="">{t("All Halls")}</option>
               {halls.map((h: any) => (<option key={h.id} value={h.id}>{h.name}</option>))}
             </select>
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">
-              <option value="all">All Status</option>
-              <option value="unpaid">Unpaid &amp; Partial</option>
-              <option value="paid">Paid</option>
-              <option value="waived">Waived</option>
+              <option value="all">{t("All Status")}</option>
+              <option value="unpaid">{t("Unpaid & Partial")}</option>
+              <option value="paid">{t("Paid")}</option>
+              <option value="waived">{t("Waived")}</option>
             </select>
           </div>
         </div>
@@ -316,18 +317,18 @@ export default function PaymentResidenceListPage() {
         {loading ? (
           <TenantLoader fullScreen={false} size="sm" />
         ) : payments.length === 0 ? (
-          <div className="text-center py-12 text-xs text-slate-400">No hall fee invoices found matching current filters.</div>
+          <div className="text-center py-12 text-xs text-slate-400">{t("No hall fee invoices found matching current filters.")}</div>
         ) : (
           <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
                 <tr>
-                  <th className="px-3 py-2.5">Invoice &amp; Period</th>
-                  <th className="px-3 py-2.5">Resident Student</th>
-                  <th className="px-3 py-2.5">Hall / Seat</th>
-                  <th className="px-3 py-2.5">Billed / Paid</th>
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="px-3 py-2.5 text-right">Actions</th>
+                  <th className="px-3 py-2.5">{t("Invoice & Period")}</th>
+                  <th className="px-3 py-2.5">{t("Resident Student")}</th>
+                  <th className="px-3 py-2.5">{t("Hall / Seat")}</th>
+                  <th className="px-3 py-2.5">{t("Billed / Paid")}</th>
+                  <th className="px-3 py-2.5">{t("Status")}</th>
+                  <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -339,7 +340,7 @@ export default function PaymentResidenceListPage() {
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="font-semibold text-slate-900 dark:text-white">{p.student_name}</div>
-                      <div className="text-[10px] font-mono text-slate-400">Reg: {p.registration_no}</div>
+                      <div className="text-[10px] font-mono text-slate-400">{t("Reg")}{":"}{' '}{p.registration_no}</div>
                     </td>
                     <td className="px-3 py-2.5">
                       <div>{p.hall_name || 'â€”'}</div>
@@ -347,7 +348,7 @@ export default function PaymentResidenceListPage() {
                     </td>
                     <td className="px-3 py-2.5 font-mono">
                       <div>{p.currency || currency} {(Number(p.amount) + Number(p.fine_amount || 0)).toFixed(2)}</div>
-                      <div className="text-[10px] text-primary dark:text-primary-light">Paid: {Number(p.paid_amount || 0).toFixed(2)}</div>
+                      <div className="text-[10px] text-primary dark:text-primary-light">{t("Paid")}{":"}{' '}{Number(p.paid_amount || 0).toFixed(2)}</div>
                     </td>
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase border ${p.payment_status === 'paid' ? 'bg-primary/10 text-primary border-primary/30 dark:bg-primary/20 dark:text-primary-light' : p.payment_status === 'waived' ? 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700' : 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/20 dark:text-secondary-light'}`}>
@@ -357,12 +358,12 @@ export default function PaymentResidenceListPage() {
                     <td className="px-3 py-2.5 text-right space-x-1 whitespace-nowrap">
                       {permissions.canEdit && p.payment_status !== 'paid' && p.payment_status !== 'waived' && (
                         <>
-                          <button onClick={() => openCollectPanel(p)} className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer">Collect</button>
-                          <button onClick={() => handleWaive(p)} className="px-2 py-1 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Waive</button>
+                          <button onClick={() => openCollectPanel(p)} className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer">{t("Collect")}</button>
+                          <button onClick={() => handleWaive(p)} className="px-2 py-1 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">{t("Waive")}</button>
                         </>
                       )}
                       {permissions.canDelete && p.payment_status !== 'paid' && (
-                        <button onClick={() => handleDeleteInvoice(p)} className="px-2 py-1 rounded text-[10px] font-medium border border-secondary/30 text-secondary dark:text-secondary-light hover:bg-secondary/10 cursor-pointer">Delete</button>
+                        <button onClick={() => handleDeleteInvoice(p)} className="px-2 py-1 rounded text-[10px] font-medium border border-secondary/30 text-secondary dark:text-secondary-light hover:bg-secondary/10 cursor-pointer">{t("Delete")}</button>
                       )}
                     </td>
                   </tr>

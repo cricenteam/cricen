@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
+import useTranslation from 'next-translate/useTranslation';
 const Hero = () => {
+  const { t } = useTranslation('common');
     const { website, websiteSettings, tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [stats, setStats] = useState<any>({
         totalStudents: 0,
@@ -56,56 +58,47 @@ const Hero = () => {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }} className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <motion.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.98 }}>
             <Link href={tenantUrl('/admission/apply')} className="inline-flex items-center justify-center bg-primary hover:bg-primary-dark text-white font-semibold px-6 py-3 rounded-xl shadow-md shadow-primary/20 transition-all duration-300 text-xs sm:text-sm cursor-pointer">
-              Apply for Admission
-            </Link>
+              {t("Apply for Admission")}</Link>
           </motion.div>
           <motion.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.98 }}>
             <Link href={tenantUrl('/auth/student')} className="inline-flex items-center justify-center border border-slate-300 dark:border-slate-700 hover:border-primary text-slate-800 dark:text-slate-200 hover:text-primary font-semibold px-6 py-3 rounded-xl transition-all duration-300 shadow-xs text-xs sm:text-sm cursor-pointer">
-              Student Portal
-            </Link>
+              {t("Student Portal")}</Link>
           </motion.div>
           <motion.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.98 }}>
             <Link href={tenantUrl('/notices')} className="inline-flex items-center justify-center border border-slate-300 dark:border-slate-700 hover:border-primary text-slate-800 dark:text-slate-200 hover:text-primary font-semibold px-6 py-3 rounded-xl transition-all duration-300 shadow-xs text-xs sm:text-sm cursor-pointer">
-              Notice Board
-            </Link>
+              {t("Notice Board")}</Link>
           </motion.div>
         </motion.div>
 
         <div className="w-full max-w-4xl pt-10 sm:pt-12 border-t border-slate-200 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <motion.div whileHover={{ y: -4, transition: { duration: 0.2 } }} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 text-center space-y-1.5 shadow-xs hover:shadow-lg hover:shadow-primary/5 hover:border-primary/40 transition-all duration-300">
             <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary block">
-              Enrolled Students
-            </span>
+              {t("Enrolled Students")}</span>
             <p className="font-mono text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white">
               {stats.totalStudents ? stats.totalStudents.toLocaleString() : '0'}
             </p>
             <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-              Active Academic Cohort
-            </span>
+              {t("Active Academic Cohort")}</span>
           </motion.div>
 
           <motion.div whileHover={{ y: -4, transition: { duration: 0.2 } }} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 text-center space-y-1.5 shadow-xs hover:shadow-lg hover:shadow-primary/5 hover:border-primary/40 transition-all duration-300">
             <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary block">
-              Faculty Members
-            </span>
+              {t("Faculty Members")}</span>
             <p className="font-mono text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white">
               {stats.totalTeachers ? stats.totalTeachers.toLocaleString() : '0'}
             </p>
             <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-              Dedicated Instructors
-            </span>
+              {t("Dedicated Instructors")}</span>
           </motion.div>
 
           <motion.div whileHover={{ y: -4, transition: { duration: 0.2 } }} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 text-center space-y-1.5 shadow-xs hover:shadow-lg hover:shadow-primary/5 hover:border-primary/40 transition-all duration-300">
             <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary block">
-              Class Programs
-            </span>
+              {t("Class Programs")}</span>
             <p className="font-mono text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white">
               {stats.totalClasses ? stats.totalClasses.toLocaleString() : '0'}
             </p>
             <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-              Academic Curriculums
-            </span>
+              {t("Academic Curriculums")}</span>
           </motion.div>
         </div>
       </motion.div>

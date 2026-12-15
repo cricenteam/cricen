@@ -3,8 +3,10 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
 import { FiAward, FiSave, FiUsers } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Update' }: { title?: string }) {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useTenantWebsite();
   const [academicConfig, setAcademicConfig] = useState<any>({
     use_department: false,
@@ -152,9 +154,9 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-end gap-3">
         <div>
-          <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Examination *</label>
+          <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">{t("Examination")}{" *"}</label>
           <select value={examId} onChange={(e) => { setExamId(e.target.value); setAcademicSubjectId(''); setStudents([]); }} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-            <option value="">Select Exam</option>
+            <option value="">{t("Select Exam")}</option>
             {meta.exams.map((ex: any) => (
               <option key={ex.id} value={ex.id}>{ex.name} ({ex.term} • {ex.exam_category || 'offline'})</option>
             ))}
@@ -162,7 +164,7 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
         </div>
 
         <div>
-          <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Academic Subject *</label>
+          <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">{t("Academic Subject")}{" *"}</label>
           <select
             value={academicSubjectId}
             onChange={(e) => {
@@ -176,7 +178,7 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
             }}
             className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
           >
-            <option value="">Select Academic Subject</option>
+            <option value="">{t("Select Academic Subject")}</option>
             {availableSubjects.map((sub: any) => {
               const sc = [sub.department_name, sub.class_name, sub.section_name].filter(Boolean).join(' • ');
               return (
@@ -190,9 +192,9 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
 
         {academicConfig.use_department && (
           <div>
-            <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Department</label>
+            <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">{t("Department")}</label>
             <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <option value="all">Exam Default / All</option>
+              <option value="all">{t("Exam Default / All")}</option>
               {meta.departments.map((d: any) => (<option key={d.id} value={d.id}>{d.name}</option>))}
             </select>
           </div>
@@ -200,9 +202,9 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
 
         {academicConfig.use_session && (
           <div>
-            <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Session</label>
+            <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">{t("Session")}</label>
             <select value={sessionId} onChange={(e) => setSessionId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <option value="all">Exam Default / All</option>
+              <option value="all">{t("Exam Default / All")}</option>
               {meta.sessions.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
             </select>
           </div>
@@ -210,9 +212,9 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
 
         {academicConfig.use_class && (
           <div>
-            <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Class</label>
+            <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">{t("Class")}</label>
             <select value={classId} onChange={(e) => setClassId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <option value="all">Exam Default / All</option>
+              <option value="all">{t("Exam Default / All")}</option>
               {meta.classes.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
             </select>
           </div>
@@ -220,16 +222,16 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
 
         {academicConfig.use_section && (
           <div>
-            <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Section</label>
+            <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">{t("Section")}</label>
             <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <option value="all">Exam Default / All</option>
+              <option value="all">{t("Exam Default / All")}</option>
               {meta.sections.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
             </select>
           </div>
         )}
 
         <div>
-          <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Full / Pass</label>
+          <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">{t("Full / Pass")}</label>
           <div className="flex items-center gap-1">
             <input type="number" value={fullMarks} onChange={(e) => setFullMarks(e.target.value)} className="w-16 text-xs px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono" />
             <input type="number" value={passMarks} onChange={(e) => setPassMarks(e.target.value)} className="w-16 text-xs px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono" />
@@ -245,13 +247,13 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
         <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
           <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500">
             <tr>
-              <th className="px-3 py-2.5">Student</th>
-              <th className="px-3 py-2.5">Scope</th>
-              <th className="px-3 py-2.5 text-center">Marks Obtained</th>
-              <th className="px-3 py-2.5 text-center">Absent</th>
-              <th className="px-3 py-2.5">Grade</th>
-              <th className="px-3 py-2.5">Source</th>
-              <th className="px-3 py-2.5">Remarks</th>
+              <th className="px-3 py-2.5">{t("Student")}</th>
+              <th className="px-3 py-2.5">{t("Scope")}</th>
+              <th className="px-3 py-2.5 text-center">{t("Marks Obtained")}</th>
+              <th className="px-3 py-2.5 text-center">{t("Absent")}</th>
+              <th className="px-3 py-2.5">{t("Grade")}</th>
+              <th className="px-3 py-2.5">{t("Source")}</th>
+              <th className="px-3 py-2.5">{t("Remarks")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -266,7 +268,7 @@ export default function StaffExamMarksManager({ title = 'Exam Mark Entry & Updat
                 <tr key={st.student_id}>
                   <td className="px-3 py-2">
                     <div className="font-semibold text-slate-900 dark:text-white">{st.student_name}</div>
-                    <div className="text-[10px] font-mono text-slate-400">Roll: {st.roll_no || 'N/A'} • Reg: {st.registration_no || 'N/A'}</div>
+                    <div className="text-[10px] font-mono text-slate-400">{t("Roll")}{":"}{' '}{st.roll_no || 'N/A'} {"• "}{t("Reg")}{":"}{' '}{st.registration_no || 'N/A'}</div>
                   </td>
                   <td className="px-3 py-2 text-[11px] text-slate-500">
                     {[st.department_name, st.class_name, st.section_name].filter(Boolean).join(' • ') || 'N/A'}

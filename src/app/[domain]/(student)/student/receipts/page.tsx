@@ -5,7 +5,9 @@ import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
+import useTranslation from 'next-translate/useTranslation';
 export default function StudentReceiptsPage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useTenantWebsite();
     const [student, setStudent] = useState<any>(null);
     const [receipts, setReceipts] = useState<any>([]);
@@ -104,30 +106,24 @@ export default function StudentReceiptsPage() {
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Official Tuition Payment Receipts
-          </h1>
+            {t("Official Tuition Payment Receipts")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Verified institutional vouchers generated using official templates.
-          </p>
+            {t("Verified institutional vouchers generated using official templates.")}</p>
         </div>
         {selectedReceipt && (<div className="flex items-center gap-2">
             <button type="button" disabled={isExporting} onClick={() => window.print()} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-              Print
-            </button>
+              {t("Print")}</button>
             <button type="button" disabled={isExporting} onClick={handleDownloadJpeg} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-              JPEG
-            </button>
+              {t("JPEG")}</button>
             <button type="button" disabled={isExporting} onClick={handleDownloadPdf} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50">
-              Download PDF
-            </button>
+              {t("Download PDF")}</button>
           </div>)}
       </div>
 
       {receipts.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-8 text-center space-y-1">
-          <p className="text-xs font-medium text-slate-700 dark:text-slate-300">No Payment Receipts Available</p>
+          <p className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("No Payment Receipts Available")}</p>
           <p className="text-xs text-slate-400">
-            You do not have any completed fee transactions with issued receipts yet.
-          </p>
+            {t("You do not have any completed fee transactions with issued receipts yet.")}</p>
         </div>) : (<div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className="lg:col-span-4 space-y-2">
             <div className="pb-1">
@@ -165,8 +161,7 @@ export default function StudentReceiptsPage() {
                   <DocumentTemplateRenderer template={template} replacements={receiptReplacements} className="w-full"/>
                 </div>
               </div>) : (<div className="py-12 text-center text-xs text-slate-400">
-                Select a receipt transaction from the left list to review document preview.
-              </div>)}
+                {t("Select a receipt transaction from the left list to review document preview.")}</div>)}
           </div>
         </div>)}
     </div>);

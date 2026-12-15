@@ -16,6 +16,7 @@ import {
   FiArrowUpRight as ArrowUpRight,
   FiDollarSign as Coins
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 interface MonthSummary {
   month: string;
@@ -99,6 +100,7 @@ const FINANCE_TABS = [
 ];
 
 export default function MonthlyAccountingPage() {
+  const { t: __t } = useTranslation('common');
   const currentMonthDefault = new Date().toISOString().slice(0, 7);
   const [selectedMonth, setSelectedMonth] = useState(currentMonthDefault);
   const [summary, setSummary] = useState<MonthSummary | null>(null);
@@ -251,11 +253,9 @@ export default function MonthlyAccountingPage() {
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
-              Monthly Financial Statements & Profit Allocation
-            </h1>
+              {__t("Monthly Financial Statements & Profit Allocation")}</h1>
             <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
-              Track monthly sales, salaries, custom expenses, investments, and shareholder profit sharing.
-            </p>
+              {__t("Track monthly sales, salaries, custom expenses, investments, and shareholder profit sharing.")}</p>
           </div>
         </div>
 
@@ -265,8 +265,7 @@ export default function MonthlyAccountingPage() {
               htmlFor="accountingMonthPicker"
               className="text-[11px] font-medium text-slate-500 uppercase tracking-wider"
             >
-              Month
-            </label>
+              {__t("Month")}</label>
             <input
               id="accountingMonthPicker"
               type="month"
@@ -282,8 +281,7 @@ export default function MonthlyAccountingPage() {
             className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer flex items-center gap-1.5"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
+            {__t("Refresh")}</button>
         </div>
       </div>
 
@@ -335,47 +333,46 @@ export default function MonthlyAccountingPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Package Sales</span>
+            <span className="text-xs font-normal">{__t("Package Sales")}</span>
             <TrendingUp className="w-3.5 h-3.5 text-primary" />
           </div>
           <div className="text-lg font-medium text-primary dark:text-primary">
-            BDT {Number(summary?.total_sales || 0).toLocaleString()}
+            {__t("BDT")}{' '}{Number(summary?.total_sales || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            {summary?.sales_count || 0} completed orders
-          </p>
+            {summary?.sales_count || 0} {__t("completed orders")}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Total Expenses</span>
+            <span className="text-xs font-normal">{__t("Total Expenses")}</span>
             <TrendingDown className="w-3.5 h-3.5 text-secondary" />
           </div>
           <div className="text-lg font-medium text-secondary dark:text-secondary">
-            BDT {Number(summary?.total_expenses || 0).toLocaleString()}
+            {__t("BDT")}{' '}{Number(summary?.total_expenses || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            Salary: {Number(summary?.salary_expenses || 0).toLocaleString()} | Custom:{' '}
+            {__t("Salary")}{":"}{' '}{Number(summary?.salary_expenses || 0).toLocaleString()} {"| "}{__t("Custom")}{":"}{' '}
             {Number(summary?.custom_expenses || 0).toLocaleString()}
           </p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">External Investments</span>
+            <span className="text-xs font-normal">{__t("External Investments")}</span>
             <Coins className="w-3.5 h-3.5" />
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
-            BDT {Number(summary?.external_investments || 0).toLocaleString()}
+            {__t("BDT")}{' '}{Number(summary?.external_investments || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            Reinvested: BDT {Number(summary?.reinvested_dividends || 0).toLocaleString()}
+            {__t("Reinvested: BDT")}{' '}{Number(summary?.reinvested_dividends || 0).toLocaleString()}
           </p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Net Operating Profit</span>
+            <span className="text-xs font-normal">{__t("Net Operating Profit")}</span>
             <PieChart className="w-3.5 h-3.5" />
           </div>
           <div
@@ -385,23 +382,22 @@ export default function MonthlyAccountingPage() {
                 : 'text-secondary dark:text-secondary'
             }`}
           >
-            BDT {Number(summary?.net_operating_profit || 0).toLocaleString()}
+            {__t("BDT")}{' '}{Number(summary?.net_operating_profit || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            Sales minus operating expenses
-          </p>
+            {__t("Sales minus operating expenses")}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Distributable Remaining</span>
+            <span className="text-xs font-normal">{__t("Distributable Remaining")}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
-            BDT {Number(summary?.distributable_remaining || 0).toLocaleString()}
+            {__t("BDT")}{' '}{Number(summary?.distributable_remaining || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            Distributed: BDT {Number(summary?.dividends_paid || 0).toLocaleString()}
+            {__t("Distributed: BDT")}{' '}{Number(summary?.dividends_paid || 0).toLocaleString()}
           </p>
         </div>
       </div>
@@ -414,10 +410,10 @@ export default function MonthlyAccountingPage() {
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
             <div>
               <h2 className="text-sm font-medium text-slate-900 dark:text-white">
-                Distribute Profit for {distributingShareholder.name} ({selectedMonth})
+                {__t("Distribute Profit for")}{' '}{distributingShareholder.name} ({selectedMonth})
               </h2>
               <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                Equity Share: {Number(distributingShareholder.share_percentage).toFixed(2)}% | Remaining Pool: BDT{' '}
+                {__t("Equity Share")}{":"}{' '}{Number(distributingShareholder.share_percentage).toFixed(2)}{"% | "}{__t("Remaining Pool: BDT")}{' '}
                 {Number(distributingShareholder.remaining_allocation ?? distributingShareholder.remaining_entitlement ?? 0).toLocaleString()}
               </p>
             </div>
@@ -433,8 +429,7 @@ export default function MonthlyAccountingPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-                Distribution Mode
-              </label>
+                {__t("Distribution Mode")}</label>
               <select
                 value={distributeAction}
                 onChange={(e) => setDistributeAction(e.target.value as 'payout' | 'reinvest')}
@@ -463,25 +458,23 @@ export default function MonthlyAccountingPage() {
             {distributeAction === 'payout' && (
               <div>
                 <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-                  Payout Method
-                </label>
+                  {__t("Payout Method")}</label>
                 <select
                   value={distributeMethod}
                   onChange={(e) => setDistributeMethod(e.target.value)}
                   className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
                 >
-                  <option value="bank_transfer">Bank Transfer</option>
-                  <option value="bkash">bKash</option>
-                  <option value="nagad">Nagad</option>
-                  <option value="cash">Cash</option>
+                  <option value="bank_transfer">{__t("Bank Transfer")}</option>
+                  <option value="bkash">{__t("bKash")}</option>
+                  <option value="nagad">{__t("Nagad")}</option>
+                  <option value="cash">{__t("Cash")}</option>
                 </select>
               </div>
             )}
 
             <div className={distributeAction === 'reinvest' ? 'sm:col-span-2' : ''}>
               <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-                Notes
-              </label>
+                {__t("Notes")}</label>
               <input
                 type="text"
                 value={distributeNotes}
@@ -497,8 +490,7 @@ export default function MonthlyAccountingPage() {
               onClick={() => setDistributingShareholder(null)}
               className="px-3.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-normal hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
-              Cancel
-            </button>
+              {__t("Cancel")}</button>
             <button
               type="submit"
               disabled={submittingDistribute}
@@ -521,8 +513,7 @@ export default function MonthlyAccountingPage() {
               htmlFor="accountingSearch"
               className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
             >
-              Search Financial Records
-            </label>
+              {__t("Search Financial Records")}</label>
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -567,27 +558,25 @@ export default function MonthlyAccountingPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Shareholder</th>
-                  <th className="py-2.5 px-3 text-right">Share %</th>
-                  <th className="py-2.5 px-3 text-right">Capital Invested</th>
-                  <th className="py-2.5 px-3 text-right">Allocated Profit</th>
-                  <th className="py-2.5 px-3 text-right">Paid / Reinvested</th>
-                  <th className="py-2.5 px-3 text-right">Remaining</th>
-                  <th className="py-2.5 px-3 text-right">Action</th>
+                  <th className="py-2.5 px-3">{__t("Shareholder")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Share")}{" %"}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Capital Invested")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Allocated Profit")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Paid / Reinvested")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Remaining")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {loading ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-slate-500 font-normal">
-                      Calculating profit allocations...
-                    </td>
+                      {__t("Calculating profit allocations...")}</td>
                   </tr>
                 ) : filteredAllocations.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-slate-500 font-normal">
-                      No shareholder allocations found.
-                    </td>
+                      {__t("No shareholder allocations found.")}</td>
                   </tr>
                 ) : (
                   filteredAllocations.map((alloc, idx) => (
@@ -607,16 +596,16 @@ export default function MonthlyAccountingPage() {
                         {Number(alloc.share_percentage || 0).toFixed(2)}%
                       </td>
                       <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300">
-                        BDT {Number(alloc.invested_amount ?? alloc.total_invested ?? 0).toLocaleString()}
+                        {__t("BDT")}{' '}{Number(alloc.invested_amount ?? alloc.total_invested ?? 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right font-medium text-primary dark:text-primary">
-                        BDT {Number(alloc.allocated_profit ?? alloc.share_of_month_profit ?? 0).toLocaleString()}
+                        {__t("BDT")}{' '}{Number(alloc.allocated_profit ?? alloc.share_of_month_profit ?? 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300">
-                        BDT {Number(alloc.paid_or_reinvested ?? alloc.settled_this_month ?? 0).toLocaleString()}
+                        {__t("BDT")}{' '}{Number(alloc.paid_or_reinvested ?? alloc.settled_this_month ?? 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right font-medium text-slate-900 dark:text-white">
-                        BDT {Number(alloc.remaining_allocation ?? alloc.remaining_entitlement ?? 0).toLocaleString()}
+                        {__t("BDT")}{' '}{Number(alloc.remaining_allocation ?? alloc.remaining_entitlement ?? 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         <button
@@ -625,8 +614,7 @@ export default function MonthlyAccountingPage() {
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-medium cursor-pointer"
                         >
                           <Send className="w-3 h-3" />
-                          Distribute
-                        </button>
+                          {__t("Distribute")}</button>
                       </td>
                     </tr>
                   ))
@@ -639,21 +627,20 @@ export default function MonthlyAccountingPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Month</th>
-                  <th className="py-2.5 px-3 text-right">Sales</th>
-                  <th className="py-2.5 px-3 text-right">Expenses</th>
-                  <th className="py-2.5 px-3 text-right">Investments</th>
-                  <th className="py-2.5 px-3 text-right">Net Profit</th>
-                  <th className="py-2.5 px-3 text-right">Dividends Paid</th>
-                  <th className="py-2.5 px-3 text-right">Open</th>
+                  <th className="py-2.5 px-3">{__t("Month")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Sales")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Expenses")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Investments")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Net Profit")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Dividends Paid")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Open")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {filteredHistory.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-slate-500 font-normal">
-                      No monthly summaries available.
-                    </td>
+                      {__t("No monthly summaries available.")}</td>
                   </tr>
                 ) : (
                   filteredHistory.map((m, idx) => (
@@ -665,19 +652,19 @@ export default function MonthlyAccountingPage() {
                         {m.month}
                       </td>
                       <td className="py-2.5 px-3 text-right font-normal text-primary dark:text-primary">
-                        BDT {Number(m.total_sales || 0).toLocaleString()}
+                        {__t("BDT")}{' '}{Number(m.total_sales || 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right font-normal text-secondary dark:text-secondary">
-                        BDT {Number(m.total_expenses || 0).toLocaleString()}
+                        {__t("BDT")}{' '}{Number(m.total_expenses || 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300">
-                        BDT {Number(m.external_investments || 0).toLocaleString()}
+                        {__t("BDT")}{' '}{Number(m.external_investments || 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right font-medium text-slate-900 dark:text-white">
-                        BDT {Number(m.net_operating_profit || 0).toLocaleString()}
+                        {__t("BDT")}{' '}{Number(m.net_operating_profit || 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300">
-                        BDT {Number(m.dividends_paid || 0).toLocaleString()}
+                        {__t("BDT")}{' '}{Number(m.dividends_paid || 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         <button
@@ -685,8 +672,7 @@ export default function MonthlyAccountingPage() {
                           onClick={() => setSelectedMonth(m.month)}
                           className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-medium cursor-pointer"
                         >
-                          Select
-                        </button>
+                          {__t("Select")}</button>
                       </td>
                     </tr>
                   ))
@@ -699,19 +685,19 @@ export default function MonthlyAccountingPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Date</th>
-                  <th className="py-2.5 px-3">Package</th>
-                  <th className="py-2.5 px-3">Creator</th>
-                  <th className="py-2.5 px-3">Method</th>
-                  <th className="py-2.5 px-3 text-right">Amount</th>
-                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-3">{__t("Date")}</th>
+                  <th className="py-2.5 px-3">{__t("Package")}</th>
+                  <th className="py-2.5 px-3">{__t("Creator")}</th>
+                  <th className="py-2.5 px-3">{__t("Method")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Amount")}</th>
+                  <th className="py-2.5 px-3">{__t("Status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {filteredSales.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-slate-500 font-normal">
-                      No package sales recorded for {selectedMonth}.
+                      {__t("No package sales recorded for")}{' '}{selectedMonth}.
                     </td>
                   </tr>
                 ) : (
@@ -751,18 +737,18 @@ export default function MonthlyAccountingPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Date</th>
-                  <th className="py-2.5 px-3">Title</th>
-                  <th className="py-2.5 px-3">Category</th>
-                  <th className="py-2.5 px-3 text-right">Amount</th>
-                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-3">{__t("Date")}</th>
+                  <th className="py-2.5 px-3">{__t("Title")}</th>
+                  <th className="py-2.5 px-3">{__t("Category")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Amount")}</th>
+                  <th className="py-2.5 px-3">{__t("Status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {filteredExpenses.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-8 text-center text-slate-500 font-normal">
-                      No expenses recorded for {selectedMonth}.
+                      {__t("No expenses recorded for")}{' '}{selectedMonth}.
                     </td>
                   </tr>
                 ) : (
@@ -801,17 +787,17 @@ export default function MonthlyAccountingPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Date</th>
-                  <th className="py-2.5 px-3">Shareholder</th>
-                  <th className="py-2.5 px-3">Type</th>
-                  <th className="py-2.5 px-3 text-right">Amount</th>
+                  <th className="py-2.5 px-3">{__t("Date")}</th>
+                  <th className="py-2.5 px-3">{__t("Shareholder")}</th>
+                  <th className="py-2.5 px-3">{__t("Type")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Amount")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {filteredInvestments.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-8 text-center text-slate-500 font-normal">
-                      No capital investments recorded for {selectedMonth}.
+                      {__t("No capital investments recorded for")}{' '}{selectedMonth}.
                     </td>
                   </tr>
                 ) : (
@@ -843,18 +829,18 @@ export default function MonthlyAccountingPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Date</th>
-                  <th className="py-2.5 px-3">Shareholder</th>
-                  <th className="py-2.5 px-3">Action</th>
-                  <th className="py-2.5 px-3">Method</th>
-                  <th className="py-2.5 px-3 text-right">Amount</th>
+                  <th className="py-2.5 px-3">{__t("Date")}</th>
+                  <th className="py-2.5 px-3">{__t("Shareholder")}</th>
+                  <th className="py-2.5 px-3">{__t("Action")}</th>
+                  <th className="py-2.5 px-3">{__t("Method")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Amount")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {filteredDividends.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-8 text-center text-slate-500 font-normal">
-                      No profit distributions recorded for {selectedMonth}.
+                      {__t("No profit distributions recorded for")}{' '}{selectedMonth}.
                     </td>
                   </tr>
                 ) : (

@@ -3,8 +3,10 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { FiBook, FiPlus, FiEdit2, FiTrash2, FiSearch, FiLayers, FiX, FiCheck } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function SubjectsPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
     const [subjects, setSubjects] = useState<any[]>([]);
@@ -161,11 +163,10 @@ export default function SubjectsPage() {
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                         <FiBook className="w-4 h-4 text-primary" />
-                        <span>Subject Catalog</span>
+                        <span>{t("Subject Catalog")}</span>
                     </h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Manage core courses and subjects independently before assigning them to academic scopes.
-                    </p>
+                        {t("Manage core courses and subjects independently before assigning them to academic scopes.")}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Link
@@ -173,7 +174,7 @@ export default function SubjectsPage() {
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                     >
                         <FiLayers className="w-3.5 h-3.5 text-primary" />
-                        <span>Academic Subjects</span>
+                        <span>{t("Academic Subjects")}</span>
                     </Link>
                     {permissions.canCreate && (
                         <button
@@ -182,7 +183,7 @@ export default function SubjectsPage() {
                             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white shadow-2xs transition-colors cursor-pointer"
                         >
                             <FiPlus className="w-3.5 h-3.5" />
-                            <span>Add Subject</span>
+                            <span>{t("Add Subject")}</span>
                         </button>
                     )}
                 </div>
@@ -204,23 +205,23 @@ export default function SubjectsPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-                    <div className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 dark:text-slate-500">Total Subjects</div>
+                    <div className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 dark:text-slate-500">{t("Total Subjects")}</div>
                     <div className="text-xl font-semibold text-slate-900 dark:text-white font-mono mt-1">{stats.total}</div>
                 </div>
                 <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-                    <div className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 dark:text-slate-500">Theory</div>
+                    <div className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 dark:text-slate-500">{t("Theory")}</div>
                     <div className="text-xl font-semibold text-primary dark:text-primary-light font-mono mt-1">{stats.theory}</div>
                 </div>
                 <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-                    <div className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 dark:text-slate-500">Practical / Both</div>
+                    <div className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 dark:text-slate-500">{t("Practical / Both")}</div>
                     <div className="text-xl font-semibold text-secondary dark:text-secondary-light font-mono mt-1">{stats.practical}</div>
                 </div>
                 <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-                    <div className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 dark:text-slate-500">Optional</div>
+                    <div className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 dark:text-slate-500">{t("Optional")}</div>
                     <div className="text-xl font-semibold text-primary-dark dark:text-primary-light font-mono mt-1">{stats.optional}</div>
                 </div>
                 <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-                    <div className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 dark:text-slate-500">Scope Mappings</div>
+                    <div className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 dark:text-slate-500">{t("Scope Mappings")}</div>
                     <div className="text-xl font-semibold text-slate-900 dark:text-white font-mono mt-1">{stats.totalAssignments}</div>
                 </div>
             </div>
@@ -232,21 +233,21 @@ export default function SubjectsPage() {
                         type="text"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        aria-label="Search subjects"
+                        aria-label={t("Search subjects")}
                         className="w-full pl-8 pr-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
                     />
                 </div>
                 <select
                     value={typeFilter}
                     onChange={(e) => setTypeFilter(e.target.value)}
-                    aria-label="Filter by subject type"
+                    aria-label={t("Filter by subject type")}
                     className="px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer"
                 >
-                    <option value="all">All Types</option>
-                    <option value="Theory">Theory</option>
-                    <option value="Practical">Practical</option>
-                    <option value="Both">Both</option>
-                    <option value="Optional">Optional</option>
+                    <option value="all">{t("All Types")}</option>
+                    <option value="Theory">{t("Theory")}</option>
+                    <option value="Practical">{t("Practical")}</option>
+                    <option value="Both">{t("Both")}</option>
+                    <option value="Optional">{t("Optional")}</option>
                 </select>
             </div>
 
@@ -255,7 +256,7 @@ export default function SubjectsPage() {
                     <div className="p-10 flex justify-center"><div className="loader loader-sm" /></div>
                 ) : filteredSubjects.length === 0 ? (
                     <div className="p-10 text-center space-y-3">
-                        <p className="text-xs text-slate-500 dark:text-slate-400">No subjects match your current filters.</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t("No subjects match your current filters.")}</p>
                         {permissions.canCreate && (
                             <button
                                 type="button"
@@ -263,7 +264,7 @@ export default function SubjectsPage() {
                                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary text-white hover:bg-primary-dark cursor-pointer"
                             >
                                 <FiPlus className="w-3.5 h-3.5" />
-                                <span>Create First Subject</span>
+                                <span>{t("Create First Subject")}</span>
                             </button>
                         )}
                     </div>
@@ -272,11 +273,11 @@ export default function SubjectsPage() {
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/60 text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                    <th className="py-2.5 px-3">Subject</th>
-                                    <th className="py-2.5 px-3">Code</th>
-                                    <th className="py-2.5 px-3">Type</th>
-                                    <th className="py-2.5 px-3">Assigned Scopes</th>
-                                    <th className="py-2.5 px-3 text-right">Actions</th>
+                                    <th className="py-2.5 px-3">{t("Subject")}</th>
+                                    <th className="py-2.5 px-3">{t("Code")}</th>
+                                    <th className="py-2.5 px-3">{t("Type")}</th>
+                                    <th className="py-2.5 px-3">{t("Assigned Scopes")}</th>
+                                    <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -309,7 +310,7 @@ export default function SubjectsPage() {
                                                 href={`/${domain}/staff-panel/academic-subject`}
                                                 className="text-xs font-medium text-primary dark:text-primary-light hover:underline"
                                             >
-                                                {Number(sub.assignment_count || 0)} scope{Number(sub.assignment_count || 0) === 1 ? '' : 's'}
+                                                {Number(sub.assignment_count || 0)} {t("scope")}{Number(sub.assignment_count || 0) === 1 ? '' : 's'}
                                             </Link>
                                         </td>
                                         <td className="py-3 px-3 text-right">
@@ -319,7 +320,7 @@ export default function SubjectsPage() {
                                                         type="button"
                                                         onClick={() => openEditModal(sub)}
                                                         className="p-1.5 rounded text-slate-500 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
-                                                        aria-label="Edit subject"
+                                                        aria-label={t("Edit subject")}
                                                     >
                                                         <FiEdit2 className="w-3.5 h-3.5" />
                                                     </button>
@@ -329,7 +330,7 @@ export default function SubjectsPage() {
                                                         type="button"
                                                         onClick={() => setDeleteId(sub.id)}
                                                         className="p-1.5 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 transition-colors cursor-pointer"
-                                                        aria-label="Delete subject"
+                                                        aria-label={t("Delete subject")}
                                                     >
                                                         <FiTrash2 className="w-3.5 h-3.5" />
                                                     </button>
@@ -362,7 +363,7 @@ export default function SubjectsPage() {
                                 </div>
                             )}
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Subject Name</label>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Subject Name")}</label>
                                 <input
                                     type="text"
                                     required
@@ -373,7 +374,7 @@ export default function SubjectsPage() {
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Subject Code</label>
+                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Subject Code")}</label>
                                     <input
                                         type="text"
                                         value={formData.code}
@@ -382,21 +383,21 @@ export default function SubjectsPage() {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Type</label>
+                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Type")}</label>
                                     <select
                                         value={formData.type}
                                         onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                                         className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer"
                                     >
-                                        <option value="Theory">Theory</option>
-                                        <option value="Practical">Practical</option>
-                                        <option value="Both">Both</option>
-                                        <option value="Optional">Optional</option>
+                                        <option value="Theory">{t("Theory")}</option>
+                                        <option value="Practical">{t("Practical")}</option>
+                                        <option value="Both">{t("Both")}</option>
+                                        <option value="Optional">{t("Optional")}</option>
                                     </select>
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Description")}</label>
                                 <textarea
                                     rows={3}
                                     value={formData.description}
@@ -410,8 +411,7 @@ export default function SubjectsPage() {
                                     onClick={() => setIsModalOpen(false)}
                                     className="px-3.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                                 >
-                                    Cancel
-                                </button>
+                                    {t("Cancel")}</button>
                                 <button
                                     type="submit"
                                     disabled={submitting}
@@ -429,18 +429,16 @@ export default function SubjectsPage() {
             {deleteId && (
                 <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
                     <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full max-w-sm p-4 space-y-3 shadow-xl">
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete Subject</h3>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Delete Subject")}</h3>
                         <p className="text-xs text-slate-600 dark:text-slate-400">
-                            Deleting this subject will also remove its academic scope mappings, teacher assignments, and routine slots.
-                        </p>
+                            {t("Deleting this subject will also remove its academic scope mappings, teacher assignments, and routine slots.")}</p>
                         <div className="flex justify-end gap-2">
                             <button
                                 type="button"
                                 onClick={() => setDeleteId(null)}
                                 className="px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                             >
-                                Cancel
-                            </button>
+                                {t("Cancel")}</button>
                             <button
                                 type="button"
                                 onClick={handleDelete}

@@ -3,6 +3,7 @@
 import { useContext } from 'react';
 import { Context } from 'src/component/helper/Context';
 import NotificationsPageView, { NotificationFilterTab } from 'src/component/common/NotificationsPageView';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEV_CATEGORY_TABS: NotificationFilterTab[] = [
   { key: 'all', label: 'All Alerts', match: () => true },
@@ -34,12 +35,13 @@ const DEV_CATEGORY_TABS: NotificationFilterTab[] = [
 ];
 
 export default function DeveloperNotificationsPage() {
+  const { t } = useTranslation('common');
   const { user } = useContext<any>(Context) || {};
   const devId = user?.id;
 
   return (
     <NotificationsPageView
-      title="Developer Notifications"
+      title={t("Developer Notifications")}
       subtitle="Real-time alerts for allowed modules: support messages, live chats, sprint tasks, payments, subscriptions, and internal team chats."
       apiUrl={devId ? '/api/marketing/developer/notifications' : null}
       room={devId ? `developer:${devId}` : null}

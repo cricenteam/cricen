@@ -2,7 +2,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import { BiTrash } from 'react-icons/bi';
+import useTranslation from 'next-translate/useTranslation';
 export default function ContactsWorkstation() {
+  const { t } = useTranslation('common');
     const params = useParams();
     const domain = params?.domain || '';
     const baseApi = domain ? `/api/${domain}/staff/panel/contacts` : '/api/staff/panel/contacts';
@@ -228,15 +230,12 @@ export default function ContactsWorkstation() {
       <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Website Contacts & Inquiries
-          </h1>
+            {t("Website Contacts & Inquiries")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Incoming messages from portal visitors, send replies via official mailer, and maintain full communication logs.
-          </p>
+            {t("Incoming messages from portal visitors, send replies via official mailer, and maintain full communication logs.")}</p>
         </div>
         {selectedContact && (<button type="button" onClick={() => setSelectedContact(null)} className="self-start sm:self-auto px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-            ← View All Inquiries
-          </button>)}
+            {"← "}{t("View All Inquiries")}</button>)}
       </div>
 
       {feedback && (<div className={`p-3 text-xs rounded-md border transition-all ${feedback.type === 'success'
@@ -252,19 +251,19 @@ export default function ContactsWorkstation() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Total Inquiries</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Total Inquiries")}</p>
           <p className="text-lg font-semibold font-mono text-slate-900 dark:text-white mt-1">{stats.total_count || 0}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">New / Unread</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("New / Unread")}</p>
           <p className="text-lg font-semibold font-mono text-blue-600 dark:text-blue-400 mt-1">{stats.new_count || 0}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Replied</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Replied")}</p>
           <p className="text-lg font-semibold font-mono text-emerald-600 dark:text-emerald-400 mt-1">{stats.replied_count || 0}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Starred Priority</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Starred Priority")}</p>
           <p className="text-lg font-semibold font-mono text-amber-600 dark:text-amber-400 mt-1">{stats.starred_count || 0}</p>
         </div>
       </div>
@@ -292,12 +291,12 @@ export default function ContactsWorkstation() {
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
                   <th className="py-2.5 px-3 w-8 text-center">★</th>
-                  <th className="py-2.5 px-3">Sender</th>
-                  {!selectedContact && <th className="py-2.5 px-3">Subject & Inquiry</th>}
-                  <th className="py-2.5 px-3 text-center">Status</th>
-                  {!selectedContact && <th className="py-2.5 px-3 text-center">Replies</th>}
-                  {!selectedContact && <th className="py-2.5 px-3 font-mono">Date</th>}
-                  <th className="py-2.5 px-3 text-right">Action</th>
+                  <th className="py-2.5 px-3">{t("Sender")}</th>
+                  {!selectedContact && <th className="py-2.5 px-3">{t("Subject & Inquiry")}</th>}
+                  <th className="py-2.5 px-3 text-center">{t("Status")}</th>
+                  {!selectedContact && <th className="py-2.5 px-3 text-center">{t("Replies")}</th>}
+                  {!selectedContact && <th className="py-2.5 px-3 font-mono">{t("Date")}</th>}
+                  <th className="py-2.5 px-3 text-right">{t("Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -309,8 +308,7 @@ export default function ContactsWorkstation() {
                     </td>
                   </tr>) : contacts.length === 0 ? (<tr>
                     <td colSpan={selectedContact ? 4 : 7} className="py-8 text-center text-slate-400">
-                      No contact inquiries found matching filters.
-                    </td>
+                      {t("No contact inquiries found matching filters.")}</td>
                   </tr>) : (contacts.map((c: any) => {
             const isNew = c.status === 'new';
             const isSelected = selectedContact?.id === c.id;
@@ -327,7 +325,7 @@ export default function ContactsWorkstation() {
                         <td className="py-2.5 px-3">
                           <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
                             <span className="truncate">{c.name}</span>
-                            {isNew && (<span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" title="Unread"/>)}
+                            {isNew && (<span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" title={t("Unread")}/>)}
                           </div>
                           <div className="text-[10px] text-slate-400 font-mono truncate">
                             {c.email}
@@ -386,32 +384,31 @@ export default function ContactsWorkstation() {
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 font-mono mt-0.5">
-                  Sender: {selectedContact.name} &lt;{selectedContact.email}&gt; {selectedContact.phone ? `• Tel: ${selectedContact.phone}` : ''}
+                  {t("Sender")}{":"}{' '}{selectedContact.name} {t("&lt")}{";"}{selectedContact.email}{t("&gt")}{";"}{' '}{selectedContact.phone ? `• Tel: ${selectedContact.phone}` : ''}
                 </p>
               </div>
 
               <div className="flex items-center gap-2 self-start sm:self-auto">
                 {permissions.canEdit && (<select value={selectedContact.status} onChange={(e: any) => handleUpdateStatus(selectedContact.id, e.target.value)} className="text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-slate-800 dark:text-slate-200">
-                    <option value="new">New</option>
-                    <option value="read">Read</option>
-                    <option value="replied">Replied</option>
-                    <option value="closed">Closed</option>
-                    <option value="spam">Spam</option>
+                    <option value="new">{t("New")}</option>
+                    <option value="read">{t("Read")}</option>
+                    <option value="replied">{t("Replied")}</option>
+                    <option value="closed">{t("Closed")}</option>
+                    <option value="spam">{t("Spam")}</option>
                   </select>)}
 
-                {permissions.canDelete && (<button type="button" onClick={(e: any) => handleDeleteContact(selectedContact.id, selectedContact.name, e)} className="p-1.5 rounded border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer" title="Delete Inquiry">
+                {permissions.canDelete && (<button type="button" onClick={(e: any) => handleDeleteContact(selectedContact.id, selectedContact.name, e)} className="p-1.5 rounded border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer" title={t("Delete Inquiry")}>
                     <BiTrash className="text-sm"/>
                   </button>)}
 
-                <button type="button" onClick={() => setSelectedContact(null)} className="px-2.5 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Close Detail">
-                  Close
-                </button>
+                <button type="button" onClick={() => setSelectedContact(null)} className="px-2.5 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer" title={t("Close Detail")}>
+                  {t("Close")}</button>
               </div>
             </div>
 
             <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-md border border-slate-200 dark:border-slate-700 space-y-2">
               <div className="flex justify-between items-center text-[11px] text-slate-500 font-mono">
-                <span>Received: {new Date(selectedContact.created_at).toLocaleString()}</span>
+                <span>{t("Received")}{":"}{' '}{new Date(selectedContact.created_at).toLocaleString()}</span>
                 <button type="button" onClick={(e: any) => handleToggleStar(selectedContact, e)} className="hover:text-amber-500 transition-colors cursor-pointer">
                   {selectedContact.is_starred ? '★ Starred' : '☆ Bookmark'}
                 </button>
@@ -421,7 +418,7 @@ export default function ContactsWorkstation() {
               </div>
             </div>
 
-            {historyLoading ? (<div className="py-4 text-center text-slate-400 text-xs">Loading previous replies...</div>) : replyHistory.length > 0 ? (<div className="space-y-2">
+            {historyLoading ? (<div className="py-4 text-center text-slate-400 text-xs">{t("Loading previous replies...")}</div>) : replyHistory.length > 0 ? (<div className="space-y-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   Staff Communication Thread ({replyHistory.length})
                 </p>
@@ -450,14 +447,12 @@ export default function ContactsWorkstation() {
             {permissions.canReply ? (<form onSubmit={handleSendReply} className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                    Send Email Reply
-                  </p>
+                    {t("Send Email Reply")}</p>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Subject Line
-                  </label>
+                    {t("Subject Line")}</label>
                   <input type="text" required value={replySubject} onChange={(e: any) => setReplySubject(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2.5 py-1.5 text-slate-900 dark:text-white text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"/>
                 </div>
 
@@ -470,17 +465,15 @@ export default function ContactsWorkstation() {
 
                 <div className="flex justify-end items-center gap-2 pt-1">
                   <button type="button" onClick={() => setReplyBody('')} className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition cursor-pointer">
-                    Clear Draft
-                  </button>
+                    {t("Clear Draft")}</button>
                   <button type="submit" disabled={sendingReply || !replyBody.trim()} className="px-4 py-1.5 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 rounded-md transition-colors disabled:opacity-50 min-w-[130px] flex items-center justify-center cursor-pointer shadow-xs">
                     {sendingReply ? (<div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"/>) : ('Send Email Reply')}
                   </button>
                 </div>
               </form>) : (<div className="p-3 rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs">
-                <p className="font-semibold">View-Only Access</p>
+                <p className="font-semibold">{t("View-Only Access")}</p>
                 <p className="mt-0.5 text-[11px]">
-                  Your staff account does not have permission to reply to contact messages. Communications module access is required.
-                </p>
+                  {t("Your staff account does not have permission to reply to contact messages. Communications module access is required.")}</p>
               </div>)}
           </div>)}
       </div>

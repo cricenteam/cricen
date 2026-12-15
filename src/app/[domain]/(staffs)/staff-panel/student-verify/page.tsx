@@ -4,8 +4,10 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StudentVerifyPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<boolean>(false);
     const [filterParams, setFilterParams] = useState<any>(null);
@@ -133,11 +135,9 @@ export default function StudentVerifyPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
-                        Verify Student Profiles
-                    </h1>
+                        {t("Verify Student Profiles")}</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Review student setup submissions, verify identity details, or return feedback for revision.
-                    </p>
+                        {t("Review student setup submissions, verify identity details, or return feedback for revision.")}</p>
                 </div>
 
                 {hasFiltered && (
@@ -147,8 +147,7 @@ export default function StudentVerifyPage() {
                         disabled={loading}
                         className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer transition self-start sm:self-auto"
                     >
-                        Refresh Roster
-                    </button>
+                        {t("Refresh Roster")}</button>
                 )}
             </div>
 
@@ -157,13 +156,13 @@ export default function StudentVerifyPage() {
                 onReset={handleReset}
                 onConfigLoaded={setAcademicConfig}
                 loading={loading}
-                title="Filter Verification Records"
+                title={t("Filter Verification Records")}
                 description="Select academic filters to view student profile submissions"
             />
 
             {!hasFiltered ? (
                 <StudentFilterEmptyState
-                    title="Select Academic Filters to View Verifications"
+                    title={t("Select Academic Filters to View Verifications")}
                     description="Choose the relevant academic filters above and click 'View Data' to inspect student verification submissions."
                 />
             ) : (
@@ -178,13 +177,12 @@ export default function StudentVerifyPage() {
                             }`}
                         >
                             <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">
-                                Pending Review
-                            </p>
+                                {t("Pending Review")}</p>
                             <div className="flex items-baseline justify-between mt-1">
                                 <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">
                                     {stats.submitted_count || 0}
                                 </span>
-                                <span className="text-[10px] text-primary dark:text-primary-light font-medium">Needs Action</span>
+                                <span className="text-[10px] text-primary dark:text-primary-light font-medium">{t("Needs Action")}</span>
                             </div>
                         </div>
 
@@ -197,13 +195,12 @@ export default function StudentVerifyPage() {
                             }`}
                         >
                             <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">
-                                Verified &amp; Active
-                            </p>
+                                {t("Verified & Active")}</p>
                             <div className="flex items-baseline justify-between mt-1">
                                 <span className="text-xl font-bold text-secondary dark:text-secondary-light font-mono">
                                     {stats.verified_count || 0}
                                 </span>
-                                <span className="text-[10px] text-secondary dark:text-secondary-light font-medium">Approved</span>
+                                <span className="text-[10px] text-secondary dark:text-secondary-light font-medium">{t("Approved")}</span>
                             </div>
                         </div>
 
@@ -216,13 +213,12 @@ export default function StudentVerifyPage() {
                             }`}
                         >
                             <p className="text-[10px] uppercase font-semibold text-primary-dark dark:text-primary-light tracking-wider">
-                                Rejected
-                            </p>
+                                {t("Rejected")}</p>
                             <div className="flex items-baseline justify-between mt-1">
                                 <span className="text-xl font-bold text-primary font-mono">
                                     {stats.rejected_count || 0}
                                 </span>
-                                <span className="text-[10px] text-slate-500 font-medium">Returned</span>
+                                <span className="text-[10px] text-slate-500 font-medium">{t("Returned")}</span>
                             </div>
                         </div>
 
@@ -235,13 +231,12 @@ export default function StudentVerifyPage() {
                             }`}
                         >
                             <p className="text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
-                                Awaiting Student Setup
-                            </p>
+                                {t("Awaiting Student Setup")}</p>
                             <div className="flex items-baseline justify-between mt-1">
                                 <span className="text-xl font-bold text-slate-700 dark:text-slate-200 font-mono">
                                     {stats.pending_setup_count || 0}
                                 </span>
-                                <span className="text-[10px] text-slate-500 font-medium">Not Submitted</span>
+                                <span className="text-[10px] text-slate-500 font-medium">{t("Not Submitted")}</span>
                             </div>
                         </div>
                     </div>
@@ -274,7 +269,7 @@ export default function StudentVerifyPage() {
                             <div className="flex items-center gap-2 max-w-xs w-full">
                                 <input
                                     type="text"
-                                    placeholder="Search name, reg no, email..."
+                                    placeholder={t("Search name, reg no, email...")}
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     onKeyDown={(e) => {
@@ -289,8 +284,7 @@ export default function StudentVerifyPage() {
                                     onClick={() => setAppliedSearch(searchTerm)}
                                     className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium cursor-pointer"
                                 >
-                                    Filter
-                                </button>
+                                    {t("Filter")}</button>
                             </div>
                         </div>
 
@@ -300,20 +294,20 @@ export default function StudentVerifyPage() {
                             </div>
                         ) : students.length === 0 ? (
                             <div className="text-center py-12 text-xs text-slate-400">
-                                No student records found under status: <strong>{activeTab}</strong>.
+                                {t("No student records found under status")}{":"}{' '}<strong>{activeTab}</strong>.
                             </div>
                         ) : (
                             <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
                                 <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
                                     <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
                                         <tr>
-                                            <th className="px-3 py-2.5">Student / Photo</th>
-                                            <th className="px-3 py-2.5">Reg &amp; Roll</th>
-                                            <th className="px-3 py-2.5">Academic Scope</th>
-                                            <th className="px-3 py-2.5">Guardian &amp; Contact</th>
-                                            <th className="px-3 py-2.5">Status</th>
-                                            <th className="px-3 py-2.5">Last Updated</th>
-                                            <th className="px-3 py-2.5 text-right">Review Action</th>
+                                            <th className="px-3 py-2.5">{t("Student / Photo")}</th>
+                                            <th className="px-3 py-2.5">{t("Reg & Roll")}</th>
+                                            <th className="px-3 py-2.5">{t("Academic Scope")}</th>
+                                            <th className="px-3 py-2.5">{t("Guardian & Contact")}</th>
+                                            <th className="px-3 py-2.5">{t("Status")}</th>
+                                            <th className="px-3 py-2.5">{t("Last Updated")}</th>
+                                            <th className="px-3 py-2.5 text-right">{t("Review Action")}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -339,7 +333,7 @@ export default function StudentVerifyPage() {
 
                                                 <td className="px-3 py-2.5 font-mono text-[11px]">
                                                     <div className="font-semibold text-slate-800 dark:text-slate-200">{st.registration_no}</div>
-                                                    <div className="text-[10px] text-slate-400">Roll: {st.roll_no || 'N/A'}</div>
+                                                    <div className="text-[10px] text-slate-400">{t("Roll")}{":"}{' '}{st.roll_no || 'N/A'}</div>
                                                 </td>
 
                                                 <td className="px-3 py-2.5">
@@ -368,18 +362,15 @@ export default function StudentVerifyPage() {
                                                     )}
                                                     {st.verification_status === 'verified' && (
                                                         <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary dark:text-secondary-light border border-secondary/20">
-                                                            Verified
-                                                        </span>
+                                                            {t("Verified")}</span>
                                                     )}
                                                     {st.verification_status === 'rejected' && (
                                                         <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/30">
-                                                            Rejected
-                                                        </span>
+                                                            {t("Rejected")}</span>
                                                     )}
                                                     {st.verification_status === 'pending_setup' && (
                                                         <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                                            Pending Setup
-                                                        </span>
+                                                            {t("Pending Setup")}</span>
                                                     )}
                                                 </td>
 
@@ -422,10 +413,9 @@ export default function StudentVerifyPage() {
                     <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                         <div>
                             <span className="text-[10px] uppercase font-bold text-primary dark:text-primary-light tracking-wider">
-                                Verification Inspection Desk
-                            </span>
+                                {t("Verification Inspection Desk")}</span>
                             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                                {selectedStudent.name || 'Unnamed'} (Reg: {selectedStudent.registration_no})
+                                {selectedStudent.name || 'Unnamed'} {"("}{t("Reg")}{":"}{' '}{selectedStudent.registration_no})
                             </h2>
                         </div>
                         <button
@@ -433,30 +423,29 @@ export default function StudentVerifyPage() {
                             onClick={() => setSelectedStudent(null)}
                             className="text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 cursor-pointer font-medium"
                         >
-                            Close Review
-                        </button>
+                            {t("Close Review")}</button>
                     </div>
 
                     <div className="space-y-4 max-h-[65vh] overflow-y-auto pr-1 text-xs">
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-950 p-3.5 rounded border border-slate-200 dark:border-slate-800">
                             <div className="flex flex-col items-center justify-center p-2 text-center">
-                                <p className="text-[10px] uppercase font-semibold text-slate-400 mb-1">Student Photo</p>
+                                <p className="text-[10px] uppercase font-semibold text-slate-400 mb-1">{t("Student Photo")}</p>
                                 <div className="w-24 h-28 rounded border border-slate-300 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
                                     {selectedStudent.photo_url ? (
                                         <img src={selectedStudent.photo_url} alt="Photo" className="w-full h-full object-cover" />
                                     ) : (
-                                        <span className="text-[10px] text-slate-400">No Photo</span>
+                                        <span className="text-[10px] text-slate-400">{t("No Photo")}</span>
                                     )}
                                 </div>
                             </div>
 
                             <div className="flex flex-col items-center justify-center p-2 text-center">
-                                <p className="text-[10px] uppercase font-semibold text-slate-400 mb-1">Digital Signature</p>
+                                <p className="text-[10px] uppercase font-semibold text-slate-400 mb-1">{t("Digital Signature")}</p>
                                 <div className="w-36 h-20 rounded border border-slate-300 dark:border-slate-700 overflow-hidden bg-white flex items-center justify-center p-1">
                                     {selectedStudent.signature_url ? (
                                         <img src={selectedStudent.signature_url} alt="Signature" className="max-h-full object-contain" />
                                     ) : (
-                                        <span className="text-[10px] text-slate-400">No Signature</span>
+                                        <span className="text-[10px] text-slate-400">{t("No Signature")}</span>
                                     )}
                                 </div>
                             </div>
@@ -487,11 +476,11 @@ export default function StudentVerifyPage() {
                                     </div>
                                 )}
                                 <div>
-                                    <span className="text-slate-400">Roll No:</span>{' '}
+                                    <span className="text-slate-400">{t("Roll No")}{":"}</span>{' '}
                                     <span className="font-semibold text-slate-900 dark:text-white">{selectedStudent.roll_no || 'N/A'}</span>
                                 </div>
                                 <div>
-                                    <span className="text-slate-400">Unique ID:</span>{' '}
+                                    <span className="text-slate-400">{t("Unique ID")}{":"}</span>{' '}
                                     <span className="font-mono text-slate-900 dark:text-white">{selectedStudent.student_unique_id || '—'}</span>
                                 </div>
                             </div>
@@ -499,32 +488,30 @@ export default function StudentVerifyPage() {
 
                         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 space-y-2">
                             <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                                Personal Information
-                            </p>
+                                {t("Personal Information")}</p>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-                                <div><span className="text-slate-400">Phone:</span> {selectedStudent.number || '—'}</div>
-                                <div><span className="text-slate-400">Gender:</span> {selectedStudent.gender || '—'}</div>
-                                <div><span className="text-slate-400">Blood Group:</span> {selectedStudent.blood_group || '—'}</div>
-                                <div><span className="text-slate-400">DOB:</span> {selectedStudent.date_of_birth ? new Date(selectedStudent.date_of_birth).toLocaleDateString() : '—'}</div>
-                                <div><span className="text-slate-400">Religion:</span> {selectedStudent.religion || '—'}</div>
-                                <div><span className="text-slate-400">Admission Date:</span> {selectedStudent.admission_date ? new Date(selectedStudent.admission_date).toLocaleDateString() : '—'}</div>
+                                <div><span className="text-slate-400">{t("Phone")}{":"}</span> {selectedStudent.number || '—'}</div>
+                                <div><span className="text-slate-400">{t("Gender")}{":"}</span> {selectedStudent.gender || '—'}</div>
+                                <div><span className="text-slate-400">{t("Blood Group")}{":"}</span> {selectedStudent.blood_group || '—'}</div>
+                                <div><span className="text-slate-400">{t("DOB")}{":"}</span> {selectedStudent.date_of_birth ? new Date(selectedStudent.date_of_birth).toLocaleDateString() : '—'}</div>
+                                <div><span className="text-slate-400">{t("Religion")}{":"}</span> {selectedStudent.religion || '—'}</div>
+                                <div><span className="text-slate-400">{t("Admission Date")}{":"}</span> {selectedStudent.admission_date ? new Date(selectedStudent.admission_date).toLocaleDateString() : '—'}</div>
                             </div>
                         </div>
 
                         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 space-y-2">
                             <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                                Addresses
-                            </p>
+                                {t("Addresses")}</p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
                                 <div>
-                                    <span className="text-slate-400 block mb-0.5">Present Address:</span>
+                                    <span className="text-slate-400 block mb-0.5">{t("Present Address")}{":"}</span>
                                     <p className="font-medium text-slate-800 dark:text-slate-200">{selectedStudent.present_address || 'Not filled'}</p>
                                     <p className="text-[10px] text-slate-400 mt-0.5">
                                         {[selectedStudent.city, selectedStudent.district, selectedStudent.postal_code].filter(Boolean).join(', ')}
                                     </p>
                                 </div>
                                 <div>
-                                    <span className="text-slate-400 block mb-0.5">Permanent Address:</span>
+                                    <span className="text-slate-400 block mb-0.5">{t("Permanent Address")}{":"}</span>
                                     <p className="font-medium text-slate-800 dark:text-slate-200">{selectedStudent.permanent_address || 'Not filled'}</p>
                                 </div>
                             </div>
@@ -532,23 +519,22 @@ export default function StudentVerifyPage() {
 
                         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 space-y-2">
                             <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                                Parents &amp; Guardians
-                            </p>
+                                {t("Parents & Guardians")}</p>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px]">
                                 <div className="space-y-0.5">
-                                    <span className="font-semibold text-slate-700 dark:text-slate-300">Father</span>
-                                    <div>Name: {selectedStudent.father_name || '—'}</div>
-                                    <div>Phone: {selectedStudent.father_phone || '—'}</div>
+                                    <span className="font-semibold text-slate-700 dark:text-slate-300">{t("Father")}</span>
+                                    <div>{t("Name")}{":"}{' '}{selectedStudent.father_name || '—'}</div>
+                                    <div>{t("Phone")}{":"}{' '}{selectedStudent.father_phone || '—'}</div>
                                 </div>
                                 <div className="space-y-0.5">
-                                    <span className="font-semibold text-slate-700 dark:text-slate-300">Mother</span>
-                                    <div>Name: {selectedStudent.mother_name || '—'}</div>
-                                    <div>Phone: {selectedStudent.mother_phone || '—'}</div>
+                                    <span className="font-semibold text-slate-700 dark:text-slate-300">{t("Mother")}</span>
+                                    <div>{t("Name")}{":"}{' '}{selectedStudent.mother_name || '—'}</div>
+                                    <div>{t("Phone")}{":"}{' '}{selectedStudent.mother_phone || '—'}</div>
                                 </div>
                                 <div className="space-y-0.5">
-                                    <span className="font-semibold text-slate-700 dark:text-slate-300">Local Guardian</span>
-                                    <div>Name: {selectedStudent.guardian_name || '—'}</div>
-                                    <div>Phone: {selectedStudent.guardian_phone || '—'}</div>
+                                    <span className="font-semibold text-slate-700 dark:text-slate-300">{t("Local Guardian")}</span>
+                                    <div>{t("Name")}{":"}{' '}{selectedStudent.guardian_name || '—'}</div>
+                                    <div>{t("Phone")}{":"}{' '}{selectedStudent.guardian_phone || '—'}</div>
                                 </div>
                             </div>
                         </div>
@@ -572,8 +558,7 @@ export default function StudentVerifyPage() {
                             onClick={() => setSelectedStudent(null)}
                             className="px-4 py-2 border border-slate-200 dark:border-slate-800 rounded text-xs font-medium cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
                         >
-                            Cancel
-                        </button>
+                            {t("Cancel")}</button>
 
                         {permissions?.canEdit !== false && (
                             <div className="flex items-center gap-2">

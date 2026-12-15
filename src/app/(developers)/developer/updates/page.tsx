@@ -3,7 +3,9 @@ import { useState, useEffect, useContext, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function DeveloperUpdatesPage() {
+  const { t } = useTranslation('common');
     const { user } = useContext<any>(Context);
     const [updates, setUpdates] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -232,21 +234,17 @@ export default function DeveloperUpdatesPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-              Product Updates &amp; Changelog
-            </h1>
+              {t("Product Updates & Changelog")}</h1>
             <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
-              Releases
-            </span>
+              {t("Releases")}</span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Publish, edit, and manage product versions, feature releases, announcements, and changelogs.
-          </p>
+            {t("Publish, edit, and manage product versions, feature releases, announcements, and changelogs.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button type="button" onClick={fetchUpdates} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
-            Refresh
-          </button>
+            {t("Refresh")}</button>
 
           {canManage && (<button type="button" onClick={() => {
                 if (isEditorOpen && !editingUpdate) {
@@ -284,15 +282,14 @@ export default function DeveloperUpdatesPage() {
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div className="sm:col-span-4">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Version Tag <span className="text-secondary">*</span>
+                  {t("Version Tag")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input type="text" required value={formData.version} onChange={(e: any) => setFormData({ ...formData, version: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800"/>
               </div>
 
               <div className="sm:col-span-4">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Release Date
-                </label>
+                  {t("Release Date")}</label>
                 <input type="date" value={formData.release_date} onChange={(e: any) => setFormData({ ...formData, release_date: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800"/>
               </div>
 
@@ -300,8 +297,7 @@ export default function DeveloperUpdatesPage() {
                 <label className="inline-flex items-center gap-2 cursor-pointer select-none">
                   <input type="checkbox" checked={formData.is_published} onChange={(e: any) => setFormData({ ...formData, is_published: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
                   <span className="text-xs text-slate-700 dark:text-slate-300 font-normal">
-                    Publish publicly on platform
-                  </span>
+                    {t("Publish publicly on platform")}</span>
                 </label>
                 {formData.is_published && (
                   <label className="inline-flex items-center gap-2 cursor-pointer select-none">
@@ -316,29 +312,26 @@ export default function DeveloperUpdatesPage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Release Title <span className="text-secondary">*</span>
+                {t("Release Title")}{' '}<span className="text-secondary">*</span>
               </label>
               <input type="text" required value={formData.title} onChange={(e: any) => setFormData({ ...formData, title: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Release Summary / Overview
-              </label>
+                {t("Release Summary / Overview")}</label>
               <textarea rows={3} value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800 leading-relaxed font-sans"/>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Changelog / Release Notes
-              </label>
+                {t("Changelog / Release Notes")}</label>
               <textarea rows={5} value={formData.changelog} onChange={(e: any) => setFormData({ ...formData, changelog: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800 leading-relaxed"/>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={closeEditor} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="submit" disabled={submitting} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
                 {submitting ? 'Saving...' : editingUpdate ? 'Update Release' : 'Publish Release'}
               </button>
@@ -373,11 +366,11 @@ export default function DeveloperUpdatesPage() {
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
                 <th className="pb-2 w-12">#</th>
-                <th className="pb-2 w-20">Version</th>
-                <th className="pb-2">Update Title &amp; Summary</th>
-                <th className="pb-2 text-center w-24">Status</th>
-                <th className="pb-2 text-center w-28 hidden sm:table-cell">Release Date</th>
-                <th className="pb-2 text-right w-28">Actions</th>
+                <th className="pb-2 w-20">{t("Version")}</th>
+                <th className="pb-2">{t("Update Title & Summary")}</th>
+                <th className="pb-2 text-center w-24">{t("Status")}</th>
+                <th className="pb-2 text-center w-28 hidden sm:table-cell">{t("Release Date")}</th>
+                <th className="pb-2 text-right w-28">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
@@ -387,8 +380,7 @@ export default function DeveloperUpdatesPage() {
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    No product updates found.
-                  </td>
+                    {t("No product updates found.")}</td>
                 </tr>) : (filtered.map((update: any) => {
             const isCurrentlyEditing = editingUpdate?.id === update.id && isEditorOpen;
             const formattedDate = update.release_date || update.created_at
@@ -418,15 +410,14 @@ export default function DeveloperUpdatesPage() {
                                 {update.title}
                               </span>)}
                             {isCurrentlyEditing && (<span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
-                                Editing
-                              </span>)}
+                                {t("Editing")}</span>)}
                           </div>
 
                           {update.description ? (<p className="text-[11px] text-slate-500 line-clamp-1 max-w-md">
                               {update.description}
                             </p>) : update.changelog ? (<p className="text-[11px] text-slate-500 line-clamp-1 max-w-md font-mono">
                               {update.changelog}
-                            </p>) : (<span className="text-[11px] text-slate-400 italic">No summary added</span>)}
+                            </p>) : (<span className="text-[11px] text-slate-400 italic">{t("No summary added")}</span>)}
                         </div>
                       </td>
 
@@ -445,16 +436,13 @@ export default function DeveloperUpdatesPage() {
                       <td className="py-2.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <Link href={update.slug ? `/updates/${update.slug}` : '/updates'} target="_blank" rel="noreferrer" className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
-                            View
-                          </Link>
+                            {t("View")}</Link>
 
                           {canManage && (<>
                               <button type="button" onClick={() => openEditInPage(update)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
-                                Edit
-                              </button>
-                              {confirmInlineDeleteKey === ("handleDelete:" + String(update.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(update.id, update.title, update.version); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(update.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer disabled:opacity-50">
-                                Delete
-                              </button>)}
+                                {t("Edit")}</button>
+                              {confirmInlineDeleteKey === ("handleDelete:" + String(update.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(update.id, update.title, update.version); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(update.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer disabled:opacity-50">
+                                {t("Delete")}</button>)}
                             </>)}
                         </div>
                       </td>

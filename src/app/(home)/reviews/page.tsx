@@ -5,7 +5,9 @@ import Image from 'next/image';
 import { BiStar, BiCheckCircle, BiLoaderAlt, BiMessageSquareDetail, BiUser, BiArrowBack, BiCheckShield, BiCube, BiChevronLeft, BiChevronRight, } from 'react-icons/bi';
 import { SITE_NAME } from 'src/lib/database/secret';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function PublicReviewsPage() {
+  const { t } = useTranslation('common');
   const [reviews, setReviews] = useState<any>([]);
   const [stats, setStats] = useState<any>({
     totalApproved: 0,
@@ -61,10 +63,9 @@ export default function PublicReviewsPage() {
     <div className="text-center max-w-3xl mx-auto space-y-4">
 
       <h1 className="text-3xl sm:text-5xl font-semibold text-slate-900 dark:text-white tracking-tight leading-tight">
-        Loved by Creators, Trusted Worldwide
-      </h1>
+        {t("Loved by Creators, Trusted Worldwide")}</h1>
       <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-        Read authentic, verified experiences from creative professionals, designers, and developers who build their digital identity with {SITE_NAME}.
+        {t("Read authentic, verified experiences from creative professionals, designers, and developers who build their digital identity with")}{' '}{SITE_NAME}.
       </p>
     </div>
 
@@ -77,8 +78,7 @@ export default function PublicReviewsPage() {
           {[1, 2, 3, 4, 5].map((s: any) => (<BiStar key={s} className={s <= Math.round(Number(stats.averageRating)) ? 'fill-current' : 'opacity-30'} />))}
         </div>
         <p className="text-xs text-slate-500 font-medium">
-          Based on {stats.totalApproved} verified subscriber reviews
-        </p>
+          {t("Based on")}{' '}{stats.totalApproved} {t("verified subscriber reviews")}</p>
       </div>
 
       <div className="md:col-span-2 pt-4 md:pt-0 md:pl-6 space-y-2">
@@ -116,21 +116,20 @@ export default function PublicReviewsPage() {
       </div>
 
       <span className="text-xs text-slate-400 font-medium">
-        Showing {reviews.length} of {pagination.total || 0} reviews (Page {pagination.page} of {pagination.totalPages || 1})
+        {t("Showing")}{' '}{reviews.length} {t("of")}{' '}{pagination.total || 0} reviews (Page {pagination.page} {t("of")}{' '}{pagination.totalPages || 1})
       </span>
     </div>
 
     {loading ? (<LoadingScreen fullScreen={false} label="Loading verified reviews..." />) : reviews.length === 0 ? (<div className="py-16 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 max-w-md mx-auto space-y-3">
       <BiMessageSquareDetail className="text-4xl text-slate-300 mx-auto" />
-      <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">No reviews found</h3>
+      <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">{t("No reviews found")}</h3>
       <p className="text-xs text-slate-500">
         {starFilter !== 'ALL'
           ? `There are no verified ${starFilter}-star reviews yet.`
           : 'No approved reviews are available yet.'}
       </p>
       {starFilter !== 'ALL' && (<button type="button" onClick={() => handleFilterChange('ALL')} className="text-xs font-bold text-slate-900 dark:text-white underline cursor-pointer">
-        Show all reviews
-      </button>)}
+        {t("Show all reviews")}</button>)}
     </div>) : (<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {reviews.map((rev: any) => (<div key={rev.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 py-12 p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-5 group">
         <div className="space-y-3">
@@ -145,8 +144,7 @@ export default function PublicReviewsPage() {
           </h3>)}
 
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed italic">
-            &ldquo;{rev.comment || rev.review_text}&rdquo;
-          </p>
+            {t("&ldquo")}{";"}{rev.comment || rev.review_text}{t("&rdquo")}{";"}</p>
         </div>
 
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
@@ -172,7 +170,7 @@ export default function PublicReviewsPage() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }} className="flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white text-slate-700 dark:text-slate-300 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shadow-xs">
         <BiChevronLeft className="text-base" />
-        <span>Previous</span>
+        <span>{t("Previous")}</span>
       </button>
 
       <div className="flex items-center gap-1">
@@ -203,25 +201,22 @@ export default function PublicReviewsPage() {
         setPage((prev: any) => Math.min(pagination.totalPages, prev + 1));
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }} className="flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white text-slate-700 dark:text-slate-300 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shadow-xs">
-        <span>Next</span>
+        <span>{t("Next")}</span>
         <BiChevronRight className="text-base" />
       </button>
     </div>)}
 
     <div className="rounded-3xl bg-primary text-white p-8 sm:p-12 text-center w-full space-y-6 shadow-xl">
       <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-        Ready to Elevate Your Instituion?
-      </h2>
+        {t("Ready to Elevate Your Instituion?")}</h2>
       <p className="text-xs sm:text-sm  max-w-xl mx-auto leading-relaxed">
-        Join thousands of satisfied creators who publish dynamic, high-converting websites in minutes with {SITE_NAME}.
+        {t("Join thousands of satisfied creators who publish dynamic, high-converting websites in minutes with")}{' '}{SITE_NAME}.
       </p>
       <div className="flex items-center justify-center gap-3 flex-wrap pt-2">
         <Link href="/packages" className="px-6 py-3 rounded-xl bg-white dark:bg-slate-900 text-slate-900 text-xs font-bold hover:bg-slate-100 transition-colors shadow-sm">
-          Explore Subscription Packages &rarr;
-        </Link>
+          {t("Explore Subscription Packages")}{" →"}</Link>
         <Link href="/creator/login" className="px-6 py-3 rounded-xl border border-slate-700 text-white text-xs font-bold bg-secondary-light hover:bg-secondary-dark transition-colors">
-          Creator Studio
-        </Link>
+          {t("Creator Studio")}</Link>
       </div>
     </div>
   </div>);

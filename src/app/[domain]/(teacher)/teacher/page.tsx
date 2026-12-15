@@ -2,7 +2,9 @@
 import React, { useEffect, useState } from 'react';
 import { FiUser, FiBookOpen, FiCalendar, FiDollarSign, FiClock, FiAward, FiActivity } from 'react-icons/fi';
 import Link from 'next/link';
+import useTranslation from 'next-translate/useTranslation';
 const TeacherHomePage = () => {
+  const { t: __t } = useTranslation('common');
     const [profile, setProfile] = useState<any>(null);
     const [stats, setStats] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
@@ -87,8 +89,7 @@ const TeacherHomePage = () => {
 
       <div className="bg-white border border-slate-200 rounded-xl p-4">
         <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-          <FiActivity className="text-primary"/> Quick Access
-        </h2>
+          <FiActivity className="text-primary"/> {__t("Quick Access")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {shortcuts.map((s: any, idx: any) => {
             const Icon = s.icon;

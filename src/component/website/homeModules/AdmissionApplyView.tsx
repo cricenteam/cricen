@@ -9,7 +9,9 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { validateImageDimensions } from 'src/lib/imageResizer';
 import { FiCheckCircle, FiCreditCard, FiArrowRight, FiCopy, FiAlertCircle, FiPrinter, FiFileText, FiUpload, FiAward, FiCalendar, FiUser, FiShield, FiLock } from 'react-icons/fi';
 import { motion } from 'framer-motion';
+import useTranslation from 'next-translate/useTranslation';
 const ApplyFlowContent = () => {
+  const { t } = useTranslation('common');
     const searchParams = useSearchParams();
     const router = useRouter();
     const admissionIdParam = searchParams.get('admission_id') || searchParams.get('circular_id');
@@ -305,20 +307,20 @@ const ApplyFlowContent = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
           <div className="grid grid-cols-4 gap-2 text-center text-xs">
             <div className={`p-2 rounded-xl transition ${currentStep === 'form' ? 'bg-primary/10 text-primary font-bold border border-primary/25' : 'text-slate-400'}`}>
-              <span className="block text-[10px] uppercase tracking-wider">Step 1</span>
-              <span>Profile Info</span>
+              <span className="block text-[10px] uppercase tracking-wider">{t("Step 1")}</span>
+              <span>{t("Profile Info")}</span>
             </div>
             <div className={`p-2 rounded-xl transition ${currentStep === 'payment' ? 'bg-primary/10 text-primary font-bold border border-primary/25' : 'text-slate-400'}`}>
-              <span className="block text-[10px] uppercase tracking-wider">Step 2</span>
-              <span>Fee Payment</span>
+              <span className="block text-[10px] uppercase tracking-wider">{t("Step 2")}</span>
+              <span>{t("Fee Payment")}</span>
             </div>
             <div className={`p-2 rounded-xl transition ${currentStep === 'upload' ? 'bg-secondary/10 text-secondary font-bold border border-secondary/25' : 'text-slate-400'}`}>
-              <span className="block text-[10px] uppercase tracking-wider">Step 3</span>
-              <span>Photo &amp; Signature</span>
+              <span className="block text-[10px] uppercase tracking-wider">{t("Step 3")}</span>
+              <span>{t("Photo & Signature")}</span>
             </div>
             <div className={`p-2 rounded-xl transition ${currentStep === 'completed' ? 'bg-primary/15 text-primary font-bold border border-primary/30' : 'text-slate-400'}`}>
-              <span className="block text-[10px] uppercase tracking-wider">Step 4</span>
-              <span>Summary Slip</span>
+              <span className="block text-[10px] uppercase tracking-wider">{t("Step 4")}</span>
+              <span>{t("Summary Slip")}</span>
             </div>
           </div>
         </div>
@@ -327,18 +329,18 @@ const ApplyFlowContent = () => {
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
               <div className="space-y-1.5">
                 <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-full inline-block">
-                  Intake Session: {selectedCircular.session_name || 'Academic'}
+                  {t("Intake Session")}{":"}{' '}{selectedCircular.session_name || 'Academic'}
                 </span>
                 <h1 className="font-serif text-2xl sm:text-3xl font-normal text-slate-900 dark:text-white">
                   {selectedCircular.title}
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                  Target Class: <strong>{selectedCircular.class_name}</strong> | Selection: <strong className="uppercase">{selectedCircular.selection_method || 'manual'} Based</strong>
+                  {t("Target Class")}{":"}{' '}<strong>{selectedCircular.class_name}</strong> {"| "}{t("Selection")}{":"}{' '}<strong className="uppercase">{selectedCircular.selection_method || 'manual'} {t("Based")}</strong>
                 </p>
               </div>
 
               <div className="text-left sm:text-right">
-                <span className="text-[10px] uppercase font-semibold text-slate-400 block">Application Fee</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Application Fee")}</span>
                 <span className="text-2xl font-bold font-mono text-slate-900 dark:text-white">
                   ৳{Number(selectedCircular.fee_amount ?? 0).toFixed(2)}
                 </span>{' '}
@@ -357,28 +359,26 @@ const ApplyFlowContent = () => {
                 <FiCreditCard />
               </div>
               <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-white">
-                Application Fee Payment
-              </h2>
+                {t("Application Fee Payment")}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                Candidate record registered. Complete the application fee payment via our 100% secure payment gateway to unlock photo &amp; signature upload.
-              </p>
+                {t("Candidate record registered. Complete the application fee payment via our 100% secure payment gateway to unlock photo & signature upload.")}</p>
             </div>
 
             <div className="bg-slate-50 dark:bg-slate-850 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-3 text-xs">
               <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-2">
-                <span className="text-slate-500">Application Tracking:</span>
+                <span className="text-slate-500">{t("Application Tracking")}{":"}</span>
                 <span className="font-mono font-bold text-sm text-primary">{activeApplicant.application_no}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-500">Candidate Name:</span>
+                <span className="text-slate-500">{t("Candidate Name")}{":"}</span>
                 <span className="font-semibold text-slate-900 dark:text-white">{activeApplicant.applicant_name}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-500">Contact Email:</span>
+                <span className="text-slate-500">{t("Contact Email")}{":"}</span>
                 <span className="font-mono text-slate-700 dark:text-slate-300">{activeApplicant.email}</span>
               </div>
               <div className="flex justify-between items-center border-t border-slate-200 dark:border-slate-700 pt-2">
-                <span className="text-slate-500 font-bold">Total Application Fee:</span>
+                <span className="text-slate-500 font-bold">{t("Total Application Fee")}{":"}</span>
                 <span className="font-mono font-bold text-lg text-primary">
                   ৳{Number(activeApplicant.fee_amount ?? 0).toFixed(2)} {activeApplicant.fee_currency || 'BDT'}
                 </span>
@@ -388,8 +388,7 @@ const ApplyFlowContent = () => {
             <div className="space-y-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-2">
-                  Choose Online Payment Gateway:
-                </label>
+                  {t("Choose Online Payment Gateway")}{":"}</label>
                 {availableGateways && availableGateways.length > 0 ? (<div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {availableGateways.map((gw: any) => {
                       const key = `${gw.gateway_type || gw.code}::${gw.id || ''}`;
@@ -398,12 +397,12 @@ const ApplyFlowContent = () => {
                         <div className="text-xs font-bold capitalize">
                           {gw.label || gw.account_name || gw.gateway_type || gw.code}
                         </div>
-                        <span className="text-[10px] text-slate-400 block mt-0.5">{gw.environment || 'sandbox'} &bull; {gw.currency || 'BDT'}</span>
+                        <span className="text-[10px] text-slate-400 block mt-0.5">{gw.environment || 'sandbox'} {t("&bull")}{";"}{' '}{gw.currency || 'BDT'}</span>
                       </button>);
                     })}
                   </div>) : (<div className="p-4 rounded-xl bg-secondary/10 border border-secondary/30 text-xs font-semibold text-secondary text-center space-y-1">
-                    <div>No online payment gateway is configured. Please contact campus authority or pay at the counter.</div>
-                    <Link href={tenantUrl('/contact')} className="underline text-primary inline-block">Contact Campus Authority</Link>
+                    <div>{t("No online payment gateway is configured. Please contact campus authority or pay at the counter.")}</div>
+                    <Link href={tenantUrl('/contact')} className="underline text-primary inline-block">{t("Contact Campus Authority")}</Link>
                   </div>)}
               </div>
 
@@ -453,15 +452,14 @@ const ApplyFlowContent = () => {
                 </button>
                 <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400 mt-2">
                   <FiShield className="w-3.5 h-3.5 text-primary"/>
-                  <span>256-bit Encrypted Transaction &bull; Direct Merchant Settlement</span>
+                  <span>{t("256-bit Encrypted Transaction &bull; Direct Merchant Settlement")}</span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span>Paying by cash or managing multiple circulars? Sign in to the Applicant Portal.</span>
+                <span>{t("Paying by cash or managing multiple circulars? Sign in to the Applicant Portal.")}</span>
                 <Link href={tenantUrl('/applicant')} className="font-semibold text-primary hover:underline shrink-0">
-                  Open Applicant Portal &rarr;
-                </Link>
+                  {t("Open Applicant Portal")}{" →"}</Link>
               </div>
             </div>
           </motion.div>)}
@@ -472,11 +470,9 @@ const ApplyFlowContent = () => {
                 <FiUpload />
               </div>
               <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-white">
-                Upload Candidate Photo &amp; Signature
-              </h2>
+                {t("Upload Candidate Photo & Signature")}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                Payment verified! Please upload your candidate portrait and official signature to finalize your admission and receive your roll number.
-              </p>
+                {t("Payment verified! Please upload your candidate portrait and official signature to finalize your admission and receive your roll number.")}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -485,13 +481,13 @@ const ApplyFlowContent = () => {
                   1. Candidate Portrait (300 &times; 300 px) *
                 </span>
                 <div className="w-32 h-32 mx-auto border-2 border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 overflow-hidden flex items-center justify-center">
-                  {photoPreview ? (<Image src={photoPreview} alt="Photo Preview" width={128} height={128} className="w-full h-full object-cover"/>) : (<span className="text-[10px] text-slate-400">Square Photo</span>)}
+                  {photoPreview ? (<Image src={photoPreview} alt="Photo Preview" width={128} height={128} className="w-full h-full object-cover"/>) : (<span className="text-[10px] text-slate-400">{t("Square Photo")}</span>)}
                 </div>
                 <label className="inline-block px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold cursor-pointer transition shadow-xs">
-                  <span>Choose Photo</span>
+                  <span>{t("Choose Photo")}</span>
                   <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden"/>
                 </label>
-                <p className="text-[10px] text-slate-400">Supported: JPG, PNG. Strict 300x300 px.</p>
+                <p className="text-[10px] text-slate-400">{t("Supported: JPG, PNG. Strict 300x300 px.")}</p>
               </div>
 
               <div className="p-5 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl text-center space-y-3 bg-slate-50/50 dark:bg-slate-850/50">
@@ -499,13 +495,13 @@ const ApplyFlowContent = () => {
                   2. Official Signature (150 &times; 50 px) *
                 </span>
                 <div className="w-44 h-16 mx-auto border-2 border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 overflow-hidden flex items-center justify-center">
-                  {signaturePreview ? (<Image src={signaturePreview} alt="Signature Preview" width={176} height={64} className="w-full h-full object-contain"/>) : (<span className="text-[10px] text-slate-400">150x50 Signature</span>)}
+                  {signaturePreview ? (<Image src={signaturePreview} alt="Signature Preview" width={176} height={64} className="w-full h-full object-contain"/>) : (<span className="text-[10px] text-slate-400">{t("150x50 Signature")}</span>)}
                 </div>
                 <label className="inline-block px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold cursor-pointer transition shadow-xs">
-                  <span>Choose Signature</span>
+                  <span>{t("Choose Signature")}</span>
                   <input type="file" accept="image/*" onChange={handleSignatureUpload} className="hidden"/>
                 </label>
-                <p className="text-[10px] text-slate-400">Supported: JPG, PNG. Strict 150x50 px.</p>
+                <p className="text-[10px] text-slate-400">{t("Supported: JPG, PNG. Strict 150x50 px.")}</p>
               </div>
             </div>
 
@@ -513,7 +509,7 @@ const ApplyFlowContent = () => {
               <button type="button" onClick={handleCompleteUpload} disabled={uploadingMedia || !photoPreview || !signaturePreview} className="w-full py-3.5 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl text-xs shadow-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
                 {uploadingMedia ? (<div className="loader loader-sm loader-white"/>) : (<>
                     <FiCheckCircle className="w-4 h-4"/>
-                    <span>Save &amp; Complete Application &rarr;</span>
+                    <span>{t("Save & Complete Application")}{" →"}</span>
                   </>)}
               </button>
             </div>
@@ -523,18 +519,15 @@ const ApplyFlowContent = () => {
             <div className="print:hidden flex flex-wrap items-center justify-between gap-3 bg-primary/10 border border-primary/25 rounded-2xl p-4">
               <div className="flex items-center gap-2.5 text-xs font-bold text-primary">
                 <FiCheckCircle className="text-primary w-5 h-5"/>
-                <span>Application Submitted Successfully &bull; Status: COMPLETED</span>
+                <span>{t("Application Submitted Successfully &bull; Status: COMPLETED")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => window.print()} className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
-                  <FiPrinter className="w-3.5 h-3.5"/> Print Slip
-                </button>
+                  <FiPrinter className="w-3.5 h-3.5"/> {t("Print Slip")}</button>
                 {activeApplicant.selection_method === 'exam' && (<Link href={`/admission/admit-card?query=${encodeURIComponent(activeApplicant.application_no)}`} className="px-4 py-2 bg-secondary hover:bg-secondary-dark text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
-                    <FiFileText className="w-3.5 h-3.5"/> Download Admit Card
-                  </Link>)}
+                    <FiFileText className="w-3.5 h-3.5"/> {t("Download Admit Card")}</Link>)}
                 <Link href="/admission/results" className="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-semibold shadow-xs hover:bg-slate-50 transition flex items-center gap-1.5">
-                  <FiAward className="w-3.5 h-3.5"/> View Results
-                </Link>
+                  <FiAward className="w-3.5 h-3.5"/> {t("View Results")}</Link>
               </div>
             </div>
 
@@ -542,19 +535,16 @@ const ApplyFlowContent = () => {
               <div className="flex items-center justify-between border-b-2 border-slate-900 pb-4">
                 <div>
                   <span className="text-xs uppercase tracking-widest font-bold text-slate-500 block">
-                    Official Admission Confirmation Slip
-                  </span>
+                    {t("Official Admission Confirmation Slip")}</span>
                   <h2 className="text-xl font-bold uppercase tracking-tight text-slate-900 mt-1">
                     {activeApplicant.circular_title || selectedCircular?.title || 'Academic Admission'}
                   </h2>
                   <p className="text-xs text-slate-600">
-                    Class: {activeApplicant.class_name || selectedCircular?.class_name || 'General'} &bull; Status: COMPLETED
-                  </p>
+                    {t("Class")}{":"}{' '}{activeApplicant.class_name || selectedCircular?.class_name || 'General'} {t("&bull; Status: COMPLETED")}</p>
                 </div>
                 <div className="text-right">
                   <span className="inline-block px-3 py-1 bg-primary text-white text-[11px] font-bold uppercase rounded">
-                    PAID &amp; COMPLETED
-                  </span>
+                    {t("PAID & COMPLETED")}</span>
                   <p className="text-[10px] text-slate-500 font-mono mt-1">
                     {new Date().toLocaleDateString()}
                   </p>
@@ -565,11 +555,11 @@ const ApplyFlowContent = () => {
                 <div className="col-span-8 space-y-2.5 text-xs">
                   <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
                     <div>
-                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Application Tracking No</span>
+                      <span className="text-[10px] text-slate-500 uppercase font-bold block">{t("Application Tracking No")}</span>
                       <span className="font-mono font-bold text-base text-primary">{activeApplicant.application_no}</span>
                     </div>
                     {activeApplicant.exam_roll && (<div>
-                        <span className="text-[10px] text-slate-500 uppercase font-bold block">Assigned Exam Roll</span>
+                        <span className="text-[10px] text-slate-500 uppercase font-bold block">{t("Assigned Exam Roll")}</span>
                         <span className="font-mono font-bold text-base text-secondary">{activeApplicant.exam_roll}</span>
                       </div>)}
                   </div>
@@ -577,22 +567,21 @@ const ApplyFlowContent = () => {
                   <table className="w-full text-xs text-left">
                     <tbody className="divide-y divide-slate-100">
                       <tr>
-                        <td className="py-1 font-bold text-slate-500 w-32">Candidate:</td>
+                        <td className="py-1 font-bold text-slate-500 w-32">{t("Candidate")}{":"}</td>
                         <td className="py-1 font-semibold text-slate-900 uppercase">{activeApplicant.applicant_name}</td>
                       </tr>
                       <tr>
-                        <td className="py-1 font-bold text-slate-500">Email:</td>
+                        <td className="py-1 font-bold text-slate-500">{t("Email")}{":"}</td>
                         <td className="py-1 font-mono text-slate-800">{activeApplicant.email}</td>
                       </tr>
                       <tr>
-                        <td className="py-1 font-bold text-slate-500">Contact Phone:</td>
+                        <td className="py-1 font-bold text-slate-500">{t("Contact Phone")}{":"}</td>
                         <td className="py-1 font-mono text-slate-800">{activeApplicant.phone}</td>
                       </tr>
                       <tr>
-                        <td className="py-1 font-bold text-slate-500">Fee Payment:</td>
+                        <td className="py-1 font-bold text-slate-500">{t("Fee Payment")}{":"}</td>
                         <td className="py-1 font-bold text-primary">
-                          ৳{parseFloat(activeApplicant.fee_amount || 500).toFixed(2)} {activeApplicant.fee_currency || 'BDT'} (PAID)
-                        </td>
+                          ৳{parseFloat(activeApplicant.fee_amount || 500).toFixed(2)} {activeApplicant.fee_currency || 'BDT'} {"("}{t("PAID")}{")"}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -600,16 +589,16 @@ const ApplyFlowContent = () => {
 
                 <div className="col-span-4 flex flex-col items-center gap-2">
                   <div className="w-24 h-24 border border-slate-300 rounded bg-slate-100 overflow-hidden flex items-center justify-center">
-                    {photoPreview ? (<Image src={photoPreview} alt="Photo" width={96} height={96} className="w-full h-full object-cover"/>) : (<span className="text-[9px] text-slate-400">Photo</span>)}
+                    {photoPreview ? (<Image src={photoPreview} alt="Photo" width={96} height={96} className="w-full h-full object-cover"/>) : (<span className="text-[9px] text-slate-400">{t("Photo")}</span>)}
                   </div>
                   <div className="w-28 h-8 border border-slate-300 rounded bg-slate-50 overflow-hidden flex items-center justify-center">
-                    {signaturePreview ? (<Image src={signaturePreview} alt="Signature" width={112} height={32} className="w-full h-full object-contain"/>) : (<span className="text-[9px] text-slate-400">Signature</span>)}
+                    {signaturePreview ? (<Image src={signaturePreview} alt="Signature" width={112} height={32} className="w-full h-full object-contain"/>) : (<span className="text-[9px] text-slate-400">{t("Signature")}</span>)}
                   </div>
                 </div>
               </div>
 
               <div className="border-t border-slate-200 pt-3 text-[10px] text-slate-600">
-                <span className="font-bold text-slate-800 uppercase block">Intake Notice:</span>
+                <span className="font-bold text-slate-800 uppercase block">{t("Intake Notice")}{":"}</span>
                 <p>
                   Your admission application is officially registered. Preserve this slip and your tracking number for future verification. If this admission is exam-based, your admit card can be printed from the portal on or before the scheduled examination date.
                 </p>

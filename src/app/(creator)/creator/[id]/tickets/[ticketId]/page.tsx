@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
+import useTranslation from 'next-translate/useTranslation';
 export default function CreatorSingleTicketPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const creatorId = params?.id;
     const ticketId = params?.ticketId;
@@ -193,15 +195,13 @@ export default function CreatorSingleTicketPage() {
           {error || 'Ticket not found.'}
         </div>
         <Link href={`/creator/${creatorId}/tickets`} className="text-slate-800 font-semibold underline">
-          &larr; Back to Tickets
-        </Link>
+          {"← "}{t("Back to Tickets")}</Link>
       </div>);
     }
     return (<div className="w-full space-y-4 text-xs text-slate-800">
       <div className="flex items-center justify-between">
         <Link href={`/creator/${creatorId}/tickets`} className="text-slate-600 hover:text-slate-900 font-medium">
-          &larr; Back to Tickets
-        </Link>
+          {"← "}{t("Back to Tickets")}</Link>
         <button type="button" onClick={handleManualRefresh} className="px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium cursor-pointer">
           {refreshing ? 'Refreshing...' : 'Refresh'}
         </button>
@@ -240,8 +240,7 @@ export default function CreatorSingleTicketPage() {
 
         <div className="space-y-3 min-h-[160px] max-h-[460px] overflow-y-auto pr-1">
           {messages.length === 0 ? (<p className="text-slate-400 italic text-center py-6">
-              No replies yet. An agent will respond shortly.
-            </p>) : (messages.map((m: any) => {
+              {t("No replies yet. An agent will respond shortly.")}</p>) : (messages.map((m: any) => {
             const sType = (m.sender_type || '').toLowerCase();
             const isCreator = sType === 'creator';
             const messageImages = Array.isArray(m.images) && m.images.length > 0
@@ -254,7 +253,7 @@ export default function CreatorSingleTicketPage() {
                     <span className="font-medium text-slate-700">
                       {isCreator ? 'You' : m.developer_name || m.sender_name || 'Support Agent'}
                     </span>
-                    <span>&middot;</span>
+                    <span>{t("&middot")}{";"}</span>
                     <span className="font-mono">
                       {m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                     </span>
@@ -273,7 +272,7 @@ export default function CreatorSingleTicketPage() {
                         return (<div key={idx} onClick={() => setPreviewModalImage(src)} className="relative group w-full rounded-lg border border-black/15 bg-black/5 cursor-pointer">
                               <img src={src} alt={img.file_name || 'Attachment'} className="w-full h-auto block rounded-lg"/>
                               <div className="absolute inset-0 rounded-lg bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[11px] font-medium gap-1 pointer-events-none">
-                                <span>Click to enlarge</span>
+                                <span>{t("Click to enlarge")}</span>
                               </div>
                             </div>);
                     })}
@@ -284,17 +283,17 @@ export default function CreatorSingleTicketPage() {
           <div ref={messagesEndRef}/>
         </div>
 
-        {agentTyping && (<p className="text-[11px] text-slate-500">{agentTyping} is typing...</p>)}
+        {agentTyping && (<p className="text-[11px] text-slate-500">{agentTyping} {t("is typing...")}</p>)}
 
         {selectedImage && imagePreview && (<div className="p-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-3 animate-in fade-in duration-150">
             <div className="flex items-center gap-2.5 overflow-hidden">
               <img src={imagePreview} alt="Selected" className="w-12 h-12 object-cover rounded border border-slate-300 flex-shrink-0"/>
               <div className="truncate text-left">
                 <p className="text-[11px] font-semibold text-slate-800 truncate">{selectedImage.name}</p>
-                <p className="text-[10px] text-slate-400 font-mono">{(selectedImage.size / 1024).toFixed(1)} KB</p>
+                <p className="text-[10px] text-slate-400 font-mono">{(selectedImage.size / 1024).toFixed(1)} {t("KB")}</p>
               </div>
             </div>
-            <button type="button" onClick={handleRemoveSelectedImage} className="text-slate-400 hover:text-secondary p-1.5 rounded hover:bg-slate-200/60 cursor-pointer transition-colors" title="Remove image">
+            <button type="button" onClick={handleRemoveSelectedImage} className="text-slate-400 hover:text-secondary p-1.5 rounded hover:bg-slate-200/60 cursor-pointer transition-colors" title={t("Remove image")}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/>
               </svg>
@@ -303,13 +302,13 @@ export default function CreatorSingleTicketPage() {
 
         <form onSubmit={handleSendReply} className="pt-2 border-t border-slate-100 flex items-center gap-2">
           <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageSelect} className="hidden" id="creator-chat-image-input"/>
-          <label htmlFor="creator-chat-image-input" className="p-2 rounded border border-slate-300 text-slate-600 hover:text-slate-900 hover:bg-slate-50 cursor-pointer transition-colors flex items-center justify-center flex-shrink-0" title="Attach image (or paste image with Ctrl+V)">
+          <label htmlFor="creator-chat-image-input" className="p-2 rounded border border-slate-300 text-slate-600 hover:text-slate-900 hover:bg-slate-50 cursor-pointer transition-colors flex items-center justify-center flex-shrink-0" title={t("Attach image (or paste image with Ctrl+V)")}>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
             </svg>
           </label>
 
-          <input type="text" aria-label="Reply message" value={replyMessage} onPaste={handlePaste} onChange={(e: any) => {
+          <input type="text" aria-label={t("Reply message")} value={replyMessage} onPaste={handlePaste} onChange={(e: any) => {
             setReplyMessage(e.target.value);
             if (ticketRoom) {
                 emitTyping(ticketRoom, {
@@ -328,10 +327,10 @@ export default function CreatorSingleTicketPage() {
 
       {previewModalImage && (<div className="bg-white border border-slate-200 rounded p-4 space-y-2">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <span className="text-xs font-semibold text-slate-800">Support Attachment Preview</span>
+            <span className="text-xs font-semibold text-slate-800">{t("Support Attachment Preview")}</span>
             <div className="flex items-center gap-3">
               <a href={previewModalImage} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline font-medium inline-flex items-center gap-1">
-                <span>Open Full Size</span>
+                <span>{t("Open Full Size")}</span>
                 <span>↗</span>
               </a>
               <button type="button" onClick={() => setPreviewModalImage(null)} className="w-7 h-7 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center font-bold text-sm cursor-pointer">

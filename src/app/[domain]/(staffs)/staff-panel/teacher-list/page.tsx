@@ -4,8 +4,10 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { FiUsers, FiUserPlus, FiAward, FiSearch, FiEdit2, FiTrash2, FiEye, FiRefreshCw, FiCheck, FiX, FiMail, FiPhone, FiBookOpen } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function TeacherListPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const { tenantUrl, slug } = useTenantWebsite();
     const domain = params?.domain || slug || '';
@@ -222,20 +224,19 @@ export default function TeacherListPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div>
-                    <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Faculty &amp; Teachers Roster</h1>
+                    <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">{t("Faculty & Teachers Roster")}</h1>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Manage registered teachers, designations, academic scope assignments, and verification status.
-                    </p>
+                        {t("Manage registered teachers, designations, academic scope assignments, and verification status.")}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <button
                         type="button"
                         onClick={fetchTeachers}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
-                        title="Refresh roster"
+                        title={t("Refresh roster")}
                     >
                         <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                        <span>Refresh</span>
+                        <span>{t("Refresh")}</span>
                     </button>
                     {permissions?.canCreate !== false && (
                         <Link
@@ -243,7 +244,7 @@ export default function TeacherListPage() {
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary/90 text-white transition"
                         >
                             <FiUserPlus className="w-3.5 h-3.5" />
-                            <span>Register Teacher</span>
+                            <span>{t("Register Teacher")}</span>
                         </Link>
                     )}
                 </div>
@@ -253,45 +254,45 @@ export default function TeacherListPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
                     <div className="flex items-center justify-between">
-                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Faculty</p>
+                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Faculty")}</p>
                         <FiUsers className="w-3.5 h-3.5 text-primary" />
                     </div>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{stats.total_teachers}</span>
-                        <span className="text-[10px] font-medium text-slate-500">Registered</span>
+                        <span className="text-[10px] font-medium text-slate-500">{t("Registered")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
                     <div className="flex items-center justify-between">
-                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Active Status</p>
+                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Active Status")}</p>
                         <FiCheck className="w-3.5 h-3.5 text-secondary" />
                     </div>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-xl font-bold text-secondary font-mono">{stats.active_teachers}</span>
-                        <span className="text-[10px] font-medium text-secondary">On Duty</span>
+                        <span className="text-[10px] font-medium text-secondary">{t("On Duty")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
                     <div className="flex items-center justify-between">
-                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Inactive / Pending</p>
+                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Inactive / Pending")}</p>
                         <FiX className="w-3.5 h-3.5 text-slate-400" />
                     </div>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-xl font-bold text-slate-700 dark:text-slate-300 font-mono">{stats.inactive_teachers}</span>
-                        <span className="text-[10px] font-medium text-slate-500">Hold</span>
+                        <span className="text-[10px] font-medium text-slate-500">{t("Hold")}</span>
                     </div>
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
                     <div className="flex items-center justify-between">
-                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Designations</p>
+                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Designations")}</p>
                         <FiAward className="w-3.5 h-3.5 text-primary" />
                     </div>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-xl font-bold text-primary font-mono">{stats.total_designations || designations.length}</span>
-                        <span className="text-[10px] font-medium text-slate-500">Categories</span>
+                        <span className="text-[10px] font-medium text-slate-500">{t("Categories")}</span>
                     </div>
                 </div>
             </div>
@@ -304,8 +305,8 @@ export default function TeacherListPage() {
                             <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 w-3.5 h-3.5" />
                             <input
                                 type="text"
-                                placeholder="Search by name, email, or phone..."
-                                aria-label="Search teachers by name, email, or phone"
+                                placeholder={t("Search by name, email, or phone...")}
+                                aria-label={t("Search teachers by name, email, or phone")}
                                 value={searchTerm}
                                 onChange={(e) => {
                                     setSearchTerm(e.target.value);
@@ -326,7 +327,7 @@ export default function TeacherListPage() {
                                 }}
                                 className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                             >
-                                <option value="all">All {deptLabel}s</option>
+                                <option value="all">{t("All")}{' '}{deptLabel}s</option>
                                 {departments.map((dept: any) => (
                                     <option key={dept.id} value={dept.id}>
                                         {dept.name} {dept.code ? `(${dept.code})` : ''}
@@ -343,7 +344,7 @@ export default function TeacherListPage() {
                             }}
                             className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                         >
-                            <option value="all">All Designations</option>
+                            <option value="all">{t("All Designations")}</option>
                             {designations.map((d: any) => (
                                 <option key={d.id} value={d.id}>{d.title}</option>
                             ))}
@@ -357,9 +358,9 @@ export default function TeacherListPage() {
                             }}
                             className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                         >
-                            <option value="all">All Status</option>
-                            <option value="active">Active Only</option>
-                            <option value="inactive">Inactive Only</option>
+                            <option value="all">{t("All Status")}</option>
+                            <option value="active">{t("Active Only")}</option>
+                            <option value="inactive">{t("Inactive Only")}</option>
                         </select>
                     </div>
                 </div>
@@ -368,14 +369,14 @@ export default function TeacherListPage() {
                     <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
                         <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
                             <tr>
-                                <th className="px-3 py-2">Teacher Profile</th>
-                                <th className="px-3 py-2">Academics</th>
-                                <th className="px-3 py-2">Designation</th>
-                                <th className="px-3 py-2">Contact Details</th>
-                                <th className="px-3 py-2">Joining &amp; Salary</th>
-                                <th className="px-3 py-2 text-center">Qualifications</th>
-                                <th className="px-3 py-2 text-center">Status</th>
-                                <th className="px-3 py-2 text-right">Actions</th>
+                                <th className="px-3 py-2">{t("Teacher Profile")}</th>
+                                <th className="px-3 py-2">{t("Academics")}</th>
+                                <th className="px-3 py-2">{t("Designation")}</th>
+                                <th className="px-3 py-2">{t("Contact Details")}</th>
+                                <th className="px-3 py-2">{t("Joining & Salary")}</th>
+                                <th className="px-3 py-2 text-center">{t("Qualifications")}</th>
+                                <th className="px-3 py-2 text-center">{t("Status")}</th>
+                                <th className="px-3 py-2 text-right">{t("Actions")}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
@@ -391,10 +392,9 @@ export default function TeacherListPage() {
                                 <tr>
                                     <td colSpan={8} className="px-3 py-8 text-center text-slate-400">
                                         <FiUsers className="w-6 h-6 mx-auto mb-2 text-slate-300 dark:text-slate-700" />
-                                        <p className="font-medium text-slate-600 dark:text-slate-400">No teachers found</p>
+                                        <p className="font-medium text-slate-600 dark:text-slate-400">{t("No teachers found")}</p>
                                         <p className="text-[11px] text-slate-400 mt-0.5">
-                                            Register your first teacher using the Register Teacher button above.
-                                        </p>
+                                            {t("Register your first teacher using the Register Teacher button above.")}</p>
                                     </td>
                                 </tr>
                             ) : (
@@ -415,7 +415,7 @@ export default function TeacherListPage() {
                                                     </p>
                                                     <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                                                         <span className="text-[10px] text-slate-400 uppercase font-mono">
-                                                            ID: #{teacher.id}
+                                                            {t("ID: #")}{teacher.id}
                                                         </span>
                                                         {teacher.blood_group && (
                                                             <span className="text-[9px] px-1 rounded bg-primary/10 text-primary border border-primary/20 font-semibold">
@@ -453,7 +453,7 @@ export default function TeacherListPage() {
                                                     {teacher.designation_title}
                                                 </span>
                                             ) : (
-                                                <span className="text-slate-400 text-[11px] italic">Unassigned</span>
+                                                <span className="text-slate-400 text-[11px] italic">{t("Unassigned")}</span>
                                             )}
                                         </td>
 
@@ -488,17 +488,17 @@ export default function TeacherListPage() {
                                             {teacher.is_active ? (
                                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-secondary/10 text-secondary border border-secondary/20">
                                                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                                                    <span>Active</span>
+                                                    <span>{t("Active")}</span>
                                                 </span>
                                             ) : !teacher.is_registered ? (
-                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-primary/10 text-primary border border-primary/20" title="Account inactive pending email verification">
+                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-primary/10 text-primary border border-primary/20" title={t("Account inactive pending email verification")}>
                                                     <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-                                                    <span>Pending Verification</span>
+                                                    <span>{t("Pending Verification")}</span>
                                                 </span>
                                             ) : (
                                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700">
                                                     <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                                    <span>Inactive</span>
+                                                    <span>{t("Inactive")}</span>
                                                 </span>
                                             )}
                                         </td>
@@ -510,7 +510,7 @@ export default function TeacherListPage() {
                                                     onClick={() => handleResendVerification(teacher.id)}
                                                     disabled={resendingId === teacher.id}
                                                     className="p-1 rounded text-primary hover:bg-primary/10 transition disabled:opacity-50 cursor-pointer"
-                                                    title="Resend Verification Link"
+                                                    title={t("Resend Verification Link")}
                                                 >
                                                     <FiMail className={`w-3.5 h-3.5 ${resendingId === teacher.id ? 'animate-spin' : ''}`} />
                                                 </button>
@@ -519,7 +519,7 @@ export default function TeacherListPage() {
                                                 type="button"
                                                 onClick={() => handleOpenView(teacher)}
                                                 className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                                                title="View Full Profile"
+                                                title={t("View Full Profile")}
                                             >
                                                 <FiEye className="w-3.5 h-3.5" />
                                             </button>
@@ -537,7 +537,7 @@ export default function TeacherListPage() {
                                                     type="button"
                                                     onClick={() => confirmDelete(teacher)}
                                                     className="p-1 rounded text-primary hover:bg-primary/10 transition cursor-pointer"
-                                                    title="Delete Teacher"
+                                                    title={t("Delete Teacher")}
                                                 >
                                                     <FiTrash2 className="w-3.5 h-3.5" />
                                                 </button>
@@ -552,8 +552,7 @@ export default function TeacherListPage() {
 
                 <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <span>
-                        Showing {teachers.length} of {pagination.total} teachers
-                    </span>
+                        {t("Showing")}{' '}{teachers.length} {t("of")}{' '}{pagination.total} {t("teachers")}</span>
                     {pagination.totalPages > 1 && (
                         <div className="flex items-center gap-1 font-mono">
                             <button
@@ -562,8 +561,7 @@ export default function TeacherListPage() {
                                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                                 className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
                             >
-                                Previous
-                            </button>
+                                {t("Previous")}</button>
                             <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded font-semibold text-slate-900 dark:text-white">
                                 {page} / {pagination.totalPages}
                             </span>
@@ -573,8 +571,7 @@ export default function TeacherListPage() {
                                 onClick={() => setPage((p) => p + 1)}
                                 className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
                             >
-                                Next
-                            </button>
+                                {t("Next")}</button>
                         </div>
                     )}
                 </div>
@@ -587,7 +584,7 @@ export default function TeacherListPage() {
                         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                             <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                                 <FiUsers className="w-4 h-4 text-primary" />
-                                <span>Teacher Profile Dossier</span>
+                                <span>{t("Teacher Profile Dossier")}</span>
                             </h3>
                             <button type="button" onClick={() => setViewModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
                                 <FiX className="w-4 h-4" />
@@ -605,11 +602,10 @@ export default function TeacherListPage() {
                                         <div>
                                             <span className="font-semibold flex items-center gap-1.5 text-primary">
                                                 <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-                                                <span>Pending Email Verification</span>
+                                                <span>{t("Pending Email Verification")}</span>
                                             </span>
                                             <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-                                                Account inactive until the teacher verifies via the invitation link.
-                                            </p>
+                                                {t("Account inactive until the teacher verifies via the invitation link.")}</p>
                                         </div>
                                         {permissions?.canEdit !== false && (
                                             <button
@@ -642,16 +638,16 @@ export default function TeacherListPage() {
                                         </div>
                                         <p className="text-slate-500 mt-0.5 truncate">{selectedTeacher.email} • {selectedTeacher.number}</p>
                                         <div className="flex items-center gap-3 mt-1.5 text-[11px] text-slate-600 dark:text-slate-400 flex-wrap">
-                                            <span>Salary: <strong className="text-slate-900 dark:text-white">{Number(selectedTeacher.salary || 0).toLocaleString()} BDT</strong></span>
-                                            <span>Joined: <strong className="text-slate-900 dark:text-white">{selectedTeacher.joining_date ? new Date(selectedTeacher.joining_date).toLocaleDateString() : 'N/A'}</strong></span>
-                                            <span>Gender: <strong className="capitalize text-slate-900 dark:text-white">{selectedTeacher.gender || 'N/A'}</strong></span>
+                                            <span>{t("Salary")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{Number(selectedTeacher.salary || 0).toLocaleString()} {t("BDT")}</strong></span>
+                                            <span>{t("Joined")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{selectedTeacher.joining_date ? new Date(selectedTeacher.joining_date).toLocaleDateString() : 'N/A'}</strong></span>
+                                            <span>{t("Gender")}{":"}{' '}<strong className="capitalize text-slate-900 dark:text-white">{selectedTeacher.gender || 'N/A'}</strong></span>
                                         </div>
                                     </div>
                                 </div>
 
                                 {Array.isArray(selectedTeacher.head_roles) && selectedTeacher.head_roles.length > 0 && (
                                     <div>
-                                        <h5 className="font-bold text-slate-900 dark:text-white mb-1.5">Academic Head Roles</h5>
+                                        <h5 className="font-bold text-slate-900 dark:text-white mb-1.5">{t("Academic Head Roles")}</h5>
                                         <div className="flex flex-wrap gap-1.5">
                                             {selectedTeacher.head_roles.map((hr: any) => (
                                                 <span key={hr.id} className="px-2 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20 text-[11px] font-medium">
@@ -665,11 +661,11 @@ export default function TeacherListPage() {
 
                                 <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-slate-800/40 rounded border border-slate-200 dark:border-slate-700">
                                     <div>
-                                        <span className="font-semibold text-slate-700 dark:text-slate-300">Present Address:</span>
+                                        <span className="font-semibold text-slate-700 dark:text-slate-300">{t("Present Address")}{":"}</span>
                                         <p className="text-slate-500 mt-0.5">{selectedTeacher.address || 'Not specified'}</p>
                                     </div>
                                     <div>
-                                        <span className="font-semibold text-slate-700 dark:text-slate-300">Permanent Address:</span>
+                                        <span className="font-semibold text-slate-700 dark:text-slate-300">{t("Permanent Address")}{":"}</span>
                                         <p className="text-slate-500 mt-0.5">{selectedTeacher.permanent_address || 'Not specified'}</p>
                                     </div>
                                 </div>
@@ -695,7 +691,7 @@ export default function TeacherListPage() {
                                             ))}
                                         </div>
                                     ) : (
-                                        <p className="text-slate-400 italic text-[11px]">No qualifications recorded yet.</p>
+                                        <p className="text-slate-400 italic text-[11px]">{t("No qualifications recorded yet.")}</p>
                                     )}
                                 </div>
 
@@ -725,7 +721,7 @@ export default function TeacherListPage() {
                                     className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary/90 text-white transition flex items-center gap-1"
                                 >
                                     <FiEdit2 className="w-3 h-3" />
-                                    <span>Edit Full Profile</span>
+                                    <span>{t("Edit Full Profile")}</span>
                                 </Link>
                             )}
                             <button
@@ -733,8 +729,7 @@ export default function TeacherListPage() {
                                 onClick={() => setViewModalOpen(false)}
                                 className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                             >
-                                Close
-                            </button>
+                                {t("Close")}</button>
                         </div>
                     </div>
                 </div>
@@ -749,16 +744,15 @@ export default function TeacherListPage() {
                                 <FiTrash2 className="w-5 h-5" />
                             </div>
                             <div>
-                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete Teacher Record?</h3>
+                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Delete Teacher Record?")}</h3>
                                 <p className="text-xs text-slate-500 mt-0.5">
-                                    Are you sure you want to remove &quot;{teacherToDelete.name}&quot;?
+                                    {t("Are you sure you want to remove")}{" \""}{teacherToDelete.name}&quot;?
                                 </p>
                             </div>
                         </div>
 
                         <p className="text-xs text-slate-500">
-                            This will remove the teacher along with their login sessions, routine assignments, qualifications, and attendance logs.
-                        </p>
+                            {t("This will remove the teacher along with their login sessions, routine assignments, qualifications, and attendance logs.")}</p>
 
                         <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                             <button
@@ -766,8 +760,7 @@ export default function TeacherListPage() {
                                 onClick={() => setDeleteModalOpen(false)}
                                 className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                             >
-                                Cancel
-                            </button>
+                                {t("Cancel")}</button>
                             <button
                                 type="button"
                                 onClick={handleDelete}

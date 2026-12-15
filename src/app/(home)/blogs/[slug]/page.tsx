@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { BiArrowBack, BiCalendar, BiUser, BiBookOpen, BiRocket, BiImage, BiShareAlt, BiCheck, BiCategory, } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { sanitizeHtml } from 'src/lib/security/sanitizeHtml';
+import useTranslation from 'next-translate/useTranslation';
 function splitContentByImages(content: any, imageCount: any) {
   if (!content)
     return [];
@@ -64,6 +65,7 @@ function splitContentByImages(content: any, imageCount: any) {
   }
 }
 export default function SingleBlogPage({ params }: any) {
+  const { t } = useTranslation('common');
   const unwrappedParams: any = use(params);
   const slug = unwrappedParams?.slug;
   const [blog, setBlog] = useState<any>(null);
@@ -112,13 +114,12 @@ export default function SingleBlogPage({ params }: any) {
         <div className="w-14 h-14 rounded-2xl bg-secondary/10 text-secondary border border-secondary/20 flex items-center justify-center mx-auto text-2xl">
           <BiBookOpen />
         </div>
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Article Unavailable</h2>
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("Article Unavailable")}</h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
           {error || 'The requested article could not be found or has not been published.'}
         </p>
         <Link href="/blogs" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer">
-          <BiArrowBack /> Back to Articles Directory
-        </Link>
+          <BiArrowBack /> {t("Back to Articles Directory")}</Link>
       </div>
     </main>);
   }
@@ -159,8 +160,7 @@ export default function SingleBlogPage({ params }: any) {
       <div className="max-w-4xl mx-auto text-center space-y-2">
 
         <p className="text-lg sm:text-2xl font-medium text-white dark:text-white leading-relaxed tracking-tight">
-          &ldquo;{blog.summary || blog.excerpt}&rdquo;
-        </p>
+          {t("&ldquo")}{";"}{blog.summary || blog.excerpt}{t("&rdquo")}{";"}</p>
       </div>
     </section>)}
 
@@ -180,7 +180,7 @@ export default function SingleBlogPage({ params }: any) {
             {blog.title}
           </h1>
 
-          <button type="button" onClick={handleShare} className="self-start sm:self-auto px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer shrink-0" title="Share article link">
+          <button type="button" onClick={handleShare} className="self-start sm:self-auto px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer shrink-0" title={t("Share article link")}>
             {copied ? <BiCheck className="text-primary text-base" /> : <BiShareAlt className="text-base" />}
             <span>{copied ? 'Link Copied!' : 'Share Article'}</span>
           </button>
@@ -214,8 +214,7 @@ export default function SingleBlogPage({ params }: any) {
 
       <div className="pt-8 border-t border-slate-200 dark:border-slate-800 text-center">
         <Link href="/blogs" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 text-xs font-semibold transition-all shadow-xs cursor-pointer">
-          <BiArrowBack className="text-base" /> Back to Articles Directory
-        </Link>
+          <BiArrowBack className="text-base" /> {t("Back to Articles Directory")}</Link>
       </div>
     </div>
   </main>);

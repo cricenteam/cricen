@@ -1,7 +1,9 @@
 'use client';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
+import useTranslation from 'next-translate/useTranslation';
 export default function PayrollsScaleManager({ roleType = 'teacher', title, subtitle }: any) {
+  const { t } = useTranslation('common');
     const isTeacher = roleType === 'teacher';
     const params = useParams();
     const domain = params?.domain || '';
@@ -220,10 +222,10 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
         <div className="flex items-center gap-2">
           {!isFormOpen ? (<button onClick={openCreateForm} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded transition-colors shadow-2xs cursor-pointer">
               <span>＋</span>
-              <span>New Payroll Scale</span>
+              <span>{t("New Payroll Scale")}</span>
             </button>) : (<button onClick={cancelForm} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer">
               <span>✕</span>
-              <span>Close Form</span>
+              <span>{t("Close Form")}</span>
             </button>)}
         </div>
       </div>
@@ -241,13 +243,13 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Total Scales</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Total Scales")}</p>
           <p className="text-lg font-semibold font-mono text-slate-900 dark:text-white mt-1">
             {metrics.total}
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Active Scales</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Active Scales")}</p>
           <p className="text-lg font-semibold font-mono text-secondary mt-1">
             {metrics.active}
           </p>
@@ -261,7 +263,7 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Average Net Pay</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Average Net Pay")}</p>
           <p className="text-lg font-semibold font-mono text-slate-900 dark:text-white mt-1">
             ৳{metrics.avgNet.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
           </p>
@@ -280,20 +282,17 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
                 </span>
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Configure grade code, base salary, institutional allowances, and statutory deductions.
-              </p>
+                {t("Configure grade code, base salary, institutional allowances, and statutory deductions.")}</p>
             </div>
             <button type="button" onClick={cancelForm} className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
-              Cancel ✕
-            </button>
+              {t("Cancel ✕")}</button>
           </div>
 
           <form onSubmit={handleSave} className="space-y-4 text-xs">
             <div>
               <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Scale Title *
-              </label>
-              <input type="text" required value={formData.title} onChange={(e: any) => setFormData({ ...formData, title: e.target.value })} aria-label="Scale Title" className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 text-slate-900 dark:text-white text-xs"/>
+                {t("Scale Title")}{" *"}</label>
+              <input type="text" required value={formData.title} onChange={(e: any) => setFormData({ ...formData, title: e.target.value })} aria-label={t("Scale Title")} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 text-slate-900 dark:text-white text-xs"/>
               <div className="flex items-center gap-1.5 mt-1.5 text-[10px] text-slate-500 dark:text-slate-400">
                 <span>Grade Code (Auto-generated via slugify):</span>
                 <span className="font-mono px-1.5 py-0.2 rounded font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
@@ -308,35 +307,33 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
               </label>
               <div className="relative max-w-sm">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">৳</span>
-                <input type="number" step="0.01" required value={formData.basic_salary} onChange={(e: any) => setFormData({ ...formData, basic_salary: e.target.value })} aria-label="Basic Monthly Salary" className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded pl-7 pr-3 py-2 focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 text-slate-900 dark:text-white font-mono font-bold text-sm"/>
+                <input type="number" step="0.01" required value={formData.basic_salary} onChange={(e: any) => setFormData({ ...formData, basic_salary: e.target.value })} aria-label={t("Basic Monthly Salary")} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded pl-7 pr-3 py-2 focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 text-slate-900 dark:text-white font-mono font-bold text-sm"/>
               </div>
             </div>
 
             <div className="border border-slate-200 dark:border-slate-800 rounded p-3.5 bg-slate-50/40 dark:bg-slate-800/20 space-y-2.5">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Allowances
-                </p>
+                  {t("Allowances")}</p>
                 <span className="text-[11px] font-mono text-secondary font-semibold">
-                  +৳{(calculatedValues.gross - calculatedValues.basic).toLocaleString()} Total
-                </span>
+                  +৳{(calculatedValues.gross - calculatedValues.basic).toLocaleString()} {t("Total")}</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">House Rent</label>
-                  <input type="number" step="0.01" value={formData.house_rent} onChange={(e: any) => setFormData({ ...formData, house_rent: e.target.value })} aria-label="House Rent" className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
+                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">{t("House Rent")}</label>
+                  <input type="number" step="0.01" value={formData.house_rent} onChange={(e: any) => setFormData({ ...formData, house_rent: e.target.value })} aria-label={t("House Rent")} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">Medical</label>
-                  <input type="number" step="0.01" value={formData.medical_allowance} onChange={(e: any) => setFormData({ ...formData, medical_allowance: e.target.value })} aria-label="Medical" className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
+                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">{t("Medical")}</label>
+                  <input type="number" step="0.01" value={formData.medical_allowance} onChange={(e: any) => setFormData({ ...formData, medical_allowance: e.target.value })} aria-label={t("Medical")} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">Transport</label>
-                  <input type="number" step="0.01" value={formData.transport_allowance} onChange={(e: any) => setFormData({ ...formData, transport_allowance: e.target.value })} aria-label="Transport" className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
+                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">{t("Transport")}</label>
+                  <input type="number" step="0.01" value={formData.transport_allowance} onChange={(e: any) => setFormData({ ...formData, transport_allowance: e.target.value })} aria-label={t("Transport")} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">Other Allowance</label>
-                  <input type="number" step="0.01" value={formData.other_allowance} onChange={(e: any) => setFormData({ ...formData, other_allowance: e.target.value })} aria-label="Other Allowance" className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
+                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">{t("Other Allowance")}</label>
+                  <input type="number" step="0.01" value={formData.other_allowance} onChange={(e: any) => setFormData({ ...formData, other_allowance: e.target.value })} aria-label={t("Other Allowance")} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
                 </div>
               </div>
             </div>
@@ -344,45 +341,43 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
             <div className="border border-slate-200 dark:border-slate-800 rounded p-3.5 bg-slate-50/40 dark:bg-slate-800/20 space-y-2.5">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                  Deductions
-                </p>
+                  {t("Deductions")}</p>
                 <span className="text-[11px] font-mono text-primary font-semibold">
-                  -৳{calculatedValues.deductions.toLocaleString()} Total
-                </span>
+                  -৳{calculatedValues.deductions.toLocaleString()} {t("Total")}</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">
                     Provident Fund (PF)
                   </label>
-                  <input type="number" step="0.01" value={formData.provident_fund} onChange={(e: any) => setFormData({ ...formData, provident_fund: e.target.value })} aria-label="Provident Fund" className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
+                  <input type="number" step="0.01" value={formData.provident_fund} onChange={(e: any) => setFormData({ ...formData, provident_fund: e.target.value })} aria-label={t("Provident Fund")} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">Tax Deduction</label>
-                  <input type="number" step="0.01" value={formData.tax_deduction} onChange={(e: any) => setFormData({ ...formData, tax_deduction: e.target.value })} aria-label="Tax Deduction" className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
+                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">{t("Tax Deduction")}</label>
+                  <input type="number" step="0.01" value={formData.tax_deduction} onChange={(e: any) => setFormData({ ...formData, tax_deduction: e.target.value })} aria-label={t("Tax Deduction")} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">Other Deductions</label>
-                  <input type="number" step="0.01" value={formData.other_deductions} onChange={(e: any) => setFormData({ ...formData, other_deductions: e.target.value })} aria-label="Other Deductions" className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
+                  <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">{t("Other Deductions")}</label>
+                  <input type="number" step="0.01" value={formData.other_deductions} onChange={(e: any) => setFormData({ ...formData, other_deductions: e.target.value })} aria-label={t("Other Deductions")} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono"/>
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-3 p-3 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-center font-mono">
               <div className="p-1">
-                <span className="block text-[10px] text-slate-500 uppercase font-semibold">Gross Salary</span>
+                <span className="block text-[10px] text-slate-500 uppercase font-semibold">{t("Gross Salary")}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white">
                   ৳{calculatedValues.gross.toLocaleString()}
                 </span>
               </div>
               <div className="p-1 border-x border-slate-200 dark:border-slate-700">
-                <span className="block text-[10px] text-primary uppercase font-semibold">Total Deductions</span>
+                <span className="block text-[10px] text-primary uppercase font-semibold">{t("Total Deductions")}</span>
                 <span className="text-sm font-bold text-primary">
                   -৳{calculatedValues.deductions.toLocaleString()}
                 </span>
               </div>
               <div className="p-1">
-                <span className="block text-[10px] text-secondary uppercase font-bold">Net Payable</span>
+                <span className="block text-[10px] text-secondary uppercase font-bold">{t("Net Payable")}</span>
                 <span className="text-sm font-extrabold text-secondary">
                   ৳{calculatedValues.net.toLocaleString()}
                 </span>
@@ -392,23 +387,20 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
             <div className="space-y-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Notes / Description
-                </label>
-                <textarea rows={2} value={formData.notes} onChange={(e: any) => setFormData({ ...formData, notes: e.target.value })} aria-label="Notes / Description" className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 text-slate-900 dark:text-white text-xs"/>
+                  {t("Notes / Description")}</label>
+                <textarea rows={2} value={formData.notes} onChange={(e: any) => setFormData({ ...formData, notes: e.target.value })} aria-label={t("Notes / Description")} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 text-slate-900 dark:text-white text-xs"/>
               </div>
 
               <div className="flex items-center gap-2">
                 <input type="checkbox" id="scale_is_active" checked={formData.is_active} onChange={(e: any) => setFormData({ ...formData, is_active: e.target.checked })} className="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-400 cursor-pointer"/>
                 <label htmlFor="scale_is_active" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
-                  Scale is active and available for {isTeacher ? 'teacher' : 'officer'} assignments
-                </label>
+                  {t("Scale is active and available for")}{' '}{isTeacher ? 'teacher' : 'officer'} {t("assignments")}</label>
               </div>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
               <button type="button" onClick={cancelForm} className="px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded border border-slate-300 dark:border-slate-700 transition cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="submit" disabled={saving} className="px-4 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded transition-colors disabled:opacity-50 min-w-[110px] flex items-center justify-center cursor-pointer shadow-xs">
                 {saving ? (<div className="loader loader-sm loader-white"/>) : editingPayroll ? ('Update Scale') : ('Create Scale')}
               </button>
@@ -418,17 +410,16 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
 
       <div className="flex items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2.5">
         <div className="relative w-full max-w-sm">
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} aria-label="Search by scale title or grade code" className="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-none focus:border-slate-400 text-slate-900 dark:text-white"/>
+          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} aria-label={t("Search by scale title or grade code")} className="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-none focus:border-slate-400 text-slate-900 dark:text-white"/>
           {searchTerm && (<button onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">
               ✕
             </button>)}
         </div>
         <div className="flex items-center gap-2">
           {!isFormOpen && (<button onClick={openCreateForm} className="px-2.5 py-1 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded cursor-pointer">
-              ＋ Add Scale
-            </button>)}
+              {t("＋ Add Scale")}</button>)}
           <span className="text-[11px] text-slate-500 font-mono whitespace-nowrap">
-            {payrolls.length} scale{payrolls.length === 1 ? '' : 's'}
+            {payrolls.length} {t("scale")}{payrolls.length === 1 ? '' : 's'}
           </span>
         </div>
       </div>
@@ -437,16 +428,16 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-              <th className="py-2.5 px-3">Scale Title</th>
-              <th className="py-2.5 px-3">Grade Code</th>
-              <th className="py-2.5 px-3 font-mono text-right">Basic</th>
-              <th className="py-2.5 px-3 font-mono text-right">Allowances</th>
-              <th className="py-2.5 px-3 font-mono text-right">Gross</th>
-              <th className="py-2.5 px-3 font-mono text-right">Deductions</th>
-              <th className="py-2.5 px-3 font-mono text-right">Net Payable</th>
-              <th className="py-2.5 px-3 text-center">Assigned</th>
-              <th className="py-2.5 px-3 text-center">Status</th>
-              <th className="py-2.5 px-3 text-right">Actions</th>
+              <th className="py-2.5 px-3">{t("Scale Title")}</th>
+              <th className="py-2.5 px-3">{t("Grade Code")}</th>
+              <th className="py-2.5 px-3 font-mono text-right">{t("Basic")}</th>
+              <th className="py-2.5 px-3 font-mono text-right">{t("Allowances")}</th>
+              <th className="py-2.5 px-3 font-mono text-right">{t("Gross")}</th>
+              <th className="py-2.5 px-3 font-mono text-right">{t("Deductions")}</th>
+              <th className="py-2.5 px-3 font-mono text-right">{t("Net Payable")}</th>
+              <th className="py-2.5 px-3 text-center">{t("Assigned")}</th>
+              <th className="py-2.5 px-3 text-center">{t("Status")}</th>
+              <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -459,11 +450,9 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
               </tr>) : payrolls.length === 0 ? (<tr>
                 <td colSpan={10} className="py-12 text-center space-y-2">
                   <p className="text-slate-400">
-                    No payroll scales found matching your criteria.
-                  </p>
+                    {t("No payroll scales found matching your criteria.")}</p>
                   <button onClick={openCreateForm} className="text-xs text-primary hover:underline cursor-pointer">
-                    Click here to create your first payroll scale
-                  </button>
+                    {t("Click here to create your first payroll scale")}</button>
                 </td>
               </tr>) : (payrolls.map((p: any) => {
             const totalAllowances = (parseFloat(p.house_rent) || 0) +
@@ -515,20 +504,17 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
                     </td>
                     <td className="py-2.5 px-3 text-right">
                       {isConfirmingDelete ? (<div className="flex items-center justify-end gap-1">
-                          <span className="text-[10px] text-primary font-semibold mr-1">Confirm?</span>
+                          <span className="text-[10px] text-primary font-semibold mr-1">{t("Confirm?")}</span>
                           <button onClick={() => handleDelete(p.id)} disabled={deletingId === p.id} className="px-2 py-0.5 text-[10px] font-semibold text-white bg-primary hover:bg-primary/90 rounded transition cursor-pointer disabled:opacity-50">
                             {deletingId === p.id ? 'Deleting...' : 'Yes, Delete'}
                           </button>
                           <button onClick={() => setDeleteConfirmId(null)} className="px-1.5 py-0.5 text-[10px] text-slate-500 hover:text-slate-700 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">
-                            Cancel
-                          </button>
+                            {t("Cancel")}</button>
                         </div>) : (<div className="flex items-center justify-end gap-1.5">
                           <button onClick={() => openEditForm(p)} className="px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition cursor-pointer">
-                            Edit
-                          </button>
+                            {t("Edit")}</button>
                           <button onClick={() => setDeleteConfirmId(p.id)} className="px-2 py-1 text-[11px] font-medium text-primary hover:bg-primary/10 rounded transition cursor-pointer">
-                            Delete
-                          </button>
+                            {t("Delete")}</button>
                         </div>)}
                     </td>
                   </tr>);

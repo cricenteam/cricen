@@ -306,8 +306,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
         </div>
 
         <div className="p-3 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400">
-          Campus Officer Desk v2.5
-        </div>
+          {t("Campus Officer Desk v2.5")}</div>
       </aside>
     </>
   );

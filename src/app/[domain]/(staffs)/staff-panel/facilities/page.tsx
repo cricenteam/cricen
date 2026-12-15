@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
     loading: () => (<div className="h-32 border border-slate-200 dark:border-slate-800 rounded-md animate-pulse bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center text-xs text-slate-400">
@@ -27,6 +28,7 @@ const FACILITY_CATEGORIES = [
     'Other Facility',
 ];
 export default function FacilitiesStaffPage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [facilities, setFacilities] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -274,11 +276,9 @@ export default function FacilitiesStaffPage() {
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Institutional Facilities Management
-          </h1>
+            {t("Institutional Facilities Management")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Manage residential halls, laboratories, classrooms, libraries, sports grounds, and student facilities.
-          </p>
+            {t("Manage residential halls, laboratories, classrooms, libraries, sports grounds, and student facilities.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -287,19 +287,18 @@ export default function FacilitiesStaffPage() {
           </button>
 
           <button type="button" onClick={openCreateModal} className="px-3.5 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer">
-            + New Facility Record
-          </button>
+            {"+ "}{t("New Facility Record")}</button>
         </div>
       </div>
 
       <div className="w-full grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-md border border-slate-200 dark:border-slate-800 shadow-xs">
         <div className="sm:col-span-6">
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search facilities by title, category, or details..." className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search facilities by title, category, or details...")} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
         </div>
 
         <div className="sm:col-span-3">
           <select value={categoryFilter} onChange={(e: any) => setCategoryFilter(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary">
-            <option value="all">Category: All Sectors</option>
+            <option value="all">{t("Category: All Sectors")}</option>
             {FACILITY_CATEGORIES.map((cat: any) => (<option key={cat} value={cat}>
                 {cat}
               </option>))}
@@ -308,9 +307,9 @@ export default function FacilitiesStaffPage() {
 
         <div className="sm:col-span-3">
           <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary">
-            <option value="all">Status: All Records</option>
-            <option value="active">Status: Active Only</option>
-            <option value="inactive">Status: Inactive Only</option>
+            <option value="all">{t("Status: All Records")}</option>
+            <option value="active">{t("Status: Active Only")}</option>
+            <option value="inactive">{t("Status: Inactive Only")}</option>
           </select>
         </div>
       </div>
@@ -319,16 +318,14 @@ export default function FacilitiesStaffPage() {
           <Loader size="md" />
         </div>) : filteredFacilities.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-2">
           <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-            No facilities found
-          </h3>
+            {t("No facilities found")}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             {searchTerm || categoryFilter !== 'all' || statusFilter !== 'all'
                 ? 'No items match your active search filters.'
                 : 'There are currently no facility records published.'}
           </p>
           <button type="button" onClick={openCreateModal} className="px-3 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer mt-2">
-            + Create First Record
-          </button>
+            {"+ "}{t("Create First Record")}</button>
         </div>) : (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
@@ -338,20 +335,15 @@ export default function FacilitiesStaffPage() {
                     #
                   </th>
                   <th scope="col" className="px-3 py-2.5 w-44">
-                    Facility &amp; Category
-                  </th>
+                    {t("Facility & Category")}</th>
                   <th scope="col" className="px-3 py-2.5">
-                    Description &amp; Specifications
-                  </th>
+                    {t("Description & Specifications")}</th>
                   <th scope="col" className="px-3 py-2.5 w-16 text-center">
-                    Photo
-                  </th>
+                    {t("Photo")}</th>
                   <th scope="col" className="px-3 py-2.5 w-24 text-center">
-                    Status
-                  </th>
+                    {t("Status")}</th>
                   <th scope="col" className="px-3 py-2.5 w-20 text-right">
-                    Actions
-                  </th>
+                    {t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -382,17 +374,17 @@ export default function FacilitiesStaffPage() {
                     <td className="px-3 py-2.5 text-center">
                       <button type="button" onClick={() => handleToggleStatus(item)} className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium transition cursor-pointer ${item.is_active
                     ? 'bg-primary/10 text-primary border border-primary/20'
-                    : 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`} title="Click to toggle status">
+                    : 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`} title={t("Click to toggle status")}>
                         {item.is_active ? 'Active' : 'Inactive'}
                       </button>
                     </td>
 
                     <td className="px-3 py-2.5 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition cursor-pointer" title="Edit">
+                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition cursor-pointer" title={t("Edit")}>
                           <FiEdit2 className="w-3.5 h-3.5"/>
                         </button>
-                        <button type="button" onClick={() => handleDeleteClick(item)} className="p-1.5 rounded border border-secondary/30 text-secondary hover:bg-secondary/10 transition cursor-pointer" title="Delete">
+                        <button type="button" onClick={() => handleDeleteClick(item)} className="p-1.5 rounded border border-secondary/30 text-secondary hover:bg-secondary/10 transition cursor-pointer" title={t("Delete")}>
                           <FiTrash2 className="w-3.5 h-3.5"/>
                         </button>
                       </div>
@@ -410,23 +402,20 @@ export default function FacilitiesStaffPage() {
                 {modalMode === 'create' ? 'Create Facility Record' : 'Edit Facility Record'}
               </h2>
               <button type="button" onClick={() => setIsModalOpen(false)} className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
-                Close ✕
-              </button>
+                {t("Close ✕")}</button>
             </div>
 
             <form onSubmit={handleFormSubmit} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
               <div className="space-y-1">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Facility Title *
-                </label>
+                  {t("Facility Title")}{" *"}</label>
                 <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} required placeholder="e.g. Robotics & AI Innovation Lab" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                    Facility Sector / Category
-                  </label>
+                    {t("Facility Sector / Category")}</label>
                   <select value={formFacilityType} onChange={(e: any) => setFormFacilityType(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary">
                     {FACILITY_CATEGORIES.map((cat: any) => (<option key={cat} value={cat}>
                         {cat}
@@ -438,13 +427,12 @@ export default function FacilitiesStaffPage() {
                   <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                     Icon Key (Optional)
                   </label>
-                  <input type="text" value={formIcon} onChange={(e: any) => setFormIcon(e.target.value)} placeholder="e.g. microscope, book" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                  <input type="text" value={formIcon} onChange={(e: any) => setFormIcon(e.target.value)} placeholder={t("e.g. microscope, book")} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
                 </div>
 
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                    Display Order No
-                  </label>
+                    {t("Display Order No")}</label>
                   <input type="number" value={formOrderNo} onChange={(e: any) => setFormOrderNo(e.target.value)} min="0" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
                 </div>
               </div>
@@ -464,13 +452,11 @@ export default function FacilitiesStaffPage() {
                       </span>
                     </div>
                     <button type="button" onClick={handleRemoveImage} className="px-2 py-1 text-xs text-secondary hover:bg-secondary/10 rounded border border-secondary/30 cursor-pointer">
-                      Remove
-                    </button>
+                      {t("Remove")}</button>
                   </div>) : (<div className="flex items-center gap-2">
                     <button type="button" onClick={() => fileInputRef.current?.click()} className="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-md cursor-pointer">
-                      Choose Photo File...
-                    </button>
-                    <span className="text-[11px] text-slate-400">JPG, PNG, WebP up to 5MB</span>
+                      {t("Choose Photo File...")}</button>
+                    <span className="text-[11px] text-slate-400">{t("JPG, PNG, WebP up to 5MB")}</span>
                   </div>)}
 
                 <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden"/>
@@ -494,8 +480,7 @@ export default function FacilitiesStaffPage() {
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setIsModalOpen(false)} disabled={submitting} className="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md transition cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-3.5 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer disabled:opacity-50">
                   {submitting
                 ? 'Saving...'
@@ -511,19 +496,15 @@ export default function FacilitiesStaffPage() {
       {deleteConfirmOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-md border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-3">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Delete Facility Record
-            </h3>
+              {t("Delete Facility Record")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Are you sure you want to permanently delete{' '}
+              {t("Are you sure you want to permanently delete")}{' '}
               <strong className="font-semibold text-slate-800 dark:text-slate-200">
-                &ldquo;{itemToDelete?.title}&rdquo;
-              </strong>
-              ? This action cannot be reversed.
-            </p>
+                {t("&ldquo")}{";"}{itemToDelete?.title}{t("&rdquo")}{";"}</strong>
+              {t("? This action cannot be reversed.")}</p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button type="button" onClick={() => setDeleteConfirmOpen(false)} disabled={submitting} className="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md transition cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" onClick={handleConfirmDelete} disabled={submitting} className="px-3.5 py-1.5 text-xs font-medium text-white bg-secondary hover:bg-secondary-dark rounded-md transition shadow-xs cursor-pointer disabled:opacity-50">
                 {submitting ? 'Deleting...' : 'Delete Permanently'}
               </button>

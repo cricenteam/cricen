@@ -2,7 +2,9 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useCreator } from '../layout';
+import useTranslation from 'next-translate/useTranslation';
 export default function CreatorTicketsPage() {
+  const { t: __t } = useTranslation('common');
     const { creatorId, tickets = [], refetch } = useCreator();
     const [showCreateForm, setShowCreateForm] = useState<any>(false);
     const [subject, setSubject] = useState<any>('');
@@ -131,17 +133,14 @@ export default function CreatorTicketsPage() {
       <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-base font-semibold text-slate-900">
-            Support Tickets
-          </h1>
+            {__t("Support Tickets")}</h1>
           <p className="text-slate-500 text-xs">
-            Submit technical questions, domain setup assistance, or feature requests.
-          </p>
+            {__t("Submit technical questions, domain setup assistance, or feature requests.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => refetch && refetch()} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium cursor-pointer">
-            Refresh
-          </button>
+            {__t("Refresh")}</button>
           <button type="button" onClick={() => setShowCreateForm((prev: any) => !prev)} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer">
             {showCreateForm ? 'Cancel Form' : 'New Ticket'}
           </button>
@@ -157,40 +156,40 @@ export default function CreatorTicketsPage() {
 
       {showCreateForm && (<div className="bg-white border border-slate-200 rounded p-4 space-y-3">
           <div className="border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">Open New Support Ticket</h2>
+            <h2 className="text-sm font-semibold text-slate-900">{__t("Open New Support Ticket")}</h2>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="block text-[11px] font-medium text-slate-700 mb-1">Subject *</label>
+              <label className="block text-[11px] font-medium text-slate-700 mb-1">{__t("Subject")}{" *"}</label>
               <input type="text" required value={subject} onChange={(e: any) => setSubject(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 mb-1">Category</label>
+                <label className="block text-[11px] font-medium text-slate-700 mb-1">{__t("Category")}</label>
                 <select value={category} onChange={(e: any) => setCategory(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
-                  <option value="TECHNICAL">Technical Issue</option>
-                  <option value="BILLING">Billing & Plans</option>
-                  <option value="DOMAINS">Domain & DNS</option>
-                  <option value="FEATURE">Feature Request</option>
-                  <option value="GENERAL">General Inquiry</option>
+                  <option value="TECHNICAL">{__t("Technical Issue")}</option>
+                  <option value="BILLING">{__t("Billing & Plans")}</option>
+                  <option value="DOMAINS">{__t("Domain & DNS")}</option>
+                  <option value="FEATURE">{__t("Feature Request")}</option>
+                  <option value="GENERAL">{__t("General Inquiry")}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 mb-1">Priority</label>
+                <label className="block text-[11px] font-medium text-slate-700 mb-1">{__t("Priority")}</label>
                 <select value={priority} onChange={(e: any) => setPriority(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
-                  <option value="LOW">Low</option>
-                  <option value="MEDIUM">Medium</option>
-                  <option value="HIGH">High</option>
-                  <option value="URGENT">Urgent</option>
+                  <option value="LOW">{__t("Low")}</option>
+                  <option value="MEDIUM">{__t("Medium")}</option>
+                  <option value="HIGH">{__t("High")}</option>
+                  <option value="URGENT">{__t("Urgent")}</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-700 mb-1">Message Description *</label>
+              <label className="block text-[11px] font-medium text-slate-700 mb-1">{__t("Message Description")}{" *"}</label>
               <textarea required rows={4} value={message} onPaste={handlePaste} onChange={(e: any) => setMessage(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
             </div>
 
@@ -206,7 +205,7 @@ export default function CreatorTicketsPage() {
                       </p>
                     </div>
                   </div>
-                  <button type="button" onClick={removeSelectedImage} className="text-slate-400 hover:text-secondary p-1.5 rounded hover:bg-slate-200/60 cursor-pointer" title="Remove attachment">
+                  <button type="button" onClick={removeSelectedImage} className="text-slate-400 hover:text-secondary p-1.5 rounded hover:bg-slate-200/60 cursor-pointer" title={__t("Remove attachment")}>
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -215,15 +214,14 @@ export default function CreatorTicketsPage() {
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                   </svg>
-                  <span className="text-xs">Click to select screenshot/image or paste with Ctrl+V</span>
+                  <span className="text-xs">{__t("Click to select screenshot/image or paste with Ctrl+V")}</span>
                   <input type="file" accept="image/*" onChange={handleImageSelect} className="hidden"/>
                 </label>)}
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
               <button type="button" onClick={() => setShowCreateForm(false)} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium">
-                Cancel
-              </button>
+                {__t("Cancel")}</button>
               <button type="submit" disabled={submitting} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer disabled:opacity-50">
                 {submitting ? 'Submitting...' : 'Submit Ticket'}
               </button>
@@ -236,22 +234,21 @@ export default function CreatorTicketsPage() {
           <h2 className="text-sm font-semibold text-slate-900">
             Tickets ({filtered.length})
           </h2>
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} aria-label="Search tickets" className="w-full sm:w-56 bg-white border border-slate-300 rounded px-2.5 py-1 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} aria-label={__t("Search tickets")} className="w-full sm:w-56 bg-white border border-slate-300 rounded px-2.5 py-1 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
         </div>
 
         {filtered.length === 0 ? (<div className="py-8 text-center text-slate-400">
-            No support tickets found.
-          </div>) : (<div className="overflow-x-auto">
+            {__t("No support tickets found.")}</div>) : (<div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-semibold">
-                  <th className="pb-2">Ticket #</th>
-                  <th className="pb-2">Subject</th>
-                  <th className="pb-2">Category</th>
-                  <th className="pb-2">Priority</th>
-                  <th className="pb-2">Status</th>
-                  <th className="pb-2">Date</th>
-                  <th className="pb-2 text-right">Action</th>
+                  <th className="pb-2">{__t("Ticket #")}</th>
+                  <th className="pb-2">{__t("Subject")}</th>
+                  <th className="pb-2">{__t("Category")}</th>
+                  <th className="pb-2">{__t("Priority")}</th>
+                  <th className="pb-2">{__t("Status")}</th>
+                  <th className="pb-2">{__t("Date")}</th>
+                  <th className="pb-2 text-right">{__t("Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
@@ -282,8 +279,7 @@ export default function CreatorTicketsPage() {
                     </td>
                     <td className="py-2.5 text-right">
                       <Link href={`/creator/${creatorId}/tickets/${t.id}`} className="text-slate-800 hover:underline font-medium">
-                        Open Discussion
-                      </Link>
+                        {__t("Open Discussion")}</Link>
                     </td>
                   </tr>))}
               </tbody>

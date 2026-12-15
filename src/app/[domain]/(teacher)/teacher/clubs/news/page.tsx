@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { FiArrowLeft, FiFileText, FiPlus, FiEdit, FiTrash2, FiX } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function TeacherClubNewsPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState<boolean>(true);
   const [clubs, setClubs] = useState<any[]>([]);
@@ -109,11 +111,9 @@ export default function TeacherClubNewsPage() {
             href={tenantUrl ? tenantUrl('/teacher/clubs') : '/teacher/clubs'}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-primary mb-1"
           >
-            <FiArrowLeft /> Back to Club Workspace
-          </Link>
+            <FiArrowLeft /> {t("Back to Club Workspace")}</Link>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <FiFileText className="text-primary" /> Club News &amp; Dispatches
-          </h1>
+            <FiFileText className="text-primary" /> {t("Club News & Dispatches")}</h1>
         </div>
 
         <div className="flex items-center gap-2">
@@ -135,8 +135,7 @@ export default function TeacherClubNewsPage() {
             onClick={() => openModal()}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
           >
-            <FiPlus /> Publish News
-          </button>
+            <FiPlus /> {t("Publish News")}</button>
         </div>
       </div>
 
@@ -146,8 +145,7 @@ export default function TeacherClubNewsPage() {
         </div>
       ) : newsList.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-xs text-slate-500">
-          No club news articles published yet.
-        </div>
+          {t("No club news articles published yet.")}</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {newsList.map((item: any) => (
@@ -200,7 +198,7 @@ export default function TeacherClubNewsPage() {
             </div>
             <form onSubmit={handleSave} className="p-5 space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold mb-1">Headline *</label>
+                <label className="block text-xs font-semibold mb-1">{t("Headline")}{" *"}</label>
                 <input
                   type="text"
                   required
@@ -210,7 +208,7 @@ export default function TeacherClubNewsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Summary</label>
+                <label className="block text-xs font-semibold mb-1">{t("Summary")}</label>
                 <input
                   type="text"
                   value={summary}
@@ -219,7 +217,7 @@ export default function TeacherClubNewsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Cover Image</label>
+                <label className="block text-xs font-semibold mb-1">{t("Cover Image")}</label>
                 <input
                   type="file"
                   accept="image/*"
@@ -228,7 +226,7 @@ export default function TeacherClubNewsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Article Content *</label>
+                <label className="block text-xs font-semibold mb-1">{t("Article Content")}{" *"}</label>
                 <textarea
                   rows={5}
                   required
@@ -239,8 +237,7 @@ export default function TeacherClubNewsPage() {
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 text-xs text-slate-500 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={saving}

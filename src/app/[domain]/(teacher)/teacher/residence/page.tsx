@@ -17,8 +17,10 @@ import {
   FiSearch,
 } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function TeacherHallProvostPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState<boolean>(true);
   const [isProvost, setIsProvost] = useState<boolean>(false);
@@ -434,7 +436,7 @@ export default function TeacherHallProvostPage() {
         <div className="w-14 h-14 mx-auto rounded-2xl bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center text-2xl">
           <FiHome />
         </div>
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">Hall Provost Desk Restricted</h2>
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">{t("Hall Provost Desk Restricted")}</h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
           {accessError || 'You are not currently assigned as the Provost of any residence hall. Once staff assigns you as Provost of a hall, you can manage rooms, seats, allocations, and seat applications here.'}
         </p>
@@ -497,8 +499,7 @@ export default function TeacherHallProvostPage() {
       <div className="bg-gradient-to-r from-primary-dark via-primary to-secondary-dark rounded-2xl p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[11px] font-bold mb-2">
-            <FiHome className="text-xs" /> Hall Provost Management
-          </span>
+            <FiHome className="text-xs" /> {t("Hall Provost Management")}</span>
           <h1 className="text-2xl font-bold tracking-tight">
             {halls.length === 1 ? halls[0].name : `Assigned Halls (${halls.length})`}
           </h1>
@@ -529,39 +530,37 @@ export default function TeacherHallProvostPage() {
             onClick={() => openAllocateModal()}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-primary-dark hover:bg-slate-100 text-xs font-bold shadow-sm cursor-pointer"
           >
-            <FiUserCheck className="text-sm" /> Allocate Seat
-          </button>
+            <FiUserCheck className="text-sm" /> {t("Allocate Seat")}</button>
           <button
             type="button"
             onClick={openCreateRoom}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-secondary hover:bg-secondary-dark text-white border border-white/20 text-xs font-bold shadow-sm cursor-pointer"
           >
-            <FiPlus className="text-sm" /> Add Room
-          </button>
+            <FiPlus className="text-sm" /> {t("Add Room")}</button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] font-semibold text-slate-500 uppercase">My Halls</p>
+          <p className="text-[11px] font-semibold text-slate-500 uppercase">{t("My Halls")}</p>
           <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{halls.length}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] font-semibold text-slate-500 uppercase">Total Rooms</p>
+          <p className="text-[11px] font-semibold text-slate-500 uppercase">{t("Total Rooms")}</p>
           <p className="text-2xl font-bold text-primary dark:text-primary-light mt-1">{totalRooms}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] font-semibold text-slate-500 uppercase">Occupied / Total Seats</p>
+          <p className="text-[11px] font-semibold text-slate-500 uppercase">{t("Occupied / Total Seats")}</p>
           <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
             {occupiedSeats} <span className="text-sm font-medium text-slate-400">/ {totalSeats}</span>
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] font-semibold text-slate-500 uppercase">Available Seats</p>
+          <p className="text-[11px] font-semibold text-slate-500 uppercase">{t("Available Seats")}</p>
           <p className="text-2xl font-bold text-secondary dark:text-secondary-light mt-1">{freeSeats}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] font-semibold text-slate-500 uppercase">Pending Applications</p>
+          <p className="text-[11px] font-semibold text-slate-500 uppercase">{t("Pending Applications")}</p>
           <p className="text-2xl font-bold text-primary dark:text-primary-light mt-1">{pendingApps}</p>
         </div>
       </div>
@@ -635,7 +634,7 @@ export default function TeacherHallProvostPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search student, room, seat..."
+              placeholder={t("Search student, room, seat...")}
               className="pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
             />
           </div>
@@ -643,7 +642,7 @@ export default function TeacherHallProvostPage() {
             type="button"
             onClick={loadData}
             className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-            title="Refresh"
+            title={t("Refresh")}
           >
             <FiRefreshCw className="text-xs" />
           </button>
@@ -671,8 +670,7 @@ export default function TeacherHallProvostPage() {
 
           {filteredApps.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-xs text-slate-500">
-              No seat applications match the current filter.
-            </div>
+              {t("No seat applications match the current filter.")}</div>
           ) : (
             <div className="space-y-3">
               {filteredApps.map((app: any) => (
@@ -701,7 +699,7 @@ export default function TeacherHallProvostPage() {
                       )}
                       {app.preferred_hall_name && (
                         <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-slate-700 dark:text-slate-300">
-                          Hall: {app.preferred_hall_name}
+                          {t("Hall")}{":"}{' '}{app.preferred_hall_name}
                         </span>
                       )}
                     </div>
@@ -713,7 +711,7 @@ export default function TeacherHallProvostPage() {
                     </p>
                     {app.reason && <p className="text-xs text-slate-700 dark:text-slate-300">{app.reason}</p>}
                     {app.admin_remarks && (
-                      <p className="text-[11px] text-primary dark:text-primary-light">Remarks: {app.admin_remarks}</p>
+                      <p className="text-[11px] text-primary dark:text-primary-light">{t("Remarks")}{":"}{' '}{app.admin_remarks}</p>
                     )}
                   </div>
 
@@ -724,8 +722,7 @@ export default function TeacherHallProvostPage() {
                         onClick={() => openAllocateModal(app.student_id)}
                         className="px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
                       >
-                        Allocate Seat
-                      </button>
+                        {t("Allocate Seat")}</button>
                     )}
                     {app.status === 'pending' && (
                       <button
@@ -733,8 +730,7 @@ export default function TeacherHallProvostPage() {
                         onClick={() => handleApplicationDecision(app.id, 'approved')}
                         className="px-3 py-1.5 rounded-xl bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold cursor-pointer"
                       >
-                        Approve
-                      </button>
+                        {t("Approve")}</button>
                     )}
                     {app.status !== 'rejected' && !app.has_active_allocation && (
                       <button
@@ -745,8 +741,7 @@ export default function TeacherHallProvostPage() {
                         }}
                         className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
                       >
-                        Reject
-                      </button>
+                        {t("Reject")}</button>
                     )}
                   </div>
                 </div>
@@ -780,14 +775,12 @@ export default function TeacherHallProvostPage() {
               onClick={() => openAllocateModal()}
               className="px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
             >
-              <FiPlus /> New Seat Allocation
-            </button>
+              <FiPlus /> {t("New Seat Allocation")}</button>
           </div>
 
           {filteredAllocations.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-xs text-slate-500">
-              No seat allocations found.
-            </div>
+              {t("No seat allocations found.")}</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredAllocations.map((al: any) => (
@@ -817,16 +810,15 @@ export default function TeacherHallProvostPage() {
 
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 text-xs flex flex-wrap items-center justify-between gap-2">
                     <span>
-                      <strong className="text-primary dark:text-primary-light">{al.hall_name}</strong> • Room{' '}
-                      <strong>{al.room_number}</strong> • Seat <strong>{al.seat_number}</strong>
+                      <strong className="text-primary dark:text-primary-light">{al.hall_name}</strong> {"• "}{t("Room")}{' '}
+                      <strong>{al.room_number}</strong> {"• "}{t("Seat")}{' '}<strong>{al.seat_number}</strong>
                     </span>
                     <span className="font-semibold text-slate-700 dark:text-slate-300">
-                      {currency} {Number(al.fee_monthly || 0).toLocaleString()}/mo
-                    </span>
+                      {currency} {Number(al.fee_monthly || 0).toLocaleString()}{"/"}{t("mo")}</span>
                   </div>
 
                   <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-                    <span>Allocated: {al.allocated_date ? new Date(al.allocated_date).toLocaleDateString() : '-'}</span>
+                    <span>{t("Allocated")}{":"}{' '}{al.allocated_date ? new Date(al.allocated_date).toLocaleDateString() : '-'}</span>
                     {al.status === 'active' && (
                       <div className="flex items-center gap-2">
                         <button
@@ -837,8 +829,7 @@ export default function TeacherHallProvostPage() {
                           }}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-secondary/10 text-secondary-dark dark:text-secondary-light hover:bg-secondary/20 font-semibold cursor-pointer"
                         >
-                          <FiRepeat className="text-xs" /> Transfer
-                        </button>
+                          <FiRepeat className="text-xs" /> {t("Transfer")}</button>
                         <button
                           type="button"
                           onClick={() => {
@@ -847,8 +838,7 @@ export default function TeacherHallProvostPage() {
                           }}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 text-primary-dark dark:text-primary-light hover:bg-primary/20 font-semibold cursor-pointer"
                         >
-                          Vacate Seat
-                        </button>
+                          {t("Vacate Seat")}</button>
                       </div>
                     )}
                   </div>
@@ -868,10 +858,10 @@ export default function TeacherHallProvostPage() {
                 onChange={(e) => setSeatRoomFilter(e.target.value)}
                 className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="">All Rooms</option>
+                <option value="">{t("All Rooms")}</option>
                 {rooms.map((rm: any) => (
                   <option key={rm.id} value={rm.id}>
-                    {rm.hall_name} — Room {rm.room_number}
+                    {rm.hall_name} {"— "}{t("Room")}{' '}{rm.room_number}
                   </option>
                 ))}
               </select>
@@ -897,14 +887,12 @@ export default function TeacherHallProvostPage() {
               onClick={() => openCreateSeat()}
               className="px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
             >
-              <FiPlus /> Add Seat
-            </button>
+              <FiPlus /> {t("Add Seat")}</button>
           </div>
 
           {filteredSeats.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-xs text-slate-500">
-              No seats match your filter. Create rooms or generate seats inside a room first.
-            </div>
+              {t("No seats match your filter. Create rooms or generate seats inside a room first.")}</div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {filteredSeats.map((st: any) => (
@@ -915,7 +903,7 @@ export default function TeacherHallProvostPage() {
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-slate-900 dark:text-white">
-                        {st.seat_number} • Room {st.room_number}
+                        {st.seat_number} {"• "}{t("Room")}{' '}{st.room_number}
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
@@ -932,7 +920,7 @@ export default function TeacherHallProvostPage() {
                     <p className="text-[11px] text-slate-500 mt-0.5">{st.hall_name}</p>
                     {st.student_name && (
                       <div className="mt-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/40 text-[11px] text-slate-700 dark:text-slate-300">
-                        Occupant: <strong>{st.student_name}</strong> ({st.registration_no})
+                        {t("Occupant")}{":"}{' '}<strong>{st.student_name}</strong> ({st.registration_no})
                       </div>
                     )}
                   </div>
@@ -944,11 +932,10 @@ export default function TeacherHallProvostPage() {
                         onClick={() => openAllocateModal(undefined, st.id)}
                         className="px-2.5 py-1 rounded-lg bg-primary text-white text-[11px] font-semibold cursor-pointer"
                       >
-                        Allocate
-                      </button>
+                        {t("Allocate")}</button>
                     ) : (
                       <span className="text-[10px] text-slate-400">
-                        {st.room_type} • Fl {st.floor_number}
+                        {st.room_type} {"• "}{t("Fl")}{' '}{st.floor_number}
                       </span>
                     )}
 
@@ -957,7 +944,7 @@ export default function TeacherHallProvostPage() {
                         type="button"
                         onClick={() => openEditSeat(st)}
                         className="p-1.5 text-slate-400 hover:text-primary cursor-pointer"
-                        title="Edit Seat"
+                        title={t("Edit Seat")}
                       >
                         <FiEdit className="text-xs" />
                       </button>
@@ -966,7 +953,7 @@ export default function TeacherHallProvostPage() {
                           type="button"
                           onClick={() => handleDeleteSeat(st)}
                           className="p-1.5 text-slate-400 hover:text-primary-dark cursor-pointer"
-                          title="Delete Seat"
+                          title={t("Delete Seat")}
                         >
                           <FiTrash2 className="text-xs" />
                         </button>
@@ -988,8 +975,7 @@ export default function TeacherHallProvostPage() {
               onClick={openCreateRoom}
               className="px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
             >
-              <FiPlus /> Add Room
-            </button>
+              <FiPlus /> {t("Add Room")}</button>
           </div>
 
           {filteredRooms.length === 0 ? (
@@ -1006,11 +992,10 @@ export default function TeacherHallProvostPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                        Room {rm.room_number} <span className="text-xs font-normal text-slate-500">({rm.room_type})</span>
+                        {t("Room")}{' '}{rm.room_number} <span className="text-xs font-normal text-slate-500">({rm.room_type})</span>
                       </h4>
                       <p className="text-[11px] text-slate-500 mt-0.5">
-                        {rm.hall_name} • Floor {rm.floor_number} • {currency} {Number(rm.rent_monthly || 0).toLocaleString()}/mo
-                      </p>
+                        {rm.hall_name} {"• "}{t("Floor")}{' '}{rm.floor_number} • {currency} {Number(rm.rent_monthly || 0).toLocaleString()}{"/"}{t("mo")}</p>
                     </div>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -1025,15 +1010,15 @@ export default function TeacherHallProvostPage() {
 
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/40">
-                      <p className="text-[10px] text-slate-400">Capacity</p>
+                      <p className="text-[10px] text-slate-400">{t("Capacity")}</p>
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{rm.capacity}</p>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/40">
-                      <p className="text-[10px] text-slate-400">Allocated</p>
+                      <p className="text-[10px] text-slate-400">{t("Allocated")}</p>
                       <p className="text-xs font-bold text-primary dark:text-primary-light">{rm.allocated_seats || 0}</p>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/40">
-                      <p className="text-[10px] text-slate-400">Available</p>
+                      <p className="text-[10px] text-slate-400">{t("Available")}</p>
                       <p className="text-xs font-bold text-secondary dark:text-secondary-light">{rm.available_seats || 0}</p>
                     </div>
                   </div>
@@ -1046,8 +1031,7 @@ export default function TeacherHallProvostPage() {
                           onClick={() => handleGenerateMissingSeats(rm.id)}
                           className="px-2.5 py-1 rounded-lg bg-secondary/10 text-secondary-dark dark:text-secondary-light text-[11px] font-semibold cursor-pointer"
                         >
-                          Generate Seats
-                        </button>
+                          {t("Generate Seats")}</button>
                       )}
                       <button
                         type="button"
@@ -1066,7 +1050,7 @@ export default function TeacherHallProvostPage() {
                         type="button"
                         onClick={() => openEditRoom(rm)}
                         className="p-1.5 text-slate-400 hover:text-primary cursor-pointer"
-                        title="Edit Room"
+                        title={t("Edit Room")}
                       >
                         <FiEdit className="text-xs" />
                       </button>
@@ -1074,7 +1058,7 @@ export default function TeacherHallProvostPage() {
                         type="button"
                         onClick={() => handleDeleteRoom(rm)}
                         className="p-1.5 text-slate-400 hover:text-primary-dark cursor-pointer"
-                        title="Delete Room"
+                        title={t("Delete Room")}
                       >
                         <FiTrash2 className="text-xs" />
                       </button>
@@ -1102,7 +1086,7 @@ export default function TeacherHallProvostPage() {
             <form onSubmit={handleSaveRoom} className="p-5 space-y-3.5">
               {!editingRoom && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Hall *</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Hall")}{" *"}</label>
                   <select
                     value={roomForm.hall_id}
                     onChange={(e) => setRoomForm({ ...roomForm, hall_id: e.target.value })}
@@ -1120,7 +1104,7 @@ export default function TeacherHallProvostPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Room Number *</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Room Number")}{" *"}</label>
                   <input
                     type="text"
                     value={roomForm.room_number}
@@ -1131,7 +1115,7 @@ export default function TeacherHallProvostPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Floor</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Floor")}</label>
                   <input
                     type="number"
                     min={1}
@@ -1144,7 +1128,7 @@ export default function TeacherHallProvostPage() {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Type</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Type")}</label>
                   <select
                     value={roomForm.room_type}
                     onChange={(e) => setRoomForm({ ...roomForm, room_type: e.target.value })}
@@ -1158,7 +1142,7 @@ export default function TeacherHallProvostPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Capacity</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Capacity")}</label>
                   <input
                     type="number"
                     min={1}
@@ -1168,7 +1152,7 @@ export default function TeacherHallProvostPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Monthly Rent</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Monthly Rent")}</label>
                   <input
                     type="number"
                     min={0}
@@ -1197,13 +1181,11 @@ export default function TeacherHallProvostPage() {
                   checked={roomForm.is_active}
                   onChange={(e) => setRoomForm({ ...roomForm, is_active: e.target.checked })}
                 />
-                Room is Active
-              </label>
+                {t("Room is Active")}</label>
 
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
                 <button type="button" onClick={() => setRoomModalOpen(false)} className="px-4 py-2 text-xs text-slate-600 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold cursor-pointer">
                   {submitting ? 'Saving...' : 'Save Room'}
                 </button>
@@ -1226,7 +1208,7 @@ export default function TeacherHallProvostPage() {
             <form onSubmit={handleSaveSeat} className="p-5 space-y-3.5">
               {!editingSeat && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Room *</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Room")}{" *"}</label>
                   <select
                     value={seatForm.room_id}
                     onChange={(e) => setSeatForm({ ...seatForm, room_id: e.target.value })}
@@ -1235,7 +1217,7 @@ export default function TeacherHallProvostPage() {
                   >
                     {rooms.map((rm: any) => (
                       <option key={rm.id} value={rm.id}>
-                        {rm.hall_name} — Room {rm.room_number}
+                        {rm.hall_name} {"— "}{t("Room")}{' '}{rm.room_number}
                       </option>
                     ))}
                   </select>
@@ -1243,28 +1225,28 @@ export default function TeacherHallProvostPage() {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Seat Number *</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Seat Number")}{" *"}</label>
                 <input
                   type="text"
                   value={seatForm.seat_number}
                   onChange={(e) => setSeatForm({ ...seatForm, seat_number: e.target.value })}
                   required
-                  placeholder="e.g. Seat-5"
+                  placeholder={t("e.g. Seat-5")}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
                 />
               </div>
 
               {editingSeat?.status !== 'allocated' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Status</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Status")}</label>
                   <select
                     value={seatForm.status}
                     onChange={(e) => setSeatForm({ ...seatForm, status: e.target.value })}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
                   >
-                    <option value="available">Available</option>
-                    <option value="maintenance">Maintenance</option>
-                    <option value="reserved">Reserved</option>
+                    <option value="available">{t("Available")}</option>
+                    <option value="maintenance">{t("Maintenance")}</option>
+                    <option value="reserved">{t("Reserved")}</option>
                   </select>
                 </div>
               )}
@@ -1275,13 +1257,11 @@ export default function TeacherHallProvostPage() {
                   checked={seatForm.is_active}
                   onChange={(e) => setSeatForm({ ...seatForm, is_active: e.target.checked })}
                 />
-                Seat is Active
-              </label>
+                {t("Seat is Active")}</label>
 
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
                 <button type="button" onClick={() => setSeatModalOpen(false)} className="px-4 py-2 text-xs text-slate-600 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold cursor-pointer">
                   {submitting ? 'Saving...' : 'Save Seat'}
                 </button>
@@ -1296,21 +1276,21 @@ export default function TeacherHallProvostPage() {
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-xl overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Allocate Seat to Student</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Allocate Seat to Student")}</h3>
               <button type="button" onClick={() => setAllocModalOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <FiX />
               </button>
             </div>
             <form onSubmit={handleAllocateSeat} className="p-5 space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Student *</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Student")}{" *"}</label>
                 <select
                   value={allocForm.student_id}
                   onChange={(e) => setAllocForm({ ...allocForm, student_id: e.target.value })}
                   required
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
                 >
-                  <option value="">Select Unallocated Student</option>
+                  <option value="">{t("Select Unallocated Student")}</option>
                   {eligibleStudents.map((stu: any) => (
                     <option key={stu.id} value={stu.id}>
                       {stu.name} ({stu.registration_no}){stu.gender ? ` — ${stu.gender}` : ''}
@@ -1320,7 +1300,7 @@ export default function TeacherHallProvostPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Available Seat *</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Available Seat")}{" *"}</label>
                 <select
                   value={allocForm.seat_id}
                   onChange={(e) => {
@@ -1334,10 +1314,10 @@ export default function TeacherHallProvostPage() {
                   required
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
                 >
-                  <option value="">Select Available Seat</option>
+                  <option value="">{t("Select Available Seat")}</option>
                   {availableSeats.map((s: any) => (
                     <option key={s.id} value={s.id}>
-                      {s.hall_name} — Room {s.room_number} — {s.seat_number}
+                      {s.hall_name} {"— "}{t("Room")}{' '}{s.room_number} — {s.seat_number}
                     </option>
                   ))}
                 </select>
@@ -1345,7 +1325,7 @@ export default function TeacherHallProvostPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Allocated Date</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Allocated Date")}</label>
                   <input
                     type="date"
                     value={allocForm.allocated_date}
@@ -1367,20 +1347,19 @@ export default function TeacherHallProvostPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Remarks</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Remarks")}</label>
                 <input
                   type="text"
                   value={allocForm.remarks}
                   onChange={(e) => setAllocForm({ ...allocForm, remarks: e.target.value })}
-                  placeholder="Optional remarks..."
+                  placeholder={t("Optional remarks...")}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
                 />
               </div>
 
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
                 <button type="button" onClick={() => setAllocModalOpen(false)} className="px-4 py-2 text-xs text-slate-600 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold cursor-pointer">
                   {submitting ? 'Allocating...' : 'Confirm Allocation'}
                 </button>
@@ -1395,23 +1374,22 @@ export default function TeacherHallProvostPage() {
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-xl space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Vacate {vacateTarget.seat_number} (Room {vacateTarget.room_number})
+              {t("Vacate")}{' '}{vacateTarget.seat_number} {"("}{t("Room")}{' '}{vacateTarget.room_number})
             </h3>
             <p className="text-xs text-slate-500">
-              Vacate <strong>{vacateTarget.student_name}</strong> and mark this seat as available?
+              {t("Vacate")}{' '}<strong>{vacateTarget.student_name}</strong> and mark this seat as available?
             </p>
             <form onSubmit={handleVacateSubmit} className="space-y-3">
               <input
                 type="text"
                 value={vacateReason}
                 onChange={(e) => setVacateReason(e.target.value)}
-                placeholder="Reason for vacating..."
+                placeholder={t("Reason for vacating...")}
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
               />
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setVacateTarget(null)} className="px-4 py-2 text-xs text-slate-600 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold cursor-pointer">
                   {submitting ? 'Processing...' : 'Confirm Vacate'}
                 </button>
@@ -1426,7 +1404,7 @@ export default function TeacherHallProvostPage() {
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-xl space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Transfer {transferTarget.student_name}
+              {t("Transfer")}{' '}{transferTarget.student_name}
             </h3>
             <form onSubmit={handleTransferSubmit} className="space-y-3">
               <select
@@ -1435,17 +1413,16 @@ export default function TeacherHallProvostPage() {
                 required
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
               >
-                <option value="">Select Target Available Seat</option>
+                <option value="">{t("Select Target Available Seat")}</option>
                 {availableSeats.map((s: any) => (
                   <option key={s.id} value={s.id}>
-                    {s.hall_name} — Room {s.room_number} — {s.seat_number}
+                    {s.hall_name} {"— "}{t("Room")}{' '}{s.room_number} — {s.seat_number}
                   </option>
                 ))}
               </select>
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setTransferTarget(null)} className="px-4 py-2 text-xs text-slate-600 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-4 py-2 bg-secondary hover:bg-secondary-dark text-white rounded-xl text-xs font-semibold cursor-pointer">
                   {submitting ? 'Transferring...' : 'Transfer Student'}
                 </button>
@@ -1460,19 +1437,18 @@ export default function TeacherHallProvostPage() {
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-xl space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Reject Application — {reviewTarget.student_name}
+              {t("Reject Application")}{" —"}{' '}{reviewTarget.student_name}
             </h3>
             <textarea
               rows={3}
               value={reviewRemarks}
               onChange={(e) => setReviewRemarks(e.target.value)}
-              placeholder="Optional remarks for the student..."
+              placeholder={t("Optional remarks for the student...")}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
             />
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setReviewTarget(null)} className="px-4 py-2 text-xs text-slate-600 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button
                 type="button"
                 disabled={submitting}

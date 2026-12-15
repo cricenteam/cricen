@@ -5,7 +5,9 @@ import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import useTranslation from 'next-translate/useTranslation';
 const StudentTestimonialPage = () => {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useTenantWebsite();
     const [student, setStudent] = useState<any>(null);
     const [testimonial, setTestimonial] = useState<any>(null);
@@ -93,16 +95,13 @@ const StudentTestimonialPage = () => {
             case 'approved':
             case 'issued':
                 return (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 uppercase tracking-wider">
-            Approved &amp; Issued
-          </span>);
+            {t("Approved & Issued")}</span>);
             case 'rejected':
                 return (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/15 text-primary-dark dark:text-primary-light border border-primary/30 uppercase tracking-wider">
-            Rejected
-          </span>);
+            {t("Rejected")}</span>);
             default:
                 return (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 uppercase tracking-wider">
-            Pending Review
-          </span>);
+            {t("Pending Review")}</span>);
         }
     };
     return (<div className="w-full space-y-4">
@@ -110,19 +109,16 @@ const StudentTestimonialPage = () => {
         <div>
 
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
-            Institutional Certificates &amp; Testimonials
-          </h1>
+            {t("Institutional Certificates & Testimonials")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Apply online for official character testimonials, transfer certificates, or print approved credentials.
-          </p>
+            {t("Apply online for official character testimonials, transfer certificates, or print approved credentials.")}</p>
         </div>
 
         <button type="button" onClick={() => {
             setFeedback(null);
             setModalOpen(true);
         }} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer self-start sm:self-auto">
-          Apply for New Certificate
-        </button>
+          {t("Apply for New Certificate")}</button>
       </div>
 
       {feedback && (<div className={`p-3 rounded-md text-xs font-medium flex items-center justify-between ${feedback.type === 'error'
@@ -130,8 +126,7 @@ const StudentTestimonialPage = () => {
                 : 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'}`}>
           <span>{feedback.text}</span>
           <button type="button" onClick={() => setFeedback(null)} className="cursor-pointer text-slate-500 hover:text-slate-800 text-xs font-semibold">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       {student && (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -142,28 +137,26 @@ const StudentTestimonialPage = () => {
             <div>
               <h2 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">{student.name}</h2>
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                <span>Reg: <strong className="font-mono font-medium text-slate-700 dark:text-slate-300">{student.registration_number}</strong></span>
+                <span>{t("Reg")}{":"}{' '}<strong className="font-mono font-medium text-slate-700 dark:text-slate-300">{student.registration_number}</strong></span>
                 <span>•</span>
-                <span>Class: <strong className="font-medium text-slate-700 dark:text-slate-300">{student.class_name} {student.section_name ? `(${student.section_name})` : ''}</strong></span>
+                <span>{t("Class")}{":"}{' '}<strong className="font-medium text-slate-700 dark:text-slate-300">{student.class_name} {student.section_name ? `(${student.section_name})` : ''}</strong></span>
                 <span>•</span>
-                <span>Roll: <strong className="font-medium text-slate-700 dark:text-slate-300">{student.roll || 'N/A'}</strong></span>
+                <span>{t("Roll")}{":"}{' '}<strong className="font-medium text-slate-700 dark:text-slate-300">{student.roll || 'N/A'}</strong></span>
               </div>
             </div>
           </div>
 
           <div>
             {isProvided ? (<span className="px-2.5 py-1 rounded bg-secondary/10 text-secondary-dark border border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30 text-[10px] font-semibold uppercase tracking-wider">
-                Testimonial Issued
-              </span>) : (<span className="px-2.5 py-1 rounded bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/30 text-[10px] font-semibold uppercase tracking-wider">
-                Pending Approval
-              </span>)}
+                {t("Testimonial Issued")}</span>) : (<span className="px-2.5 py-1 rounded bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/30 text-[10px] font-semibold uppercase tracking-wider">
+                {t("Pending Approval")}</span>)}
           </div>
         </div>)}
 
       {isProvided && testimonial && (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Official Certificate Number</span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t("Official Certificate Number")}</span>
               <p className="text-sm font-semibold text-slate-900 dark:text-white font-mono mt-0.5">{testimonial.testimonial_no}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -185,8 +178,7 @@ const StudentTestimonialPage = () => {
                       setIsExporting(false);
                     }
                   }} className="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                    Download JPEG
-                  </button>
+                    {t("Download JPEG")}</button>
                   <button type="button" disabled={isExporting} onClick={async () => {
                     if (!docRef.current) return;
                     setIsExporting(true);
@@ -200,29 +192,27 @@ const StudentTestimonialPage = () => {
                       setIsExporting(false);
                     }
                   }} className="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                    Download PDF
-                  </button>
+                    {t("Download PDF")}</button>
                 </>
               )}
               <button type="button" onClick={() => window.print()} className="px-3.5 py-1 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer">
-                Print Testimonial
-              </button>
+                {t("Print Testimonial")}</button>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 rounded-md space-y-0.5">
-              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Academic Character Evaluation</span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t("Academic Character Evaluation")}</span>
               <p className="text-xs font-semibold text-slate-900 dark:text-white">{testimonial.academic_character || 'Very Good'}</p>
             </div>
             <div className="p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 rounded-md space-y-0.5">
-              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">General Campus Conduct</span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t("General Campus Conduct")}</span>
               <p className="text-xs font-semibold text-slate-900 dark:text-white">{testimonial.conduct || 'Exemplary'}</p>
             </div>
           </div>
 
           {testimonial.remarks && (<div className="p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 rounded-md space-y-0.5">
-              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Registrar Remarks</span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t("Registrar Remarks")}</span>
               <p className="text-xs text-slate-700 dark:text-slate-300 italic">{testimonial.remarks}</p>
             </div>)}
 
@@ -259,26 +249,25 @@ const StudentTestimonialPage = () => {
       <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden">
         <div className="p-3 sm:p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div>
-            <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">Certificate Application History</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Tracking status of submitted requests</p>
+            <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">{t("Certificate Application History")}</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t("Tracking status of submitted requests")}</p>
           </div>
           <span className="text-xs font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
-            Total: {testimonials.length}
+            {t("Total")}{":"}{' '}{testimonials.length}
           </span>
         </div>
 
         {testimonials.length === 0 ? (<div className="text-center py-10 text-slate-400 font-medium text-xs">
-            No certificate applications have been submitted yet. Click &ldquo;Apply for New Certificate&rdquo; above to begin.
-          </div>) : (<div className="overflow-x-auto">
+            {t("No certificate applications have been submitted yet. Click &ldquo;Apply for New Certificate&rdquo; above to begin.")}</div>) : (<div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
                 <tr>
-                  <th className="py-2.5 px-3">Ref ID</th>
-                  <th className="py-2.5 px-3">Certificate Type</th>
-                  <th className="py-2.5 px-3">Purpose</th>
-                  <th className="py-2.5 px-3">Applied Date</th>
-                  <th className="py-2.5 px-3 text-center">Status</th>
-                  <th className="py-2.5 px-3 text-right">Action</th>
+                  <th className="py-2.5 px-3">{t("Ref ID")}</th>
+                  <th className="py-2.5 px-3">{t("Certificate Type")}</th>
+                  <th className="py-2.5 px-3">{t("Purpose")}</th>
+                  <th className="py-2.5 px-3">{t("Applied Date")}</th>
+                  <th className="py-2.5 px-3 text-center">{t("Status")}</th>
+                  <th className="py-2.5 px-3 text-right">{t("Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -309,8 +298,7 @@ const StudentTestimonialPage = () => {
                             });
                             setIsProvided(true);
                           }} className="px-2.5 py-1 rounded bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 text-xs font-medium transition-colors cursor-pointer">
-                            Preview
-                          </button>) : (<span className="text-slate-400 text-[11px] italic">Processing</span>)}
+                            {t("Preview")}</button>) : (<span className="text-slate-400 text-[11px] italic">{t("Processing")}</span>)}
                       </td>
                     </tr>);
             })}
@@ -322,30 +310,27 @@ const StudentTestimonialPage = () => {
       {modalOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-slate-900 rounded-md max-w-lg w-full p-5 shadow-lg border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">Apply for Institutional Certificate</h3>
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{t("Apply for Institutional Certificate")}</h3>
               <button type="button" onClick={() => setModalOpen(false)} className="px-2 py-0.5 rounded text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
-                Close
-              </button>
+                {t("Close")}</button>
             </div>
 
             <form onSubmit={handleApplySubmit} className="space-y-3">
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Certificate Type *
-                </label>
+                  {t("Certificate Type")}{" *"}</label>
                 <select value={certificateType} onChange={(e: any) => setCertificateType(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                  <option value="Character Certificate">Character Certificate</option>
-                  <option value="Academic Testimonial">Academic Testimonial</option>
+                  <option value="Character Certificate">{t("Character Certificate")}</option>
+                  <option value="Academic Testimonial">{t("Academic Testimonial")}</option>
                   <option value="Transfer Certificate (TC)">Transfer Certificate (TC)</option>
-                  <option value="Bonafide Student Certificate">Bonafide Student Certificate</option>
-                  <option value="Course Completion Certificate">Course Completion Certificate</option>
+                  <option value="Bonafide Student Certificate">{t("Bonafide Student Certificate")}</option>
+                  <option value="Course Completion Certificate">{t("Course Completion Certificate")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Application Purpose *
-                </label>
+                  {t("Application Purpose")}{" *"}</label>
                 <textarea rows={3} required value={purpose} onChange={(e: any) => setPurpose(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
               </div>
 
@@ -366,8 +351,7 @@ const StudentTestimonialPage = () => {
 
               <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onClick={() => setModalOpen(false)} className="px-3.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition-colors shadow-xs cursor-pointer disabled:opacity-50">
                   {submitting ? 'Submitting...' : 'Submit Request'}
                 </button>

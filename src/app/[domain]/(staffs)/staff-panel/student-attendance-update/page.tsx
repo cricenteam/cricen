@@ -4,7 +4,9 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 export default function StudentAttendanceUpdatePage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<any>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
@@ -92,27 +94,24 @@ export default function StudentAttendanceUpdatePage() {
     };
     const extraDateFilter = (<div>
       <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-        Target Date *
-      </label>
+        {t("Target Date")}{" *"}</label>
       <input type="date" value={targetDate} onChange={(e: any) => setTargetDate(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
     </div>);
     return (<div className="w-full space-y-4">
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
         <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Modify &amp; Update Student Attendance
-        </h1>
+          {t("Modify & Update Student Attendance")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Filter by session, class, and section to edit past attendance entries and rectify absent or late marks.
-        </p>
+          {t("Filter by session, class, and section to edit past attendance entries and rectify absent or late marks.")}</p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraDateFilter} submitLabel="Load Log for Date" title="Filter Attendance Log" description="Select session, class, section, and date to modify attendance"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraDateFilter} submitLabel="Load Log for Date" title={t("Filter Attendance Log")} description="Select session, class, section, and date to modify attendance"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState icon="✏️" title="Filter by Session, Class & Section to Update Attendance" description="Please select Academic Session, Class, Section, and Target Date above, then click 'Load Log for Date' to edit attendance records."/>) : (<div className="space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState icon="✏️" title={t("Filter by Session, Class & Section to Update Attendance")} description="Please select Academic Session, Class, Section, and Target Date above, then click 'Load Log for Date' to edit attendance records."/>) : (<div className="space-y-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="font-semibold text-slate-900 dark:text-white">
-                Log for {targetDate}:
+                {t("Log for")}{' '}{targetDate}:
               </span>
               <span className="text-slate-500">
                 {attendanceRecords.length} student records found in {filterInfo?.className} ({filterInfo?.sectionName})
@@ -126,16 +125,15 @@ export default function StudentAttendanceUpdatePage() {
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-3">
             {attendanceRecords.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400">
-                No attendance entries found for this class and date.
-              </div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+                {t("No attendance entries found for this class and date.")}</div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
                 <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                   <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
                     <tr>
-                      <th className="px-3 py-2.5">Roll No</th>
-                      <th className="px-3 py-2.5">Reg No</th>
-                      <th className="px-3 py-2.5">Student Name</th>
-                      <th className="px-3 py-2.5 text-center">Status</th>
-                      <th className="px-3 py-2.5">Remark</th>
+                      <th className="px-3 py-2.5">{t("Roll No")}</th>
+                      <th className="px-3 py-2.5">{t("Reg No")}</th>
+                      <th className="px-3 py-2.5">{t("Student Name")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("Status")}</th>
+                      <th className="px-3 py-2.5">{t("Remark")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -147,7 +145,7 @@ export default function StudentAttendanceUpdatePage() {
                           {r.registration_no}
                         </td>
                         <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
-                          {r.name || <span className="text-slate-400 italic">Unnamed</span>}
+                          {r.name || <span className="text-slate-400 italic">{t("Unnamed")}</span>}
                         </td>
                         <td className="px-3 py-2 text-center">
                           <select value={r.status} onChange={(e: any) => updateStudentStatus(r.student_id, e.target.value)} className={`text-xs px-2 py-1 rounded border font-semibold cursor-pointer outline-none ${r.status === 'present'
@@ -157,10 +155,10 @@ export default function StudentAttendanceUpdatePage() {
                             : r.status === 'late'
                                 ? 'bg-amber-50 text-amber-700 border-amber-300 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
                                 : 'bg-blue-50 text-blue-700 border-blue-300 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800'}`}>
-                            <option value="present">Present</option>
-                            <option value="absent">Absent</option>
-                            <option value="late">Late</option>
-                            <option value="leave">Leave</option>
+                            <option value="present">{t("Present")}</option>
+                            <option value="absent">{t("Absent")}</option>
+                            <option value="late">{t("Late")}</option>
+                            <option value="leave">{t("Leave")}</option>
                           </select>
                         </td>
                         <td className="px-3 py-2">

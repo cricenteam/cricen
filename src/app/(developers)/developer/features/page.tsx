@@ -3,7 +3,9 @@ import { useState, useEffect, useContext, useMemo } from 'react';
 import { Context } from 'src/component/helper/Context';
 import FeatureForm from 'src/component/marketing/developer/forms/FeatureForm';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function AdminFeaturesPage() {
+  const { t } = useTranslation('common');
     const { user } = useContext<any>(Context) || {};
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
     const isAdminUser = Boolean(permissions.includes('features'));
@@ -115,49 +117,44 @@ export default function AdminFeaturesPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-              Platform Features
-            </h1>
+              {t("Platform Features")}</h1>
 
             {!isAdminUser && (<span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
-                Read-Only
-              </span>)}
+                {t("Read-Only")}</span>)}
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Catalog of modular builder capabilities that can be bundled into platform packages and tiers.
-          </p>
+            {t("Catalog of modular builder capabilities that can be bundled into platform packages and tiers.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button type="button" onClick={fetchFeatures} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
-            Refresh
-          </button>
+            {t("Refresh")}</button>
           {isAdminUser ? (<button type="button" onClick={handleCreateClick} className={`px-3 py-1.5 rounded text-xs font-medium transition-colors cursor-pointer ${showForm && !editingFeature
                 ? 'border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
                 : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900'}`}>
               {showForm && !editingFeature ? 'Hide Form' : 'Add Feature'}
             </button>) : (<div className="px-3 py-1.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs font-medium">
-              Admin Role Required
-            </div>)}
+              {t("Admin Role Required")}</div>)}
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">Total Features</div>
+          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Total Features")}</div>
           <div className="text-base font-semibold text-slate-900 dark:text-white mt-1">{totalFeatures}</div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Platform capabilities defined</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{t("Platform capabilities defined")}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">Bundled In Packages</div>
+          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Bundled In Packages")}</div>
           <div className="text-base font-semibold text-primary dark:text-primary mt-1">{linkedFeatures}</div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Attached to active packages</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{t("Attached to active packages")}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">Standalone Features</div>
+          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Standalone Features")}</div>
           <div className="text-base font-semibold text-primary dark:text-primary mt-1">{standaloneFeatures}</div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Ready to attach to packages</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{t("Ready to attach to packages")}</p>
         </div>
       </div>
 
@@ -179,21 +176,20 @@ export default function AdminFeaturesPage() {
             <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-slate-800"/>
           </div>
           <div className="text-xs text-slate-500 font-medium">
-            Showing {filtered.length} of {features.length} records
-          </div>
+            {t("Showing")}{' '}{filtered.length} {t("of")}{' '}{features.length} {t("records")}</div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
-                <th className="pb-2 whitespace-nowrap">ID</th>
-                <th className="pb-2 whitespace-nowrap">Feature Name</th>
-                <th className="pb-2 whitespace-nowrap">Key Identifier</th>
-                <th className="pb-2 whitespace-nowrap">Packages Linked</th>
-                <th className="pb-2 whitespace-nowrap">Description</th>
-                <th className="pb-2 whitespace-nowrap">Created</th>
-                <th className="pb-2 text-right whitespace-nowrap">Actions</th>
+                <th className="pb-2 whitespace-nowrap">{t("ID")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Feature Name")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Key Identifier")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Packages Linked")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Description")}</th>
+                <th className="pb-2 whitespace-nowrap">{t("Created")}</th>
+                <th className="pb-2 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -203,8 +199,7 @@ export default function AdminFeaturesPage() {
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
                   <td colSpan={7} className="py-12 text-center text-slate-400 text-xs font-normal">
-                    No features found matching your search.
-                  </td>
+                    {t("No features found matching your search.")}</td>
                 </tr>) : (filtered.map((feat: any) => (<tr key={feat.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="py-2.5 font-mono font-medium text-slate-400">#{feat.id}</td>
 
@@ -222,8 +217,7 @@ export default function AdminFeaturesPage() {
                       {Number(feat.packages_count || 0) > 0 ? (<span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-medium bg-primary/10 text-primary border border-primary/25">
                           {feat.packages_count} {feat.packages_count === 1 ? 'Package' : 'Packages'}
                         </span>) : (<span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
-                          Unassigned
-                        </span>)}
+                          {t("Unassigned")}</span>)}
                     </td>
 
                     <td className="py-2.5 text-slate-600 dark:text-slate-400 max-w-sm">
@@ -237,13 +231,11 @@ export default function AdminFeaturesPage() {
                     <td className="py-2.5 text-right whitespace-nowrap">
                       {isAdminUser ? (<div className="inline-flex items-center gap-1.5">
                           <button type="button" onClick={() => handleEditClick(feat)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer">
-                            Edit
-                          </button>
+                            {t("Edit")}</button>
 
-                          {confirmInlineDeleteKey === ("handleDelete:" + String(feat.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(feat.id, feat.name); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(feat.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer">
-                            Delete
-                          </button>)}
-                        </div>) : (<span className="text-[11px] text-slate-400 italic">View Only</span>)}
+                          {confirmInlineDeleteKey === ("handleDelete:" + String(feat.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(feat.id, feat.name); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(feat.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer">
+                            {t("Delete")}</button>)}
+                        </div>) : (<span className="text-[11px] text-slate-400 italic">{t("View Only")}</span>)}
                     </td>
                   </tr>)))}
             </tbody>

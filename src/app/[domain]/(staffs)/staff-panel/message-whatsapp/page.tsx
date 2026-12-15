@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { FiSearch, FiSend, FiRefreshCw, FiCheck, FiCheckCircle, FiAlertCircle, FiTrash2, FiExternalLink, FiUser, FiPhone } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
+import useTranslation from 'next-translate/useTranslation';
 export default function MessageWhatsappPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
     const [loading, setLoading] = useState<any>(true);
@@ -219,25 +221,23 @@ export default function MessageWhatsappPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <FaWhatsapp className="text-emerald-600" size={18}/> WhatsApp Cloud API
-          </h1>
+            <FaWhatsapp className="text-emerald-600" size={18}/> {t("WhatsApp Cloud API")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Direct institutional WhatsApp messages, admission queries, and automated student notifications.
-          </p>
+            {t("Direct institutional WhatsApp messages, admission queries, and automated student notifications.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 text-xs font-medium px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-            <span>{stats.totalThreads} Chats</span>
+            <span>{stats.totalThreads} {t("Chats")}</span>
             <span className="text-slate-300 dark:text-slate-600">•</span>
-            <span className="text-emerald-600 dark:text-emerald-400">{stats.openThreads} Open</span>
+            <span className="text-emerald-600 dark:text-emerald-400">{stats.openThreads} {t("Open")}</span>
             {stats.totalUnread > 0 && (<>
                 <span className="text-slate-300 dark:text-slate-600">•</span>
-                <span className="text-emerald-600 font-semibold">{stats.totalUnread} Unread</span>
+                <span className="text-emerald-600 font-semibold">{stats.totalUnread} {t("Unread")}</span>
               </>)}
           </div>
 
-          <button onClick={fetchConversations} disabled={loading} className="p-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer disabled:opacity-50" title="Refresh Conversations">
+          <button onClick={fetchConversations} disabled={loading} className="p-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer disabled:opacity-50" title={t("Refresh Conversations")}>
             <FiRefreshCw className={loading ? 'animate-spin' : ''} size={14}/>
           </button>
         </div>
@@ -247,19 +247,18 @@ export default function MessageWhatsappPage() {
           <div className="flex items-center gap-2">
             <FiAlertCircle className="text-emerald-600 shrink-0" size={16}/>
             <span>
-              <strong>Notice:</strong> <code className="font-mono bg-emerald-100 dark:bg-emerald-900/60 px-1 rounded">WHATSAPP_PHONE_NUMBER_ID</code> or <code className="font-mono bg-emerald-100 dark:bg-emerald-900/60 px-1 rounded">META_PAGE_ACCESS_TOKEN</code> is missing for this website.
+              <strong>{t("Notice")}{":"}</strong> <code className="font-mono bg-emerald-100 dark:bg-emerald-900/60 px-1 rounded">WHATSAPP_PHONE_NUMBER_ID</code> {t("or")}{' '}<code className="font-mono bg-emerald-100 dark:bg-emerald-900/60 px-1 rounded">META_PAGE_ACCESS_TOKEN</code> is missing for this website.
             </span>
           </div>
           <Link href="/staff-panel/configure-meta" className="px-2.5 py-1 rounded text-[11px] font-medium bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 flex items-center gap-1 transition">
-            Configure in Meta Settings <FiExternalLink />
+            {t("Configure in Meta Settings")}{' '}<FiExternalLink />
           </Link>
         </div>)}
 
       {actionError && (<div className="p-2.5 rounded text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 flex items-center justify-between">
           <span>{actionError}</span>
           <button onClick={() => setActionError(null)} className="text-xs text-rose-500 hover:underline">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[560px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
@@ -282,8 +281,8 @@ export default function MessageWhatsappPage() {
           <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60 max-h-[500px]">
             {filteredConversations.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400 dark:text-slate-500">
                 <FaWhatsapp className="mx-auto mb-2 text-slate-300 dark:text-slate-700" size={24}/>
-                <p>No WhatsApp conversations.</p>
-                <p className="text-[11px] text-slate-400 mt-1">Inbound messages from parents and students will appear here.</p>
+                <p>{t("No WhatsApp conversations.")}</p>
+                <p className="text-[11px] text-slate-400 mt-1">{t("Inbound messages from parents and students will appear here.")}</p>
               </div>) : (filteredConversations.map((conv: any) => {
             const isSelected = selectedConv?.id === conv.id;
             return (<div key={conv.id} onClick={() => setSelectedConv(conv)} className={`p-3 cursor-pointer transition ${isSelected
@@ -335,19 +334,19 @@ export default function MessageWhatsappPage() {
                         </span>)}
                     </h2>
                     <p className="text-[10px] text-slate-400">
-                      Channel: WhatsApp Cloud API • Status: {selectedConv.status || 'OPEN'}
+                      {t("Channel: WhatsApp Cloud API • Status")}{":"}{' '}{selectedConv.status || 'OPEN'}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <select value={selectedConv.status || 'OPEN'} onChange={(e: any) => handleUpdateStatus(selectedConv.id, e.target.value)} className="text-xs px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer">
-                    <option value="OPEN">Open</option>
-                    <option value="RESOLVED">Resolved</option>
-                    <option value="SPAM">Spam</option>
+                    <option value="OPEN">{t("Open")}</option>
+                    <option value="RESOLVED">{t("Resolved")}</option>
+                    <option value="SPAM">{t("Spam")}</option>
                   </select>
 
-                  <button onClick={() => handleDeleteConversation(selectedConv.id)} className="p-1.5 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer" title="Delete Conversation">
+                  <button onClick={() => handleDeleteConversation(selectedConv.id)} className="p-1.5 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer" title={t("Delete Conversation")}>
                     <FiTrash2 size={14}/>
                   </button>
                 </div>
@@ -357,8 +356,7 @@ export default function MessageWhatsappPage() {
                 {messagesLoading ? (<div className="py-12 flex justify-center items-center">
                     <div className="loader loader-sm"/>
                   </div>) : messages.length === 0 ? (<div className="py-12 text-center text-xs text-slate-400">
-                    No messages in this chat.
-                  </div>) : (messages.map((msg: any) => {
+                    {t("No messages in this chat.")}</div>) : (messages.map((msg: any) => {
                 const isStaff = msg.sender_type === 'STAFF';
                 return (<div key={msg.id} className={`flex flex-col ${isStaff ? 'items-end' : 'items-start'}`}>
                         <div className={`max-w-[75%] rounded-lg px-3 py-2 text-xs leading-relaxed ${isStaff
@@ -373,7 +371,7 @@ export default function MessageWhatsappPage() {
                         : ''}
                           </span>
                           {isStaff && (<span>
-                              {msg.delivery_status === 'SENT' ? (<FiCheckCircle className="text-emerald-500 inline" size={10}/>) : msg.delivery_status === 'SENDING' ? (<span className="text-amber-500 text-[9px]">sending...</span>) : msg.delivery_status === 'FAILED' ? (<span className="text-rose-500 text-[9px]" title={msg.error_message}>failed</span>) : (<FiCheck className="inline" size={10}/>)}
+                              {msg.delivery_status === 'SENT' ? (<FiCheckCircle className="text-emerald-500 inline" size={10}/>) : msg.delivery_status === 'SENDING' ? (<span className="text-amber-500 text-[9px]">{t("sending...")}</span>) : msg.delivery_status === 'FAILED' ? (<span className="text-rose-500 text-[9px]" title={msg.error_message}>{t("failed")}</span>) : (<FiCheck className="inline" size={10}/>)}
                             </span>)}
                         </div>
                       </div>);
@@ -396,10 +394,9 @@ export default function MessageWhatsappPage() {
               </div>
             </>) : (<div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-400">
               <FaWhatsapp size={36} className="text-slate-200 dark:text-slate-800 mb-2"/>
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Select a WhatsApp Conversation</p>
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">{t("Select a WhatsApp Conversation")}</p>
               <p className="text-xs text-slate-400 max-w-sm mt-1">
-                Choose a parent or student inquiry from the left to read messages and send direct responses.
-              </p>
+                {t("Choose a parent or student inquiry from the left to read messages and send direct responses.")}</p>
             </div>)}
         </div>
       </div>

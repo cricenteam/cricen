@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { Context } from 'src/component/helper/Context';
+import useTranslation from 'next-translate/useTranslation';
 
 const CURRENCY_OPTIONS = [
   { code: 'BDT', symbol: '৳', label: 'BDT (৳)' },
@@ -24,6 +25,7 @@ function formatStorageLimit(mb: number) {
 }
 
 function CheckoutContent() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const context = useContext<any>(Context) || {};
   const contextCurrency = context.currency;
@@ -262,10 +264,9 @@ function CheckoutContent() {
             href={creator?.id ? `/creator/${creator.id}` : '/packages'}
             className="text-sm font-semibold text-slate-900"
           >
-            Studio
-          </Link>
+            {t("Studio")}</Link>
           <span className="text-slate-300">/</span>
-          <span className="text-xs font-medium text-slate-600">Checkout</span>
+          <span className="text-xs font-medium text-slate-600">{t("Checkout")}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -273,15 +274,13 @@ function CheckoutContent() {
             href="/packages"
             className="px-2.5 py-1 rounded border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
           >
-            Browse Packages
-          </Link>
+            {t("Browse Packages")}</Link>
           {creator?.id && (
             <Link
               href={`/creator/${creator.id}`}
               className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors"
             >
-              Creator Panel
-            </Link>
+              {t("Creator Panel")}</Link>
           )}
         </div>
       </nav>
@@ -290,41 +289,36 @@ function CheckoutContent() {
         {!creator ? (
           <div className="bg-white border border-slate-200 rounded p-6 max-w-md mx-auto mt-8 text-center space-y-4">
             <div className="space-y-1">
-              <h1 className="text-base font-semibold text-slate-900">Sign In to Continue</h1>
+              <h1 className="text-base font-semibold text-slate-900">{t("Sign In to Continue")}</h1>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Sign in with your creator account to review your saved plan and complete checkout.
-              </p>
+                {t("Sign in with your creator account to review your saved plan and complete checkout.")}</p>
             </div>
             <div className="flex flex-col gap-2">
               <Link
                 href={`/creator/login?redirect=${encodeURIComponent('/creator/checkout')}`}
                 className="w-full py-2 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-center transition-colors"
               >
-                Sign In to Creator Studio &rarr;
-              </Link>
+                {t("Sign In to Creator Studio")}{" →"}</Link>
               <Link
                 href="/creator/register"
                 className="w-full py-2 px-4 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-center transition-colors"
               >
-                Create Account
-              </Link>
+                {t("Create Account")}</Link>
             </div>
           </div>
         ) : wishlistPackages.length === 0 ? (
           <div className="space-y-4">
             <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h1 className="text-base font-semibold text-slate-900">Plan Checkout</h1>
+                <h1 className="text-base font-semibold text-slate-900">{t("Plan Checkout")}</h1>
                 <p className="text-slate-500 text-xs mt-0.5">
-                  Select an institutional package to start your subscription.
-                </p>
+                  {t("Select an institutional package to start your subscription.")}</p>
               </div>
               <Link
                 href={`/creator/${creator.id}/payments`}
                 className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium self-start sm:self-auto"
               >
-                View Invoices
-              </Link>
+                {t("View Invoices")}</Link>
             </div>
 
             {error && (
@@ -334,23 +328,20 @@ function CheckoutContent() {
             )}
 
             <div className="bg-white border border-slate-200 rounded p-8 text-center space-y-3">
-              <h2 className="text-sm font-semibold text-slate-900">No Package Selected Yet</h2>
+              <h2 className="text-sm font-semibold text-slate-900">{t("No Package Selected Yet")}</h2>
               <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                Your saved plan selection is empty. Browse our subscription packages and add a plan to your wishlist to proceed with checkout.
-              </p>
+                {t("Your saved plan selection is empty. Browse our subscription packages and add a plan to your wishlist to proceed with checkout.")}</p>
               <div className="pt-1 flex items-center justify-center gap-2">
                 <Link
                   href="/packages"
                   className="px-4 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium transition-colors"
                 >
-                  Browse Packages &rarr;
-                </Link>
+                  {t("Browse Packages")}{" →"}</Link>
                 <Link
                   href={`/creator/${creator.id}`}
                   className="px-4 py-2 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
                 >
-                  Back to Panel
-                </Link>
+                  {t("Back to Panel")}</Link>
               </div>
             </div>
           </div>
@@ -361,8 +352,7 @@ function CheckoutContent() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-base font-semibold text-slate-900">
-                    Subscription Checkout
-                  </h1>
+                    {t("Subscription Checkout")}</h1>
                   <span
                     className={`px-2 py-0.5 rounded border text-[10px] font-medium ${
                       merchantConfigured
@@ -374,8 +364,7 @@ function CheckoutContent() {
                   </span>
                 </div>
                 <p className="text-slate-500 text-xs mt-0.5">
-                  Review your selected plan, choose billing cycle and currency, and proceed to payment.
-                </p>
+                  {t("Review your selected plan, choose billing cycle and currency, and proceed to payment.")}</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -383,14 +372,12 @@ function CheckoutContent() {
                   href="/packages"
                   className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
                 >
-                  Change Plan
-                </Link>
+                  {t("Change Plan")}</Link>
                 <Link
                   href={`/creator/${creator.id}/payments`}
                   className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
                 >
-                  Past Invoices
-                </Link>
+                  {t("Past Invoices")}</Link>
               </div>
             </div>
 
@@ -406,10 +393,9 @@ function CheckoutContent() {
                 {/* Selected Plan Card */}
                 <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <h2 className="text-sm font-semibold text-slate-900">Selected Package</h2>
+                    <h2 className="text-sm font-semibold text-slate-900">{t("Selected Package")}</h2>
                     <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700">
-                      1 Website Slot Included
-                    </span>
+                      {t("1 Website Slot Included")}</span>
                   </div>
 
                   <div className="space-y-2.5">
@@ -446,8 +432,7 @@ function CheckoutContent() {
                                   </span>
                                   {pkg.is_popular && (
                                     <span className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-medium">
-                                      Popular
-                                    </span>
+                                      {t("Popular")}</span>
                                   )}
                                 </div>
                                 <p className="text-[11px] text-slate-500">
@@ -461,32 +446,29 @@ function CheckoutContent() {
                                 {currencySymbol}{itemPrice.toLocaleString()} {activeCurrency}
                               </span>
                               <span className="block text-[10px] text-slate-500">
-                                per {isYearly ? 'year (12 months)' : 'month (30 days)'}
+                                {t("per")}{' '}{isYearly ? 'year (12 months)' : 'month (30 days)'}
                               </span>
                             </div>
                           </div>
 
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 mt-3 border-t border-slate-200/80 text-[11px]">
                             <div>
-                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">Students</span>
+                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Students")}</span>
                               <span className="font-mono font-medium text-slate-800">
-                                {Number(pkg.max_students ?? 0).toLocaleString()} Max
-                              </span>
+                                {Number(pkg.max_students ?? 0).toLocaleString()} {t("Max")}</span>
                             </div>
                             <div>
-                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">Teachers</span>
+                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Teachers")}</span>
                               <span className="font-mono font-medium text-slate-800">
-                                {Number(pkg.max_teachers ?? 0).toLocaleString()} Max
-                              </span>
+                                {Number(pkg.max_teachers ?? 0).toLocaleString()} {t("Max")}</span>
                             </div>
                             <div>
-                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">Staff</span>
+                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Staff")}</span>
                               <span className="font-mono font-medium text-slate-800">
-                                {Number(pkg.max_staff ?? 0).toLocaleString()} Max
-                              </span>
+                                {Number(pkg.max_staff ?? 0).toLocaleString()} {t("Max")}</span>
                             </div>
                             <div>
-                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">Storage</span>
+                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Storage")}</span>
                               <span className="font-mono font-medium text-slate-800">
                                 {formatStorageLimit(Number(pkg.max_storage_mb ?? 5120))}
                               </span>
@@ -501,14 +483,13 @@ function CheckoutContent() {
                 {/* Billing Cycle & Currency */}
                 <div className="bg-white border border-slate-200 rounded p-4 space-y-4">
                   <div className="border-b border-slate-100 pb-2">
-                    <h2 className="text-sm font-semibold text-slate-900">Billing Preferences</h2>
+                    <h2 className="text-sm font-semibold text-slate-900">{t("Billing Preferences")}</h2>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <label className="block text-[11px] font-medium text-slate-700">
-                        Billing Cycle
-                      </label>
+                        {t("Billing Cycle")}</label>
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
@@ -519,8 +500,8 @@ function CheckoutContent() {
                               : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                           }`}
                         >
-                          <span className="block text-xs">Monthly</span>
-                          <span className="block text-[10px] text-slate-500 mt-0.5 font-normal">30 Days Term</span>
+                          <span className="block text-xs">{t("Monthly")}</span>
+                          <span className="block text-[10px] text-slate-500 mt-0.5 font-normal">{t("30 Days Term")}</span>
                         </button>
                         <button
                           type="button"
@@ -531,21 +512,20 @@ function CheckoutContent() {
                               : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                           }`}
                         >
-                          <span className="block text-xs">Yearly</span>
-                          <span className="block text-[10px] text-slate-500 mt-0.5 font-normal">365 Days Term</span>
+                          <span className="block text-xs">{t("Yearly")}</span>
+                          <span className="block text-[10px] text-slate-500 mt-0.5 font-normal">{t("365 Days Term")}</span>
                         </button>
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
                       <label className="block text-[11px] font-medium text-slate-700">
-                        Billing Currency
-                      </label>
+                        {t("Billing Currency")}</label>
                       <div className="p-2.5 rounded border border-slate-200 bg-slate-50 flex items-center justify-between">
                         <span className="font-mono font-semibold text-slate-900">
                           BDT (৳)
                         </span>
-                        <span className="text-[10px] text-slate-500">Bangladeshi Taka</span>
+                        <span className="text-[10px] text-slate-500">{t("Bangladeshi Taka")}</span>
                       </div>
                     </div>
                   </div>
@@ -554,11 +534,10 @@ function CheckoutContent() {
                 {/* Promo Code */}
                 <div className="bg-white border border-slate-200 rounded p-4 space-y-2.5">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <h2 className="text-sm font-semibold text-slate-900">Promo Code</h2>
+                    <h2 className="text-sm font-semibold text-slate-900">{t("Promo Code")}</h2>
                     {appliedPromo && (
                       <span className="px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-medium">
-                        {appliedPromo.discount_percentage}% Discount Applied
-                      </span>
+                        {appliedPromo.discount_percentage}{"% "}{t("Discount Applied")}</span>
                     )}
                   </div>
 
@@ -567,8 +546,8 @@ function CheckoutContent() {
                       <div className="flex items-center gap-2">
                         <input
                           type="text"
-                          aria-label="Promo code"
-                          placeholder="Enter promo code (optional)"
+                          aria-label={t("Promo code")}
+                          placeholder={t("Enter promo code (optional)")}
                           value={promoInput}
                           onChange={(e) => {
                             setPromoInput(e.target.value);
@@ -594,16 +573,14 @@ function CheckoutContent() {
                       <div>
                         <span className="font-mono font-semibold">{appliedPromo.code}</span>
                         <span className="text-[11px] text-primary block">
-                          {appliedPromo.name} ({appliedPromo.discount_percentage}% off)
-                        </span>
+                          {appliedPromo.name} ({appliedPromo.discount_percentage}{"% "}{t("off")}{")"}</span>
                       </div>
                       <button
                         type="button"
                         onClick={handleRemovePromo}
                         className="px-2.5 py-1 rounded border border-primary/30 bg-white text-primary hover:bg-secondary/10 hover:text-secondary hover:border-secondary/30 text-[11px] font-medium cursor-pointer transition-colors"
                       >
-                        Remove
-                      </button>
+                        {t("Remove")}</button>
                     </div>
                   )}
 
@@ -616,29 +593,29 @@ function CheckoutContent() {
               {/* Right Column: Order Summary & Checkout Action */}
               <div className="bg-white border border-slate-200 rounded p-4 space-y-4">
                 <div className="border-b border-slate-100 pb-2">
-                  <h2 className="text-sm font-semibold text-slate-900">Order Summary</h2>
-                  <p className="text-[11px] text-slate-500">Invoice preview before payment</p>
+                  <h2 className="text-sm font-semibold text-slate-900">{t("Order Summary")}</h2>
+                  <p className="text-[11px] text-slate-500">{t("Invoice preview before payment")}</p>
                 </div>
 
                 <div className="p-3 rounded bg-slate-50 border border-slate-200/80 space-y-2">
                   <div className="flex justify-between text-slate-600">
-                    <span>Account</span>
+                    <span>{t("Account")}</span>
                     <span className="font-medium text-slate-900 truncate max-w-[160px]">
                       {creator.email}
                     </span>
                   </div>
                   <div className="flex justify-between text-slate-600">
-                    <span>Package</span>
+                    <span>{t("Package")}</span>
                     <span className="font-medium text-slate-900">{selectedPkg?.name || 'Standard'}</span>
                   </div>
                   <div className="flex justify-between text-slate-600">
-                    <span>Term</span>
+                    <span>{t("Term")}</span>
                     <span className="font-medium text-slate-900 capitalize">
                       {isYearly ? 'Yearly (365 days)' : 'Monthly (30 days)'}
                     </span>
                   </div>
                   <div className="flex justify-between text-slate-600">
-                    <span>Subtotal</span>
+                    <span>{t("Subtotal")}</span>
                     <span className="font-mono font-medium text-slate-900">
                       {currencySymbol}{baseAmount.toLocaleString()} {activeCurrency}
                     </span>
@@ -654,7 +631,7 @@ function CheckoutContent() {
                   )}
 
                   <div className="border-t border-slate-200 pt-2 flex justify-between items-baseline font-semibold text-slate-900">
-                    <span>Total Payable</span>
+                    <span>{t("Total Payable")}</span>
                     <span className="text-base font-mono">
                       {currencySymbol}{finalAmount.toLocaleString()} {activeCurrency}
                     </span>
@@ -665,11 +642,9 @@ function CheckoutContent() {
                   <div className="p-3.5 rounded bg-secondary/5 border border-secondary/30 space-y-2.5">
                     <div className="space-y-1">
                       <h3 className="text-xs font-semibold text-slate-900">
-                        Online Merchant Not Set Up
-                      </h3>
+                        {t("Online Merchant Not Set Up")}</h3>
                       <p className="text-[11px] text-slate-600 leading-relaxed">
-                        Direct online gateway checkout is currently offline. Save your invoice and contact the Support Panel so our team can assist with payment and activation.
-                      </p>
+                        {t("Direct online gateway checkout is currently offline. Save your invoice and contact the Support Panel so our team can assist with payment and activation.")}</p>
                     </div>
                     <div className="flex flex-col gap-2">
                       <button
@@ -683,8 +658,7 @@ function CheckoutContent() {
                         href={`/creator/${creator.id}/tickets?subject=${encodeURIComponent(`Subscription Payment Inquiry - ${selectedPkg?.name || 'Package'}`)}`}
                         className="w-full py-2 px-4 rounded border border-primary text-primary hover:bg-primary/5 font-medium text-xs text-center transition-colors"
                       >
-                        Contact Support Panel Directly &rarr;
-                      </Link>
+                        {t("Contact Support Panel Directly")}{" →"}</Link>
                     </div>
                   </div>
                 ) : (
@@ -697,8 +671,7 @@ function CheckoutContent() {
                       {loading ? 'Preparing Checkout...' : 'Proceed to Payment →'}
                     </button>
                     <p className="text-[11px] text-slate-500 text-center leading-relaxed">
-                      Supports bKash, Nagad, Rocket, Visa, Mastercard, and Internet Banking.
-                    </p>
+                      {t("Supports bKash, Nagad, Rocket, Visa, Mastercard, and Internet Banking.")}</p>
                   </div>
                 )}
               </div>

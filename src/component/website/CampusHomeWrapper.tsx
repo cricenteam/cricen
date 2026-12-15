@@ -5,7 +5,9 @@ import { usePathname } from 'next/navigation';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { isHomePathAllowed, stripTenantPrefixFromPath } from 'src/lib/modules/homeModuleAccess';
 import CampusMaintenanceScreen from './CampusMaintenanceScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function CampusHomeWrapper({ children }: any) {
+  const { t } = useTranslation('common');
     const { website, tenantUrl, slug } = useTenantWebsite();
     const pathname = usePathname();
     const tenantSlug = slug || website?.slug || website?.subdomain || '';
@@ -37,15 +39,13 @@ export default function CampusHomeWrapper({ children }: any) {
             </svg>
           </div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            Feature Not Available
-          </h2>
+            {t("Feature Not Available")}</h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             {moduleName} is not included in this institution&apos;s current subscription package ({website?.package?.name || 'Current Plan'}).
           </p>
           <div className="pt-2">
             <Link href={tenantUrl('/')} className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-medium text-xs transition-colors">
-              Return to Campus Homepage
-            </Link>
+              {t("Return to Campus Homepage")}</Link>
           </div>
         </div>
       </div>);

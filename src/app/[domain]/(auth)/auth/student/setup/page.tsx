@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEFAULT_CONFIG = {
     use_department: false,
@@ -26,6 +27,7 @@ const DEFAULT_CONFIG = {
 };
 
 function StudentSetupContent() {
+  const { t } = useTranslation('common');
     const searchParams = useSearchParams();
     const { getApiEndpoint, tenantUrl } = useTenantWebsite();
     const urlToken = searchParams.get('token') || '';
@@ -583,36 +585,31 @@ function StudentSetupContent() {
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 gap-2">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Student Account Setup Workstation
-          </h1>
+            {t("Student Account Setup Workstation")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Verify your registration record, confirm your email, and initialize your student portal account.
-          </p>
+            {t("Verify your registration record, confirm your email, and initialize your student portal account.")}</p>
         </div>
         <div className="flex items-center gap-2">
           <Link href={tenantUrl('/auth/student/login')} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-            Existing Student Login
-          </Link>
+            {t("Existing Student Login")}</Link>
         </div>
       </div>
 
       {loadingInit && (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-6 text-center text-xs text-slate-500">
-          Loading student setup configuration...
-        </div>)}
+          {t("Loading student setup configuration...")}</div>)}
 
       {!loadingInit && alreadyCompletedStudent && (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-6 space-y-4">
           <div className="space-y-1">
 
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Your student portal account is already active
-            </h2>
+              {t("Your student portal account is already active")}</h2>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Registration number <strong className="font-mono">{alreadyCompletedStudent.registration_no}</strong> has already completed account setup. Please sign in to the student portal.
+              {t("Registration number")}{' '}<strong className="font-mono">{alreadyCompletedStudent.registration_no}</strong> has already completed account setup. Please sign in to the student portal.
             </p>
           </div>
 
           <div className="p-4 bg-slate-50 dark:bg-slate-800/80 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
-            <div>Registration No: <strong className="text-slate-900 dark:text-white">{alreadyCompletedStudent.registration_no}</strong></div>
+            <div>{t("Registration No")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{alreadyCompletedStudent.registration_no}</strong></div>
             {academicConfig.use_department && alreadyCompletedStudent.department_name && (<div>{deptLabel}: {alreadyCompletedStudent.department_name}</div>)}
             {academicConfig.use_class && alreadyCompletedStudent.class_name && (<div>{classLabel}: {alreadyCompletedStudent.class_name}</div>)}
             {academicConfig.use_session && alreadyCompletedStudent.session_name && (<div>{sessionLabel}: {alreadyCompletedStudent.session_name}</div>)}
@@ -620,14 +617,12 @@ function StudentSetupContent() {
 
           <div className="pt-2 flex flex-wrap items-center gap-2">
             <Link href={tenantUrl('/auth/student/login')} className="px-4 py-2 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition">
-              Go to Student Login
-            </Link>
+              {t("Go to Student Login")}</Link>
             <button type="button" onClick={() => {
             setAlreadyCompletedStudent(null);
             setStep(0);
         }} className="px-3 py-2 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-              Check Another Registration
-            </button>
+              {t("Check Another Registration")}</button>
           </div>
         </div>)}
 
@@ -658,16 +653,14 @@ function StudentSetupContent() {
           <div className="space-y-1">
 
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Account Setup Completed
-            </h2>
+              {t("Account Setup Completed")}</h2>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Welcome, <strong className="font-semibold text-slate-900 dark:text-white">{name || studentData?.name || 'Student'}</strong>! Your institutional account is active and verified.
-            </p>
+              {t("Welcome")}{","}{' '}<strong className="font-semibold text-slate-900 dark:text-white">{name || studentData?.name || 'Student'}</strong>{t("! Your institutional account is active and verified.")}</p>
           </div>
 
           <div className="p-4 bg-slate-50 dark:bg-slate-800/80 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
-            <div>Registration Number: <strong className="text-slate-900 dark:text-white">{studentData?.registration_no}</strong></div>
-            <div>Registered Email: {email}</div>
+            <div>{t("Registration Number")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{studentData?.registration_no}</strong></div>
+            <div>{t("Registered Email")}{":"}{' '}{email}</div>
             <div>
               {academicConfig.use_class && `${classLabel}: ${studentData?.class_name || 'Assigned'}`}
               {academicConfig.use_session && ` | ${sessionLabel}: ${studentData?.session_name || 'Academic'}`}
@@ -676,54 +669,45 @@ function StudentSetupContent() {
 
           <div className="pt-2 flex items-center gap-2">
             <Link href={tenantUrl('/auth/student/login')} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition">
-              Sign In to Student Portal
-            </Link>
+              {t("Sign In to Student Portal")}</Link>
             <Link href={tenantUrl('/')} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-              Campus Homepage
-            </Link>
+              {t("Campus Homepage")}</Link>
           </div>
         </div>)}
 
       {!loadingInit && !alreadyCompletedStudent && !submittedSuccess && admissionFeePendingInfo && (<div className="w-full bg-white dark:bg-slate-900 border border-primary/40 rounded-md p-5 space-y-3">
           <h2 className="text-sm font-semibold text-primary dark:text-primary-light">
-            Admission Fee Payment Required Before Account Setup
-          </h2>
+            {t("Admission Fee Payment Required Before Account Setup")}</h2>
           <p className="text-xs text-slate-600 dark:text-slate-300">
             {admissionFeePendingInfo.error || 'Please pay your assigned student admission fee to unlock email verification and portal setup.'}
           </p>
           <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded border border-slate-200 dark:border-slate-700 text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
-            <div>Registration No: <strong className="text-slate-900 dark:text-white">{admissionFeePendingInfo.registration_no}</strong></div>
-            {admissionFeePendingInfo.admission_fee_invoice_no && (<div>Invoice No: <strong className="text-slate-900 dark:text-white">{admissionFeePendingInfo.admission_fee_invoice_no}</strong></div>)}
-            <div>Amount Due: <strong className="text-primary">{admissionFeePendingInfo.admission_fee_currency || 'BDT'} {Number(admissionFeePendingInfo.admission_fee_amount || 0).toFixed(2)}</strong></div>
+            <div>{t("Registration No")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{admissionFeePendingInfo.registration_no}</strong></div>
+            {admissionFeePendingInfo.admission_fee_invoice_no && (<div>{t("Invoice No")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{admissionFeePendingInfo.admission_fee_invoice_no}</strong></div>)}
+            <div>{t("Amount Due")}{":"}{' '}<strong className="text-primary">{admissionFeePendingInfo.admission_fee_currency || 'BDT'} {Number(admissionFeePendingInfo.admission_fee_amount || 0).toFixed(2)}</strong></div>
           </div>
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Link href={tenantUrl('/pay/education-fees')} className="px-4 py-2 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer transition">
-              Pay Admission Fee Online
-            </Link>
+              {t("Pay Admission Fee Online")}</Link>
             <Link href={tenantUrl('/contact')} className="px-3 py-2 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition">
-              Contact Campus Authority
-            </Link>
+              {t("Contact Campus Authority")}</Link>
             <button type="button" onClick={() => setAdmissionFeePendingInfo(null)} className="px-3 py-2 rounded-md text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer">
-              Dismiss
-            </button>
+              {t("Dismiss")}</button>
           </div>
         </div>)}
 
       {!loadingInit && !alreadyCompletedStudent && !submittedSuccess && step === 0 && (<form onSubmit={handleCheckStudent} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-4">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Step 0: Check Enrollment Record
-            </h2>
+              {t("Step 0: Check Enrollment Record")}</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Enter your institutional registration number and academic details to verify setup eligibility.
-            </p>
+              {t("Enter your institutional registration number and academic details to verify setup eligibility.")}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Registration Number *
-              </label>
+                {t("Registration Number")}{" *"}</label>
               <input type="text" required value={checkRegNo} onChange={(e: any) => setCheckRegNo(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
             </div>
 
@@ -736,7 +720,7 @@ function StudentSetupContent() {
                 setCheckClassId('');
                 setCheckSectionId('');
             }} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
-                  <option value="">Select {deptLabel}</option>
+                  <option value="">{t("Select")}{' '}{deptLabel}</option>
                   {departments.map((d: any) => (<option key={d.id} value={d.id}>
                       {d.name} {d.code ? `(${d.code})` : ''}
                     </option>))}
@@ -748,7 +732,7 @@ function StudentSetupContent() {
                   {sessionLabel} {academicConfig.require_session ? '*' : '(Optional)'}
                 </label>
                 <select required={Boolean(academicConfig.require_session)} value={checkSessionId} onChange={(e: any) => setCheckSessionId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
-                  <option value="">Select {sessionLabel}</option>
+                  <option value="">{t("Select")}{' '}{sessionLabel}</option>
                   {sessions.map((s: any) => (<option key={s.id} value={s.id}>
                       {s.name} {s.is_current ? '(Current)' : ''}
                     </option>))}
@@ -760,7 +744,7 @@ function StudentSetupContent() {
                   {semesterLabel} {academicConfig.require_semester ? '*' : '(Optional)'}
                 </label>
                 <select required={Boolean(academicConfig.require_semester)} value={checkSemesterId} onChange={(e: any) => setCheckSemesterId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
-                  <option value="">Select {semesterLabel}</option>
+                  <option value="">{t("Select")}{' '}{semesterLabel}</option>
                   {semesters.map((sem: any) => (<option key={sem.id} value={sem.id}>
                       {sem.name} {sem.code ? `(${sem.code})` : ''}
                     </option>))}
@@ -775,7 +759,7 @@ function StudentSetupContent() {
                 setCheckClassId(e.target.value);
                 setCheckSectionId('');
             }} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
-                  <option value="">Select {classLabel}</option>
+                  <option value="">{t("Select")}{' '}{classLabel}</option>
                   {filteredClasses.map((c: any) => (<option key={c.id} value={c.id}>
                       {c.name} {c.code ? `(${c.code})` : ''}
                     </option>))}
@@ -787,7 +771,7 @@ function StudentSetupContent() {
                   {sectionLabel} {academicConfig.require_section ? '*' : '(Optional)'}
                 </label>
                 <select required={Boolean(academicConfig.require_section)} value={checkSectionId} onChange={(e: any) => setCheckSectionId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
-                  <option value="">Select {sectionLabel}</option>
+                  <option value="">{t("Select")}{' '}{sectionLabel}</option>
                   {filteredSections.map((sec: any) => (<option key={sec.id} value={sec.id}>
                       {sec.name}
                     </option>))}
@@ -806,20 +790,17 @@ function StudentSetupContent() {
           <div className="border-b border-slate-100 dark:border-slate-800 pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Step 1: Email &amp; OTP Verification
-              </h2>
+                {t("Step 1: Email & OTP Verification")}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Enter your email address to verify and bind it to your student account.
-              </p>
+                {t("Enter your email address to verify and bind it to your student account.")}</p>
             </div>
             <button type="button" onClick={() => setStep(0)} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer self-start">
-              Change Registration
-            </button>
+              {t("Change Registration")}</button>
           </div>
 
           {studentData && (<div className="p-3 rounded bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs flex flex-wrap gap-x-5 gap-y-1 font-mono">
-              <span>Reg No: <strong>{studentData.registration_no}</strong></span>
-              {studentData.roll_no && <span>Roll: <strong>{studentData.roll_no}</strong></span>}
+              <span>{t("Reg No")}{":"}{' '}<strong>{studentData.registration_no}</strong></span>
+              {studentData.roll_no && <span>{t("Roll")}{":"}{' '}<strong>{studentData.roll_no}</strong></span>}
               {studentData.department_name && <span>{deptLabel}: <strong>{studentData.department_name}</strong></span>}
               {studentData.class_name && <span>{classLabel}: <strong>{studentData.class_name}</strong></span>}
               {studentData.section_name && <span>{sectionLabel}: <strong>{studentData.section_name}</strong></span>}
@@ -830,15 +811,13 @@ function StudentSetupContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Registration Number *
-                </label>
+                  {t("Registration Number")}{" *"}</label>
                 <input type="text" required readOnly={Boolean(studentData?.registration_no)} value={studentData?.registration_no || checkRegNo} onChange={(e: any) => setCheckRegNo(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Student Email Address *
-                </label>
+                  {t("Student Email Address")}{" *"}</label>
                 <input type="email" required value={emailInput} onChange={(e: any) => setEmailInput(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
               </div>
             </div>
@@ -853,7 +832,7 @@ function StudentSetupContent() {
           {otpSent && (<form onSubmit={handleVerifyOtp} className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
               <div className="space-y-1">
                 <label className="text-xs font-medium text-slate-900 dark:text-white">
-                  Enter 6-Digit Code sent to {emailInput} *
+                  {t("Enter 6-Digit Code sent to")}{' '}{emailInput} *
                 </label>
                 <input type="text" required maxLength={6} value={otpCode} onChange={(e: any) => setOtpCode(e.target.value)} className="w-48 px-3 py-1.5 text-center text-sm font-mono tracking-widest rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
@@ -868,29 +847,25 @@ function StudentSetupContent() {
           <div className="border-b border-slate-100 dark:border-slate-800 pb-2 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Step 2: Initialize Student Portal Password
-              </h2>
+                {t("Step 2: Initialize Student Portal Password")}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Create a secure password for student workstation authentication.
-              </p>
+                {t("Create a secure password for student workstation authentication.")}</p>
             </div>
             <span className="px-2 py-0.5 text-[10px] font-medium rounded bg-secondary/10 text-secondary-dark border border-secondary/20 dark:bg-secondary/20 dark:text-secondary-light">
-              Email Verified: {email}
+              {t("Email Verified")}{":"}{' '}{email}
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                New Portal Password *
-              </label>
+                {t("New Portal Password")}{" *"}</label>
               <input type="password" required value={password} onChange={(e: any) => setPassword(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Confirm Password *
-              </label>
+                {t("Confirm Password")}{" *"}</label>
               <input type="password" required value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
           </div>
@@ -905,41 +880,37 @@ function StudentSetupContent() {
       {!loadingInit && !alreadyCompletedStudent && !submittedSuccess && step === 3 && (<form onSubmit={handleStep3Personal} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-4">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Step 3: Personal Information
-            </h2>
+              {t("Step 3: Personal Information")}</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Enter your legal student personal profile details.
-            </p>
+              {t("Enter your legal student personal profile details.")}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Student Full Legal Name *
-              </label>
+                {t("Student Full Legal Name")}{" *"}</label>
               <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Contact Phone Number
-              </label>
+                {t("Contact Phone Number")}</label>
               <input type="text" value={number} onChange={(e: any) => setNumber(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
             </div>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Gender</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Gender")}</label>
               <select value={gender} onChange={(e: any) => setGender(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
+                <option value="Male">{t("Male")}</option>
+                <option value="Female">{t("Female")}</option>
+                <option value="Other">{t("Other")}</option>
               </select>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Blood Group</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Blood Group")}</label>
               <select value={bloodGroup} onChange={(e: any) => setBloodGroup(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
                 <option value="A+">A+</option>
                 <option value="A-">A-</option>
@@ -947,26 +918,25 @@ function StudentSetupContent() {
                 <option value="B-">B-</option>
                 <option value="O+">O+</option>
                 <option value="O-">O-</option>
-                <option value="AB+">AB+</option>
-                <option value="AB-">AB-</option>
+                <option value="AB+">{t("AB")}{"+"}</option>
+                <option value="AB-">{t("AB")}{"-"}</option>
               </select>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Date of Birth</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Date of Birth")}</label>
               <input type="date" value={dob} onChange={(e: any) => setDob(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Religion</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Religion")}</label>
               <input type="text" value={religion} onChange={(e: any) => setReligion(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
           </div>
 
           <div className="flex items-center justify-between pt-2">
             <button type="button" onClick={() => setStep(2)} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-              Back to Password
-            </button>
+              {t("Back to Password")}</button>
             <button type="submit" disabled={submittingStep} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50">
               {submittingStep ? 'Saving...' : 'Save & Enter Guardian Information'}
             </button>
@@ -976,60 +946,57 @@ function StudentSetupContent() {
       {!loadingInit && !alreadyCompletedStudent && !submittedSuccess && step === 4 && (<form onSubmit={handleStep4Guardian} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-4">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Step 4: Parents &amp; Guardian Information
-            </h2>
+              {t("Step 4: Parents & Guardian Information")}</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Provide father, mother, or legal guardian details for institutional records.
-            </p>
+              {t("Provide father, mother, or legal guardian details for institutional records.")}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Father Full Name</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Father Full Name")}</label>
               <input type="text" value={fatherName} onChange={(e: any) => setFatherName(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Father Contact Phone</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Father Contact Phone")}</label>
               <input type="text" value={fatherPhone} onChange={(e: any) => setFatherPhone(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Mother Full Name</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Mother Full Name")}</label>
               <input type="text" value={motherName} onChange={(e: any) => setMotherName(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Mother Contact Phone</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Mother Contact Phone")}</label>
               <input type="text" value={motherPhone} onChange={(e: any) => setMotherPhone(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Legal Guardian Name</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Legal Guardian Name")}</label>
               <input type="text" value={guardianName} onChange={(e: any) => setGuardianName(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Guardian Relation</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Guardian Relation")}</label>
               <select value={guardianRelation} onChange={(e: any) => setGuardianRelation(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
-                <option value="Father">Father</option>
-                <option value="Mother">Mother</option>
-                <option value="Brother">Brother</option>
-                <option value="Uncle">Uncle</option>
-                <option value="Other">Other</option>
+                <option value="Father">{t("Father")}</option>
+                <option value="Mother">{t("Mother")}</option>
+                <option value="Brother">{t("Brother")}</option>
+                <option value="Uncle">{t("Uncle")}</option>
+                <option value="Other">{t("Other")}</option>
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Guardian Phone</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Guardian Phone")}</label>
               <input type="text" value={guardianPhone} onChange={(e: any) => setGuardianPhone(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
             </div>
           </div>
 
           <div className="flex items-center justify-between pt-2">
             <button type="button" onClick={() => setStep(3)} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-              Back to Personal
-            </button>
+              {t("Back to Personal")}</button>
             <button type="submit" disabled={submittingStep} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50">
               {submittingStep ? 'Saving...' : 'Save & Enter Address Details'}
             </button>
@@ -1039,50 +1006,45 @@ function StudentSetupContent() {
       {!loadingInit && !alreadyCompletedStudent && !submittedSuccess && step === 5 && (<form onSubmit={handleStep5Address} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-4">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Step 5: Present &amp; Permanent Address
-            </h2>
+              {t("Step 5: Present & Permanent Address")}</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Enter your residential address to complete student workstation setup.
-            </p>
+              {t("Enter your residential address to complete student workstation setup.")}</p>
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-              Present Residential Address *
-            </label>
+              {t("Present Residential Address")}{" *"}</label>
             <textarea required rows={2} value={presentAddress} onChange={(e: any) => setPresentAddress(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-              Permanent Address
-            </label>
+              {t("Permanent Address")}</label>
             <textarea rows={2} value={permanentAddress} onChange={(e: any) => setPermanentAddress(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">City</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("City")}</label>
               <input type="text" value={city} onChange={(e: any) => setCity(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">District</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("District")}</label>
               <input type="text" value={district} onChange={(e: any) => setDistrict(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Upazila</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Upazila")}</label>
               <input type="text" value={upazila} onChange={(e: any) => setUpazila(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Postal Code</label>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Postal Code")}</label>
               <input type="text" value={postalCode} onChange={(e: any) => setPostalCode(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
             </div>
           </div>
 
           <div className="flex items-center justify-between pt-2">
             <button type="button" onClick={() => setStep(4)} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-              Back to Guardians
-            </button>
+              {t("Back to Guardians")}</button>
             <button type="submit" disabled={submittingStep} className="px-4 py-1.5 rounded-md bg-secondary hover:bg-secondary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50">
               {submittingStep ? 'Finalizing Setup...' : 'Complete Student Setup'}
             </button>

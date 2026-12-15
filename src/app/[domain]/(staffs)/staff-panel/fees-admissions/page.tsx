@@ -3,8 +3,10 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StaffFeesAdmissionsPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -85,11 +87,10 @@ export default function StaffFeesAdmissionsPage() {
   return (
     <div className="space-y-6">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">Finance &bull; Fee Adjustments</span>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Admission Fee Configuration</h1>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; Fee Adjustments")}</span>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Admission Fee Configuration")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Set admission application form fees, late charges, and status per admission circular.
-        </p>
+          {t("Set admission application form fees, late charges, and status per admission circular.")}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
@@ -97,42 +98,41 @@ export default function StaffFeesAdmissionsPage() {
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">{editingId ? 'Edit Admission Fee Rule' : 'Add Admission Fee Rule'}</h2>
           {editingId && (
             <button type="button" onClick={() => setEditingId(null)} className="text-xs font-semibold text-secondary hover:underline cursor-pointer">
-              Cancel Edit
-            </button>
+              {t("Cancel Edit")}</button>
           )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {!editingId && (
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Admission Circular *</label>
+              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Admission Circular")}{" *"}</label>
               <select value={form.admission_id} onChange={(e) => setForm({ ...form, admission_id: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required>
-                <option value="">Select Circular</option>
+                <option value="">{t("Select Circular")}</option>
                 {circulars.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
               </select>
             </div>
           )}
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Fee Title *</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Fee Title")}{" *"}</label>
             <input type="text" value={form.fee_title} onChange={(e) => setForm({ ...form, fee_title: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Amount *</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Amount")}{" *"}</label>
             <input type="number" min="0" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Late Fee</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Late Fee")}</label>
             <input type="number" min="0" step="0.01" value={form.late_fee} onChange={(e) => setForm({ ...form, late_fee: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Currency</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Currency")}</label>
             <input type="text" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Status</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Status")}</label>
             <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white">
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="active">{t("Active")}</option>
+              <option value="inactive">{t("Inactive")}</option>
             </select>
           </div>
         </div>
@@ -146,18 +146,18 @@ export default function StaffFeesAdmissionsPage() {
         {loading ? (
           <div className="py-10 flex justify-center"><div className="loader loader-md" /></div>
         ) : fees.length === 0 ? (
-          <p className="py-8 text-center text-xs text-slate-500">No admission fee rules configured yet.</p>
+          <p className="py-8 text-center text-xs text-slate-500">{t("No admission fee rules configured yet.")}</p>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                <th className="py-2 pr-3">Circular</th>
-                <th className="py-2 pr-3">Fee Title</th>
-                <th className="py-2 pr-3">Amount</th>
-                <th className="py-2 pr-3">Late Fee</th>
-                <th className="py-2 pr-3">Collected</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2">Actions</th>
+                <th className="py-2 pr-3">{t("Circular")}</th>
+                <th className="py-2 pr-3">{t("Fee Title")}</th>
+                <th className="py-2 pr-3">{t("Amount")}</th>
+                <th className="py-2 pr-3">{t("Late Fee")}</th>
+                <th className="py-2 pr-3">{t("Collected")}</th>
+                <th className="py-2 pr-3">{t("Status")}</th>
+                <th className="py-2">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -175,11 +175,9 @@ export default function StaffFeesAdmissionsPage() {
                   </td>
                   <td className="py-2.5 flex gap-2">
                     <button type="button" onClick={() => { setEditingId(f.id); setForm({ admission_id: String(f.admission_id), fee_title: f.fee_title || 'Application Form Fee', amount: String(f.amount || 0), late_fee: String(f.late_fee || 0), currency: f.currency || 'BDT', status: f.status || 'active' }); }} className="text-primary font-semibold hover:underline cursor-pointer">
-                      Edit
-                    </button>
+                      {t("Edit")}</button>
                     <button type="button" onClick={() => handleDelete(f.id)} className="text-secondary font-semibold hover:underline cursor-pointer">
-                      Delete
-                    </button>
+                      {t("Delete")}</button>
                   </td>
                 </tr>
               ))}

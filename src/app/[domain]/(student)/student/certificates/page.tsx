@@ -5,7 +5,9 @@ import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
+import useTranslation from 'next-translate/useTranslation';
 export default function StudentCertificatesPage() {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useTenantWebsite();
     const [student, setStudent] = useState<any>(null);
     const [certificates, setCertificates] = useState<any>([]);
@@ -117,38 +119,32 @@ export default function StudentCertificatesPage() {
         <div>
 
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
-            Academic Certificates &amp; Credentials
-          </h1>
+            {t("Academic Certificates & Credentials")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Official institutional merit certificates, graduation credentials, and co-curricular recognition records.
-          </p>
+            {t("Official institutional merit certificates, graduation credentials, and co-curricular recognition records.")}</p>
         </div>
 
         {selectedCert && (<div className="flex items-center gap-2 shrink-0">
             <button type="button" onClick={handleDownloadJpeg} disabled={isExporting} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50">
-              Download JPEG
-            </button>
+              {t("Download JPEG")}</button>
             <button type="button" onClick={handleDownloadPdf} disabled={isExporting} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50">
-              Download PDF
-            </button>
+              {t("Download PDF")}</button>
             <button type="button" onClick={handlePrint} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition-colors shadow-xs cursor-pointer">
-              Print Certificate
-            </button>
+              {t("Print Certificate")}</button>
           </div>)}
       </div>
 
       {certificates.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-2">
-          <h3 className="font-semibold text-slate-900 dark:text-white text-sm">No Academic Certificates Issued Yet</h3>
+          <h3 className="font-semibold text-slate-900 dark:text-white text-sm">{t("No Academic Certificates Issued Yet")}</h3>
           <p className="text-slate-500 dark:text-slate-400 text-xs max-w-sm mx-auto">
-            Official achievement, course completion, and merit certificates issued by the institution will appear here.
-          </p>
+            {t("Official achievement, course completion, and merit certificates issued by the institution will appear here.")}</p>
         </div>) : (<div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3 space-y-2">
             <div className="px-2 py-1 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
                 Issued Credentials ({certificates.length})
               </span>
-              <span className="text-[11px] text-slate-400">Select to preview</span>
+              <span className="text-[11px] text-slate-400">{t("Select to preview")}</span>
             </div>
 
             <div className="space-y-1 max-h-[500px] overflow-y-auto">
@@ -164,14 +160,13 @@ export default function StudentCertificatesPage() {
                           {cert.certificate_no || `CERT-${cert.id}`}
                         </span>
                         <span className="text-[9px] bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 px-1.5 py-0.2 rounded font-semibold uppercase">
-                          Certified
-                        </span>
+                          {t("Certified")}</span>
                       </div>
                       <p className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
                         {cert.award_title || cert.certificate_type || 'Certificate of Merit'}
                       </p>
                       <span className="text-[10px] text-slate-400 block font-mono">
-                        Issued: {certDate}
+                        {t("Issued")}{":"}{' '}{certDate}
                       </span>
                     </div>
 
@@ -187,15 +182,13 @@ export default function StudentCertificatesPage() {
             <div className="flex items-center justify-between w-full border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
                 <h3 className="text-xs font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                  Official Certificate Document
-                </h3>
+                  {t("Official Certificate Document")}</h3>
                 <span className="text-[11px] text-slate-400 font-mono">
-                  No: {selectedCert?.certificate_no || `CERT-${selectedCert?.id}`}
+                  {t("No")}{":"}{' '}{selectedCert?.certificate_no || `CERT-${selectedCert?.id}`}
                 </span>
               </div>
               <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 uppercase tracking-wider">
-                Official Credential
-              </span>
+                {t("Official Credential")}</span>
             </div>
 
             {template && selectedReplacements && (<div className="w-full flex justify-center overflow-x-auto p-4 bg-slate-50 dark:bg-slate-950/60 rounded-md border border-slate-100 dark:border-slate-800">

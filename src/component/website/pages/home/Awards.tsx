@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import AwardCard from 'src/component/website/cards/AwardCard';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const Awards = () => {
+  const { t } = useTranslation('common');
     const { tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [awards, setAwards] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -46,22 +48,19 @@ const Awards = () => {
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.5 }} className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
           <div>
             <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary block">
-              Honors &amp; Accreditations
-            </span>
+              {t("Honors & Accreditations")}</span>
             <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight mt-1">
-              Institutional Awards
-            </h2>
+              {t("Institutional Awards")}</h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Honors, academic awards, and regulatory certifications achieved by our campus.
-            </p>
+              {t("Honors, academic awards, and regulatory certifications achieved by our campus.")}</p>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <motion.button whileTap={{ scale: 0.95 }} type="button" onClick={() => handleScroll('left')} className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary transition-colors cursor-pointer shadow-xs" aria-label="Previous awards">
-              &larr; Prev
+            <motion.button whileTap={{ scale: 0.95 }} type="button" onClick={() => handleScroll('left')} className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary transition-colors cursor-pointer shadow-xs" aria-label={t("Previous awards")}>
+              {`← ${t("Prev")}`}
             </motion.button>
-            <motion.button whileTap={{ scale: 0.95 }} type="button" onClick={() => handleScroll('right')} className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary transition-colors cursor-pointer shadow-xs" aria-label="Next awards">
-              Next &rarr;
+            <motion.button whileTap={{ scale: 0.95 }} type="button" onClick={() => handleScroll('right')} className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary transition-colors cursor-pointer shadow-xs" aria-label={t("Next awards")}>
+              {`${t("Next")} →`}
             </motion.button>
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
               <Link href={tenantUrl('/awards')} className="inline-block px-4 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 hover:border-primary text-slate-800 dark:text-slate-200 hover:text-primary font-semibold transition-colors shadow-xs">

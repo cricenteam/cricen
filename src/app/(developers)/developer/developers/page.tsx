@@ -3,7 +3,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import AdminForm from 'src/component/marketing/developer/forms/AdminForm';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function DevelopersPage() {
+  const { t } = useTranslation('common');
     const [developers, setDevelopers] = useState<any>([]);
     const [modules, setModules] = useState<any>([]);
     const [roles, setRoles] = useState<any>([]);
@@ -364,8 +366,8 @@ export default function DevelopersPage() {
       {editingDev && (<div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 shadow-xs w-full p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Edit Developer Account</h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">Update account credentials and details</p>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Edit Developer Account")}</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{t("Update account credentials and details")}</p>
               </div>
               <button type="button" onClick={() => setEditingDev(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm cursor-pointer">
                 ✕
@@ -379,25 +381,25 @@ export default function DevelopersPage() {
             <form onSubmit={handleSaveEdit} className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Full Name <span className="text-secondary">*</span>
+                  {t("Full Name")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input type="text" required value={editFormData.name} onChange={(e: any) => setEditFormData({ ...editFormData, name: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Phone Number <span className="text-secondary">*</span>
+                  {t("Phone Number")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input type="tel" required value={editFormData.phone} onChange={(e: any) => setEditFormData({ ...editFormData, phone: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Email Address")}</label>
                 <input type="email" disabled value={editingDev.email} className="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-500 cursor-not-allowed font-mono"/>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Developer Role</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Developer Role")}</label>
                 <select value={editFormData.role_id} onChange={(e: any) => setEditFormData({ ...editFormData, role_id: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800">
                   {roles.map((r: any) => (<option key={r.id} value={r.id}>
                       {r.name}
@@ -406,24 +408,23 @@ export default function DevelopersPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Account Status</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Account Status")}</label>
                 <select value={editFormData.is_active ? 'active' : 'inactive'} onChange={(e: any) => setEditFormData({ ...editFormData, is_active: e.target.value === 'active' })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800">
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
+                  <option value="active">{t("Active")}</option>
+                  <option value="inactive">{t("Inactive")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Reset Password <span className="text-slate-400 font-normal">(Leave blank to keep unchanged)</span>
+                  {t("Reset Password")}{' '}<span className="text-slate-400 font-normal">{"("}{t("Leave blank to keep unchanged")}{")"}</span>
                 </label>
                 <input type="password" name="edit_dev_password" autoComplete="new-password" value={editFormData.password} onChange={(e: any) => setEditFormData({ ...editFormData, password: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onClick={() => setEditingDev(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={editLoading} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
                   {editLoading ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -435,7 +436,7 @@ export default function DevelopersPage() {
             <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Module Permissions: {permsDev.name}
+                  {t("Module Permissions")}{":"}{' '}{permsDev.name}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Combine platform modules directly with this developer ({permsDev.email})
@@ -454,14 +455,11 @@ export default function DevelopersPage() {
               <input type="text" value={permSearch} onChange={(e: any) => setPermSearch(e.target.value)} className="w-full sm:w-64 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none"/>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => handleSelectAllPerms(false)} className="px-2 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded text-[11px] font-medium hover:bg-slate-100">
-                  View All
-                </button>
+                  {t("View All")}</button>
                 <button type="button" onClick={() => handleSelectAllPerms(true)} className="px-2 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded text-[11px] font-medium hover:bg-slate-100">
-                  Full Access All
-                </button>
+                  {t("Full Access All")}</button>
                 <button type="button" onClick={handleDeselectAllPerms} className="px-2 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded text-[11px] font-medium hover:bg-slate-100">
-                  Deselect All
-                </button>
+                  {t("Deselect All")}</button>
               </div>
             </div>
 
@@ -469,11 +467,11 @@ export default function DevelopersPage() {
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
-                    <th className="pb-2">SaaS Module</th>
-                    <th className="pb-2 text-center w-16">View</th>
-                    <th className="pb-2 text-center w-16">Create</th>
-                    <th className="pb-2 text-center w-16">Edit</th>
-                    <th className="pb-2 text-center w-16">Delete</th>
+                    <th className="pb-2">{t("SaaS Module")}</th>
+                    <th className="pb-2 text-center w-16">{t("View")}</th>
+                    <th className="pb-2 text-center w-16">{t("Create")}</th>
+                    <th className="pb-2 text-center w-16">{t("Edit")}</th>
+                    <th className="pb-2 text-center w-16">{t("Delete")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -519,8 +517,7 @@ export default function DevelopersPage() {
 
             <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 bg-slate-50 dark:bg-slate-800/30">
               <button type="button" onClick={() => setPermsDev(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-white text-xs font-medium cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" disabled={permsLoading} onClick={handleSavePermissions} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
                 {permsLoading ? 'Saving...' : 'Save Permissions'}
               </button>
@@ -529,10 +526,9 @@ export default function DevelopersPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">Developers Team</h1>
+          <h1 className="text-base font-semibold text-slate-900 dark:text-white">{t("Developers Team")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Manage platform engineers, assign roles, and audit access privileges.
-          </p>
+            {t("Manage platform engineers, assign roles, and audit access privileges.")}</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -542,8 +538,7 @@ export default function DevelopersPage() {
             : 'Expand All Details'}
           </button>
           <button type="button" onClick={() => fetchDevelopers(true)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors cursor-pointer">
-            Refresh
-          </button>
+            {t("Refresh")}</button>
           {isUserAdmin && (<button type="button" onClick={() => setShowAddForm(!showAddForm)} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white text-xs font-medium transition-colors cursor-pointer">
               {showAddForm ? 'Hide Form' : 'Add Developer'}
             </button>)}
@@ -559,28 +554,26 @@ export default function DevelopersPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="w-full sm:w-72">
             <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-              Search Developers
-            </label>
+              {t("Search Developers")}</label>
             <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
           </div>
           <div className="text-xs text-slate-500 dark:text-slate-400 font-normal self-end sm:self-center">
-            Showing {filteredDevelopers.length} of {developers.length} developers
-          </div>
+            {t("Showing")}{' '}{filteredDevelopers.length} {t("of")}{' '}{developers.length} {t("developers")}</div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
-                <th className="pb-2 w-10">ID</th>
-                <th className="pb-2">Developer</th>
-                <th className="pb-2">Phone Number</th>
-                <th className="pb-2">Role</th>
-                <th className="pb-2">Modules</th>
-                <th className="pb-2">Status</th>
-                <th className="pb-2">Verification</th>
-                <th className="pb-2">Last Login</th>
-                <th className="pb-2 text-right">Actions</th>
+                <th className="pb-2 w-10">{t("ID")}</th>
+                <th className="pb-2">{t("Developer")}</th>
+                <th className="pb-2">{t("Phone Number")}</th>
+                <th className="pb-2">{t("Role")}</th>
+                <th className="pb-2">{t("Modules")}</th>
+                <th className="pb-2">{t("Status")}</th>
+                <th className="pb-2">{t("Verification")}</th>
+                <th className="pb-2">{t("Last Login")}</th>
+                <th className="pb-2 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
@@ -589,7 +582,7 @@ export default function DevelopersPage() {
                     <LoadingScreen fullScreen={false} size="sm" label="Loading developers..."/>
                   </td>
                 </tr>) : filteredDevelopers.length === 0 ? (<tr>
-                  <td colSpan={9} className="py-8 text-center text-slate-400 font-normal">No developer records found.</td>
+                  <td colSpan={9} className="py-8 text-center text-slate-400 font-normal">{t("No developer records found.")}</td>
                 </tr>) : (filteredDevelopers.map((dev: any) => {
             const isVerified = dev.is_verified === true || dev.isVerified === true;
             const isActive = dev.is_active !== false && dev.isActive !== false;
@@ -627,11 +620,9 @@ export default function DevelopersPage() {
                           </div>
                           <div className="w-28 min-w-[100px] pr-3 shrink-0">
                             {isVerified ? (<span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:border-primary dark:text-primary/80">
-                                Verified
-                              </span>) : (<div className="flex items-center gap-1.5">
+                                {t("Verified")}</span>) : (<div className="flex items-center gap-1.5">
                                 <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80">
-                                  Unverified
-                                </span>
+                                  {t("Unverified")}</span>
                                 <button type="button" disabled={resendingEmail === dev.email} onClick={() => handleResendCode(dev.email)} className="text-[10px] text-slate-600 dark:text-slate-400 hover:underline font-medium cursor-pointer">
                                   {resendingEmail === dev.email ? 'Sending...' : 'Resend'}
                                 </button>
@@ -651,18 +642,14 @@ export default function DevelopersPage() {
                               </button>
                               {isUserAdmin && (<>
                                   <button type="button" onClick={() => handleOpenEdit(dev)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
-                                    Edit
-                                  </button>
+                                    {t("Edit")}</button>
                                   {confirmDeleteDevId === dev.id ? (<span className="inline-flex items-center gap-1">
                                       <button type="button" onClick={() => handleDeleteDeveloper(dev.id)} className="px-2 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">
-                                        Confirm
-                                      </button>
+                                        {t("Confirm")}</button>
                                       <button type="button" onClick={() => setConfirmDeleteDevId(null)} className="px-2 py-1 rounded border border-slate-300 text-slate-600 text-xs cursor-pointer">
-                                        Cancel
-                                      </button>
+                                        {t("Cancel")}</button>
                                     </span>) : (<button type="button" onClick={() => setConfirmDeleteDevId(dev.id)} className="px-2 py-1 rounded border border-secondary/30 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer">
-                                      Delete
-                                    </button>)}
+                                      {t("Delete")}</button>)}
                                 </>)}
                             </div>
                           </div>
@@ -672,8 +659,7 @@ export default function DevelopersPage() {
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                               <div className="p-3 bg-white dark:bg-slate-800/80 rounded border border-slate-200 dark:border-slate-700 space-y-1">
                                 <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                  Role & Security
-                                </div>
+                                  {t("Role & Security")}</div>
                                 <div className="font-semibold text-slate-900 dark:text-white">
                                   {dev.role_name || 'Standard Developer'}
                                 </div>
@@ -684,36 +670,33 @@ export default function DevelopersPage() {
 
                               <div className="p-3 bg-white dark:bg-slate-800/80 rounded border border-slate-200 dark:border-slate-700 space-y-1">
                                 <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                  Direct Contact
+                                  {t("Direct Contact")}</div>
+                                <div className="font-mono text-slate-800 dark:text-slate-200 text-xs">
+                                  {t("Phone")}{":"}{' '}{dev.phone}
                                 </div>
                                 <div className="font-mono text-slate-800 dark:text-slate-200 text-xs">
-                                  Phone: {dev.phone}
-                                </div>
-                                <div className="font-mono text-slate-800 dark:text-slate-200 text-xs">
-                                  Email: {dev.email}
+                                  {t("Email")}{":"}{' '}{dev.email}
                                 </div>
                               </div>
 
                               <div className="p-3 bg-white dark:bg-slate-800/80 rounded border border-slate-200 dark:border-slate-700 space-y-1">
                                 <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                  Account Lifecycle
+                                  {t("Account Lifecycle")}</div>
+                                <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                                  {t("Created")}{":"}{' '}{dev.created_at ? new Date(dev.created_at).toLocaleString() : 'N/A'}
                                 </div>
                                 <div className="text-[11px] text-slate-600 dark:text-slate-400">
-                                  Created: {dev.created_at ? new Date(dev.created_at).toLocaleString() : 'N/A'}
+                                  {t("Updated")}{":"}{' '}{dev.updated_at ? new Date(dev.updated_at).toLocaleString() : 'N/A'}
                                 </div>
                                 <div className="text-[11px] text-slate-600 dark:text-slate-400">
-                                  Updated: {dev.updated_at ? new Date(dev.updated_at).toLocaleString() : 'N/A'}
-                                </div>
-                                <div className="text-[11px] text-slate-600 dark:text-slate-400">
-                                  Last Login: {dev.last_login_at ? new Date(dev.last_login_at).toLocaleString() : 'Never'}
+                                  {t("Last Login")}{":"}{' '}{dev.last_login_at ? new Date(dev.last_login_at).toLocaleString() : 'Never'}
                                 </div>
                               </div>
                             </div>
 
                             <div className="space-y-1.5">
                               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                                Permitted Modules ({dev.allowedModules?.length || 0} Allowed)
-                              </div>
+                                Permitted Modules ({dev.allowedModules?.length || 0} {t("Allowed")}{")"}</div>
                               <div className="flex flex-wrap gap-1.5">
                                 {Array.isArray(dev.allowedModules) && dev.allowedModules.length > 0 ? (dev.allowedModules.map((slug: any) => {
                         const p = dev.permissions?.[slug] || {};
@@ -724,7 +707,7 @@ export default function DevelopersPage() {
                                         {p.can_edit && <span className="text-[8px] px-1 rounded bg-secondary/10 text-secondary">E</span>}
                                         {p.can_delete && <span className="text-[8px] px-1 rounded bg-secondary/10 text-secondary">D</span>}
                                       </span>);
-                    })) : (<span className="text-xs text-slate-400">No permitted modules assigned to this developer.</span>)}
+                    })) : (<span className="text-xs text-slate-400">{t("No permitted modules assigned to this developer.")}</span>)}
                               </div>
                             </div>
                           </div>)}

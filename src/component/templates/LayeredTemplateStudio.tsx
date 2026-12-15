@@ -35,6 +35,7 @@ import {
 import { isIdCardTaskKey, toCardPixels } from 'src/lib/templates/idCardPuckStarter';
 import { TemplateMergeTag } from 'src/lib/templates/mergeTags';
 import { renderLayeredElementContent } from './LayeredCanvasRenderer';
+import useTranslation from 'next-translate/useTranslation';
 
 const PRESET_DIMENSIONS = [
   { label: 'ID CR80 Landscape (86 × 54 mm)', w: 86, h: 54, u: 'mm' },
@@ -62,6 +63,7 @@ export default function LayeredTemplateStudio({
   onExitUrl,
   onSwitchLegacyPuck,
 }: LayeredTemplateStudioProps) {
+  const { t } = useTranslation('common');
   const isIdCard = isIdCardTaskKey(taskKey);
   const showBackSide = supportsBackSide ?? isIdCard;
 
@@ -383,14 +385,14 @@ export default function LayeredTemplateStudio({
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs shrink-0"
           >
             <FiArrowLeft className="w-3.5 h-3.5" />
-            <span>Back</span>
+            <span>{t("Back")}</span>
           </Link>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs font-semibold w-48 sm:w-64 focus:outline-none focus:border-primary"
-            placeholder="Template Name"
+            placeholder={t("Template Name")}
           />
           <span className="hidden md:inline-block px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-mono text-[10px] uppercase">
             {taskKey}
@@ -405,15 +407,13 @@ export default function LayeredTemplateStudio({
                 onClick={() => { setActiveSide('front'); setSelectedId(null); }}
                 className={`px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer ${activeSide === 'front' ? 'bg-primary text-white' : 'text-slate-600 dark:text-slate-300'}`}
               >
-                Front
-              </button>
+                {t("Front")}</button>
               <button
                 type="button"
                 onClick={() => { setActiveSide('back'); setSelectedId(null); }}
                 className={`px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer ${activeSide === 'back' ? 'bg-primary text-white' : 'text-slate-600 dark:text-slate-300'}`}
               >
-                Back
-              </button>
+                {t("Back")}</button>
             </div>
           )}
 
@@ -433,10 +433,10 @@ export default function LayeredTemplateStudio({
               setSelectedId(null);
             }}
             className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs cursor-pointer"
-            title="Reset current side layout"
+            title={t("Reset current side layout")}
           >
             <FiRefreshCw className="w-3.5 h-3.5" />
-            <span>Reset</span>
+            <span>{t("Reset")}</span>
           </button>
 
           {onSwitchLegacyPuck && (
@@ -445,8 +445,7 @@ export default function LayeredTemplateStudio({
               onClick={onSwitchLegacyPuck}
               className="hidden lg:inline-flex px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
-              Puck Mode
-            </button>
+              {t("Puck Mode")}</button>
           )}
 
           <button
@@ -471,22 +470,19 @@ export default function LayeredTemplateStudio({
               onClick={() => setLeftTab('elements')}
               className={`py-2.5 cursor-pointer border-b-2 ${leftTab === 'elements' ? 'border-primary text-primary' : 'border-transparent text-slate-500'}`}
             >
-              + Elements
-            </button>
+              {"+ "}{t("Elements")}</button>
             <button
               type="button"
               onClick={() => setLeftTab('keywords')}
               className={`py-2.5 cursor-pointer border-b-2 ${leftTab === 'keywords' ? 'border-primary text-primary' : 'border-transparent text-slate-500'}`}
             >
-              DB Keywords
-            </button>
+              {t("DB Keywords")}</button>
             <button
               type="button"
               onClick={() => setLeftTab('background')}
               className={`py-2.5 cursor-pointer border-b-2 ${leftTab === 'background' ? 'border-primary text-primary' : 'border-transparent text-slate-500'}`}
             >
-              Background
-            </button>
+              {t("Background")}</button>
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
@@ -519,7 +515,7 @@ export default function LayeredTemplateStudio({
                   className="flex items-center gap-1.5 p-2 rounded border border-slate-200 dark:border-slate-700 hover:border-primary hover:bg-primary/5 text-left font-medium cursor-pointer"
                 >
                   <FiPlus className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span className="truncate">Circle Shape</span>
+                  <span className="truncate">{t("Circle Shape")}</span>
                 </button>
               </div>
             )}
@@ -528,13 +524,13 @@ export default function LayeredTemplateStudio({
               <div className="space-y-2.5">
                 <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
                   <FiDatabase className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span>Loaded directly from DB tables &amp; APIs</span>
+                  <span>{t("Loaded directly from DB tables & APIs")}</span>
                 </div>
                 <input
                   type="text"
                   value={keywordSearch}
                   onChange={(e) => setKeywordSearch(e.target.value)}
-                  placeholder="Search DB keywords..."
+                  placeholder={t("Search DB keywords...")}
                   className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-primary"
                 />
                 <select
@@ -564,16 +560,14 @@ export default function LayeredTemplateStudio({
                           onClick={() => handleInsertKeyword(kw, 'new')}
                           className="px-2 py-0.5 rounded bg-primary text-white text-[10px] font-semibold cursor-pointer"
                         >
-                          + Add Layer
-                        </button>
+                          {"+ "}{t("Add Layer")}</button>
                         {selectedElement && (selectedElement.type === 'text' || selectedElement.type === 'badge' || selectedElement.type === 'qr') && (
                           <button
                             type="button"
                             onClick={() => handleInsertKeyword(kw, 'append')}
                             className="px-2 py-0.5 rounded border border-secondary text-secondary text-[10px] font-semibold cursor-pointer"
                           >
-                            Insert Selected
-                          </button>
+                            {t("Insert Selected")}</button>
                         )}
                       </div>
                     </div>
@@ -585,7 +579,7 @@ export default function LayeredTemplateStudio({
             {leftTab === 'background' && (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[11px] font-semibold mb-1">Preset Dimensions</label>
+                  <label className="block text-[11px] font-semibold mb-1">{t("Preset Dimensions")}</label>
                   <select
                     value=""
                     onChange={(e) => {
@@ -594,7 +588,7 @@ export default function LayeredTemplateStudio({
                     }}
                     className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2 py-1.5 text-xs"
                   >
-                    <option value="">Choose size preset...</option>
+                    <option value="">{t("Choose size preset...")}</option>
                     {PRESET_DIMENSIONS.map((p, idx) => (
                       <option key={p.label} value={idx}>{p.label}</option>
                     ))}
@@ -603,19 +597,19 @@ export default function LayeredTemplateStudio({
 
                 <div className="grid grid-cols-3 gap-1.5">
                   <div>
-                    <label className="block text-[10px] text-slate-500">Width</label>
+                    <label className="block text-[10px] text-slate-500">{t("Width")}</label>
                     <input type="number" value={dimW} onChange={(e) => applyDimensions(Number(e.target.value), dimH, dimU)} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-2 py-1 text-xs font-mono" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500">Height</label>
+                    <label className="block text-[10px] text-slate-500">{t("Height")}</label>
                     <input type="number" value={dimH} onChange={(e) => applyDimensions(dimW, Number(e.target.value), dimU)} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-2 py-1 text-xs font-mono" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500">Unit</label>
+                    <label className="block text-[10px] text-slate-500">{t("Unit")}</label>
                     <select value={dimU} onChange={(e) => applyDimensions(dimW, dimH, e.target.value)} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-1.5 py-1 text-xs">
-                      <option value="mm">mm</option>
-                      <option value="px">px</option>
-                      <option value="in">in</option>
+                      <option value="mm">{t("mm")}</option>
+                      <option value="px">{t("px")}</option>
+                      <option value="in">{t("in")}</option>
                     </select>
                   </div>
                 </div>
@@ -660,7 +654,7 @@ export default function LayeredTemplateStudio({
                   <div className="space-y-2">
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[10px] text-slate-500">From</label>
+                        <label className="block text-[10px] text-slate-500">{t("From")}</label>
                         <input
                           type="color"
                           value={bg.gradientFrom || '#1e3a8a'}
@@ -669,7 +663,7 @@ export default function LayeredTemplateStudio({
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-500">To</label>
+                        <label className="block text-[10px] text-slate-500">{t("To")}</label>
                         <input
                           type="color"
                           value={bg.gradientTo || '#0f172a'}
@@ -694,12 +688,12 @@ export default function LayeredTemplateStudio({
 
                 {bg.type === 'image' && (
                   <div>
-                    <label className="block text-[11px] font-medium mb-1">Background Image URL</label>
+                    <label className="block text-[11px] font-medium mb-1">{t("Background Image URL")}</label>
                     <input
                       type="text"
                       value={bg.imageUrl || ''}
                       onChange={(e) => setActiveCanvas((p) => ({ ...p, background: { ...p.background, imageUrl: e.target.value } }))}
-                      placeholder="https://..."
+                      placeholder={t("https://...")}
                       className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-2 py-1 text-xs"
                     />
                   </div>
@@ -707,15 +701,15 @@ export default function LayeredTemplateStudio({
 
                 <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
                   <div>
-                    <label className="block text-[10px] text-slate-500">Border</label>
+                    <label className="block text-[10px] text-slate-500">{t("Border")}</label>
                     <input type="color" value={bg.borderColor || '#cbd5e1'} onChange={(e) => setActiveCanvas((p) => ({ ...p, background: { ...p.background, borderColor: e.target.value } }))} className="w-full h-7 rounded border border-slate-300 cursor-pointer" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500">Border px</label>
+                    <label className="block text-[10px] text-slate-500">{t("Border px")}</label>
                     <input type="number" min={0} max={24} value={bg.borderWidth ?? 1} onChange={(e) => setActiveCanvas((p) => ({ ...p, background: { ...p.background, borderWidth: Number(e.target.value) } }))} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-2 py-1 text-xs font-mono" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500">Radius px</label>
+                    <label className="block text-[10px] text-slate-500">{t("Radius px")}</label>
                     <input type="number" min={0} max={60} value={bg.borderRadius ?? 8} onChange={(e) => setActiveCanvas((p) => ({ ...p, background: { ...p.background, borderRadius: Number(e.target.value) } }))} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-2 py-1 text-xs font-mono" />
                   </div>
                 </div>
@@ -733,7 +727,7 @@ export default function LayeredTemplateStudio({
               </span>
               <label className="inline-flex items-center gap-1 cursor-pointer">
                 <input type="checkbox" checked={showGrid} onChange={(e) => setShowGrid(e.target.checked)} />
-                <span>Grid</span>
+                <span>{t("Grid")}</span>
               </label>
             </div>
             <div className="flex items-center gap-1.5">
@@ -869,7 +863,7 @@ export default function LayeredTemplateStudio({
               className={`py-2.5 flex items-center justify-center gap-1.5 cursor-pointer border-b-2 ${rightTab === 'inspector' ? 'border-primary text-primary' : 'border-transparent text-slate-500'}`}
             >
               <FiSliders className="w-3.5 h-3.5" />
-              <span>Position &amp; Style</span>
+              <span>{t("Position & Style")}</span>
             </button>
             <button
               type="button"
@@ -885,7 +879,7 @@ export default function LayeredTemplateStudio({
             {rightTab === 'layers' ? (
               <div className="space-y-1.5">
                 {sortedLayersDesc.length === 0 ? (
-                  <p className="text-slate-400 text-center py-6">No elements on this side yet.</p>
+                  <p className="text-slate-400 text-center py-6">{t("No elements on this side yet.")}</p>
                 ) : (
                   sortedLayersDesc.map((layer) => {
                     const active = layer.id === selectedId;
@@ -902,17 +896,17 @@ export default function LayeredTemplateStudio({
                           </div>
                         </div>
                         <div className="flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <button type="button" onClick={() => reorderLayer(layer.id, 'front')} title="Bring to Front" className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer"><FiChevronsUp className="w-3 h-3" /></button>
-                          <button type="button" onClick={() => reorderLayer(layer.id, 'forward')} title="Bring Forward" className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer"><FiArrowUp className="w-3 h-3" /></button>
-                          <button type="button" onClick={() => reorderLayer(layer.id, 'backward')} title="Send Backward" className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer"><FiArrowDown className="w-3 h-3" /></button>
-                          <button type="button" onClick={() => reorderLayer(layer.id, 'back')} title="Send to Back" className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer"><FiChevronsDown className="w-3 h-3" /></button>
-                          <button type="button" onClick={() => updateElementById(layer.id, { visible: layer.visible === false })} title="Toggle Visibility" className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer">
+                          <button type="button" onClick={() => reorderLayer(layer.id, 'front')} title={t("Bring to Front")} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer"><FiChevronsUp className="w-3 h-3" /></button>
+                          <button type="button" onClick={() => reorderLayer(layer.id, 'forward')} title={t("Bring Forward")} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer"><FiArrowUp className="w-3 h-3" /></button>
+                          <button type="button" onClick={() => reorderLayer(layer.id, 'backward')} title={t("Send Backward")} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer"><FiArrowDown className="w-3 h-3" /></button>
+                          <button type="button" onClick={() => reorderLayer(layer.id, 'back')} title={t("Send to Back")} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer"><FiChevronsDown className="w-3 h-3" /></button>
+                          <button type="button" onClick={() => updateElementById(layer.id, { visible: layer.visible === false })} title={t("Toggle Visibility")} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer">
                             {layer.visible === false ? <FiEyeOff className="w-3 h-3 text-slate-400" /> : <FiEye className="w-3 h-3" />}
                           </button>
-                          <button type="button" onClick={() => updateElementById(layer.id, { locked: !layer.locked })} title="Lock/Unlock" className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer">
+                          <button type="button" onClick={() => updateElementById(layer.id, { locked: !layer.locked })} title={t("Lock/Unlock")} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded cursor-pointer">
                             {layer.locked ? <FiLock className="w-3 h-3 text-secondary" /> : <FiUnlock className="w-3 h-3" />}
                           </button>
-                          <button type="button" onClick={() => deleteLayer(layer.id)} title="Delete Layer" className="p-1 hover:bg-secondary/10 text-secondary rounded cursor-pointer"><FiTrash2 className="w-3 h-3" /></button>
+                          <button type="button" onClick={() => deleteLayer(layer.id)} title={t("Delete Layer")} className="p-1 hover:bg-secondary/10 text-secondary rounded cursor-pointer"><FiTrash2 className="w-3 h-3" /></button>
                         </div>
                       </div>
                     );
@@ -921,7 +915,7 @@ export default function LayeredTemplateStudio({
               </div>
             ) : !selectedElement ? (
               <div className="p-4 text-center text-slate-500 space-y-2">
-                <p>Click any element on the canvas or switch to the Layers tab to edit its position, color, or stacking order.</p>
+                <p>{t("Click any element on the canvas or switch to the Layers tab to edit its position, color, or stacking order.")}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -933,17 +927,17 @@ export default function LayeredTemplateStudio({
                     className="font-semibold text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 rounded px-2 py-1 flex-1 min-w-0"
                   />
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => duplicateLayer(selectedElement.id)} className="p-1.5 rounded border border-slate-300 dark:border-slate-700 cursor-pointer" title="Duplicate"><FiCopy className="w-3 h-3" /></button>
-                    <button type="button" onClick={() => deleteLayer(selectedElement.id)} className="p-1.5 rounded border border-secondary/30 text-secondary cursor-pointer" title="Delete"><FiTrash2 className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => duplicateLayer(selectedElement.id)} className="p-1.5 rounded border border-slate-300 dark:border-slate-700 cursor-pointer" title={t("Duplicate")}><FiCopy className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => deleteLayer(selectedElement.id)} className="p-1.5 rounded border border-secondary/30 text-secondary cursor-pointer" title={t("Delete")}><FiTrash2 className="w-3 h-3" /></button>
                   </div>
                 </div>
 
                 {/* Layer Order Quick Buttons */}
                 <div className="grid grid-cols-4 gap-1 text-[10px]">
-                  <button type="button" onClick={() => reorderLayer(selectedElement.id, 'back')} className="py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">To Back</button>
-                  <button type="button" onClick={() => reorderLayer(selectedElement.id, 'backward')} className="py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">Backward</button>
-                  <button type="button" onClick={() => reorderLayer(selectedElement.id, 'forward')} className="py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">Forward</button>
-                  <button type="button" onClick={() => reorderLayer(selectedElement.id, 'front')} className="py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">To Front</button>
+                  <button type="button" onClick={() => reorderLayer(selectedElement.id, 'back')} className="py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">{t("To Back")}</button>
+                  <button type="button" onClick={() => reorderLayer(selectedElement.id, 'backward')} className="py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">{t("Backward")}</button>
+                  <button type="button" onClick={() => reorderLayer(selectedElement.id, 'forward')} className="py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">{t("Forward")}</button>
+                  <button type="button" onClick={() => reorderLayer(selectedElement.id, 'front')} className="py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">{t("To Front")}</button>
                 </div>
 
                 {/* Independent Position & Geometry */}
@@ -957,15 +951,15 @@ export default function LayeredTemplateStudio({
                     <input type="number" value={selectedElement.y} onChange={(e) => updateSelectedElement({ y: Number(e.target.value) })} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-2 py-1 text-xs font-mono" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500">Z-Layer</label>
+                    <label className="block text-[10px] text-slate-500">{t("Z-Layer")}</label>
                     <input type="number" value={selectedElement.zIndex} onChange={(e) => updateSelectedElement({ zIndex: Number(e.target.value) })} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-2 py-1 text-xs font-mono" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500">Width</label>
+                    <label className="block text-[10px] text-slate-500">{t("Width")}</label>
                     <input type="number" min={8} value={selectedElement.width} onChange={(e) => updateSelectedElement({ width: Number(e.target.value) })} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-2 py-1 text-xs font-mono" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500">Height</label>
+                    <label className="block text-[10px] text-slate-500">{t("Height")}</label>
                     <input type="number" min={2} value={selectedElement.height} onChange={(e) => updateSelectedElement({ height: Number(e.target.value) })} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-2 py-1 text-xs font-mono" />
                   </div>
                   <div>
@@ -977,7 +971,7 @@ export default function LayeredTemplateStudio({
                 {/* Text / Keyword Value */}
                 {(selectedElement.type === 'text' || selectedElement.type === 'badge' || selectedElement.type === 'barcode' || selectedElement.type === 'signature') && (
                   <div>
-                    <label className="block text-[10px] font-semibold text-slate-500 mb-1">Content / DB Keywords</label>
+                    <label className="block text-[10px] font-semibold text-slate-500 mb-1">{t("Content / DB Keywords")}</label>
                     <textarea
                       rows={3}
                       value={selectedElement.text || ''}
@@ -989,7 +983,7 @@ export default function LayeredTemplateStudio({
 
                 {(selectedElement.type === 'photo' || selectedElement.type === 'logo' || selectedElement.type === 'qr') && (
                   <div>
-                    <label className="block text-[10px] font-semibold text-slate-500 mb-1">Source URL / Keyword Tag</label>
+                    <label className="block text-[10px] font-semibold text-slate-500 mb-1">{t("Source URL / Keyword Tag")}</label>
                     <input
                       type="text"
                       value={selectedElement.src || ''}
@@ -1003,24 +997,24 @@ export default function LayeredTemplateStudio({
                 {(selectedElement.type === 'text' || selectedElement.type === 'badge' || selectedElement.type === 'signature') && (
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="block text-[10px] text-slate-500">Font px</label>
+                      <label className="block text-[10px] text-slate-500">{t("Font px")}</label>
                       <input type="number" min={6} max={96} value={selectedElement.fontSize ?? 12} onChange={(e) => updateSelectedElement({ fontSize: Number(e.target.value) })} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-2 py-1 text-xs font-mono" />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-500">Weight</label>
+                      <label className="block text-[10px] text-slate-500">{t("Weight")}</label>
                       <select value={selectedElement.fontWeight || '500'} onChange={(e) => updateSelectedElement({ fontWeight: e.target.value })} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-1.5 py-1 text-xs">
-                        <option value="400">Regular</option>
-                        <option value="500">Medium</option>
-                        <option value="600">Semi</option>
-                        <option value="700">Bold</option>
+                        <option value="400">{t("Regular")}</option>
+                        <option value="500">{t("Medium")}</option>
+                        <option value="600">{t("Semi")}</option>
+                        <option value="700">{t("Bold")}</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-500">Align</label>
+                      <label className="block text-[10px] text-slate-500">{t("Align")}</label>
                       <select value={selectedElement.textAlign || 'left'} onChange={(e) => updateSelectedElement({ textAlign: e.target.value as any })} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-1.5 py-1 text-xs">
-                        <option value="left">Left</option>
-                        <option value="center">Center</option>
-                        <option value="right">Right</option>
+                        <option value="left">{t("Left")}</option>
+                        <option value="center">{t("Center")}</option>
+                        <option value="right">{t("Right")}</option>
                       </select>
                     </div>
                   </div>
@@ -1029,27 +1023,27 @@ export default function LayeredTemplateStudio({
                 {/* Colors, Border & Opacity */}
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                   <div>
-                    <label className="block text-[10px] text-slate-500">Foreground Color</label>
+                    <label className="block text-[10px] text-slate-500">{t("Foreground Color")}</label>
                     <input type="color" value={selectedElement.color || '#0f172a'} onChange={(e) => updateSelectedElement({ color: e.target.value })} className="w-full h-7 rounded border border-slate-300 cursor-pointer" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500">Fill / Background</label>
+                    <label className="block text-[10px] text-slate-500">{t("Fill / Background")}</label>
                     <div className="flex items-center gap-1">
                       <input type="color" value={selectedElement.backgroundColor && selectedElement.backgroundColor !== 'transparent' ? selectedElement.backgroundColor : '#ffffff'} onChange={(e) => updateSelectedElement({ backgroundColor: e.target.value })} className="w-full h-7 rounded border border-slate-300 cursor-pointer" />
-                      <button type="button" onClick={() => updateSelectedElement({ backgroundColor: 'transparent' })} className="px-1.5 py-1 text-[10px] border border-slate-300 dark:border-slate-700 rounded cursor-pointer">Clear</button>
+                      <button type="button" onClick={() => updateSelectedElement({ backgroundColor: 'transparent' })} className="px-1.5 py-1 text-[10px] border border-slate-300 dark:border-slate-700 rounded cursor-pointer">{t("Clear")}</button>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500">Border Color</label>
+                    <label className="block text-[10px] text-slate-500">{t("Border Color")}</label>
                     <input type="color" value={selectedElement.borderColor || '#cbd5e1'} onChange={(e) => updateSelectedElement({ borderColor: e.target.value })} className="w-full h-7 rounded border border-slate-300 cursor-pointer" />
                   </div>
                   <div className="grid grid-cols-2 gap-1">
                     <div>
-                      <label className="block text-[10px] text-slate-500">Bdr px</label>
+                      <label className="block text-[10px] text-slate-500">{t("Bdr px")}</label>
                       <input type="number" min={0} max={20} value={selectedElement.borderWidth ?? 0} onChange={(e) => updateSelectedElement({ borderWidth: Number(e.target.value) })} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-1.5 py-1 text-xs font-mono" />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-500">Rad px</label>
+                      <label className="block text-[10px] text-slate-500">{t("Rad px")}</label>
                       <input type="number" min={0} max={999} value={selectedElement.borderRadius ?? 0} onChange={(e) => updateSelectedElement({ borderRadius: Number(e.target.value) })} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded px-1.5 py-1 text-xs font-mono" />
                     </div>
                   </div>

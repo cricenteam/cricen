@@ -2,8 +2,10 @@
 import { useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function HostelApplyRedirectPage() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const searchParams = useSearchParams();
   const { tenantUrl } = useTenantWebsite();
@@ -16,7 +18,6 @@ export default function HostelApplyRedirectPage() {
 
   return (
     <div className="min-h-[50vh] flex items-center justify-center text-xs text-slate-500">
-      Redirecting to Student Residence Application Desk...
-    </div>
+      {t("Redirecting to Student Residence Application Desk...")}</div>
   );
 }

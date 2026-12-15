@@ -5,8 +5,10 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StaffCourseTransactionsPage() {
+  const { t: __t } = useTranslation('common');
   const pathname = usePathname();
   const basePanel = pathname?.includes('/officer') ? '/officer' : '/staff-panel';
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
@@ -73,10 +75,9 @@ export default function StaffCourseTransactionsPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Course Payment Transactions</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{__t("Course Payment Transactions")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Verified gateway and cash desk settlement ledger for all course enrollments.
-          </p>
+            {__t("Verified gateway and cash desk settlement ledger for all course enrollments.")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
@@ -85,30 +86,27 @@ export default function StaffCourseTransactionsPage() {
             disabled={loading}
             className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-50"
           >
-            Refresh
-          </button>
+            {__t("Refresh")}</button>
           <Link
             href={tenantUrl(`${basePanel}/course-payments`)}
             className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
           >
-            Payments
-          </Link>
+            {__t("Payments")}</Link>
           <Link
             href={tenantUrl(`${basePanel}/fees-courses`)}
             className="px-3.5 py-2 rounded-lg bg-primary text-white text-xs font-semibold"
           >
-            Course Fee Adjust
-          </Link>
+            {__t("Course Fee Adjust")}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Matching Transactions</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{__t("Matching Transactions")}</p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{filtered.length}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Total Completed Amount</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{__t("Total Completed Amount")}</p>
           <p className="text-xl font-bold text-primary mt-1">{settledSummary}</p>
         </div>
       </div>
@@ -118,7 +116,7 @@ export default function StaffCourseTransactionsPage() {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search Txn ID, invoice, learner..."
+          placeholder={__t("Search Txn ID, invoice, learner...")}
           className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         />
         <select
@@ -126,7 +124,7 @@ export default function StaffCourseTransactionsPage() {
           onChange={(e) => setCourseFilter(e.target.value)}
           className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         >
-          <option value="">All Courses</option>
+          <option value="">{__t("All Courses")}</option>
           {courses.map((c) => (
             <option key={c.id} value={c.id}>
               {c.title}
@@ -138,7 +136,7 @@ export default function StaffCourseTransactionsPage() {
           onChange={(e) => setGatewayFilter(e.target.value)}
           className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         >
-          <option value="">All Gateways / Methods</option>
+          <option value="">{__t("All Gateways / Methods")}</option>
           {gateways.map((g) => (
             <option key={g} value={g}>
               {g.toUpperCase()}
@@ -153,19 +151,19 @@ export default function StaffCourseTransactionsPage() {
             <div className="loader loader-md" />
           </div>
         ) : filtered.length === 0 ? (
-          <p className="py-10 text-center text-xs text-slate-500">No course transactions found.</p>
+          <p className="py-10 text-center text-xs text-slate-500">{__t("No course transactions found.")}</p>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                <th className="py-2 pr-3">Transaction ID</th>
-                <th className="py-2 pr-3">Invoice</th>
-                <th className="py-2 pr-3">Course</th>
-                <th className="py-2 pr-3">Learner</th>
-                <th className="py-2 pr-3">Gateway</th>
-                <th className="py-2 pr-3">Amount</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2">Paid At</th>
+                <th className="py-2 pr-3">{__t("Transaction ID")}</th>
+                <th className="py-2 pr-3">{__t("Invoice")}</th>
+                <th className="py-2 pr-3">{__t("Course")}</th>
+                <th className="py-2 pr-3">{__t("Learner")}</th>
+                <th className="py-2 pr-3">{__t("Gateway")}</th>
+                <th className="py-2 pr-3">{__t("Amount")}</th>
+                <th className="py-2 pr-3">{__t("Status")}</th>
+                <th className="py-2">{__t("Paid At")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

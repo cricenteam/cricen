@@ -6,6 +6,7 @@ import { FiLayers } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useSafeHomeRouteParams } from 'src/component/themes/TenantRouteParamsContext';
 import { resolveTailwindBoxStyle, TAILWIND_BOX_FIELDS } from 'src/lib/puck/tailwindStyleHelpers';
+import useTranslation from 'next-translate/useTranslation';
 
 const MODULE_LOADERS: Record<string, React.ComponentType<any>> = {
     'admission': dynamic(() => import('src/component/website/homeModules/AdmissionHubView')),
@@ -106,6 +107,7 @@ export const CampusModuleBlock: ComponentConfig<any> = {
 };
 
 function CampusModuleRenderer(props: any) {
+  const { t } = useTranslation('common');
     const tenantCtx = useContext<any>(TenantWebsiteContext);
     const routeParams = useSafeHomeRouteParams();
     const box = resolveTailwindBoxStyle(props, 'w-full');
@@ -125,12 +127,11 @@ function CampusModuleRenderer(props: any) {
                     <FiLayers className="w-5 h-5" />
                 </div>
                 <div className="text-xs font-bold uppercase tracking-wider text-primary dark:text-primary-light">
-                    Interactive Portal Module: {meta?.label || key}
+                    {t("Interactive Portal Module")}{":"}{' '}{meta?.label || key}
                 </div>
                 {props.customTitle && <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{props.customTitle}</h3>}
                 <p className="text-xs text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
-                    On the live campus website (or when a Preview Institution Domain is selected above), this renders the full interactive module connected to database APIs inside your custom Tailwind wrapper.
-                </p>
+                    {t("On the live campus website (or when a Preview Institution Domain is selected above), this renders the full interactive module connected to database APIs inside your custom Tailwind wrapper.")}</p>
                 {typeof FooterSlot === 'function' ? (
                     <FooterSlot minEmptyHeight={20} collisionAxis="y" className="flex flex-col gap-2" />
                 ) : null}
@@ -159,8 +160,7 @@ function CampusModuleRenderer(props: any) {
                 </Suspense>
             ) : (
                 <div className="p-8 text-center text-xs text-slate-500">
-                    Interactive module &quot;{key}&quot; is not configured.
-                </div>
+                    {t("Interactive module")}{" \""}{key}{"\" "}{t("is not configured")}{"."}</div>
             )}
             {typeof FooterSlot === 'function' ? (
                 <FooterSlot minEmptyHeight={20} collisionAxis="y" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 flex flex-col gap-2" />

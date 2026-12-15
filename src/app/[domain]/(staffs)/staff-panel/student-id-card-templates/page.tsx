@@ -16,8 +16,10 @@ import {
     FiZoomOut,
     FiLock,
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StudentIdCardTemplatesPage() {
+  const { t: __t } = useTranslation('common');
     const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [systemTemplates, setSystemTemplates] = useState<any[]>([]);
     const [websiteTemplates, setWebsiteTemplates] = useState<any[]>([]);
@@ -245,11 +247,10 @@ export default function StudentIdCardTemplatesPage() {
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                         <FiCreditCard className="text-primary dark:text-primary-light" />
-                        <span>Student ID Card Templates</span>
+                        <span>{__t("Student ID Card Templates")}</span>
                     </h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Preview published identity card designs and select your institutional or class-level defaults.
-                    </p>
+                        {__t("Preview published identity card designs and select your institutional or class-level defaults.")}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -261,7 +262,7 @@ export default function StudentIdCardTemplatesPage() {
                         href={tenantUrl('/staff-panel/student-id-card-download')}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium text-xs transition-colors cursor-pointer shadow-xs"
                     >
-                        <span>Issue &amp; Download ID Cards</span>
+                        <span>{__t("Issue & Download ID Cards")}</span>
                         <FiArrowRight className="text-xs" />
                     </Link>
                 </div>
@@ -277,13 +278,12 @@ export default function StudentIdCardTemplatesPage() {
                             {activeTemplate && (
                                 <span className="inline-flex items-center gap-1 text-[10px] bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20 font-medium px-2 py-0.5 rounded-full">
                                     <FiCheckCircle className="text-xs text-secondary dark:text-secondary-light" />
-                                    Active Default: {activeTemplate.name}
+                                    {__t("Active Default")}{":"}{' '}{activeTemplate.name}
                                 </span>
                             )}
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                            Click any template card to preview front &amp; back layouts or set as school default.
-                        </p>
+                            {__t("Click any template card to preview front & back layouts or set as school default.")}</p>
                     </div>
 
                     <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
@@ -329,8 +329,7 @@ export default function StudentIdCardTemplatesPage() {
                     </div>
                 ) : filteredTemplates.length === 0 ? (
                     <div className="p-12 text-center text-xs text-slate-400">
-                        No student ID card templates found for this filter.
-                    </div>
+                        {__t("No student ID card templates found for this filter.")}</div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
                         {filteredTemplates.map((tpl) => {
@@ -380,8 +379,7 @@ export default function StudentIdCardTemplatesPage() {
                                                 </h3>
                                                 {isActive && (
                                                     <span className="text-[9px] bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20 font-semibold px-1.5 py-0.5 rounded shrink-0">
-                                                        Selected
-                                                    </span>
+                                                        {__t("Selected")}</span>
                                                 )}
                                             </div>
                                             <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">
@@ -396,8 +394,7 @@ export default function StudentIdCardTemplatesPage() {
                                                 </span>
                                                 {isInspecting && (
                                                     <span className="text-primary font-bold flex items-center gap-0.5">
-                                                        <FiEye /> Previewing
-                                                    </span>
+                                                        <FiEye /> {__t("Previewing")}</span>
                                                 )}
                                             </div>
 
@@ -412,8 +409,7 @@ export default function StudentIdCardTemplatesPage() {
                                                         disabled={activating}
                                                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 transition-colors"
                                                     >
-                                                        <FiCheck /> Select Template
-                                                    </button>
+                                                        <FiCheck /> {__t("Select Template")}</button>
                                                 ) : !isActive ? (
                                                     <button
                                                         type="button"
@@ -424,12 +420,10 @@ export default function StudentIdCardTemplatesPage() {
                                                         disabled={activating}
                                                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 transition-colors"
                                                     >
-                                                        <FiCheck /> Select Template
-                                                    </button>
+                                                        <FiCheck /> {__t("Select Template")}</button>
                                                 ) : (
                                                     <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-secondary/10 text-secondary-dark dark:text-secondary-light font-semibold">
-                                                        <FiCheck /> Active Default
-                                                    </span>
+                                                        <FiCheck /> {__t("Active Default")}</span>
                                                 )}
                                             </div>
                                         </div>
@@ -447,7 +441,7 @@ export default function StudentIdCardTemplatesPage() {
                         <div>
                             <div className="flex items-center gap-2">
                                 <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                                    Live Template Preview: {currentTpl.name}
+                                    {__t("Live Template Preview")}{":"}{' '}{currentTpl.name}
                                 </h3>
                                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                                     {currentTpl.dimension_width} × {currentTpl.dimension_height} {currentTpl.dimension_unit} ({isCurrentLandscape ? 'Landscape' : 'Portrait'})
@@ -478,7 +472,7 @@ export default function StudentIdCardTemplatesPage() {
                                     type="button"
                                     onClick={() => setPreviewScale((s) => Math.max(0.85, s - 0.15))}
                                     className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 cursor-pointer"
-                                    title="Zoom Out"
+                                    title={__t("Zoom Out")}
                                 >
                                     <FiZoomOut />
                                 </button>
@@ -489,7 +483,7 @@ export default function StudentIdCardTemplatesPage() {
                                     type="button"
                                     onClick={() => setPreviewScale((s) => Math.min(1.45, s + 0.15))}
                                     className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 cursor-pointer"
-                                    title="Zoom In"
+                                    title={__t("Zoom In")}
                                 >
                                     <FiZoomIn />
                                 </button>
@@ -501,8 +495,7 @@ export default function StudentIdCardTemplatesPage() {
                         {(previewSide === 'both' || previewSide === 'front') && (
                             <div className="flex flex-col items-center gap-2">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                                    <FiCreditCard className="text-primary" /> Front Side
-                                </span>
+                                    <FiCreditCard className="text-primary" /> {__t("Front Side")}</span>
                                 <div
                                     className="overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700 shadow-md bg-white transition-all"
                                     style={{ width: `${previewDims.width}px`, height: `${previewDims.height}px`, maxWidth: '100%' }}
@@ -520,8 +513,7 @@ export default function StudentIdCardTemplatesPage() {
                         {(previewSide === 'both' || previewSide === 'back') && (
                             <div className="flex flex-col items-center gap-2">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                                    <FiLayers className="text-secondary dark:text-secondary-light" /> Back Side
-                                </span>
+                                    <FiLayers className="text-secondary dark:text-secondary-light" /> {__t("Back Side")}</span>
                                 <div
                                     className="overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700 shadow-md bg-white transition-all"
                                     style={{ width: `${previewDims.width}px`, height: `${previewDims.height}px`, maxWidth: '100%' }}
@@ -545,11 +537,9 @@ export default function StudentIdCardTemplatesPage() {
                         <div>
                             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                                 <FiLayers className="text-slate-600 dark:text-slate-300" />
-                                Class-Wise Template Selection
-                            </h2>
+                                {__t("Class-Wise Template Selection")}</h2>
                             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                Select which published Student ID card template each class uses.
-                            </p>
+                                {__t("Select which published Student ID card template each class uses.")}</p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
@@ -570,8 +560,7 @@ export default function StudentIdCardTemplatesPage() {
                                 onClick={handleBulkApplyToAll}
                                 className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer transition-colors"
                             >
-                                Apply to All
-                            </button>
+                                {__t("Apply to All")}</button>
                             <button
                                 type="button"
                                 onClick={handleSaveClassAssignments}
@@ -586,18 +575,17 @@ export default function StudentIdCardTemplatesPage() {
 
                     {classAssignments.length === 0 ? (
                         <div className="p-6 text-center text-xs text-slate-400">
-                            No institutional classes configured yet.
-                        </div>
+                            {__t("No institutional classes configured yet.")}</div>
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse text-xs">
                                 <thead>
                                     <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
                                         <th className="py-2.5 px-3 w-16">#</th>
-                                        <th className="py-2.5 px-3">Class Name</th>
-                                        <th className="py-2.5 px-3">Class Code</th>
-                                        <th className="py-2.5 px-3">Selected ID Card Template</th>
-                                        <th className="py-2.5 px-3 text-right">Status</th>
+                                        <th className="py-2.5 px-3">{__t("Class Name")}</th>
+                                        <th className="py-2.5 px-3">{__t("Class Code")}</th>
+                                        <th className="py-2.5 px-3">{__t("Selected ID Card Template")}</th>
+                                        <th className="py-2.5 px-3 text-right">{__t("Status")}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
@@ -628,12 +616,10 @@ export default function StudentIdCardTemplatesPage() {
                                                 <td className="py-2.5 px-3 text-right">
                                                     {isAssigned ? (
                                                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary dark:text-primary-light bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full">
-                                                            Class Selected
-                                                        </span>
+                                                            {__t("Class Selected")}</span>
                                                     ) : (
                                                         <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-                                                            Using Default
-                                                        </span>
+                                                            {__t("Using Default")}</span>
                                                     )}
                                                 </td>
                                             </tr>

@@ -6,6 +6,7 @@ import IdCardPuckStudio from 'src/component/templates/IdCardPuckStudio';
 import LayeredTemplateStudio from 'src/component/templates/LayeredTemplateStudio';
 import { isIdCardTaskKey } from 'src/lib/templates/idCardPuckStarter';
 import { isLayeredCanvasData } from 'src/lib/templates/layeredCanvas';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function DeveloperTemplatePuckBuilder({
     taskKey,
@@ -16,6 +17,7 @@ export default function DeveloperTemplatePuckBuilder({
     exitUrl: string;
     title?: string;
 }) {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const router = useRouter();
     const id = params?.id;
@@ -76,7 +78,7 @@ export default function DeveloperTemplatePuckBuilder({
         return (
             <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 text-slate-300 text-xs gap-2">
                 <span className="font-mono uppercase tracking-wider text-primary">{title}</span>
-                <span>Loading Template Studio...</span>
+                <span>{t("Loading Template Studio...")}</span>
             </div>
         );
     }
@@ -90,8 +92,7 @@ export default function DeveloperTemplatePuckBuilder({
                     onClick={() => router.push(exitUrl)}
                     className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium text-xs cursor-pointer"
                 >
-                    Return to Templates
-                </button>
+                    {t("Return to Templates")}</button>
             </div>
         );
     }

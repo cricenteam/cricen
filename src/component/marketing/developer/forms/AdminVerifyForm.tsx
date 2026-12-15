@@ -3,7 +3,9 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { SITE_NAME } from 'src/lib/database/secret';
+import useTranslation from 'next-translate/useTranslation';
 export default function AdminVerifyForm() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const searchParams = useSearchParams();
     const initialEmail = searchParams.get('email') || '';
@@ -137,20 +139,17 @@ export default function AdminVerifyForm() {
     };
     if (autoVerifying) {
         return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-xs space-y-3 text-center">
-        <h2 className="text-xl font-medium text-slate-900 dark:text-white">Verifying Account</h2>
+        <h2 className="text-xl font-medium text-slate-900 dark:text-white">{t("Verifying Account")}</h2>
         <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
-          Please wait while your activation token is being verified...
-        </p>
+          {t("Please wait while your activation token is being verified...")}</p>
       </div>);
     }
     return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-xs space-y-5">
       <div className="space-y-1">
         <h1 className="text-xl font-medium text-slate-900 dark:text-white">
-          {SITE_NAME} Developer Verification
-        </h1>
+          {SITE_NAME} {t("Developer Verification")}</h1>
         <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
-          Activate your developer account using the verification code or token.
-        </p>
+          {t("Activate your developer account using the verification code or token.")}</p>
       </div>
 
       {error && (<div className="p-3 rounded border border-secondary/40 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 text-xs font-normal">
@@ -165,15 +164,13 @@ export default function AdminVerifyForm() {
         <input type="text" name="decoy_username_prevent_autofill" tabIndex={-1} aria-hidden="true" autoComplete="username" className="sr-only opacity-0 absolute -z-50 pointer-events-none h-0 w-0"/>
         <div className="space-y-1">
           <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
-            Email or Phone Number *
-          </label>
+            {t("Email or Phone Number")}{" *"}</label>
           <input type="text" name="dev_verify_identifier" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
         </div>
 
         <div className="space-y-1">
           <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
-            Verification Code *
-          </label>
+            {t("Verification Code")}{" *"}</label>
           <input type="text" name="dev_verify_code" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={code} onChange={(e: any) => setCode(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
         </div>
 
@@ -194,8 +191,7 @@ export default function AdminVerifyForm() {
 
       <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
         <Link href="/developer-auth/login" className="text-xs font-normal text-slate-500 dark:text-slate-400 hover:underline">
-          Return to Login
-        </Link>
+          {t("Return to Login")}</Link>
       </div>
     </div>);
 }

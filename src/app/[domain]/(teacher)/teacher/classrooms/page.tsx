@@ -16,8 +16,10 @@ import {
 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function TeacherClassroomsPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [classrooms, setClassrooms] = useState<any[]>([]);
   const [assignedSubjects, setAssignedSubjects] = useState<any[]>([]);
@@ -100,14 +102,11 @@ export default function TeacherClassroomsPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary dark:text-primary-light text-[11px] font-bold mb-2">
-            <FiBookOpen className="text-xs" /> Teacher Workstations
-          </span>
+            <FiBookOpen className="text-xs" /> {t("Teacher Workstations")}</span>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            My Academic Subject Classrooms
-          </h1>
+            {t("My Academic Subject Classrooms")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Create and manage separate classrooms for assigned subjects to publish topics, content, links, syllabus, lectures, and notes.
-          </p>
+            {t("Create and manage separate classrooms for assigned subjects to publish topics, content, links, syllabus, lectures, and notes.")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -117,7 +116,7 @@ export default function TeacherClassroomsPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter subject or classroom..."
+              placeholder={t("Filter subject or classroom...")}
               className="w-full pl-8 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
             />
           </div>
@@ -142,32 +141,28 @@ export default function TeacherClassroomsPage() {
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                Create Separate Subject Classroom
-              </h2>
+                {t("Create Separate Subject Classroom")}</h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Select one of your assigned academic subjects to provision its dedicated classroom for enrolled students.
-              </p>
+                {t("Select one of your assigned academic subjects to provision its dedicated classroom for enrolled students.")}</p>
             </div>
             <button
               type="button"
               onClick={() => setShowCreateForm(false)}
               className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
             >
-              Close
-            </button>
+              {t("Close")}</button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="sm:col-span-2">
               <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Assigned Academic Subject *
-              </label>
+                {t("Assigned Academic Subject")}{" *"}</label>
               <select
                 required
                 value={formState.academic_subject_id}
                 onChange={(e) => setFormState({ ...formState, academic_subject_id: e.target.value })}
                 className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
               >
-                <option value="">Select Assigned Subject</option>
+                <option value="">{t("Select Assigned Subject")}</option>
                 {creatableSubjects.map((sub: any) => {
                   const scope = [sub.department_name, sub.semester_name, sub.class_name, sub.section_name, sub.session_name].filter(Boolean).join(' / ');
                   return (
@@ -186,7 +181,7 @@ export default function TeacherClassroomsPage() {
                 type="text"
                 value={formState.name}
                 onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                placeholder="Auto-generated if empty"
+                placeholder={t("Auto-generated if empty")}
                 className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
               />
             </div>
@@ -198,20 +193,19 @@ export default function TeacherClassroomsPage() {
                 type="text"
                 value={formState.room_number}
                 onChange={(e) => setFormState({ ...formState, room_number: e.target.value })}
-                placeholder="e.g. Lab 201"
+                placeholder={t("e.g. Lab 201")}
                 className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
               />
             </div>
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Description / Overview
-            </label>
+              {t("Description / Overview")}</label>
             <textarea
               rows={2}
               value={formState.description}
               onChange={(e) => setFormState({ ...formState, description: e.target.value })}
-              placeholder="Brief overview for students..."
+              placeholder={t("Brief overview for students...")}
               className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
             />
           </div>
@@ -237,11 +231,9 @@ export default function TeacherClassroomsPage() {
             <FiInfo />
           </div>
           <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
-            No Assigned Subject Classrooms
-          </h3>
+            {t("No Assigned Subject Classrooms")}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md">
-            Your assigned subject classrooms will appear here once an administrator assigns you to an academic subject and creates its classroom.
-          </p>
+            {t("Your assigned subject classrooms will appear here once an administrator assigns you to an academic subject and creates its classroom.")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -290,38 +282,38 @@ export default function TeacherClassroomsPage() {
                   </h3>
                   {cr.room_number && (
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Room: <span className="font-semibold text-slate-700 dark:text-slate-300">{cr.room_number}</span>
+                      {t("Room")}{":"}{' '}<span className="font-semibold text-slate-700 dark:text-slate-300">{cr.room_number}</span>
                     </p>
                   )}
                 </div>
 
                 <div className="grid grid-cols-5 gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
                   <div className="text-center p-1.5 bg-slate-50 dark:bg-slate-800/40 rounded-lg">
-                    <p className="text-[9px] text-slate-400 font-semibold">Topics</p>
+                    <p className="text-[9px] text-slate-400 font-semibold">{t("Topics")}</p>
                     <p className="text-xs font-bold text-primary dark:text-primary-light flex items-center justify-center gap-1 mt-0.5">
                       <FiList className="text-[10px]" /> {cr.topics_count || 0}
                     </p>
                   </div>
                   <div className="text-center p-1.5 bg-slate-50 dark:bg-slate-800/40 rounded-lg">
-                    <p className="text-[9px] text-slate-400 font-semibold">Syllabus</p>
+                    <p className="text-[9px] text-slate-400 font-semibold">{t("Syllabus")}</p>
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 mt-0.5">
                       <FiFileText className="text-[10px] text-primary" /> {cr.syllabus_count || 0}
                     </p>
                   </div>
                   <div className="text-center p-1.5 bg-slate-50 dark:bg-slate-800/40 rounded-lg">
-                    <p className="text-[9px] text-slate-400 font-semibold">Tasks</p>
+                    <p className="text-[9px] text-slate-400 font-semibold">{t("Tasks")}</p>
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 mt-0.5">
                       <FiLayers className="text-[10px] text-secondary" /> {cr.assignments_count || 0}
                     </p>
                   </div>
                   <div className="text-center p-1.5 bg-slate-50 dark:bg-slate-800/40 rounded-lg">
-                    <p className="text-[9px] text-slate-400 font-semibold">Lectures</p>
+                    <p className="text-[9px] text-slate-400 font-semibold">{t("Lectures")}</p>
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 mt-0.5">
                       <FiVideo className="text-[10px] text-primary" /> {cr.lectures_count || 0}
                     </p>
                   </div>
                   <div className="text-center p-1.5 bg-slate-50 dark:bg-slate-800/40 rounded-lg">
-                    <p className="text-[9px] text-slate-400 font-semibold">Notes</p>
+                    <p className="text-[9px] text-slate-400 font-semibold">{t("Notes")}</p>
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 mt-0.5">
                       <FiFolder className="text-[10px] text-secondary" /> {cr.notes_count || 0}
                     </p>
@@ -334,7 +326,7 @@ export default function TeacherClassroomsPage() {
                   href={tenantUrl(`/teacher/classrooms/${cr.id}`)}
                   className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-all cursor-pointer shadow-xs"
                 >
-                  <span>Open Classroom Workstation</span>
+                  <span>{t("Open Classroom Workstation")}</span>
                   <FiArrowRight className="text-xs group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>

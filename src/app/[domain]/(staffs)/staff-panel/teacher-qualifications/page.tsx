@@ -3,8 +3,10 @@ import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { FiAward, FiPlus, FiEdit2, FiTrash2, FiCheck, FiX, FiArrowLeft } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 function TeacherQualificationsContent() {
+  const { t: __t } = useTranslation('common');
     const params: any = useParams();
     const searchParams = useSearchParams();
     const domain = params?.domain || '';
@@ -223,23 +225,22 @@ function TeacherQualificationsContent() {
                     <div className="flex items-center gap-2 text-xs text-slate-500 mb-0.5">
                         <Link href={`/${domain}/staff-panel/teacher-list`} className="hover:text-primary flex items-center gap-1">
                             <FiArrowLeft className="w-3.5 h-3.5" />
-                            <span>Teacher Directory</span>
+                            <span>{__t("Teacher Directory")}</span>
                         </Link>
                     </div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                         <FiAward className="w-4 h-4 text-primary dark:text-primary-light" />
-                        <span>Academic Qualifications Manager</span>
+                        <span>{__t("Academic Qualifications Manager")}</span>
                     </h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Document educational degrees, certifications, universities, and graduation credentials for each instructor.
-                    </p>
+                        {__t("Document educational degrees, certifications, universities, and graduation credentials for each instructor.")}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <div className="flex items-center gap-2">
-                        <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Select Faculty:</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{__t("Select Faculty")}{":"}</span>
                         <select value={selectedTeacherId} onChange={(e) => setSelectedTeacherId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                            {teachers.length === 0 && <option value="">No teachers registered</option>}
+                            {teachers.length === 0 && <option value="">{__t("No teachers registered")}</option>}
                             {teachers.map((t: any) => (
                                 <option key={t.id} value={t.id}>
                                     {t.name} ({t.designation_title || 'Teacher'})
@@ -251,7 +252,7 @@ function TeacherQualificationsContent() {
                     {permissions.canCreate && (
                         <button type="button" onClick={handleOpenCreate} disabled={!selectedTeacherId} className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
                             <FiPlus className="w-3.5 h-3.5" />
-                            <span>Add Degree</span>
+                            <span>{__t("Add Degree")}</span>
                         </button>
                     )}
                 </div>
@@ -276,7 +277,7 @@ function TeacherQualificationsContent() {
                         <p className="text-[11px] text-slate-500 mt-0.5">{currentTeacher.email} • {currentTeacher.number}</p>
                     </div>
                     <div className="text-right">
-                        <span className="text-[10px] uppercase font-semibold text-slate-400">Total Degrees</span>
+                        <span className="text-[10px] uppercase font-semibold text-slate-400">{__t("Total Degrees")}</span>
                         <p className="text-lg font-bold font-mono text-primary dark:text-primary-light">{qualifications.length}</p>
                     </div>
                 </div>
@@ -287,12 +288,12 @@ function TeacherQualificationsContent() {
                     <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
                         <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
                             <tr>
-                                <th className="px-3 py-2">Degree / Certificate</th>
-                                <th className="px-3 py-2">Institute / University</th>
-                                <th className="px-3 py-2">Board / Department</th>
-                                <th className="px-3 py-2 text-center">Passing Year</th>
-                                <th className="px-3 py-2 text-center">Result / GPA</th>
-                                <th className="px-3 py-2 text-right">Actions</th>
+                                <th className="px-3 py-2">{__t("Degree / Certificate")}</th>
+                                <th className="px-3 py-2">{__t("Institute / University")}</th>
+                                <th className="px-3 py-2">{__t("Board / Department")}</th>
+                                <th className="px-3 py-2 text-center">{__t("Passing Year")}</th>
+                                <th className="px-3 py-2 text-center">{__t("Result / GPA")}</th>
+                                <th className="px-3 py-2 text-right">{__t("Actions")}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
@@ -308,7 +309,7 @@ function TeacherQualificationsContent() {
                                 <tr>
                                     <td colSpan={6} className="px-3 py-8 text-center text-slate-400">
                                         <FiAward className="w-6 h-6 mx-auto mb-2 text-slate-300 dark:text-slate-700" />
-                                        <p className="font-medium text-slate-600 dark:text-slate-400">No qualifications listed</p>
+                                        <p className="font-medium text-slate-600 dark:text-slate-400">{__t("No qualifications listed")}</p>
                                     </td>
                                 </tr>
                             ) : (
@@ -321,7 +322,7 @@ function TeacherQualificationsContent() {
                                             {row.institute}
                                         </td>
                                         <td className="px-3 py-2 text-slate-500 dark:text-slate-400">
-                                            {row.board || <span className="text-slate-400 italic">None</span>}
+                                            {row.board || <span className="text-slate-400 italic">{__t("None")}</span>}
                                         </td>
                                         <td className="px-3 py-2 text-center font-mono text-slate-700 dark:text-slate-300">
                                             {row.passing_year || 'N/A'}
@@ -337,12 +338,12 @@ function TeacherQualificationsContent() {
                                         </td>
                                         <td className="px-3 py-2 text-right space-x-1">
                                             {permissions.canEdit && (
-                                                <button type="button" onClick={() => handleOpenEdit(row)} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light hover:bg-primary/10 transition cursor-pointer" title="Edit Degree">
+                                                <button type="button" onClick={() => handleOpenEdit(row)} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light hover:bg-primary/10 transition cursor-pointer" title={__t("Edit Degree")}>
                                                     <FiEdit2 className="w-3.5 h-3.5" />
                                                 </button>
                                             )}
                                             {permissions.canDelete && (
-                                                <button type="button" onClick={() => confirmDelete(row)} className="p-1 rounded text-primary dark:text-primary-light hover:bg-primary/10 transition cursor-pointer" title="Delete Degree">
+                                                <button type="button" onClick={() => confirmDelete(row)} className="p-1 rounded text-primary dark:text-primary-light hover:bg-primary/10 transition cursor-pointer" title={__t("Delete Degree")}>
                                                     <FiTrash2 className="w-3.5 h-3.5" />
                                                 </button>
                                             )}
@@ -371,45 +372,41 @@ function TeacherQualificationsContent() {
                         <form onSubmit={handleSave} className="space-y-3">
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Degree / Certificate <span className="text-primary">*</span>
+                                    {__t("Degree / Certificate")}{' '}<span className="text-primary">*</span>
                                 </label>
-                                <input type="text" required aria-label="Degree or Certificate" value={formData.degree} onChange={(e) => setFormData({ ...formData, degree: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
+                                <input type="text" required aria-label={__t("Degree or Certificate")} value={formData.degree} onChange={(e) => setFormData({ ...formData, degree: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
                             </div>
 
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Institute / University <span className="text-primary">*</span>
+                                    {__t("Institute / University")}{' '}<span className="text-primary">*</span>
                                 </label>
-                                <input type="text" required aria-label="Institute or University" value={formData.institute} onChange={(e) => setFormData({ ...formData, institute: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
+                                <input type="text" required aria-label={__t("Institute or University")} value={formData.institute} onChange={(e) => setFormData({ ...formData, institute: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Board / Department
-                                    </label>
-                                    <input type="text" aria-label="Board or Department" value={formData.board} onChange={(e) => setFormData({ ...formData, board: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
+                                        {__t("Board / Department")}</label>
+                                    <input type="text" aria-label={__t("Board or Department")} value={formData.board} onChange={(e) => setFormData({ ...formData, board: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
                                 </div>
 
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Passing Year
-                                    </label>
-                                    <input type="number" min="1940" max="2040" aria-label="Passing Year" value={formData.passing_year} onChange={(e) => setFormData({ ...formData, passing_year: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
+                                        {__t("Passing Year")}</label>
+                                    <input type="number" min="1940" max="2040" aria-label={__t("Passing Year")} value={formData.passing_year} onChange={(e) => setFormData({ ...formData, passing_year: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
                                 </div>
                             </div>
 
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Result / GPA / Division
-                                </label>
-                                <input type="text" aria-label="Result or GPA" value={formData.result} onChange={(e) => setFormData({ ...formData, result: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
+                                    {__t("Result / GPA / Division")}</label>
+                                <input type="text" aria-label={__t("Result or GPA")} value={formData.result} onChange={(e) => setFormData({ ...formData, result: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary" />
                             </div>
 
                             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                                    Cancel
-                                </button>
+                                    {__t("Cancel")}</button>
                                 <button type="submit" disabled={saving} className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white disabled:opacity-50 transition min-w-[110px] flex items-center justify-center cursor-pointer">
                                     {saving ? (<div className="loader loader-sm loader-white" />) : modalMode === 'create' ? 'Add Degree' : 'Save Changes'}
                                 </button>
@@ -427,17 +424,16 @@ function TeacherQualificationsContent() {
                                 <FiTrash2 className="w-5 h-5" />
                             </div>
                             <div>
-                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete Qualification?</h3>
+                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{__t("Delete Qualification?")}</h3>
                                 <p className="text-xs text-slate-500 mt-0.5">
-                                    Are you sure you want to remove &quot;{itemToDelete.degree}&quot;?
+                                    {__t("Are you sure you want to remove")}{" \""}{itemToDelete.degree}&quot;?
                                 </p>
                             </div>
                         </div>
 
                         <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                             <button type="button" onClick={() => setDeleteModalOpen(false)} className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                                Cancel
-                            </button>
+                                {__t("Cancel")}</button>
                             <button type="button" onClick={handleDelete} disabled={deleting} className="px-4 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white disabled:opacity-50 transition cursor-pointer">
                                 {deleting ? 'Deleting...' : 'Confirm Delete'}
                             </button>

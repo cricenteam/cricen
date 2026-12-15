@@ -4,7 +4,9 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 export default function StudentDropOutPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<any>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
@@ -101,21 +103,18 @@ export default function StudentDropOutPage() {
     return (<div className="w-full space-y-4">
       <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
         <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
-          Student Dropout &amp; Retention Desk
-        </h1>
+          {t("Student Dropout & Retention Desk")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Filter by configured academic hierarchy to track student dropouts and toggle active enrollment status.
-        </p>
+          {t("Filter by configured academic hierarchy to track student dropouts and toggle active enrollment status.")}</p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title="Filter Roster for Dropout Tracking" description="Select configured academic hierarchy filters to view enrollment statuses"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title={t("Filter Roster for Dropout Tracking")} description="Select configured academic hierarchy filters to view enrollment statuses"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState title="Select Academic Filters to Manage Dropouts" description="Choose active filters above and click 'View Data' to view and update student retention and dropout statuses."/>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState title={t("Select Academic Filters to Manage Dropouts")} description="Choose active filters above and click 'View Data' to view and update student retention and dropout statuses."/>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                Active Filter:
-              </span>
+                {t("Active Filter")}{":"}</span>
               {academicConfig?.use_department && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
                 {labels.department}: {filterInfo?.departmentName}
               </span>)}
@@ -129,27 +128,25 @@ export default function StudentDropOutPage() {
                 {labels.section}: {filterInfo?.sectionName}
               </span>)}
               <span className="text-xs text-slate-400">
-                ({filtered.filter((s: any) => !s.is_active).length} dropouts / {filtered.length} total)
-              </span>
+                ({filtered.filter((s: any) => !s.is_active).length} {t("dropouts")}{" /"}{' '}{filtered.length} {t("total")}{")"}</span>
             </div>
 
             <div className="w-full sm:w-64">
-              <input type="text" placeholder="Search reg no, roll, name..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+              <input type="text" placeholder={t("Search reg no, roll, name...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
             </div>
           </div>
 
           {filtered.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400">
-              No students found for the active filter criteria.
-            </div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
+              {t("No students found for the active filter criteria.")}</div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
               <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
                   <tr>
-                    <th className="px-3 py-2.5">Reg No</th>
-                    <th className="px-3 py-2.5">Roll No</th>
-                    <th className="px-3 py-2.5">Student Name</th>
-                    <th className="px-3 py-2.5">Academic Scope</th>
-                    <th className="px-3 py-2.5">Retention Status</th>
-                    <th className="px-3 py-2.5 text-right">Actions</th>
+                    <th className="px-3 py-2.5">{t("Reg No")}</th>
+                    <th className="px-3 py-2.5">{t("Roll No")}</th>
+                    <th className="px-3 py-2.5">{t("Student Name")}</th>
+                    <th className="px-3 py-2.5">{t("Academic Scope")}</th>
+                    <th className="px-3 py-2.5">{t("Retention Status")}</th>
+                    <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -161,17 +158,15 @@ export default function StudentDropOutPage() {
                         {s.roll_no || '—'}
                       </td>
                       <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
-                        {s.name || <span className="text-slate-400 italic">Not set</span>}
+                        {s.name || <span className="text-slate-400 italic">{t("Not set")}</span>}
                       </td>
                       <td className="px-3 py-2 text-slate-600 dark:text-slate-400">
                         {formatScopeCell(s)}
                       </td>
                       <td className="px-3 py-2">
                         {s.is_active ? (<span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20">
-                            Active
-                          </span>) : (<span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/20">
-                            Dropped Out
-                          </span>)}
+                            {t("Active")}</span>) : (<span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/20">
+                            {t("Dropped Out")}</span>)}
                       </td>
                       <td className="px-3 py-2 text-right">
                         {permissions?.canEdit !== false && (<button type="button" disabled={togglingId === s.id} onClick={() => handleToggleDropout(s)} className={`px-2.5 py-1 text-[11px] font-semibold rounded border cursor-pointer transition-colors disabled:opacity-50 ${s.is_active

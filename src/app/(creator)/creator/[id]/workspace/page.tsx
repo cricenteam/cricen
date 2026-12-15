@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { useCreator } from '../layout';
 import Link from 'next/link';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 const CURRENCIES = [
     { code: 'BDT', symbol: '৳', label: 'BDT (৳) - Bangladeshi Taka' },
     { code: 'USD', symbol: '$', label: 'USD ($) - US Dollar' },
@@ -34,6 +35,7 @@ const PRESET_COLORS = [
     { name: 'Slate Modern', hex: '#0f172a' },
 ];
 function WorkspaceContent() {
+  const { t: __t } = useTranslation('common');
     const { creatorId, creator, websites = [], subscriptions = [], activeSubscription, activeSubscriptions = [], stats = {}, refetch, } = useCreator();
     const searchParams = useSearchParams();
     const setupParam = searchParams.get('setup');
@@ -533,15 +535,12 @@ function WorkspaceContent() {
           <div className="flex items-center gap-2 mb-1">
 
             <span className="text-[11px] font-mono text-slate-500">
-              {websites.length} of {maxWebsites} Websites Provisioned
-            </span>
+              {websites.length} {__t("of")}{' '}{maxWebsites} {__t("Websites Provisioned")}</span>
           </div>
           <h1 className="text-lg font-bold text-slate-900 tracking-tight">
-            Websites & Educational Campuses
-          </h1>
+            {__t("Websites & Educational Campuses")}</h1>
           <p className="text-slate-500 text-xs mt-0.5 max-w-2xl">
-            Create, launch, and manage custom branded educational institutions with live subdomain routing, EIIN registry, and multi-tenant portals.
-          </p>
+            {__t("Create, launch, and manage custom branded educational institutions with live subdomain routing, EIIN registry, and multi-tenant portals.")}</p>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -550,16 +549,14 @@ function WorkspaceContent() {
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/>
               </svg>
-              Create Website
-            </Link>
+              {__t("Create Website")}</Link>
           ) : (
             <Link href="/packages" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium shadow-sm transition-all">
               {hasActivePackage ? 'Upgrade / Buy Package' : 'Purchase Package'}
             </Link>
           )}
           <Link href={`/creator/${creatorId}/subscription`} className="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">
-            Subscription Details
-          </Link>
+            {__t("Subscription Details")}</Link>
         </div>
       </div>
 
@@ -570,12 +567,10 @@ function WorkspaceContent() {
                 Purchased Subscriptions & Quotas ({activeSubs.length})
               </h2>
               <p className="text-[11px] text-slate-500">
-                Websites can be created under each active package tier according to its provisioned website limits.
-              </p>
+                {__t("Websites can be created under each active package tier according to its provisioned website limits.")}</p>
             </div>
             <Link href={`/creator/${creatorId}/subscription`} className="text-xs text-primary hover:text-primary font-semibold">
-              View All Subscriptions &rarr;
-            </Link>
+              {__t("View All Subscriptions")}{" →"}</Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -592,17 +587,14 @@ function WorkspaceContent() {
                       <div className="flex items-center gap-1.5">
                         <span className="font-bold text-slate-900 text-xs">{sub.package_name}</span>
                         <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/25 uppercase">
-                          Active
-                        </span>
+                          {__t("Active")}</span>
                       </div>
                       <span className="text-[10px] text-slate-500 capitalize">
-                        {sub.billing_interval || 'monthly'} tier
-                      </span>
+                        {sub.billing_interval || 'monthly'} {__t("tier")}</span>
                     </div>
 
                     <span className="text-[11px] font-mono font-bold text-slate-800">
-                      {used} / {allowed} Sites
-                    </span>
+                      {used} / {allowed} {__t("Sites")}</span>
                   </div>
 
                   <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
@@ -610,8 +602,8 @@ function WorkspaceContent() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-600 pt-0.5">
-                    <div>Teachers: <strong>{sub.max_teachers ? `${sub.max_teachers} Max` : 'Unlimited'}</strong></div>
-                    <div>Students: <strong>{sub.max_students ? `${sub.max_students} Max` : 'Unlimited'}</strong></div>
+                    <div>{__t("Teachers")}{":"}{' '}<strong>{sub.max_teachers ? `${sub.max_teachers} Max` : 'Unlimited'}</strong></div>
+                    <div>{__t("Students")}{":"}{' '}<strong>{sub.max_students ? `${sub.max_students} Max` : 'Unlimited'}</strong></div>
                   </div>
 
                   <div className="pt-1">
@@ -619,8 +611,7 @@ function WorkspaceContent() {
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/>
                         </svg>
-                        Create Website for this Plan
-                      </Link>) : (<div className="w-full py-1.5 px-3 rounded-md bg-slate-100 border border-slate-200 text-slate-500 font-medium text-xs text-center">
+                        {__t("Create Website for this Plan")}</Link>) : (<div className="w-full py-1.5 px-3 rounded-md bg-slate-100 border border-slate-200 text-slate-500 font-medium text-xs text-center">
                         Quota Reached ({allowed}/{allowed})
                       </div>)}
                   </div>
@@ -629,14 +620,12 @@ function WorkspaceContent() {
           </div>
         </div>) : (<div className="bg-secondary/10 border border-secondary/25 rounded-xl p-4 text-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="font-bold text-xs">No Active Subscription Package Found</h3>
+            <h3 className="font-bold text-xs">{__t("No Active Subscription Package Found")}</h3>
             <p className="text-[11px] text-secondary mt-0.5">
-              You need an active subscription package to launch and host educational websites.
-            </p>
+              {__t("You need an active subscription package to launch and host educational websites.")}</p>
           </div>
           <Link href="/packages" className="px-3.5 py-1.5 rounded-lg bg-secondary/90 text-white font-semibold text-xs whitespace-nowrap hover:bg-secondary/90 transition-colors inline-block">
-            Browse Packages &rarr;
-          </Link>
+            {__t("Browse Packages")}{" →"}</Link>
         </div>)}
 
       <div className="bg-white border border-slate-200/80 rounded-xl p-5 shadow-sm space-y-4">
@@ -646,13 +635,11 @@ function WorkspaceContent() {
               Provisioned Websites ({websites.length})
             </h2>
             <p className="text-[11px] text-slate-500">
-              Direct access links, live institutional subdomains, and management portals.
-            </p>
+              {__t("Direct access links, live institutional subdomains, and management portals.")}</p>
           </div>
           {hasAvailableSlot && (
             <Link href={`/creator/${creatorId}/workspace/new`} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary">
-              + New Website
-            </Link>
+              {"+ "}{__t("New Website")}</Link>
           )}
         </div>
 
@@ -684,25 +671,23 @@ function WorkspaceContent() {
             <div className="pt-2">
               {hasAvailableSlot ? (
                 <Link href={`/creator/${creatorId}/workspace/new`} className="inline-block px-4 py-2 rounded-lg bg-primary hover:bg-primary text-white font-medium shadow-sm transition-colors cursor-pointer">
-                  Create First Website
-                </Link>
+                  {__t("Create First Website")}</Link>
               ) : (
                 <Link href="/packages" className="inline-block px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium shadow-sm transition-colors">
-                  Browse Packages
-                </Link>
+                  {__t("Browse Packages")}</Link>
               )}
             </div>
           </div>) : (<div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold tracking-wider">
-                  <th className="pb-3 px-2">Institution / Name</th>
-                  <th className="pb-3 px-2">Type</th>
-                  <th className="pb-3 px-2">EIIN No.</th>
-                  <th className="pb-3 px-2">Domain & Link</th>
-                  <th className="pb-3 px-2">Contact & Address</th>
-                  <th className="pb-3 px-2">Status</th>
-                  <th className="pb-3 px-2 text-right">Actions</th>
+                  <th className="pb-3 px-2">{__t("Institution / Name")}</th>
+                  <th className="pb-3 px-2">{__t("Type")}</th>
+                  <th className="pb-3 px-2">{__t("EIIN No.")}</th>
+                  <th className="pb-3 px-2">{__t("Domain & Link")}</th>
+                  <th className="pb-3 px-2">{__t("Contact & Address")}</th>
+                  <th className="pb-3 px-2">{__t("Status")}</th>
+                  <th className="pb-3 px-2 text-right">{__t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -731,7 +716,7 @@ function WorkspaceContent() {
                           </div>)}
                         {w.package_name && (<div className="mt-1">
                             <span className="inline-block text-[9px] font-semibold px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/25">
-                              Plan: {w.package_name}
+                              {__t("Plan")}{":"}{' '}{w.package_name}
                             </span>
                           </div>)}
                       </td>
@@ -751,8 +736,8 @@ function WorkspaceContent() {
                           <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary hover:underline font-medium">
                             {fullDomainDisplay}
                           </a>
-                          <button type="button" title="Copy Domain URL" onClick={() => handleCopyUrl(liveUrl, w.id)} className="text-slate-400 hover:text-slate-700 p-0.5 rounded hover:bg-slate-100 cursor-pointer">
-                            {copiedSubdomain === w.id ? (<span className="text-[9px] text-primary font-sans font-bold">Copied</span>) : (<svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <button type="button" title={__t("Copy Domain URL")} onClick={() => handleCopyUrl(liveUrl, w.id)} className="text-slate-400 hover:text-slate-700 p-0.5 rounded hover:bg-slate-100 cursor-pointer">
+                            {copiedSubdomain === w.id ? (<span className="text-[9px] text-primary font-sans font-bold">{__t("Copied")}</span>) : (<svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                               </svg>)}
                           </button>
@@ -768,8 +753,7 @@ function WorkspaceContent() {
                               {w.custom_domain_verified ? 'Verified' : 'Pending DNS'}
                             </span>
                           </div>) : (<Link href={manageUrl} className="text-[10px] text-slate-400 hover:text-primary hover:underline inline-block mt-0.5">
-                            + Custom Domain
-                          </Link>)}
+                            {"+ "}{__t("Custom Domain")}</Link>)}
                       </td>
 
                       <td className="py-3 px-2 text-[11px] text-slate-600">
@@ -790,21 +774,18 @@ function WorkspaceContent() {
                         </span>
                         {w.deletion_scheduled_at && (<div className="mt-1">
                             <span className="inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/25">
-                              Del: {new Date(w.deletion_scheduled_at).toLocaleDateString()}
+                              {__t("Del")}{":"}{' '}{new Date(w.deletion_scheduled_at).toLocaleDateString()}
                             </span>
                           </div>)}
                       </td>
 
                       <td className="py-3 px-2 text-right space-x-2 whitespace-nowrap">
                         <Link href={manageUrl} className="px-2.5 py-1 rounded bg-primary/10 text-primary hover:bg-primary/10 font-semibold inline-block transition-colors border border-primary/25">
-                          Manage
-                        </Link>
+                          {__t("Manage")}</Link>
                         <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium inline-block transition-colors">
-                          Live Site
-                        </a>
+                          {__t("Live Site")}</a>
                         <button type="button" onClick={() => handleOpenEdit(w)} className="px-2 py-1 rounded border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium cursor-pointer transition-colors">
-                          Quick Edit
-                        </button>
+                          {__t("Quick Edit")}</button>
                         {w.deletion_scheduled_at ? (<button type="button" disabled={deletingId === w.id} onClick={() => handleCancelDeleteWebsite(w.id, w.name)} className="px-2 py-1 rounded border border-primary/25 text-primary hover:bg-primary/10 font-medium cursor-pointer transition-colors disabled:opacity-50">
                             {deletingId === w.id ? 'Updating...' : 'Cancel Deletion'}
                           </button>) : (<button type="button" disabled={deletingId === w.id} onClick={() => handleDeleteWebsite(w.id, w.name)} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 font-medium cursor-pointer transition-colors disabled:opacity-50">
@@ -822,11 +803,10 @@ function WorkspaceContent() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  Edit Website: {editingWebsite.name}
+                  {__t("Edit Website")}{":"}{' '}{editingWebsite.name}
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Update institution credentials, contact lines, domain binding and status.
-                </p>
+                  {__t("Update institution credentials, contact lines, domain binding and status.")}</p>
               </div>
               <button type="button" onClick={() => setEditingWebsite(null)} className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center font-bold text-sm cursor-pointer">
                 ✕
@@ -843,23 +823,20 @@ function WorkspaceContent() {
             <form onSubmit={handleSaveWebsite} className="space-y-4">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                  Website Name *
-                </label>
+                  {__t("Website Name")}{" *"}</label>
                 <input type="text" required value={editName} onChange={(e: any) => setEditName(e.target.value)} className="w-full bg-slate-50/50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary font-medium"/>
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                  Custom Domain Prefix *
-                </label>
+                  {__t("Custom Domain Prefix")}{" *"}</label>
                 <div className={`flex items-center border rounded-lg overflow-hidden ${editDomainStatus.state === 'available'
                 ? 'border-primary'
                 : editDomainStatus.state === 'taken' || editDomainStatus.state === 'invalid'
                     ? 'border-secondary'
                     : 'border-slate-300'}`}>
                   <span className="px-3 py-2 bg-slate-100 text-slate-500 font-mono text-[11px]">
-                    https://
-                  </span>
+                    {__t("https")}{"://"}</span>
                   <input type="text" required value={editCustomDomain} onChange={(e: any) => setEditCustomDomain(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-'))} className="flex-1 bg-white px-3 py-2 text-xs text-slate-900 font-mono focus:outline-none"/>
                   <span className="px-3 py-2 bg-slate-100 text-primary font-mono text-[11px] font-semibold">
                     .{baseDomain}
@@ -872,8 +849,7 @@ function WorkspaceContent() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                  Institution Type *
-                </label>
+                  {__t("Institution Type")}{" *"}</label>
                 <select value={editInstitutionType} onChange={(e: any) => setEditInstitutionType(e.target.value)} className="w-full bg-slate-50/50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary font-medium">
                   {INSTITUTION_TYPES.map((t: any) => (<option key={t.value} value={t.value}>
                       {t.label}
@@ -884,8 +860,7 @@ function WorkspaceContent() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Operating Currency *
-                  </label>
+                    {__t("Operating Currency")}{" *"}</label>
                   <select value={editCurrency} onChange={(e: any) => setEditCurrency(e.target.value)} className="w-full bg-slate-50/50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary font-medium">
                     {CURRENCIES.map((c: any) => (<option key={c.code} value={c.code}>
                         {c.label}
@@ -894,8 +869,7 @@ function WorkspaceContent() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    EIIN Number
-                  </label>
+                    {__t("EIIN Number")}</label>
                   <input type="text" value={editEeinNumber} onChange={(e: any) => setEditEeinNumber(e.target.value)} className="w-full bg-slate-50/50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-primary"/>
                 </div>
               </div>
@@ -919,7 +893,7 @@ function WorkspaceContent() {
             }} className="hidden"/>
                   <div className="flex items-center gap-2">
                     <div className="w-12 h-12 rounded border border-slate-300 bg-white flex items-center justify-center p-1 shrink-0 overflow-hidden">
-                      {editLogoPreview ? (<img src={editLogoPreview} alt="Logo" className="max-h-full max-w-full object-contain"/>) : (<span className="text-[9px] text-slate-400 font-mono">No Logo</span>)}
+                      {editLogoPreview ? (<img src={editLogoPreview} alt="Logo" className="max-h-full max-w-full object-contain"/>) : (<span className="text-[9px] text-slate-400 font-mono">{__t("No Logo")}</span>)}
                     </div>
                     <div className="flex-1 space-y-1">
                       <button type="button" onClick={() => editLogoInputRef.current?.click()} className="px-2.5 py-1 text-[11px] rounded bg-white border border-slate-300 hover:border-primary text-slate-700 font-medium transition cursor-pointer shadow-2xs">
@@ -932,8 +906,7 @@ function WorkspaceContent() {
                     if (editLogoInputRef.current)
                         editLogoInputRef.current.value = '';
                 }} className="text-[10px] text-secondary hover:underline cursor-pointer block">
-                          Remove Logo
-                        </button>)}
+                          {__t("Remove Logo")}</button>)}
                     </div>
                   </div>
                 </div>
@@ -956,7 +929,7 @@ function WorkspaceContent() {
             }} className="hidden"/>
                   <div className="flex items-center gap-2">
                     <div className="w-12 h-12 rounded border border-slate-300 bg-white flex items-center justify-center p-1 shrink-0 overflow-hidden">
-                      {editFaviconPreview ? (<img src={editFaviconPreview} alt="Favicon" className="max-h-full max-w-full object-contain"/>) : (<span className="text-[9px] text-slate-400 font-mono">No Icon</span>)}
+                      {editFaviconPreview ? (<img src={editFaviconPreview} alt="Favicon" className="max-h-full max-w-full object-contain"/>) : (<span className="text-[9px] text-slate-400 font-mono">{__t("No Icon")}</span>)}
                     </div>
                     <div className="flex-1 space-y-1">
                       <button type="button" onClick={() => editFaviconInputRef.current?.click()} className="px-2.5 py-1 text-[11px] rounded bg-white border border-slate-300 hover:border-primary text-slate-700 font-medium transition cursor-pointer shadow-2xs">
@@ -969,8 +942,7 @@ function WorkspaceContent() {
                     if (editFaviconInputRef.current)
                         editFaviconInputRef.current.value = '';
                 }} className="text-[10px] text-secondary hover:underline cursor-pointer block">
-                          Remove Favicon
-                        </button>)}
+                          {__t("Remove Favicon")}</button>)}
                     </div>
                   </div>
                 </div>
@@ -979,30 +951,26 @@ function WorkspaceContent() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Contact Phone *
-                  </label>
+                    {__t("Contact Phone")}{" *"}</label>
                   <input type="tel" required value={editContactNumber} onChange={(e: any) => setEditContactNumber(e.target.value)} className="w-full bg-slate-50/50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary"/>
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Official Email *
-                  </label>
+                    {__t("Official Email")}{" *"}</label>
                   <input type="email" required value={editMail} onChange={(e: any) => setEditMail(e.target.value)} className="w-full bg-slate-50/50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary"/>
                 </div>
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                  Address *
-                </label>
+                  {__t("Address")}{" *"}</label>
                 <textarea required rows={2} value={editAddress} onChange={(e: any) => setEditAddress(e.target.value)} className="w-full bg-slate-50/50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary"/>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Primary Color
-                  </label>
+                    {__t("Primary Color")}</label>
                   <div className="flex items-center gap-2">
                     <input type="color" value={editPrimaryColor} onChange={(e: any) => setEditPrimaryColor(e.target.value)} className="w-8 h-8 rounded border border-slate-300 p-0.5 cursor-pointer"/>
                     <input type="text" value={editPrimaryColor} onChange={(e: any) => setEditPrimaryColor(e.target.value)} className="w-full bg-slate-50/50 border border-slate-300 rounded px-2.5 py-1 text-xs font-mono text-slate-900"/>
@@ -1011,8 +979,7 @@ function WorkspaceContent() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Secondary Color
-                  </label>
+                    {__t("Secondary Color")}</label>
                   <div className="flex items-center gap-2">
                     <input type="color" value={editSecondaryColor} onChange={(e: any) => setEditSecondaryColor(e.target.value)} className="w-8 h-8 rounded border border-slate-300 p-0.5 cursor-pointer"/>
                     <input type="text" value={editSecondaryColor} onChange={(e: any) => setEditSecondaryColor(e.target.value)} className="w-full bg-slate-50/50 border border-slate-300 rounded px-2.5 py-1 text-xs font-mono text-slate-900"/>
@@ -1024,11 +991,9 @@ function WorkspaceContent() {
                 <div className="flex items-center justify-between">
                   <div>
                     <label htmlFor="editIsPublished" className="text-slate-800 text-xs font-semibold cursor-pointer block">
-                      Live Portal Status
-                    </label>
+                      {__t("Live Portal Status")}</label>
                     <span className="text-[10px] text-slate-500">
-                      Toggle active public access or switch campus to maintenance window.
-                    </span>
+                      {__t("Toggle active public access or switch campus to maintenance window.")}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <button type="button" disabled={Boolean(editingWebsite?.subscription_is_active === false || editingWebsite?.status !== 'active') && editIsMaintenanceMode} onClick={() => {
@@ -1048,8 +1013,7 @@ function WorkspaceContent() {
 
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
                 <button type="button" onClick={() => setEditingWebsite(null)} className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">
-                  Cancel
-                </button>
+                  {__t("Cancel")}</button>
                 <button type="submit" disabled={updating || editDomainStatus.state === 'taken'} className="px-5 py-2 rounded-lg bg-primary hover:bg-primary/90 text-white font-medium shadow-sm transition-all cursor-pointer disabled:opacity-50">
                   {updating ? 'Saving Changes...' : 'Save Changes'}
                 </button>
@@ -1066,8 +1030,7 @@ function WorkspaceContent() {
               </div>
               <div className="space-y-1">
                 <h3 className="text-sm font-semibold text-slate-900">
-                  Schedule 30-Day Website Deletion
-                </h3>
+                  {__t("Schedule 30-Day Website Deletion")}</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   <span className="font-semibold text-slate-900">{deleteTarget.name}</span> will not be deleted immediately. It will be scheduled for automatic permanent deletion in 30 days, and you can cancel anytime before then.
                 </p>
@@ -1083,8 +1046,7 @@ function WorkspaceContent() {
                 setDeleteTarget(null);
                 setDeleteBanner(null);
             }} className="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer disabled:opacity-50">
-                Cancel
-              </button>
+                {__t("Cancel")}</button>
               <button type="button" disabled={deletingId !== null} onClick={confirmDeleteWebsite} className="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/90 text-white font-medium shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
                 <span>{deletingId ? 'Scheduling...' : 'Schedule Deletion (30 Days)'}</span>
               </button>

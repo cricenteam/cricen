@@ -3,7 +3,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiCalendar, FiUsers, FiDollarSign, FiCheckCircle, FiAlertCircle, FiBookOpen, FiX } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 export default function ExamListPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
     const [exams, setExams] = useState<any>([]);
@@ -383,34 +385,34 @@ export default function ExamListPage() {
     return (<div className="w-full space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Total Examinations</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Examinations")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{pagination.total}</span>
-            <span className="text-[11px] font-semibold text-secondary-dark dark:text-secondary-light">All Sessions</span>
+            <span className="text-[11px] font-semibold text-secondary-dark dark:text-secondary-light">{t("All Sessions")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Current Active</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Current Active")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">{activeCount}</span>
-            <span className="text-[11px] font-medium text-slate-500">In Progress</span>
+            <span className="text-[11px] font-medium text-slate-500">{t("In Progress")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Upcoming Scheduled</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Upcoming Scheduled")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{upcomingCount}</span>
-            <span className="text-[11px] font-medium text-slate-500">Pending start</span>
+            <span className="text-[11px] font-medium text-slate-500">{t("Pending start")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Registered Candidates</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Registered Candidates")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary-dark dark:text-secondary-light font-mono">{totalCandidates}</span>
-            <span className="text-[11px] font-medium text-secondary-dark/80 dark:text-secondary-light/80">Total enrolled</span>
+            <span className="text-[11px] font-medium text-secondary-dark/80 dark:text-secondary-light/80">{t("Total enrolled")}</span>
           </div>
         </div>
       </div>
@@ -425,59 +427,58 @@ export default function ExamListPage() {
 
             {academicConfig.use_department && (
               <select value={selectedDepartment} onChange={(e: any) => setSelectedDepartment(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-                <option value="all">All Departments</option>
+                <option value="all">{t("All Departments")}</option>
                 {meta.departments.map((d: any) => (<option key={d.id} value={d.id}>{d.name}</option>))}
               </select>
             )}
 
             {academicConfig.use_class && (
               <select value={selectedClass} onChange={(e: any) => setSelectedClass(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-                <option value="all">All Classes</option>
+                <option value="all">{t("All Classes")}</option>
                 {meta.classes.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
               </select>
             )}
 
             {academicConfig.use_semester && (
               <select value={selectedSemester} onChange={(e: any) => setSelectedSemester(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-                <option value="all">All Semesters</option>
+                <option value="all">{t("All Semesters")}</option>
                 {(meta.semesters || []).map((sem: any) => (<option key={sem.id} value={sem.id}>{sem.name}</option>))}
               </select>
             )}
 
             {academicConfig.use_session && (
               <select value={selectedSession} onChange={(e: any) => setSelectedSession(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-                <option value="all">All Sessions</option>
+                <option value="all">{t("All Sessions")}</option>
                 {meta.sessions.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
               </select>
             )}
 
             {academicConfig.use_section && (
               <select value={selectedSection} onChange={(e: any) => setSelectedSection(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-                <option value="all">All Sections</option>
+                <option value="all">{t("All Sections")}</option>
                 {meta.sections.map((sec: any) => (<option key={sec.id} value={sec.id}>{sec.name}</option>))}
               </select>
             )}
 
             <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Categories</option>
-              <option value="offline">Offline</option>
-              <option value="online">Online</option>
+              <option value="all">{t("All Categories")}</option>
+              <option value="offline">{t("Offline")}</option>
+              <option value="online">{t("Online")}</option>
             </select>
 
             <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Status</option>
-              <option value="upcoming">Upcoming</option>
-              <option value="current">Current</option>
-              <option value="completed">Completed</option>
-              <option value="published">Published</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="all">{t("All Status")}</option>
+              <option value="upcoming">{t("Upcoming")}</option>
+              <option value="current">{t("Current")}</option>
+              <option value="completed">{t("Completed")}</option>
+              <option value="published">{t("Published")}</option>
+              <option value="cancelled">{t("Cancelled")}</option>
             </select>
           </div>
 
           <div className="flex items-center gap-2">
             <button onClick={handleOpenCreate} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition-colors cursor-pointer shadow-xs">
-              <FiPlus className="text-sm"/> Create Examination
-            </button>
+              <FiPlus className="text-sm"/> {t("Create Examination")}</button>
           </div>
         </div>
 
@@ -485,15 +486,15 @@ export default function ExamListPage() {
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="px-3 py-2.5">Examination / Category</th>
-                <th className="px-3 py-2.5">Academic Scope</th>
+                <th className="px-3 py-2.5">{t("Examination / Category")}</th>
+                <th className="px-3 py-2.5">{t("Academic Scope")}</th>
                 <th className="px-3 py-2.5">Timeline (Start - End)</th>
-                <th className="px-3 py-2.5 text-center">Exam Subjects</th>
-                <th className="px-3 py-2.5 text-center">Routine</th>
-                <th className="px-3 py-2.5 text-center">Candidates</th>
-                <th className="px-3 py-2.5 text-center">Fees Setup</th>
-                <th className="px-3 py-2.5">Status</th>
-                <th className="px-3 py-2.5 text-right">Actions</th>
+                <th className="px-3 py-2.5 text-center">{t("Exam Subjects")}</th>
+                <th className="px-3 py-2.5 text-center">{t("Routine")}</th>
+                <th className="px-3 py-2.5 text-center">{t("Candidates")}</th>
+                <th className="px-3 py-2.5 text-center">{t("Fees Setup")}</th>
+                <th className="px-3 py-2.5">{t("Status")}</th>
+                <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -505,8 +506,7 @@ export default function ExamListPage() {
                   </td>
                 </tr>) : exams.length === 0 ? (<tr>
                   <td colSpan={9} className="px-3 py-8 text-center text-slate-400">
-                    No examination schedules found matching your query.
-                  </td>
+                    {t("No examination schedules found matching your query.")}</td>
                 </tr>) : (exams.map((row: any) => (<tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="px-3 py-2.5">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -521,11 +521,10 @@ export default function ExamListPage() {
                         )}
                         {row.allow_irregular && (
                           <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                            Irregular Allowed
-                          </span>
+                            {t("Irregular Allowed")}</span>
                         )}
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Term: {row.term}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{t("Term")}{":"}{' '}{row.term}</div>
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="font-medium text-slate-800 dark:text-slate-200">
@@ -535,27 +534,23 @@ export default function ExamListPage() {
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-[11px] font-mono">
                       <div>{row.start_date ? new Date(row.start_date).toLocaleDateString() : 'TBA'}</div>
-                      <div className="text-slate-400">to {row.end_date ? new Date(row.end_date).toLocaleDateString() : 'TBA'}</div>
+                      <div className="text-slate-400">{t("to")}{' '}{row.end_date ? new Date(row.end_date).toLocaleDateString() : 'TBA'}</div>
                     </td>
                     <td className="px-3 py-2.5 text-center">
                       <button onClick={() => openSubjectsModal(row)} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/25 hover:bg-primary/15 transition cursor-pointer">
-                        <FiBookOpen className="text-[9px]"/> {row.exam_subject_count || 0} Mapped
-                      </button>
+                        <FiBookOpen className="text-[9px]"/> {row.exam_subject_count || 0} {t("Mapped")}</button>
                     </td>
                     <td className="px-3 py-2.5 text-center">
                       <button onClick={() => openRoutineModal(row)} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary/40 transition cursor-pointer">
-                        <FiCalendar className="text-[9px]"/> {row.routine_count || 0} Schedules
-                      </button>
+                        <FiCalendar className="text-[9px]"/> {row.routine_count || 0} {t("Schedules")}</button>
                     </td>
                     <td className="px-3 py-2.5 text-center">
                       <Link href={`/${domain}/staff-panel/exam-admit-cards?exam_id=${row.id}`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/25 hover:bg-primary/15 transition">
-                        <FiUsers className="text-[9px]"/> {row.candidate_count} Candidates
-                      </Link>
+                        <FiUsers className="text-[9px]"/> {row.candidate_count} {t("Candidates")}</Link>
                     </td>
                     <td className="px-3 py-2.5 text-center">
                       <Link href={`/${domain}/staff-panel/fees-exam?exam_id=${row.id}`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 hover:bg-secondary/15 transition">
-                        <FiDollarSign className="text-[9px]"/> {row.fee_count} Fee Types
-                      </Link>
+                        <FiDollarSign className="text-[9px]"/> {row.fee_count} {t("Fee Types")}</Link>
                     </td>
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${row.status === 'current'
@@ -567,10 +562,10 @@ export default function ExamListPage() {
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-                      <button onClick={() => handleOpenEdit(row)} title="Edit Examination" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
+                      <button onClick={() => handleOpenEdit(row)} title={t("Edit Examination")} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
                         <FiEdit2 className="text-xs"/>
                       </button>
-                      <button onClick={() => setDeleteTarget(row)} title="Delete Examination" className="p-1 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 transition cursor-pointer">
+                      <button onClick={() => setDeleteTarget(row)} title={t("Delete Examination")} className="p-1 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 transition cursor-pointer">
                         <FiTrash2 className="text-xs"/>
                       </button>
                     </td>
@@ -581,19 +576,16 @@ export default function ExamListPage() {
 
         <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
           <span>
-            Showing {exams.length > 0 ? (pagination.page - 1) * pagination.limit + 1 : 0} to{' '}
-            {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} entries
-          </span>
+            {t("Showing")}{' '}{exams.length > 0 ? (pagination.page - 1) * pagination.limit + 1 : 0} {t("to")}{' '}
+            {Math.min(pagination.page * pagination.limit, pagination.total)} {t("of")}{' '}{pagination.total} {t("entries")}</span>
           <div className="flex items-center gap-1 font-mono">
             <button onClick={() => fetchExams(pagination.page - 1)} disabled={pagination.page <= 1} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
-              Previous
-            </button>
+              {t("Previous")}</button>
             <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded font-bold text-slate-900 dark:text-white">
               {pagination.page} / {pagination.totalPages || 1}
             </span>
             <button onClick={() => fetchExams(pagination.page + 1)} disabled={pagination.page >= pagination.totalPages} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
-              Next
-            </button>
+              {t("Next")}</button>
           </div>
         </div>
       </div>
@@ -619,46 +611,41 @@ export default function ExamListPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Exam Title *
-                  </label>
+                    {t("Exam Title")}{" *"}</label>
                   <input type="text" required value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Term / Session Period *
-                  </label>
+                    {t("Term / Session Period")}{" *"}</label>
                   <input type="text" required value={formData.term} onChange={(e: any) => setFormData({ ...formData, term: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Exam Category *
-                  </label>
+                    {t("Exam Category")}{" *"}</label>
                   <select value={formData.exam_category} onChange={(e: any) => setFormData({ ...formData, exam_category: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="offline">Offline Exam</option>
-                    <option value="online">Online Exam</option>
+                    <option value="offline">{t("Offline Exam")}</option>
+                    <option value="online">{t("Online Exam")}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Exam Type *
-                  </label>
+                    {t("Exam Type")}{" *"}</label>
                   <select value={formData.exam_type} onChange={(e: any) => setFormData({ ...formData, exam_type: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="regular">Regular</option>
-                    <option value="improvement">Improvement</option>
-                    <option value="retake">Retake</option>
+                    <option value="regular">{t("Regular")}</option>
+                    <option value="improvement">{t("Improvement")}</option>
+                    <option value="retake">{t("Retake")}</option>
                   </select>
                 </div>
 
                 {academicConfig.use_department && (
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Department
-                    </label>
+                      {t("Department")}</label>
                     <select value={formData.department_id} onChange={(e: any) => setFormData({ ...formData, department_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                      <option value="">All Departments</option>
+                      <option value="">{t("All Departments")}</option>
                       {meta.departments.map((d: any) => (<option key={d.id} value={d.id}>{d.name}</option>))}
                     </select>
                   </div>
@@ -667,10 +654,9 @@ export default function ExamListPage() {
                 {academicConfig.use_session && (
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Academic Session
-                    </label>
+                      {t("Academic Session")}</label>
                     <select value={formData.session_id} onChange={(e: any) => setFormData({ ...formData, session_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                      <option value="">All Sessions</option>
+                      <option value="">{t("All Sessions")}</option>
                       {meta.sessions.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
                     </select>
                   </div>
@@ -679,10 +665,9 @@ export default function ExamListPage() {
                 {academicConfig.use_semester && (
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Semester
-                    </label>
+                      {t("Semester")}</label>
                     <select value={formData.semester_id} onChange={(e: any) => setFormData({ ...formData, semester_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                      <option value="">All Semesters</option>
+                      <option value="">{t("All Semesters")}</option>
                       {(meta.semesters || []).map((sem: any) => (<option key={sem.id} value={sem.id}>{sem.name}</option>))}
                     </select>
                   </div>
@@ -691,10 +676,9 @@ export default function ExamListPage() {
                 {academicConfig.use_class && (
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Target Class
-                    </label>
+                      {t("Target Class")}</label>
                     <select value={formData.class_id} onChange={(e: any) => setFormData({ ...formData, class_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                      <option value="">All Classes</option>
+                      <option value="">{t("All Classes")}</option>
                       {meta.classes.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
                     </select>
                   </div>
@@ -703,10 +687,9 @@ export default function ExamListPage() {
                 {academicConfig.use_section && (
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Target Section
-                    </label>
+                      {t("Target Section")}</label>
                     <select value={formData.section_id} onChange={(e: any) => setFormData({ ...formData, section_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                      <option value="">All Sections</option>
+                      <option value="">{t("All Sections")}</option>
                       {meta.sections.map((sec: any) => (<option key={sec.id} value={sec.id}>{sec.name}</option>))}
                     </select>
                   </div>
@@ -714,49 +697,43 @@ export default function ExamListPage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Exam Status
-                  </label>
+                    {t("Exam Status")}</label>
                   <select value={formData.status} onChange={(e: any) => setFormData({ ...formData, status: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="upcoming">Upcoming</option>
+                    <option value="upcoming">{t("Upcoming")}</option>
                     <option value="current">Current (Active)</option>
-                    <option value="completed">Completed</option>
-                    <option value="published">Published</option>
-                    <option value="cancelled">Cancelled</option>
+                    <option value="completed">{t("Completed")}</option>
+                    <option value="published">{t("Published")}</option>
+                    <option value="cancelled">{t("Cancelled")}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Start Date *
-                  </label>
+                    {t("Start Date")}{" *"}</label>
                   <input type="date" required value={formData.start_date} onChange={(e: any) => setFormData({ ...formData, start_date: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    End Date *
-                  </label>
+                    {t("End Date")}{" *"}</label>
                   <input type="date" required value={formData.end_date} onChange={(e: any) => setFormData({ ...formData, end_date: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Application Start Date
-                  </label>
+                    {t("Application Start Date")}</label>
                   <input type="date" value={formData.application_start_date} onChange={(e: any) => setFormData({ ...formData, application_start_date: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Application End Date
-                  </label>
+                    {t("Application End Date")}</label>
                   <input type="date" value={formData.application_end_date} onChange={(e: any) => setFormData({ ...formData, application_end_date: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
 
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Description & Instructions
-                  </label>
+                    {t("Description & Instructions")}</label>
                   <textarea rows={2} value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
                 </div>
 
@@ -764,14 +741,12 @@ export default function ExamListPage() {
                   <div className="flex items-center gap-2">
                     <input type="checkbox" id="allow_irregular" checked={Boolean(formData.allow_irregular)} onChange={(e: any) => setFormData({ ...formData, allow_irregular: e.target.checked })} className="rounded accent-primary"/>
                     <label htmlFor="allow_irregular" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
-                      Allow Irregular / Older Session or Semester Retake Candidates
-                    </label>
+                      {t("Allow Irregular / Older Session or Semester Retake Candidates")}</label>
                   </div>
                   <div className="flex items-center gap-2">
                     <input type="checkbox" id="is_published" checked={formData.is_published} onChange={(e: any) => setFormData({ ...formData, is_published: e.target.checked })} className="rounded accent-primary"/>
                     <label htmlFor="is_published" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
-                      Publish to Student Portal and Examination timetable
-                    </label>
+                      {t("Publish to Student Portal and Examination timetable")}</label>
                   </div>
                   {!editingExam && (
                     <div className="flex items-center gap-2">
@@ -786,8 +761,7 @@ export default function ExamListPage() {
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50 min-w-[130px] flex items-center justify-center">
                   {submitting ? (<div className="loader loader-sm loader-white"/>) : editingExam ? ('Update Examination') : ('Create Examination')}
                 </button>
@@ -799,9 +773,9 @@ export default function ExamListPage() {
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="font-bold text-slate-900 dark:text-white text-base">
-                  Exam Subjects: {subjectsExam.name}
+                  {t("Exam Subjects")}{":"}{' '}{subjectsExam.name}
                 </h3>
-                <p className="text-[11px] text-slate-500">Connect subjects from Academic Subjects (website_academic_subject) to this exam.</p>
+                <p className="text-[11px] text-slate-500">{t("Connect subjects from Academic Subjects (website_academic_subject) to this exam.")}</p>
               </div>
               <button onClick={() => setSubjectsExam(null)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
                 <FiX className="text-lg"/>
@@ -811,7 +785,7 @@ export default function ExamListPage() {
             <div className="p-6 space-y-4 overflow-y-auto">
               <form onSubmit={handleAddExamSubject} className="grid grid-cols-1 sm:grid-cols-6 gap-2.5 p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 items-end">
                 <div className="sm:col-span-3">
-                  <label className="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Academic Subject *</label>
+                  <label className="block text-[10px] font-semibold uppercase text-slate-500 mb-1">{t("Academic Subject")}{" *"}</label>
                   <select
                     required
                     value={examSubjectForm.academic_subject_id}
@@ -828,7 +802,7 @@ export default function ExamListPage() {
                     }}
                     className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                   >
-                    <option value="">Select Academic Subject</option>
+                    <option value="">{t("Select Academic Subject")}</option>
                     {getScopedAcademicSubjects(subjectsExam).map((w: any) => {
                       const sc = [w.department_name, w.class_name, w.semester_name, w.section_name].filter(Boolean).join(' • ');
                       return (
@@ -840,41 +814,40 @@ export default function ExamListPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Full</label>
+                  <label className="block text-[10px] font-semibold uppercase text-slate-500 mb-1">{t("Full")}</label>
                   <input type="number" step="0.5" min="1" value={examSubjectForm.full_marks} onChange={(e: any) => setExamSubjectForm({ ...examSubjectForm, full_marks: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono"/>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Pass</label>
+                  <label className="block text-[10px] font-semibold uppercase text-slate-500 mb-1">{t("Pass")}</label>
                   <input type="number" step="0.5" min="0" value={examSubjectForm.pass_marks} onChange={(e: any) => setExamSubjectForm({ ...examSubjectForm, pass_marks: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono"/>
                 </div>
                 <button type="submit" className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer">
-                  + Connect
-                </button>
+                  {"+ "}{t("Connect")}</button>
               </form>
 
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
                 <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
                   <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500">
                     <tr>
-                      <th className="px-3 py-2">Subject</th>
-                      <th className="px-3 py-2">Scope</th>
-                      <th className="px-3 py-2">Teacher</th>
-                      <th className="px-3 py-2">Marks</th>
-                      <th className="px-3 py-2 text-right">Remove</th>
+                      <th className="px-3 py-2">{t("Subject")}</th>
+                      <th className="px-3 py-2">{t("Scope")}</th>
+                      <th className="px-3 py-2">{t("Teacher")}</th>
+                      <th className="px-3 py-2">{t("Marks")}</th>
+                      <th className="px-3 py-2 text-right">{t("Remove")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {loadingExamSubjects ? (
-                      <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-400">Loading subjects...</td></tr>
+                      <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-400">{t("Loading subjects...")}</td></tr>
                     ) : examSubjects.length === 0 ? (
-                      <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-400">No academic subjects attached to this exam yet.</td></tr>
+                      <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-400">{t("No academic subjects attached to this exam yet.")}</td></tr>
                     ) : (
                       examSubjects.map((es: any) => (
                         <tr key={es.id}>
                           <td className="px-3 py-2 font-semibold">{es.subject_name} <span className="text-[10px] font-mono text-slate-400">{es.subject_code}</span></td>
                           <td className="px-3 py-2 text-[11px] text-slate-500">{[es.department_name, es.class_name, es.semester_name, es.section_name].filter(Boolean).join(' • ') || 'All'}</td>
-                          <td className="px-3 py-2 text-[11px]">{es.teacher_name || <span className="text-slate-400">Unassigned</span>}</td>
-                          <td className="px-3 py-2 font-mono">{es.full_marks} (Pass {es.pass_marks}){es.is_optional ? ' • Opt' : ''}</td>
+                          <td className="px-3 py-2 text-[11px]">{es.teacher_name || <span className="text-slate-400">{t("Unassigned")}</span>}</td>
+                          <td className="px-3 py-2 font-mono">{es.full_marks} {"("}{t("Pass")}{' '}{es.pass_marks}){es.is_optional ? ' • Opt' : ''}</td>
                           <td className="px-3 py-2 text-right">
                             <button onClick={() => handleDeleteExamSubject(es.id)} className="text-slate-500 hover:text-primary-dark p-1 cursor-pointer">
                               <FiTrash2 className="text-xs"/>
@@ -893,9 +866,9 @@ export default function ExamListPage() {
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="font-bold text-slate-900 dark:text-white text-base">
-                  Exam Routine: {routineExam.name}
+                  {t("Exam Routine")}{":"}{' '}{routineExam.name}
                 </h3>
-                <p className="text-[11px] text-slate-500">Schedule exam dates, start/end times, rooms, and connected academic subjects.</p>
+                <p className="text-[11px] text-slate-500">{t("Schedule exam dates, start/end times, rooms, and connected academic subjects.")}</p>
               </div>
               <button type="button" onClick={() => setRoutineExam(null)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
                 <FiX className="text-lg"/>
@@ -920,7 +893,7 @@ export default function ExamListPage() {
                   }}
                   className="col-span-2 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                 >
-                  <option value="">Select Academic Subject *</option>
+                  <option value="">{t("Select Academic Subject")}{" *"}</option>
                   {getScopedAcademicSubjects(routineExam).map((w: any) => {
                     const sc = [w.department_name, w.class_name, w.semester_name, w.section_name].filter(Boolean).join(' • ');
                     return (
@@ -931,32 +904,31 @@ export default function ExamListPage() {
                   })}
                 </select>
                 <input type="date" required value={routineForm.exam_date} onChange={(e: any) => setRoutineForm({ ...routineForm, exam_date: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
-                <input type="text" placeholder="Room (e.g. Hall 101)" value={routineForm.room_number} onChange={(e: any) => setRoutineForm({ ...routineForm, room_number: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
-                <input type="text" required placeholder="Start (10:00 AM)" value={routineForm.start_time} onChange={(e: any) => setRoutineForm({ ...routineForm, start_time: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
-                <input type="text" required placeholder="End (01:00 PM)" value={routineForm.end_time} onChange={(e: any) => setRoutineForm({ ...routineForm, end_time: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
-                <input type="number" step="0.5" placeholder="Full Marks" value={routineForm.full_marks} onChange={(e: any) => setRoutineForm({ ...routineForm, full_marks: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                <input type="text" placeholder={t("Room (e.g. Hall 101)")} value={routineForm.room_number} onChange={(e: any) => setRoutineForm({ ...routineForm, room_number: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                <input type="text" required placeholder={t("Start (10:00 AM)")} value={routineForm.start_time} onChange={(e: any) => setRoutineForm({ ...routineForm, start_time: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                <input type="text" required placeholder={t("End (01:00 PM)")} value={routineForm.end_time} onChange={(e: any) => setRoutineForm({ ...routineForm, end_time: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                <input type="number" step="0.5" placeholder={t("Full Marks")} value={routineForm.full_marks} onChange={(e: any) => setRoutineForm({ ...routineForm, full_marks: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
                 <button type="submit" className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer">
-                  + Save Routine
-                </button>
+                  {"+ "}{t("Save Routine")}</button>
               </form>
 
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
                 <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
                   <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500">
                     <tr>
-                      <th className="px-3 py-2">Subject</th>
-                      <th className="px-3 py-2">Date</th>
-                      <th className="px-3 py-2">Time</th>
-                      <th className="px-3 py-2">Room</th>
-                      <th className="px-3 py-2">Marks</th>
-                      <th className="px-3 py-2 text-right">Remove</th>
+                      <th className="px-3 py-2">{t("Subject")}</th>
+                      <th className="px-3 py-2">{t("Date")}</th>
+                      <th className="px-3 py-2">{t("Time")}</th>
+                      <th className="px-3 py-2">{t("Room")}</th>
+                      <th className="px-3 py-2">{t("Marks")}</th>
+                      <th className="px-3 py-2 text-right">{t("Remove")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {loadingRoutines ? (
-                      <tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">Loading routine...</td></tr>
+                      <tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">{t("Loading routine...")}</td></tr>
                     ) : routines.length === 0 ? (
-                      <tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">No subject routines added yet.</td></tr>
+                      <tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">{t("No subject routines added yet.")}</td></tr>
                     ) : (
                       routines.map((rt: any) => (
                         <tr key={rt.id}>
@@ -964,7 +936,7 @@ export default function ExamListPage() {
                           <td className="px-3 py-2 font-mono">{rt.exam_date ? new Date(rt.exam_date).toLocaleDateString() : ''}</td>
                           <td className="px-3 py-2 font-mono">{rt.start_time} – {rt.end_time}</td>
                           <td className="px-3 py-2">{rt.room_number || 'N/A'}</td>
-                          <td className="px-3 py-2 font-mono">{rt.full_marks} (Pass {rt.pass_marks})</td>
+                          <td className="px-3 py-2 font-mono">{rt.full_marks} {"("}{t("Pass")}{' '}{rt.pass_marks})</td>
                           <td className="px-3 py-2 text-right">
                             <button onClick={() => handleDeleteRoutine(rt.id)} className="text-slate-500 hover:text-primary-dark p-1 cursor-pointer">
                               <FiTrash2 className="text-xs"/>
@@ -981,15 +953,14 @@ export default function ExamListPage() {
 
       {deleteTarget && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Delete Examination</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Delete Examination")}</h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Delete <strong>{deleteTarget.name}</strong> and all linked routines, subject links, and exam fees?
+                {t("Delete")}{' '}<strong>{deleteTarget.name}</strong> and all linked routines, subject links, and exam fees?
               </p>
             </div>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setDeleteTarget(null)} className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" onClick={handleConfirmDelete} disabled={deleting} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer">
                 {deleting ? 'Deleting...' : 'Delete'}
               </button>

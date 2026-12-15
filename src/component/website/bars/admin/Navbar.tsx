@@ -61,7 +61,7 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
     };
     return (<nav className="fixed top-0 left-0 right-0 h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-6 z-40 transition-colors">
       <div className="flex items-center gap-3">
-        <button type="button" onClick={() => setAdminSidebar(!adminSidebar)} className="inline-flex items-center justify-center p-1.5 text-sm rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 md:hidden transition-colors cursor-pointer" aria-label="Toggle Navigation">
+        <button type="button" onClick={() => setAdminSidebar(!adminSidebar)} className="inline-flex items-center justify-center p-1.5 text-sm rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 md:hidden transition-colors cursor-pointer" aria-label={t("Toggle Navigation")}>
           <FiMenu className="w-4 h-4"/>
         </button>
 
@@ -101,7 +101,7 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
 
         <button type="button" onClick={handleLogout} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-secondary/30 bg-secondary/10 text-secondary hover:bg-secondary/20 text-xs font-medium transition-colors cursor-pointer">
           <FiLogOut className="w-3.5 h-3.5"/>
-          <span className="hidden sm:inline">Logout</span>
+          <span className="hidden sm:inline">{t("Logout")}</span>
         </button>
       </div>
     </nav>);

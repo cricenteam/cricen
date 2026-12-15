@@ -5,8 +5,10 @@ import { toast } from 'react-hot-toast';
 import Link from 'next/link';
 import { FiRefreshCw } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function ResidenceReportPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useTenantWebsite();
   const [loading, setLoading] = useState(true);
   const [currency, setCurrency] = useState('BDT');
@@ -40,11 +42,9 @@ export default function ResidenceReportPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Comprehensive Residence Executive Report
-          </h1>
+            {t("Comprehensive Residence Executive Report")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Overview of campus accommodation capacity, student resident distribution, and monthly rent revenue.
-          </p>
+            {t("Overview of campus accommodation capacity, student resident distribution, and monthly rent revenue.")}</p>
         </div>
 
         <button
@@ -52,73 +52,68 @@ export default function ResidenceReportPage() {
           disabled={loading}
           className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer transition flex items-center gap-1.5 self-start sm:self-auto"
         >
-          <FiRefreshCw className="w-3.5 h-3.5" /> Refresh
-        </button>
+          <FiRefreshCw className="w-3.5 h-3.5" /> {t("Refresh")}</button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Halls</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Halls")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{kpi.total_halls || 0}</span>
-            <span className="text-[10px] font-medium text-primary dark:text-primary-light">Active Facilities</span>
+            <span className="text-[10px] font-medium text-primary dark:text-primary-light">{t("Active Facilities")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Rooms</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Rooms")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{kpi.total_rooms || 0}</span>
-            <span className="text-[10px] font-medium text-slate-500">{kpi.total_capacity || 0} Beds</span>
+            <span className="text-[10px] font-medium text-slate-500">{kpi.total_capacity || 0} {t("Beds")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">Occupied Beds</p>
+          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">{t("Occupied Beds")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary dark:text-secondary-light font-mono">{kpi.occupied_seats || 0}</span>
             <span className="text-[10px] font-medium text-slate-500">
-              {kpi.total_capacity > 0 ? Math.round(((kpi.occupied_seats || 0) / kpi.total_capacity) * 100) : 0}% Occupancy
-            </span>
+              {kpi.total_capacity > 0 ? Math.round(((kpi.occupied_seats || 0) / kpi.total_capacity) * 100) : 0}{"% "}{t("Occupancy")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">Vacant Beds</p>
+          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">{t("Vacant Beds")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">{kpi.vacant_seats || 0}</span>
             <span className="text-[10px] font-medium text-primary dark:text-primary-light">
-              Est. {currency} {parseFloat(kpi.monthly_revenue || 0).toLocaleString()}/mo
-            </span>
+              {t("Est.")}{' '}{currency} {parseFloat(kpi.monthly_revenue || 0).toLocaleString()}{"/"}{t("mo")}</span>
           </div>
         </div>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-4">
         <h2 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-          Hall Performance &amp; Summary Roster
-        </h2>
+          {t("Hall Performance & Summary Roster")}</h2>
 
         {loading ? (
           <TenantLoader fullScreen={false} size="sm" />
         ) : halls.length === 0 ? (
           <div className="text-center py-12 text-xs text-slate-400">
-            No residence halls configured yet.
-          </div>
+            {t("No residence halls configured yet.")}</div>
         ) : (
           <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
                 <tr>
-                  <th className="px-3 py-2.5">Hall Name</th>
-                  <th className="px-3 py-2.5">Type</th>
-                  <th className="px-3 py-2.5">Provost</th>
-                  <th className="px-3 py-2.5">Rooms</th>
-                  <th className="px-3 py-2.5">Total Beds</th>
-                  <th className="px-3 py-2.5">Occupied</th>
-                  <th className="px-3 py-2.5">Vacant</th>
-                  <th className="px-3 py-2.5">Occupancy Rate</th>
-                  <th className="px-3 py-2.5 text-right">Quick Navigation</th>
+                  <th className="px-3 py-2.5">{t("Hall Name")}</th>
+                  <th className="px-3 py-2.5">{t("Type")}</th>
+                  <th className="px-3 py-2.5">{t("Provost")}</th>
+                  <th className="px-3 py-2.5">{t("Rooms")}</th>
+                  <th className="px-3 py-2.5">{t("Total Beds")}</th>
+                  <th className="px-3 py-2.5">{t("Occupied")}</th>
+                  <th className="px-3 py-2.5">{t("Vacant")}</th>
+                  <th className="px-3 py-2.5">{t("Occupancy Rate")}</th>
+                  <th className="px-3 py-2.5 text-right">{t("Quick Navigation")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -143,11 +138,9 @@ export default function ResidenceReportPage() {
                     <td className="px-3 py-2.5 font-mono font-semibold">{h.occupancy_rate || 0}%</td>
                     <td className="px-3 py-2.5 text-right space-x-2 whitespace-nowrap">
                       <Link href={tenantUrl(`/staff-panel/residence-room?hall_id=${h.id}`)} className="text-xs text-primary dark:text-primary-light hover:underline font-medium">
-                        Rooms &rarr;
-                      </Link>
+                        {t("Rooms")}{" →"}</Link>
                       <Link href={tenantUrl(`/staff-panel/residence-allocations?hall_id=${h.id}`)} className="text-xs text-secondary dark:text-secondary-light hover:underline font-medium">
-                        Allocations &rarr;
-                      </Link>
+                        {t("Allocations")}{" →"}</Link>
                     </td>
                   </tr>
                 ))}

@@ -4,6 +4,7 @@ import React, { useEffect, useState, useContext } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 interface CourseContentStudioProps {
   apiBasePath: 'teacher/courses' | 'staff/panel/courses';
@@ -20,6 +21,7 @@ export default function CourseContentStudio({
   backHref,
   chatHref,
 }: CourseContentStudioProps) {
+  const { t: __t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
 
   const [tab, setTab] = useState<'contents' | 'videos' | 'files' | 'syllabus' | 'learners'>('contents');
@@ -403,16 +405,14 @@ export default function CourseContentStudio({
           <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{portalLabel}</span>
           <div className="flex items-center gap-3 mt-0.5">
             <Link href={tenantUrl(backHref)} className="text-xs font-semibold text-primary hover:underline">
-              ← Courses
-            </Link>
+              {"← "}{__t("Courses")}</Link>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white">
               {course ? `Course Contents: ${course.title}` : 'Course Contents Studio'}
             </h1>
           </div>
           {course && (
             <p className="text-xs text-slate-500 mt-0.5">
-              {contents.length} Lessons • {playlists.length} Playlists • {videos.length} Videos • {files.length} Files • {enrollments.length} Learners
-            </p>
+              {contents.length} {__t("Lessons")}{" •"}{' '}{playlists.length} {__t("Playlists")}{" •"}{' '}{videos.length} {__t("Videos")}{" •"}{' '}{files.length} {__t("Files")}{" •"}{' '}{enrollments.length} {__t("Learners")}</p>
           )}
         </div>
 
@@ -434,8 +434,7 @@ export default function CourseContentStudio({
             href={tenantUrl(`${chatHref}${selectedCourseId ? `?courseId=${selectedCourseId}` : ''}`)}
             className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
           >
-            Course Chat
-          </Link>
+            {__t("Course Chat")}</Link>
         </div>
       </div>
 
@@ -445,8 +444,7 @@ export default function CourseContentStudio({
         </div>
       ) : !selectedCourseId || !course ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
-          No courses available yet. Create or assign a course first to upload lessons, video playlists, and study materials.
-        </div>
+          {__t("No courses available yet. Create or assign a course first to upload lessons, video playlists, and study materials.")}</div>
       ) : (
         <>
           <div className="flex flex-wrap gap-2">
@@ -483,7 +481,7 @@ export default function CourseContentStudio({
                 </h2>
                 <input
                   type="text"
-                  placeholder="Lesson Title *"
+                  placeholder={__t("Lesson Title *")}
                   value={contentForm.title}
                   onChange={(e) => setContentForm({ ...contentForm, title: e.target.value })}
                   className={inputCls}
@@ -492,7 +490,7 @@ export default function CourseContentStudio({
                 <div className="grid grid-cols-3 gap-2">
                   <input
                     type="text"
-                    placeholder="Syllabus Topic"
+                    placeholder={__t("Syllabus Topic")}
                     value={contentForm.syllabus_topic}
                     onChange={(e) => setContentForm({ ...contentForm, syllabus_topic: e.target.value })}
                     className={inputCls}
@@ -502,15 +500,15 @@ export default function CourseContentStudio({
                     onChange={(e) => setContentForm({ ...contentForm, content_type: e.target.value })}
                     className={inputCls}
                   >
-                    <option value="mixed">Mixed</option>
-                    <option value="video">Video</option>
-                    <option value="lesson">Reading</option>
-                    <option value="file">Document</option>
+                    <option value="mixed">{__t("Mixed")}</option>
+                    <option value="video">{__t("Video")}</option>
+                    <option value="lesson">{__t("Reading")}</option>
+                    <option value="file">{__t("Document")}</option>
                   </select>
                   <input
                     type="number"
                     min="0"
-                    placeholder="Order #"
+                    placeholder={__t("Order #")}
                     value={contentForm.order_no}
                     onChange={(e) => setContentForm({ ...contentForm, order_no: e.target.value })}
                     className={inputCls}
@@ -518,14 +516,14 @@ export default function CourseContentStudio({
                 </div>
                 <input
                   type="text"
-                  placeholder="Short summary"
+                  placeholder={__t("Short summary")}
                   value={contentForm.description}
                   onChange={(e) => setContentForm({ ...contentForm, description: e.target.value })}
                   className={inputCls}
                 />
                 <textarea
                   rows={5}
-                  placeholder="Full lesson notes / lecture instructions..."
+                  placeholder={__t("Full lesson notes / lecture instructions...")}
                   value={contentForm.body}
                   onChange={(e) => setContentForm({ ...contentForm, body: e.target.value })}
                   className={inputCls}
@@ -538,7 +536,7 @@ export default function CourseContentStudio({
                       onChange={(e) => setContentForm({ ...contentForm, is_published: e.target.checked })}
                       className="accent-primary"
                     />
-                    <span>Published</span>
+                    <span>{__t("Published")}</span>
                   </label>
                   <label className="flex items-center gap-1.5 cursor-pointer">
                     <input
@@ -547,7 +545,7 @@ export default function CourseContentStudio({
                       onChange={(e) => setContentForm({ ...contentForm, is_preview: e.target.checked })}
                       className="accent-primary"
                     />
-                    <span>Public Outline Highlight</span>
+                    <span>{__t("Public Outline Highlight")}</span>
                   </label>
                 </div>
                 <div className="flex gap-2">
@@ -576,8 +574,7 @@ export default function CourseContentStudio({
                       }
                       className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
                     >
-                      Cancel
-                    </button>
+                      {__t("Cancel")}</button>
                   )}
                 </div>
               </form>
@@ -613,8 +610,7 @@ export default function CourseContentStudio({
                         }
                         className="text-primary hover:underline cursor-pointer"
                       >
-                        Edit
-                      </button>
+                        {__t("Edit")}</button>
                       {confirmDeleteKey === `content:${c.id}` ? (
                         <div className="flex items-center gap-1">
                           <button
@@ -623,8 +619,7 @@ export default function CourseContentStudio({
                             onClick={() => handleDeleteItem('content', c.id)}
                             className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
                           >
-                            Confirm
-                          </button>
+                            {__t("Confirm")}</button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteKey(null)}
@@ -639,16 +634,14 @@ export default function CourseContentStudio({
                           onClick={() => setConfirmDeleteKey(`content:${c.id}`)}
                           className="text-secondary hover:underline cursor-pointer"
                         >
-                          Delete
-                        </button>
+                          {__t("Delete")}</button>
                       )}
                     </div>
                   </div>
                 ))}
                 {contents.length === 0 && (
                   <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
-                    No lessons added yet.
-                  </div>
+                    {__t("No lessons added yet.")}</div>
                 )}
               </div>
             </div>
@@ -666,12 +659,11 @@ export default function CourseContentStudio({
                     {playlistForm.id ? 'Edit Video Playlist' : 'Create Video Playlist'}
                   </h2>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Group private YouTube lectures and course recordings into structured playlists for enrolled learners.
-                  </p>
+                    {__t("Group private YouTube lectures and course recordings into structured playlists for enrolled learners.")}</p>
                   <div className="grid grid-cols-3 gap-2">
                     <input
                       type="text"
-                      placeholder="Playlist Title *"
+                      placeholder={__t("Playlist Title *")}
                       value={playlistForm.title}
                       onChange={(e) => setPlaylistForm({ ...playlistForm, title: e.target.value })}
                       className={`${inputCls} col-span-2`}
@@ -680,7 +672,7 @@ export default function CourseContentStudio({
                     <input
                       type="number"
                       min="0"
-                      placeholder="Order #"
+                      placeholder={__t("Order #")}
                       value={playlistForm.order_no}
                       onChange={(e) => setPlaylistForm({ ...playlistForm, order_no: e.target.value })}
                       className={inputCls}
@@ -688,7 +680,7 @@ export default function CourseContentStudio({
                   </div>
                   <input
                     type="text"
-                    placeholder="Playlist description (optional)"
+                    placeholder={__t("Playlist description (optional)")}
                     value={playlistForm.description}
                     onChange={(e) => setPlaylistForm({ ...playlistForm, description: e.target.value })}
                     className={inputCls}
@@ -707,8 +699,7 @@ export default function CourseContentStudio({
                         onClick={() => setPlaylistForm({ id: null, title: '', description: '', order_no: String(playlists.length + 1), is_published: true })}
                         className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
                       >
-                        Cancel
-                      </button>
+                        {__t("Cancel")}</button>
                     )}
                   </div>
                 </form>
@@ -716,7 +707,7 @@ export default function CourseContentStudio({
                 <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Course Video Playlists ({playlists.length})</h3>
                   {playlists.length === 0 ? (
-                    <p className="text-xs text-slate-500 py-4 text-center">No playlists created yet. Create a playlist on the left to organize videos.</p>
+                    <p className="text-xs text-slate-500 py-4 text-center">{__t("No playlists created yet. Create a playlist on the left to organize videos.")}</p>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {playlists.map((pl) => (
@@ -731,8 +722,7 @@ export default function CourseContentStudio({
                               onClick={() => setPlaylistForm({ id: pl.id, title: pl.title, description: pl.description || '', order_no: String(pl.order_no ?? 1), is_published: Boolean(pl.is_published) })}
                               className="text-primary hover:underline cursor-pointer"
                             >
-                              Edit
-                            </button>
+                              {__t("Edit")}</button>
                             {confirmDeleteKey === `playlist:${pl.id}` ? (
                               <div className="flex items-center gap-1">
                                 <button
@@ -741,12 +731,11 @@ export default function CourseContentStudio({
                                   onClick={() => handleDeleteItem('playlist', pl.id)}
                                   className="px-1.5 py-0.5 rounded bg-secondary text-white text-[10px] font-semibold cursor-pointer"
                                 >
-                                  Confirm
-                                </button>
+                                  {__t("Confirm")}</button>
                                 <button type="button" onClick={() => setConfirmDeleteKey(null)} className="text-slate-500 cursor-pointer">✕</button>
                               </div>
                             ) : (
-                              <button type="button" onClick={() => setConfirmDeleteKey(`playlist:${pl.id}`)} className="text-secondary hover:underline cursor-pointer">Delete</button>
+                              <button type="button" onClick={() => setConfirmDeleteKey(`playlist:${pl.id}`)} className="text-secondary hover:underline cursor-pointer">{__t("Delete")}</button>
                             )}
                           </div>
                         </div>
@@ -774,8 +763,7 @@ export default function CourseContentStudio({
                           videoMode === 'url' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
                         }`}
                       >
-                        Private YouTube / URL
-                      </button>
+                        {__t("Private YouTube / URL")}</button>
                       <button
                         type="button"
                         onClick={() => setVideoMode('upload')}
@@ -783,14 +771,13 @@ export default function CourseContentStudio({
                           videoMode === 'upload' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
                         }`}
                       >
-                        Upload Video File
-                      </button>
+                        {__t("Upload Video File")}</button>
                     </div>
                   )}
                   <div className="grid grid-cols-3 gap-2">
                     <input
                       type="text"
-                      placeholder="Video Title *"
+                      placeholder={__t("Video Title *")}
                       value={videoForm.title}
                       onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })}
                       className={`${inputCls} col-span-2`}
@@ -799,7 +786,7 @@ export default function CourseContentStudio({
                     <input
                       type="number"
                       min="0"
-                      placeholder="Order #"
+                      placeholder={__t("Order #")}
                       value={videoForm.order_no}
                       onChange={(e) => setVideoForm({ ...videoForm, order_no: e.target.value })}
                       className={inputCls}
@@ -813,7 +800,7 @@ export default function CourseContentStudio({
                     <option value="">No Playlist (General Video)</option>
                     {playlists.map((pl) => (
                       <option key={pl.id} value={pl.id}>
-                        Playlist: {pl.title}
+                        {__t("Playlist")}{":"}{' '}{pl.title}
                       </option>
                     ))}
                   </select>
@@ -825,7 +812,7 @@ export default function CourseContentStudio({
                     <option value="">Standalone Course Video (All Lessons)</option>
                     {contents.map((c) => (
                       <option key={c.id} value={c.id}>
-                        Attach to Lesson: {c.title}
+                        {__t("Attach to Lesson")}{":"}{' '}{c.title}
                       </option>
                     ))}
                   </select>
@@ -838,9 +825,9 @@ export default function CourseContentStudio({
                         className={inputCls}
                       >
                         <option value="youtube">YouTube (Private / Unlisted Link)</option>
-                        <option value="youtube_playlist">YouTube Playlist URL</option>
-                        <option value="vimeo">Vimeo</option>
-                        <option value="url">Direct MP4 / HLS Stream</option>
+                        <option value="youtube_playlist">{__t("YouTube Playlist URL")}</option>
+                        <option value="vimeo">{__t("Vimeo")}</option>
+                        <option value="url">{__t("Direct MP4 / HLS Stream")}</option>
                       </select>
                       <input
                         type="url"
@@ -885,8 +872,7 @@ export default function CourseContentStudio({
                         onClick={() => setVideoForm({ id: null, title: '', content_id: '', playlist_id: '', video_provider: 'youtube', video_url: '', is_private: true, order_no: '1' })}
                         className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
                       >
-                        Cancel
-                      </button>
+                        {__t("Cancel")}</button>
                     )}
                   </div>
                 </form>
@@ -907,8 +893,7 @@ export default function CourseContentStudio({
                           )}
                           {v.is_private !== false && (
                             <span className="px-1.5 py-0.5 rounded bg-secondary/10 text-secondary text-[10px] font-semibold">
-                              Secured
-                            </span>
+                              {__t("Secured")}</span>
                           )}
                         </div>
                         <p className="text-[11px] text-slate-500 truncate mt-0.5">
@@ -932,8 +917,7 @@ export default function CourseContentStudio({
                           }
                           className="text-primary hover:underline cursor-pointer"
                         >
-                          Edit
-                        </button>
+                          {__t("Edit")}</button>
                         {confirmDeleteKey === `video:${v.id}` ? (
                           <div className="flex items-center gap-1">
                             <button
@@ -942,8 +926,7 @@ export default function CourseContentStudio({
                               onClick={() => handleDeleteItem('video', v.id)}
                               className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
                             >
-                              Confirm
-                            </button>
+                              {__t("Confirm")}</button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteKey(null)}
@@ -958,16 +941,14 @@ export default function CourseContentStudio({
                             onClick={() => setConfirmDeleteKey(`video:${v.id}`)}
                             className="text-xs text-secondary hover:underline cursor-pointer"
                           >
-                            Delete
-                          </button>
+                            {__t("Delete")}</button>
                         )}
                       </div>
                     </div>
                   ))}
                   {videos.length === 0 && (
                     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
-                      No videos uploaded yet.
-                    </div>
+                      {__t("No videos uploaded yet.")}</div>
                   )}
                 </div>
               </div>
@@ -992,8 +973,7 @@ export default function CourseContentStudio({
                         fileMode === 'upload' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
                       }`}
                     >
-                      Upload File
-                    </button>
+                      {__t("Upload File")}</button>
                     <button
                       type="button"
                       onClick={() => setFileMode('url')}
@@ -1001,14 +981,13 @@ export default function CourseContentStudio({
                         fileMode === 'url' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
                       }`}
                     >
-                      External File URL
-                    </button>
+                      {__t("External File URL")}</button>
                   </div>
                 )}
                 <div className="grid grid-cols-3 gap-2">
                   <input
                     type="text"
-                    placeholder="Document / Slide Title *"
+                    placeholder={__t("Document / Slide Title *")}
                     value={fileForm.title}
                     onChange={(e) => setFileForm({ ...fileForm, title: e.target.value })}
                     className={`${inputCls} col-span-2`}
@@ -1017,7 +996,7 @@ export default function CourseContentStudio({
                   <input
                     type="number"
                     min="0"
-                    placeholder="Order #"
+                    placeholder={__t("Order #")}
                     value={fileForm.order_no}
                     onChange={(e) => setFileForm({ ...fileForm, order_no: e.target.value })}
                     className={inputCls}
@@ -1028,10 +1007,10 @@ export default function CourseContentStudio({
                   onChange={(e) => setFileForm({ ...fileForm, content_id: e.target.value })}
                   className={inputCls}
                 >
-                  <option value="">General Course Material</option>
+                  <option value="">{__t("General Course Material")}</option>
                   {contents.map((c) => (
                     <option key={c.id} value={c.id}>
-                      Attach to: {c.title}
+                      {__t("Attach to")}{":"}{' '}{c.title}
                     </option>
                   ))}
                 </select>
@@ -1045,7 +1024,7 @@ export default function CourseContentStudio({
                 ) : (
                   <input
                     type="url"
-                    placeholder="https://... *"
+                    placeholder={__t("https://... *")}
                     value={fileForm.file_url}
                     onChange={(e) => setFileForm({ ...fileForm, file_url: e.target.value })}
                     className={inputCls}
@@ -1066,8 +1045,7 @@ export default function CourseContentStudio({
                       onClick={() => setFileForm({ id: null, title: '', content_id: '', file_url: '', order_no: '1' })}
                       className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
                     >
-                      Cancel
-                    </button>
+                      {__t("Cancel")}</button>
                   )}
                 </div>
               </form>
@@ -1097,8 +1075,7 @@ export default function CourseContentStudio({
                         onClick={() => setFileForm({ id: f.id, title: f.title || '', content_id: f.content_id ? String(f.content_id) : '', file_url: f.file_url || '', order_no: String(f.order_no ?? 1) })}
                         className="text-primary hover:underline cursor-pointer"
                       >
-                        Edit
-                      </button>
+                        {__t("Edit")}</button>
                       {confirmDeleteKey === `file:${f.id}` ? (
                         <div className="flex items-center gap-1">
                           <button
@@ -1107,8 +1084,7 @@ export default function CourseContentStudio({
                             onClick={() => handleDeleteItem('file', f.id)}
                             className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
                           >
-                            Confirm
-                          </button>
+                            {__t("Confirm")}</button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteKey(null)}
@@ -1123,8 +1099,7 @@ export default function CourseContentStudio({
                           onClick={() => setConfirmDeleteKey(`file:${f.id}`)}
                           className="text-xs text-secondary hover:underline cursor-pointer"
                         >
-                          Delete
-                        </button>
+                          {__t("Delete")}</button>
                       )}
                     </div>
                   </div>
@@ -1139,20 +1114,20 @@ export default function CourseContentStudio({
               className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4 max-w-3xl text-xs"
             >
               <div>
-                <label className="font-bold block mb-1 text-slate-700 dark:text-slate-300">Course Description</label>
+                <label className="font-bold block mb-1 text-slate-700 dark:text-slate-300">{__t("Course Description")}</label>
                 <textarea
                   rows={3}
-                  placeholder="Write a clear course overview for prospective learners..."
+                  placeholder={__t("Write a clear course overview for prospective learners...")}
                   value={descriptionText}
                   onChange={(e) => setDescriptionText(e.target.value)}
                   className={inputCls}
                 />
               </div>
               <div>
-                <label className="font-bold block mb-1 text-slate-700 dark:text-slate-300">Course Syllabus</label>
+                <label className="font-bold block mb-1 text-slate-700 dark:text-slate-300">{__t("Course Syllabus")}</label>
                 <textarea
                   rows={8}
-                  placeholder="Outline weekly modules, objectives, and expected projects..."
+                  placeholder={__t("Outline weekly modules, objectives, and expected projects...")}
                   value={syllabusText}
                   onChange={(e) => setSyllabusText(e.target.value)}
                   className={inputCls}
@@ -1173,11 +1148,11 @@ export default function CourseContentStudio({
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                    <th className="py-2 pr-3">Enrollment ID</th>
-                    <th className="py-2 pr-3">Name</th>
-                    <th className="py-2 pr-3">Type</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2">Progress</th>
+                    <th className="py-2 pr-3">{__t("Enrollment ID")}</th>
+                    <th className="py-2 pr-3">{__t("Name")}</th>
+                    <th className="py-2 pr-3">{__t("Type")}</th>
+                    <th className="py-2 pr-3">{__t("Status")}</th>
+                    <th className="py-2">{__t("Progress")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

@@ -6,8 +6,10 @@ import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function CertificatesPage() {
+  const { t: __t } = useTranslation('common');
     const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [activeTab, setActiveTab] = useState<'generate' | 'archive'>('generate');
     const [recipientType, setRecipientType] = useState<'student' | 'teacher' | 'officer' | 'other'>('student');
@@ -276,11 +278,9 @@ export default function CertificatesPage() {
             <div className="pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-                        Certificate Issuance &amp; Download Registry
-                    </h1>
+                        {__t("Certificate Issuance & Download Registry")}</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Issue institutional certificates to students, teachers, officers, or external recipients using approved templates.
-                    </p>
+                        {__t("Issue institutional certificates to students, teachers, officers, or external recipients using approved templates.")}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -294,8 +294,7 @@ export default function CertificatesPage() {
                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                             }`}
                         >
-                            Issue Certificate
-                        </button>
+                            {__t("Issue Certificate")}</button>
                         <button
                             type="button"
                             onClick={() => setActiveTab('archive')}
@@ -305,16 +304,14 @@ export default function CertificatesPage() {
                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                             }`}
                         >
-                            <FiList /> Issued Archive
-                        </button>
+                            <FiList /> {__t("Issued Archive")}</button>
                     </div>
 
                     <Link
                         href={tenantUrl('/staff-panel/certificate-templates')}
                         className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors"
                     >
-                        Select Template
-                    </Link>
+                        {__t("Select Template")}</Link>
                 </div>
             </div>
 
@@ -322,18 +319,18 @@ export default function CertificatesPage() {
                 <div className="space-y-4">
                     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">Category:</span>
+                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{__t("Category")}{":"}</span>
                             <select
                                 value={archiveType}
                                 onChange={(e) => setArchiveType(e.target.value)}
                                 className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200"
                             >
-                                <option value="all">All Types</option>
-                                <option value="Academic Excellence">Academic Excellence</option>
-                                <option value="Merit & Honors">Merit &amp; Honors</option>
-                                <option value="Course Completion">Course Completion</option>
-                                <option value="Service & Appreciation">Service &amp; Appreciation</option>
-                                <option value="Sports & Athletics">Sports &amp; Athletics</option>
+                                <option value="all">{__t("All Types")}</option>
+                                <option value="Academic Excellence">{__t("Academic Excellence")}</option>
+                                <option value="Merit & Honors">{__t("Merit & Honors")}</option>
+                                <option value="Course Completion">{__t("Course Completion")}</option>
+                                <option value="Service & Appreciation">{__t("Service & Appreciation")}</option>
+                                <option value="Sports & Athletics">{__t("Sports & Athletics")}</option>
                             </select>
                         </div>
 
@@ -343,7 +340,7 @@ export default function CertificatesPage() {
                                     type="text"
                                     value={archiveSearch}
                                     onChange={(e) => setArchiveSearch(e.target.value)}
-                                    placeholder="Search recipient, cert no..."
+                                    placeholder={__t("Search recipient, cert no...")}
                                     className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                                 />
                                 <FiSearch className="absolute left-2.5 top-2.5 text-slate-400 text-xs" />
@@ -352,7 +349,7 @@ export default function CertificatesPage() {
                                 type="button"
                                 onClick={fetchIssuedCerts}
                                 className="p-2 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
-                                title="Refresh Archive"
+                                title={__t("Refresh Archive")}
                             >
                                 <FiRefreshCw className={loadingArchive ? 'animate-spin' : ''} />
                             </button>
@@ -366,19 +363,18 @@ export default function CertificatesPage() {
                             </div>
                         ) : issuedCerts.length === 0 ? (
                             <div className="p-12 text-center text-xs text-slate-400">
-                                No issued certificates found in the archive.
-                            </div>
+                                {__t("No issued certificates found in the archive.")}</div>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                                     <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider border-b border-slate-200 dark:border-slate-800">
                                         <tr>
-                                            <th className="px-3.5 py-2.5">Certificate #</th>
-                                            <th className="px-3.5 py-2.5">Recipient &amp; Role</th>
-                                            <th className="px-3.5 py-2.5">Award Title</th>
-                                            <th className="px-3.5 py-2.5">Type &amp; Date</th>
-                                            <th className="px-3.5 py-2.5">Status</th>
-                                            <th className="px-3.5 py-2.5 text-right">Actions</th>
+                                            <th className="px-3.5 py-2.5">{__t("Certificate #")}</th>
+                                            <th className="px-3.5 py-2.5">{__t("Recipient & Role")}</th>
+                                            <th className="px-3.5 py-2.5">{__t("Award Title")}</th>
+                                            <th className="px-3.5 py-2.5">{__t("Type & Date")}</th>
+                                            <th className="px-3.5 py-2.5">{__t("Status")}</th>
+                                            <th className="px-3.5 py-2.5 text-right">{__t("Actions")}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -417,7 +413,7 @@ export default function CertificatesPage() {
                                                         type="button"
                                                         onClick={() => handleDeleteCert(c.id)}
                                                         className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer"
-                                                        title="Delete Certificate"
+                                                        title={__t("Delete Certificate")}
                                                     >
                                                         <FiTrash2 />
                                                     </button>
@@ -435,8 +431,7 @@ export default function CertificatesPage() {
                     <div className="lg:col-span-4 space-y-4">
                         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3">
                             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                                1. Recipient Type &amp; Selection
-                            </h3>
+                                {__t("1. Recipient Type & Selection")}</h3>
 
                             <div className="grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded text-[11px]">
                                 {(['student', 'teacher', 'officer', 'other'] as const).map((t) => (
@@ -459,8 +454,7 @@ export default function CertificatesPage() {
                                 <div className="max-h-32 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded divide-y divide-slate-100 dark:divide-slate-800">
                                     {listForType.length === 0 ? (
                                         <div className="p-3 text-center text-xs text-slate-400">
-                                            No {recipientType} records loaded.
-                                        </div>
+                                            {__t("No")}{' '}{recipientType} {__t("records loaded.")}</div>
                                     ) : (
                                         listForType.map((item) => (
                                             <div
@@ -489,33 +483,33 @@ export default function CertificatesPage() {
 
                             <div className="space-y-2 text-xs pt-1">
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-500 mb-1">Recipient Full Name</label>
+                                    <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Recipient Full Name")}</label>
                                     <input
                                         type="text"
                                         value={recipientName}
                                         onChange={(e) => setRecipientName(e.target.value)}
-                                        placeholder="Enter recipient full name"
+                                        placeholder={__t("Enter recipient full name")}
                                         className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                                     />
                                 </div>
                                 <div className="grid grid-cols-2 gap-2">
                                     <div>
-                                        <label className="block text-[11px] font-medium text-slate-500 mb-1">Role / Designation</label>
+                                        <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Role / Designation")}</label>
                                         <input
                                             type="text"
                                             value={recipientDesignation}
                                             onChange={(e) => setRecipientDesignation(e.target.value)}
-                                            placeholder="e.g. Guest Speaker"
+                                            placeholder={__t("e.g. Guest Speaker")}
                                             className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-[11px] font-medium text-slate-500 mb-1">Phone / Contact</label>
+                                        <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Phone / Contact")}</label>
                                         <input
                                             type="text"
                                             value={recipientPhone}
                                             onChange={(e) => setRecipientPhone(e.target.value)}
-                                            placeholder="Optional"
+                                            placeholder={__t("Optional")}
                                             className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                                         />
                                     </div>
@@ -525,23 +519,22 @@ export default function CertificatesPage() {
 
                         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3">
                             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                                2. Certificate Particulars
-                            </h3>
+                                {__t("2. Certificate Particulars")}</h3>
 
                             <div className="grid grid-cols-2 gap-2 text-xs">
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-500 mb-1">Certificate Type</label>
+                                    <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Certificate Type")}</label>
                                     <select
                                         value={certificateType}
                                         onChange={(e) => setCertificateType(e.target.value)}
                                         className="w-full text-xs px-2 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                                     >
-                                        <option value="Academic Excellence">Academic Excellence</option>
-                                        <option value="Merit & Honors">Merit &amp; Honors</option>
-                                        <option value="Course Completion">Course Completion</option>
-                                        <option value="Service & Appreciation">Service &amp; Appreciation</option>
-                                        <option value="Sports & Athletics">Sports &amp; Athletics</option>
-                                        <option value="Special Achievement">Special Achievement</option>
+                                        <option value="Academic Excellence">{__t("Academic Excellence")}</option>
+                                        <option value="Merit & Honors">{__t("Merit & Honors")}</option>
+                                        <option value="Course Completion">{__t("Course Completion")}</option>
+                                        <option value="Service & Appreciation">{__t("Service & Appreciation")}</option>
+                                        <option value="Sports & Athletics">{__t("Sports & Athletics")}</option>
+                                        <option value="Special Achievement">{__t("Special Achievement")}</option>
                                     </select>
                                 </div>
                                 <div>
@@ -567,7 +560,7 @@ export default function CertificatesPage() {
                             </div>
 
                             <div className="text-xs">
-                                <label className="block text-[11px] font-medium text-slate-500 mb-1">Award Title</label>
+                                <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Award Title")}</label>
                                 <input
                                     type="text"
                                     value={awardTitle}
@@ -577,7 +570,7 @@ export default function CertificatesPage() {
                             </div>
 
                             <div className="text-xs">
-                                <label className="block text-[11px] font-medium text-slate-500 mb-1">Achievement / Citation</label>
+                                <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Achievement / Citation")}</label>
                                 <textarea
                                     rows={3}
                                     value={achievementDescription}
@@ -588,7 +581,7 @@ export default function CertificatesPage() {
 
                             <div className="grid grid-cols-2 gap-3 text-xs">
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-500 mb-1">Certificate #</label>
+                                    <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Certificate #")}</label>
                                     <input
                                         type="text"
                                         value={certNo}
@@ -597,7 +590,7 @@ export default function CertificatesPage() {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-500 mb-1">Event / Issue Date</label>
+                                    <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Event / Issue Date")}</label>
                                     <input
                                         type="text"
                                         value={eventDate}
@@ -628,16 +621,14 @@ export default function CertificatesPage() {
                                 disabled={isExporting}
                                 className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer disabled:opacity-50"
                             >
-                                Export JPEG
-                            </button>
+                                {__t("Export JPEG")}</button>
                             <button
                                 type="button"
                                 onClick={handleExportPdf}
                                 disabled={isExporting}
                                 className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50"
                             >
-                                Download A4 PDF
-                            </button>
+                                {__t("Download A4 PDF")}</button>
                         </div>
 
                         <div className="w-full bg-slate-100 dark:bg-slate-950 p-4 rounded border border-slate-200 dark:border-slate-800 overflow-auto flex justify-center">
@@ -650,7 +641,7 @@ export default function CertificatesPage() {
                                     <DocumentTemplateRenderer template={activeTemplate} replacements={compiled.replacements} />
                                 </div>
                             ) : (
-                                <div className="p-12 text-center text-xs text-slate-400">Loading certificate preview...</div>
+                                <div className="p-12 text-center text-xs text-slate-400">{__t("Loading certificate preview...")}</div>
                             )}
                         </div>
                     </div>

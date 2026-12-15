@@ -5,8 +5,10 @@ import Link from 'next/link';
 import ChatUsersSwipeBar from 'src/component/marketing/developer/ChatUsersSwipeBar';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function AdminLiveChatsPage() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryChatId = searchParams.get('chatId');
@@ -242,22 +244,18 @@ export default function AdminLiveChatsPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-              Visitor Live Chats
-            </h1>
+              {t("Visitor Live Chats")}</h1>
             <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
-              Support &amp; Comms
-            </span>
+              {t("Support & Comms")}</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Real-time chat messaging with website visitors, prospects, and prospective institutional clients.
-          </p>
+            {t("Real-time chat messaging with website visitors, prospects, and prospective institutional clients.")}</p>
         </div>
 
         <div className="flex flex-wrap items-end gap-2.5">
           <div className="w-full sm:w-56">
             <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
-              Search Live Chats
-            </label>
+              {t("Search Live Chats")}</label>
             <input
               type="text"
               value={searchTerm}
@@ -268,17 +266,16 @@ export default function AdminLiveChatsPage() {
 
           <div>
             <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
-              Status Filter
-            </label>
+              {t("Status Filter")}</label>
             <select
               value={statusFilter}
               onChange={(e: any) => setStatusFilter(e.target.value)}
               className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
             >
-              <option value="ALL">All Statuses</option>
-              <option value="OPEN">Open Only</option>
-              <option value="ACTIVE">Active Only</option>
-              <option value="RESOLVED">Resolved Only</option>
+              <option value="ALL">{t("All Statuses")}</option>
+              <option value="OPEN">{t("Open Only")}</option>
+              <option value="ACTIVE">{t("Active Only")}</option>
+              <option value="RESOLVED">{t("Resolved Only")}</option>
             </select>
           </div>
 
@@ -288,14 +285,12 @@ export default function AdminLiveChatsPage() {
               onClick={() => fetchChats(true)}
               className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
             >
-              Refresh
-            </button>
+              {t("Refresh")}</button>
             <Link
               href="/developer/live-chats/details"
               className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors cursor-pointer"
             >
-              Table View
-            </Link>
+              {t("Table View")}</Link>
           </div>
         </div>
       </div>
@@ -330,8 +325,7 @@ export default function AdminLiveChatsPage() {
       ) : filteredChats.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 text-center">
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">
-            No live chats found
-          </h3>
+            {t("No live chats found")}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
             {searchTerm || statusFilter !== 'ALL'
               ? 'No chat sessions match your search keyword or status filter criteria.'
@@ -346,8 +340,7 @@ export default function AdminLiveChatsPage() {
               }}
               className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer"
             >
-              Clear Filters
-            </button>
+              {t("Clear Filters")}</button>
           )}
         </div>
       ) : activeChat ? (
@@ -387,24 +380,21 @@ export default function AdminLiveChatsPage() {
                   onClick={() => handleToggleStatus('RESOLVED')}
                   className="px-2.5 py-1 text-xs font-medium rounded border border-primary/25 text-primary bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary transition-colors cursor-pointer"
                 >
-                  Resolve
-                </button>
+                  {t("Resolve")}</button>
               ) : (
                 <button
                   type="button"
                   onClick={() => handleToggleStatus('ACTIVE')}
                   className="px-2.5 py-1 text-xs font-medium rounded border border-primary/25 text-primary bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary transition-colors cursor-pointer"
                 >
-                  Re-open
-                </button>
+                  {t("Re-open")}</button>
               )}
 
               <Link
                 href="/developer/live-chats/details"
                 className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors"
               >
-                Details
-              </Link>
+                {t("Details")}</Link>
             </div>
           </div>
 
@@ -475,8 +465,7 @@ export default function AdminLiveChatsPage() {
               disabled={!replyMessage.trim() || sendingReply}
               className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer shrink-0"
             >
-              Send
-            </button>
+              {t("Send")}</button>
           </form>
         </div>
       ) : null}

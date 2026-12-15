@@ -5,8 +5,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 function RecoveryForm() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const searchParams = useSearchParams();
   const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
@@ -108,8 +110,7 @@ function RecoveryForm() {
             </p>
           )}
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-            Learner Account Recovery
-          </h1>
+            {t("Learner Account Recovery")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {step === 'request'
               ? 'Request a 6-digit reset code to recover access to your courses.'
@@ -121,13 +122,12 @@ function RecoveryForm() {
           <form onSubmit={handleRequestCode} className="space-y-4">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                Registered Email or Enrollment ID
-              </label>
+                {t("Registered Email or Enrollment ID")}</label>
               <input
                 type="text"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="you@example.com or LRN-2026-XXXXXX"
+                placeholder={t("you@example.com or LRN-2026-XXXXXX")}
                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white"
                 required
               />
@@ -144,28 +144,25 @@ function RecoveryForm() {
               onClick={() => setStep('reset')}
               className="w-full text-center text-xs text-primary hover:underline cursor-pointer"
             >
-              Already have a recovery code? Enter it here
-            </button>
+              {t("Already have a recovery code? Enter it here")}</button>
           </form>
         ) : (
           <form onSubmit={handleResetPassword} className="space-y-4">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                Registered Email or Enrollment ID
-              </label>
+                {t("Registered Email or Enrollment ID")}</label>
               <input
                 type="text"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="you@example.com or LRN-2026-XXXXXX"
+                placeholder={t("you@example.com or LRN-2026-XXXXXX")}
                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white"
                 required
               />
             </div>
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                6-Digit Recovery Code
-              </label>
+                {t("6-Digit Recovery Code")}</label>
               <input
                 type="text"
                 value={token}
@@ -192,20 +189,19 @@ function RecoveryForm() {
                 type={showPassword ? 'text' : 'password'}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Enter new password"
+                placeholder={t("Enter new password")}
                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white"
                 required
               />
             </div>
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                Confirm New Password
-              </label>
+                {t("Confirm New Password")}</label>
               <input
                 type={showPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter new password"
+                placeholder={t("Re-enter new password")}
                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white"
                 required
               />
@@ -222,15 +218,13 @@ function RecoveryForm() {
               onClick={() => setStep('request')}
               className="w-full text-center text-xs text-slate-500 hover:underline cursor-pointer"
             >
-              ← Request another code
-            </button>
+              {"← "}{t("Request another code")}</button>
           </form>
         )}
 
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-center">
           <Link href={tenantUrl('/auth/learner/login')} className="text-xs font-medium text-primary hover:underline">
-            ← Back to Learner Login
-          </Link>
+            {"← "}{t("Back to Learner Login")}</Link>
         </div>
       </div>
     </div>

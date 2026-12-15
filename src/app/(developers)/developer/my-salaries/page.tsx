@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { BiSearch, BiX } from 'react-icons/bi';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function MySalariesPage() {
+  const { t } = useTranslation('common');
     const { user } = useContext<any>(Context);
     const [salaries, setSalaries] = useState<any>([]);
     const [stats, setStats] = useState<any>({
@@ -60,65 +62,58 @@ export default function MySalariesPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
                 <div>
                     <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
-                        My Salary &amp; Payment History
-                    </h1>
+                        {t("My Salary & Payment History")}</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Review your salary allocations, bonus rewards, deductions, and disbursement records.
-                    </p>
+                        {t("Review your salary allocations, bonus rewards, deductions, and disbursement records.")}</p>
                 </div>
                 <button
                     type="button"
                     onClick={fetchSalaries}
                     className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal transition-colors cursor-pointer self-start sm:self-auto"
                 >
-                    Refresh
-                </button>
+                    {t("Refresh")}</button>
             </div>
 
             <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto text-xs">
                 <Link href="/developer/payroll" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
-                    Payroll Runs
-                </Link>
+                    {t("Payroll Runs")}</Link>
                 <Link href="/developer/payroll/assign" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
-                    Assign to Developer
-                </Link>
+                    {t("Assign to Developer")}</Link>
                 <Link href="/developer/payroll/payments" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
-                    Payroll Payments
-                </Link>
+                    {t("Payroll Payments")}</Link>
                 <Link href="/developer/my-salaries" className="px-3 py-1.5 rounded font-medium bg-slate-900 text-white dark:bg-white dark:text-slate-900">
-                    My Salaries
-                </Link>
+                    {t("My Salaries")}</Link>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="p-4 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
-                    <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">Total Received</span>
+                    <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">{t("Total Received")}</span>
                     <div className="text-xl font-semibold text-slate-900 dark:text-white">
                         ৳{Number(stats.total_paid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </div>
-                    <div className="text-[11px] text-primary font-medium">Successfully disbursed to you</div>
+                    <div className="text-[11px] text-primary font-medium">{t("Successfully disbursed to you")}</div>
                 </div>
 
                 <div className="p-4 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
-                    <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">Pending Payout</span>
+                    <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">{t("Pending Payout")}</span>
                     <div className="text-xl font-semibold text-slate-900 dark:text-white">
                         ৳{Number(stats.pending_payout || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </div>
-                    <div className="text-[11px] text-secondary font-medium">Awaiting payment cycle</div>
+                    <div className="text-[11px] text-secondary font-medium">{t("Awaiting payment cycle")}</div>
                 </div>
 
                 <div className="p-4 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
-                    <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">Lifetime Earnings</span>
+                    <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">{t("Lifetime Earnings")}</span>
                     <div className="text-xl font-semibold text-slate-900 dark:text-white">
                         ৳{Number(stats.total_earned || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Gross allocated net total</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{t("Gross allocated net total")}</div>
                 </div>
 
                 <div className="p-4 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
-                    <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">Cycles Completed</span>
+                    <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">{t("Cycles Completed")}</span>
                     <div className="text-xl font-semibold text-slate-900 dark:text-white">{stats.total_cycles || 0}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Payroll periods recorded</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{t("Payroll periods recorded")}</div>
                 </div>
             </div>
 
@@ -126,8 +121,7 @@ export default function MySalariesPage() {
                 <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="w-full md:w-80">
                         <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-                            Search Salary Records
-                        </label>
+                            {t("Search Salary Records")}</label>
                         <div className="relative">
                             <input
                                 type="text"
@@ -166,8 +160,7 @@ export default function MySalariesPage() {
                             ))}
                         </div>
                         <span className="text-xs text-slate-400 font-normal">
-                            Showing {filteredSalaries.length} of {salaries.length} records
-                        </span>
+                            {t("Showing")}{' '}{filteredSalaries.length} {t("of")}{' '}{salaries.length} {t("records")}</span>
                     </div>
                 </div>
 
@@ -175,23 +168,22 @@ export default function MySalariesPage() {
                     <LoadingScreen fullScreen={false} size="sm" label="Loading salary history..." />
                 ) : filteredSalaries.length === 0 ? (
                     <div className="p-12 text-center space-y-2">
-                        <p className="text-slate-500 text-xs font-medium">No salary disbursements recorded yet.</p>
+                        <p className="text-slate-500 text-xs font-medium">{t("No salary disbursements recorded yet.")}</p>
                         <p className="text-[11px] text-slate-400">
-                            When administration runs payroll, your salary allocations and payment slips will appear here.
-                        </p>
+                            {t("When administration runs payroll, your salary allocations and payment slips will appear here.")}</p>
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                             <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] font-medium text-slate-500 uppercase border-b border-slate-100 dark:border-slate-800">
                                 <tr>
-                                    <th className="px-4 py-3">Payroll Cycle &amp; Period</th>
-                                    <th className="px-4 py-3">Base Salary</th>
-                                    <th className="px-4 py-3">Bonus</th>
-                                    <th className="px-4 py-3">Deductions</th>
-                                    <th className="px-4 py-3">Net Payout</th>
-                                    <th className="px-4 py-3">Status</th>
-                                    <th className="px-4 py-3">Payment Details</th>
+                                    <th className="px-4 py-3">{t("Payroll Cycle & Period")}</th>
+                                    <th className="px-4 py-3">{t("Base Salary")}</th>
+                                    <th className="px-4 py-3">{t("Bonus")}</th>
+                                    <th className="px-4 py-3">{t("Deductions")}</th>
+                                    <th className="px-4 py-3">{t("Net Payout")}</th>
+                                    <th className="px-4 py-3">{t("Status")}</th>
+                                    <th className="px-4 py-3">{t("Payment Details")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -230,17 +222,17 @@ export default function MySalariesPage() {
                                                     </div>
                                                     {s.transaction_reference && (
                                                         <div className="text-slate-400 font-mono text-[10px]">
-                                                            Ref: {s.transaction_reference}
+                                                            {t("Ref")}{":"}{' '}{s.transaction_reference}
                                                         </div>
                                                     )}
                                                     {s.payment_date && (
                                                         <div className="text-slate-400 text-[10px]">
-                                                            Date: {new Date(s.payment_date).toLocaleDateString()}
+                                                            {t("Date")}{":"}{' '}{new Date(s.payment_date).toLocaleDateString()}
                                                         </div>
                                                     )}
                                                 </div>
                                             ) : (
-                                                <span className="text-slate-400 italic">Scheduled via {s.payment_method}</span>
+                                                <span className="text-slate-400 italic">{t("Scheduled via")}{' '}{s.payment_method}</span>
                                             )}
                                         </td>
                                     </tr>

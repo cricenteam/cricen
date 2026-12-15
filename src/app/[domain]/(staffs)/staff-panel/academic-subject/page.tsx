@@ -16,6 +16,7 @@ import {
     FiCalendar,
     FiSliders,
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 function formatTeacherLabel(teacher: any) {
     if (!teacher) return '';
@@ -23,6 +24,7 @@ function formatTeacherLabel(teacher: any) {
 }
 
 export default function AcademicSubjectsPage() {
+  const { t: __t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
 
@@ -324,19 +326,19 @@ export default function AcademicSubjectsPage() {
             {/* Top Action & Stats Strip */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Mapped Subjects</div>
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{__t("Mapped Subjects")}</div>
                     <div className="mt-1 text-xl font-bold text-slate-900 dark:text-white font-mono">{stats.total}</div>
                 </div>
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">With Assigned Teacher</div>
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{__t("With Assigned Teacher")}</div>
                     <div className="mt-1 text-xl font-bold text-primary dark:text-primary-light font-mono">{stats.withTeachers}</div>
                 </div>
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Elective / Optional</div>
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{__t("Elective / Optional")}</div>
                     <div className="mt-1 text-xl font-bold text-secondary-dark dark:text-secondary-light font-mono">{stats.optionalCount}</div>
                 </div>
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Scheduled Periods</div>
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{__t("Scheduled Periods")}</div>
                     <div className="mt-1 text-xl font-bold text-slate-900 dark:text-white font-mono">{stats.routineTotal}</div>
                 </div>
             </div>
@@ -347,11 +349,9 @@ export default function AcademicSubjectsPage() {
                     <div className="flex items-center gap-2">
                         <FiSliders className="w-4 h-4 text-primary dark:text-primary-light" />
                         <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-                            Filter Academic Subjects
-                        </h2>
+                            {__t("Filter Academic Subjects")}</h2>
                         <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                            ({filteredItems.length} shown)
-                        </span>
+                            ({filteredItems.length} {__t("shown")}{")"}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <button
@@ -359,13 +359,12 @@ export default function AcademicSubjectsPage() {
                             onClick={clearFilters}
                             className="px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                         >
-                            Reset Filters
-                        </button>
+                            {__t("Reset Filters")}</button>
                         <button
                             type="button"
                             onClick={() => loadData(false)}
                             className="p-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                            aria-label="Refresh academic subjects"
+                            aria-label={__t("Refresh academic subjects")}
                         >
                             <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                         </button>
@@ -376,7 +375,7 @@ export default function AcademicSubjectsPage() {
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white cursor-pointer"
                             >
                                 <FiPlus className="w-3.5 h-3.5" />
-                                <span>Map Academic Subject</span>
+                                <span>{__t("Map Academic Subject")}</span>
                             </button>
                         )}
                     </div>
@@ -389,8 +388,8 @@ export default function AcademicSubjectsPage() {
                             type="text"
                             value={filters.search}
                             onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-                            placeholder="Search subject, code, scope, or teacher..."
-                            aria-label="Search academic subjects"
+                            placeholder={__t("Search subject, code, scope, or teacher...")}
+                            aria-label={__t("Search academic subjects")}
                             className="w-full pl-8 pr-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
                         />
                     </div>
@@ -399,10 +398,10 @@ export default function AcademicSubjectsPage() {
                         <select
                             value={filters.subject_id}
                             onChange={(e) => setFilters({ ...filters, subject_id: e.target.value })}
-                            aria-label="Filter by subject"
+                            aria-label={__t("Filter by subject")}
                             className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
                         >
-                            <option value="">All Subjects</option>
+                            <option value="">{__t("All Subjects")}</option>
                             {subjects.map((sub: any) => (
                                 <option key={sub.id} value={String(sub.id)}>
                                     {sub.name} ({sub.code})
@@ -422,7 +421,7 @@ export default function AcademicSubjectsPage() {
                                     aria-label={`Filter by ${labels[dim] || dim}`}
                                     className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
                                 >
-                                    <option value="">All {labels[dim] || dim}s</option>
+                                    <option value="">{__t("All")}{' '}{labels[dim] || dim}s</option>
                                     {options.map((opt: any) => (
                                         <option key={opt.id} value={String(opt.id)}>
                                             {opt.name}
@@ -445,8 +444,7 @@ export default function AcademicSubjectsPage() {
                     <div className="p-10 text-center space-y-3">
                         <FiBookOpen className="w-8 h-8 text-slate-400 mx-auto" />
                         <div className="text-xs text-slate-500 dark:text-slate-400">
-                            No academic subject mappings match the selected filters.
-                        </div>
+                            {__t("No academic subject mappings match the selected filters.")}</div>
                         {permissions.canCreate && subjects.length > 0 && (
                             <button
                                 type="button"
@@ -454,7 +452,7 @@ export default function AcademicSubjectsPage() {
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white cursor-pointer"
                             >
                                 <FiPlus className="w-3.5 h-3.5" />
-                                <span>Create First Academic Subject</span>
+                                <span>{__t("Create First Academic Subject")}</span>
                             </button>
                         )}
                     </div>
@@ -463,12 +461,12 @@ export default function AcademicSubjectsPage() {
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                    <th className="py-2.5 px-3.5">Subject</th>
-                                    <th className="py-2.5 px-3.5">Academic Scope</th>
-                                    <th className="py-2.5 px-3.5">Marks &amp; Type</th>
+                                    <th className="py-2.5 px-3.5">{__t("Subject")}</th>
+                                    <th className="py-2.5 px-3.5">{__t("Academic Scope")}</th>
+                                    <th className="py-2.5 px-3.5">{__t("Marks & Type")}</th>
                                     <th className="py-2.5 px-3.5">Assigned Teacher(s)</th>
-                                    <th className="py-2.5 px-3.5">Routines</th>
-                                    <th className="py-2.5 px-3.5 text-right">Actions</th>
+                                    <th className="py-2.5 px-3.5">{__t("Routines")}</th>
+                                    <th className="py-2.5 px-3.5 text-right">{__t("Actions")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -513,7 +511,7 @@ export default function AcademicSubjectsPage() {
                                             </td>
                                             <td className="py-2.5 px-3.5">
                                                 <div className="font-mono text-slate-800 dark:text-slate-200">
-                                                    {Number(item.full_marks)} / Pass {Number(item.pass_marks)}
+                                                    {Number(item.full_marks)} {"/ "}{__t("Pass")}{' '}{Number(item.pass_marks)}
                                                 </div>
                                                 <span className={`inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-medium border ${
                                                     item.is_optional
@@ -539,19 +537,19 @@ export default function AcademicSubjectsPage() {
                                                             className="text-[11px] text-primary dark:text-primary-light hover:underline inline-flex items-center gap-1"
                                                         >
                                                             <FiUsers className="w-3 h-3" />
-                                                            <span>Manage Allocation</span>
+                                                            <span>{__t("Manage Allocation")}</span>
                                                         </Link>
                                                     </div>
                                                 ) : (
                                                     <div className="space-y-1">
-                                                        <span className="text-[11px] text-slate-400">Unassigned</span>
+                                                        <span className="text-[11px] text-slate-400">{__t("Unassigned")}</span>
                                                         <div>
                                                             <Link
                                                                 href={`/${domain}/staff-panel/teacher-assign?academic_subject_id=${item.id}`}
                                                                 className="text-[11px] font-medium text-primary dark:text-primary-light hover:underline inline-flex items-center gap-1"
                                                             >
                                                                 <FiPlus className="w-3 h-3" />
-                                                                <span>Assign Teacher</span>
+                                                                <span>{__t("Assign Teacher")}</span>
                                                             </Link>
                                                         </div>
                                                     </div>
@@ -570,7 +568,7 @@ export default function AcademicSubjectsPage() {
                                                             type="button"
                                                             onClick={() => openEditModal(item)}
                                                             className="p-1.5 rounded text-slate-500 hover:text-primary hover:bg-primary/10 cursor-pointer"
-                                                            aria-label="Edit academic subject"
+                                                            aria-label={__t("Edit academic subject")}
                                                         >
                                                             <FiEdit2 className="w-3.5 h-3.5" />
                                                         </button>
@@ -580,7 +578,7 @@ export default function AcademicSubjectsPage() {
                                                             type="button"
                                                             onClick={() => setDeleteTarget(item)}
                                                             className="p-1.5 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 cursor-pointer"
-                                                            aria-label="Delete academic subject"
+                                                            aria-label={__t("Delete academic subject")}
                                                         >
                                                             <FiTrash2 className="w-3.5 h-3.5" />
                                                         </button>
@@ -608,7 +606,7 @@ export default function AcademicSubjectsPage() {
                                 type="button"
                                 onClick={() => setIsModalOpen(false)}
                                 className="text-slate-400 hover:text-slate-600 cursor-pointer"
-                                aria-label="Close modal"
+                                aria-label={__t("Close modal")}
                             >
                                 <FiX className="w-4 h-4" />
                             </button>
@@ -617,15 +615,14 @@ export default function AcademicSubjectsPage() {
                         <form onSubmit={handleSubmit} className="p-4 space-y-3.5">
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Subject *
-                                </label>
+                                    {__t("Subject")}{" *"}</label>
                                 <select
                                     required
                                     value={formData.subject_id}
                                     onChange={(e) => setFormData({ ...formData, subject_id: e.target.value })}
                                     className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
                                 >
-                                    <option value="">Select Subject</option>
+                                    <option value="">{__t("Select Subject")}</option>
                                     {subjects.map((sub: any) => (
                                         <option key={sub.id} value={String(sub.id)}>
                                             {sub.name} ({sub.code})
@@ -665,8 +662,7 @@ export default function AcademicSubjectsPage() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Full Marks
-                                    </label>
+                                        {__t("Full Marks")}</label>
                                     <input
                                         type="number"
                                         min="0"
@@ -678,8 +674,7 @@ export default function AcademicSubjectsPage() {
                                 </div>
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Pass Marks
-                                    </label>
+                                        {__t("Pass Marks")}</label>
                                     <input
                                         type="number"
                                         min="0"
@@ -700,7 +695,7 @@ export default function AcademicSubjectsPage() {
                                     onChange={(e) => setFormData({ ...formData, teacher_id: e.target.value })}
                                     className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
                                 >
-                                    <option value="">Unassigned / Assign Later</option>
+                                    <option value="">{__t("Unassigned / Assign Later")}</option>
                                     {teachers.map((t: any) => (
                                         <option key={t.id} value={String(t.id)}>
                                             {formatTeacherLabel(t)}
@@ -716,7 +711,7 @@ export default function AcademicSubjectsPage() {
                                     onChange={(e) => setFormData({ ...formData, is_optional: e.target.checked })}
                                     className="rounded accent-primary cursor-pointer"
                                 />
-                                <span>Mark as optional / elective subject for this scope</span>
+                                <span>{__t("Mark as optional / elective subject for this scope")}</span>
                             </label>
 
                             <div className="flex justify-end gap-2 pt-2">
@@ -725,8 +720,7 @@ export default function AcademicSubjectsPage() {
                                     onClick={() => setIsModalOpen(false)}
                                     className="px-3.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                                 >
-                                    Cancel
-                                </button>
+                                    {__t("Cancel")}</button>
                                 <button
                                     type="submit"
                                     disabled={saving}
@@ -746,10 +740,9 @@ export default function AcademicSubjectsPage() {
                 <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
                     <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full max-w-sm p-4 space-y-3 shadow-xl">
                         <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                            Delete Academic Subject Mapping
-                        </h3>
+                            {__t("Delete Academic Subject Mapping")}</h3>
                         <p className="text-xs text-slate-600 dark:text-slate-400">
-                            Remove {deleteTarget.subject_name} from this academic scope? Linked routine periods and direct teacher allocations will also be removed.
+                            {__t("Remove")}{' '}{deleteTarget.subject_name} from this academic scope? Linked routine periods and direct teacher allocations will also be removed.
                         </p>
                         <div className="flex justify-end gap-2">
                             <button
@@ -757,8 +750,7 @@ export default function AcademicSubjectsPage() {
                                 onClick={() => setDeleteTarget(null)}
                                 className="px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                             >
-                                Cancel
-                            </button>
+                                {__t("Cancel")}</button>
                             <button
                                 type="button"
                                 onClick={handleConfirmDelete}

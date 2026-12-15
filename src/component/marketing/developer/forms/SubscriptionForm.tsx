@@ -1,6 +1,8 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
+import useTranslation from 'next-translate/useTranslation';
 export default function SubscriptionForm({ packages: initialPackages = null, onSuccess, onCancel, apiEndpoint = '/api/marketing/developer/subscriptions', }: any) {
+  const { t } = useTranslation('common');
     const [packages, setPackages] = useState<any>(() => (Array.isArray(initialPackages) ? initialPackages : []));
     const [loadingPackages, setLoadingPackages] = useState<any>(() => !(Array.isArray(initialPackages) && initialPackages.length > 0));
     const [creatorEmail, setCreatorEmail] = useState<any>('');
@@ -268,20 +270,16 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Create &amp; Assign Subscription
-            </h3>
+              {t("Create & Assign Subscription")}</h3>
             <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">
-              Developer Console
-            </span>
+              {t("Developer Console")}</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Step 1: Check creator email availability. Step 2: Select plan, duration, and grant paid or unpaid invoice.
-          </p>
+            {t("Step 1: Check creator email availability. Step 2: Select plan, duration, and grant paid or unpaid invoice.")}</p>
         </div>
 
         {onCancel && (<button type="button" onClick={onCancel} className="px-2.5 py-1 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium rounded border border-slate-300 dark:border-slate-700 transition-colors cursor-pointer">
-            Close
-          </button>)}
+            {t("Close")}</button>)}
       </div>
 
       {formError && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs font-medium">
@@ -295,13 +293,11 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="p-3.5 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
           <label className="block text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-            1. Creator Account Identification
-          </label>
+            {t("1. Creator Account Identification")}</label>
 
           <div className="space-y-2">
             <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300">
-              Creator Email Address
-            </label>
+              {t("Creator Email Address")}</label>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <input type="email" required value={creatorEmail} onChange={(e: any) => {
@@ -336,16 +332,13 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                     {creatorFound.name}
                   </span>
                   <span className="font-mono text-[10px] text-slate-500 font-medium">
-                    ID #{creatorFound.id}
+                    {t("ID #")}{creatorFound.id}
                   </span>
                   {creatorFound.is_active ? (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-primary/10 text-primary border border-primary/25">
-                      Active &amp; Available
-                    </span>) : (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary/10 text-secondary border border-secondary/25">
-                      Disabled / Inactive
-                    </span>)}
+                      {t("Active & Available")}</span>) : (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary/10 text-secondary border border-secondary/25">
+                      {t("Disabled / Inactive")}</span>)}
                   {creatorFound.is_verified && (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                      Verified
-                    </span>)}
+                      {t("Verified")}</span>)}
                 </div>
 
                 <button type="button" onClick={() => {
@@ -353,31 +346,30 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                 setCreatorEmail('');
                 setCreatorError('');
             }} className="text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer text-left sm:text-right">
-                  Change Creator
-                </button>
+                  {t("Change Creator")}</button>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px]">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Email</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Email")}</span>
                   <span className="font-mono text-slate-800 dark:text-slate-200 truncate block">
                     {creatorFound.email}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Location</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Location")}</span>
                   <span className="text-slate-800 dark:text-slate-200 truncate block">
                     {creatorFound.city || creatorFound.country || 'Individual Creator'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Phone</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Phone")}</span>
                   <span className="font-mono text-slate-800 dark:text-slate-200 truncate block">
                     {creatorFound.phone || '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Location</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Location")}</span>
                   <span className="text-slate-800 dark:text-slate-200 truncate block">
                     {[creatorFound.city, creatorFound.country].filter(Boolean).join(', ') || 'Global'}
                   </span>
@@ -392,16 +384,13 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
 
         {!isCreatorReady ? (<div className="p-6 rounded bg-slate-50 dark:bg-slate-800/20 border border-dashed border-slate-200 dark:border-slate-700 text-center space-y-1">
             <div className="text-xs font-medium text-slate-700 dark:text-slate-300">
-              Step 2: Subscription Configuration Locked
-            </div>
+              {t("Step 2: Subscription Configuration Locked")}</div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Enter the creator email address and click &quot;Check Availability&quot; above to verify the creator and unlock plan selection, duration, and pricing options.
-            </div>
+              {t("Enter the creator email address and click \"Check Availability\" above to verify the creator and unlock plan selection, duration, and pricing options.")}</div>
           </div>) : (<>
             <div className="p-3.5 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2.5">
               <label className="block text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-                2. Package Plan Tier
-              </label>
+                {t("2. Package Plan Tier")}</label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -412,7 +401,7 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                       <div className="loader loader-sm"/>
                     </div>) : (<select value={selectedPackageId} onChange={(e: any) => setSelectedPackageId(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800 cursor-pointer">
                       {packages.map((pkg: any) => (<option key={pkg.id} value={pkg.id}>
-                          #{pkg.id} - {pkg.name} {pkg.is_public === false ? '[Custom / Private]' : '[Public]'} &bull; ৳{Number(pkg.bdt_per_month ?? 0).toFixed(2)}/mo (${Number(pkg.usd_per_month ?? 0).toFixed(2)})
+                          #{pkg.id} - {pkg.name} {pkg.is_public === false ? '[Custom / Private]' : '[Public]'} {t("&bull; ৳")}{Number(pkg.bdt_per_month ?? 0).toFixed(2)}/mo (${Number(pkg.usd_per_month ?? 0).toFixed(2)})
                         </option>))}
                     </select>)}
                 </div>
@@ -429,62 +418,56 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                       </span>
                     </div>
                     <div className="text-slate-500 font-mono text-[10px]">
-                      BDT: ৳{Number(currentPackage.bdt_per_month ?? 0).toFixed(2)}/mo &bull; USD: ${Number(currentPackage.usd_per_month ?? 0).toFixed(2)}/mo
-                    </div>
+                      {t("BDT: ৳")}{Number(currentPackage.bdt_per_month ?? 0).toFixed(2)}/mo &bull; USD: ${Number(currentPackage.usd_per_month ?? 0).toFixed(2)}{"/"}{t("mo")}</div>
                     <div className="text-slate-500 text-[10px]">
-                      Grace Period: <span className="font-mono font-medium text-slate-700 dark:text-slate-300">{currentPackage.grace_period ?? 3} days</span> after expiration
-                    </div>
+                      {t("Grace Period")}{":"}{' '}<span className="font-mono font-medium text-slate-700 dark:text-slate-300">{currentPackage.grace_period ?? 3} {t("days")}</span> {t("after expiration")}</div>
                   </div>)}
               </div>
             </div>
 
             <div className="p-3.5 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2.5">
               <label className="block text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-                3. Subscription Duration &amp; Term
-              </label>
+                {t("3. Subscription Duration & Term")}</label>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Duration Term
-                  </label>
+                    {t("Duration Term")}</label>
                   <select value={durationType} onChange={(e: any) => setDurationType(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800 cursor-pointer">
                     <option value="monthly">1 Month (Monthly)</option>
-                    <option value="2_months">2 Months</option>
+                    <option value="2_months">{t("2 Months")}</option>
                     <option value="3_months">3 Months (Quarterly)</option>
                     <option value="6_months">6 Months (Half-Yearly)</option>
                     <option value="yearly">1 Year (Yearly)</option>
-                    <option value="2_years">2 Years</option>
-                    <option value="3_years">3 Years</option>
-                    <option value="custom">Custom Multiplier...</option>
+                    <option value="2_years">{t("2 Years")}</option>
+                    <option value="3_years">{t("3 Years")}</option>
+                    <option value="custom">{t("Custom Multiplier...")}</option>
                   </select>
                 </div>
 
                 {durationType === 'custom' ? (<div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Count
-                      </label>
+                        {t("Count")}</label>
                       <input type="number" min="1" value={customMultiplier} onChange={(e: any) => setCustomMultiplier(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
                     </div>
                     <div>
                       <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Unit
-                      </label>
+                        {t("Unit")}</label>
                       <select value={customUnit} onChange={(e: any) => setCustomUnit(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800">
-                        <option value="months">Months</option>
-                        <option value="years">Years</option>
+                        <option value="months">{t("Months")}</option>
+                        <option value="years">{t("Years")}</option>
                       </select>
                     </div>
                   </div>) : (<div className="p-2.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex flex-col justify-center">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold">Active Span</span>
+                    <span className="text-[10px] text-slate-400 uppercase font-semibold">{t("Active Span")}</span>
                     <span className="text-xs font-medium text-slate-900 dark:text-white">
                       {durationInfo.label}
                     </span>
                   </div>)}
 
                 <div className="p-2.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex flex-col justify-center">
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold">Calculated Period</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-semibold">{t("Calculated Period")}</span>
                   <span className="text-[11px] font-mono text-slate-700 dark:text-slate-300 mt-0.5">
                     {durationInfo.startDate.toLocaleDateString()} &rarr; {durationInfo.endDate.toLocaleDateString()}
                   </span>
@@ -494,14 +477,12 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
 
             <div className="p-3.5 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2.5">
               <label className="block text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-                4. Payment Status &amp; Pricing
-              </label>
+                {t("4. Payment Status & Pricing")}</label>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-1 space-y-1.5">
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300">
-                    Payment State
-                  </label>
+                    {t("Payment State")}</label>
                   <div className="space-y-1.5">
                     <label className={`flex items-start gap-2 p-2 rounded border cursor-pointer transition-colors ${paymentStatus === 'PAID'
                 ? 'bg-primary/10 border-primary/40 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
@@ -510,8 +491,7 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                       <div>
                         <div className="text-xs font-semibold">Paid (Grant &amp; Activate Now)</div>
                         <div className="text-[10px] text-slate-500 leading-tight mt-0.5">
-                          Creates completed purchase and successful payment receipt. Subscription starts immediately.
-                        </div>
+                          {t("Creates completed purchase and successful payment receipt. Subscription starts immediately.")}</div>
                       </div>
                     </label>
 
@@ -522,8 +502,7 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                       <div>
                         <div className="text-xs font-semibold">Unpaid (Issue Invoice to Creator)</div>
                         <div className="text-[10px] text-slate-500 leading-tight mt-0.5">
-                          Appears in creator panel with &quot;Pay Now&quot; checkout button. Activates after payment.
-                        </div>
+                          {t("Appears in creator panel with \"Pay Now\" checkout button. Activates after payment.")}</div>
                       </div>
                     </label>
                   </div>
@@ -532,8 +511,7 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                 <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Currency
-                    </label>
+                      {t("Currency")}</label>
                     <div className="flex gap-2">
                       <button type="button" onClick={() => setCurrency('USD')} className={`flex-1 py-1.5 rounded text-xs font-medium border cursor-pointer transition-colors ${currency === 'USD'
                 ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900'
@@ -553,15 +531,13 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
                       </label>
                       <input type="number" step="0.01" min="0" value={customAmount} onChange={(e: any) => setCustomAmount(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
                       <div className="text-[10px] text-slate-400 mt-1">
-                        Auto calculated from tier: {currency === 'BDT' ? '৳' : '$'}{autoPrice.toFixed(2)}. Leave empty or customize.
-                      </div>
+                        {t("Auto calculated from tier")}{":"}{' '}{currency === 'BDT' ? '৳' : '$'}{autoPrice.toFixed(2)}{". "}{t("Leave empty or customize")}{"."}</div>
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Internal Memo / Notes
-                    </label>
+                      {t("Internal Memo / Notes")}</label>
                     <textarea rows={4} value={notes} onChange={(e: any) => setNotes(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-slate-800"/>
                   </div>
                 </div>
@@ -570,8 +546,7 @@ export default function SubscriptionForm({ packages: initialPackages = null, onS
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               {onCancel && (<button type="button" onClick={onCancel} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer">
-                  Cancel
-                </button>)}
+                  {t("Cancel")}</button>)}
               <button type="submit" disabled={submitting || !isCreatorReady} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium disabled:opacity-50 transition-colors cursor-pointer flex items-center justify-center min-w-[160px]">
                 {submitting ? (<div className="loader loader-sm loader-white"/>) : paymentStatus === 'PAID' ? ('Grant Paid Subscription') : ('Issue Unpaid Invoice')}
               </button>

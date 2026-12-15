@@ -5,7 +5,9 @@ import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { FiMessageSquare, FiUserPlus, FiUsers, FiSearch, FiSend, FiImage, FiX, FiShield, FiArrowLeft, FiRefreshCw } from 'react-icons/fi';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
+import useTranslation from 'next-translate/useTranslation';
 export default function DeveloperChatsPage() {
+  const { t } = useTranslation('common');
     const { user } = useContext<any>(Context);
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
     const isOwner = Boolean(user?.is_owner) || Number(user?.id) === 1 || Number(user?.role_id) === 1 || permissions.includes('*');
@@ -217,11 +219,10 @@ export default function DeveloperChatsPage() {
           <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiShield />
           </div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Access Restricted</h2>
-          <p className="text-xs text-slate-500 mb-4">You require internal chat permissions to access team channels.</p>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{t("Access Restricted")}</h2>
+          <p className="text-xs text-slate-500 mb-4">{t("You require internal chat permissions to access team channels.")}</p>
           <Link href="/developer/overview" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium">
-            <FiArrowLeft /> Return to Overview
-          </Link>
+            <FiArrowLeft /> {t("Return to Overview")}</Link>
         </div>
       </div>);
     }
@@ -230,13 +231,11 @@ export default function DeveloperChatsPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-              Engineering Internal Chat
-            </h1>
+              {t("Engineering Internal Chat")}</h1>
 
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Real-time developer team channels, direct messaging, and incident discussions.
-          </p>
+            {t("Real-time developer team channels, direct messaging, and incident discussions.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -261,23 +260,21 @@ export default function DeveloperChatsPage() {
       {showDirectPanel && (<div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h3 className="font-semibold text-slate-900 dark:text-white text-xs">Start Direct Message</h3>
-              <p className="text-[11px] text-slate-500">Select any developer on the platform team</p>
+              <h3 className="font-semibold text-slate-900 dark:text-white text-xs">{t("Start Direct Message")}</h3>
+              <p className="text-[11px] text-slate-500">{t("Select any developer on the platform team")}</p>
             </div>
             <button type="button" onClick={() => setShowDirectPanel(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer">
-              Close
-            </button>
+              {t("Close")}</button>
           </div>
 
           <div className="max-h-60 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 rounded border border-slate-200 dark:border-slate-800">
-            {availableDevs.length === 0 ? (<div className="p-4 text-center text-xs text-slate-400">No other team developers found.</div>) : (availableDevs.map((dev: any) => (<div key={dev.id} className="p-2.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
+            {availableDevs.length === 0 ? (<div className="p-4 text-center text-xs text-slate-400">{t("No other team developers found.")}</div>) : (availableDevs.map((dev: any) => (<div key={dev.id} className="p-2.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
                   <div>
                     <div className="font-semibold text-slate-900 dark:text-white text-xs">{dev.name}</div>
-                    <div className="text-[11px] text-slate-400 font-mono">{dev.email} &bull; {dev.role}</div>
+                    <div className="text-[11px] text-slate-400 font-mono">{dev.email} {t("&bull")}{";"}{' '}{dev.role}</div>
                   </div>
                   <button type="button" onClick={() => handleStartDirectChat(dev.id)} className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 text-xs font-semibold cursor-pointer">
-                    Chat
-                  </button>
+                    {t("Chat")}</button>
                 </div>)))}
           </div>
         </div>)}
@@ -285,26 +282,23 @@ export default function DeveloperChatsPage() {
       {showGroupPanel && (<div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h3 className="font-semibold text-slate-900 dark:text-white text-xs">Create Group Channel</h3>
-              <p className="text-[11px] text-slate-500">Group discussions for squads, features, or triage</p>
+              <h3 className="font-semibold text-slate-900 dark:text-white text-xs">{t("Create Group Channel")}</h3>
+              <p className="text-[11px] text-slate-500">{t("Group discussions for squads, features, or triage")}</p>
             </div>
             <button type="button" onClick={() => setShowGroupPanel(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer">
-              Close
-            </button>
+              {t("Close")}</button>
           </div>
 
           <form onSubmit={handleCreateGroupChat} className="space-y-3 text-xs">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Channel Title *
-              </label>
+                {t("Channel Title")}{" *"}</label>
               <input type="text" required value={groupTitle} onChange={(e: any) => setGroupTitle(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Add Channel Members ({selectedGroupDevIds.length} selected)
-              </label>
+                Add Channel Members ({selectedGroupDevIds.length} {t("selected")}{")"}</label>
               <div className="max-h-48 overflow-y-auto rounded border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
                 {availableDevs.map((dev: any) => {
                 const isSelected = selectedGroupDevIds.includes(dev.id);
@@ -328,11 +322,9 @@ export default function DeveloperChatsPage() {
 
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button type="button" onClick={() => setShowGroupPanel(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="submit" disabled={!groupTitle.trim()} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 text-xs font-semibold disabled:opacity-50 cursor-pointer">
-                Create Channel
-              </button>
+                {t("Create Channel")}</button>
             </div>
           </form>
         </div>)}
@@ -344,14 +336,14 @@ export default function DeveloperChatsPage() {
               <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 pointer-events-none text-slate-400 text-xs">
                 <FiSearch />
               </span>
-              <input type="text" aria-label="Filter channels" value={filterSearch} onChange={(e: any) => setFilterSearch(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none"/>
+              <input type="text" aria-label={t("Filter channels")} value={filterSearch} onChange={(e: any) => setFilterSearch(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none"/>
             </div>
           </div>
 
           <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
             {loadingChats ? (<div className="p-8 text-center">
                 <LoadingScreen fullScreen={false} size="sm" label="Loading channels..."/>
-              </div>) : filteredChats.length === 0 ? (<div className="p-8 text-center text-slate-400 text-xs">No conversations found.</div>) : (filteredChats.map((chat: any) => {
+              </div>) : filteredChats.length === 0 ? (<div className="p-8 text-center text-slate-400 text-xs">{t("No conversations found.")}</div>) : (filteredChats.map((chat: any) => {
             const isSelected = selectedChat?.id === chat.id;
             const displayName = getChatDisplayName(chat);
             const sub = getChatSubtitle(chat);
@@ -371,8 +363,7 @@ export default function DeveloperChatsPage() {
                         {chat.last_message || sub || 'No messages yet'}
                       </p>
                       {chat.type === 'GROUP' && (<span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 shrink-0 uppercase">
-                          Group
-                        </span>)}
+                          {t("Group")}</span>)}
                     </div>
                   </div>);
         }))}
@@ -396,7 +387,7 @@ export default function DeveloperChatsPage() {
                   </div>
                 </div>
 
-                <button type="button" onClick={() => fetchMessages(selectedChat.id)} className="p-1 rounded text-slate-500 hover:text-slate-900 dark:hover:text-white text-xs cursor-pointer" title="Refresh conversation">
+                <button type="button" onClick={() => fetchMessages(selectedChat.id)} className="p-1 rounded text-slate-500 hover:text-slate-900 dark:hover:text-white text-xs cursor-pointer" title={t("Refresh conversation")}>
                   <FiRefreshCw />
                 </button>
               </div>
@@ -405,8 +396,7 @@ export default function DeveloperChatsPage() {
                 {loadingMessages ? (<div className="py-16 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading messages..."/>
                   </div>) : messages.length === 0 ? (<div className="py-20 text-center text-slate-400 text-xs">
-                    Start the conversation by sending a message below.
-                  </div>) : (messages.map((msg: any) => {
+                    {t("Start the conversation by sending a message below.")}</div>) : (messages.map((msg: any) => {
                 if (msg.is_system) {
                     return (<div key={msg.id} className="text-center py-1">
                           <span className="text-[11px] text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded font-mono">
@@ -420,7 +410,7 @@ export default function DeveloperChatsPage() {
                           <span className="font-medium text-slate-600 dark:text-slate-300">
                             {isMe ? 'You' : msg.sender_name}
                           </span>
-                          <span>&bull;</span>
+                          <span>{t("&bull")}{";"}</span>
                           <span>
                             {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
@@ -448,7 +438,7 @@ export default function DeveloperChatsPage() {
               </div>
 
               {showImageInput && (<div className="p-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-slate-50 dark:bg-slate-800/40">
-                  <input type="text" aria-label="Image URL attachment" value={imageUrlInput} onChange={(e: any) => setImageUrlInput(e.target.value)} className="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none"/>
+                  <input type="text" aria-label={t("Image URL attachment")} value={imageUrlInput} onChange={(e: any) => setImageUrlInput(e.target.value)} className="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none"/>
                   <button type="button" onClick={() => {
                     setImageUrlInput('');
                     setShowImageInput(false);
@@ -459,21 +449,20 @@ export default function DeveloperChatsPage() {
 
               <div className="p-3 border-t border-slate-100 dark:border-slate-800">
                 <form onSubmit={handleSendMessage} className="flex items-center gap-2">
-                  <button type="button" onClick={() => setShowImageInput(!showImageInput)} className="p-2 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs cursor-pointer" title="Attach Image URL">
+                  <button type="button" onClick={() => setShowImageInput(!showImageInput)} className="p-2 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs cursor-pointer" title={t("Attach Image URL")}>
                     <FiImage />
                   </button>
-                  <input type="text" aria-label="Type your message" value={textInput} onChange={(e: any) => setTextInput(e.target.value)} className="flex-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+                  <input type="text" aria-label={t("Type your message")} value={textInput} onChange={(e: any) => setTextInput(e.target.value)} className="flex-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
                   <button type="submit" disabled={sending || (!textInput.trim() && !imageUrlInput.trim())} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 text-xs font-semibold disabled:opacity-50 cursor-pointer inline-flex items-center gap-1">
                     <FiSend className="text-xs"/>
-                    <span>Send</span>
+                    <span>{t("Send")}</span>
                   </button>
                 </form>
               </div>
             </>) : (<div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-2">
-              <h3 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Select a conversation</h3>
+              <h3 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">{t("Select a conversation")}</h3>
               <p className="text-xs text-slate-400 max-w-sm">
-                Pick a channel from the left sidebar or start a new direct message with any developer on the team.
-              </p>
+                {t("Pick a channel from the left sidebar or start a new direct message with any developer on the team.")}</p>
             </div>)}
         </div>
       </div>

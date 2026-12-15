@@ -5,6 +5,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { FiTrash2 } from 'react-icons/fi';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
     loading: () => (<div className="w-full h-44 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-md flex items-center justify-center text-xs text-slate-400">
@@ -12,6 +13,7 @@ const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor
     </div>),
 });
 export default function UpdateAwardPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const router = useRouter();
     const domain = params?.domain || '';
@@ -203,45 +205,41 @@ export default function UpdateAwardPage() {
 
       <div className="flex items-center justify-between">
         <Link href={`/${domain}/staff-panel/awards-list`} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors">
-          <span>← Back to Awards List</span>
+          <span>{"← "}{t("Back to Awards List")}</span>
         </Link>
 
         <button type="button" onClick={() => setDeleteConfirmOpen(true)} className="px-3 py-1.5 rounded-md text-xs font-medium text-secondary hover:bg-secondary/10 border border-secondary/30 transition cursor-pointer flex items-center gap-1.5">
           <FiTrash2 className="text-xs"/>
-          <span>Delete Award</span>
+          <span>{t("Delete Award")}</span>
         </button>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md shadow-xs overflow-hidden">
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
           <h1 className="text-sm font-semibold text-slate-900 dark:text-white">
-            Update Award
-          </h1>
+            {t("Update Award")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Modify institutional award recognition, year, granting body, trophy photo, and full citation.
-          </p>
+            {t("Modify institutional award recognition, year, granting body, trophy photo, and full citation.")}</p>
         </div>
 
         <form onSubmit={handleSave} className="p-4 space-y-4">
           <div className="space-y-1">
             <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-              Award Title <span className="text-secondary">*</span>
+              {t("Award Title")}{' '}<span className="text-secondary">*</span>
             </label>
-            <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} placeholder="Award title..." className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition"/>
+            <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} placeholder={t("Award title...")} className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition"/>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Award Year
-              </label>
+                {t("Award Year")}</label>
               <input type="number" min="1950" max="2100" value={year} onChange={(e: any) => setYear(e.target.value)} placeholder="e.g. 2026" className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white font-mono placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition"/>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Granting Body / Issuer
-              </label>
+                {t("Granting Body / Issuer")}</label>
               <input type="text" value={issuer} onChange={(e: any) => setIssuer(e.target.value)} placeholder="e.g. Ministry of Education" className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition"/>
             </div>
           </div>
@@ -249,15 +247,13 @@ export default function UpdateAwardPage() {
           <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-between">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                <span>Trophy / Certificate Photograph</span>
+                <span>{t("Trophy / Certificate Photograph")}</span>
                 <span className="text-[10px] font-normal px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
-                  Strictly single image
-                </span>
+                  {t("Strictly single image")}</span>
               </label>
 
               {image && !removeImage && (<button type="button" onClick={handleRemovePhoto} className="text-xs text-secondary hover:underline flex items-center gap-1 cursor-pointer">
-                  <FiTrash2 className="text-xs"/> Remove photo
-                </button>)}
+                  <FiTrash2 className="text-xs"/> {t("Remove photo")}</button>)}
             </div>
 
             {!removeImage && image ? (<div className="p-3 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 flex flex-col sm:flex-row items-center gap-3">
@@ -270,7 +266,7 @@ export default function UpdateAwardPage() {
                       {selectedPhotoFile ? 'Selected for Upload' : 'Stored Photo'}
                     </span>
                     <label className="text-xs font-medium text-primary hover:underline cursor-pointer">
-                      <span>Replace Photo</span>
+                      <span>{t("Replace Photo")}</span>
                       <input type="file" accept="image/*" onChange={handlePhotoSelect} className="hidden"/>
                     </label>
                   </div>
@@ -278,18 +274,16 @@ export default function UpdateAwardPage() {
                     <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                       Photo Caption (Optional)
                     </label>
-                    <input type="text" value={image.caption || ''} onChange={(e: any) => setImage({ ...image, caption: e.target.value })} placeholder="Optional trophy or certificate caption..." className="mt-1 w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-primary"/>
+                    <input type="text" value={image.caption || ''} onChange={(e: any) => setImage({ ...image, caption: e.target.value })} placeholder={t("Optional trophy or certificate caption...")} className="mt-1 w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-primary"/>
                   </div>
                 </div>
               </div>) : (<div className="relative border border-dashed border-slate-300 dark:border-slate-700 hover:border-primary rounded-md p-6 text-center transition-all bg-slate-50/50 dark:bg-slate-800/20">
                 <input type="file" accept="image/*" onChange={handlePhotoSelect} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"/>
                 <div className="flex flex-col items-center justify-center space-y-1 pointer-events-none">
                   <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                    Click or drop photo here to select
-                  </p>
+                    {t("Click or drop photo here to select")}</p>
                   <p className="text-[11px] text-slate-400">
-                    Supports high-resolution PNG, JPG, WEBP. Uploads to Cloudinary on saving.
-                  </p>
+                    {t("Supports high-resolution PNG, JPG, WEBP. Uploads to Cloudinary on saving.")}</p>
                 </div>
               </div>)}
           </div>
@@ -297,9 +291,8 @@ export default function UpdateAwardPage() {
           <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-between">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Award Citation & Full Description
-              </label>
-              <span className="text-[11px] text-slate-400">Rich Text</span>
+                {t("Award Citation & Full Description")}</label>
+              <span className="text-[11px] text-slate-400">{t("Rich Text")}</span>
             </div>
             <TiptapEditor value={description} onChange={(html: any) => setDescription(html)} minHeight="220px"/>
           </div>
@@ -313,10 +306,9 @@ export default function UpdateAwardPage() {
 
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
             <Link href={`/${domain}/staff-panel/awards-list`} className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
-              Cancel
-            </Link>
+              {t("Cancel")}</Link>
             <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[110px]">
-              {saving ? (<Loader size="sm" variant="white"/>) : (<span>Save Changes</span>)}
+              {saving ? (<Loader size="sm" variant="white"/>) : (<span>{t("Save Changes")}</span>)}
             </button>
           </div>
         </form>
@@ -326,17 +318,15 @@ export default function UpdateAwardPage() {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md w-full max-w-md shadow-2xl p-5 space-y-4 animate-scale-up">
             <div className="flex items-center gap-2 text-secondary">
               <FiTrash2 className="text-lg"/>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Delete Award Entry</h3>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Delete Award Entry")}</h3>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Are you sure you want to permanently delete this award? This action cannot be undone.
-            </p>
+              {t("Are you sure you want to permanently delete this award? This action cannot be undone.")}</p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button type="button" onClick={() => setDeleteConfirmOpen(false)} className="px-3 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" disabled={deleting} onClick={handleDelete} className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-secondary hover:bg-secondary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[130px]">
-                {deleting ? (<Loader size="sm" variant="white"/>) : (<span>Delete Permanently</span>)}
+                {deleting ? (<Loader size="sm" variant="white"/>) : (<span>{t("Delete Permanently")}</span>)}
               </button>
             </div>
           </div>

@@ -4,7 +4,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 function OfficerForgetPasswordContent() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const searchParams = useSearchParams();
     const tokenParam = searchParams.get('token');
@@ -102,22 +104,19 @@ function OfficerForgetPasswordContent() {
         {step === 'reset' ? (<form onSubmit={handleResetSubmit} className="space-y-4">
             {!tokenParam && (<div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Recovery Passcode *
-                </label>
+                  {t("Recovery Passcode")}{" *"}</label>
                 <input type="text" required value={token} onChange={(e: any) => setToken(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
               </div>)}
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                New Password *
-              </label>
+                {t("New Password")}{" *"}</label>
               <input type="password" required minLength={6} value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Confirm New Password *
-              </label>
+                {t("Confirm New Password")}{" *"}</label>
               <input type="password" required minLength={6} value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
             </div>
 
@@ -127,8 +126,7 @@ function OfficerForgetPasswordContent() {
           </form>) : (<form onSubmit={handleRequestSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Registered Officer Email *
-              </label>
+                {t("Registered Officer Email")}{" *"}</label>
               <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
             </div>
 
@@ -139,8 +137,7 @@ function OfficerForgetPasswordContent() {
 
         <div className="border-t border-slate-100 dark:border-slate-800 pt-4 text-center">
           <Link href={tenantUrl('/auth/access/officer/login')} className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium">
-            ← Back to Officer Portal Login
-          </Link>
+            {"← "}{t("Back to Officer Portal Login")}</Link>
         </div>
 
       </div>

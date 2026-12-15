@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import Link from 'next/link';
 import { FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEFAULT_ACADEMIC_CONFIG = {
   use_department: false,
@@ -20,6 +21,7 @@ const DEFAULT_ACADEMIC_CONFIG = {
 };
 
 export default function ResidenceApplicantsPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useTenantWebsite();
   const [loading, setLoading] = useState(true);
   const [activeView, setActiveView] = useState<'applications' | 'eligible'>('applications');
@@ -161,11 +163,9 @@ export default function ResidenceApplicantsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Residence Seat Applications Desk
-          </h1>
+            {t("Residence Seat Applications Desk")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Review student accommodation requests, approve or reject applications, and route approved applicants to seat allocation.
-          </p>
+            {t("Review student accommodation requests, approve or reject applications, and route approved applicants to seat allocation.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -175,32 +175,31 @@ export default function ResidenceApplicantsPage() {
             className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer flex items-center gap-1.5"
           >
             <FiRefreshCw className="w-3.5 h-3.5" />
-            <span>Refresh</span>
+            <span>{t("Refresh")}</span>
           </button>
           <Link
             href={tenantUrl('/staff-panel/residence-allocations')}
             className="px-3.5 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold cursor-pointer shadow-2xs"
           >
-            Allocation Desk &rarr;
-          </Link>
+            {t("Allocation Desk")}{" →"}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">Pending Review</p>
+          <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">{t("Pending Review")}</p>
           <div className="text-xl font-bold font-mono text-secondary dark:text-secondary-light mt-1">{stats.pending ?? 0}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">Approved</p>
+          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">{t("Approved")}</p>
           <div className="text-xl font-bold font-mono text-primary dark:text-primary-light mt-1">{stats.approved ?? 0}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">Allocated</p>
+          <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">{t("Allocated")}</p>
           <div className="text-xl font-bold font-mono text-primary dark:text-primary-light mt-1">{stats.allocated ?? 0}</div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Total Requests</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Total Requests")}</p>
           <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">{stats.total ?? 0}</div>
         </div>
       </div>
@@ -224,8 +223,7 @@ export default function ResidenceApplicantsPage() {
               : 'border-transparent text-slate-500'
           }`}
         >
-          All Verified Students
-        </button>
+          {t("All Verified Students")}</button>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-4">
@@ -244,15 +242,14 @@ export default function ResidenceApplicantsPage() {
                 setSearchTerm(e.target.value);
                 if (!e.target.value.trim() && appliedSearch) setAppliedSearch('');
               }}
-              placeholder="Search student name, registration no..."
+              placeholder={t("Search student name, registration no...")}
               className="flex-1 text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"
             />
             <button
               type="submit"
               className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium cursor-pointer"
             >
-              Search
-            </button>
+              {t("Search")}</button>
           </div>
 
           {activeView === 'applications' && (
@@ -262,7 +259,7 @@ export default function ResidenceApplicantsPage() {
                 onChange={(e) => setHallFilter(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="">All Preferred Halls</option>
+                <option value="">{t("All Preferred Halls")}</option>
                 {halls.map((h: any) => (
                   <option key={h.id} value={h.id}>{h.name}</option>
                 ))}
@@ -272,11 +269,11 @@ export default function ResidenceApplicantsPage() {
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="all">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="approved">Approved</option>
-                <option value="allocated">Allocated</option>
-                <option value="rejected">Rejected</option>
+                <option value="all">{t("All Status")}</option>
+                <option value="pending">{t("Pending")}</option>
+                <option value="approved">{t("Approved")}</option>
+                <option value="allocated">{t("Allocated")}</option>
+                <option value="rejected">{t("Rejected")}</option>
               </select>
             </div>
           )}
@@ -287,19 +284,18 @@ export default function ResidenceApplicantsPage() {
         ) : activeView === 'applications' ? (
           applications.length === 0 ? (
             <div className="text-center py-12 text-xs text-slate-400">
-              No student accommodation applications found matching filter.
-            </div>
+              {t("No student accommodation applications found matching filter.")}</div>
           ) : (
             <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
               <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
                   <tr>
-                    <th className="px-3 py-2.5">Applicant Student</th>
-                    <th className="px-3 py-2.5">Preferred Hall &amp; Gender</th>
-                    <th className="px-3 py-2.5">Reason</th>
-                    <th className="px-3 py-2.5">Applied Date</th>
-                    <th className="px-3 py-2.5">Status</th>
-                    <th className="px-3 py-2.5 text-right">Actions</th>
+                    <th className="px-3 py-2.5">{t("Applicant Student")}</th>
+                    <th className="px-3 py-2.5">{t("Preferred Hall & Gender")}</th>
+                    <th className="px-3 py-2.5">{t("Reason")}</th>
+                    <th className="px-3 py-2.5">{t("Applied Date")}</th>
+                    <th className="px-3 py-2.5">{t("Status")}</th>
+                    <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -308,13 +304,13 @@ export default function ResidenceApplicantsPage() {
                       <td className="px-3 py-2.5">
                         <div className="font-semibold text-slate-900 dark:text-white">{app.student_name}</div>
                         <div className="text-[10px] font-mono text-slate-400">
-                          Reg: {app.registration_no}
+                          {t("Reg")}{":"}{' '}{app.registration_no}
                         </div>
                         <div className="text-[10px] text-slate-500">{formatHierarchy(app)}</div>
                       </td>
                       <td className="px-3 py-2.5">
                         <div className="font-medium">{app.preferred_hall_name || 'Any Eligible Hall'}</div>
-                        <div className="text-[10px] capitalize text-slate-400">Student Gender: {app.student_gender || '—'}</div>
+                        <div className="text-[10px] capitalize text-slate-400">{t("Student Gender")}{":"}{' '}{app.student_gender || '—'}</div>
                       </td>
                       <td className="px-3 py-2.5 max-w-xs truncate">{app.reason || '—'}</td>
                       <td className="px-3 py-2.5 font-mono text-[11px] text-slate-500">
@@ -346,8 +342,7 @@ export default function ResidenceApplicantsPage() {
                               }}
                               className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer"
                             >
-                              Approve
-                            </button>
+                              {t("Approve")}</button>
                             <button
                               onClick={() => {
                                 setReviewTarget(app);
@@ -356,8 +351,7 @@ export default function ResidenceApplicantsPage() {
                               }}
                               className="px-2 py-1 rounded text-[10px] font-medium border border-secondary/30 text-secondary dark:text-secondary-light hover:bg-secondary/10 cursor-pointer"
                             >
-                              Reject
-                            </button>
+                              {t("Reject")}</button>
                           </>
                         )}
                         {(app.status === 'pending' || app.status === 'approved') && !app.has_active_allocation && (
@@ -365,14 +359,13 @@ export default function ResidenceApplicantsPage() {
                             href={tenantUrl(`/staff-panel/residence-allocations?search=${encodeURIComponent(app.registration_no)}`)}
                             className="inline-block px-2 py-1 rounded bg-primary hover:bg-primary-dark text-white text-[10px] font-semibold"
                           >
-                            Allocate Bed &rarr;
-                          </Link>
+                            {t("Allocate Bed")}{" →"}</Link>
                         )}
                         {permissions.canDelete && app.status !== 'allocated' && (
                           <button
                             onClick={() => handleDeleteApp(app)}
                             className="p-1 rounded text-slate-400 hover:text-secondary cursor-pointer align-middle"
-                            title="Delete application"
+                            title={t("Delete application")}
                           >
                             <FiTrash2 className="w-3.5 h-3.5" />
                           </button>
@@ -385,18 +378,18 @@ export default function ResidenceApplicantsPage() {
             </div>
           )
         ) : eligibleStudents.length === 0 ? (
-          <div className="text-center py-12 text-xs text-slate-400">No students found matching search.</div>
+          <div className="text-center py-12 text-xs text-slate-400">{t("No students found matching search.")}</div>
         ) : (
           <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
                 <tr>
-                  <th className="px-3 py-2.5">Student Name</th>
-                  <th className="px-3 py-2.5">Registration No</th>
-                  <th className="px-3 py-2.5">Academic</th>
-                  <th className="px-3 py-2.5">Contact</th>
-                  <th className="px-3 py-2.5">Gender</th>
-                  <th className="px-3 py-2.5 text-right">Action</th>
+                  <th className="px-3 py-2.5">{t("Student Name")}</th>
+                  <th className="px-3 py-2.5">{t("Registration No")}</th>
+                  <th className="px-3 py-2.5">{t("Academic")}</th>
+                  <th className="px-3 py-2.5">{t("Contact")}</th>
+                  <th className="px-3 py-2.5">{t("Gender")}</th>
+                  <th className="px-3 py-2.5 text-right">{t("Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -412,8 +405,7 @@ export default function ResidenceApplicantsPage() {
                         href={tenantUrl(`/staff-panel/residence-allocations?search=${encodeURIComponent(st.registration_no)}`)}
                         className="px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-white text-[11px] font-semibold"
                       >
-                        Allocate Bed &rarr;
-                      </Link>
+                        {t("Allocate Bed")}{" →"}</Link>
                     </td>
                   </tr>
                 ))}
@@ -435,23 +427,22 @@ export default function ResidenceApplicantsPage() {
               </button>
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-400">
-              Applicant: <strong className="text-slate-900 dark:text-white">{reviewTarget.student_name}</strong> ({reviewTarget.registration_no})
+              {t("Applicant")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{reviewTarget.student_name}</strong> ({reviewTarget.registration_no})
             </div>
             <form onSubmit={handleReviewSubmit} className="space-y-3">
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Admin Remarks</label>
+                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Admin Remarks")}</label>
                 <textarea
                   rows={3}
                   value={adminRemarks}
                   onChange={(e) => setAdminRemarks(e.target.value)}
-                  placeholder="Optional remarks for the applicant..."
+                  placeholder={t("Optional remarks for the applicant...")}
                   className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setReviewTarget(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={submitting}

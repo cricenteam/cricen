@@ -2,7 +2,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 export default function AccessPortalSelectionPage() {
+  const { t } = useTranslation('common');
     const { website, tenantUrl } = useTenantWebsite();
     const accessOptions = [
         {
@@ -24,11 +26,9 @@ export default function AccessPortalSelectionPage() {
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
           
           <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
-            Institutional Access
-          </h1>
+            {t("Institutional Access")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Select your assigned faculty, staff, or department officer desk.
-          </p>
+            {t("Select your assigned faculty, staff, or department officer desk.")}</p>
         </div>
 
         <div className="space-y-3">
@@ -51,11 +51,9 @@ export default function AccessPortalSelectionPage() {
 
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
           <Link href={tenantUrl('/auth')} className="font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
-            &larr; Change Portal
-          </Link>
+            {"← "}{t("Change Portal")}</Link>
           <Link href={tenantUrl('/')} className="font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
-            Home
-          </Link>
+            {t("Home")}</Link>
         </div>
 
       </div>

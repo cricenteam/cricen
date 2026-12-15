@@ -3,8 +3,10 @@ import React, { useEffect, useState, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import { FiCalendar, FiClock, FiUploadCloud, FiDownload, FiBook, FiSave, FiInfo } from 'react-icons/fi';
 import * as XLSX from 'xlsx';
+import useTranslation from 'next-translate/useTranslation';
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const ExcelAttendanceForm = () => {
+  const { t } = useTranslation('common');
     const [date, setDate] = useState<any>(() => new Date().toISOString().split('T')[0]);
     const [dayName, setDayName] = useState<any>('');
     const [assignments, setAssignments] = useState<any>([]);
@@ -239,24 +241,24 @@ const ExcelAttendanceForm = () => {
       <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600 shrink-0">Date:</span>
+            <span className="text-xs font-semibold text-slate-600 shrink-0">{t("Date")}{":"}</span>
             <input type="date" value={date} onChange={(e: any) => setDate(e.target.value)} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary cursor-pointer"/>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600 shrink-0">Class:</span>
+            <span className="text-xs font-semibold text-slate-600 shrink-0">{t("Class")}{":"}</span>
             <select value={selectedClassKey} onChange={(e: any) => setSelectedClassKey(e.target.value)} disabled={loadingDropdowns || classOptions.length === 0} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary disabled:opacity-60">
               <option value="">
                 {loadingDropdowns ? 'Loading...' : classOptions.length === 0 ? '— No classes —' : '— Select Class —'}
               </option>
               {classOptions.map((c: any) => (<option key={c.key} value={c.key}>
-                  Class {c.class_name}{c.section_name ? ` · Sec ${c.section_name}` : ''}
+                  {t("Class")}{' '}{c.class_name}{c.section_name ? ` · Sec ${c.section_name}` : ''}
                 </option>))}
             </select>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600 shrink-0">Period:</span>
+            <span className="text-xs font-semibold text-slate-600 shrink-0">{t("Period")}{":"}</span>
             <select value={selectedPeriodId} onChange={(e: any) => setSelectedPeriodId(e.target.value)} disabled={loadingDropdowns || periods.length === 0} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary disabled:opacity-60">
               <option value="">
                 {loadingDropdowns ? 'Loading...' : periods.length === 0 ? '— No periods —' : '— Select Period —'}
@@ -280,7 +282,7 @@ const ExcelAttendanceForm = () => {
         <div className="flex items-center gap-2">
           <label className="px-3.5 py-1.5 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5">
             <FiUploadCloud className="text-xs"/>
-            <span>Upload XLSX Sheet</span>
+            <span>{t("Upload XLSX Sheet")}</span>
             <input type="file" ref={fileInputRef} onChange={(e: any) => e.target.files?.[0] && processFile(e.target.files[0])} accept=".xlsx,.xls,.csv" className="hidden"/>
           </label>
 
@@ -293,16 +295,15 @@ const ExcelAttendanceForm = () => {
 
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
         {parsedRecords.length === 0 ? (<div className="w-full py-12 text-center text-xs text-slate-400">
-            Select Class & Period → Download Template → Upload filled XLSX file.
-          </div>) : (<div className="w-full overflow-x-auto">
+            {t("Select Class & Period → Download Template → Upload filled XLSX file.")}</div>) : (<div className="w-full overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase">
                   <th className="px-4 py-2.5 w-10 text-center">#</th>
-                  <th className="px-4 py-2.5">Reg. Number</th>
-                  <th className="px-4 py-2.5">Student Name</th>
-                  <th className="px-4 py-2.5">Status</th>
-                  <th className="px-4 py-2.5 text-right">Change Status</th>
+                  <th className="px-4 py-2.5">{t("Reg. Number")}</th>
+                  <th className="px-4 py-2.5">{t("Student Name")}</th>
+                  <th className="px-4 py-2.5">{t("Status")}</th>
+                  <th className="px-4 py-2.5 text-right">{t("Change Status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

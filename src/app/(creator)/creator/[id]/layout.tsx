@@ -5,6 +5,7 @@ import CreatorNavbar from 'src/component/marketing/creator/Navbar';
 import CreatorSidebar from 'src/component/marketing/creator/Sidebar';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
+import useTranslation from 'next-translate/useTranslation';
 export const CreatorContext = createContext<any>(null);
 export function useCreator() {
     const ctx = useContext<any>(CreatorContext);
@@ -14,6 +15,7 @@ export function useCreator() {
     return ctx;
 }
 export default function CreatorLayout({ children, params }: any) {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const pathname = usePathname();
     const routeParams: any = useParams();
@@ -103,15 +105,13 @@ export default function CreatorLayout({ children, params }: any) {
     if (loadError) {
         return (<div className="w-full min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4 text-center text-xs text-slate-700">
         <div className="max-w-sm w-full bg-white border border-slate-200 p-5 rounded space-y-3">
-          <h2 className="text-sm font-semibold text-slate-900">Workspace Unavailable</h2>
+          <h2 className="text-sm font-semibold text-slate-900">{t("Workspace Unavailable")}</h2>
           <p className="text-slate-600 leading-normal">{loadError}</p>
           <div className="flex items-center justify-center gap-2 pt-1">
             <button type="button" onClick={() => fetchData()} className="px-3 py-1.5 rounded bg-slate-900 text-white font-medium hover:bg-slate-800 transition-colors cursor-pointer">
-              Retry
-            </button>
+              {t("Retry")}</button>
             <button type="button" onClick={() => router.replace(creatorId ? `/creator/login?redirect=/creator/${creatorId}` : '/creator/login')} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">
-              Login
-            </button>
+              {t("Login")}</button>
           </div>
         </div>
       </div>);

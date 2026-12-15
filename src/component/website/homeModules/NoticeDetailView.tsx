@@ -7,6 +7,7 @@ import { FiArrowLeft, FiCalendar, FiDownload, FiExternalLink, FiFileText, FiShar
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { getDriveDetails, triggerDriveDownload } from 'src/lib/utils/drive';
 import NoticeCard from 'src/component/website/cards/NoticeCard';
+import useTranslation from 'next-translate/useTranslation';
 const formatBytes = (bytes: any) => {
     if (!bytes || bytes === 0)
         return '';
@@ -16,6 +17,7 @@ const formatBytes = (bytes: any) => {
     return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 };
 const NoticeDetailPage = () => {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const slug = params?.slug;
     const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext) || {};
@@ -97,8 +99,7 @@ const NoticeDetailPage = () => {
         return (<div className="w-full min-h-[calc(100vh-140px)] bg-slate-50 dark:bg-slate-950 py-16 px-4 flex flex-col items-center justify-center space-y-4">
         <div className="w-10 h-10 border-3 border-primary/20 border-t-primary rounded-full animate-spin"/>
         <p className="text-xs text-slate-500 dark:text-slate-400 font-medium tracking-wide">
-          Loading notice document...
-        </p>
+          {t("Loading notice document...")}</p>
       </div>);
     }
     if (!notice) {
@@ -108,14 +109,12 @@ const NoticeDetailPage = () => {
             <FiFileText className="w-6 h-6"/>
           </div>
           <h2 className="text-lg font-serif font-medium text-slate-900 dark:text-slate-100">
-            Notice Not Found
-          </h2>
+            {t("Notice Not Found")}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-            The notice or circular you are requesting does not exist, has expired, or was archived.
-          </p>
+            {t("The notice or circular you are requesting does not exist, has expired, or was archived.")}</p>
           <Link href={tenantUrl ? tenantUrl('/notices') : '/notices'} className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold transition-all shadow-xs">
             <FiArrowLeft className="w-4 h-4"/>
-            <span>Return to Notices Bulletin</span>
+            <span>{t("Return to Notices Bulletin")}</span>
           </Link>
         </div>
       </div>);
@@ -128,17 +127,17 @@ const NoticeDetailPage = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <Link href={tenantUrl ? tenantUrl('/notices') : '/notices'} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary/40 transition-colors shadow-2xs self-start">
             <FiArrowLeft className="w-4 h-4"/>
-            <span>Back to All Notices</span>
+            <span>{t("Back to All Notices")}</span>
           </Link>
 
           <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap">
-            <button type="button" onClick={handleCopyLink} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary/40 transition-colors shadow-2xs cursor-pointer" title="Copy link to clipboard">
+            <button type="button" onClick={handleCopyLink} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary/40 transition-colors shadow-2xs cursor-pointer" title={t("Copy link to clipboard")}>
               {copied ? (<>
                   <FiCheck className="w-3.5 h-3.5 text-secondary"/>
-                  <span className="text-secondary-dark dark:text-secondary-light">Copied!</span>
+                  <span className="text-secondary-dark dark:text-secondary-light">{t("Copied!")}</span>
                 </>) : (<>
                   <FiShare2 className="w-3.5 h-3.5"/>
-                  <span>Share</span>
+                  <span>{t("Share")}</span>
                 </>)}
             </button>
 
@@ -148,9 +147,9 @@ const NoticeDetailPage = () => {
                   <span>{isCloudinaryPdf ? 'Open PDF' : 'Open Link'}</span>
                 </a>
 
-                <a href={downloadUrl} download={notice.file_name || `${notice.slug || 'notice'}.pdf`} target="_blank" rel="noopener noreferrer" onClick={handleDownload} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-dark text-white shadow-xs hover:shadow-md hover:shadow-primary/20 transition-all cursor-pointer" title="Download attached official file">
+                <a href={downloadUrl} download={notice.file_name || `${notice.slug || 'notice'}.pdf`} target="_blank" rel="noopener noreferrer" onClick={handleDownload} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-dark text-white shadow-xs hover:shadow-md hover:shadow-primary/20 transition-all cursor-pointer" title={t("Download attached official file")}>
                   <FiDownload className="w-3.5 h-3.5"/>
-                  <span>Download PDF</span>
+                  <span>{t("Download PDF")}</span>
                 </a>
               </>)}
           </div>
@@ -159,23 +158,22 @@ const NoticeDetailPage = () => {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center gap-2.5">
             {isPinned && (<span className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-full border bg-primary/10 text-primary-dark border-primary/30 dark:text-primary-light uppercase tracking-wider">
-                Pinned Circular
-              </span>)}
+                {t("Pinned Circular")}</span>)}
 
             {notice.target_audience && notice.target_audience !== 'All' && (<span className="text-[11px] font-medium px-3 py-1 rounded-full border bg-secondary/10 text-secondary-dark border-secondary/25 dark:text-secondary-light">
-                For {notice.target_audience}
+                {t("For")}{' '}{notice.target_audience}
               </span>)}
             {isCloudinaryPdf && (<span className="inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1 rounded-full border bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
                 <FiPaperclip className="w-3 h-3"/>
-                <span>PDF Document</span>
+                <span>{t("PDF Document")}</span>
                 {notice.file_size > 0 && <span>({formatBytes(notice.file_size)})</span>}
               </span>)}
             {notice.expiry_date && (<span className="text-xs text-slate-500 dark:text-slate-400">
-                Valid until {new Date(notice.expiry_date).toLocaleDateString()}
+                {t("Valid until")}{' '}{new Date(notice.expiry_date).toLocaleDateString()}
               </span>)}
             {noticeDate && (<span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium ml-auto">
                 <FiCalendar className="w-3.5 h-3.5 text-slate-400"/>
-                Published:{' '}
+                {t("Published")}{":"}{' '}
                 {noticeDate.toLocaleDateString(undefined, {
                 year: 'numeric',
                 month: 'long',
@@ -184,7 +182,7 @@ const NoticeDetailPage = () => {
               </span>)}
             {notice.views_count > 0 && (<span className="inline-flex items-center gap-1 text-xs text-slate-400">
                 <FiEye className="w-3.5 h-3.5"/>
-                <span>{notice.views_count} views</span>
+                <span>{notice.views_count} {t("views")}</span>
               </span>)}
           </div>
 
@@ -203,29 +201,26 @@ const NoticeDetailPage = () => {
           <div className="flex items-center justify-between px-2">
             <div className="flex items-center gap-2">
               <span className="text-xs uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
-                Document Viewer
-              </span>
+                {t("Document Viewer")}</span>
               {isCloudinaryPdf ? (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/25">
-                  Cloudinary CDN PDF
-                </span>) : driveDetails?.isGoogleDrive ? (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/25">
-                  Google Drive
-                </span>) : null}
+                  {t("Cloudinary CDN PDF")}</span>) : driveDetails?.isGoogleDrive ? (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/25">
+                  {t("Google Drive")}</span>) : null}
             </div>
 
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => setIsFullscreen(!isFullscreen)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary transition shadow-2xs cursor-pointer" title={isFullscreen ? 'Exit full screen' : 'Full screen viewer'}>
                 {isFullscreen ? (<>
                     <FiMinimize2 className="w-3.5 h-3.5"/>
-                    <span className="hidden sm:inline">Exit Fullscreen</span>
+                    <span className="hidden sm:inline">{t("Exit Fullscreen")}</span>
                   </>) : (<>
                     <FiMaximize2 className="w-3.5 h-3.5"/>
-                    <span className="hidden sm:inline">Fullscreen</span>
+                    <span className="hidden sm:inline">{t("Fullscreen")}</span>
                   </>)}
               </button>
 
-              {hasDocument && (<a href={downloadUrl} download={notice.file_name || `${notice.slug || 'notice'}.pdf`} target="_blank" rel="noopener noreferrer" onClick={handleDownload} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition shadow-2xs cursor-pointer" title="Download file">
+              {hasDocument && (<a href={downloadUrl} download={notice.file_name || `${notice.slug || 'notice'}.pdf`} target="_blank" rel="noopener noreferrer" onClick={handleDownload} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition shadow-2xs cursor-pointer" title={t("Download file")}>
                   <FiDownload className="w-3.5 h-3.5"/>
-                  <span>Download</span>
+                  <span>{t("Download")}</span>
                 </a>)}
             </div>
           </div>
@@ -235,8 +230,7 @@ const NoticeDetailPage = () => {
                 {iframeLoading && (<div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900/90 backdrop-blur-2xs gap-3">
                     <div className="w-8 h-8 border-3 border-primary/20 border-t-primary rounded-full animate-spin"/>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Loading document preview...
-                    </p>
+                      {t("Loading document preview...")}</p>
                   </div>)}
 
                 <iframe src={previewUrl} title={notice.title} className="w-full h-full border-0 rounded-2xl" allow="autoplay; encrypted-media" allowFullScreen onLoad={() => setIframeLoading(false)}/>
@@ -245,36 +239,32 @@ const NoticeDetailPage = () => {
                   <FiInfo className="w-6 h-6"/>
                 </div>
                 <h3 className="font-serif text-base text-slate-800 dark:text-slate-200">
-                  Text-Only Notice
-                </h3>
+                  {t("Text-Only Notice")}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
-                  This official circular has no attached PDF file. All guidelines and instructions are published above.
-                </p>
+                  {t("This official circular has no attached PDF file. All guidelines and instructions are published above.")}</p>
               </div>)}
           </div>
 
           {hasDocument && (<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-2 text-[11px] text-slate-500 dark:text-slate-400">
               <span>
-                Trouble previewing? You can{' '}
+                {t("Trouble previewing? You can")}{' '}
                 <a href={viewUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
                   open document directly in new tab ↗
                 </a>{' '}
-                or{' '}
+                {t("or")}{' '}
                 <a href={downloadUrl} download={notice.file_name || `${notice.slug || 'notice'}.pdf`} target="_blank" rel="noopener noreferrer" onClick={handleDownload} className="text-primary hover:underline font-medium cursor-pointer">
-                  download offline copy
-                </a>
+                  {t("download offline copy")}</a>
                 .
               </span>
               {notice.file_name && (<span className="font-mono text-[10px] text-slate-400">
-                  File: {notice.file_name}
+                  {t("File")}{":"}{' '}{notice.file_name}
                 </span>)}
             </div>)}
         </motion.section>
 
         {recentNotices.length > 0 && (<div className="pt-8 border-t border-slate-200 dark:border-slate-800 space-y-4">
             <h3 className="font-serif text-lg font-medium text-slate-900 dark:text-white">
-              Other Recent Circulars
-            </h3>
+              {t("Other Recent Circulars")}</h3>
             <div className="space-y-3">
               {recentNotices.map((n: any) => (<NoticeCard key={n.id} notice={n}/>))}
             </div>

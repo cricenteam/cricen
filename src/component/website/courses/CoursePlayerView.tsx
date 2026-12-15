@@ -4,6 +4,7 @@ import React, { useEffect, useState, useContext, useMemo } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 interface CoursePlayerViewProps {
   courseId: string;
@@ -49,6 +50,7 @@ function getSafeEmbedUrl(vid: any) {
 }
 
 function SecureVideoCard({ vid }: { vid: any }) {
+  const { t } = useTranslation('common');
   const embed = getSafeEmbedUrl(vid);
   const directStream = vid?.stream_url || (!embed ? vid?.video_url : null);
   return (
@@ -88,14 +90,14 @@ function SecureVideoCard({ vid }: { vid: any }) {
         />
       ) : (
         <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-500">
-          Video stream unavailable.
-        </div>
+          {t("Video stream unavailable.")}</div>
       )}
     </div>
   );
 }
 
 export default function CoursePlayerView({ courseId, backHref, chatHref }: CoursePlayerViewProps) {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [locked, setLocked] = useState(false);
@@ -187,10 +189,9 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
   if (!enrollment) {
     return (
       <div className="max-w-xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 text-center space-y-3">
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">Enrollment Not Found</h2>
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">{t("Enrollment Not Found")}</h2>
         <Link href={tenantUrl(backHref)} className="inline-block px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold">
-          Back to Courses
-        </Link>
+          {t("Back to Courses")}</Link>
       </div>
     );
   }
@@ -200,11 +201,10 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
       <div className="max-w-xl mx-auto bg-white dark:bg-slate-900 border border-secondary/30 rounded-xl p-6 text-center space-y-3">
         <h2 className="text-lg font-bold text-slate-900 dark:text-white">{enrollment.title}</h2>
         <p className="text-xs text-secondary-dark dark:text-secondary-light">
-          Enrollment ID <strong>{enrollment.enrollment_code}</strong> is currently <strong>{enrollment.status}</strong> ({enrollment.payment_status}). Complete fee settlement to unlock playlists, private videos, and study materials.
+          {t("Enrollment ID")}{' '}<strong>{enrollment.enrollment_code}</strong> {t("is currently")}{' '}<strong>{enrollment.status}</strong> ({enrollment.payment_status}). Complete fee settlement to unlock playlists, private videos, and study materials.
         </p>
         <Link href={tenantUrl(backHref)} className="inline-block px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold">
-          Return to My Courses
-        </Link>
+          {t("Return to My Courses")}</Link>
       </div>
     );
   }
@@ -231,10 +231,9 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             <Link href={tenantUrl(backHref)} className="text-primary hover:underline font-semibold">
-              ← My Courses
-            </Link>
+              {"← "}{t("My Courses")}</Link>
             <span className="text-slate-400">•</span>
-            <span className="font-mono text-slate-500">ID: {enrollment.enrollment_code}</span>
+            <span className="font-mono text-slate-500">{t("ID")}{":"}{' '}{enrollment.enrollment_code}</span>
             {enrollment.subject_name && (
               <>
                 <span className="text-slate-400">•</span>
@@ -245,7 +244,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">{enrollment.title}</h1>
           {enrollment.primary_teacher_name && (
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Instructor: {enrollment.primary_teacher_name}
+              {t("Instructor")}{":"}{' '}{enrollment.primary_teacher_name}
             </p>
           )}
         </div>
@@ -253,7 +252,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
           <div className="min-w-[180px] space-y-1">
             <div className="flex items-center justify-between text-xs font-semibold">
-              <span className="text-slate-600 dark:text-slate-300">Course Progress</span>
+              <span className="text-slate-600 dark:text-slate-300">{t("Course Progress")}</span>
               <span className="text-primary">{Number(enrollment.progress_percent || 0)}%</span>
             </div>
             <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -267,8 +266,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
             href={tenantUrl(`${chatHref}?courseId=${courseId}`)}
             className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
           >
-            Open Course Chat
-          </Link>
+            {t("Open Course Chat")}</Link>
         </div>
       </div>
 
@@ -292,8 +290,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                       <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{lc.title}</p>
                     </div>
                     <p className="text-[11px] text-slate-500">
-                      {lc.start_time ? new Date(lc.start_time).toLocaleString() : 'TBA'} • {lc.duration_minutes || 45} mins
-                      {lc.meeting_password ? ` • Passcode: ${lc.meeting_password}` : ''}
+                      {lc.start_time ? new Date(lc.start_time).toLocaleString() : 'TBA'} • {lc.duration_minutes || 45} {t("mins")}{lc.meeting_password ? ` • Passcode: ${lc.meeting_password}` : ''}
                     </p>
                   </div>
                   {joinHref !== '#' && (
@@ -303,8 +300,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                       rel="noopener noreferrer"
                       className="px-3.5 py-2 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold shrink-0 text-center"
                     >
-                      Join Live Class
-                    </a>
+                      {t("Join Live Class")}</a>
                   )}
                 </div>
               );
@@ -320,7 +316,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
             Lessons &amp; Modules ({contents.length})
           </h2>
           {contents.length === 0 ? (
-            <p className="text-xs text-slate-500 p-3">Instructor hasn&apos;t published lessons yet.</p>
+            <p className="text-xs text-slate-500 p-3">{t("Instructor hasn't published lessons yet.")}</p>
           ) : (
             <div className="space-y-1">
               {contents.map((c, idx) => {
@@ -372,8 +368,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                   selectedPlaylistId === 'all' ? 'bg-primary/10 text-primary font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'
                 }`}
               >
-                All Playlist Videos
-              </button>
+                {t("All Playlist Videos")}</button>
               {playlists.map((pl) => (
                 <button
                   key={pl.id}
@@ -393,7 +388,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
 
           {enrollment.syllabus && (
             <div className="mt-2 pt-3 border-t border-slate-200 dark:border-slate-800 px-2 space-y-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Course Syllabus</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t("Course Syllabus")}</p>
               <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
                 {enrollment.syllabus}
               </p>
@@ -438,7 +433,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
 
               {lessonFiles.length > 0 && (
                 <div className="space-y-2 pt-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Lesson Materials &amp; Files</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("Lesson Materials & Files")}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {lessonFiles.map((f) => (
                       <a
@@ -452,7 +447,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                           <p className="font-semibold text-slate-900 dark:text-white truncate">{f.title}</p>
                           <p className="text-[11px] text-slate-500 truncate">{f.file_name || f.file_type}</p>
                         </div>
-                        <span className="text-primary font-semibold ml-2 shrink-0">Download ↗</span>
+                        <span className="text-primary font-semibold ml-2 shrink-0">{t("Download ↗")}</span>
                       </a>
                     ))}
                   </div>
@@ -467,16 +462,14 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                     onClick={() => activeIdx > 0 && setSelectedContentId(contents[activeIdx - 1].id)}
                     className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
                   >
-                    ← Previous Lesson
-                  </button>
+                    {"← "}{t("Previous Lesson")}</button>
                   <button
                     type="button"
                     disabled={activeIdx >= contents.length - 1}
                     onClick={() => activeIdx < contents.length - 1 && setSelectedContentId(contents[activeIdx + 1].id)}
                     className="px-3 py-1.5 rounded-lg bg-primary text-white font-semibold disabled:opacity-40 cursor-pointer"
                   >
-                    Next Lesson →
-                  </button>
+                    {t("Next Lesson")}{" →"}</button>
                 </div>
               )}
             </div>
@@ -504,7 +497,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
                       className="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-primary/40 bg-slate-50 dark:bg-slate-950 text-xs"
                     >
                       <span className="font-semibold text-slate-900 dark:text-white truncate">{f.title}</span>
-                      <span className="text-primary font-semibold ml-2 shrink-0">Open ↗</span>
+                      <span className="text-primary font-semibold ml-2 shrink-0">{t("Open ↗")}</span>
                     </a>
                   ))}
                 </div>

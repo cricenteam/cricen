@@ -5,7 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { useSafeHomeRouteParams as useParams } from 'src/component/themes/TenantRouteParamsContext';
 import { motion } from 'framer-motion';
 import { toast } from 'react-hot-toast';
+import useTranslation from 'next-translate/useTranslation';
 export default function PayHomePage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const searchParams = useSearchParams();
     const domain = params?.domain || '';
@@ -169,35 +171,29 @@ export default function PayHomePage() {
           }`}>
             <span>{bannerNotice.text}</span>
             <button type="button" onClick={() => setBannerNotice(null)} className="underline ml-3 cursor-pointer">
-              Dismiss
-            </button>
+              {t("Dismiss")}</button>
           </div>
         )}
 
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="flex flex-col items-start gap-2 border-b border-slate-200 dark:border-slate-800 pb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-widest uppercase bg-primary/10 text-primary border border-primary/20">
-            Institutional Portal &bull; Fee Clearance
-          </div>
+            {t("Institutional Portal &bull; Fee Clearance")}</div>
           <h1 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight">
-            Student &amp; Applicant Online Payment Portal
-          </h1>
+            {t("Student & Applicant Online Payment Portal")}</h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl font-light">
-            Check outstanding dues, verify invoices, and clear payments through integrated digital gateways.
-          </p>
+            {t("Check outstanding dues, verify invoices, and clear payments through integrated digital gateways.")}</p>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.1 }} className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block mb-1">
-                Direct Inquiries
-              </span>
+                {t("Direct Inquiries")}</span>
               <h2 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
-                Account &amp; Invoice Lookup
-              </h2>
+                {t("Account & Invoice Lookup")}</h2>
             </div>
             <div className="text-left sm:text-right">
-              <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">Supported Currencies</div>
+              <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Supported Currencies")}</div>
               <div className="font-mono text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
                 ৳ BDT / $ USD (Isolated)
               </div>
@@ -205,14 +201,14 @@ export default function PayHomePage() {
           </div>
 
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row items-center gap-3">
-            <input type="text" value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} aria-label="Student ID, Roll No, Reg No, or Application Tracking Number" className="input-style w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
+            <input type="text" value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} aria-label={t("Student ID, Roll No, Reg No, or Application Tracking Number")} className="input-style w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
 
             <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="input-style w-full sm:w-56 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer shrink-0">
-              <option value="all">All Fee Categories</option>
-              <option value="education">Education &amp; Tuition</option>
-              <option value="exam">Examination Fees</option>
-              <option value="admission">Admission Application</option>
-              <option value="residential">Hall &amp; Residential</option>
+              <option value="all">{t("All Fee Categories")}</option>
+              <option value="education">{t("Education & Tuition")}</option>
+              <option value="exam">{t("Examination Fees")}</option>
+              <option value="admission">{t("Admission Application")}</option>
+              <option value="residential">{t("Hall & Residential")}</option>
             </select>
 
             <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={searching} className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-sm transition-all shadow-xs hover:shadow-md cursor-pointer disabled:opacity-50 shrink-0">
@@ -221,14 +217,14 @@ export default function PayHomePage() {
           </form>
 
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-slate-400 dark:text-slate-500 font-light">
-            <span className="font-semibold uppercase tracking-wider text-[10px] text-slate-600 dark:text-slate-400">Supported Identifiers:</span>
-            <span className="font-mono text-slate-600 dark:text-slate-300">Student Roll / Reg</span>
-            <span>&bull;</span>
-            <span className="font-mono text-slate-600 dark:text-slate-300">Student ID</span>
-            <span>&bull;</span>
-            <span className="font-mono text-slate-600 dark:text-slate-300">Application Tracking #</span>
-            <span>&bull;</span>
-            <span className="font-mono text-slate-600 dark:text-slate-300">Registered Phone</span>
+            <span className="font-semibold uppercase tracking-wider text-[10px] text-slate-600 dark:text-slate-400">{t("Supported Identifiers")}{":"}</span>
+            <span className="font-mono text-slate-600 dark:text-slate-300">{t("Student Roll / Reg")}</span>
+            <span>{t("&bull")}{";"}</span>
+            <span className="font-mono text-slate-600 dark:text-slate-300">{t("Student ID")}</span>
+            <span>{t("&bull")}{";"}</span>
+            <span className="font-mono text-slate-600 dark:text-slate-300">{t("Application Tracking #")}</span>
+            <span>{t("&bull")}{";"}</span>
+            <span className="font-mono text-slate-600 dark:text-slate-300">{t("Registered Phone")}</span>
           </div>
         </motion.div>
 
@@ -237,56 +233,54 @@ export default function PayHomePage() {
                 <div className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                     <div>
-                      <div className="text-[10px] uppercase font-semibold text-primary block mb-1">Verified Profile</div>
+                      <div className="text-[10px] uppercase font-semibold text-primary block mb-1">{t("Verified Profile")}</div>
                       <h2 className="font-serif text-2xl sm:text-3xl font-normal text-slate-900 dark:text-white">
                         {lookupResult.student?.name || lookupResult.applicant?.applicant_name}
                       </h2>
                       <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 font-light">
                         {lookupResult.student && (<>
-                            <span>ID: <strong className="font-mono font-medium text-slate-900 dark:text-white">{lookupResult.student.student_unique_id}</strong></span>
-                            <span>&bull;</span>
-                            <span>Class/Dept: {lookupResult.student.class_name}</span>
-                            <span>&bull;</span>
-                            <span>Roll: {lookupResult.student.roll_no}</span>
+                            <span>{t("ID")}{":"}{' '}<strong className="font-mono font-medium text-slate-900 dark:text-white">{lookupResult.student.student_unique_id}</strong></span>
+                            <span>{t("&bull")}{";"}</span>
+                            <span>{t("Class/Dept")}{":"}{' '}{lookupResult.student.class_name}</span>
+                            <span>{t("&bull")}{";"}</span>
+                            <span>{t("Roll")}{":"}{' '}{lookupResult.student.roll_no}</span>
                           </>)}
                         {lookupResult.applicant && (<>
-                            <span>App Tracking: <strong className="font-mono font-medium text-primary">{lookupResult.applicant.application_no}</strong></span>
-                            <span>&bull;</span>
-                            <span>Circular: {lookupResult.applicant.circular_title}</span>
+                            <span>{t("App Tracking")}{":"}{' '}<strong className="font-mono font-medium text-primary">{lookupResult.applicant.application_no}</strong></span>
+                            <span>{t("&bull")}{";"}</span>
+                            <span>{t("Circular")}{":"}{' '}{lookupResult.applicant.circular_title}</span>
                           </>)}
                       </div>
                     </div>
 
                     <div className="flex items-center gap-5 text-right">
                       <div>
-                        <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">Pending Invoices</div>
+                        <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Pending Invoices")}</div>
                         <div className="font-mono text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 mt-0.5">
-                          {lookupResult.summary?.total_unpaid_items || 0} items
-                        </div>
+                          {lookupResult.summary?.total_unpaid_items || 0} {t("items")}</div>
                       </div>
                       <div className="border-l border-slate-200 dark:border-slate-700 pl-5">
-                        <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">Total Outstanding</div>
+                        <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Total Outstanding")}</div>
                         <div className="font-mono text-base sm:text-lg font-semibold text-secondary mt-0.5">
-                          ৳{parseFloat(lookupResult.summary?.total_due_amount || 0).toFixed(2)} BDT
-                        </div>
+                          ৳{parseFloat(lookupResult.summary?.total_due_amount || 0).toFixed(2)} {t("BDT")}</div>
                       </div>
                     </div>
                   </div>
 
                   {allDues.length === 0 ? (<div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400 space-y-1 font-light">
-                      <div className="font-serif text-lg text-slate-900 dark:text-white font-normal">All Dues Cleared</div>
-                      <p>No unpaid invoices found for this record. Your account is in good standing.</p>
+                      <div className="font-serif text-lg text-slate-900 dark:text-white font-normal">{t("All Dues Cleared")}</div>
+                      <p>{t("No unpaid invoices found for this record. Your account is in good standing.")}</p>
                     </div>) : (<div className="overflow-x-auto">
                       <table className="w-full text-left text-xs sm:text-sm">
                         <thead>
                           <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-[11px] uppercase font-semibold tracking-wider">
-                            <th className="pb-3 px-2">Invoice No</th>
-                            <th className="pb-3 px-2">Category</th>
-                            <th className="pb-3 px-2">Title / Description</th>
-                            <th className="pb-3 px-2">Period / Due Date</th>
-                            <th className="pb-3 px-2">Payable Amount</th>
-                            <th className="pb-3 px-2">Status</th>
-                            <th className="pb-3 px-2 text-right">Action</th>
+                            <th className="pb-3 px-2">{t("Invoice No")}</th>
+                            <th className="pb-3 px-2">{t("Category")}</th>
+                            <th className="pb-3 px-2">{t("Title / Description")}</th>
+                            <th className="pb-3 px-2">{t("Period / Due Date")}</th>
+                            <th className="pb-3 px-2">{t("Payable Amount")}</th>
+                            <th className="pb-3 px-2">{t("Status")}</th>
+                            <th className="pb-3 px-2 text-right">{t("Action")}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
@@ -304,20 +298,18 @@ export default function PayHomePage() {
                               </td>
                               <td className="py-3.5 px-2 text-slate-500 dark:text-slate-400 text-xs">
                                 {inv.month_name || (inv.due_date ? new Date(inv.due_date).toLocaleDateString() : 'Immediate')}
-                                {inv.fine_amount > 0 && <span className="text-secondary ml-1 font-medium">(+৳{inv.fine_amount} fine)</span>}
+                                {inv.fine_amount > 0 && <span className="text-secondary ml-1 font-medium">(+৳{inv.fine_amount} {t("fine")}{")"}</span>}
                               </td>
                               <td className="py-3.5 px-2 font-mono font-medium text-slate-900 dark:text-white">
                                 ৳{parseFloat(inv.net_due || inv.amount).toFixed(2)} {inv.currency || 'BDT'}
                               </td>
                               <td className="py-3.5 px-2">
                                 <span className="inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-secondary/10 text-secondary border-secondary/20">
-                                  Pending
-                                </span>
+                                  {t("Pending")}</span>
                               </td>
                               <td className="py-3.5 px-2 text-right">
                                 <button type="button" onClick={() => openPaymentModal(inv)} className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-xs transition-all shadow-xs hover:shadow-md cursor-pointer">
-                                  Pay Now
-                                </button>
+                                  {t("Pay Now")}</button>
                               </td>
                             </tr>))}
                         </tbody>
@@ -327,11 +319,10 @@ export default function PayHomePage() {
               </>) : !searching ? (<div className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-10 text-center space-y-2 shadow-xs">
 
                 <h3 className="font-serif text-lg text-slate-900 dark:text-white mt-2">
-                  No Record Matching &quot;{identifier}&quot;
+                  {t("No Record Matching")}{" \""}{identifier}&quot;
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto font-light">
-                  Please verify your Student ID, Roll Number, or Application Tracking Number and ensure the correct fee category is selected.
-                </p>
+                  {t("Please verify your Student ID, Roll Number, or Application Tracking Number and ensure the correct fee category is selected.")}</p>
               </div>) : null}
           </div>)}
 
@@ -339,11 +330,9 @@ export default function PayHomePage() {
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <h2 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
-                Fee Categories &amp; Direct Portals
-              </h2>
+                {t("Fee Categories & Direct Portals")}</h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 font-light">
-                Access dedicated fee payment portals directly by category.
-              </p>
+                {t("Access dedicated fee payment portals directly by category.")}</p>
             </div>
           </div>
 
@@ -362,7 +351,7 @@ export default function PayHomePage() {
                 </div>
 
                 <div className="text-xs sm:text-sm font-medium text-primary flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <span>Access Portal</span>
+                  <span>{t("Access Portal")}</span>
                   <span className="font-mono transition-transform group-hover:translate-x-1">&rarr;</span>
                 </div>
               </Link>))}
@@ -373,11 +362,9 @@ export default function PayHomePage() {
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
               <h2 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
-                Supported Payment Gateways
-              </h2>
+                {t("Supported Payment Gateways")}</h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 font-light">
-                Integrated national mobile financial services, banking portals, and international card networks.
-              </p>
+                {t("Integrated national mobile financial services, banking portals, and international card networks.")}</p>
             </div>
           </div>
 
@@ -390,12 +377,10 @@ export default function PayHomePage() {
               ))
             ) : hasSearched ? (
               <div className="w-full p-3.5 rounded-xl border border-secondary/30 bg-secondary/10 text-secondary-dark dark:text-secondary-light text-xs font-semibold">
-                No online payment gateway is configured. Please contact campus authority or visit the accounts counter.
-              </div>
+                {t("No online payment gateway is configured. Please contact campus authority or visit the accounts counter.")}</div>
             ) : (
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Search for a student or applicant invoice above to view the active gateways assigned by institution staff.
-              </p>
+                {t("Search for a student or applicant invoice above to view the active gateways assigned by institution staff.")}</p>
             )}
           </div>
         </div>
@@ -404,30 +389,29 @@ export default function PayHomePage() {
           return (<div className="w-full bg-white/95 dark:bg-slate-900/95 border border-primary/30 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block mb-1">Inline Payment Checkout</span>
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block mb-1">{t("Inline Payment Checkout")}</span>
                   <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
                     {activeInvoice.title} (#{activeInvoice.invoice_no})
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Payable Amount: <strong className="font-mono text-secondary">৳{parseFloat(activeInvoice.net_due || activeInvoice.amount || 0).toFixed(2)} {activeInvoice.currency || 'BDT'}</strong>
+                    {t("Payable Amount")}{":"}{' '}<strong className="font-mono text-secondary">৳{parseFloat(activeInvoice.net_due || activeInvoice.amount || 0).toFixed(2)} {activeInvoice.currency || 'BDT'}</strong>
                   </p>
                 </div>
                 <button type="button" onClick={() => setCheckoutOpen(false)} className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer self-start sm:self-auto">
-                  Close Checkout
-                </button>
+                  {t("Close Checkout")}</button>
               </div>
               {checkoutError && (<div className="p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-medium">{checkoutError}</div>)}
               {invGateways.length === 0 ? (<div className="p-5 rounded-2xl border border-secondary/30 bg-secondary/5 text-center space-y-1">
-                  <div className="text-sm font-semibold text-secondary">No gateway found. Please contact campus authority.</div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Online payment is not configured for this fee category. Visit the accounts office or <Link href="/contact" className="underline text-primary font-semibold">contact campus authority</Link>.</p>
+                  <div className="text-sm font-semibold text-secondary">{t("No gateway found. Please contact campus authority.")}</div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("Online payment is not configured for this fee category. Visit the accounts office or")}{' '}<Link href="/contact" className="underline text-primary font-semibold">{t("contact campus authority")}</Link>.</p>
                 </div>) : (<form onSubmit={handleInitiatePayment} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Payer Name</label>
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Payer Name")}</label>
                       <input type="text" value={payerName} onChange={(e) => setPayerName(e.target.value)} required className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Phone Number</label>
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Phone Number")}</label>
                       <input type="text" value={payerPhone} onChange={(e) => setPayerPhone(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
                     </div>
                     <div>
@@ -441,7 +425,7 @@ export default function PayHomePage() {
                       const active = selectedGatewayKey === key;
                       return (<button key={key} type="button" onClick={() => setSelectedGatewayKey(key)} className={`p-3 rounded-xl border text-left transition cursor-pointer ${active ? 'border-primary bg-primary/10 text-primary' : 'border-slate-200 dark:border-slate-700 hover:border-primary/40 text-slate-700 dark:text-slate-300'}`}>
                           <div className="text-xs font-bold uppercase">{gw.label || gw.account_name || gw.gateway_type || gw.code}</div>
-                          <div className="text-[10px] text-slate-500 mt-0.5">{gw.environment || 'sandbox'} &bull; {gw.currency || 'BDT'}</div>
+                          <div className="text-[10px] text-slate-500 mt-0.5">{gw.environment || 'sandbox'} {t("&bull")}{";"}{' '}{gw.currency || 'BDT'}</div>
                         </button>);
                     })}
                   </div>

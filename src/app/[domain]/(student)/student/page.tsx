@@ -3,7 +3,9 @@ import React, { useEffect, useState } from 'react';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const StudentHomePage = () => {
+  const { t } = useTranslation('common');
     const { getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [profile, setProfile] = useState<any>(null);
     const [academicConfig, setAcademicConfig] = useState<any>(null);
@@ -124,17 +126,15 @@ const StudentHomePage = () => {
               {profile?.name || 'Student Portal'}
             </h1>
             <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-              Enrolled Student
-            </span>
+              {t("Enrolled Student")}</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Welcome to your academic workstation. Manage course materials, attendance, exam permits, and tuition fees.
-          </p>
+            {t("Welcome to your academic workstation. Manage course materials, attendance, exam permits, and tuition fees.")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-600 dark:text-slate-300">
           <span className="px-2.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            Reg: <strong className="text-slate-900 dark:text-white">{profile?.registration_number || profile?.registration_no || profile?.student_unique_id || 'N/A'}</strong>
+            {t("Reg")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{profile?.registration_number || profile?.registration_no || profile?.student_unique_id || 'N/A'}</strong>
           </span>
           {(academicConfig?.use_department && profile?.department_name) && (
             <span className="px-2.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
@@ -152,7 +152,7 @@ const StudentHomePage = () => {
             </span>
           )}
           {(profile?.roll || profile?.roll_no) && (<span className="px-2.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              Roll: #{profile.roll || profile.roll_no}
+              {t("Roll: #")}{profile.roll || profile.roll_no}
             </span>)}
         </div>
       </div>
@@ -176,26 +176,23 @@ const StudentHomePage = () => {
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Today&apos;s Class Routine
-              </h2>
+                {t("Today's Class Routine")}</h2>
               <p className="text-xs text-slate-400">
                 {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
               </p>
             </div>
             <Link href={tenantUrl('/student/routine')} className="px-2.5 py-1 text-xs font-medium text-primary hover:underline">
-              Full Routine
-            </Link>
+              {t("Full Routine")}</Link>
           </div>
 
           {todayRoutine.length === 0 ? (<div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded">
-              No classes scheduled for today.
-            </div>) : (<div className="overflow-x-auto">
+              {t("No classes scheduled for today.")}</div>) : (<div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
-                    <th className="py-2 px-3 font-medium">Time</th>
-                    <th className="py-2 px-3 font-medium">Subject</th>
-                    <th className="py-2 px-3 font-medium">Teacher</th>
+                    <th className="py-2 px-3 font-medium">{t("Time")}</th>
+                    <th className="py-2 px-3 font-medium">{t("Subject")}</th>
+                    <th className="py-2 px-3 font-medium">{t("Teacher")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -219,25 +216,22 @@ const StudentHomePage = () => {
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Upcoming Examination Schedules
-              </h2>
-              <p className="text-xs text-slate-400">Published term assessments</p>
+                {t("Upcoming Examination Schedules")}</h2>
+              <p className="text-xs text-slate-400">{t("Published term assessments")}</p>
             </div>
             <Link href={tenantUrl('/student/exams')} className="px-2.5 py-1 text-xs font-medium text-primary hover:underline">
-              All Exams
-            </Link>
+              {t("All Exams")}</Link>
           </div>
 
           {upcomingExams.length === 0 ? (<div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded">
-              No upcoming examinations scheduled.
-            </div>) : (<div className="overflow-x-auto">
+              {t("No upcoming examinations scheduled.")}</div>) : (<div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
-                    <th className="py-2 px-3 font-medium">Exam Name</th>
-                    <th className="py-2 px-3 font-medium">Term</th>
-                    <th className="py-2 px-3 font-medium">Date</th>
-                    <th className="py-2 px-3 text-right font-medium">Action</th>
+                    <th className="py-2 px-3 font-medium">{t("Exam Name")}</th>
+                    <th className="py-2 px-3 font-medium">{t("Term")}</th>
+                    <th className="py-2 px-3 font-medium">{t("Date")}</th>
+                    <th className="py-2 px-3 text-right font-medium">{t("Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -255,8 +249,7 @@ const StudentHomePage = () => {
                       </td>
                       <td className="py-2 px-3 text-right">
                         <Link href={tenantUrl('/student/cards')} className="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition">
-                          Admit Card
-                        </Link>
+                          {t("Admit Card")}</Link>
                       </td>
                     </tr>))}
                 </tbody>
@@ -268,11 +261,9 @@ const StudentHomePage = () => {
       <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
         <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-            Workstation Quick Navigation
-          </h2>
+            {t("Workstation Quick Navigation")}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Direct access to core academic operations and records.
-          </p>
+            {t("Direct access to core academic operations and records.")}</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

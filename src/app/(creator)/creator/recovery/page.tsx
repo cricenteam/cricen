@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import CreatorAuthLayout from 'src/component/marketing/creator/CreatorAuthLayout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 
 function CreatorRecoveryForm() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const searchParams = useSearchParams();
     const urlToken = searchParams.get('token') || searchParams.get('code') || '';
@@ -170,9 +172,9 @@ function CreatorRecoveryForm() {
     return (
         <div className="w-full bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-4 text-xs text-slate-800 shadow-xs">
             <div>
-                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Recover You Account</h1>
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">{t("Recover You Account")}</h1>
                 <p className="text-slate-500 text-xs mt-1 leading-relaxed">
-                    Step {step} of 3 &middot; {step === 1 ? 'Enter Email or Phone' : step === 2 ? 'Verify & Reset' : 'Completed'}
+                    {t("Step")}{' '}{step} {t("of 3 &middot")}{";"}{' '}{step === 1 ? 'Enter Email or Phone' : step === 2 ? 'Verify & Reset' : 'Completed'}
                 </p>
             </div>
 
@@ -192,8 +194,7 @@ function CreatorRecoveryForm() {
                 <form onSubmit={(e: any) => handleRequestCode(e, 'email')} autoComplete="off" className="space-y-3.5">
                     <div>
                         <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                            Email or Phone Number *
-                        </label>
+                            {t("Email or Phone Number")}{" *"}</label>
                         <input
                             type="text"
                             name="creator_recovery_identifier"
@@ -219,8 +220,7 @@ function CreatorRecoveryForm() {
                 <form onSubmit={handleResetPassword} autoComplete="off" className="space-y-3.5">
                     <div>
                         <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                            6-Digit Recovery Code *
-                        </label>
+                            {t("6-Digit Recovery Code")}{" *"}</label>
                         <input
                             type="text"
                             name="creator_recovery_token"
@@ -235,8 +235,7 @@ function CreatorRecoveryForm() {
 
                     <div>
                         <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                            New Password *
-                        </label>
+                            {t("New Password")}{" *"}</label>
                         <div className="relative flex items-center">
                             <input
                                 type={showPassword ? 'text' : 'password'}
@@ -260,8 +259,7 @@ function CreatorRecoveryForm() {
 
                     <div>
                         <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                            Confirm New Password *
-                        </label>
+                            {t("Confirm New Password")}{" *"}</label>
                         <input
                             type={showPassword ? 'text' : 'password'}
                             name="creator_recovery_confirm_password"
@@ -304,29 +302,26 @@ function CreatorRecoveryForm() {
                             }}
                             className="text-xs text-slate-500 hover:underline cursor-pointer"
                         >
-                            Change Identifier
-                        </button>
+                            {t("Change Identifier")}</button>
                     </div>
                 </form>
             )}
 
             {step === 3 && (
                 <div className="py-4 text-center space-y-3">
-                    <p className="text-slate-700 font-medium text-xs sm:text-sm">Your password has been reset successfully.</p>
+                    <p className="text-slate-700 font-medium text-xs sm:text-sm">{t("Your password has been reset successfully.")}</p>
                     <Link
                         href="/creator/login"
                         className="inline-block w-full sm:w-auto py-2.5 px-6 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-sm transition-colors"
                     >
-                        Login Now &rarr;
-                    </Link>
+                        {t("Login Now")}{" →"}</Link>
                 </div>
             )}
 
             <div className="pt-3 border-t border-slate-100 text-center text-slate-500 text-xs">
-                Remember your password?{' '}
+                {t("Remember your password?")}{' '}
                 <Link href="/creator/login" className="font-semibold text-slate-900 hover:underline">
-                    Login
-                </Link>
+                    {t("Login")}</Link>
             </div>
         </div>
     );

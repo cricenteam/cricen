@@ -10,6 +10,7 @@ import {
   FiRefreshCw,
 } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 interface PortalNoticesViewProps {
   endpoint: 'student/notices' | 'teacher/notices' | 'officer/notices';
@@ -22,6 +23,7 @@ export default function PortalNoticesView({
   title = 'Institutional Notices & Circulars',
   subtitle = 'Official notices, announcements, and downloadable circulars scoped to your role.',
 }: PortalNoticesViewProps) {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const [notices, setNotices] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -65,8 +67,7 @@ export default function PortalNoticesView({
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary dark:text-primary-light text-[11px] font-bold mb-1.5">
-            <FiFileText className="text-xs" /> Notice Board
-          </span>
+            <FiFileText className="text-xs" /> {t("Notice Board")}</span>
           <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">{title}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>
         </div>
@@ -78,7 +79,7 @@ export default function PortalNoticesView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search notices..."
+              placeholder={t("Search notices...")}
               className="pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
             />
           </div>
@@ -86,7 +87,7 @@ export default function PortalNoticesView({
             type="button"
             onClick={loadNotices}
             className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-            title="Refresh"
+            title={t("Refresh")}
           >
             <FiRefreshCw className="text-xs" />
           </button>
@@ -106,10 +107,9 @@ export default function PortalNoticesView({
       ) : notices.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-2">
           <FiFileText className="mx-auto text-3xl text-slate-300 dark:text-slate-600" />
-          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">No Active Notices</h3>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">{t("No Active Notices")}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            There are no notices or circulars matching your search right now.
-          </p>
+            {t("There are no notices or circulars matching your search right now.")}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -129,8 +129,7 @@ export default function PortalNoticesView({
                     <div className="flex flex-wrap items-center gap-2">
                       {n.is_pinned && (
                         <span className="px-2 py-0.5 rounded bg-primary text-white text-[10px] font-bold uppercase">
-                          Pinned
-                        </span>
+                          {t("Pinned")}</span>
                       )}
                       <span className="px-2 py-0.5 rounded bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20 text-[10px] font-semibold">
                         {n.target_audience || 'All'}
@@ -153,7 +152,7 @@ export default function PortalNoticesView({
                       )}
                       {n.expiry_date && (
                         <span className="text-[11px] text-slate-400">
-                          • Valid until {new Date(n.expiry_date).toLocaleDateString()}
+                          {"• "}{t("Valid until")}{' '}{new Date(n.expiry_date).toLocaleDateString()}
                         </span>
                       )}
                     </div>
@@ -192,8 +191,7 @@ export default function PortalNoticesView({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
                       >
-                        <FiDownload className="text-xs" /> PDF
-                      </a>
+                        <FiDownload className="text-xs" /> {t("PDF")}</a>
                     )}
                     {driveUrl && (
                       <a
@@ -202,8 +200,7 @@ export default function PortalNoticesView({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary/10 hover:bg-secondary/20 text-secondary-dark dark:text-secondary-light border border-secondary/25 text-xs font-semibold"
                       >
-                        <FiExternalLink className="text-xs" /> Link
-                      </a>
+                        <FiExternalLink className="text-xs" /> {t("Link")}</a>
                     )}
                   </div>
                 </div>

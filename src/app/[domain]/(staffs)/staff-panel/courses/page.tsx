@@ -4,6 +4,7 @@ import React, { useEffect, useState, useContext } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 const emptyCourseForm = {
   id: null as number | null,
@@ -42,6 +43,7 @@ const emptyDiscountForm = {
 };
 
 export default function StaffCoursesPage() {
+  const { t: __t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [activeTab, setActiveTab] = useState<'courses' | 'discounts' | 'enrollments' | 'transactions'>('courses');
   const [loading, setLoading] = useState(true);
@@ -318,42 +320,36 @@ export default function StaffCoursesPage() {
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Courses &amp; LMS Administration</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{__t("Courses & LMS Administration")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Configure courses by subject, allocate seat limits, assign teachers, set fees &amp; payment gateways, and manage enrollments.
-          </p>
+            {__t("Configure courses by subject, allocate seat limits, assign teachers, set fees & payment gateways, and manage enrollments.")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={tenantUrl('/staff-panel/course-contents')}
             className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary/40"
           >
-            Contents &amp; Playlists
-          </Link>
+            {__t("Contents & Playlists")}</Link>
           <Link
             href={tenantUrl('/staff-panel/course-payments')}
             className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary/40"
           >
-            Payments
-          </Link>
+            {__t("Payments")}</Link>
           <Link
             href={tenantUrl('/staff-panel/course-transactions')}
             className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary/40"
           >
-            Transactions
-          </Link>
+            {__t("Transactions")}</Link>
           <Link
             href={tenantUrl('/staff-panel/course-chat')}
             className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary/40"
           >
-            Discussions
-          </Link>
+            {__t("Discussions")}</Link>
           <Link
             href={tenantUrl('/staff-panel/configure-payments')}
             className="px-3 py-2 rounded-lg border border-primary/30 bg-primary/5 text-xs font-semibold text-primary hover:bg-primary/10"
           >
-            Gateway Setup
-          </Link>
+            {__t("Gateway Setup")}</Link>
           <button
             type="button"
             onClick={() => (showCourseEditor ? setShowCourseEditor(false) : openCreateEditor())}
@@ -404,14 +400,13 @@ export default function StaffCoursesPage() {
                   onClick={() => setShowCourseEditor(false)}
                   className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
                 >
-                  Close ✕
-                </button>
+                  {__t("Close ✕")}</button>
               </div>
 
               <form onSubmit={handleSaveCourse} className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className={labelCls}>Course Title *</label>
+                    <label className={labelCls}>{__t("Course Title")}{" *"}</label>
                     <input
                       type="text"
                       value={courseForm.title}
@@ -427,7 +422,7 @@ export default function StaffCoursesPage() {
                       type="text"
                       value={courseForm.slug}
                       onChange={(e) => setCourseForm({ ...courseForm, slug: e.target.value })}
-                      placeholder="auto-generated-from-title"
+                      placeholder={__t("auto-generated-from-title")}
                       className={inputCls}
                     />
                   </div>
@@ -435,15 +430,15 @@ export default function StaffCoursesPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div>
-                    <label className={labelCls}>Audience Visibility</label>
+                    <label className={labelCls}>{__t("Audience Visibility")}</label>
                     <select
                       value={courseForm.audience}
                       onChange={(e) => setCourseForm({ ...courseForm, audience: e.target.value })}
                       className={inputCls}
                     >
-                      <option value="both">Both Public &amp; Students</option>
-                      <option value="public">Public Only</option>
-                      <option value="students">Institutional Students Only</option>
+                      <option value="both">{__t("Both Public & Students")}</option>
+                      <option value="public">{__t("Public Only")}</option>
+                      <option value="students">{__t("Institutional Students Only")}</option>
                     </select>
                   </div>
                   <div>
@@ -462,7 +457,7 @@ export default function StaffCoursesPage() {
                       }}
                       className={inputCls}
                     >
-                      <option value="">Standalone / Custom</option>
+                      <option value="">{__t("Standalone / Custom")}</option>
                       {options.academic_subjects?.map((a: any) => (
                         <option key={a.id} value={a.id}>
                           {a.subject_name} {a.class_name ? `(${a.class_name})` : ''} {a.department_name ? `• ${a.department_name}` : ''}
@@ -471,13 +466,13 @@ export default function StaffCoursesPage() {
                     </select>
                   </div>
                   <div>
-                    <label className={labelCls}>Subject</label>
+                    <label className={labelCls}>{__t("Subject")}</label>
                     <select
                       value={courseForm.subject_id}
                       onChange={(e) => setCourseForm({ ...courseForm, subject_id: e.target.value })}
                       className={inputCls}
                     >
-                      <option value="">None / General</option>
+                      <option value="">{__t("None / General")}</option>
                       {options.subjects?.map((s: any) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
@@ -492,7 +487,7 @@ export default function StaffCoursesPage() {
                       onChange={(e) => setCourseForm({ ...courseForm, class_id: e.target.value })}
                       className={inputCls}
                     >
-                      <option value="">All Classes / Open</option>
+                      <option value="">{__t("All Classes / Open")}</option>
                       {options.classes?.map((c: any) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
@@ -504,7 +499,7 @@ export default function StaffCoursesPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                   <div>
-                    <label className={labelCls}>Currency</label>
+                    <label className={labelCls}>{__t("Currency")}</label>
                     <select
                       value={courseForm.currency_id}
                       onChange={(e) => setCourseForm({ ...courseForm, currency_id: e.target.value })}
@@ -521,7 +516,7 @@ export default function StaffCoursesPage() {
                     </select>
                   </div>
                   <div>
-                    <label className={labelCls}>Course Fee / Price</label>
+                    <label className={labelCls}>{__t("Course Fee / Price")}</label>
                     <input
                       type="number"
                       min="0"
@@ -546,7 +541,7 @@ export default function StaffCoursesPage() {
                     />
                   </div>
                   <div>
-                    <label className={labelCls}>Allocated Payment Gateway</label>
+                    <label className={labelCls}>{__t("Allocated Payment Gateway")}</label>
                     <select
                       value={courseForm.payment_gateway_account_id}
                       onChange={(e) => setCourseForm({ ...courseForm, payment_gateway_account_id: e.target.value })}
@@ -567,32 +562,32 @@ export default function StaffCoursesPage() {
                       onChange={(e) => setCourseForm({ ...courseForm, is_free: e.target.checked })}
                       className="accent-primary"
                     />
-                    <span className="font-semibold">Free Course</span>
+                    <span className="font-semibold">{__t("Free Course")}</span>
                   </label>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className={labelCls}>Duration Label</label>
+                    <label className={labelCls}>{__t("Duration Label")}</label>
                     <input
                       type="text"
-                      placeholder="e.g. 8 Weeks"
+                      placeholder={__t("e.g. 8 Weeks")}
                       value={courseForm.duration_label}
                       onChange={(e) => setCourseForm({ ...courseForm, duration_label: e.target.value })}
                       className={inputCls}
                     />
                   </div>
                   <div>
-                    <label className={labelCls}>Course Level</label>
+                    <label className={labelCls}>{__t("Course Level")}</label>
                     <select
                       value={courseForm.level}
                       onChange={(e) => setCourseForm({ ...courseForm, level: e.target.value })}
                       className={inputCls}
                     >
-                      <option value="all_levels">All Levels</option>
-                      <option value="beginner">Beginner</option>
-                      <option value="intermediate">Intermediate</option>
-                      <option value="advanced">Advanced</option>
+                      <option value="all_levels">{__t("All Levels")}</option>
+                      <option value="beginner">{__t("Beginner")}</option>
+                      <option value="intermediate">{__t("Intermediate")}</option>
+                      <option value="advanced">{__t("Advanced")}</option>
                     </select>
                   </div>
                   <div>
@@ -601,17 +596,17 @@ export default function StaffCoursesPage() {
                       type="url"
                       value={courseForm.thumbnail_url}
                       onChange={(e) => setCourseForm({ ...courseForm, thumbnail_url: e.target.value })}
-                      placeholder="https://..."
+                      placeholder={__t("https://...")}
                       className={inputCls}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className={labelCls}>Description</label>
+                  <label className={labelCls}>{__t("Description")}</label>
                   <textarea
                     rows={2}
-                    placeholder="Concise course summary and learning outcomes..."
+                    placeholder={__t("Concise course summary and learning outcomes...")}
                     value={courseForm.description}
                     onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })}
                     className={inputCls}
@@ -619,12 +614,12 @@ export default function StaffCoursesPage() {
                 </div>
 
                 <div>
-                  <label className={labelCls}>Syllabus Overview</label>
+                  <label className={labelCls}>{__t("Syllabus Overview")}</label>
                   <textarea
                     rows={3}
                     value={courseForm.syllabus}
                     onChange={(e) => setCourseForm({ ...courseForm, syllabus: e.target.value })}
-                    placeholder="Module 1: ...&#10;Module 2: ..."
+                    placeholder={__t("Module 1: ...&#10;Module 2: ...")}
                     className={inputCls}
                   />
                 </div>
@@ -633,8 +628,7 @@ export default function StaffCoursesPage() {
                   <label className={labelCls}>Assign Course Instructors (Teachers)</label>
                   {(!options.teachers || options.teachers.length === 0) ? (
                     <div className="p-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-slate-500">
-                      No teachers available in the directory yet.
-                    </div>
+                      {__t("No teachers available in the directory yet.")}</div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
                       {options.teachers.map((t: any) => {
@@ -677,7 +671,7 @@ export default function StaffCoursesPage() {
                     onChange={(e) => setCourseForm({ ...courseForm, is_published: e.target.checked })}
                     className="accent-primary"
                   />
-                  <span className="font-semibold">Publish Course Immediately</span>
+                  <span className="font-semibold">{__t("Publish Course Immediately")}</span>
                 </label>
 
                 <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
@@ -686,8 +680,7 @@ export default function StaffCoursesPage() {
                     onClick={() => setShowCourseEditor(false)}
                     className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-300 cursor-pointer"
                   >
-                    Cancel
-                  </button>
+                    {__t("Cancel")}</button>
                   <button
                     type="submit"
                     disabled={saving}
@@ -728,20 +721,20 @@ export default function StaffCoursesPage() {
                       : `${c.currency_symbol || c.currency_code} ${Number(c.price).toFixed(2)}`}
                   </p>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">
-                    {c.subject_name && <p>Subject: {c.subject_name}</p>}
+                    {c.subject_name && <p>{__t("Subject")}{":"}{' '}{c.subject_name}</p>}
                     <p>
-                      Instructors:{' '}
+                      {__t("Instructors")}{":"}{' '}
                       {Array.isArray(c.instructors) && c.instructors.length > 0
                         ? c.instructors.map((i: any) => i.name).join(', ')
                         : c.primary_teacher_name || 'Unassigned'}
                     </p>
                     <p>
-                      {c.contents_count || 0} Lessons •{' '}
+                      {c.contents_count || 0} {__t("Lessons")}{" •"}{' '}
                       {c.seat_limit ? `${c.active_enrollments || 0} / ${c.seat_limit} Seats` : `${c.active_enrollments || 0} Learners (Unlimited)`}
                     </p>
                     {!c.is_free && Number(c.price || 0) > 0 && (
                       <p>
-                        Gateway:{' '}
+                        {__t("Gateway")}{":"}{' '}
                         {c.gateway_account_name
                           ? `${c.gateway_account_name} (${c.gateway_code?.toUpperCase()})`
                           : 'Default (course_fees)'}
@@ -755,16 +748,14 @@ export default function StaffCoursesPage() {
                     onClick={() => openEditEditor(c)}
                     className="flex-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                   >
-                    Edit &amp; Assign
-                  </button>
+                    {__t("Edit & Assign")}</button>
                   {c.is_published && (
                     <Link
                       href={tenantUrl(`/courses/${c.slug}`)}
                       target="_blank"
                       className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-primary hover:border-primary/40"
                     >
-                      Preview ↗
-                    </Link>
+                      {__t("Preview ↗")}</Link>
                   )}
                   {confirmDeleteCourseId === c.id ? (
                     <div className="flex items-center gap-1">
@@ -790,16 +781,14 @@ export default function StaffCoursesPage() {
                       onClick={() => setConfirmDeleteCourseId(c.id)}
                       className="px-3 py-1.5 rounded-lg border border-secondary/30 text-xs font-semibold text-secondary hover:bg-secondary/10 cursor-pointer"
                     >
-                      Delete
-                    </button>
+                      {__t("Delete")}</button>
                   )}
                 </div>
               </div>
             ))}
             {courses.length === 0 && (
               <div className="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
-                No courses created yet. Click &ldquo;+ Create Course&rdquo; to publish your first course.
-              </div>
+                {__t("No courses created yet. Click &ldquo;+ Create Course&rdquo; to publish your first course.")}</div>
             )}
           </div>
         </div>
@@ -809,10 +798,10 @@ export default function StaffCoursesPage() {
             onSubmit={handleCreateDiscount}
             className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 h-fit text-xs"
           >
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Create Discount Code</h2>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Create Discount Code")}</h2>
             <input
               type="text"
-              placeholder="PROMO CODE (e.g. WELCOME25)"
+              placeholder={__t("PROMO CODE (e.g. WELCOME25)")}
               value={discountForm.code}
               onChange={(e) => setDiscountForm({ ...discountForm, code: e.target.value.toUpperCase() })}
               className={`${inputCls} font-mono`}
@@ -820,7 +809,7 @@ export default function StaffCoursesPage() {
             />
             <input
               type="text"
-              placeholder="Campaign Title"
+              placeholder={__t("Campaign Title")}
               value={discountForm.title}
               onChange={(e) => setDiscountForm({ ...discountForm, title: e.target.value })}
               className={inputCls}
@@ -844,13 +833,13 @@ export default function StaffCoursesPage() {
                 className={inputCls}
               >
                 <option value="percentage">Percentage (%)</option>
-                <option value="fixed">Fixed Amount</option>
+                <option value="fixed">{__t("Fixed Amount")}</option>
               </select>
               <input
                 type="number"
                 min="0"
                 step="0.01"
-                placeholder="Value *"
+                placeholder={__t("Value *")}
                 value={discountForm.discount_value}
                 onChange={(e) => setDiscountForm({ ...discountForm, discount_value: e.target.value })}
                 className={inputCls}
@@ -862,7 +851,7 @@ export default function StaffCoursesPage() {
                 type="number"
                 min="0"
                 step="0.01"
-                placeholder="Max Discount Cap"
+                placeholder={__t("Max Discount Cap")}
                 value={discountForm.max_discount_amount}
                 onChange={(e) => setDiscountForm({ ...discountForm, max_discount_amount: e.target.value })}
                 className={inputCls}
@@ -870,7 +859,7 @@ export default function StaffCoursesPage() {
               <input
                 type="number"
                 min="1"
-                placeholder="Max Uses (optional)"
+                placeholder={__t("Max Uses (optional)")}
                 value={discountForm.max_uses}
                 onChange={(e) => setDiscountForm({ ...discountForm, max_uses: e.target.value })}
                 className={inputCls}
@@ -878,7 +867,7 @@ export default function StaffCoursesPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Valid From</label>
+                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">{__t("Valid From")}</label>
                 <input
                   type="date"
                   value={discountForm.valid_from}
@@ -887,7 +876,7 @@ export default function StaffCoursesPage() {
                 />
               </div>
               <div>
-                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">Valid Until</label>
+                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">{__t("Valid Until")}</label>
                 <input
                   type="date"
                   value={discountForm.valid_until}
@@ -901,9 +890,9 @@ export default function StaffCoursesPage() {
               onChange={(e) => setDiscountForm({ ...discountForm, audience: e.target.value })}
               className={inputCls}
             >
-              <option value="all">All Enrollees</option>
-              <option value="students">Students Only</option>
-              <option value="public">Public Only</option>
+              <option value="all">{__t("All Enrollees")}</option>
+              <option value="students">{__t("Students Only")}</option>
+              <option value="public">{__t("Public Only")}</option>
             </select>
             <button
               type="submit"
@@ -918,13 +907,13 @@ export default function StaffCoursesPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                  <th className="py-2 pr-3">Code</th>
-                  <th className="py-2 pr-3">Course</th>
-                  <th className="py-2 pr-3">Discount</th>
-                  <th className="py-2 pr-3">Audience</th>
-                  <th className="py-2 pr-3">Usage</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2">Actions</th>
+                  <th className="py-2 pr-3">{__t("Code")}</th>
+                  <th className="py-2 pr-3">{__t("Course")}</th>
+                  <th className="py-2 pr-3">{__t("Discount")}</th>
+                  <th className="py-2 pr-3">{__t("Audience")}</th>
+                  <th className="py-2 pr-3">{__t("Usage")}</th>
+                  <th className="py-2 pr-3">{__t("Status")}</th>
+                  <th className="py-2">{__t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -965,8 +954,7 @@ export default function StaffCoursesPage() {
                             onClick={() => handleDeleteDiscount(d.id)}
                             className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-semibold cursor-pointer disabled:opacity-50"
                           >
-                            Confirm
-                          </button>
+                            {__t("Confirm")}</button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteDiscountId(null)}
@@ -981,8 +969,7 @@ export default function StaffCoursesPage() {
                           onClick={() => setConfirmDeleteDiscountId(d.id)}
                           className="text-secondary hover:underline cursor-pointer"
                         >
-                          Delete
-                        </button>
+                          {__t("Delete")}</button>
                       )}
                     </td>
                   </tr>
@@ -996,13 +983,13 @@ export default function StaffCoursesPage() {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                <th className="py-2 pr-3">Enrollment ID</th>
-                <th className="py-2 pr-3">Learner / Student</th>
-                <th className="py-2 pr-3">Course</th>
-                <th className="py-2 pr-3">Invoice / Fee</th>
-                <th className="py-2 pr-3">Payment</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2">Actions</th>
+                <th className="py-2 pr-3">{__t("Enrollment ID")}</th>
+                <th className="py-2 pr-3">{__t("Learner / Student")}</th>
+                <th className="py-2 pr-3">{__t("Course")}</th>
+                <th className="py-2 pr-3">{__t("Invoice / Fee")}</th>
+                <th className="py-2 pr-3">{__t("Payment")}</th>
+                <th className="py-2 pr-3">{__t("Status")}</th>
+                <th className="py-2">{__t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1037,8 +1024,7 @@ export default function StaffCoursesPage() {
                             onClick={() => handleCollectPayment(e.course_payment_id)}
                             className="px-2 py-1 rounded bg-primary text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
                           >
-                            Confirm Cash
-                          </button>
+                            {__t("Confirm Cash")}</button>
                           <button
                             type="button"
                             onClick={() => setConfirmCollectId(null)}
@@ -1053,8 +1039,7 @@ export default function StaffCoursesPage() {
                           onClick={() => setConfirmCollectId(e.course_payment_id)}
                           className="px-2 py-1 rounded bg-primary text-white text-[11px] font-semibold cursor-pointer"
                         >
-                          Collect Fee
-                        </button>
+                          {__t("Collect Fee")}</button>
                       )
                     )}
                     {e.status !== 'suspended' ? (
@@ -1064,8 +1049,7 @@ export default function StaffCoursesPage() {
                         onClick={() => handleEnrollmentStatus(e.id, 'suspended')}
                         className="text-secondary hover:underline cursor-pointer disabled:opacity-50"
                       >
-                        Suspend
-                      </button>
+                        {__t("Suspend")}</button>
                     ) : (
                       <button
                         type="button"
@@ -1073,8 +1057,7 @@ export default function StaffCoursesPage() {
                         onClick={() => handleEnrollmentStatus(e.id, 'active')}
                         className="text-primary hover:underline cursor-pointer disabled:opacity-50"
                       >
-                        Activate
-                      </button>
+                        {__t("Activate")}</button>
                     )}
                   </td>
                 </tr>
@@ -1087,13 +1070,13 @@ export default function StaffCoursesPage() {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                <th className="py-2 pr-3">Txn ID</th>
-                <th className="py-2 pr-3">Invoice</th>
-                <th className="py-2 pr-3">Course</th>
-                <th className="py-2 pr-3">Learner</th>
-                <th className="py-2 pr-3">Gateway</th>
-                <th className="py-2 pr-3">Amount</th>
-                <th className="py-2">Paid At</th>
+                <th className="py-2 pr-3">{__t("Txn ID")}</th>
+                <th className="py-2 pr-3">{__t("Invoice")}</th>
+                <th className="py-2 pr-3">{__t("Course")}</th>
+                <th className="py-2 pr-3">{__t("Learner")}</th>
+                <th className="py-2 pr-3">{__t("Gateway")}</th>
+                <th className="py-2 pr-3">{__t("Amount")}</th>
+                <th className="py-2">{__t("Paid At")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

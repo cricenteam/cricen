@@ -4,8 +4,10 @@ import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function ApplicantPaymentsPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useTenantWebsite();
   const [appInvoices, setAppInvoices] = useState<any[]>([]);
   const [admFeeInvoices, setAdmFeeInvoices] = useState<any[]>([]);
@@ -79,7 +81,7 @@ export default function ApplicantPaymentsPage() {
     return (
       <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-500">
         <div className="loader loader-sm" />
-        <p className="text-xs">Loading fee invoices...</p>
+        <p className="text-xs">{t("Loading fee invoices...")}</p>
       </div>
     );
   }
@@ -87,22 +89,20 @@ export default function ApplicantPaymentsPage() {
   return (
     <div className="space-y-6">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Applicant Fee Payments</h1>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t("Applicant Fee Payments")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Application form fees and post-selection student admission fees are maintained in separate ledgers.
-        </p>
+          {t("Application form fees and post-selection student admission fees are maintained in separate ledgers.")}</p>
       </div>
 
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-4">
         <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">1. Admission Application Form Fees</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("1. Admission Application Form Fees")}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Required per submitted admission circular before admit card generation.
-          </p>
+            {t("Required per submitted admission circular before admit card generation.")}</p>
         </div>
 
         {appInvoices.length === 0 ? (
-          <p className="text-xs text-slate-500 py-4">No admission application fee invoices found.</p>
+          <p className="text-xs text-slate-500 py-4">{t("No admission application fee invoices found.")}</p>
         ) : (
           <div className="space-y-3">
             {appInvoices.map((inv) => {
@@ -115,21 +115,20 @@ export default function ApplicantPaymentsPage() {
                       <span className="text-sm font-semibold text-slate-900 dark:text-white">{inv.circular_title}</span>
                     </div>
                     <div className="text-xs text-slate-500">
-                      Application #{inv.application_no} &bull; Amount:{' '}
+                      {t("Application #")}{inv.application_no} {t("&bull; Amount")}{":"}{' '}
                       <strong className="font-mono text-slate-900 dark:text-white">{inv.currency || 'BDT'} {inv.amount}</strong>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {isPaid ? (
                       <span className="px-3 py-1 rounded text-xs font-bold uppercase bg-primary/10 text-primary">
-                        Paid {inv.paid_date ? `(${new Date(inv.paid_date).toLocaleDateString()})` : ''}
+                        {t("Paid")}{' '}{inv.paid_date ? `(${new Date(inv.paid_date).toLocaleDateString()})` : ''}
                       </span>
                     ) : gateways.admission_fees.length === 0 ? (
                       <div className="p-2.5 rounded border border-secondary/30 bg-secondary/10 text-secondary text-xs">
-                        No online gateway configured. Please{' '}
+                        {t("No online gateway configured. Please")}{' '}
                         <Link href={tenantUrl('/contact')} className="underline font-semibold">
-                          contact campus authority
-                        </Link>
+                          {t("contact campus authority")}</Link>
                         {contactCampus?.phone ? ` (${contactCampus.phone})` : ''}.
                       </div>
                     ) : (
@@ -165,14 +164,13 @@ export default function ApplicantPaymentsPage() {
 
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-4">
         <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">2. Post-Selection Student Admission Fees</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("2. Post-Selection Student Admission Fees")}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Assigned only if appointed by administration after admission confirmation. Paying unlocks Student Portal setup.
-          </p>
+            {t("Assigned only if appointed by administration after admission confirmation. Paying unlocks Student Portal setup.")}</p>
         </div>
 
         {admFeeInvoices.length === 0 ? (
-          <p className="text-xs text-slate-500 py-4">No post-selection student admission fee is currently appointed.</p>
+          <p className="text-xs text-slate-500 py-4">{t("No post-selection student admission fee is currently appointed.")}</p>
         ) : (
           <div className="space-y-3">
             {admFeeInvoices.map((inv) => {
@@ -185,7 +183,7 @@ export default function ApplicantPaymentsPage() {
                       <span className="text-sm font-semibold text-slate-900 dark:text-white">{inv.title || 'Student Admission Fee'}</span>
                     </div>
                     <div className="text-xs text-slate-500">
-                      Student Reg: <span className="font-mono">{inv.registration_no}</span> &bull; Amount:{' '}
+                      {t("Student Reg")}{":"}{' '}<span className="font-mono">{inv.registration_no}</span> {t("&bull; Amount")}{":"}{' '}
                       <strong className="font-mono text-slate-900 dark:text-white">{inv.currency || 'BDT'} {inv.amount}</strong>
                     </div>
                   </div>
@@ -195,14 +193,12 @@ export default function ApplicantPaymentsPage() {
                         href={tenantUrl('/auth/student/setup')}
                         className="px-3 py-1.5 rounded bg-primary text-white text-xs font-semibold"
                       >
-                        Paid &mdash; Setup Student Account &rarr;
-                      </Link>
+                        {t("Paid &mdash; Setup Student Account")}{" →"}</Link>
                     ) : gateways.education_fees.length === 0 ? (
                       <div className="p-2.5 rounded border border-secondary/30 bg-secondary/10 text-secondary text-xs">
-                        No online gateway configured. Please{' '}
+                        {t("No online gateway configured. Please")}{' '}
                         <Link href={tenantUrl('/contact')} className="underline font-semibold">
-                          contact campus authority
-                        </Link>
+                          {t("contact campus authority")}</Link>
                         {contactCampus?.phone ? ` (${contactCampus.phone})` : ''}.
                       </div>
                     ) : (

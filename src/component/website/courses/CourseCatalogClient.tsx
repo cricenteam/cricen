@@ -4,12 +4,14 @@ import React, { useEffect, useState, useContext, useMemo } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 interface CourseCatalogClientProps {
   scope: 'public' | 'student';
 }
 
 export default function CourseCatalogClient({ scope }: CourseCatalogClientProps) {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl, website } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [courses, setCourses] = useState<any[]>([]);
@@ -67,8 +69,7 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div className="space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-            {website?.name || 'Academic Academy'} • Courses
-          </span>
+            {website?.name || 'Academic Academy'} {"• "}{t("Courses")}</span>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
             {scope === 'student' ? 'Course Catalog & Student Programs' : 'Online & Campus Courses'}
           </h1>
@@ -84,8 +85,7 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
               href={tenantUrl('/auth/learner/login')}
               className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
             >
-              Learner Portal Login →
-            </Link>
+              {t("Learner Portal Login")}{" →"}</Link>
           )}
         </div>
       </div>
@@ -96,7 +96,7 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search courses by title, subject, or instructor..."
+          placeholder={t("Search courses by title, subject, or instructor...")}
           className="flex-1 px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-white"
         />
         <select
@@ -104,19 +104,19 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
           onChange={(e) => setPriceFilter(e.target.value as any)}
           className="px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-white"
         >
-          <option value="all">All Pricing</option>
-          <option value="free">Free Courses</option>
-          <option value="paid">Paid Courses</option>
+          <option value="all">{t("All Pricing")}</option>
+          <option value="free">{t("Free Courses")}</option>
+          <option value="paid">{t("Paid Courses")}</option>
         </select>
         <select
           value={levelFilter}
           onChange={(e) => setLevelFilter(e.target.value)}
           className="px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-white"
         >
-          <option value="all">All Levels</option>
-          <option value="beginner">Beginner</option>
-          <option value="intermediate">Intermediate</option>
-          <option value="advanced">Advanced</option>
+          <option value="all">{t("All Levels")}</option>
+          <option value="beginner">{t("Beginner")}</option>
+          <option value="intermediate">{t("Intermediate")}</option>
+          <option value="advanced">{t("Advanced")}</option>
         </select>
       </div>
 
@@ -126,8 +126,8 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
         </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-2">
-          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">No matching courses found.</p>
-          <p className="text-xs text-slate-500">Check back soon as faculty publish new programs.</p>
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t("No matching courses found.")}</p>
+          <p className="text-xs text-slate-500">{t("Check back soon as faculty publish new programs.")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -179,8 +179,8 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
                     )}
 
                     <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 pt-1">
-                      {course.primary_teacher_name && <span>Instructor: {course.primary_teacher_name}</span>}
-                      <span>• {course.lessons_count || 0} Lessons</span>
+                      {course.primary_teacher_name && <span>{t("Instructor")}{":"}{' '}{course.primary_teacher_name}</span>}
+                      <span>• {course.lessons_count || 0} {t("Lessons")}</span>
                       <span>
                         •{' '}
                         {course.seat_limit

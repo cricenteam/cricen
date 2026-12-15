@@ -4,7 +4,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 function StaffVerifyInner() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const searchParams = useSearchParams();
     const token = searchParams.get('token');
@@ -89,7 +91,7 @@ function StaffVerifyInner() {
     };
     if (status === 'loading') {
         return (<div className="py-12 text-center space-y-2">
-        <span className="text-xs font-medium text-slate-400">Validating staff invitation...</span>
+        <span className="text-xs font-medium text-slate-400">{t("Validating staff invitation...")}</span>
       </div>);
     }
     if (status === 'invalid' || status === 'expired' || status === 'used') {
@@ -103,10 +105,8 @@ function StaffVerifyInner() {
         </p>
         <div className="pt-2">
           {status === 'used' ? (<Link href={tenantUrl('/auth/access/staff/login')} className="inline-block px-4 py-2 rounded bg-primary text-white text-xs font-semibold">
-              Go to Staff Login →
-            </Link>) : (<p className="text-xs text-slate-400">
-              Please contact your campus administration to request a new invitation.
-            </p>)}
+              {t("Go to Staff Login")}{" →"}</Link>) : (<p className="text-xs text-slate-400">
+              {t("Please contact your campus administration to request a new invitation.")}</p>)}
         </div>
       </div>);
     }
@@ -114,38 +114,34 @@ function StaffVerifyInner() {
         return (<div className="space-y-3 text-center py-6">
 
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-          Account Setup Completed
-        </h2>
+          {t("Account Setup Completed")}</h2>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Redirecting to Staff Login...
-        </p>
+          {t("Redirecting to Staff Login...")}</p>
       </div>);
     }
     return (<div className="space-y-5">
       <div className="p-3 bg-primary/5 dark:bg-primary/10 border border-primary/20 rounded space-y-1">
         <span className="text-[10px] font-semibold text-primary uppercase tracking-wider block">
-          [Identity Authenticated]
-        </span>
+          {"["}{t("Identity Authenticated")}{"]"}</span>
         <p className="text-xs text-slate-600 dark:text-slate-400">
-          Welcome, <strong className="text-slate-900 dark:text-white">{staff?.name}</strong>. Configure your credentials below.
-        </p>
+          {t("Welcome")}{","}{' '}<strong className="text-slate-900 dark:text-white">{staff?.name}</strong>{". "}{t("Configure your credentials below")}{"."}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-slate-950 p-3.5 rounded border border-slate-200 dark:border-slate-800 text-xs">
         <div>
-          <span className="text-[10px] text-slate-400 uppercase block">Full Name</span>
+          <span className="text-[10px] text-slate-400 uppercase block">{t("Full Name")}</span>
           <span className="font-semibold text-slate-800 dark:text-slate-200">{staff?.name}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-400 uppercase block">Email</span>
+          <span className="text-[10px] text-slate-400 uppercase block">{t("Email")}</span>
           <span className="font-semibold text-slate-800 dark:text-slate-200">{staff?.email}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-400 uppercase block">Contact</span>
+          <span className="text-[10px] text-slate-400 uppercase block">{t("Contact")}</span>
           <span className="font-semibold text-slate-800 dark:text-slate-200">{staff?.phone || staff?.number || ''}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-400 uppercase block">Role</span>
+          <span className="text-[10px] text-slate-400 uppercase block">{t("Role")}</span>
           <span className="font-semibold text-slate-800 dark:text-slate-200 capitalize">{staff?.designation || 'Staff Member'}</span>
         </div>
       </div>
@@ -153,22 +149,19 @@ function StaffVerifyInner() {
       <form onSubmit={handleCompleteSetup} className="space-y-3 text-xs">
         <div>
           <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-            Residential Address *
-          </label>
+            {t("Residential Address")}{" *"}</label>
           <textarea required rows={2} value={address} onChange={(e: any) => setAddress(e.target.value)} disabled={submitting} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-slate-900 dark:text-white outline-none focus:border-primary resize-none"/>
         </div>
 
         <div>
           <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-            Create Password *
-          </label>
+            {t("Create Password")}{" *"}</label>
           <input type="password" required value={password} onChange={(e: any) => setPassword(e.target.value)} disabled={submitting} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-slate-900 dark:text-white outline-none focus:border-primary"/>
         </div>
 
         <div>
           <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-            Confirm Password *
-          </label>
+            {t("Confirm Password")}{" *"}</label>
           <input type="password" required value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} disabled={submitting} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-slate-900 dark:text-white outline-none focus:border-primary"/>
         </div>
 
@@ -179,6 +172,7 @@ function StaffVerifyInner() {
     </div>);
 }
 export default function StaffVerifyPage() {
+  const { t } = useTranslation('common');
     const { website, tenantUrl } = useTenantWebsite();
     return (<div className="w-full min-h-[80vh] flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-6 sm:p-8 shadow-xs space-y-6">
@@ -186,11 +180,9 @@ export default function StaffVerifyPage() {
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
 
           <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
-            Staff Profile Verification
-          </h1>
+            {t("Staff Profile Verification")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Verify your operations invitation credentials and set up your login password.
-          </p>
+            {t("Verify your operations invitation credentials and set up your login password.")}</p>
         </div>
 
         <Suspense fallback={<div className="py-12 flex justify-center items-center">
@@ -200,10 +192,9 @@ export default function StaffVerifyPage() {
         </Suspense>
 
         <div className="pt-2 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
-          Already configured?{' '}
+          {t("Already configured?")}{' '}
           <Link href={tenantUrl('/auth/access/staff/login')} className="font-semibold text-primary hover:underline">
-            Go to Staff Login
-          </Link>
+            {t("Go to Staff Login")}</Link>
         </div>
 
       </div>

@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
@@ -24,6 +25,7 @@ const DEFAULT_ACADEMIC_CONFIG = {
     },
 };
 function EnrollmentContent() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const { tenantUrl } = useTenantWebsite();
     const domain = params?.domain || '';
@@ -295,11 +297,9 @@ function EnrollmentContent() {
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
             
-            Selected Candidates Portal Enrollment
-          </h1>
+            {t("Selected Candidates Portal Enrollment")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Dedicated workstation for authorized staff to manually register approved admission candidates into the official student portal.
-          </p>
+            {t("Dedicated workstation for authorized staff to manually register approved admission candidates into the official student portal.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -308,12 +308,10 @@ function EnrollmentContent() {
               {showBatchForm ? 'Close Batch Admit' : 'Admit Top N Students'}
             </button>
           )}
-          <button onClick={fetchCandidates} className="px-3 py-2 border border-slate-200 dark:border-slate-800 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title="Refresh List">
-            Refresh
-          </button>
+          <button onClick={fetchCandidates} className="px-3 py-2 border border-slate-200 dark:border-slate-800 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Refresh List")}>
+            {t("Refresh")}</button>
           <Link href={tenantUrl('/staff-panel/student-data')} className="px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold rounded text-xs transition">
-            View Active Students List &rarr;
-          </Link>
+            {t("View Active Students List")}{" →"}</Link>
         </div>
       </div>
 
@@ -321,61 +319,61 @@ function EnrollmentContent() {
         <form onSubmit={handleBatchEnrollSubmit} className="bg-white dark:bg-slate-900 border border-primary/40 rounded-lg p-5 text-xs space-y-4 shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
             <div>
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white">Admit Specific Number of Selected Candidates</h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Select circular, headcount (top N by merit order), student type, and optional post-enrollment admission fee.</p>
+              <h3 className="font-bold text-sm text-slate-900 dark:text-white">{t("Admit Specific Number of Selected Candidates")}</h3>
+              <p className="text-[11px] text-slate-500 mt-0.5">{t("Select circular, headcount (top N by merit order), student type, and optional post-enrollment admission fee.")}</p>
             </div>
-            <button type="button" onClick={() => setShowBatchForm(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">Close</button>
+            <button type="button" onClick={() => setShowBatchForm(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">{t("Close")}</button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Circular *</label>
+              <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">{t("Circular")}{" *"}</label>
               <select value={selectedCircularId || (circulars[0]?.id ? String(circulars[0].id) : '')} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
                 {circulars.map((c: any) => <option key={c.id} value={c.id}>{c.title}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Number of Students to Admit *</label>
+              <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">{t("Number of Students to Admit")}{" *"}</label>
               <input type="number" min={1} max={500} required value={batchForm.admit_count} onChange={(e: any) => setBatchForm({ ...batchForm, admit_count: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono" />
             </div>
             <div>
-              <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Student Category</label>
+              <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">{t("Student Category")}</label>
               <select value={batchForm.student_type} onChange={(e: any) => setBatchForm({ ...batchForm, student_type: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-                <option value="regular">Regular Student</option>
-                <option value="irregular">Irregular Student</option>
+                <option value="regular">{t("Regular Student")}</option>
+                <option value="irregular">{t("Irregular Student")}</option>
               </select>
             </div>
             {academicConfig.use_department && (
               <div>
-                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Override {deptLabel}</label>
+                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">{t("Override")}{' '}{deptLabel}</label>
                 <select value={batchForm.department_id} onChange={(e: any) => setBatchForm({ ...batchForm, department_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-                  <option value="">Use Circular {deptLabel}</option>
+                  <option value="">{t("Use Circular")}{' '}{deptLabel}</option>
                   {departments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
               </div>
             )}
             {academicConfig.use_session && (
               <div>
-                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Override {sessionLabel}</label>
+                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">{t("Override")}{' '}{sessionLabel}</label>
                 <select value={batchForm.session_id} onChange={(e: any) => setBatchForm({ ...batchForm, session_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-                  <option value="">Use Circular {sessionLabel}</option>
+                  <option value="">{t("Use Circular")}{' '}{sessionLabel}</option>
                   {sessions.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </div>
             )}
             {academicConfig.use_semester && (
               <div>
-                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Override {semesterLabel}</label>
+                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">{t("Override")}{' '}{semesterLabel}</label>
                 <select value={batchForm.semester_id} onChange={(e: any) => setBatchForm({ ...batchForm, semester_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-                  <option value="">Use Circular {semesterLabel}</option>
+                  <option value="">{t("Use Circular")}{' '}{semesterLabel}</option>
                   {semesters.map((sem: any) => <option key={sem.id} value={sem.id}>{sem.name}</option>)}
                 </select>
               </div>
             )}
             {academicConfig.use_class && (
               <div>
-                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">Override {classLabel}</label>
+                <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">{t("Override")}{' '}{classLabel}</label>
                 <select value={batchForm.class_id} onChange={(e: any) => setBatchForm({ ...batchForm, class_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-                  <option value="">Use Circular {classLabel}</option>
+                  <option value="">{t("Use Circular")}{' '}{classLabel}</option>
                   {classes.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
@@ -384,7 +382,7 @@ function EnrollmentContent() {
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">{sectionLabel}</label>
                 <select value={batchForm.section_id} onChange={(e: any) => setBatchForm({ ...batchForm, section_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
-                  <option value="">Unassigned</option>
+                  <option value="">{t("Unassigned")}</option>
                   {sections.map((sec: any) => <option key={sec.id} value={sec.id}>{sec.name}</option>)}
                 </select>
               </div>
@@ -398,18 +396,18 @@ function EnrollmentContent() {
             {batchForm.assign_admission_fee && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Admission Fee Title</label>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">{t("Admission Fee Title")}</label>
                   <input type="text" value={batchForm.admission_fee_title} onChange={(e: any) => setBatchForm({ ...batchForm, admission_fee_title: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Admission Fee Amount *</label>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">{t("Admission Fee Amount")}{" *"}</label>
                   <input type="number" min={1} step="0.01" required value={batchForm.admission_fee_amount} onChange={(e: any) => setBatchForm({ ...batchForm, admission_fee_amount: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" />
                 </div>
               </div>
             )}
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setShowBatchForm(false)} className="px-4 py-2 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">Cancel</button>
+            <button type="button" onClick={() => setShowBatchForm(false)} className="px-4 py-2 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">{t("Cancel")}</button>
             <button type="submit" disabled={batchEnrolling} className="px-5 py-2 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50">
               {batchEnrolling ? 'Admitting...' : 'Admit Selected Count & Notify'}
             </button>
@@ -424,22 +422,20 @@ function EnrollmentContent() {
                 Register Candidate to Student Portal (Inline)
               </h3>
               <button type="button" onClick={() => setEnrollingCandidate(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
-                Close
-              </button>
+                {t("Close")}</button>
             </div>
 
             <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded border border-slate-200 dark:border-slate-700 flex flex-wrap gap-4">
-              <div><strong>Candidate:</strong> {enrollingCandidate.applicant_name}</div>
-              <div><strong>Application No:</strong> {enrollingCandidate.application_no}</div>
-              <div><strong>Registered Email:</strong> <span className="font-mono text-primary dark:text-primary-light">{enrollingCandidate.email}</span></div>
+              <div><strong>{t("Candidate")}{":"}</strong> {enrollingCandidate.applicant_name}</div>
+              <div><strong>{t("Application No")}{":"}</strong> {enrollingCandidate.application_no}</div>
+              <div><strong>{t("Registered Email")}{":"}</strong> <span className="font-mono text-primary dark:text-primary-light">{enrollingCandidate.email}</span></div>
             </div>
 
             <form onSubmit={handleEnrollSubmit} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                    Registration Number *
-                  </label>
+                    {t("Registration Number")}{" *"}</label>
                   <input type="text" required value={enrollForm.registration_no} onChange={(e: any) => setEnrollForm({
                   ...enrollForm,
                   registration_no: e.target.value.replace(/^REG-?/i, '')
@@ -448,8 +444,7 @@ function EnrollmentContent() {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                    Roll Number
-                  </label>
+                    {t("Roll Number")}</label>
                   <input type="text" value={enrollForm.roll_no} onChange={(e: any) => setEnrollForm({
                   ...enrollForm,
                   roll_no: e.target.value
@@ -458,11 +453,10 @@ function EnrollmentContent() {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                    Student Type
-                  </label>
+                    {t("Student Type")}</label>
                   <select value={enrollForm.student_type || 'regular'} onChange={(e: any) => setEnrollForm({ ...enrollForm, student_type: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="regular">Regular</option>
-                    <option value="irregular">Irregular</option>
+                    <option value="regular">{t("Regular")}</option>
+                    <option value="irregular">{t("Irregular")}</option>
                   </select>
                 </div>
               </div>
@@ -473,7 +467,7 @@ function EnrollmentContent() {
                     {deptLabel} {academicConfig.require_department ? '*' : '(Optional)'}
                   </label>
                   <select required={Boolean(academicConfig.require_department)} value={enrollForm.department_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, department_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="">Select {deptLabel}</option>
+                    <option value="">{t("Select")}{' '}{deptLabel}</option>
                     {departments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
                   </select>
                 </div>)}
@@ -483,7 +477,7 @@ function EnrollmentContent() {
                     {sessionLabel} {academicConfig.require_session ? '*' : '(Optional)'}
                   </label>
                   <select required={Boolean(academicConfig.require_session)} value={enrollForm.session_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, session_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="">Select {sessionLabel}</option>
+                    <option value="">{t("Select")}{' '}{sessionLabel}</option>
                     {sessions.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
                 </div>)}
@@ -493,7 +487,7 @@ function EnrollmentContent() {
                     {semesterLabel} {academicConfig.require_semester ? '*' : '(Optional)'}
                   </label>
                   <select required={Boolean(academicConfig.require_semester)} value={enrollForm.semester_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, semester_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="">Select {semesterLabel}</option>
+                    <option value="">{t("Select")}{' '}{semesterLabel}</option>
                     {semesters.map((sem: any) => <option key={sem.id} value={sem.id}>{sem.name}</option>)}
                   </select>
                 </div>)}
@@ -503,7 +497,7 @@ function EnrollmentContent() {
                     {classLabel} {academicConfig.require_class ? '*' : '(Optional)'}
                   </label>
                   <select required={Boolean(academicConfig.require_class)} value={enrollForm.class_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, class_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="">Select {classLabel}</option>
+                    <option value="">{t("Select")}{' '}{classLabel}</option>
                     {classes.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </div>)}
@@ -513,7 +507,7 @@ function EnrollmentContent() {
                     {sectionLabel} {academicConfig.require_section ? '*' : '(Optional)'}
                   </label>
                   <select required={Boolean(academicConfig.require_section)} value={enrollForm.section_id} onChange={(e: any) => setEnrollForm({ ...enrollForm, section_id: e.target.value })} className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="">All / Unassigned {sectionLabel}</option>
+                    <option value="">{t("All / Unassigned")}{' '}{sectionLabel}</option>
                     {sections.map((sec: any) => <option key={sec.id} value={sec.id}>{sec.name}</option>)}
                   </select>
                 </div>)}
@@ -527,11 +521,11 @@ function EnrollmentContent() {
                 {enrollForm.assign_admission_fee && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Admission Fee Title</label>
+                      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">{t("Admission Fee Title")}</label>
                       <input type="text" value={enrollForm.admission_fee_title} onChange={(e: any) => setEnrollForm({ ...enrollForm, admission_fee_title: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Admission Fee Amount *</label>
+                      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">{t("Admission Fee Amount")}{" *"}</label>
                       <input type="number" min={1} step="0.01" required value={enrollForm.admission_fee_amount} onChange={(e: any) => setEnrollForm({ ...enrollForm, admission_fee_amount: e.target.value })} className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" />
                     </div>
                   </div>
@@ -539,13 +533,11 @@ function EnrollmentContent() {
               </div>
 
               <div className="p-3 bg-secondary/5 dark:bg-secondary/10 rounded border border-secondary/30 text-[11px] text-secondary-dark dark:text-secondary-light">
-                <strong>Notice:</strong> Notification will be sent via institutional SMS (with automatic Email fallback if unavailable). If an Admission Fee is appointed, the student must pay it before completing setup.
-              </div>
+                <strong>{t("Notice")}{":"}</strong> {t("Notification will be sent via institutional SMS (with automatic Email fallback if unavailable). If an Admission Fee is appointed, the student must pay it before completing setup.")}</div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setEnrollingCandidate(null)} className="px-3 py-2 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={enrolling} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-semibold rounded disabled:opacity-50 cursor-pointer">
                   {enrolling ? 'Enrolling...' : 'Confirm Registration'}
                 </button>
@@ -559,23 +551,22 @@ function EnrollmentContent() {
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div>
                 <h3 className="font-bold text-sm text-primary">
-                  Student Enrolled Successfully — {enrolledSuccessData.student_name}
+                  {t("Student Enrolled Successfully")}{" —"}{' '}{enrolledSuccessData.student_name}
                 </h3>
                 <p className="text-slate-500 text-[11px]">
-                  Official student record created in <code>website_students</code>.
+                  {t("Official student record created in")}{' '}<code>website_students</code>.
                 </p>
               </div>
               <button type="button" onClick={() => setEnrolledSuccessData(null)} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded text-xs cursor-pointer">
-                Dismiss
-              </button>
+                {t("Dismiss")}</button>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
-              <div><span className="text-slate-400 block text-[10px]">Email</span><strong className="font-mono">{enrolledSuccessData.email || '—'}</strong></div>
-              <div><span className="text-slate-400 block text-[10px]">Registration No</span><strong className="font-mono text-primary">{enrolledSuccessData.registration_no}</strong></div>
-              <div><span className="text-slate-400 block text-[10px]">Roll No</span><strong className="font-mono">{enrolledSuccessData.roll_no}</strong></div>
+              <div><span className="text-slate-400 block text-[10px]">{t("Email")}</span><strong className="font-mono">{enrolledSuccessData.email || '—'}</strong></div>
+              <div><span className="text-slate-400 block text-[10px]">{t("Registration No")}</span><strong className="font-mono text-primary">{enrolledSuccessData.registration_no}</strong></div>
+              <div><span className="text-slate-400 block text-[10px]">{t("Roll No")}</span><strong className="font-mono">{enrolledSuccessData.roll_no}</strong></div>
               <div>
-                <span className="text-slate-400 block text-[10px]">Admission Fee Gate</span>
+                <span className="text-slate-400 block text-[10px]">{t("Admission Fee Gate")}</span>
                 <strong className="font-mono text-secondary">
                   {enrolledSuccessData.admission_fee_required ? `Due: ${enrolledSuccessData.admission_fee_amount} (${enrolledSuccessData.invoice_no})` : 'Not Required'}
                 </strong>
@@ -586,8 +577,7 @@ function EnrollmentContent() {
               <div className="p-3 bg-primary/5 dark:bg-primary/10 rounded border border-primary/30 flex items-center gap-2">
                 <input type="text" readOnly value={enrolledSuccessData.setup_url} className="flex-1 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-slate-800 dark:text-slate-200 font-mono text-[10px]"/>
                 <button type="button" onClick={() => copyToClipboard(enrolledSuccessData.setup_url, 'Setup Link')} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded font-medium text-[11px] cursor-pointer">
-                  Copy Setup Link
-                </button>
+                  {t("Copy Setup Link")}</button>
               </div>
             )}
           </div>
@@ -596,34 +586,34 @@ function EnrollmentContent() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-[10px] uppercase font-bold tracking-wider">Awaiting Portal Registration</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider">{t("Awaiting Portal Registration")}</span>
             
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
               {candidates.length}
             </span>
-            <span className="text-xs text-primary dark:text-primary-light">Selected candidates</span>
+            <span className="text-xs text-primary dark:text-primary-light">{t("Selected candidates")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-[10px] uppercase font-bold tracking-wider">Email Requirement</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider">{t("Email Requirement")}</span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-lg font-bold text-slate-900 dark:text-white">Strict Email Match</span>
-            <span className="text-xs text-primary dark:text-primary-light font-medium">OTP Verified</span>
+            <span className="text-lg font-bold text-slate-900 dark:text-white">{t("Strict Email Match")}</span>
+            <span className="text-xs text-primary dark:text-primary-light font-medium">{t("OTP Verified")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-[10px] uppercase font-bold tracking-wider">Security State</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider">{t("Security State")}</span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-lg font-bold text-slate-900 dark:text-white">Pending Setup</span>
-            <span className="text-xs text-slate-500">Awaiting Student</span>
+            <span className="text-lg font-bold text-slate-900 dark:text-white">{t("Pending Setup")}</span>
+            <span className="text-xs text-slate-500">{t("Awaiting Student")}</span>
           </div>
         </div>
       </div>
@@ -631,12 +621,12 @@ function EnrollmentContent() {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <input type="text" placeholder="Search name, app no, email, phone..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
+          <input type="text" placeholder={t("Search name, app no, email, phone...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
         </div>
 
         <div className="flex items-center gap-2">
           <select value={selectedCircularId} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="text-xs px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden">
-            <option value="">All Admission Circulars</option>
+            <option value="">{t("All Admission Circulars")}</option>
             {circulars.map((c: any) => <option key={c.id} value={c.id}>
                 {c.title} ({[academicConfig.use_department ? c.department_name : '', academicConfig.use_class ? c.class_name : '', academicConfig.use_session ? c.session_name : ''].filter(Boolean).join(' • ') || 'Circular'})
               </option>)}
@@ -650,12 +640,12 @@ function EnrollmentContent() {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase text-[10px] font-semibold tracking-wider">
               <tr>
-                <th className="py-3 px-4">Selected Candidate</th>
-                <th className="py-3 px-4">Application & Merit</th>
-                <th className="py-3 px-4">Target Hierarchy</th>
+                <th className="py-3 px-4">{t("Selected Candidate")}</th>
+                <th className="py-3 px-4">{t("Application & Merit")}</th>
+                <th className="py-3 px-4">{t("Target Hierarchy")}</th>
                 <th className="py-3 px-4">Institutional Email (Required)</th>
-                <th className="py-3 px-4">Fee Clearance</th>
-                <th className="py-3 px-4 text-right">Portal Action</th>
+                <th className="py-3 px-4">{t("Fee Clearance")}</th>
+                <th className="py-3 px-4 text-right">{t("Portal Action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -667,8 +657,7 @@ function EnrollmentContent() {
                   </td>
                 </tr> : filteredCandidates.length === 0 ? <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    No selected candidates currently pending portal registration.
-                  </td>
+                    {t("No selected candidates currently pending portal registration.")}</td>
                 </tr> : filteredCandidates.map((cand: any) => <tr key={cand.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
@@ -679,7 +668,7 @@ function EnrollmentContent() {
                           <div className="font-semibold text-slate-900 dark:text-white">
                             {cand.applicant_name}
                           </div>
-                          <div className="text-[11px] text-slate-400">Phone: {cand.phone}</div>
+                          <div className="text-[11px] text-slate-400">{t("Phone")}{":"}{' '}{cand.phone}</div>
                         </div>
                       </div>
                     </td>
@@ -688,8 +677,7 @@ function EnrollmentContent() {
                         {cand.application_no}
                       </div>
                       <div className="text-[10px] text-secondary dark:text-secondary-light font-semibold">
-                        Merit Rank #{cand.merit_position || cand.merit_rank || 'N/A'} ({cand.score ?? cand.merit_score ?? 0} pts)
-                      </div>
+                        {t("Merit Rank #")}{cand.merit_position || cand.merit_rank || 'N/A'} ({cand.score ?? cand.merit_score ?? 0} {t("pts")}{")"}</div>
                     </td>
                     <td className="py-3 px-4">
                       {academicConfig.use_department && cand.department_name && <div className="font-medium text-slate-800 dark:text-slate-200">{deptLabel}: {cand.department_name}</div>}
@@ -700,17 +688,15 @@ function EnrollmentContent() {
                     <td className="py-3 px-4 font-mono">
                       {cand.email ? <span className="font-semibold text-slate-900 dark:text-white flex items-center gap-1">
                           {cand.email}
-                        </span> : <span className="text-secondary italic">No email provided in application</span>}
+                        </span> : <span className="text-secondary italic">{t("No email provided in application")}</span>}
                     </td>
                     <td className="py-3 px-4">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light">
-                        PAID
-                      </span>
+                        {t("PAID")}</span>
                     </td>
                     <td className="py-3 px-4 text-right">
                       {permissions.canCreate ? (<button onClick={() => openEnrollModal(cand)} className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded text-xs shadow-2xs transition cursor-pointer">
-                          Register to Portal
-                        </button>) : (<span className="text-[11px] text-slate-400">Read-only</span>)}
+                          {t("Register to Portal")}</button>) : (<span className="text-[11px] text-slate-400">{t("Read-only")}</span>)}
                     </td>
                   </tr>)}
             </tbody>

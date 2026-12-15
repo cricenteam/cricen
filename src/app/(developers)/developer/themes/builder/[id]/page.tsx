@@ -3,6 +3,7 @@ import React, { useContext } from 'react';
 import { useParams } from 'next/navigation';
 import { Context } from 'src/component/helper/Context';
 import PuckThemeStudio from 'src/component/themes/PuckThemeStudio';
+import useTranslation from 'next-translate/useTranslation';
 
 function canEditThemes(user: any): boolean {
     if (!user) return false;
@@ -15,12 +16,13 @@ function canEditThemes(user: any): boolean {
 }
 
 export default function DeveloperThemeBuilderPage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const { user } = useContext<any>(Context) || {};
     const themeId = Number(params?.id);
 
     if (!themeId) {
-        return <div className="p-6 text-xs text-secondary">Invalid Theme ID</div>;
+        return <div className="p-6 text-xs text-secondary">{t("Invalid Theme ID")}</div>;
     }
 
     return (

@@ -4,7 +4,9 @@ import { toast } from 'react-hot-toast';
 import { FiPlusCircle, FiArrowRight } from 'react-icons/fi';
 import TiptapEditor from 'src/component/helper/TiptapEditor';
 import Image from 'next/image';
+import useTranslation from 'next-translate/useTranslation';
 const AdminForm = ({ title, fields = [], apiEndpoint, onSuccess, onCancel, icon: Icon = FiPlusCircle }: any) => {
+  const { t } = useTranslation('common');
     const [formData, setFormData] = useState<any>({});
     const [submitting, setSubmitting] = useState<any>(false);
     useEffect(() => {
@@ -103,11 +105,10 @@ const AdminForm = ({ title, fields = [], apiEndpoint, onSuccess, onCancel, icon:
 
         <div className="flex gap-3 justify-end mt-4 pt-4 border-t border-slate-50">
           {onCancel && (<button type="button" onClick={onCancel} className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors">
-              Cancel
-            </button>)}
+              {t("Cancel")}</button>)}
           <button type="submit" disabled={submitting} className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-dark text-white font-bold px-4 py-2 rounded-xl text-xs shadow-xs disabled:opacity-50 transition-colors">
             {submitting ? (<div className="loader loader-sm loader-white"/>) : (<>
-                <span>Publish Details</span>
+                <span>{t("Publish Details")}</span>
                 <FiArrowRight />
               </>)}
           </button>

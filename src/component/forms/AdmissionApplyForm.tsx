@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { FiUser, FiMail, FiPhone, FiCalendar, FiMapPin, FiLayers, FiAward, FiHeart, FiFileText, FiLock, FiCheckCircle, FiSend, FiKey, FiSearch, FiAlertCircle, FiArrowRight, FiUpload, FiCheckSquare } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
+import useTranslation from 'next-translate/useTranslation';
 export const FALLBACK_ADMISSION_FIELDS = [
     {
         field_key: 'applicant_name',
@@ -244,6 +245,7 @@ export const FALLBACK_ADMISSION_FIELDS = [
     }
 ];
 const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onSubmit, submitting, admissionIdParam, onResumeExisting, onGoBack, serverValidationErrors = [] }: any) => {
+  const { t } = useTranslation('common');
     const params = useParams();
     const domain = params?.domain || '';
     const apiBase = domain ? `/api/${domain}` : '/api';
@@ -578,8 +580,7 @@ const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onS
             {f.label} {isRequired && <span className="text-rose-500">*</span>}
           </span>
           {f.is_shown_in_id_card && (<span className="text-[9px] lowercase bg-slate-100 dark:bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded">
-              on ID card
-            </span>)}
+              {t("on ID card")}</span>)}
         </label>
 
         {f.field_type === 'text' && (<input type="text" required={isRequired} disabled={!isEmailVerified || isCircularLocked} value={val} onChange={(e: any) => handleFieldChange(f.field_key, e.target.value)} className={`w-full px-3.5 py-2 bg-white dark:bg-slate-800 border rounded-xl text-xs text-slate-900 dark:text-white outline-none transition ${err ? 'border-rose-500 focus:border-rose-600' : 'border-slate-300 dark:border-slate-700 focus:border-blue-500'}`}/>)}
@@ -607,12 +608,11 @@ const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onS
         {f.field_type === 'file' && (<div className="flex items-center gap-3">
             <label className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs cursor-pointer flex items-center gap-1.5 transition">
               <FiUpload className="w-3.5 h-3.5"/>
-              <span>Choose Document</span>
+              <span>{t("Choose Document")}</span>
               <input type="file" disabled={!isEmailVerified || isCircularLocked} onChange={(e: any) => handleFileUpload(f.field_key, e)} className="hidden"/>
             </label>
             {val && (<span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                <FiCheckCircle /> Attached
-              </span>)}
+                <FiCheckCircle /> {t("Attached")}</span>)}
           </div>)}
 
         {err && (<span className="text-[10px] text-rose-500 font-semibold flex items-center gap-1 mt-0.5">
@@ -627,39 +627,38 @@ const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onS
     return (<form onSubmit={handleSubmit} className="flex flex-col gap-6 w-full">
       <div className="flex flex-col gap-2 w-full">
         <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-          <FiLayers className="text-secondary"/> Target Admission Circular *
-        </label>
+          <FiLayers className="text-secondary"/> {t("Target Admission Circular")}{" *"}</label>
         {admissionIdParam && selectedCircular ? (<div className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 rounded-xl text-xs text-slate-900 dark:text-white font-bold">
-            {selectedCircular.title} (Department: {selectedCircular.department_name || 'General'} • Class: {selectedCircular.class_name})
+            {selectedCircular.title} {"("}{t("Department")}{":"}{' '}{selectedCircular.department_name || 'General'} {"• "}{t("Class")}{":"}{' '}{selectedCircular.class_name})
           </div>) : (<select required value={selectedCircular ? selectedCircular.id : ''} onChange={(e: any) => onCircularChange(e.target.value)} className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none cursor-pointer">
-            <option value="">Choose an open circular drive...</option>
+            <option value="">{t("Choose an open circular drive...")}</option>
             {circulars.map((c: any) => (<option key={c.id} value={c.id}>
-                {c.title} — {c.department_name ? `${c.department_name} • ` : ''}Class: {c.class_name} ({c.selection_method ? `${c.selection_method.toUpperCase()} BASED` : 'DIRECT'})
+                {c.title} — {c.department_name ? `${c.department_name} • ` : ''}{t("Class")}{":"}{' '}{c.class_name} ({c.selection_method ? `${c.selection_method.toUpperCase()} BASED` : 'DIRECT'})
               </option>))}
           </select>)}
 
         {selectedCircular && (<div className="flex flex-col gap-2.5 mt-1 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
             <div className="text-[11px] text-slate-600 dark:text-slate-300 font-semibold flex flex-wrap gap-x-4 gap-y-1">
               <div>
-                • Type: <span className="uppercase text-purple-600 dark:text-purple-400 font-bold">{selectedCircular.selection_method || 'manual'} based</span>
+                {"• "}{t("Type")}{":"}{' '}<span className="uppercase text-purple-600 dark:text-purple-400 font-bold">{selectedCircular.selection_method || 'manual'} {t("based")}</span>
               </div>
-              {selectedCircular.min_age !== null && <div>• Min Age: <strong>{selectedCircular.min_age} years</strong></div>}
-              {selectedCircular.max_age !== null && <div>• Max Age: <strong>{selectedCircular.max_age} years</strong></div>}
-              <div>• Deadline: <strong>{selectedCircular.end_date ? new Date(selectedCircular.end_date).toLocaleDateString() : 'N/A'}</strong></div>
-              {selectedCircular.result_date && <div>• Result Date: <strong>{new Date(selectedCircular.result_date).toLocaleDateString()}</strong></div>}
-              <div>• Admission Fee: <strong className="text-emerald-700 dark:text-emerald-400 font-bold">BDT {parseFloat(selectedCircular.fee_amount || selectedCircular.fees || 0).toFixed(2)}</strong></div>
+              {selectedCircular.min_age !== null && <div>{"• "}{t("Min Age")}{":"}{' '}<strong>{selectedCircular.min_age} {t("years")}</strong></div>}
+              {selectedCircular.max_age !== null && <div>{"• "}{t("Max Age")}{":"}{' '}<strong>{selectedCircular.max_age} {t("years")}</strong></div>}
+              <div>{"• "}{t("Deadline")}{":"}{' '}<strong>{selectedCircular.end_date ? new Date(selectedCircular.end_date).toLocaleDateString() : 'N/A'}</strong></div>
+              {selectedCircular.result_date && <div>{"• "}{t("Result Date")}{":"}{' '}<strong>{new Date(selectedCircular.result_date).toLocaleDateString()}</strong></div>}
+              <div>{"• "}{t("Admission Fee")}{":"}{' '}<strong className="text-emerald-700 dark:text-emerald-400 font-bold">{t("BDT")}{' '}{parseFloat(selectedCircular.fee_amount || selectedCircular.fees || 0).toFixed(2)}</strong></div>
             </div>
 
             {isExamBased && (<div className="bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/50 p-3 rounded-xl text-xs text-purple-900 dark:text-purple-200 space-y-1">
                 <div className="font-bold flex items-center gap-1.5">
                   <FiCalendar className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400"/>
-                  <span>Admission Test Required</span>
+                  <span>{t("Admission Test Required")}</span>
                 </div>
                 <p className="text-[11px] text-purple-800/90 dark:text-purple-300/90">
-                  Exam Date: {selectedCircular.exam_date || selectedCircular.admission_exam_date ? new Date(selectedCircular.exam_date || selectedCircular.admission_exam_date).toLocaleDateString() : 'Will be notified'} | Venue: {selectedCircular.exam_venue || 'Main Campus'}
+                  {t("Exam Date")}{":"}{' '}{selectedCircular.exam_date || selectedCircular.admission_exam_date ? new Date(selectedCircular.exam_date || selectedCircular.admission_exam_date).toLocaleDateString() : 'Will be notified'} {"| "}{t("Venue")}{":"}{' '}{selectedCircular.exam_venue || 'Main Campus'}
                 </p>
                 {selectedCircular.exam_subjects?.length > 0 && (<p className="text-[11px] font-mono text-purple-700 dark:text-purple-300">
-                    Subjects: {selectedCircular.exam_subjects.map((s: any) => `${s.title} (${s.mark} marks)`).join(', ')}
+                    {t("Subjects")}{":"}{' '}{selectedCircular.exam_subjects.map((s: any) => `${s.title} (${s.mark} marks)`).join(', ')}
                   </p>)}
               </div>)}
 
@@ -669,14 +668,13 @@ const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onS
                   <span>Merit-Based Selection (Past Academic Ranking)</span>
                 </div>
                 <p className="text-[11px] text-emerald-800/90 dark:text-emerald-300/90">
-                  Applicants are ranked and selected strictly by previous academic GPA/marks.
-                  {selectedCircular.last_class_grade ? ` Minimum required GPA: ${selectedCircular.last_class_grade}` : ''}
+                  {t("Applicants are ranked and selected strictly by previous academic GPA/marks.")}{selectedCircular.last_class_grade ? ` Minimum required GPA: ${selectedCircular.last_class_grade}` : ''}
                 </p>
               </div>)}
 
             {isCircularLocked && (<div className="bg-rose-50 border border-rose-200 p-3 rounded-xl flex items-center gap-2 text-rose-700 text-xs font-semibold">
                 <FiLock className="text-rose-600 shrink-0 text-sm"/>
-                <span>Notice: Applications for this circular are closed as the deadline has passed.</span>
+                <span>{t("Notice: Applications for this circular are closed as the deadline has passed.")}</span>
               </div>)}
           </div>)}
       </div>
@@ -684,17 +682,14 @@ const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onS
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-2xs space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2">
-            <FiMail className="text-blue-600"/> Step 1: Candidate Email Verification &amp; Resume *
-          </h3>
+            <FiMail className="text-blue-600"/> {t("Step 1: Candidate Email Verification & Resume")}{" *"}</h3>
           {isEmailVerified && (<span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <FiCheckCircle className="text-sm"/> Verified
-            </span>)}
+              <FiCheckCircle className="text-sm"/> {t("Verified")}</span>)}
         </div>
 
         {!isEmailVerified ? (<div className="space-y-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Enter your email address. If you have already applied for this circular, the system will instantly retrieve your application and resume at your exact progress stage.
-            </p>
+              {t("Enter your email address. If you have already applied for this circular, the system will instantly retrieve your application and resume at your exact progress stage.")}</p>
 
             <div className="flex flex-col sm:flex-row items-center gap-2.5">
               <input type="email" value={emailToVerify} onChange={(e: any) => {
@@ -705,31 +700,29 @@ const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onS
               <button type="button" onClick={handleCheckEmail} disabled={checkingEmail || !emailToVerify.trim() || !selectedCircular} className="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap shadow-xs">
                 {checkingEmail ? (<>
                     <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"/>
-                    <span>Checking...</span>
+                    <span>{t("Checking...")}</span>
                   </>) : (<>
                     <FiSearch className="w-3.5 h-3.5"/>
-                    <span>Check / Verify Email</span>
+                    <span>{t("Check / Verify Email")}</span>
                   </>)}
               </button>
             </div>
 
             {otpSent && (<div className="p-4 bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 rounded-xl space-y-3">
                 <span className="text-xs font-semibold text-blue-900 dark:text-blue-200 block">
-                  Enter 6-Digit Email Verification Code:
-                </span>
+                  {t("Enter 6-Digit Email Verification Code")}{":"}</span>
                 <div className="flex flex-col sm:flex-row items-center gap-2.5">
                   <input type="text" maxLength={6} value={otpCode} onChange={(e: any) => setOtpCode(e.target.value)} className="w-full sm:w-48 text-center text-sm font-mono tracking-[0.3em] font-bold px-3 py-2 bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-700 rounded-xl text-slate-900 dark:text-white outline-none"/>
                   <button type="button" onClick={handleVerifyOtp} disabled={verifyingOtp || otpCode.trim().length !== 6} className="w-full sm:w-auto px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition disabled:opacity-50 cursor-pointer shadow-xs">
                     {verifyingOtp ? 'Verifying...' : 'Confirm OTP & Unlock Form'}
                   </button>
                   <button type="button" onClick={handleSendOtp} disabled={sendingOtp} className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer ml-auto">
-                    Resend Code
-                  </button>
+                    {t("Resend Code")}</button>
                 </div>
               </div>)}
           </div>) : (<div className="flex items-center justify-between p-3 bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 rounded-xl text-xs text-emerald-900 dark:text-emerald-200">
-            <span>Verified Candidate Email: <strong>{verifiedEmail}</strong></span>
-            <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">Form Unlocked</span>
+            <span>{t("Verified Candidate Email")}{":"}{' '}<strong>{verifiedEmail}</strong></span>
+            <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">{t("Form Unlocked")}</span>
           </div>)}
       </div>
 
@@ -742,8 +735,7 @@ const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onS
                   <IconComp className="text-blue-600"/> {group.title}
                 </h3>
                 {secKey === 'academic' && isMeritBased && (<span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full uppercase">
-                    Required for Merit Evaluation
-                  </span>)}
+                    {t("Required for Merit Evaluation")}</span>)}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -754,13 +746,12 @@ const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onS
 
         <div className="flex items-center justify-end gap-3 pt-2">
           {onGoBack && (<button type="button" onClick={onGoBack} className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
-              Cancel
-            </button>)}
+              {t("Cancel")}</button>)}
           <button type="submit" disabled={!isEmailVerified || submitting || isCircularLocked} className="px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-sm transition disabled:opacity-50 text-xs flex items-center gap-2 cursor-pointer">
             {submitting ? (<>
                 <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"/>
-                <span>Validating &amp; Saving Profile...</span>
-              </>) : (<span>Proceed to Application Fee Payment &rarr;</span>)}
+                <span>{t("Validating & Saving Profile...")}</span>
+              </>) : (<span>{t("Proceed to Application Fee Payment")}{" →"}</span>)}
           </button>
         </div>
       </div>

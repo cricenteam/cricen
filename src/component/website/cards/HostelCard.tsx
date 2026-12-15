@@ -6,7 +6,9 @@ import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
 import { useStoredThemeCard } from 'src/component/themes/cardBridge';
+import useTranslation from 'next-translate/useTranslation';
 const HostelCard = ({ hostel, className = '', showApply = true }: any) => {
+  const { t } = useTranslation('common');
     const { tenantUrl } = useTenantWebsite();
     const themeCard = useThemeCardStyle();
     const storedCard = useStoredThemeCard('hostel', hostel, hostel ? `/facilities/hostels/${hostel.slug || hostel.id}` : undefined, className);
@@ -34,7 +36,7 @@ const HostelCard = ({ hostel, className = '', showApply = true }: any) => {
         </div>
 
         {location && (<p className="text-xs text-slate-400 dark:text-slate-500 font-mono">
-            Campus Wing: {location}
+            {t("Campus Wing")}{":"}{' '}{location}
           </p>)}
 
         {description && (<p className="text-xs text-slate-600 dark:text-slate-400 font-normal line-clamp-2 leading-relaxed">
@@ -44,16 +46,13 @@ const HostelCard = ({ hostel, className = '', showApply = true }: any) => {
         <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
           <div>
             <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase font-mono">
-              Total Rooms
-            </span>
+              {t("Total Rooms")}</span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">
-              {total_room || 0} Rooms
-            </span>
+              {total_room || 0} {t("Rooms")}</span>
           </div>
           <div>
             <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase font-mono">
-              Available Seats
-            </span>
+              {t("Available Seats")}</span>
             <span className="font-semibold text-primary">
               {seatsLeft} / {total_seats || 0}
             </span>
@@ -63,11 +62,9 @@ const HostelCard = ({ hostel, className = '', showApply = true }: any) => {
 
       <div className="pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
         <Link href={targetUrl} className="flex-1 text-center px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary transition-colors">
-          Hall Details
-        </Link>
+          {t("Hall Details")}</Link>
         {showApply && (<Link href={applyUrl} className="flex-1 text-center px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-xs hover:shadow-md hover:shadow-primary/20 transition-all duration-200">
-            Apply Seat
-          </Link>)}
+            {t("Apply Seat")}</Link>)}
       </div>
     </motion.div>);
 };

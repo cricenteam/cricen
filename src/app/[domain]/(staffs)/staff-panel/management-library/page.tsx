@@ -2,7 +2,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 export default function ManagementLibraryPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [stats, setStats] = useState<any>(null);
     const [recentStudentCirc, setRecentStudentCirc] = useState<any>([]);
@@ -70,11 +72,9 @@ export default function ManagementLibraryPage() {
       <div className="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Library Management &amp; Executive Hub
-          </h1>
+            {t("Library Management & Executive Hub")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Central operational overview for campus library inventory, shelf rack capacities, circulation metrics, and quick desk access.
-          </p>
+            {t("Central operational overview for campus library inventory, shelf rack capacities, circulation metrics, and quick desk access.")}</p>
         </div>
         <button onClick={loadDashboardData} disabled={loading} className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors shadow-2xs self-start sm:self-auto cursor-pointer">
           {loading ? 'Refreshing...' : 'Refresh Statistics'}
@@ -87,147 +87,137 @@ export default function ManagementLibraryPage() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Catalog Titles</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Catalog Titles")}</p>
           <div className="text-lg font-semibold text-slate-900 dark:text-white font-mono mt-0.5">
             {stats ? stats.total_books : '—'}
           </div>
-          <span className="text-[10px] text-slate-500">Unique accessions</span>
+          <span className="text-[10px] text-slate-500">{t("Unique accessions")}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Total Copies</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Copies")}</p>
           <div className="text-lg font-semibold text-slate-900 dark:text-white font-mono mt-0.5">
             {stats ? stats.total_copies : '—'}
           </div>
-          <span className="text-[10px] text-slate-500">Physical volumes</span>
+          <span className="text-[10px] text-slate-500">{t("Physical volumes")}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Available on Shelf</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Available on Shelf")}</p>
           <div className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono mt-0.5">
             {stats ? stats.available_copies : '—'}
           </div>
-          <span className="text-[10px] text-secondary dark:text-secondary-light">Ready to borrow</span>
+          <span className="text-[10px] text-secondary dark:text-secondary-light">{t("Ready to borrow")}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Books Borrowed</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Books Borrowed")}</p>
           <div className="text-lg font-semibold text-primary dark:text-primary-light font-mono mt-0.5">
             {stats ? stats.borrowed_copies : '—'}
           </div>
-          <span className="text-[10px] text-primary dark:text-primary-light">Active loans</span>
+          <span className="text-[10px] text-primary dark:text-primary-light">{t("Active loans")}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Overdue Holds</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Overdue Holds")}</p>
           <div className="text-lg font-semibold text-primary dark:text-primary-light font-mono mt-0.5">
             {stats ? (Number(stats.student_overdue_issues || 0) + Number(stats.teacher_overdue_issues || 0)) : '—'}
           </div>
-          <span className="text-[10px] text-primary dark:text-primary-light">Past return deadline</span>
+          <span className="text-[10px] text-primary dark:text-primary-light">{t("Past return deadline")}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Shelf Racks</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Shelf Racks")}</p>
           <div className="text-lg font-semibold text-slate-900 dark:text-white font-mono mt-0.5">
             {stats ? stats.total_shelves || '—' : '—'}
           </div>
-          <span className="text-[10px] text-slate-500">Capacity: {stats?.total_shelf_capacity || 0}</span>
+          <span className="text-[10px] text-slate-500">{t("Capacity")}{":"}{' '}{stats?.total_shelf_capacity || 0}</span>
         </div>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs space-y-3">
         <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-          Dedicated Workstation Desks
-        </h2>
+          {t("Dedicated Workstation Desks")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <Link href={tenantUrl('/staff-panel/library-books')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
             <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
-              <span>Books &amp; Catalog</span>
+              <span>{t("Books & Catalog")}</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Add catalog titles, ISBN, barcodes, call numbers, and adjust stock copies.
-            </p>
+              {t("Add catalog titles, ISBN, barcodes, call numbers, and adjust stock copies.")}</p>
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-bookshelf')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
             <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
-              <span>Book Shelves &amp; Racks</span>
+              <span>{t("Book Shelves & Racks")}</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Manage physical shelf racks, room locations, capacities, and live occupancy bars.
-            </p>
+              {t("Manage physical shelf racks, room locations, capacities, and live occupancy bars.")}</p>
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-student-issue')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
             <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
-              <span>Student Issue Desk</span>
+              <span>{t("Student Issue Desk")}</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Autocomplete student checkouts, due date enforcement, and stock decrement.
-            </p>
+              {t("Autocomplete student checkouts, due date enforcement, and stock decrement.")}</p>
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-student-return')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
             <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
-              <span>Student Return Desk</span>
+              <span>{t("Student Return Desk")}</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Check in returned volumes, inspect physical condition, assess fines, restore stock.
-            </p>
+              {t("Check in returned volumes, inspect physical condition, assess fines, restore stock.")}</p>
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-teacher-issue')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
             <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
-              <span>Faculty Issue Desk</span>
+              <span>{t("Faculty Issue Desk")}</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Issue syllabus and reference books to faculty members with custom borrowing windows.
-            </p>
+              {t("Issue syllabus and reference books to faculty members with custom borrowing windows.")}</p>
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-teacher-return')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
             <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
-              <span>Faculty Return Desk</span>
+              <span>{t("Faculty Return Desk")}</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Process faculty check-ins and return logs, incrementing shelf inventory.
-            </p>
+              {t("Process faculty check-ins and return logs, incrementing shelf inventory.")}</p>
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-book-category')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
             <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
-              <span>Book Categories</span>
+              <span>{t("Book Categories")}</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Subject classifications, Dewey decimal sections, and genre taxonomies.
-            </p>
+              {t("Subject classifications, Dewey decimal sections, and genre taxonomies.")}</p>
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-book-writer')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-primary/40 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
             <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
-              <span>Writers &amp; Authors</span>
+              <span>{t("Writers & Authors")}</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Author registry, biographies, nationalities, and linked publication records.
-            </p>
+              {t("Author registry, biographies, nationalities, and linked publication records.")}</p>
           </Link>
 
           <Link href={tenantUrl('/staff-panel/library-books-publishers')} className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-primary/40 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block group">
             <div className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light flex items-center justify-between">
-              <span>Publishers &amp; Presses</span>
+              <span>{t("Publishers & Presses")}</span>
               <span className="text-[10px] font-mono text-slate-400">→</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Publisher directory, contacts, addresses, and publishing house catalogs.
-            </p>
+              {t("Publisher directory, contacts, addresses, and publishing house catalogs.")}</p>
           </Link>
         </div>
       </div>
@@ -236,8 +226,7 @@ export default function ManagementLibraryPage() {
         <div className="p-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
             <h3 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-              Circulation Ledger Activity
-            </h3>
+              {t("Circulation Ledger Activity")}</h3>
             <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded p-0.5 bg-slate-50 dark:bg-slate-800 text-xs">
               <button onClick={() => setActiveLedgerTab('student')} className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${activeLedgerTab === 'student'
             ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-medium shadow-2xs'
@@ -253,11 +242,11 @@ export default function ManagementLibraryPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <input type="text" placeholder="Search borrower, title, ISBN..." value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden"/>
+            <input type="text" placeholder={t("Search borrower, title, ISBN...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden"/>
             <select value={pageSize} onChange={(e: any) => setPageSize(Number(e.target.value))} className="text-xs px-2 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">
-              <option value={5}>5 / page</option>
-              <option value={10}>10 / page</option>
-              <option value={20}>20 / page</option>
+              <option value={5}>{t("5 / page")}</option>
+              <option value={10}>{t("10 / page")}</option>
+              <option value={20}>{t("20 / page")}</option>
             </select>
           </div>
         </div>
@@ -266,12 +255,12 @@ export default function ManagementLibraryPage() {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                <th className="py-2.5 px-3">Borrower</th>
-                <th className="py-2.5 px-3">Book Title</th>
-                <th className="py-2.5 px-3">Issue Date</th>
-                <th className="py-2.5 px-3">Due Date</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Return / Notes</th>
+                <th className="py-2.5 px-3">{t("Borrower")}</th>
+                <th className="py-2.5 px-3">{t("Book Title")}</th>
+                <th className="py-2.5 px-3">{t("Issue Date")}</th>
+                <th className="py-2.5 px-3">{t("Due Date")}</th>
+                <th className="py-2.5 px-3">{t("Status")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Return / Notes")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -283,8 +272,7 @@ export default function ManagementLibraryPage() {
                   </td>
                 </tr>) : paginatedRecords.length === 0 ? (<tr>
                   <td colSpan={6} className="py-8 text-center text-xs text-slate-500">
-                    No circulation activity records found.
-                  </td>
+                    {t("No circulation activity records found.")}</td>
                 </tr>) : (paginatedRecords.map((item: any) => {
             const isOverdue = item.computed_status === 'overdue';
             const isReturned = item.status === 'returned';
@@ -317,17 +305,14 @@ export default function ManagementLibraryPage() {
                       </td>
                       <td className="py-2.5 px-3">
                         {isReturned ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30">
-                            Returned
-                          </span>) : isOverdue ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/15 text-primary-dark dark:text-primary-light border border-primary/30">
-                            Overdue
-                          </span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                            Issued
-                          </span>)}
+                            {t("Returned")}</span>) : isOverdue ? (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/15 text-primary-dark dark:text-primary-light border border-primary/30">
+                            {t("Overdue")}</span>) : (<span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                            {t("Issued")}</span>)}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         {isReturned ? (<span className="text-[11px] text-secondary-dark dark:text-secondary-light font-mono">
                             {item.actual_return_date ? new Date(item.actual_return_date).toLocaleDateString('en-GB') : 'Restored'}
-                          </span>) : (<span className="text-slate-400 text-[11px]">Pending return</span>)}
+                          </span>) : (<span className="text-slate-400 text-[11px]">{t("Pending return")}</span>)}
                       </td>
                     </tr>);
         }))}
@@ -337,21 +322,18 @@ export default function ManagementLibraryPage() {
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3.5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-xs text-slate-500">
           <div>
-            Showing <span className="font-semibold text-slate-700 dark:text-slate-300">{totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1}</span> to{' '}
-            <span className="font-semibold text-slate-700 dark:text-slate-300">{Math.min(currentPage * pageSize, totalItems)}</span> of{' '}
-            <span className="font-semibold text-slate-700 dark:text-slate-300">{totalItems}</span> records
-          </div>
+            {t("Showing")}{' '}<span className="font-semibold text-slate-700 dark:text-slate-300">{totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1}</span> {t("to")}{' '}
+            <span className="font-semibold text-slate-700 dark:text-slate-300">{Math.min(currentPage * pageSize, totalItems)}</span> {t("of")}{' '}
+            <span className="font-semibold text-slate-700 dark:text-slate-300">{totalItems}</span> {t("records")}</div>
 
           <div className="flex items-center gap-1.5">
             <button onClick={() => setCurrentPage((p: any) => Math.max(1, p - 1))} disabled={currentPage <= 1} className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">
-              Previous
-            </button>
+              {t("Previous")}</button>
             <span className="px-2 font-medium text-slate-700 dark:text-slate-300">
-              Page {currentPage} of {totalPages}
+              {t("Page")}{' '}{currentPage} {t("of")}{' '}{totalPages}
             </span>
             <button onClick={() => setCurrentPage((p: any) => Math.min(totalPages, p + 1))} disabled={currentPage >= totalPages} className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">
-              Next
-            </button>
+              {t("Next")}</button>
           </div>
         </div>
       </div>

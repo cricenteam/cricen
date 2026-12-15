@@ -12,8 +12,10 @@ import {
   BiRightArrowAlt,
   BiStar,
 } from 'react-icons/bi';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function HomePromos() {
+  const { t } = useTranslation('common');
   const [promos, setPromos] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [copiedCode, setCopiedCode] = useState<string>('');
@@ -98,8 +100,7 @@ export default function HomePromos() {
                         {promo.discount_percentage}%
                       </span>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
-                        OFF
-                      </span>
+                        {t("OFF")}</span>
                     </div>
                   </div>
 
@@ -109,7 +110,7 @@ export default function HomePromos() {
                       {formattedDate && (
                         <span className="inline-flex items-center gap-1 text-[11px] text-white">
                           <BiTime className="text-xs" />
-                          <span>Valid through {formattedDate}</span>
+                          <span>{t("Valid through")}{' '}{formattedDate}</span>
                         </span>
                       )}
                     </div>
@@ -138,12 +139,12 @@ export default function HomePromos() {
                       {copiedCode === promo.code ? (
                         <>
                           <BiCheck className="text-primary text-sm" />
-                          <span className="text-primary">Copied</span>
+                          <span className="text-primary">{t("Copied")}</span>
                         </>
                       ) : (
                         <>
                           <BiCopy className="text-xs" />
-                          <span>Copy</span>
+                          <span>{t("Copy")}</span>
                         </>
                       )}
                     </button>
@@ -153,7 +154,7 @@ export default function HomePromos() {
                     href={`/packages?promo=${encodeURIComponent(promo.code)}`}
                     className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-secondary/20 cursor-pointer w-full sm:w-auto"
                   >
-                    <span>Claim Deal</span>
+                    <span>{t("Claim Deal")}</span>
                     <BiRightArrowAlt className="text-base" />
                   </Link>
                 </div>
@@ -169,7 +170,7 @@ export default function HomePromos() {
             type="button"
             onClick={handlePrev}
             className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white border border-slate-700 transition cursor-pointer z-20 shadow-md"
-            aria-label="Previous promo slide"
+            aria-label={t("Previous promo slide")}
           >
             <BiChevronLeft className="text-lg" />
           </button>
@@ -178,7 +179,7 @@ export default function HomePromos() {
             type="button"
             onClick={handleNext}
             className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white border border-slate-700 transition cursor-pointer z-20 shadow-md"
-            aria-label="Next promo slide"
+            aria-label={t("Next promo slide")}
           >
             <BiChevronRight className="text-lg" />
           </button>

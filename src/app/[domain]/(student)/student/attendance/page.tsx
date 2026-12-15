@@ -2,7 +2,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const AttendancePage = () => {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [data, setData] = useState<any>({ history: [], summary: null });
     const [loading, setLoading] = useState<any>(true);
@@ -111,11 +113,9 @@ const AttendancePage = () => {
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
         <div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            Attendance Records &amp; Logs
-          </h1>
+            {t("Attendance Records & Logs")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Monitor daily roll-call logs, course attendance percentages, and examination eligibility.
-          </p>
+            {t("Monitor daily roll-call logs, course attendance percentages, and examination eligibility.")}</p>
         </div>
         <div className="flex items-center gap-2">
           <span className={`px-2.5 py-1 text-xs font-medium rounded ${rate >= 75
@@ -158,28 +158,27 @@ const AttendancePage = () => {
           {activeTab === 'logs' && (<div className="flex items-center gap-2">
               <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="px-2.5 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
               <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="px-2.5 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer">
-                <option value="all">All Statuses</option>
-                <option value="present">Present</option>
-                <option value="late">Late</option>
-                <option value="absent">Absent</option>
-                <option value="leave">Leave</option>
+                <option value="all">{t("All Statuses")}</option>
+                <option value="present">{t("Present")}</option>
+                <option value="late">{t("Late")}</option>
+                <option value="absent">{t("Absent")}</option>
+                <option value="leave">{t("Leave")}</option>
               </select>
             </div>)}
         </div>
 
         {activeTab === 'logs' && (<div>
             {filteredHistory.length === 0 ? (<div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded">
-                No attendance logs found matching filters.
-              </div>) : (<div className="overflow-x-auto">
+                {t("No attendance logs found matching filters.")}</div>) : (<div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
-                      <th className="py-2.5 px-3 font-medium">Date</th>
-                      <th className="py-2.5 px-3 font-medium">Session / Subject</th>
-                      <th className="py-2.5 px-3 font-medium">Check-In</th>
-                      <th className="py-2.5 px-3 font-medium">Check-Out</th>
-                      <th className="py-2.5 px-3 font-medium text-center">Status</th>
-                      <th className="py-2.5 px-3 font-medium">Remarks</th>
+                      <th className="py-2.5 px-3 font-medium">{t("Date")}</th>
+                      <th className="py-2.5 px-3 font-medium">{t("Session / Subject")}</th>
+                      <th className="py-2.5 px-3 font-medium">{t("Check-In")}</th>
+                      <th className="py-2.5 px-3 font-medium">{t("Check-Out")}</th>
+                      <th className="py-2.5 px-3 font-medium text-center">{t("Status")}</th>
+                      <th className="py-2.5 px-3 font-medium">{t("Remarks")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -204,12 +203,9 @@ const AttendancePage = () => {
                           </td>
                           <td className="py-2.5 px-3 text-center">
                             {isPresent ? (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-                                Present
-                              </span>) : isLate ? (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">
-                                Late
-                              </span>) : isAbsent ? (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800">
-                                Absent
-                              </span>) : (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                                {t("Present")}</span>) : isLate ? (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">
+                                {t("Late")}</span>) : isAbsent ? (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800">
+                                {t("Absent")}</span>) : (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
                                 {row.status || 'Logged'}
                               </span>)}
                           </td>
@@ -227,12 +223,12 @@ const AttendancePage = () => {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
-                  <th className="py-2.5 px-3 font-medium">Subject Name</th>
-                  <th className="py-2.5 px-3 font-medium">Total Held</th>
-                  <th className="py-2.5 px-3 font-medium">Attended</th>
-                  <th className="py-2.5 px-3 font-medium">Absences</th>
-                  <th className="py-2.5 px-3 font-medium">Rate</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Eligibility</th>
+                  <th className="py-2.5 px-3 font-medium">{t("Subject Name")}</th>
+                  <th className="py-2.5 px-3 font-medium">{t("Total Held")}</th>
+                  <th className="py-2.5 px-3 font-medium">{t("Attended")}</th>
+                  <th className="py-2.5 px-3 font-medium">{t("Absences")}</th>
+                  <th className="py-2.5 px-3 font-medium">{t("Rate")}</th>
+                  <th className="py-2.5 px-3 font-medium text-right">{t("Eligibility")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -247,10 +243,8 @@ const AttendancePage = () => {
                     <td className="py-2.5 px-3 font-mono font-medium text-slate-900 dark:text-white">{sub.rate}%</td>
                     <td className="py-2.5 px-3 text-right">
                       {sub.isEligible ? (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-                          Eligible
-                        </span>) : (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800">
-                          Ineligible
-                        </span>)}
+                          {t("Eligible")}</span>) : (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800">
+                          {t("Ineligible")}</span>)}
                     </td>
                   </tr>))}
               </tbody>

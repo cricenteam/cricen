@@ -3,8 +3,10 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { FiCheckCircle, FiAlertCircle, FiVideo, FiShield, FiRefreshCw } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StaffZoomSettingsPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -116,11 +118,9 @@ export default function StaffZoomSettingsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <FiVideo className="text-primary" /> Institutional Zoom Integration
-          </h1>
+            <FiVideo className="text-primary" /> {t("Institutional Zoom Integration")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Configure encrypted Zoom Server-to-Server OAuth credentials so teachers can create and launch live classes inside classrooms and courses.
-          </p>
+            {t("Configure encrypted Zoom Server-to-Server OAuth credentials so teachers can create and launch live classes inside classrooms and courses.")}</p>
         </div>
         {settings && (
           <div className="flex items-center gap-2">
@@ -162,13 +162,12 @@ export default function StaffZoomSettingsPage() {
       <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 text-xs">
         <FiShield className="text-primary text-base shrink-0 mt-0.5" />
         <div className="space-y-1 text-slate-600 dark:text-slate-300">
-          <p className="font-semibold text-slate-900 dark:text-white">Zoom Marketplace Server-to-Server OAuth App</p>
+          <p className="font-semibold text-slate-900 dark:text-white">{t("Zoom Marketplace Server-to-Server OAuth App")}</p>
           <p>
-            Create a Server-to-Server OAuth app in the Zoom App Marketplace with scopes <code className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">meeting:write:admin</code> and <code className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">user:read:admin</code>. Secrets are encrypted at rest and never returned in full.
-          </p>
+            {t("Create a Server-to-Server OAuth app in the Zoom App Marketplace with scopes")}{' '}<code className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">meeting:write:admin</code> {t("and")}{' '}<code className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">user:read:admin</code>{". "}{t("Secrets are encrypted at rest and never returned in full")}{"."}</p>
           {settings?.last_verified_at && (
             <p className="text-[11px] text-secondary-dark dark:text-secondary-light">
-              Last verified: {new Date(settings.last_verified_at).toLocaleString()}
+              {t("Last verified")}{":"}{' '}{new Date(settings.last_verified_at).toLocaleString()}
             </p>
           )}
         </div>
@@ -181,8 +180,7 @@ export default function StaffZoomSettingsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Account Display Name *
-            </label>
+              {t("Account Display Name")}{" *"}</label>
             <input
               type="text"
               required
@@ -195,12 +193,11 @@ export default function StaffZoomSettingsPage() {
 
           <div>
             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Zoom Account Email
-            </label>
+              {t("Zoom Account Email")}</label>
             <input
               type="email"
               disabled={!canWrite}
-              placeholder="zoom-admin@institution.edu"
+              placeholder={t("zoom-admin@institution.edu")}
               value={formData.account_email}
               onChange={(e) => setFormData({ ...formData, account_email: e.target.value })}
               className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
@@ -209,13 +206,12 @@ export default function StaffZoomSettingsPage() {
 
           <div>
             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Zoom Account ID *
-            </label>
+              {t("Zoom Account ID")}{" *"}</label>
             <input
               type="text"
               required
               disabled={!canWrite}
-              placeholder="Account ID from Zoom Marketplace"
+              placeholder={t("Account ID from Zoom Marketplace")}
               value={formData.zoom_account_id}
               onChange={(e) => setFormData({ ...formData, zoom_account_id: e.target.value })}
               className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
@@ -238,13 +234,12 @@ export default function StaffZoomSettingsPage() {
 
           <div>
             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              OAuth Client ID *
-            </label>
+              {t("OAuth Client ID")}{" *"}</label>
             <input
               type="text"
               required
               disabled={!canWrite}
-              placeholder="Client ID"
+              placeholder={t("Client ID")}
               value={formData.client_id}
               onChange={(e) => setFormData({ ...formData, client_id: e.target.value })}
               className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
@@ -253,13 +248,13 @@ export default function StaffZoomSettingsPage() {
 
           <div>
             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              OAuth Client Secret * {settings?.has_client_secret ? '(Leave masked to keep existing)' : ''}
+              {t("OAuth Client Secret")}{" *"}{' '}{settings?.has_client_secret ? '(Leave masked to keep existing)' : ''}
             </label>
             <input
               type="password"
               required={!settings?.has_client_secret}
               disabled={!canWrite}
-              placeholder="Enter Client Secret"
+              placeholder={t("Enter Client Secret")}
               value={formData.client_secret}
               onChange={(e) => setFormData({ ...formData, client_secret: e.target.value })}
               className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
@@ -273,7 +268,7 @@ export default function StaffZoomSettingsPage() {
             <input
               type="text"
               disabled={!canWrite}
-              placeholder="Optional SDK Client Key"
+              placeholder={t("Optional SDK Client Key")}
               value={formData.sdk_key}
               onChange={(e) => setFormData({ ...formData, sdk_key: e.target.value })}
               className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
@@ -287,7 +282,7 @@ export default function StaffZoomSettingsPage() {
             <input
               type="password"
               disabled={!canWrite}
-              placeholder="Optional SDK Secret"
+              placeholder={t("Optional SDK Secret")}
               value={formData.sdk_secret}
               onChange={(e) => setFormData({ ...formData, sdk_secret: e.target.value })}
               className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
@@ -304,8 +299,7 @@ export default function StaffZoomSettingsPage() {
               onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
               className="rounded accent-primary"
             />
-            Enable Institutional Zoom Live Classes for Teachers
-          </label>
+            {t("Enable Institutional Zoom Live Classes for Teachers")}</label>
 
           {canWrite && (
             <button

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import { SITE_NAME } from 'src/lib/database/secret';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 
 const formatDateTime = (val: any) => {
     if (!val) return '-';
@@ -63,6 +64,7 @@ const statusClass = (status: any) => {
 };
 
 export default function DeveloperConsolePage() {
+  const { t: __t } = useTranslation('common');
     const { user: contextUser } = useContext<any>(Context) || {};
     const [developer, setDeveloper] = useState<any>(contextUser || null);
     const [sessions, setSessions] = useState<any[]>([]);
@@ -110,14 +112,12 @@ export default function DeveloperConsolePage() {
     if (!activeDev) {
         return (
             <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center space-y-3 text-xs">
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Session Unavailable</h2>
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{__t("Session Unavailable")}</h2>
                 <p className="text-slate-500 font-normal">
-                    Unable to locate active developer credentials. Please login to continue.
-                </p>
+                    {__t("Unable to locate active developer credentials. Please login to continue.")}</p>
                 <div>
                     <Link href="/developer-auth/login" className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors">
-                        Go to Login
-                    </Link>
+                        {__t("Go to Login")}</Link>
                 </div>
             </div>
         );
@@ -144,19 +144,17 @@ export default function DeveloperConsolePage() {
                             </span>
                             {isVerified && (
                                 <span className="text-[10px] font-medium px-2 py-0.5 rounded border bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700">
-                                    Verified
-                                </span>
+                                    {__t("Verified")}</span>
                             )}
                             <span className="text-[10px] font-medium px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">
-                                2FA: {twoFactorEnabled ? 'Enabled' : 'Disabled'}
+                                {__t("2FA")}{":"}{' '}{twoFactorEnabled ? 'Enabled' : 'Disabled'}
                             </span>
                         </div>
                         <h1 className="text-base font-semibold text-slate-900 dark:text-white mt-1">
                             {activeDev.name || 'Developer Console'}
                         </h1>
                         <p className="text-xs text-slate-500 font-normal">
-                            {SITE_NAME} Developer Workspace
-                        </p>
+                            {SITE_NAME} {__t("Developer Workspace")}</p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -169,31 +167,29 @@ export default function DeveloperConsolePage() {
                             {refreshing ? 'Refreshing...' : 'Refresh'}
                         </button>
                         <Link href="/developer/profile" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors">
-                            My Profile
-                        </Link>
+                            {__t("My Profile")}</Link>
                         <Link href="/developer/settings" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors">
-                            Settings
-                        </Link>
+                            {__t("Settings")}</Link>
                     </div>
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                     <div>
-                        <div className="text-[10px] uppercase text-slate-400 dark:text-slate-500 font-medium">Email</div>
+                        <div className="text-[10px] uppercase text-slate-400 dark:text-slate-500 font-medium">{__t("Email")}</div>
                         <div className="font-medium text-slate-800 dark:text-slate-200 truncate">{activeDev.email || '-'}</div>
                     </div>
                     <div>
-                        <div className="text-[10px] uppercase text-slate-400 dark:text-slate-500 font-medium">Phone</div>
+                        <div className="text-[10px] uppercase text-slate-400 dark:text-slate-500 font-medium">{__t("Phone")}</div>
                         <div className="font-medium text-slate-800 dark:text-slate-200">{activeDev.phone || '-'}</div>
                     </div>
                     <div>
-                        <div className="text-[10px] uppercase text-slate-400 dark:text-slate-500 font-medium">Account ID &amp; Joined</div>
+                        <div className="text-[10px] uppercase text-slate-400 dark:text-slate-500 font-medium">{__t("Account ID & Joined")}</div>
                         <div className="font-mono text-slate-700 dark:text-slate-300">
-                            #{activeDev.id} &bull; {formatDate(activeDev.created_at || activeDev.createdAt)}
+                            #{activeDev.id} {__t("&bull")}{";"}{' '}{formatDate(activeDev.created_at || activeDev.createdAt)}
                         </div>
                     </div>
                     <div>
-                        <div className="text-[10px] uppercase text-slate-400 dark:text-slate-500 font-medium">Last Login</div>
+                        <div className="text-[10px] uppercase text-slate-400 dark:text-slate-500 font-medium">{__t("Last Login")}</div>
                         <div className="font-normal text-slate-700 dark:text-slate-300">
                             {formatDateTime(activeDev.last_login_at)}
                         </div>
@@ -209,24 +205,24 @@ export default function DeveloperConsolePage() {
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 space-y-1">
-                    <div className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500">Assigned Tasks</div>
-                    <div className="text-base font-semibold text-slate-900 dark:text-white">{openTasksCount} Open</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{tasks.length} total records</div>
+                    <div className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500">{__t("Assigned Tasks")}</div>
+                    <div className="text-base font-semibold text-slate-900 dark:text-white">{openTasksCount} {__t("Open")}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{tasks.length} {__t("total records")}</div>
                 </div>
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 space-y-1">
-                    <div className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500">Internal Pending Chats</div>
-                    <div className="text-base font-semibold text-slate-900 dark:text-white">{pendingChats.length} Threads</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{totalUnreadChats} unread messages</div>
+                    <div className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500">{__t("Internal Pending Chats")}</div>
+                    <div className="text-base font-semibold text-slate-900 dark:text-white">{pendingChats.length} {__t("Threads")}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{totalUnreadChats} {__t("unread messages")}</div>
                 </div>
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 space-y-1">
-                    <div className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500">Active Notices</div>
-                    <div className="text-base font-semibold text-slate-900 dark:text-white">{notices.length} Notices</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">Team announcements</div>
+                    <div className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500">{__t("Active Notices")}</div>
+                    <div className="text-base font-semibold text-slate-900 dark:text-white">{notices.length} {__t("Notices")}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{__t("Team announcements")}</div>
                 </div>
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 space-y-1">
-                    <div className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500">Active Login Sessions</div>
-                    <div className="text-base font-semibold text-slate-900 dark:text-white">{sessions.length} Active</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{loginActivities.length} recent login events</div>
+                    <div className="text-[10px] uppercase font-medium text-slate-400 dark:text-slate-500">{__t("Active Login Sessions")}</div>
+                    <div className="text-base font-semibold text-slate-900 dark:text-white">{sessions.length} {__t("Active")}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{loginActivities.length} {__t("recent login events")}</div>
                 </div>
             </div>
 
@@ -234,16 +230,15 @@ export default function DeveloperConsolePage() {
                 <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden">
                     <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                         <div>
-                            <h2 className="text-xs font-semibold text-slate-900 dark:text-white">Tasks</h2>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400">Developer assignments &amp; sprint tasks</p>
+                            <h2 className="text-xs font-semibold text-slate-900 dark:text-white">{__t("Tasks")}</h2>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">{__t("Developer assignments & sprint tasks")}</p>
                         </div>
                         <Link href="/developer/tasks" className="text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:underline">
-                            Open Tasks &rarr;
-                        </Link>
+                            {__t("Open Tasks")}{" →"}</Link>
                     </div>
                     <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-80 overflow-y-auto">
                         {tasks.length === 0 ? (
-                            <div className="p-6 text-center text-slate-500">No tasks assigned.</div>
+                            <div className="p-6 text-center text-slate-500">{__t("No tasks assigned.")}</div>
                         ) : (
                             tasks.map((task: any) => (
                                 <div key={`task-${task.id}`} className="p-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 space-y-1.5">
@@ -262,7 +257,7 @@ export default function DeveloperConsolePage() {
                                         <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">{task.description}</p>
                                     )}
                                     <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 dark:text-slate-500">
-                                        <span>Assignee: {task.assignee_name || 'Unassigned'}</span>
+                                        <span>{__t("Assignee")}{":"}{' '}{task.assignee_name || 'Unassigned'}</span>
                                         <span>{task.due_date ? `Due: ${formatDate(task.due_date)}` : formatDateTime(task.updated_at || task.created_at)}</span>
                                     </div>
                                 </div>
@@ -274,16 +269,15 @@ export default function DeveloperConsolePage() {
                 <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden">
                     <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                         <div>
-                            <h2 className="text-xs font-semibold text-slate-900 dark:text-white">Internal Pending Chats</h2>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400">Unread messages &amp; threads awaiting reply</p>
+                            <h2 className="text-xs font-semibold text-slate-900 dark:text-white">{__t("Internal Pending Chats")}</h2>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">{__t("Unread messages & threads awaiting reply")}</p>
                         </div>
                         <Link href="/developer/chats" className="text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:underline">
-                            Open Chats &rarr;
-                        </Link>
+                            {__t("Open Chats")}{" →"}</Link>
                     </div>
                     <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-80 overflow-y-auto">
                         {pendingChats.length === 0 ? (
-                            <div className="p-6 text-center text-slate-500">No pending internal chats.</div>
+                            <div className="p-6 text-center text-slate-500">{__t("No pending internal chats.")}</div>
                         ) : (
                             pendingChats.map((chat: any) => {
                                 const others = Array.isArray(chat.participants)
@@ -322,16 +316,15 @@ export default function DeveloperConsolePage() {
                 <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden">
                     <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                         <div>
-                            <h2 className="text-xs font-semibold text-slate-900 dark:text-white">Notices</h2>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400">Company &amp; engineering notice board</p>
+                            <h2 className="text-xs font-semibold text-slate-900 dark:text-white">{__t("Notices")}</h2>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">{__t("Company & engineering notice board")}</p>
                         </div>
                         <Link href="/developer/notice-board" className="text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:underline">
-                            Noticeboard &rarr;
-                        </Link>
+                            {__t("Noticeboard")}{" →"}</Link>
                     </div>
                     <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-80 overflow-y-auto">
                         {notices.length === 0 ? (
-                            <div className="p-6 text-center text-slate-500">No active notices posted.</div>
+                            <div className="p-6 text-center text-slate-500">{__t("No active notices posted.")}</div>
                         ) : (
                             notices.map((notice: any) => (
                                 <div key={`notice-${notice.id}`} className="p-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 space-y-1.5">
@@ -340,8 +333,7 @@ export default function DeveloperConsolePage() {
                                         <div className="flex items-center gap-1 shrink-0">
                                             {notice.is_pinned && (
                                                 <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-slate-900 text-white border-slate-900 dark:bg-slate-100 dark:text-slate-900">
-                                                    Pinned
-                                                </span>
+                                                    {__t("Pinned")}</span>
                                             )}
                                             <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border uppercase ${priorityClass(notice.priority)}`}>
                                                 {notice.priority || 'NORMAL'}
@@ -352,7 +344,7 @@ export default function DeveloperConsolePage() {
                                         {notice.content}
                                     </p>
                                     <div className="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500">
-                                        <span>{notice.category || 'GENERAL'} &bull; By {notice.creator_name || 'System'}</span>
+                                        <span>{notice.category || 'GENERAL'} {__t("&bull; By")}{' '}{notice.creator_name || 'System'}</span>
                                         <span>{formatDateTime(notice.created_at)}</span>
                                     </div>
                                 </div>
@@ -364,24 +356,23 @@ export default function DeveloperConsolePage() {
                 <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden">
                     <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                         <div>
-                            <h2 className="text-xs font-semibold text-slate-900 dark:text-white">Activity Log</h2>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400">Recent tasks, notices, and security activity</p>
+                            <h2 className="text-xs font-semibold text-slate-900 dark:text-white">{__t("Activity Log")}</h2>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">{__t("Recent tasks, notices, and security activity")}</p>
                         </div>
                         <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
-                            {activityLogs.length} events
-                        </span>
+                            {activityLogs.length} {__t("events")}</span>
                     </div>
                     <div className="max-h-80 overflow-y-auto">
                         {activityLogs.length === 0 ? (
-                            <div className="p-6 text-center text-slate-500">No developer activity recorded yet.</div>
+                            <div className="p-6 text-center text-slate-500">{__t("No developer activity recorded yet.")}</div>
                         ) : (
                             <table className="w-full text-left border-collapse">
                                 <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-medium text-slate-500 dark:text-slate-400">
                                     <tr>
-                                        <th className="py-2 px-3">Action</th>
-                                        <th className="py-2 px-3">Module</th>
-                                        <th className="py-2 px-3">Done By</th>
-                                        <th className="py-2 px-3 text-right">Time</th>
+                                        <th className="py-2 px-3">{__t("Action")}</th>
+                                        <th className="py-2 px-3">{__t("Module")}</th>
+                                        <th className="py-2 px-3">{__t("Done By")}</th>
+                                        <th className="py-2 px-3 text-right">{__t("Time")}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
@@ -413,12 +404,11 @@ export default function DeveloperConsolePage() {
             <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden">
                 <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                     <div>
-                        <h2 className="text-xs font-semibold text-slate-900 dark:text-white">Login Data &amp; Active Sessions</h2>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">Active authentication tokens and recent sign-in history</p>
+                        <h2 className="text-xs font-semibold text-slate-900 dark:text-white">{__t("Login Data & Active Sessions")}</h2>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">{__t("Active authentication tokens and recent sign-in history")}</p>
                     </div>
                     <Link href="/developer/profile" className="text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:underline">
-                        Manage Sessions &rarr;
-                    </Link>
+                        {__t("Manage Sessions")}{" →"}</Link>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
@@ -427,27 +417,26 @@ export default function DeveloperConsolePage() {
                             Active Sessions ({sessions.length})
                         </div>
                         {sessions.length === 0 ? (
-                            <div className="py-4 text-slate-500">No active sessions found.</div>
+                            <div className="py-4 text-slate-500">{__t("No active sessions found.")}</div>
                         ) : (
                             <div className="space-y-2 max-h-64 overflow-y-auto">
                                 {sessions.map((sess: any) => (
                                     <div key={`sess-${sess.id}`} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 space-y-1">
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="font-mono text-[11px] text-slate-800 dark:text-slate-200">
-                                                IP: {sess.ip_address || 'Unknown'}
+                                                {__t("IP")}{":"}{' '}{sess.ip_address || 'Unknown'}
                                             </span>
                                             {sess.is_current && (
                                                 <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary">
-                                                    Current Session
-                                                </span>
+                                                    {__t("Current Session")}</span>
                                             )}
                                         </div>
                                         <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                                             {sess.user_agent || 'Unknown device'}
                                         </div>
                                         <div className="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-                                            <span>Active: {formatDateTime(sess.last_active_at || sess.created_at)}</span>
-                                            <span>Expires: {formatDate(sess.expires_at)}</span>
+                                            <span>{__t("Active")}{":"}{' '}{formatDateTime(sess.last_active_at || sess.created_at)}</span>
+                                            <span>{__t("Expires")}{":"}{' '}{formatDate(sess.expires_at)}</span>
                                         </div>
                                     </div>
                                 ))}
@@ -460,16 +449,16 @@ export default function DeveloperConsolePage() {
                             Login History ({loginActivities.length})
                         </div>
                         {loginActivities.length === 0 ? (
-                            <div className="py-4 text-slate-500">No recent login attempts recorded.</div>
+                            <div className="py-4 text-slate-500">{__t("No recent login attempts recorded.")}</div>
                         ) : (
                             <div className="overflow-x-auto max-h-64 overflow-y-auto">
                                 <table className="w-full text-left border-collapse">
                                     <thead>
                                         <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-medium text-slate-500">
-                                            <th className="py-1.5 pr-2">Status</th>
-                                            <th className="py-1.5 px-2">IP Address</th>
-                                            <th className="py-1.5 px-2">Reason / Agent</th>
-                                            <th className="py-1.5 pl-2 text-right">Time</th>
+                                            <th className="py-1.5 pr-2">{__t("Status")}</th>
+                                            <th className="py-1.5 px-2">{__t("IP Address")}</th>
+                                            <th className="py-1.5 px-2">{__t("Reason / Agent")}</th>
+                                            <th className="py-1.5 pl-2 text-right">{__t("Time")}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">

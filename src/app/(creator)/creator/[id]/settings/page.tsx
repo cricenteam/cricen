@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCreator } from '../layout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 function parseUserAgent(ua: any) {
     if (!ua || ua === 'Unknown')
         return { browser: 'Browser', os: 'Device', label: 'Web Browser' };
@@ -50,6 +51,7 @@ function formatDate(isoStr: any) {
     }
 }
 export default function CreatorSettingsPage() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const { creator, creatorId, refetch } = useCreator();
     const [currentPassword, setCurrentPassword] = useState<any>('');
@@ -242,10 +244,9 @@ export default function CreatorSettingsPage() {
     const otherSessionsCount = sessionsList.filter((s: any) => !s.isCurrent && !s.is_current).length;
     return (<div className="w-full space-y-4 text-xs text-slate-800">
       <div className="bg-white border border-slate-200 rounded p-4">
-        <h1 className="text-base font-semibold text-slate-900">Security & Login Sessions</h1>
+        <h1 className="text-base font-semibold text-slate-900">{t("Security & Login Sessions")}</h1>
         <p className="text-slate-500 text-xs mt-0.5">
-          Manage your account credentials, active device logins, and two-factor protection.
-        </p>
+          {t("Manage your account credentials, active device logins, and two-factor protection.")}</p>
       </div>
 
       {sessionMsg && (<div className="p-3 rounded bg-primary/10 border border-primary/20 text-primary font-medium">
@@ -258,10 +259,9 @@ export default function CreatorSettingsPage() {
       <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Active Devices & Sessions</h2>
+            <h2 className="text-sm font-semibold text-slate-900">{t("Active Devices & Sessions")}</h2>
             <p className="text-[11px] text-slate-500">
-              Verified active login sessions in your database.
-            </p>
+              {t("Verified active login sessions in your database.")}</p>
           </div>
 
           {otherSessionsCount > 0 && (confirmRevokeAll ? (<div className="inline-flex items-center gap-1.5">
@@ -269,22 +269,21 @@ export default function CreatorSettingsPage() {
                 {revokingAll ? 'Logging Out...' : `Confirm Sign Out (${otherSessionsCount})`}
               </button>
               <button type="button" onClick={() => setConfirmRevokeAll(false)} className="px-2 py-1 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 font-medium cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
             </div>) : (<button type="button" onClick={() => setConfirmRevokeAll(true)} className="px-2.5 py-1 rounded border border-secondary/30 text-secondary hover:bg-secondary/10 font-medium cursor-pointer">
               {`Log Out Other Devices (${otherSessionsCount})`}
             </button>))}
         </div>
 
-        {loadingSessions ? (<LoadingScreen fullScreen={false} size="sm" label="Checking device sessions..."/>) : sessionsList.length === 0 ? (<div className="py-6 text-center text-slate-400">No active login sessions recorded.</div>) : (<div className="overflow-x-auto">
+        {loadingSessions ? (<LoadingScreen fullScreen={false} size="sm" label="Checking device sessions..."/>) : sessionsList.length === 0 ? (<div className="py-6 text-center text-slate-400">{t("No active login sessions recorded.")}</div>) : (<div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-semibold">
-                  <th className="pb-2">Device & Browser</th>
-                  <th className="pb-2">IP Address</th>
-                  <th className="pb-2">Last Active</th>
-                  <th className="pb-2">Expires</th>
-                  <th className="pb-2 text-right">Action</th>
+                  <th className="pb-2">{t("Device & Browser")}</th>
+                  <th className="pb-2">{t("IP Address")}</th>
+                  <th className="pb-2">{t("Last Active")}</th>
+                  <th className="pb-2">{t("Expires")}</th>
+                  <th className="pb-2 text-right">{t("Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
@@ -296,8 +295,7 @@ export default function CreatorSettingsPage() {
                       <td className="py-2.5 font-medium text-slate-900">
                         {ua.label}
                         {isCurrent && (<span className="ml-2 text-[9px] font-medium px-1.5 py-0.2 rounded border bg-primary/10 text-primary border-primary/20">
-                            Current Device
-                          </span>)}
+                            {t("Current Device")}</span>)}
                       </td>
                       <td className="py-2.5 font-mono text-slate-500 text-[11px]">
                         {s.ip_address || '127.0.0.1'}
@@ -314,8 +312,7 @@ export default function CreatorSettingsPage() {
                               {isRevokingThis ? 'Revoking...' : 'Confirm'}
                             </button>
                             <button type="button" onClick={() => setConfirmSessionId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 text-[10px] cursor-pointer">
-                              Cancel
-                            </button>
+                              {t("Cancel")}</button>
                           </span>) : (<button type="button" disabled={isRevokingThis} onClick={() => setConfirmSessionId(s.id)} className="text-secondary hover:underline font-medium cursor-pointer disabled:opacity-50">
                             {isCurrent ? 'Sign Out' : 'Revoke'}
                           </button>)}
@@ -329,7 +326,7 @@ export default function CreatorSettingsPage() {
 
       <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
         <div className="border-b border-slate-100 pb-2">
-          <h2 className="text-sm font-semibold text-slate-900">Change Password</h2>
+          <h2 className="text-sm font-semibold text-slate-900">{t("Change Password")}</h2>
         </div>
 
         {passMsg && (<div className="p-2.5 rounded bg-primary/10 border border-primary/20 text-primary font-medium">
@@ -342,22 +339,19 @@ export default function CreatorSettingsPage() {
         <form onSubmit={handleChangePassword} className="space-y-3">
           <div>
             <label className="block text-[11px] font-medium text-slate-700 mb-1">
-              Current Password *
-            </label>
+              {t("Current Password")}{" *"}</label>
             <input type="password" required value={currentPassword} onChange={(e: any) => setCurrentPassword(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-[11px] font-medium text-slate-700 mb-1">
-                New Password *
-              </label>
+                {t("New Password")}{" *"}</label>
               <input type="password" required minLength={6} value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
             </div>
             <div>
               <label className="block text-[11px] font-medium text-slate-700 mb-1">
-                Confirm New Password *
-              </label>
+                {t("Confirm New Password")}{" *"}</label>
               <input type="password" required minLength={6} value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
             </div>
           </div>
@@ -373,10 +367,9 @@ export default function CreatorSettingsPage() {
       <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
         <div className="border-b border-slate-100 pb-2 flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Two-Factor Authentication</h2>
+            <h2 className="text-sm font-semibold text-slate-900">{t("Two-Factor Authentication")}</h2>
             <p className="text-[11px] text-slate-500">
-              Require a secondary verification code when logging in.
-            </p>
+              {t("Require a secondary verification code when logging in.")}</p>
           </div>
 
           <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border ${twoFactor

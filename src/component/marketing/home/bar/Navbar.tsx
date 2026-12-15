@@ -70,7 +70,7 @@ export default function HomeNavbar() {
 
 
 
-        <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden flex items-center justify-center p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-2xl transition-colors cursor-pointer" aria-label="Open navigation menu">
+        <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden flex items-center justify-center p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-2xl transition-colors cursor-pointer" aria-label={t("Open navigation menu")}>
           <BiMenu />
         </button>
       </div>

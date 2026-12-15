@@ -4,7 +4,9 @@ import { useSearchParams } from 'next/navigation';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 export default function StudentHostelsPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const searchParams = useSearchParams();
     const initialHallId = searchParams.get('hall_id') || '';
@@ -84,11 +86,9 @@ export default function StudentHostelsPage() {
         <div>
 
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
-            Hostel &amp; Hall Accommodation
-          </h1>
+            {t("Hostel & Hall Accommodation")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            View active hostel room allocations, room details, explore available halls, or submit seat assignment requests.
-          </p>
+            {t("View active hostel room allocations, room details, explore available halls, or submit seat assignment requests.")}</p>
         </div>
       </div>
 
@@ -97,58 +97,51 @@ export default function StudentHostelsPage() {
           {isAllocated && activeAllocation ? (<div className="space-y-3">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                 <span className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-                  Active Seat Allocation
-                </span>
+                  {t("Active Seat Allocation")}</span>
                 <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-                  Allocated
-                </span>
+                  {t("Allocated")}</span>
               </div>
 
               <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 rounded-md p-3 space-y-2">
                 <div>
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hostel Hall</div>
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("Hostel Hall")}</div>
                   <div className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">{activeAllocation.hostel_name}</div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200 dark:border-slate-700">
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400 text-[11px] block">Seat Code:</span>
+                    <span className="text-slate-500 dark:text-slate-400 text-[11px] block">{t("Seat Code")}{":"}</span>
                     <span className="font-semibold text-primary font-mono">{activeAllocation.seat_code || activeAllocation.seat_number}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400 text-[11px] block">Location:</span>
-                    <span className="font-medium text-slate-800 dark:text-slate-200">Floor {activeAllocation.floor_number || 1}, Room {activeAllocation.room_number}</span>
+                    <span className="text-slate-500 dark:text-slate-400 text-[11px] block">{t("Location")}{":"}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{t("Floor")}{' '}{activeAllocation.floor_number || 1}{", "}{t("Room")}{' '}{activeAllocation.room_number}</span>
                   </div>
                 </div>
 
                 <div className="text-xs text-slate-700 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-700 font-medium">
-                  Monthly Fee: <strong className="font-mono text-slate-900 dark:text-white font-semibold">৳{activeAllocation.monthly_fee || 0}</strong>/month
-                </div>
+                  {t("Monthly Fee")}{":"}{' '}<strong className="font-mono text-slate-900 dark:text-white font-semibold">৳{activeAllocation.monthly_fee || 0}</strong>{"/"}{t("month")}</div>
               </div>
 
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                You currently hold an active seat assignment. New seat applications are restricted while holding an active seat.
-              </p>
+                {t("You currently hold an active seat assignment. New seat applications are restricted while holding an active seat.")}</p>
             </div>) : (<div className="space-y-3">
               <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-2">
-                Apply for Hostel Allocation
-              </h2>
+                {t("Apply for Hostel Allocation")}</h2>
 
               {hasPendingApp ? (<div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-md p-3 text-xs text-amber-900 dark:text-amber-200 space-y-1">
-                  <p className="font-semibold">Application Under Review</p>
+                  <p className="font-semibold">{t("Application Under Review")}</p>
                   <p className="text-[11px] leading-relaxed">
-                    Your hostel application has been submitted and is currently being reviewed by hall administration. You will be notified once processed.
-                  </p>
+                    {t("Your hostel application has been submitted and is currently being reviewed by hall administration. You will be notified once processed.")}</p>
                 </div>) : (<form onSubmit={handleApplySubmit} className="space-y-3">
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Preferred Hall</label>
+                      <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Preferred Hall")}</label>
                       {studentGender && (<span className="text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-0.2 rounded border border-primary/20">
-                          {studentGender} Halls
-                        </span>)}
+                          {studentGender} {t("Halls")}</span>)}
                     </div>
                     <select value={preferredHostelId} onChange={(e: any) => setPreferredHostelId(e.target.value)} className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                      <option value="">-- Any Eligible Hall --</option>
+                      <option value="">{"-- "}{t("Any Eligible Hall")}{" --"}</option>
                       {hostels.map((h: any) => (<option key={h.id} value={h.id}>
                           {h.name} ({h.type || 'Hall'})
                         </option>))}
@@ -156,7 +149,7 @@ export default function StudentHostelsPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Reason for Request *</label>
+                    <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Reason for Request")}{" *"}</label>
                     <textarea required rows={3} value={reason} onChange={(e: any) => setReason(e.target.value)} className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
                   </div>
 
@@ -172,19 +165,18 @@ export default function StudentHostelsPage() {
             <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
               Hostel Application History ({applications.length})
             </h2>
-            <span className="text-xs text-slate-500 dark:text-slate-400">Record of accommodation requests</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">{t("Record of accommodation requests")}</span>
           </div>
 
           {applications.length === 0 ? (<div className="py-10 text-center text-slate-400 text-xs font-medium">
-              No previous hostel applications submitted.
-            </div>) : (<div className="overflow-x-auto">
+              {t("No previous hostel applications submitted.")}</div>) : (<div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
                   <tr>
-                    <th className="py-2.5 px-3">Requested Hall</th>
-                    <th className="py-2.5 px-3">Reason</th>
-                    <th className="py-2.5 px-3">Applied Date</th>
-                    <th className="py-2.5 px-3 text-right">Status</th>
+                    <th className="py-2.5 px-3">{t("Requested Hall")}</th>
+                    <th className="py-2.5 px-3">{t("Reason")}</th>
+                    <th className="py-2.5 px-3">{t("Applied Date")}</th>
+                    <th className="py-2.5 px-3 text-right">{t("Status")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -200,14 +192,11 @@ export default function StudentHostelsPage() {
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         {app.status === 'pending' && (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800 uppercase tracking-wider">
-                            Pending
-                          </span>)}
+                            {t("Pending")}</span>)}
                         {(app.status === 'approved' || app.status === 'allocated') && (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 uppercase tracking-wider">
-                            Allocated
-                          </span>)}
+                            {t("Allocated")}</span>)}
                         {app.status === 'rejected' && (<span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800 uppercase tracking-wider">
-                            Rejected
-                          </span>)}
+                            {t("Rejected")}</span>)}
                       </td>
                     </tr>))}
                 </tbody>
@@ -219,11 +208,11 @@ export default function StudentHostelsPage() {
       {hostels.length > 0 && (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden">
           <div className="p-3 sm:p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <div>
-              <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">Campus Residential Halls Directory</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Overview of institutional dormitories and rates</p>
+              <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">{t("Campus Residential Halls Directory")}</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t("Overview of institutional dormitories and rates")}</p>
             </div>
             <span className="text-xs font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
-              Total Halls: {hostels.length}
+              {t("Total Halls")}{":"}{' '}{hostels.length}
             </span>
           </div>
 
@@ -231,12 +220,12 @@ export default function StudentHostelsPage() {
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
                 <tr>
-                  <th className="py-2.5 px-3">Hall Name</th>
-                  <th className="py-2.5 px-3">Type</th>
-                  <th className="py-2.5 px-3">Warden In-Charge</th>
-                  <th className="py-2.5 px-3 text-center">Total Rooms</th>
-                  <th className="py-2.5 px-3 text-center">Available Seats</th>
-                  <th className="py-2.5 px-3 text-right">Monthly Fee</th>
+                  <th className="py-2.5 px-3">{t("Hall Name")}</th>
+                  <th className="py-2.5 px-3">{t("Type")}</th>
+                  <th className="py-2.5 px-3">{t("Warden In-Charge")}</th>
+                  <th className="py-2.5 px-3 text-center">{t("Total Rooms")}</th>
+                  <th className="py-2.5 px-3 text-center">{t("Available Seats")}</th>
+                  <th className="py-2.5 px-3 text-right">{t("Monthly Fee")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -253,7 +242,7 @@ export default function StudentHostelsPage() {
                       {hostel.warden_name ? (<div>
                           <p className="font-medium text-slate-800 dark:text-slate-200">{hostel.warden_name}</p>
                           {hostel.warden_phone && <p className="text-[10px] text-slate-400 font-mono">{hostel.warden_phone}</p>}
-                        </div>) : (<span className="text-slate-400 italic">Hall Administration</span>)}
+                        </div>) : (<span className="text-slate-400 italic">{t("Hall Administration")}</span>)}
                     </td>
                     <td className="py-2.5 px-3 text-center font-mono font-medium text-slate-700 dark:text-slate-300">
                       {hostel.total_rooms ?? 0}

@@ -3,7 +3,9 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { BiSearch, BiHelpCircle, BiRefresh, BiChevronDown, BiRightArrowAlt, BiEnvelope, } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function FaqsPage() {
+  const { t } = useTranslation('common');
   const [faqs, setFaqs] = useState<any>([]);
   const [loading, setLoading] = useState<any>(true);
   const [search, setSearch] = useState<any>('');
@@ -71,20 +73,17 @@ export default function FaqsPage() {
       <div className="absolute inset-0 bg-linear-to-b from-primary/10 via-transparent to-transparent pointer-events-none" />
       <div className="w-full text-center relative z-10 space-y-4">
         <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight max-w-3xl mx-auto leading-tight">
-          Frequently Asked Questions
-        </h1>
+          {t("Frequently Asked Questions")}</h1>
 
         <p className="text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-          Everything you need to know about building, launching, and managing your portfolio websites, custom domains, and creator tools.
-        </p>
+          {t("Everything you need to know about building, launching, and managing your portfolio websites, custom domains, and creator tools.")}</p>
 
         <div className="pt-6 max-w-xl mx-auto">
           <div className="relative">
             <BiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-lg" />
             <input type="text" value={search} onChange={(e: any) => setSearch(e.target.value)} className="w-full bg-white dark:bg-slate-900/10 border border-white/15 rounded-2xl pl-11 pr-4 py-3 text-sm text-white focus:outline-none focus:border-primary focus:bg-white/15 transition-all" />
             {search && (<button type="button" onClick={() => setSearch('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold hover:text-white px-2 py-1 rounded-md bg-white dark:bg-slate-900/10 cursor-pointer">
-              Clear
-            </button>)}
+              {t("Clear")}</button>)}
           </div>
         </div>
       </div>
@@ -94,24 +93,22 @@ export default function FaqsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <BiHelpCircle className="text-primary text-2xl" /> Help &amp; Support Answers
-          </h2>
+            <BiHelpCircle className="text-primary text-2xl" /> {t("Help & Support Answers")}</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Showing {filteredFaqs.length} frequently asked question{filteredFaqs.length === 1 ? '' : 's'}
+            {t("Showing")}{' '}{filteredFaqs.length} {t("frequently asked question")}{filteredFaqs.length === 1 ? '' : 's'}
           </p>
         </div>
 
         <button type="button" onClick={fetchPublishedFaqs} disabled={loading} className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 hover:text-slate-900 hover:bg-white text-xs font-semibold transition-colors cursor-pointer">
           <BiRefresh className={`text-sm ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
+          <span>{t("Refresh")}</span>
         </button>
       </div>
 
       {error && (<div className="mt-6 p-4 rounded-2xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-semibold flex items-center justify-between">
         <span>{error}</span>
         <button type="button" onClick={fetchPublishedFaqs} className="text-secondary hover:underline font-semibold cursor-pointer">
-          Retry
-        </button>
+          {t("Retry")}</button>
       </div>)}
 
       {loading ? (<div className="max-w-4xl mx-auto pt-8">
@@ -129,8 +126,7 @@ export default function FaqsPage() {
             : 'Help center answers will appear here soon.'}
         </p>
         {search && (<button type="button" onClick={() => setSearch('')} className="mt-4 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
-          Clear Search Filter
-        </button>)}
+          {t("Clear Search Filter")}</button>)}
       </div>) : (<div className="w-full space-y-4 pt-8">
         {filteredFaqs.map((faq: any, index: any) => {
           const isOpen = openIndex === index;
@@ -160,20 +156,18 @@ export default function FaqsPage() {
       <div className="bg-linear-to-r from-slate-900 to-slate-950 rounded-xl p-8 sm:p-12 text-white border border-white/10 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-2 max-w-xl text-center md:text-left">
           <h3 className="text-2xl font-semibold tracking-tight">
-            Still have questions or need custom onboarding?
-          </h3>
+            {t("Still have questions or need custom onboarding?")}</h3>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Explore our comprehensive resources or reach out to our dedicated support specialists available 24/7.
-          </p>
+            {t("Explore our comprehensive resources or reach out to our dedicated support specialists available 24/7.")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <Link href="/contact" className="px-5 py-3.5 rounded-2xl bg-white dark:bg-slate-900/10 hover:bg-white/20 text-primary hover:text-white font-semibold text-xs sm:text-sm transition-all border border-white/15 flex items-center gap-2 cursor-pointer">
             <BiEnvelope className="text-base" />
-            <span>Contact Support</span>
+            <span>{t("Contact Support")}</span>
           </Link>
           <Link href="/creator/login" className="px-6 py-3.5 rounded-2xl bg-secondary hover:bg-secondary-dark text-white font-semibold text-xs sm:text-sm shadow-xl flex items-center gap-2 transition-all hover:scale-105 cursor-pointer">
-            <span>Get Started Now</span>
+            <span>{t("Get Started Now")}</span>
             <BiRightArrowAlt className="text-lg" />
           </Link>
         </div>

@@ -5,7 +5,9 @@ import { motion } from 'framer-motion';
 import { FiCalendar, FiArrowRight, FiStar, FiCheckCircle } from 'react-icons/fi';
 import EventCard from 'src/component/website/cards/EventCard';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const Events = () => {
+  const { t } = useTranslation('common');
     const { tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [events, setEvents] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -52,20 +54,18 @@ const Events = () => {
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-semibold uppercase tracking-wider">
               <FiCalendar className="text-xs"/>
-              <span>Campus Life &amp; Events</span>
+              <span>{t("Campus Life & Events")}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight">
-              Upcoming Campus Events
-            </h2>
+              {t("Upcoming Campus Events")}</h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl font-normal">
-              Assemblies, cultural symposiums, sports leagues, and seminars. Students can explore details and mark their interest.
-            </p>
+              {t("Assemblies, cultural symposiums, sports leagues, and seminars. Students can explore details and mark their interest.")}</p>
           </div>
 
           <div className="flex items-center gap-3 self-start md:self-end">
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
               <Link href={tenantUrl('/events')} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary transition-all shadow-xs">
-                <span>Explore All Events</span>
+                <span>{t("Explore All Events")}</span>
                 {events.length > 0 && <span className="opacity-70 font-mono">({events.length})</span>}
                 <FiArrowRight className="text-xs"/>
               </Link>
@@ -77,19 +77,18 @@ const Events = () => {
             <motion.button whileTap={{ scale: 0.95 }} type="button" onClick={() => setActiveTab('upcoming')} className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeTab === 'upcoming'
                 ? 'bg-primary text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'}`}>
-              Upcoming
-            </motion.button>
+              {t("Upcoming")}</motion.button>
             <motion.button whileTap={{ scale: 0.95 }} type="button" onClick={() => setActiveTab('popular')} className={`flex items-center gap-1 px-4 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeTab === 'popular'
                 ? 'bg-primary text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'}`}>
               <FiStar className="text-xs text-secondary"/>
-              <span>Most Interested</span>
+              <span>{t("Most Interested")}</span>
             </motion.button>
             <motion.button whileTap={{ scale: 0.95 }} type="button" onClick={() => setActiveTab('rsvp')} className={`flex items-center gap-1 px-4 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeTab === 'rsvp'
                 ? 'bg-primary text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'}`}>
               <FiCheckCircle className="text-xs text-primary"/>
-              <span>Open for RSVP</span>
+              <span>{t("Open for RSVP")}</span>
             </motion.button>
           </div>)}
 
@@ -105,11 +104,9 @@ const Events = () => {
               <FiCalendar className="text-xl"/>
             </div>
             <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200">
-              No campus events scheduled currently
-            </h3>
+              {t("No campus events scheduled currently")}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-              The academic calendar is currently being updated. Please check back shortly or explore past announcements.
-            </p>
+              {t("The academic calendar is currently being updated. Please check back shortly or explore past announcements.")}</p>
           </div>) : (<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {filteredEvents.map((event: any, index: any) => (<motion.div key={event.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ duration: 0.4, delay: Math.min(index * 0.1, 0.4) }}>
                 <EventCard event={event} onInterestChange={handleInterestChange}/>

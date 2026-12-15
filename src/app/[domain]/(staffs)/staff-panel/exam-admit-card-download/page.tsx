@@ -15,8 +15,10 @@ import {
     FiEye,
     FiX,
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 function AdmitCardDownloadContent() {
+  const { t: __t } = useTranslation('common');
     const params: any = useParams();
     const searchParams = useSearchParams();
     const domain = params?.domain || '';
@@ -258,11 +260,10 @@ function AdmitCardDownloadContent() {
                 <div>
                     <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                         <FiFileText className="text-primary dark:text-primary-light" />
-                        <span>Admit Card Issuance &amp; Download</span>
+                        <span>{__t("Admit Card Issuance & Download")}</span>
                     </h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Issue examination and admission admit cards and export official printable PDFs using your selected template.
-                    </p>
+                        {__t("Issue examination and admission admit cards and export official printable PDFs using your selected template.")}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -276,8 +277,7 @@ function AdmitCardDownloadContent() {
                                     : 'text-slate-500'
                             }`}
                         >
-                            Exam Admit Cards
-                        </button>
+                            {__t("Exam Admit Cards")}</button>
                         <button
                             type="button"
                             onClick={() => setMode('admission')}
@@ -287,8 +287,7 @@ function AdmitCardDownloadContent() {
                                     : 'text-slate-500'
                             }`}
                         >
-                            Admission Admit Cards
-                        </button>
+                            {__t("Admission Admit Cards")}</button>
                     </div>
 
                     <select
@@ -299,12 +298,12 @@ function AdmitCardDownloadContent() {
                         }}
                         className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                     >
-                        {activeTemplate && <option value={activeTemplate.id}>Template: {activeTemplate.name}</option>}
+                        {activeTemplate && <option value={activeTemplate.id}>{__t("Template")}{":"}{' '}{activeTemplate.name}</option>}
                         {availableTemplates
                             .filter((t) => t.id !== activeTemplate?.id)
                             .map((t) => (
                                 <option key={t.id} value={t.id}>
-                                    Template: {t.name}
+                                    {__t("Template")}{":"}{' '}{t.name}
                                 </option>
                             ))}
                     </select>
@@ -313,8 +312,7 @@ function AdmitCardDownloadContent() {
                         href={tenantUrl('/staff-panel/admit-card-templates')}
                         className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300"
                     >
-                        Select Template
-                    </Link>
+                        {__t("Select Template")}</Link>
                 </div>
             </div>
 
@@ -326,7 +324,7 @@ function AdmitCardDownloadContent() {
                             type="text"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            placeholder="Search name, roll, reg or admit no..."
+                            placeholder={__t("Search name, roll, reg or admit no...")}
                             className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                         />
                     </div>
@@ -338,7 +336,7 @@ function AdmitCardDownloadContent() {
                                 onChange={(e) => setSelectedExam(e.target.value)}
                                 className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                             >
-                                <option value="all">All Examinations</option>
+                                <option value="all">{__t("All Examinations")}</option>
                                 {meta.exams.map((ex: any) => (
                                     <option key={ex.id} value={ex.id}>
                                         {ex.name} ({ex.term})
@@ -351,7 +349,7 @@ function AdmitCardDownloadContent() {
                                 onChange={(e) => setSelectedClass(e.target.value)}
                                 className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                             >
-                                <option value="all">All Classes</option>
+                                <option value="all">{__t("All Classes")}</option>
                                 {meta.classes.map((c: any) => (
                                     <option key={c.id} value={c.id}>
                                         {c.name}
@@ -364,10 +362,10 @@ function AdmitCardDownloadContent() {
                                 onChange={(e) => setSelectedStatus(e.target.value)}
                                 className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                             >
-                                <option value="all">All Statuses</option>
-                                <option value="pending">Pending</option>
-                                <option value="approved">Approved</option>
-                                <option value="admit_issued">Admit Issued</option>
+                                <option value="all">{__t("All Statuses")}</option>
+                                <option value="pending">{__t("Pending")}</option>
+                                <option value="approved">{__t("Approved")}</option>
+                                <option value="admit_issued">{__t("Admit Issued")}</option>
                             </select>
                         </>
                     ) : (
@@ -376,7 +374,7 @@ function AdmitCardDownloadContent() {
                             onChange={(e) => setSelectedCircular(e.target.value)}
                             className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                         >
-                            <option value="all">All Admission Circulars</option>
+                            <option value="all">{__t("All Admission Circulars")}</option>
                             {circulars.map((c: any) => (
                                 <option key={c.id} value={c.id}>
                                     {c.title}
@@ -391,12 +389,12 @@ function AdmitCardDownloadContent() {
                         <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
                             <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500">
                                 <tr>
-                                    <th className="px-3 py-2.5">Candidate</th>
-                                    <th className="px-3 py-2.5">Roll &amp; Reg</th>
-                                    <th className="px-3 py-2.5">Examination</th>
-                                    <th className="px-3 py-2.5">Admit No</th>
-                                    <th className="px-3 py-2.5">Status</th>
-                                    <th className="px-3 py-2.5 text-right">Actions</th>
+                                    <th className="px-3 py-2.5">{__t("Candidate")}</th>
+                                    <th className="px-3 py-2.5">{__t("Roll & Reg")}</th>
+                                    <th className="px-3 py-2.5">{__t("Examination")}</th>
+                                    <th className="px-3 py-2.5">{__t("Admit No")}</th>
+                                    <th className="px-3 py-2.5">{__t("Status")}</th>
+                                    <th className="px-3 py-2.5 text-right">{__t("Actions")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -411,8 +409,7 @@ function AdmitCardDownloadContent() {
                                 ) : candidates.length === 0 ? (
                                     <tr>
                                         <td colSpan={6} className="py-8 text-center text-slate-400">
-                                            No exam candidates found.
-                                        </td>
+                                            {__t("No exam candidates found.")}</td>
                                     </tr>
                                 ) : (
                                     candidates.map((row) => (
@@ -421,7 +418,7 @@ function AdmitCardDownloadContent() {
                                                 {row.student_name || `Student #${row.student_id}`}
                                             </td>
                                             <td className="px-3 py-2.5 font-mono text-[11px]">
-                                                <div>Roll: {row.roll_no || 'N/A'}</div>
+                                                <div>{__t("Roll")}{":"}{' '}{row.roll_no || 'N/A'}</div>
                                                 <div className="text-[10px] text-slate-400">{row.registration_no}</div>
                                             </td>
                                             <td className="px-3 py-2.5">
@@ -429,7 +426,7 @@ function AdmitCardDownloadContent() {
                                                 <div className="text-[10px] text-slate-400">{row.class_name}</div>
                                             </td>
                                             <td className="px-3 py-2.5 font-mono">
-                                                {row.admit_card_number || <span className="text-slate-400 italic">Not Issued</span>}
+                                                {row.admit_card_number || <span className="text-slate-400 italic">{__t("Not Issued")}</span>}
                                             </td>
                                             <td className="px-3 py-2.5">
                                                 <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-secondary/10 text-secondary-dark dark:text-secondary-light">
@@ -443,16 +440,14 @@ function AdmitCardDownloadContent() {
                                                         onClick={() => handleIssueExamAdmit(row)}
                                                         className="px-2.5 py-1 rounded bg-secondary hover:bg-secondary-dark text-white text-[10px] font-semibold cursor-pointer"
                                                     >
-                                                        Issue Admit
-                                                    </button>
+                                                        {__t("Issue Admit")}</button>
                                                 )}
                                                 <button
                                                     type="button"
                                                     onClick={() => setPreviewItem({ ...row, _type: 'exam' })}
                                                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-white text-[10px] font-semibold cursor-pointer"
                                                 >
-                                                    <FiEye /> Preview &amp; Download
-                                                </button>
+                                                    <FiEye /> {__t("Preview & Download")}</button>
                                             </td>
                                         </tr>
                                     ))
@@ -463,11 +458,11 @@ function AdmitCardDownloadContent() {
                         <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
                             <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500">
                                 <tr>
-                                    <th className="px-3 py-2.5">Applicant</th>
-                                    <th className="px-3 py-2.5">Application &amp; Roll</th>
-                                    <th className="px-3 py-2.5">Circular</th>
-                                    <th className="px-3 py-2.5">Admit Status</th>
-                                    <th className="px-3 py-2.5 text-right">Actions</th>
+                                    <th className="px-3 py-2.5">{__t("Applicant")}</th>
+                                    <th className="px-3 py-2.5">{__t("Application & Roll")}</th>
+                                    <th className="px-3 py-2.5">{__t("Circular")}</th>
+                                    <th className="px-3 py-2.5">{__t("Admit Status")}</th>
+                                    <th className="px-3 py-2.5 text-right">{__t("Actions")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -482,8 +477,7 @@ function AdmitCardDownloadContent() {
                                 ) : applicants.length === 0 ? (
                                     <tr>
                                         <td colSpan={5} className="py-8 text-center text-slate-400">
-                                            No admission applicants found.
-                                        </td>
+                                            {__t("No admission applicants found.")}</td>
                                     </tr>
                                 ) : (
                                     applicants.map((app) => (
@@ -493,7 +487,7 @@ function AdmitCardDownloadContent() {
                                             </td>
                                             <td className="px-3 py-2.5 font-mono text-[11px]">
                                                 <div>{app.application_no}</div>
-                                                <div className="text-[10px] text-slate-400">Roll: {app.exam_roll || 'Pending'}</div>
+                                                <div className="text-[10px] text-slate-400">{__t("Roll")}{":"}{' '}{app.exam_roll || 'Pending'}</div>
                                             </td>
                                             <td className="px-3 py-2.5">
                                                 <div>{app.circular_title}</div>
@@ -511,16 +505,14 @@ function AdmitCardDownloadContent() {
                                                         onClick={() => handleIssueAdmissionAdmit(app)}
                                                         className="px-2.5 py-1 rounded bg-secondary hover:bg-secondary-dark text-white text-[10px] font-semibold cursor-pointer"
                                                     >
-                                                        Issue Admit
-                                                    </button>
+                                                        {__t("Issue Admit")}</button>
                                                 )}
                                                 <button
                                                     type="button"
                                                     onClick={() => setPreviewItem({ ...app, _type: 'admission' })}
                                                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-white text-[10px] font-semibold cursor-pointer"
                                                 >
-                                                    <FiEye /> Preview &amp; Download
-                                                </button>
+                                                    <FiEye /> {__t("Preview & Download")}</button>
                                             </td>
                                         </tr>
                                     ))
@@ -535,7 +527,7 @@ function AdmitCardDownloadContent() {
                 <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-xl w-full shadow-xs overflow-hidden">
                     <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 dark:border-slate-800">
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                            Admit Card: {previewItem.student_name || previewItem.applicant_name}
+                            {__t("Admit Card")}{":"}{' '}{previewItem.student_name || previewItem.applicant_name}
                         </h3>
                         <div className="flex items-center gap-2">
                             <button
@@ -544,16 +536,14 @@ function AdmitCardDownloadContent() {
                                 disabled={isExporting}
                                 className="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer"
                             >
-                                Export JPEG
-                            </button>
+                                {__t("Export JPEG")}</button>
                             <button
                                 type="button"
                                 onClick={handleDownloadPdf}
                                 disabled={isExporting}
                                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
                             >
-                                <FiDownload /> Download PDF
-                            </button>
+                                <FiDownload /> {__t("Download PDF")}</button>
                             <button
                                 type="button"
                                 onClick={() => setPreviewItem(null)}

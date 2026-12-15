@@ -2,8 +2,10 @@
 import React, { useEffect, useState } from 'react';
 import { FiBook, FiLayers } from 'react-icons/fi';
 import Link from 'next/link';
+import useTranslation from 'next-translate/useTranslation';
 
 const SubjectsPage = () => {
+  const { t } = useTranslation('common');
     const [subjects, setSubjects] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -28,11 +30,9 @@ const SubjectsPage = () => {
         <div className="w-full space-y-5">
             <div className="pb-3 border-b border-slate-200">
                 <h1 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
-                    <FiBook className="text-primary" /> My Academic Assignments &amp; Subjects
-                </h1>
+                    <FiBook className="text-primary" /> {t("My Academic Assignments & Subjects")}</h1>
                 <p className="text-xs text-slate-500 mt-0.5">
-                    Subjects and academic scopes assigned to you across departments, sessions, classes, and sections.
-                </p>
+                    {t("Subjects and academic scopes assigned to you across departments, sessions, classes, and sections.")}</p>
             </div>
 
             {loading ? (
@@ -41,18 +41,17 @@ const SubjectsPage = () => {
                 </div>
             ) : subjects.length === 0 ? (
                 <div className="bg-white border border-slate-200 rounded-xl py-12 text-center text-xs text-slate-400">
-                    No academic assignments or subjects found.
-                </div>
+                    {t("No academic assignments or subjects found.")}</div>
             ) : (
                 <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                     <table className="w-full border-collapse text-left text-xs">
                         <thead>
                             <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase">
                                 <th className="px-4 py-2.5">#</th>
-                                <th className="px-4 py-2.5">Subject / Role</th>
-                                <th className="px-4 py-2.5">Code</th>
-                                <th className="px-4 py-2.5">Academic Scope</th>
-                                <th className="px-4 py-2.5">Links</th>
+                                <th className="px-4 py-2.5">{t("Subject / Role")}</th>
+                                <th className="px-4 py-2.5">{t("Code")}</th>
+                                <th className="px-4 py-2.5">{t("Academic Scope")}</th>
+                                <th className="px-4 py-2.5">{t("Links")}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
@@ -81,8 +80,8 @@ const SubjectsPage = () => {
                                         <td className="px-4 py-2.5">
                                             {sub.subject_id ? (
                                                 <div className="flex gap-1.5">
-                                                    <Link href={`/teacher/classrooms`} className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-semibold hover:bg-primary/20">Classrooms</Link>
-                                                    <Link href={`/teacher/materials?class_subject_id=${sub.id}&subject_name=${encodeURIComponent(sub.subject_name)}`} className="px-2 py-0.5 bg-secondary/10 text-secondary-dark rounded text-[10px] font-semibold hover:bg-secondary/20">Materials</Link>
+                                                    <Link href={`/teacher/classrooms`} className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-semibold hover:bg-primary/20">{t("Classrooms")}</Link>
+                                                    <Link href={`/teacher/materials?class_subject_id=${sub.id}&subject_name=${encodeURIComponent(sub.subject_name)}`} className="px-2 py-0.5 bg-secondary/10 text-secondary-dark rounded text-[10px] font-semibold hover:bg-secondary/20">{t("Materials")}</Link>
                                                 </div>
                                             ) : '—'}
                                         </td>

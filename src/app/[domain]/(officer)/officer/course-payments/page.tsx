@@ -5,8 +5,10 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function OfficerCoursePaymentsPage() {
+  const { t } = useTranslation('common');
   const pathname = usePathname();
   const basePanel = pathname?.includes('/officer') ? '/officer' : '/staff-panel';
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
@@ -126,39 +128,36 @@ export default function OfficerCoursePaymentsPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Course Enrollments &amp; Payments</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t("Course Enrollments & Payments")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Collect course invoices, verify student &amp; public learner enrollments, and control access status.
-          </p>
+            {t("Collect course invoices, verify student & public learner enrollments, and control access status.")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             href={tenantUrl(`${basePanel}/course-transactions`)}
             className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
           >
-            Transactions â†’
-          </Link>
+            {t("Transactions â†’")}</Link>
           <Link
             href={tenantUrl(`${basePanel}/fees-courses`)}
             className="px-3.5 py-2 rounded-lg bg-primary text-white text-xs font-semibold"
           >
-            Course Fee Adjust
-          </Link>
+            {t("Course Fee Adjust")}</Link>
         </div>
       </div>
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Paid / Free Active</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Paid / Free Active")}</p>
           <p className="text-xl font-bold text-primary mt-1">{stats.paidCount}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Unpaid / Pending</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Unpaid / Pending")}</p>
           <p className="text-xl font-bold text-secondary mt-1">{stats.pendingCount}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">Filtered Settled Volume</p>
+          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Filtered Settled Volume")}</p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">
             {stats.collectedSummary}
           </p>
@@ -171,7 +170,7 @@ export default function OfficerCoursePaymentsPage() {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search invoice, enrollment ID, learner, email..."
+          placeholder={t("Search invoice, enrollment ID, learner, email...")}
           className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         />
         <select
@@ -179,7 +178,7 @@ export default function OfficerCoursePaymentsPage() {
           onChange={(e) => setCourseFilter(e.target.value)}
           className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         >
-          <option value="">All Courses</option>
+          <option value="">{t("All Courses")}</option>
           {courses.map((c) => (
             <option key={c.id} value={c.id}>
               {c.title}
@@ -191,10 +190,10 @@ export default function OfficerCoursePaymentsPage() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
         >
-          <option value="all">All Payment Statuses</option>
-          <option value="paid">Paid</option>
-          <option value="unpaid">Unpaid</option>
-          <option value="free">Free</option>
+          <option value="all">{t("All Payment Statuses")}</option>
+          <option value="paid">{t("Paid")}</option>
+          <option value="unpaid">{t("Unpaid")}</option>
+          <option value="free">{t("Free")}</option>
         </select>
       </div>
 
@@ -204,18 +203,18 @@ export default function OfficerCoursePaymentsPage() {
             <div className="loader loader-md" />
           </div>
         ) : filtered.length === 0 ? (
-          <p className="py-10 text-center text-xs text-slate-500">No course payment records match filters.</p>
+          <p className="py-10 text-center text-xs text-slate-500">{t("No course payment records match filters.")}</p>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                <th className="py-2 pr-3">Enrollment / Invoice</th>
-                <th className="py-2 pr-3">Learner / Student</th>
-                <th className="py-2 pr-3">Course</th>
-                <th className="py-2 pr-3">Net Fee</th>
-                <th className="py-2 pr-3">Payment</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2">Actions</th>
+                <th className="py-2 pr-3">{t("Enrollment / Invoice")}</th>
+                <th className="py-2 pr-3">{t("Learner / Student")}</th>
+                <th className="py-2 pr-3">{t("Course")}</th>
+                <th className="py-2 pr-3">{t("Net Fee")}</th>
+                <th className="py-2 pr-3">{t("Payment")}</th>
+                <th className="py-2 pr-3">{t("Status")}</th>
+                <th className="py-2">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -237,7 +236,7 @@ export default function OfficerCoursePaymentsPage() {
                       {e.currency_code} {Number(e.net_amount ?? e.course_price ?? 0).toFixed(2)}
                     </p>
                     {e.discount_code && (
-                      <p className="text-[10px] text-primary">Promo: {e.discount_code}</p>
+                      <p className="text-[10px] text-primary">{t("Promo")}{":"}{' '}{e.discount_code}</p>
                     )}
                   </td>
                   <td className="py-2.5 pr-3 capitalize">{e.invoice_status || e.payment_status}</td>
@@ -274,8 +273,7 @@ export default function OfficerCoursePaymentsPage() {
                           onClick={() => setConfirmCollectId(e.course_payment_id)}
                           className="px-2.5 py-1 rounded bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer"
                         >
-                          Collect Fee
-                        </button>
+                          {t("Collect Fee")}</button>
                       )
                     )}
                     {e.status !== 'suspended' ? (
@@ -285,8 +283,7 @@ export default function OfficerCoursePaymentsPage() {
                         onClick={() => handleEnrollmentStatus(e.id, 'suspended')}
                         className="text-secondary hover:underline cursor-pointer disabled:opacity-50"
                       >
-                        Suspend
-                      </button>
+                        {t("Suspend")}</button>
                     ) : (
                       <button
                         type="button"
@@ -294,8 +291,7 @@ export default function OfficerCoursePaymentsPage() {
                         onClick={() => handleEnrollmentStatus(e.id, 'active')}
                         className="text-primary hover:underline cursor-pointer disabled:opacity-50"
                       >
-                        Activate
-                      </button>
+                        {t("Activate")}</button>
                     )}
                   </td>
                 </tr>

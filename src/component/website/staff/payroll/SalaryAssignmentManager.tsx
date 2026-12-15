@@ -1,7 +1,9 @@
 'use client';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 export default function SalaryAssignmentManager({ roleType = 'teacher', title, subtitle }: any) {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useTenantWebsite();
     const isTeacher = roleType === 'teacher';
     const salariesApi = getApiEndpoint(isTeacher ? 'staff/panel/teacher-salaries' : 'staff/panel/officer-salaries');
@@ -172,19 +174,19 @@ export default function SalaryAssignmentManager({ roleType = 'teacher', title, s
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Total {isTeacher ? 'Teachers' : 'Officers'}</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Total")}{' '}{isTeacher ? 'Teachers' : 'Officers'}</p>
           <p className="text-lg font-semibold font-mono text-slate-900 dark:text-white mt-1">{metrics.total}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Assigned to Scale</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Assigned to Scale")}</p>
           <p className="text-lg font-semibold font-mono text-primary mt-1">{metrics.assigned}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Unassigned</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Unassigned")}</p>
           <p className="text-lg font-semibold font-mono text-secondary mt-1">{metrics.unassigned}</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Monthly Commitment</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Monthly Commitment")}</p>
           <p className="text-lg font-semibold font-mono text-slate-900 dark:text-white mt-1">
             {currency}{metrics.totalMonthlyCommitment.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
           </p>
@@ -193,17 +195,17 @@ export default function SalaryAssignmentManager({ roleType = 'teacher', title, s
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2.5">
         <div className="flex flex-1 items-center gap-2">
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search by name, email, or scale..." className="w-full max-w-sm text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-none focus:border-primary text-slate-900 dark:text-white"/>
+          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search by name, email, or scale...")} className="w-full max-w-sm text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-none focus:border-primary text-slate-900 dark:text-white"/>
           <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-slate-700 dark:text-slate-200">
-            <option value="all">All Records</option>
-            <option value="assigned">Assigned Only</option>
-            <option value="unassigned">Unassigned Only</option>
-            <option value="active">Active Assignment</option>
-            <option value="inactive">Inactive Assignment</option>
+            <option value="all">{t("All Records")}</option>
+            <option value="assigned">{t("Assigned Only")}</option>
+            <option value="unassigned">{t("Unassigned Only")}</option>
+            <option value="active">{t("Active Assignment")}</option>
+            <option value="inactive">{t("Inactive Assignment")}</option>
           </select>
         </div>
         <span className="text-[11px] text-slate-500 font-mono whitespace-nowrap">
-          {personnel.length} record{personnel.length === 1 ? '' : 's'}
+          {personnel.length} {t("record")}{personnel.length === 1 ? '' : 's'}
         </span>
       </div>
 
@@ -211,15 +213,15 @@ export default function SalaryAssignmentManager({ roleType = 'teacher', title, s
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-              <th className="py-2.5 px-3">Personnel</th>
+              <th className="py-2.5 px-3">{t("Personnel")}</th>
               <th className="py-2.5 px-3">{isTeacher ? 'Designation' : 'Department'}</th>
-              <th className="py-2.5 px-3">Assigned Scale</th>
-              <th className="py-2.5 px-3 font-mono text-right">Basic</th>
-              <th className="py-2.5 px-3 font-mono text-right">Gross</th>
-              <th className="py-2.5 px-3 font-mono text-right">Deductions</th>
-              <th className="py-2.5 px-3 font-mono text-right">Net Payable</th>
-              <th className="py-2.5 px-3 text-center">Status</th>
-              <th className="py-2.5 px-3 text-right">Action</th>
+              <th className="py-2.5 px-3">{t("Assigned Scale")}</th>
+              <th className="py-2.5 px-3 font-mono text-right">{t("Basic")}</th>
+              <th className="py-2.5 px-3 font-mono text-right">{t("Gross")}</th>
+              <th className="py-2.5 px-3 font-mono text-right">{t("Deductions")}</th>
+              <th className="py-2.5 px-3 font-mono text-right">{t("Net Payable")}</th>
+              <th className="py-2.5 px-3 text-center">{t("Status")}</th>
+              <th className="py-2.5 px-3 text-right">{t("Action")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -231,8 +233,7 @@ export default function SalaryAssignmentManager({ roleType = 'teacher', title, s
                 </td>
               </tr>) : personnel.length === 0 ? (<tr>
                 <td colSpan={9} className="py-8 text-center text-slate-400">
-                  No records found matching filters.
-                </td>
+                  {t("No records found matching filters.")}</td>
               </tr>) : (personnel.map((person: any) => {
             const id = isTeacher ? person.teacher_id : person.officer_id;
             const name = isTeacher ? person.teacher_name : person.officer_name;
@@ -253,8 +254,7 @@ export default function SalaryAssignmentManager({ roleType = 'teacher', title, s
                           <span className="font-medium text-slate-900 dark:text-white">{person.payroll_title}</span>
                           {person.grade_code && (<span className="ml-1 text-[10px] font-mono text-slate-400">({person.grade_code})</span>)}
                         </div>) : (<span className="text-[11px] text-secondary italic">
-                          Not Assigned
-                        </span>)}
+                          {t("Not Assigned")}</span>)}
                     </td>
                     <td className="py-2.5 px-3 font-mono text-right">
                       {isAssigned ? `${currency}${Number(person.basic_salary).toLocaleString()}` : '—'}
@@ -274,8 +274,7 @@ export default function SalaryAssignmentManager({ roleType = 'teacher', title, s
                         : 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400'}`}>
                           {person.salary_status}
                         </span>) : (<span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20">
-                          Unassigned
-                        </span>)}
+                          {t("Unassigned")}</span>)}
                     </td>
                     <td className="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
                       <button onClick={() => openAssignModal(person)} className={`px-2 py-1 text-[11px] font-medium rounded transition-colors ${isAssigned
@@ -284,8 +283,7 @@ export default function SalaryAssignmentManager({ roleType = 'teacher', title, s
                         {isAssigned ? 'Change Scale' : 'Assign Scale'}
                       </button>
                       {isAssigned && (<button onClick={() => handleUnassign(person)} className="px-2 py-1 text-[11px] font-medium text-secondary hover:text-secondary-dark dark:hover:text-secondary-light hover:bg-secondary/10 rounded transition-colors">
-                          Unassign
-                        </button>)}
+                          {t("Unassign")}</button>)}
                     </td>
                   </tr>);
         }))}
@@ -297,7 +295,7 @@ export default function SalaryAssignmentManager({ roleType = 'teacher', title, s
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Assign Payroll Scale: {isTeacher ? selectedPerson.teacher_name : selectedPerson.officer_name}
+                {t("Assign Payroll Scale")}{":"}{' '}{isTeacher ? selectedPerson.teacher_name : selectedPerson.officer_name}
               </h3>
               <button onClick={() => setAssignModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none">
                 ×
@@ -316,62 +314,56 @@ export default function SalaryAssignmentManager({ roleType = 'teacher', title, s
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Select Payroll Scale *
-                </label>
+                  {t("Select Payroll Scale")}{" *"}</label>
                 {payrolls.length === 0 ? (<p className="text-secondary text-[11px]">
-                    No payroll scales available. Please create scales first in the Payroll section.
-                  </p>) : (<select required value={selectedPayrollId} onChange={(e: any) => setSelectedPayrollId(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-slate-900 dark:text-white font-medium">
-                    <option value="">-- Choose a Scale --</option>
+                    {t("No payroll scales available. Please create scales first in the Payroll section.")}</p>) : (<select required value={selectedPayrollId} onChange={(e: any) => setSelectedPayrollId(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-slate-900 dark:text-white font-medium">
+                    <option value="">{"-- "}{t("Choose a Scale")}{" --"}</option>
                     {payrolls.map((p: any) => (<option key={p.id} value={p.id}>
-                        {p.title} {p.grade_code ? `(${p.grade_code})` : ''} — Net: {currency}{Number(p.net_salary).toLocaleString()}
+                        {p.title} {p.grade_code ? `(${p.grade_code})` : ''} {"— "}{t("Net")}{":"}{' '}{currency}{Number(p.net_salary).toLocaleString()}
                       </option>))}
                   </select>)}
               </div>
 
               {selectedPayrollPreview && (<div className="border border-slate-200 dark:border-slate-800 rounded p-3 bg-slate-50/50 dark:bg-slate-800/30 space-y-2">
                   <div className="flex justify-between items-center text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                    <span>Scale Breakdown Preview</span>
-                    <span className="font-mono text-primary">Net: {currency}{Number(selectedPayrollPreview.net_salary).toLocaleString()}</span>
+                    <span>{t("Scale Breakdown Preview")}</span>
+                    <span className="font-mono text-primary">{t("Net")}{":"}{' '}{currency}{Number(selectedPayrollPreview.net_salary).toLocaleString()}</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-slate-600 dark:text-slate-400">
-                    <div>Basic: {currency}{Number(selectedPayrollPreview.basic_salary).toLocaleString()}</div>
-                    <div>Gross: {currency}{Number(selectedPayrollPreview.gross_salary).toLocaleString()}</div>
-                    <div>House Rent: {currency}{Number(selectedPayrollPreview.house_rent).toLocaleString()}</div>
-                    <div>Deductions: -{currency}{Number(selectedPayrollPreview.total_deductions).toLocaleString()}</div>
+                    <div>{t("Basic")}{":"}{' '}{currency}{Number(selectedPayrollPreview.basic_salary).toLocaleString()}</div>
+                    <div>{t("Gross")}{":"}{' '}{currency}{Number(selectedPayrollPreview.gross_salary).toLocaleString()}</div>
+                    <div>{t("House Rent")}{":"}{' '}{currency}{Number(selectedPayrollPreview.house_rent).toLocaleString()}</div>
+                    <div>{t("Deductions")}{": -"}{currency}{Number(selectedPayrollPreview.total_deductions).toLocaleString()}</div>
                   </div>
                 </div>)}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Assignment Status
-                  </label>
+                    {t("Assignment Status")}</label>
                   <select value={assignmentStatus} onChange={(e: any) => setAssignmentStatus(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2 py-1.5">
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                    <option value="on_leave">On Leave</option>
-                    <option value="suspended">Suspended</option>
+                    <option value="active">{t("Active")}</option>
+                    <option value="inactive">{t("Inactive")}</option>
+                    <option value="on_leave">{t("On Leave")}</option>
+                    <option value="suspended">{t("Suspended")}</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Effective Date
-                  </label>
+                    {t("Effective Date")}</label>
                   <input type="date" value={effectiveDate} onChange={(e: any) => setEffectiveDate(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2 py-1.5 font-mono"/>
                 </div>
               </div>
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Remarks / Notes
-                </label>
+                  {t("Remarks / Notes")}</label>
                 <textarea rows={2} value={remarks} onChange={(e: any) => setRemarks(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-none focus:border-slate-400"/>
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setAssignModalOpen(false)} className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={saving || !selectedPayrollId} className="px-3.5 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded transition-colors disabled:opacity-50 min-w-[140px] flex items-center justify-center">
                   {saving ? (<div className="loader loader-sm loader-white"/>) : ('Confirm Assignment')}
                 </button>
@@ -382,14 +374,13 @@ export default function SalaryAssignmentManager({ roleType = 'teacher', title, s
 
       {unassignTarget && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-xl max-w-sm w-full p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Remove Salary Assignment</h3>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Remove Salary Assignment")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Unassign salary structure for <strong>{isTeacher ? unassignTarget.teacher_name : unassignTarget.officer_name}</strong>?
+              {t("Unassign salary structure for")}{' '}<strong>{isTeacher ? unassignTarget.teacher_name : unassignTarget.officer_name}</strong>?
             </p>
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button type="button" onClick={() => setUnassignTarget(null)} disabled={unassigning} className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" onClick={confirmUnassign} disabled={unassigning} className="px-3.5 py-1.5 text-xs font-semibold text-white bg-secondary hover:bg-secondary-dark rounded min-w-[100px] flex items-center justify-center disabled:opacity-50">
                 {unassigning ? (<div className="loader loader-sm loader-white"/>) : ('Unassign')}
               </button>

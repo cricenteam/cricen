@@ -16,6 +16,7 @@ import {
   FiTag,
   FiZap,
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 const DEFAULT_CFG = {
   use_department: false,
@@ -33,6 +34,7 @@ const DEFAULT_CFG = {
 };
 
 export default function OfficerFeesEducationConfigurePage() {
+  const { t: __t } = useTranslation('common');
   const params: any = useParams();
   const domain = params?.domain || '';
 
@@ -439,10 +441,9 @@ export default function OfficerFeesEducationConfigurePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
           <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <FiDollarSign className="text-primary" /> Education Fees Configuration
-          </h1>
+            <FiDollarSign className="text-primary" /> {__t("Education Fees Configuration")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Define fee types and schedule manual or automatic fee rules by {labels.department}, {labels.class}, {labels.session}, and {labels.semester}.
+            {__t("Define fee types and schedule manual or automatic fee rules by")}{' '}{labels.department}, {labels.class}, {labels.session}{", "}{__t("and")}{' '}{labels.semester}.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -472,44 +473,40 @@ export default function OfficerFeesEducationConfigurePage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Total Fee Rules</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{__t("Total Fee Rules")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{totalConfigs}</span>
             <span className="text-[11px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-              {activeConfigs} Active
-            </span>
+              {activeConfigs} {__t("Active")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Automatic Rules</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{__t("Automatic Rules")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary font-mono">{autoRulesCount}</span>
             <span className="text-[11px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-              Auto-Triggered
-            </span>
+              {__t("Auto-Triggered")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Fee Types Catalog</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{__t("Fee Types Catalog")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{totalFeeTypesCount}</span>
             <span className="text-[11px] font-medium text-secondary bg-secondary/10 px-2 py-0.5 rounded-full">
-              Categories
-            </span>
+              {__t("Categories")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Manual Rules</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{__t("Manual Rules")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">
               {fees.filter((f: any) => (f.apply_mode || 'manual') === 'manual').length}
             </span>
             <span className="text-[11px] font-medium text-secondary bg-secondary/10 px-2 py-0.5 rounded-full">
-              Batch Dispatch
-            </span>
+              {__t("Batch Dispatch")}</span>
           </div>
         </div>
       </div>
@@ -519,11 +516,9 @@ export default function OfficerFeesEducationConfigurePage() {
           <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <FiTag className="text-secondary" /> Education Fee Types
-              </h3>
+                <FiTag className="text-secondary" /> {__t("Education Fee Types")}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Create or manage custom fee categories used when configuring academic fee rules.
-              </p>
+                {__t("Create or manage custom fee categories used when configuring academic fee rules.")}</p>
             </div>
             <button onClick={() => setShowFeeTypePanel(false)} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer">
               <FiX className="text-base" />
@@ -533,7 +528,7 @@ export default function OfficerFeesEducationConfigurePage() {
           <form onSubmit={handleCreateFeeType} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Type Name <span className="text-secondary">*</span>
+                {__t("Type Name")}{' '}<span className="text-secondary">*</span>
               </label>
               <input
                 type="text"
@@ -552,19 +547,18 @@ export default function OfficerFeesEducationConfigurePage() {
                 type="text"
                 value={typeForm.code}
                 onChange={(e) => setTypeForm({ ...typeForm, code: e.target.value })}
-                placeholder="auto-generated"
+                placeholder={__t("auto-generated")}
                 className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
               />
             </div>
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Description
-              </label>
+                {__t("Description")}</label>
               <input
                 type="text"
                 value={typeForm.description}
                 onChange={(e) => setTypeForm({ ...typeForm, description: e.target.value })}
-                placeholder="Optional note"
+                placeholder={__t("Optional note")}
                 className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -576,7 +570,7 @@ export default function OfficerFeesEducationConfigurePage() {
                   onChange={(e) => setTypeForm({ ...typeForm, is_recurring: e.target.checked })}
                   className="accent-primary"
                 />
-                <span>Recurring Charge</span>
+                <span>{__t("Recurring Charge")}</span>
               </label>
             </div>
             <div>
@@ -624,7 +618,7 @@ export default function OfficerFeesEducationConfigurePage() {
                     type="button"
                     onClick={() => handleDeleteFeeType(ft.id)}
                     className="p-1 rounded text-slate-400 hover:text-secondary cursor-pointer"
-                    title="Delete fee type"
+                    title={__t("Delete fee type")}
                   >
                     <FiTrash2 className="text-xs" />
                   </button>
@@ -643,8 +637,7 @@ export default function OfficerFeesEducationConfigurePage() {
                 {editingFee ? 'Edit Education Fee Rule' : 'Configure New Education Fee Rule'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Leave any academic selector as &quot;All&quot; to share the fee across that dimension, or narrow down to a specific combination.
-              </p>
+                {__t("Leave any academic selector as \"All\" to share the fee across that dimension, or narrow down to a specific combination.")}</p>
             </div>
             <button onClick={closeRuleForm} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
               <FiX className="text-base" />
@@ -663,7 +656,7 @@ export default function OfficerFeesEducationConfigurePage() {
                     onChange={(e) => setFormData({ ...formData, department_id: e.target.value })}
                     className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
-                    <option value="">All {labels.department || 'Department'}s</option>
+                    <option value="">{__t("All")}{' '}{labels.department || 'Department'}s</option>
                     {meta.departments.map((d: any) => (
                       <option key={d.id} value={d.id}>
                         {d.department_name || d.name}
@@ -683,7 +676,7 @@ export default function OfficerFeesEducationConfigurePage() {
                     onChange={(e) => setFormData({ ...formData, session_id: e.target.value })}
                     className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
-                    <option value="">All {labels.session || 'Session'}s</option>
+                    <option value="">{__t("All")}{' '}{labels.session || 'Session'}s</option>
                     {meta.sessions.map((sess: any) => (
                       <option key={sess.id} value={sess.id}>
                         {sess.session_name || sess.name} {sess.is_current ? '(Active)' : ''}
@@ -703,7 +696,7 @@ export default function OfficerFeesEducationConfigurePage() {
                     onChange={(e) => setFormData({ ...formData, semester_id: e.target.value })}
                     className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
-                    <option value="">All {labels.semester || 'Semester'}s</option>
+                    <option value="">{__t("All")}{' '}{labels.semester || 'Semester'}s</option>
                     {meta.semesters.map((sem: any) => (
                       <option key={sem.id} value={sem.id}>
                         {sem.semester_name || sem.name}
@@ -723,7 +716,7 @@ export default function OfficerFeesEducationConfigurePage() {
                     onChange={(e) => setFormData({ ...formData, class_id: e.target.value, section_id: '' })}
                     className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
-                    <option value="">All {labels.class || 'Class'}es</option>
+                    <option value="">{__t("All")}{' '}{labels.class || 'Class'}{__t("es")}</option>
                     {meta.classes.map((cls: any) => (
                       <option key={cls.id} value={cls.id}>
                         {cls.class_name || cls.name}
@@ -743,7 +736,7 @@ export default function OfficerFeesEducationConfigurePage() {
                     onChange={(e) => setFormData({ ...formData, section_id: e.target.value })}
                     className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
-                    <option value="">All {labels.section || 'Section'}s</option>
+                    <option value="">{__t("All")}{' '}{labels.section || 'Section'}s</option>
                     {filteredSectionsForForm.map((sec: any) => (
                       <option key={sec.id} value={sec.id}>
                         {sec.section_name || sec.name}
@@ -757,7 +750,7 @@ export default function OfficerFeesEducationConfigurePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                  Fee Type <span className="text-secondary">*</span>
+                  {__t("Fee Type")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <select
                   value={formData.fee_type_id || ''}
@@ -771,7 +764,7 @@ export default function OfficerFeesEducationConfigurePage() {
                   }}
                   className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
                 >
-                  <option value="">Select Fee Type</option>
+                  <option value="">{__t("Select Fee Type")}</option>
                   {activeFeeTypes.map((t: any) => (
                     <option key={t.id} value={t.id}>
                       {t.name}
@@ -782,7 +775,7 @@ export default function OfficerFeesEducationConfigurePage() {
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                  Fee Title <span className="text-secondary">*</span>
+                  {__t("Fee Title")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input
                   type="text"
@@ -796,8 +789,7 @@ export default function OfficerFeesEducationConfigurePage() {
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                  Frequency
-                </label>
+                  {__t("Frequency")}</label>
                 <select
                   value={formData.frequency}
                   onChange={(e) => setFormData({ ...formData, frequency: e.target.value })}
@@ -830,15 +822,15 @@ export default function OfficerFeesEducationConfigurePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                  Application Mode <span className="text-secondary">*</span>
+                  {__t("Application Mode")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <select
                   value={formData.apply_mode}
                   onChange={(e) => setFormData({ ...formData, apply_mode: e.target.value })}
                   className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
                 >
-                  <option value="manual">Manual Dispatch</option>
-                  <option value="auto">Automatic Trigger</option>
+                  <option value="manual">{__t("Manual Dispatch")}</option>
+                  <option value="auto">{__t("Automatic Trigger")}</option>
                 </select>
               </div>
 
@@ -883,15 +875,14 @@ export default function OfficerFeesEducationConfigurePage() {
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                  Rule Status
-                </label>
+                  {__t("Rule Status")}</label>
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                   className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
                 >
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
+                  <option value="active">{__t("Active")}</option>
+                  <option value="inactive">{__t("Inactive")}</option>
                 </select>
               </div>
             </div>
@@ -899,8 +890,7 @@ export default function OfficerFeesEducationConfigurePage() {
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                  Fallback Due Day of Month
-                </label>
+                  {__t("Fallback Due Day of Month")}</label>
                 <input
                   type="number"
                   min="1"
@@ -912,13 +902,12 @@ export default function OfficerFeesEducationConfigurePage() {
               </div>
               <div className="sm:col-span-3">
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                  Description / Remarks
-                </label>
+                  {__t("Description / Remarks")}</label>
                 <input
                   type="text"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Optional billing instructions or remarks"
+                  placeholder={__t("Optional billing instructions or remarks")}
                   className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary"
                 />
               </div>
@@ -930,8 +919,7 @@ export default function OfficerFeesEducationConfigurePage() {
                 onClick={closeRuleForm}
                 className="px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
               >
-                Cancel
-              </button>
+                {__t("Cancel")}</button>
               <button
                 type="submit"
                 disabled={saving}
@@ -953,7 +941,7 @@ export default function OfficerFeesEducationConfigurePage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary"
-              placeholder="Search title, type, scope..."
+              placeholder={__t("Search title, type, scope...")}
             />
           </div>
 
@@ -964,7 +952,7 @@ export default function OfficerFeesEducationConfigurePage() {
                 onChange={(e) => setFilterDepartment(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="all">All {labels.department || 'Dept'}s</option>
+                <option value="all">{__t("All")}{' '}{labels.department || 'Dept'}s</option>
                 {meta.departments.map((d: any) => (
                   <option key={d.id} value={d.id}>
                     {d.department_name || d.name}
@@ -979,7 +967,7 @@ export default function OfficerFeesEducationConfigurePage() {
                 onChange={(e) => setFilterSession(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="all">All {labels.session || 'Session'}s</option>
+                <option value="all">{__t("All")}{' '}{labels.session || 'Session'}s</option>
                 {meta.sessions.map((s: any) => (
                   <option key={s.id} value={s.id}>
                     {s.session_name || s.name}
@@ -994,7 +982,7 @@ export default function OfficerFeesEducationConfigurePage() {
                 onChange={(e) => setFilterSemester(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="all">All {labels.semester || 'Semester'}s</option>
+                <option value="all">{__t("All")}{' '}{labels.semester || 'Semester'}s</option>
                 {meta.semesters.map((sem: any) => (
                   <option key={sem.id} value={sem.id}>
                     {sem.semester_name || sem.name}
@@ -1009,7 +997,7 @@ export default function OfficerFeesEducationConfigurePage() {
                 onChange={(e) => setFilterClass(e.target.value)}
                 className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="all">All {labels.class || 'Class'}es</option>
+                <option value="all">{__t("All")}{' '}{labels.class || 'Class'}{__t("es")}</option>
                 {meta.classes.map((cls: any) => (
                   <option key={cls.id} value={cls.id}>
                     {cls.class_name || cls.name}
@@ -1023,7 +1011,7 @@ export default function OfficerFeesEducationConfigurePage() {
               onChange={(e) => setFilterFeeType(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
             >
-              <option value="all">All Fee Types</option>
+              <option value="all">{__t("All Fee Types")}</option>
               {(meta.feeTypeRecords || []).map((t: any) => (
                 <option key={t.id} value={t.code}>
                   {t.name}
@@ -1036,9 +1024,9 @@ export default function OfficerFeesEducationConfigurePage() {
               onChange={(e) => setFilterApplyMode(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
             >
-              <option value="all">All Modes</option>
-              <option value="manual">Manual</option>
-              <option value="auto">Automatic</option>
+              <option value="all">{__t("All Modes")}</option>
+              <option value="manual">{__t("Manual")}</option>
+              <option value="auto">{__t("Automatic")}</option>
             </select>
 
             <select
@@ -1046,15 +1034,15 @@ export default function OfficerFeesEducationConfigurePage() {
               onChange={(e) => setSelectedStatus(e.target.value)}
               className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
             >
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="all">{__t("All Status")}</option>
+              <option value="active">{__t("Active")}</option>
+              <option value="inactive">{__t("Inactive")}</option>
             </select>
 
             <button
               onClick={loadData}
               className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
-              title="Refresh"
+              title={__t("Refresh")}
             >
               <FiRefreshCw className={`text-xs ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -1066,23 +1054,22 @@ export default function OfficerFeesEducationConfigurePage() {
         ) : filteredFees.length === 0 ? (
           <div className="py-12 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
             <FiLayers className="text-2xl text-slate-300 mx-auto mb-1.5" />
-            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">No education fee rules found</p>
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">{__t("No education fee rules found")}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Click &quot;Configure New Fee&quot; above to define rules across departments, classes, sessions, or semesters.
-            </p>
+              {__t("Click \"Configure New Fee\" above to define rules across departments, classes, sessions, or semesters.")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
             <table className="w-full text-left border-collapse min-w-[900px]">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Fee Title &amp; Type</th>
-                  <th className="py-2.5 px-3">Academic Scope</th>
-                  <th className="py-2.5 px-3">Mode &amp; Trigger Window</th>
-                  <th className="py-2.5 px-3">Frequency</th>
-                  <th className="py-2.5 px-3 text-right">Amount</th>
-                  <th className="py-2.5 px-3 text-center">Status</th>
-                  <th className="py-2.5 px-3 text-right">Actions</th>
+                  <th className="py-2.5 px-3">{__t("Fee Title & Type")}</th>
+                  <th className="py-2.5 px-3">{__t("Academic Scope")}</th>
+                  <th className="py-2.5 px-3">{__t("Mode & Trigger Window")}</th>
+                  <th className="py-2.5 px-3">{__t("Frequency")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Amount")}</th>
+                  <th className="py-2.5 px-3 text-center">{__t("Status")}</th>
+                  <th className="py-2.5 px-3 text-right">{__t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
@@ -1133,11 +1120,11 @@ export default function OfficerFeesEducationConfigurePage() {
                             {isAuto ? 'Automatic' : 'Manual'}
                           </span>
                           <div className="text-[10px] text-slate-500 font-mono">
-                            From: {fee.apply_from ? String(fee.apply_from).slice(0, 10) : 'Anytime'} • Last: {fee.last_day ? String(fee.last_day).slice(0, 10) : `${fee.due_day_of_month || 10}th`}
+                            {__t("From")}{":"}{' '}{fee.apply_from ? String(fee.apply_from).slice(0, 10) : 'Anytime'} {"• "}{__t("Last")}{":"}{' '}{fee.last_day ? String(fee.last_day).slice(0, 10) : `${fee.due_day_of_month || 10}th`}
                           </div>
                           {fee.last_applied_cycle && (
                             <div className="text-[10px] text-primary font-medium">
-                              Triggered: {fee.last_applied_cycle} ({fee.generated_dues_count || 0})
+                              {__t("Triggered")}{":"}{' '}{fee.last_applied_cycle} ({fee.generated_dues_count || 0})
                             </div>
                           )}
                         </div>
@@ -1151,8 +1138,7 @@ export default function OfficerFeesEducationConfigurePage() {
                         </span>
                         {parseFloat(fee.late_fee || 0) > 0 && (
                           <span className="text-[10px] text-secondary font-medium">
-                            +৳{parseFloat(fee.late_fee).toFixed(2)} late
-                          </span>
+                            +৳{parseFloat(fee.late_fee).toFixed(2)} {__t("late")}</span>
                         )}
                       </td>
                       <td className="py-2.5 px-3 text-center">
@@ -1163,7 +1149,7 @@ export default function OfficerFeesEducationConfigurePage() {
                               ? 'bg-primary/10 text-primary border border-primary/20'
                               : 'bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700'
                           }`}
-                          title="Click to toggle status"
+                          title={__t("Click to toggle status")}
                         >
                           {fee.status === 'active' ? 'Active' : 'Inactive'}
                         </button>
@@ -1173,14 +1159,14 @@ export default function OfficerFeesEducationConfigurePage() {
                           <button
                             onClick={() => openRuleForm(fee)}
                             className="p-1.5 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/10 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                            title="Edit Rule"
+                            title={__t("Edit Rule")}
                           >
                             <FiEdit2 className="text-xs" />
                           </button>
                           <button
                             onClick={() => handleDelete(fee.id)}
                             className="p-1.5 rounded-lg text-slate-600 hover:text-secondary hover:bg-secondary/10 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                            title="Delete Rule"
+                            title={__t("Delete Rule")}
                           >
                             <FiTrash2 className="text-xs" />
                           </button>

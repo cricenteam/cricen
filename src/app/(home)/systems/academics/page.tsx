@@ -15,6 +15,7 @@ import {
   FiBookOpen,
   FiAward,
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 const HIERARCHY_MODELS = [
   {
@@ -163,6 +164,7 @@ const BACKEND_SERVICES = [
 ];
 
 export default function AcademicsPage() {
+  const { t } = useTranslation('common');
   const fadeUp: any = {
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
@@ -181,28 +183,30 @@ export default function AcademicsPage() {
             variants={fadeUp}
             className="inline-block uppercase tracking-[0.25em] text-xs font-semibold text-slate-400 dark:text-slate-500 mb-8"
           >
-            Tenant Academic Architecture
-          </motion.span>
+            {t("Tenant Academic Architecture")}</motion.span>
 
           <motion.h1
             variants={fadeUp}
             className="text-4xl sm:text-5xl lg:text-8xl font-semibold leading-[1.05] tracking-tight text-slate-900 dark:text-white mb-10"
           >
-            Modular Systems for
-            <br />
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
-              Academic Operations
-            </span>
+            <>
+              {t("Modular Systems for")}<br />
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
+                {t("Academic Operations")}
+              </span>
+            </>
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
             className="text-2xl md:text-3xl font-medium leading-snug text-slate-600 dark:text-slate-300 mb-10 max-w-4xl"
           >
-            One adaptable academic engine engineered to{' '}
-            <span className="text-slate-900 dark:text-white font-semibold">
-              mirror schools, colleges, coaching centers, and universities effortlessly.
-            </span>
+            <>
+              {t("One adaptable academic engine engineered to")}{' '}
+              <span className="text-slate-900 dark:text-white font-semibold">
+                {t("mirror schools, colleges, coaching centers, and universities effortlessly.")}
+              </span>
+            </>
           </motion.p>
 
           <motion.p
@@ -219,14 +223,12 @@ export default function AcademicsPage() {
               href="/systems/payment-handlers"
               className="inline-flex items-center justify-center px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-full hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all duration-300 shadow-md"
             >
-              Explore Payment Handlers &rarr;
-            </Link>
+              {t("Explore Payment Handlers")}{" →"}</Link>
             <Link
               href="/packages"
               className="inline-flex items-center justify-center px-8 py-4 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-full hover:border-primary-light hover:text-primary hover:bg-primary/10 transition-all duration-300"
             >
-              View Plans &amp; Modules
-            </Link>
+              {t("View Plans & Modules")}</Link>
           </motion.div>
         </motion.div>
       </section>
@@ -267,17 +269,12 @@ export default function AcademicsPage() {
             variants={fadeUp}
           >
             <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-3">
-              Hierarchy Engine
-            </span>
+              {t("Hierarchy Engine")}</span>
             <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white leading-tight mb-6">
-              Four Institutional
-              <br />
-              Structure Models
-            </h2>
+              {t("Four Institutional")}<br />
+              {t("Structure Models")}</h2>
             <p className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed">
-              Institutions select their structure inside the Staff System &amp; Architecture Studio. Every registration
-              form, class roster, timetable, and exam filters automatically to match the chosen model.
-            </p>
+              {t("Institutions select their structure inside the Staff System & Architecture Studio. Every registration form, class roster, timetable, and exam filters automatically to match the chosen model.")}</p>
           </motion.div>
 
           <motion.div
@@ -299,7 +296,7 @@ export default function AcademicsPage() {
                     0{idx + 1} • {model.audience}
                   </span>
                   <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium">
-                    Primary Anchor: {model.anchor}
+                    {t("Primary Anchor")}{":"}{' '}{model.anchor}
                   </span>
                 </div>
                 <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{model.title}</h3>
@@ -338,18 +335,14 @@ export default function AcademicsPage() {
             variants={fadeUp}
             className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
           >
-            Relational Architecture
-          </motion.span>
+            {t("Relational Architecture")}</motion.span>
           <motion.h2
             variants={fadeUp}
             className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
           >
-            How Tenant Academic Records Connect
-          </motion.h2>
+            {t("How Tenant Academic Records Connect")}</motion.h2>
           <motion.p variants={fadeUp} className="text-sm sm:text-base text-slate-500 dark:text-slate-400">
-            Every institution runs inside strict multi-tenant relational boundaries connecting divisions, intake years,
-            curriculum offerings, timetables, assessments, and alumni archives.
-          </motion.p>
+            {t("Every institution runs inside strict multi-tenant relational boundaries connecting divisions, intake years, curriculum offerings, timetables, assessments, and alumni archives.")}</motion.p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -381,40 +374,28 @@ export default function AcademicsPage() {
           variants={fadeUp}
         >
           <span className="text-xs font-semibold tracking-widest text-primary-light uppercase mb-4">
-            End-to-End Student Lifecycle
-          </span>
+            {t("End-to-End Student Lifecycle")}</span>
           <h2 className="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.08] text-white mb-8">
-            Admission to Alumni.
-            <br />
-            Unified in One Core.
-          </h2>
+            {t("Admission to Alumni.")}<br />
+            {t("Unified in One Core.")}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full text-left mt-4">
             <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <FiCalendar className="text-primary-light" /> Admissions &amp; Enrollment
-              </div>
+                <FiCalendar className="text-primary-light" /> {t("Admissions & Enrollment")}</div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Approved applicants convert seamlessly into active students preserving their department, class, session,
-                and section assignments without duplicate data entry.
-              </p>
+                {t("Approved applicants convert seamlessly into active students preserving their department, class, session, and section assignments without duplicate data entry.")}</p>
             </div>
             <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <FiBookOpen className="text-secondary-light" /> Teaching, Attendance &amp; Exams
-              </div>
+                <FiBookOpen className="text-secondary-light" /> {t("Teaching, Attendance & Exams")}</div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Curriculum offerings drive period timetables, daily attendance tracking, term marksheets, and timed
-                online assessments from one coordinated record set.
-              </p>
+                {t("Curriculum offerings drive period timetables, daily attendance tracking, term marksheets, and timed online assessments from one coordinated record set.")}</p>
             </div>
             <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <FiAward className="text-primary-light" /> Promotion &amp; Credentials
-              </div>
+                <FiAward className="text-primary-light" /> {t("Promotion & Credentials")}</div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Merit migration records full promotion histories while feeding customizable ID cards, admit cards,
-                testimonials, and transfer certificate studios.
-              </p>
+                {t("Merit migration records full promotion histories while feeding customizable ID cards, admit cards, testimonials, and transfer certificate studios.")}</p>
             </div>
           </div>
         </motion.div>
@@ -424,11 +405,9 @@ export default function AcademicsPage() {
       <section className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40">
         <div className="text-center mb-16 max-w-3xl mx-auto">
           <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2">
-            Frontend Portals
-          </span>
+            {t("Frontend Portals")}</span>
           <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4">
-            Tailored Interfaces for Every Campus Role
-          </h2>
+            {t("Tailored Interfaces for Every Campus Role")}</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -472,14 +451,12 @@ export default function AcademicsPage() {
             variants={fadeUp}
             className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
           >
-            Backend Service Layer
-          </motion.span>
+            {t("Backend Service Layer")}</motion.span>
           <motion.h2
             variants={fadeUp}
             className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
           >
-            How Academic Server Handlers Operate
-          </motion.h2>
+            {t("How Academic Server Handlers Operate")}</motion.h2>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">

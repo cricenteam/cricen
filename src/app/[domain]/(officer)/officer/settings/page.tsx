@@ -3,8 +3,10 @@ import React, { useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function OfficerSettingsPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext) || {};
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [emailAlerts, setEmailAlerts] = useState(true);
@@ -61,11 +63,9 @@ export default function OfficerSettingsPage() {
     <div className="w-full space-y-6">
       <div className="pb-2 border-b border-slate-200 dark:border-slate-800">
         <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-          Officer Workstation &amp; Security Settings
-        </h1>
+          {t("Officer Workstation & Security Settings")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Manage two-factor login verification and workstation notification preferences.
-        </p>
+          {t("Manage two-factor login verification and workstation notification preferences.")}</p>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs max-w-2xl space-y-5">
@@ -78,8 +78,7 @@ export default function OfficerSettingsPage() {
                 Two-Factor Login Authentication (2FA)
               </label>
               <p className="text-[11px] text-slate-500">
-                Require an email/SMS verification code whenever logging in to the officer workstation.
-              </p>
+                {t("Require an email/SMS verification code whenever logging in to the officer workstation.")}</p>
               <div className="pt-2">
                 <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-slate-300">
                   <input
@@ -88,18 +87,16 @@ export default function OfficerSettingsPage() {
                     onChange={(e) => setTwoFactorEnabled(e.target.checked)}
                     className="rounded border-slate-300 text-primary focus:ring-0"
                   />
-                  <span>Enable 2FA verification on officer login</span>
+                  <span>{t("Enable 2FA verification on officer login")}</span>
                 </label>
               </div>
             </div>
 
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
               <label className="text-xs font-semibold text-slate-900 dark:text-white">
-                Desk Notification Alerts
-              </label>
+                {t("Desk Notification Alerts")}</label>
               <p className="text-[11px] text-slate-500">
-                Receive alerts for library loans, hall allocations, club requests, and assigned operations.
-              </p>
+                {t("Receive alerts for library loans, hall allocations, club requests, and assigned operations.")}</p>
               <div className="pt-2">
                 <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-slate-300">
                   <input
@@ -108,7 +105,7 @@ export default function OfficerSettingsPage() {
                     onChange={(e) => setEmailAlerts(e.target.checked)}
                     className="rounded border-slate-300 text-primary focus:ring-0"
                   />
-                  <span>Enable workstation operational notifications</span>
+                  <span>{t("Enable workstation operational notifications")}</span>
                 </label>
               </div>
             </div>

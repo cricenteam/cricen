@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { SITE_NAME } from 'src/lib/database/secret';
 import { BiArrowBack, BiCalendar, BiBell, BiCheckCircle, BiLoaderAlt, BiTag, BiListCheck, } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function SingleUpdatePage({ params }: any) {
+  const { t } = useTranslation('common');
   const unwrappedParams: any = use(params);
   const slug = unwrappedParams?.slug;
   const [update, setUpdate] = useState<any>(null);
@@ -45,13 +47,13 @@ export default function SingleUpdatePage({ params }: any) {
       <div className="w-16 h-16 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center text-3xl">
         <BiBell />
       </div>
-      <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-200">Update Not Found</h2>
+      <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-200">{t("Update Not Found")}</h2>
       <p className="text-xs text-slate-500 max-w-sm">
         {error || 'The requested product announcement could not be found.'}
       </p>
       <Link href="/updates" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors">
         <BiArrowBack />
-        <span>Back to All Updates</span>
+        <span>{t("Back to All Updates")}</span>
       </Link>
     </div>);
   }
@@ -66,11 +68,11 @@ export default function SingleUpdatePage({ params }: any) {
       <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <Link href="/updates" className="inline-flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-300 hover:text-secondary dark:hover:text-secondary transition-colors">
           <BiArrowBack className="text-base" />
-          <span>Back to all updates</span>
+          <span>{t("Back to all updates")}</span>
         </Link>
 
         <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
-          <span>Updates</span>
+          <span>{t("Updates")}</span>
           <span>/</span>
           <span className="text-secondary font-bold">{update.version || 'Release'}</span>
         </div>
@@ -101,7 +103,7 @@ export default function SingleUpdatePage({ params }: any) {
         {update.changelog && (<div className="space-y-3 pt-4">
           <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <BiListCheck className="text-secondary text-xl" />
-            <span>Changelog &amp; Detailed Notes</span>
+            <span>{t("Changelog & Detailed Notes")}</span>
           </h3>
           <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm font-mono text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">
             {update.changelog}
@@ -111,19 +113,17 @@ export default function SingleUpdatePage({ params }: any) {
         <div className="mt-8 pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <BiCheckCircle className="text-secondary text-base" />
-            <span>Published by {SITE_NAME} Platform Architecture Team</span>
+            <span>{t("Published by")}{' '}{SITE_NAME} {t("Platform Architecture Team")}</span>
           </div>
 
           <Link href="/updates" className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold transition-colors">
-            View All Releases
-          </Link>
+            {t("View All Releases")}</Link>
         </div>
       </article>
 
       {recentUpdates.length > 0 && (<div className="space-y-4 pt-4">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Recent Announcements
-        </h3>
+          {t("Recent Announcements")}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {recentUpdates.map((rec: any) => (<Link key={rec.id} href={`/updates/${rec.slug || rec.id}`} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs hover:border-secondary/40 dark:hover:border-secondary/40 hover:shadow-sm transition-all block group">
             <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">

@@ -2,7 +2,9 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { SITE_NAME } from 'src/lib/database/secret';
+import useTranslation from 'next-translate/useTranslation';
 export default function PlatformOverviewPage() {
+  const { t } = useTranslation('common');
     const [developer, setDeveloper] = useState<any>(null);
     const [counts, setCounts] = useState<any>({
         developers: 0,
@@ -202,26 +204,21 @@ export default function PlatformOverviewPage() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
 
-            <span className="text-xs text-slate-500 font-normal">{SITE_NAME} Operations Overview</span>
+            <span className="text-xs text-slate-500 font-normal">{SITE_NAME} {t("Operations Overview")}</span>
           </div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
-            {SITE_NAME} Platform Overview
-          </h1>
+            {SITE_NAME} {t("Platform Overview")}</h1>
           <p className="text-xs text-slate-500 max-w-xl font-normal">
-            Real-time platform metrics, revenue tracking, website portfolios, and operational directories.
-          </p>
+            {t("Real-time platform metrics, revenue tracking, website portfolios, and operational directories.")}</p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <Link href="/developer" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors cursor-pointer">
-            Developer Console
-          </Link>
+            {t("Developer Console")}</Link>
           <Link href="/developer/profile" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors cursor-pointer">
-            My Profile
-          </Link>
+            {t("My Profile")}</Link>
           <Link href="/developer/settings" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors cursor-pointer">
-            Settings
-          </Link>
+            {t("Settings")}</Link>
         </div>
       </div>
 
@@ -243,10 +240,9 @@ export default function PlatformOverviewPage() {
 
       <div className="space-y-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Platform Operations Directory</h2>
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Platform Operations Directory")}</h2>
           <p className="text-xs text-slate-500 font-normal mt-0.5">
-            Full directory of platform consoles, administration modules, and commerce tools.
-          </p>
+            {t("Full directory of platform consoles, administration modules, and commerce tools.")}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">

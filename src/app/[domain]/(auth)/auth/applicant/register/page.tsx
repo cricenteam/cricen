@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function ApplicantRegisterPage() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
   const [name, setName] = useState('');
@@ -80,24 +82,21 @@ export default function ApplicantRegisterPage() {
             </p>
           )}
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Create Applicant Account
-          </h1>
+            {t("Create Applicant Account")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Register once to apply to admission circulars, manage admit cards, pay fees, and track results.
-          </p>
+            {t("Register once to apply to admission circulars, manage admit cards, pay fees, and track results.")}</p>
         </div>
 
         <form onSubmit={handleRegister} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Applicant Full Name
-            </label>
+              {t("Applicant Full Name")}</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Ayesha Rahman"
+              placeholder={t("e.g., Ayesha Rahman")}
               className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
             />
           </div>
@@ -105,28 +104,26 @@ export default function ApplicantRegisterPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Email Address
-              </label>
+                {t("Email Address")}</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder={t("you@example.com")}
                 className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Mobile Number
-              </label>
+                {t("Mobile Number")}</label>
               <input
                 type="text"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+8801XXXXXXXXX"
+                placeholder={t("+8801XXXXXXXXX")}
                 className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
               />
             </div>
@@ -151,22 +148,21 @@ export default function ApplicantRegisterPage() {
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Create a strong password"
+              placeholder={t("Create a strong password")}
               className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Confirm Password
-            </label>
+              {t("Confirm Password")}</label>
             <input
               type={showPassword ? 'text' : 'password'}
               required
               minLength={8}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Repeat password"
+              placeholder={t("Repeat password")}
               className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
             />
           </div>
@@ -182,14 +178,12 @@ export default function ApplicantRegisterPage() {
 
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <span>
-            Already registered?{' '}
+            {t("Already registered?")}{' '}
             <Link href={tenantUrl('/auth/applicant/login')} className="text-primary font-semibold hover:underline">
-              Sign In
-            </Link>
+              {t("Sign In")}</Link>
           </span>
           <Link href={tenantUrl('/auth/applicant/verify')} className="hover:underline">
-            Verify Code
-          </Link>
+            {t("Verify Code")}</Link>
         </div>
       </div>
     </div>

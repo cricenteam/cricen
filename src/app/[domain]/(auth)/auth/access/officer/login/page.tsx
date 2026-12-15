@@ -4,7 +4,9 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 export default function OfficerLoginPage() {
+  const { t } = useTranslation('common');
     const router = useRouter();
     const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [step, setStep] = useState<any>('credentials');
@@ -82,27 +84,23 @@ export default function OfficerLoginPage() {
         <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
 
           <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
-            Officer Portal Login
-          </h1>
+            {t("Officer Portal Login")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Login to access Residential, Library, Club, and Administrative desks.
-          </p>
+            {t("Login to access Residential, Library, Club, and Administrative desks.")}</p>
         </div>
 
         {step === '2fa' ? (<form onSubmit={handleOtpSubmit} className="space-y-4">
             <div className="p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded text-center space-y-1">
               <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
-                Two-Factor Security Verification
-              </span>
+                {t("Two-Factor Security Verification")}</span>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                A 6-digit passcode was sent to <strong className="text-slate-900 dark:text-white font-medium">{email}</strong>
+                {t("A 6-digit passcode was sent to")}{' '}<strong className="text-slate-900 dark:text-white font-medium">{email}</strong>
               </p>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                6-Digit Security Code *
-              </label>
+                {t("6-Digit Security Code")}{" *"}</label>
               <input type="text" required maxLength={6} value={otpCode} onChange={(e: any) => setOtpCode(e.target.value)} placeholder="123456" className="w-full px-3 py-2 text-center text-lg tracking-widest font-mono rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary transition"/>
             </div>
 
@@ -111,26 +109,22 @@ export default function OfficerLoginPage() {
             </button>
 
             <button type="button" onClick={() => setStep('credentials')} className="w-full text-center text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 pt-2">
-              Back to email login
-            </button>
+              {t("Back to email login")}</button>
           </form>) : (<form onSubmit={handleCredentialsSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Officer Email Address *
-              </label>
-              <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} placeholder="officer@institution.edu" className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary transition"/>
+                {t("Officer Email Address")}{" *"}</label>
+              <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} placeholder={t("officer@institution.edu")} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary transition"/>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  Password *
-                </label>
+                  {t("Password")}{" *"}</label>
                 <Link href={tenantUrl('/auth/access/officer/forget-password')} className="text-xs text-slate-500 dark:text-slate-400 hover:text-primary transition">
-                  Forgot password?
-                </Link>
+                  {t("Forgot password?")}</Link>
               </div>
-              <input type="password" required value={password} onChange={(e: any) => setPassword(e.target.value)} placeholder="Enter your password" className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary transition"/>
+              <input type="password" required value={password} onChange={(e: any) => setPassword(e.target.value)} placeholder={t("Enter your password")} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary transition"/>
             </div>
 
             <button type="submit" disabled={loading} className="w-full py-2 px-4 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition-colors cursor-pointer disabled:opacity-50">
@@ -140,23 +134,19 @@ export default function OfficerLoginPage() {
 
         <div className="border-t border-slate-100 dark:border-slate-800 pt-4 text-center space-y-2">
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Received an invitation email?{' '}
+            {t("Received an invitation email?")}{' '}
             <Link href={tenantUrl('/auth/access/officer/verify')} className="text-primary font-medium hover:underline">
-              Verify Officer Account
-            </Link>
+              {t("Verify Officer Account")}</Link>
           </p>
           <div className="flex items-center justify-center gap-3 text-[11px] text-slate-400 pt-1">
             <Link href={tenantUrl('/auth/access/staff/login')} className="hover:text-slate-700 dark:hover:text-slate-200">
-              Staff Portal
-            </Link>
+              {t("Staff Portal")}</Link>
             <span>•</span>
             <Link href={tenantUrl('/auth/access/teacher/login')} className="hover:text-slate-700 dark:hover:text-slate-200">
-              Faculty Portal
-            </Link>
+              {t("Faculty Portal")}</Link>
             <span>•</span>
             <Link href={tenantUrl('/')} className="hover:text-slate-700 dark:hover:text-slate-200">
-              Campus Home
-            </Link>
+              {t("Campus Home")}</Link>
           </div>
         </div>
 

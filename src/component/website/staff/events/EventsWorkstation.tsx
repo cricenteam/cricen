@@ -6,6 +6,7 @@ import * as XLSX from 'xlsx';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
 function formatLocalDateTimeInput(val: any): string {
     if (!val) return '';
     const d = new Date(val);
@@ -14,6 +15,7 @@ function formatLocalDateTimeInput(val: any): string {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 export default function EventsWorkstation({ portalType = 'staff' }: any) {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [events, setEvents] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -463,8 +465,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
             {portalType === 'officer' ? 'Officer Operations' : 'Staff Operations Desk'}
           </div>
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
-            Campus Events Management
-          </h1>
+            {t("Campus Events Management")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Schedule institutional events, toggle student applications, review registered student applicants, and export rosters in Excel (.xlsx).
           </p>
@@ -476,28 +477,25 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
           </button>
 
           {!showForm && !activeEventForApplicants && (<button onClick={handleOpenCreateForm} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition cursor-pointer shadow-xs">
-              + Create New Event
-            </button>)}
+              {"+ "}{t("Create New Event")}</button>)}
 
           {(showForm || activeEventForApplicants) && (<button onClick={() => {
                 handleCloseForm();
                 setActiveEventForApplicants(null);
             }} className="px-3.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition cursor-pointer">
-              Back to Events List
-            </button>)}
+              {t("Back to Events List")}</button>)}
         </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
           <p className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400 tracking-wider">
-            Total Events
-          </p>
+            {t("Total Events")}</p>
           <div className="flex items-baseline justify-between mt-1.5">
             <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">
               {stats.total}
             </span>
-            <span className="text-[11px] text-slate-500">Scheduled</span>
+            <span className="text-[11px] text-slate-500">{t("Scheduled")}</span>
           </div>
         </div>
 
@@ -509,43 +507,40 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
             <span className="text-xl font-semibold text-primary font-mono">
               {stats.applicable}
             </span>
-            <span className="text-[11px] text-primary">Open</span>
+            <span className="text-[11px] text-primary">{t("Open")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
           <p className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400 tracking-wider">
-            Info Only
-          </p>
+            {t("Info Only")}</p>
           <div className="flex items-baseline justify-between mt-1.5">
             <span className="text-xl font-semibold text-slate-600 dark:text-slate-300 font-mono">
               {stats.nonApplicable}
             </span>
-            <span className="text-[11px] text-slate-500">No RSVP</span>
+            <span className="text-[11px] text-slate-500">{t("No RSVP")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
           <p className="text-[10px] uppercase font-semibold text-secondary tracking-wider">
-            Student Interest
-          </p>
+            {t("Student Interest")}</p>
           <div className="flex items-baseline justify-between mt-1.5">
             <span className="text-xl font-semibold text-secondary font-mono">
               {stats.totalInterested}
             </span>
-            <span className="text-[11px] text-secondary">Interested</span>
+            <span className="text-[11px] text-secondary">{t("Interested")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
           <p className="text-[10px] uppercase font-semibold text-primary tracking-wider">
-            Total Applicants
-          </p>
+            {t("Total Applicants")}</p>
           <div className="flex items-baseline justify-between mt-1.5">
             <span className="text-xl font-semibold text-primary font-mono">
               {stats.totalApplicants}
             </span>
-            <span className="text-[11px] text-primary">Registered</span>
+            <span className="text-[11px] text-primary">{t("Registered")}</span>
           </div>
         </div>
       </div>
@@ -557,26 +552,24 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                 {editingEvent ? `Edit Event: ${editingEvent.title}` : 'Schedule New Campus Event'}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Complete event details and attach a promotional image banner. The image is uploaded securely during table record creation.
-              </p>
+                {t("Complete event details and attach a promotional image banner. The image is uploaded securely during table record creation.")}</p>
             </div>
             <button type="button" onClick={handleCloseForm} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer">
-              Cancel
-            </button>
+              {t("Cancel")}</button>
           </div>
 
           <form onSubmit={handleSubmitEvent} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1 md:col-span-2">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Event Title <span className="text-secondary">*</span>
+                  {t("Event Title")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input type="text" required value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} placeholder="e.g. Annual Science Exhibition 2026" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Event Date & Time <span className="text-secondary">*</span>
+                  {t("Event Date & Time")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input type="datetime-local" required value={formEventDate} onChange={(e: any) => setFormEventDate(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
@@ -590,22 +583,19 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
 
               <div className="space-y-1 md:col-span-2">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Venue / Location
-                </label>
+                  {t("Venue / Location")}</label>
                 <input type="text" value={formLocation} onChange={(e: any) => setFormLocation(e.target.value)} placeholder="e.g. Central Auditorium, Main Building" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
               <div className="space-y-1 md:col-span-2">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Event Description & Guidelines
-                </label>
-                <textarea rows={3} value={formDescription} onChange={(e: any) => setFormDescription(e.target.value)} placeholder="Describe schedule, eligibility, and guidelines..." className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                  {t("Event Description & Guidelines")}</label>
+                <textarea rows={3} value={formDescription} onChange={(e: any) => setFormDescription(e.target.value)} placeholder={t("Describe schedule, eligibility, and guidelines...")} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
               <div className="space-y-1.5 md:col-span-2">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Event Banner / Poster Image
-                </label>
+                  {t("Event Banner / Poster Image")}</label>
                 <div className="p-3 border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/50 dark:bg-slate-800/40">
                   {imagePreview ? (<div className="flex items-start gap-4">
                       <div className="w-24 h-24 rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden flex-shrink-0 bg-slate-100 dark:bg-slate-900">
@@ -616,28 +606,22 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                           {selectedImageFile ? selectedImageFile.name : 'Current Event Banner'}
                         </div>
                         {selectedImageFile && (<div className="text-[11px] text-slate-500 font-mono">
-                            {(selectedImageFile.size / 1024).toFixed(1)} KB • Ready to upload upon saving
-                          </div>)}
+                            {(selectedImageFile.size / 1024).toFixed(1)} {t("KB • Ready to upload upon saving")}</div>)}
                         <div className="flex items-center gap-2 pt-1">
                           <label className="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-                            Change Photo
-                            <input type="file" accept="image/*" className="hidden" onChange={handleImageFileChange}/>
+                            {t("Change Photo")}<input type="file" accept="image/*" className="hidden" onChange={handleImageFileChange}/>
                           </label>
                           <button type="button" onClick={handleRemovePhoto} className="px-2.5 py-1 text-xs font-medium rounded-md border border-secondary/30 text-secondary hover:bg-secondary/10 transition cursor-pointer">
-                            Remove Photo
-                          </button>
+                            {t("Remove Photo")}</button>
                         </div>
                       </div>
                     </div>) : (<div className="flex flex-col items-center justify-center p-4 border border-dashed border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900/60 text-center">
                       <div className="text-xs text-slate-600 dark:text-slate-400">
-                        Select an event poster or promotional banner
-                      </div>
+                        {t("Select an event poster or promotional banner")}</div>
                       <p className="text-[11px] text-slate-400 mt-0.5">
-                        PNG, JPG, or WEBP up to 5MB. Stored automatically when saving this event.
-                      </p>
+                        {t("PNG, JPG, or WEBP up to 5MB. Stored automatically when saving this event.")}</p>
                       <label className="mt-2.5 px-3 py-1.5 text-xs font-medium rounded-md bg-primary hover:bg-primary-dark text-white transition cursor-pointer shadow-xs">
-                        Select Image File
-                        <input type="file" accept="image/*" className="hidden" onChange={handleImageFileChange}/>
+                        {t("Select Image File")}<input type="file" accept="image/*" className="hidden" onChange={handleImageFileChange}/>
                       </label>
                     </div>)}
                 </div>
@@ -651,9 +635,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                       Allow Student Applications (Applicable for Enrolled Students)
                     </span>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
-                      If checked, enrolled students can view this event in their student portal and register their participation.
-                      If unchecked, this event is published as <strong>Information-Only</strong> without registration buttons.
-                    </p>
+                      {t("If checked, enrolled students can view this event in their student portal and register their participation. If unchecked, this event is published as")}{' '}<strong>{t("Information-Only")}</strong> {t("without registration buttons.")}</p>
                   </div>
                 </label>
               </div>
@@ -668,8 +650,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
 
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
               <button type="button" onClick={handleCloseForm} className="px-3.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition cursor-pointer shadow-xs disabled:opacity-50">
                 {submitting ? 'Saving Event...' : editingEvent ? 'Save Changes' : 'Create Event'}
               </button>
@@ -685,48 +666,45 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                 {activeEventForApplicants.is_applicable ? (<span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                     Applicable (Open)
                   </span>) : (<span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-                    Applications Closed
-                  </span>)}
+                    {t("Applications Closed")}</span>)}
               </div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                 {activeEventForApplicants.title}
               </h2>
               <div className="text-xs text-slate-500 flex flex-wrap items-center gap-3 mt-1">
                 <span>
-                  Date: {new Date(activeEventForApplicants.event_date).toLocaleDateString()}
+                  {t("Date")}{":"}{' '}{new Date(activeEventForApplicants.event_date).toLocaleDateString()}
                 </span>
                 <span>•</span>
-                <span>Venue: {activeEventForApplicants.location || 'Campus Auditorium'}</span>
+                <span>{t("Venue")}{":"}{' '}{activeEventForApplicants.location || 'Campus Auditorium'}</span>
                 <span>•</span>
-                <span>Registered Students: {applicants.length}</span>
+                <span>{t("Registered Students")}{":"}{' '}{applicants.length}</span>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
               <button type="button" onClick={handleDownloadExcel} disabled={applicants.length === 0} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition cursor-pointer shadow-xs disabled:opacity-40">
-                Download in Excel Sheet
-              </button>
+                {t("Download in Excel Sheet")}</button>
               <button type="button" onClick={() => setActiveEventForApplicants(null)} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-                Close Roster
-              </button>
+                {t("Close Roster")}</button>
             </div>
           </div>
 
           <div className="p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-md flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="relative w-full sm:w-72">
-              <input type="text" value={applicantSearch} onChange={(e: any) => setApplicantSearch(e.target.value)} placeholder="Search applicants by name, roll, or phone..." className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+              <input type="text" value={applicantSearch} onChange={(e: any) => setApplicantSearch(e.target.value)} placeholder={t("Search applicants by name, roll, or phone...")} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
             </div>
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <select value={applicantStatusFilter} onChange={(e: any) => setApplicantStatusFilter(e.target.value)} className="px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-hidden">
-                <option value="all">All Applicant Statuses</option>
-                <option value="registered">Registered</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
+                <option value="all">{t("All Applicant Statuses")}</option>
+                <option value="registered">{t("Registered")}</option>
+                <option value="approved">{t("Approved")}</option>
+                <option value="rejected">{t("Rejected")}</option>
               </select>
 
               <span className="text-xs text-slate-500 whitespace-nowrap">
-                Showing {filteredApplicants.length} of {applicants.length}
+                {t("Showing")}{' '}{filteredApplicants.length} {t("of")}{' '}{applicants.length}
               </span>
             </div>
           </div>
@@ -735,8 +713,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
               <Loader size="md"/>
             </div>) : filteredApplicants.length === 0 ? (<div className="py-12 text-center space-y-1">
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                No Applicants Found
-              </p>
+                {t("No Applicants Found")}</p>
               <p className="text-xs text-slate-500 max-w-xs mx-auto">
                 {applicants.length === 0
                     ? 'No students have applied for this event yet.'
@@ -748,12 +725,12 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                       <th className="py-2.5 px-3">#</th>
-                      <th className="py-2.5 px-3">Student</th>
-                      <th className="py-2.5 px-3">Class & Section</th>
-                      <th className="py-2.5 px-3">Contact Info</th>
-                      <th className="py-2.5 px-3">Applied At</th>
-                      <th className="py-2.5 px-3">Status</th>
-                      <th className="py-2.5 px-3 text-right">Actions</th>
+                      <th className="py-2.5 px-3">{t("Student")}</th>
+                      <th className="py-2.5 px-3">{t("Class & Section")}</th>
+                      <th className="py-2.5 px-3">{t("Contact Info")}</th>
+                      <th className="py-2.5 px-3">{t("Applied At")}</th>
+                      <th className="py-2.5 px-3">{t("Status")}</th>
+                      <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
@@ -766,7 +743,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                             {app.student_name}
                           </div>
                           <div className="text-[10px] text-slate-400">
-                            Roll: {app.roll_no || 'N/A'} • Reg: {app.registration_no || 'N/A'}
+                            {t("Roll")}{":"}{' '}{app.roll_no || 'N/A'} {"• "}{t("Reg")}{":"}{' '}{app.registration_no || 'N/A'}
                           </div>
                         </td>
                         <td className="py-2.5 px-3">
@@ -800,13 +777,13 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                         : app.status === 'rejected'
                             ? 'bg-secondary/10 text-secondary border-secondary/20'
                             : 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'} cursor-pointer`}>
-                            <option value="registered">Registered</option>
-                            <option value="approved">Approved</option>
-                            <option value="rejected">Rejected</option>
+                            <option value="registered">{t("Registered")}</option>
+                            <option value="approved">{t("Approved")}</option>
+                            <option value="rejected">{t("Rejected")}</option>
                           </select>
                         </td>
                         <td className="py-2.5 px-3 text-right">
-                          <button type="button" onClick={() => handleRemoveApplicant(app)} className="p-1 rounded text-slate-400 hover:text-secondary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Remove from applicant roster">
+                          <button type="button" onClick={() => handleRemoveApplicant(app)} className="p-1 rounded text-slate-400 hover:text-secondary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Remove from applicant roster")}>
                             <FiTrash2 className="text-sm"/>
                           </button>
                         </td>
@@ -819,20 +796,20 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
 
       <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         <div className="relative flex-1">
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search events by title, venue, or description..." className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search events by title, venue, or description...")} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
         </div>
 
         <div className="flex items-center gap-2">
           <select value={applicableFilter} onChange={(e: any) => setApplicableFilter(e.target.value)} className="px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-            <option value="all">All Application Modes</option>
+            <option value="all">{t("All Application Modes")}</option>
             <option value="applicable">Applicable (RSVP Open)</option>
             <option value="non_applicable">Not Applicable (Info Only)</option>
           </select>
 
           <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-            <option value="all">All Statuses</option>
-            <option value="active">Active Only</option>
-            <option value="inactive">Inactive Only</option>
+            <option value="all">{t("All Statuses")}</option>
+            <option value="active">{t("Active Only")}</option>
+            <option value="inactive">{t("Inactive Only")}</option>
           </select>
         </div>
       </div>
@@ -840,27 +817,26 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
       {loading ? (<div className="min-h-56 flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md">
           <Loader size="md"/>
         </div>) : filteredEvents.length === 0 ? (<div className="p-10 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md space-y-2">
-          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">No Events Found</h3>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t("No Events Found")}</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             {events.length === 0
                 ? 'No campus events have been created yet. Click "+ Create New Event" to schedule your first event.'
                 : 'No events match your current search and filter criteria.'}
           </p>
           {events.length === 0 && !showForm && (<button onClick={handleOpenCreateForm} className="mt-2 inline-flex items-center px-3 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition">
-              + Create First Event
-            </button>)}
+              {"+ "}{t("Create First Event")}</button>)}
         </div>) : (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/40 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Event Details</th>
-                  <th className="py-2.5 px-3">Schedule & Venue</th>
-                  <th className="py-2.5 px-3">Student Application</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3 text-center">Interested</th>
-                  <th className="py-2.5 px-3 text-center">Applicants</th>
-                  <th className="py-2.5 px-3 text-right">Actions</th>
+                  <th className="py-2.5 px-3">{t("Event Details")}</th>
+                  <th className="py-2.5 px-3">{t("Schedule & Venue")}</th>
+                  <th className="py-2.5 px-3">{t("Student Application")}</th>
+                  <th className="py-2.5 px-3">{t("Status")}</th>
+                  <th className="py-2.5 px-3 text-center">{t("Interested")}</th>
+                  <th className="py-2.5 px-3 text-center">{t("Applicants")}</th>
+                  <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
@@ -870,7 +846,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                       <td className="py-3 px-3">
                         <div className="flex items-start gap-3">
                           <div className="w-12 h-12 rounded-md bg-slate-100 dark:bg-slate-800 overflow-hidden flex-shrink-0 flex items-center justify-center border border-slate-200 dark:border-slate-700">
-                            {event.image ? (<img src={event.image} alt={event.title} className="w-full h-full object-cover"/>) : (<span className="text-[10px] text-slate-400 font-medium">Event</span>)}
+                            {event.image ? (<img src={event.image} alt={event.title} className="w-full h-full object-cover"/>) : (<span className="text-[10px] text-slate-400 font-medium">{t("Event")}</span>)}
                           </div>
                           <div className="space-y-0.5 max-w-xs sm:max-w-md">
                             <span className="font-semibold text-slate-900 dark:text-white block truncate">
@@ -880,7 +856,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                                 {event.description}
                               </p>)}
                             <div className="text-[10px] text-slate-400 flex items-center gap-1.5 pt-0.5">
-                              <span>By {event.created_by_name || event.created_by_type || 'Admin'}</span>
+                              <span>{t("By")}{' '}{event.created_by_name || event.created_by_type || 'Admin'}</span>
                               <span>•</span>
                               <span>{event.slug}</span>
                             </div>
@@ -913,7 +889,7 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
                         <div className="space-y-0.5">
                           <button type="button" onClick={() => handleToggleApplicable(event)} className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border transition cursor-pointer ${event.is_applicable
                         ? 'bg-primary/10 text-primary border-primary/20'
-                        : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`} title="Click to toggle whether students can apply">
+                        : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`} title={t("Click to toggle whether students can apply")}>
                             {event.is_applicable ? 'Applicable (Open)' : 'Not Applicable (Info Only)'}
                           </button>
                           <div className="text-[10px] text-slate-400">
@@ -939,19 +915,17 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
 
                       <td className="py-3 px-3 text-center whitespace-nowrap">
                         <button type="button" onClick={() => handleViewApplicants(event)} className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-primary/10 hover:text-primary dark:hover:text-primary text-slate-700 dark:text-slate-300 font-medium text-xs transition cursor-pointer">
-                          {event.total_applicants || 0} Registered
-                        </button>
+                          {event.total_applicants || 0} {t("Registered")}</button>
                       </td>
 
                       <td className="py-3 px-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
-                          <button type="button" onClick={() => handleViewApplicants(event)} className="px-2 py-1 text-xs text-slate-600 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer font-medium" title="View applicants & export Excel">
-                            View
-                          </button>
-                          <button type="button" onClick={() => handleOpenEditForm(event)} className="p-1 text-slate-500 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer" title="Edit event">
+                          <button type="button" onClick={() => handleViewApplicants(event)} className="px-2 py-1 text-xs text-slate-600 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer font-medium" title={t("View applicants & export Excel")}>
+                            {t("View")}</button>
+                          <button type="button" onClick={() => handleOpenEditForm(event)} className="p-1 text-slate-500 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer" title={t("Edit event")}>
                             <FiEdit2 className="text-sm"/>
                           </button>
-                          <button type="button" onClick={() => handleDeleteEvent(event)} className="p-1 text-slate-500 hover:text-secondary hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer" title="Delete event">
+                          <button type="button" onClick={() => handleDeleteEvent(event)} className="p-1 text-slate-500 hover:text-secondary hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer" title={t("Delete event")}>
                             <FiTrash2 className="text-sm"/>
                           </button>
                         </div>
@@ -978,10 +952,9 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button type="button" onClick={() => setConfirmTarget(null)} className="px-3 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" disabled={confirmDeleting} onClick={executeConfirmedDelete} className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-secondary hover:bg-secondary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[110px]">
-                {confirmDeleting ? <Loader size="sm" variant="white"/> : <span>Confirm Delete</span>}
+                {confirmDeleting ? <Loader size="sm" variant="white"/> : <span>{t("Confirm Delete")}</span>}
               </button>
             </div>
           </div>

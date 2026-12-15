@@ -15,6 +15,7 @@ import {
   FiSliders as Scale,
   FiX as X
 } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 interface CashflowRecord {
   id: number;
@@ -55,6 +56,7 @@ const FINANCE_TABS = [
 ];
 
 export default function CashflowPage() {
+  const { t } = useTranslation('common');
   const [records, setRecords] = useState<CashflowRecord[]>([]);
   const [balances, setBalances] = useState<CompanyBalance[]>([]);
   const [stats, setStats] = useState<CashflowStats>({
@@ -197,11 +199,9 @@ export default function CashflowPage() {
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
-              Treasury & Cashflow Ledger
-            </h1>
+              {t("Treasury & Cashflow Ledger")}</h1>
             <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
-              Unified inflow/outflow ledger tracking package sales, investments, expenses, and withdrawals.
-            </p>
+              {t("Unified inflow/outflow ledger tracking package sales, investments, expenses, and withdrawals.")}</p>
           </div>
         </div>
 
@@ -222,8 +222,7 @@ export default function CashflowPage() {
             className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer flex items-center gap-1.5"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
+            {t("Refresh")}</button>
           <button
             type="button"
             onClick={() => setShowCreatePanel(!showCreatePanel)}
@@ -283,7 +282,7 @@ export default function CashflowPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Available Balance</span>
+            <span className="text-xs font-normal">{t("Available Balance")}</span>
             <Wallet className="w-3.5 h-3.5" />
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
@@ -291,39 +290,36 @@ export default function CashflowPage() {
             {Number(activeBalance?.available_balance || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            Current treasury liquidity
-          </p>
+            {t("Current treasury liquidity")}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Total Inflow</span>
+            <span className="text-xs font-normal">{t("Total Inflow")}</span>
             <ArrowDownLeft className="w-3.5 h-3.5 text-primary" />
           </div>
           <div className="text-lg font-medium text-primary dark:text-primary">
             {stats.currency || 'BDT'} {Number(stats.totalInflow || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            Package sales & capital injections
-          </p>
+            {t("Package sales & capital injections")}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Total Outflow</span>
+            <span className="text-xs font-normal">{t("Total Outflow")}</span>
             <ArrowUpRight className="w-3.5 h-3.5 text-secondary" />
           </div>
           <div className="text-lg font-medium text-secondary dark:text-secondary">
             {stats.currency || 'BDT'} {Number(stats.totalOutflow || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            Salaries, expenses & withdrawals
-          </p>
+            {t("Salaries, expenses & withdrawals")}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Net Cashflow</span>
+            <span className="text-xs font-normal">{t("Net Cashflow")}</span>
             <ArrowLeftRight className="w-3.5 h-3.5" />
           </div>
           <div
@@ -336,8 +332,7 @@ export default function CashflowPage() {
             {stats.currency || 'BDT'} {Number(stats.netCashflow || 0).toLocaleString()}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            {stats.totalTransactions} recorded movements
-          </p>
+            {stats.totalTransactions} {t("recorded movements")}</p>
         </div>
       </div>
 
@@ -349,11 +344,9 @@ export default function CashflowPage() {
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
             <div>
               <h2 className="text-sm font-medium text-slate-900 dark:text-white">
-                Record Manual Cashflow Entry
-              </h2>
+                {t("Record Manual Cashflow Entry")}</h2>
               <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                Add a direct adjustment or off-system cash inflow/outflow to the ledger.
-              </p>
+                {t("Add a direct adjustment or off-system cash inflow/outflow to the ledger.")}</p>
             </div>
             <button
               type="button"
@@ -367,8 +360,7 @@ export default function CashflowPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="sm:col-span-2">
               <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-                Entry Title
-              </label>
+                {t("Entry Title")}</label>
               <input
                 type="text"
                 required
@@ -380,8 +372,7 @@ export default function CashflowPage() {
 
             <div>
               <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-                Flow Type
-              </label>
+                {t("Flow Type")}</label>
               <select
                 value={flowType}
                 onChange={(e) => setFlowType(e.target.value as 'inflow' | 'outflow')}
@@ -394,8 +385,7 @@ export default function CashflowPage() {
 
             <div>
               <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-                Amount
-              </label>
+                {t("Amount")}</label>
               <input
                 type="number"
                 min="1"
@@ -409,15 +399,14 @@ export default function CashflowPage() {
 
             <div>
               <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-                Currency
-              </label>
+                {t("Currency")}</label>
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
                 className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
               >
-                <option value="BDT">BDT</option>
-                <option value="USD">USD</option>
+                <option value="BDT">{t("BDT")}</option>
+                <option value="USD">{t("USD")}</option>
               </select>
             </div>
           </div>
@@ -425,27 +414,25 @@ export default function CashflowPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-                Category
-              </label>
+                {t("Category")}</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
               >
-                <option value="operations">Operations</option>
-                <option value="package_sale">Package Sale</option>
-                <option value="investment">Investment</option>
-                <option value="expense">Expense</option>
-                <option value="salary">Salary</option>
-                <option value="withdrawal">Withdrawal</option>
-                <option value="adjustment">Adjustment</option>
+                <option value="operations">{t("Operations")}</option>
+                <option value="package_sale">{t("Package Sale")}</option>
+                <option value="investment">{t("Investment")}</option>
+                <option value="expense">{t("Expense")}</option>
+                <option value="salary">{t("Salary")}</option>
+                <option value="withdrawal">{t("Withdrawal")}</option>
+                <option value="adjustment">{t("Adjustment")}</option>
               </select>
             </div>
 
             <div className="sm:col-span-2">
               <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
-                Notes
-              </label>
+                {t("Notes")}</label>
               <input
                 type="text"
                 value={notes}
@@ -461,8 +448,7 @@ export default function CashflowPage() {
               onClick={() => setShowCreatePanel(false)}
               className="px-3.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-normal hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
-              Cancel
-            </button>
+              {t("Cancel")}</button>
             <button
               type="submit"
               disabled={submitting}
@@ -481,8 +467,7 @@ export default function CashflowPage() {
               htmlFor="cashflowSearch"
               className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
             >
-              Search Transactions
-            </label>
+              {t("Search Transactions")}</label>
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -500,17 +485,16 @@ export default function CashflowPage() {
               htmlFor="cashflowFlowFilter"
               className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
             >
-              Flow Type
-            </label>
+              {t("Flow Type")}</label>
             <select
               id="cashflowFlowFilter"
               value={flowFilter}
               onChange={(e) => setFlowFilter(e.target.value)}
               className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
             >
-              <option value="all">All Flows</option>
-              <option value="inflow">Inflow Only</option>
-              <option value="outflow">Outflow Only</option>
+              <option value="all">{t("All Flows")}</option>
+              <option value="inflow">{t("Inflow Only")}</option>
+              <option value="outflow">{t("Outflow Only")}</option>
             </select>
           </div>
 
@@ -519,22 +503,21 @@ export default function CashflowPage() {
               htmlFor="cashflowCategoryFilter"
               className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
             >
-              Category
-            </label>
+              {t("Category")}</label>
             <select
               id="cashflowCategoryFilter"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
             >
-              <option value="all">All Categories</option>
-              <option value="package_sale">Package Sale</option>
-              <option value="investment">Investment</option>
-              <option value="expense">Expense</option>
-              <option value="salary">Salary</option>
-              <option value="withdrawal">Withdrawal</option>
-              <option value="dividend">Dividend</option>
-              <option value="operations">Operations</option>
+              <option value="all">{t("All Categories")}</option>
+              <option value="package_sale">{t("Package Sale")}</option>
+              <option value="investment">{t("Investment")}</option>
+              <option value="expense">{t("Expense")}</option>
+              <option value="salary">{t("Salary")}</option>
+              <option value="withdrawal">{t("Withdrawal")}</option>
+              <option value="dividend">{t("Dividend")}</option>
+              <option value="operations">{t("Operations")}</option>
             </select>
           </div>
 
@@ -543,17 +526,16 @@ export default function CashflowPage() {
               htmlFor="cashflowCurrencyFilter"
               className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
             >
-              Currency
-            </label>
+              {t("Currency")}</label>
             <select
               id="cashflowCurrencyFilter"
               value={currencyFilter}
               onChange={(e) => setCurrencyFilter(e.target.value)}
               className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
             >
-              <option value="BDT">BDT</option>
-              <option value="USD">USD</option>
-              <option value="all">All Currencies</option>
+              <option value="BDT">{t("BDT")}</option>
+              <option value="USD">{t("USD")}</option>
+              <option value="all">{t("All Currencies")}</option>
             </select>
           </div>
         </div>
@@ -562,26 +544,24 @@ export default function CashflowPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-                <th className="py-2.5 px-3">Date</th>
-                <th className="py-2.5 px-3">Description</th>
-                <th className="py-2.5 px-3">Category</th>
-                <th className="py-2.5 px-3">Type</th>
-                <th className="py-2.5 px-3 text-right">Amount</th>
-                <th className="py-2.5 px-3">Notes</th>
+                <th className="py-2.5 px-3">{t("Date")}</th>
+                <th className="py-2.5 px-3">{t("Description")}</th>
+                <th className="py-2.5 px-3">{t("Category")}</th>
+                <th className="py-2.5 px-3">{t("Type")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Amount")}</th>
+                <th className="py-2.5 px-3">{t("Notes")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {loading ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-500 font-normal">
-                    Loading cashflow transactions...
-                  </td>
+                    {t("Loading cashflow transactions...")}</td>
                 </tr>
               ) : filteredRecords.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-500 font-normal">
-                    No cashflow transactions match your filters.
-                  </td>
+                    {t("No cashflow transactions match your filters.")}</td>
                 </tr>
               ) : (
                 filteredRecords.map((rec) => {

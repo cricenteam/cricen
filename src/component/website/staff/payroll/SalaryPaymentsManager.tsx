@@ -1,7 +1,9 @@
 'use client';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 export default function SalaryPaymentsManager({ roleType = 'teacher', title, subtitle }: any) {
+  const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useTenantWebsite();
     const isTeacher = roleType === 'teacher';
     const paymentsApi = getApiEndpoint(isTeacher
@@ -205,7 +207,7 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Total Slips</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Total Slips")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold font-mono text-slate-900 dark:text-white">
               {summary.total_slips || 0}
@@ -216,7 +218,7 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Paid Slips</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Paid Slips")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold font-mono text-primary">
               {summary.paid_count || 0}
@@ -227,7 +229,7 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Pending Payout</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Pending Payout")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold font-mono text-secondary">
               {summary.pending_count || 0}
@@ -238,7 +240,7 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Disbursement Rate</p>
+          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Disbursement Rate")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold font-mono text-primary-dark dark:text-primary-light">
               {summary.total_slips > 0 ? `${Math.round(((summary.paid_count || 0) / summary.total_slips) * 100)}%` : '0%'}
@@ -250,17 +252,17 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2.5">
         <div className="flex flex-1 items-center gap-2">
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search personnel, scale, or reference..." className="w-full max-w-sm text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-none focus:border-primary text-slate-900 dark:text-white"/>
+          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search personnel, scale, or reference...")} className="w-full max-w-sm text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 focus:outline-none focus:border-primary text-slate-900 dark:text-white"/>
           <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-slate-700 dark:text-slate-200">
-            <option value="all">All Statuses</option>
-            <option value="Paid">Paid</option>
-            <option value="Pending">Pending</option>
-            <option value="Partial">Partially Paid</option>
-            <option value="Cancelled">Cancelled</option>
+            <option value="all">{t("All Statuses")}</option>
+            <option value="Paid">{t("Paid")}</option>
+            <option value="Pending">{t("Pending")}</option>
+            <option value="Partial">{t("Partially Paid")}</option>
+            <option value="Cancelled">{t("Cancelled")}</option>
           </select>
         </div>
         <span className="text-[11px] text-slate-500 font-mono whitespace-nowrap">
-          {payments.length} slip{payments.length === 1 ? '' : 's'}
+          {payments.length} {t("slip")}{payments.length === 1 ? '' : 's'}
         </span>
       </div>
 
@@ -268,14 +270,14 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-              <th className="py-2.5 px-3">Personnel</th>
-              <th className="py-2.5 px-3">Month</th>
-              <th className="py-2.5 px-3">Payroll Scale</th>
-              <th className="py-2.5 px-3 font-mono text-right">Net Payable</th>
-              <th className="py-2.5 px-3 font-mono text-right">Amount Paid</th>
-              <th className="py-2.5 px-3 text-center">Status</th>
-              <th className="py-2.5 px-3">Payment Info</th>
-              <th className="py-2.5 px-3 text-right">Actions</th>
+              <th className="py-2.5 px-3">{t("Personnel")}</th>
+              <th className="py-2.5 px-3">{t("Month")}</th>
+              <th className="py-2.5 px-3">{t("Payroll Scale")}</th>
+              <th className="py-2.5 px-3 font-mono text-right">{t("Net Payable")}</th>
+              <th className="py-2.5 px-3 font-mono text-right">{t("Amount Paid")}</th>
+              <th className="py-2.5 px-3 text-center">{t("Status")}</th>
+              <th className="py-2.5 px-3">{t("Payment Info")}</th>
+              <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -287,7 +289,7 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
                 </td>
               </tr>) : payments.length === 0 ? (<tr>
                 <td colSpan={8} className="py-8 text-center text-slate-400">
-                  No payment slips found for {month}. Click &quot;Generate {month} Slips&quot; above to create records.
+                  {t("No payment slips found for")}{' '}{month}. Click &quot;Generate {month} Slips&quot; above to create records.
                 </td>
               </tr>) : (payments.map((p: any) => {
             const name = isTeacher ? p.teacher_name : p.officer_name;
@@ -323,8 +325,8 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
                     <td className="py-2.5 px-3 text-[11px] text-slate-500 font-mono">
                       {isPaid ? (<div>
                           <span>{p.payment_method}</span>
-                          {p.transaction_id && <span className="block text-[10px] text-slate-400">Tx: {p.transaction_id}</span>}
-                        </div>) : (<span className="text-slate-400 italic">Unprocessed</span>)}
+                          {p.transaction_id && <span className="block text-[10px] text-slate-400">{t("Tx")}{":"}{' '}{p.transaction_id}</span>}
+                        </div>) : (<span className="text-slate-400 italic">{t("Unprocessed")}</span>)}
                     </td>
                     <td className="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
                       <button onClick={() => openRecordModal(p)} className={`px-2 py-1 text-[11px] font-medium rounded transition-colors ${isPaid
@@ -333,11 +335,9 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
                         {isPaid ? 'Edit Payment' : 'Mark Paid'}
                       </button>
                       <button onClick={() => openPayslip(p)} className="px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded transition-colors">
-                        Slip
-                      </button>
+                        {t("Slip")}</button>
                       <button onClick={() => handleDeletePayment(p.payment_id, name)} className="px-2 py-1 text-[11px] font-medium text-secondary hover:text-secondary-dark dark:hover:text-secondary-light hover:bg-secondary/10 rounded transition-colors">
-                        Delete
-                      </button>
+                        {t("Delete")}</button>
                     </td>
                   </tr>);
         }))}
@@ -348,7 +348,7 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
       {paymentModalOpen && editingPayment && (<div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-xl shadow-2xs p-4 space-y-3">
             <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-slate-800">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Record Payment: {isTeacher ? editingPayment.teacher_name : editingPayment.officer_name}
+                {t("Record Payment")}{":"}{' '}{isTeacher ? editingPayment.teacher_name : editingPayment.officer_name}
               </h3>
               <button onClick={() => setPaymentModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none cursor-pointer">
                 ×
@@ -361,10 +361,10 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
                   <span className="block font-semibold text-slate-900 dark:text-white">
                     {isTeacher ? editingPayment.teacher_name : editingPayment.officer_name}
                   </span>
-                  <span className="text-[11px] text-slate-500 font-mono">Period: {editingPayment.month}</span>
+                  <span className="text-[11px] text-slate-500 font-mono">{t("Period")}{":"}{' '}{editingPayment.month}</span>
                 </div>
                 <div className="text-right font-mono">
-                  <span className="text-[10px] text-slate-400 uppercase block">Net Salary</span>
+                  <span className="text-[10px] text-slate-400 uppercase block">{t("Net Salary")}</span>
                   <span className="font-semibold text-primary">
                     {currency}{Number(editingPayment.net_salary || editingPayment.amount_paid).toLocaleString()}
                   </span>
@@ -380,51 +380,45 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Payment Status
-                  </label>
+                    {t("Payment Status")}</label>
                   <select value={paymentFormData.payment_status} onChange={(e: any) => setPaymentFormData({ ...paymentFormData, payment_status: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
-                    <option value="Paid">Paid</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Partial">Partially Paid</option>
-                    <option value="Cancelled">Cancelled</option>
+                    <option value="Paid">{t("Paid")}</option>
+                    <option value="Pending">{t("Pending")}</option>
+                    <option value="Partial">{t("Partially Paid")}</option>
+                    <option value="Cancelled">{t("Cancelled")}</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Payment Method
-                  </label>
+                    {t("Payment Method")}</label>
                   <select value={paymentFormData.payment_method} onChange={(e: any) => setPaymentFormData({ ...paymentFormData, payment_method: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
-                    <option value="Bank Transfer">Bank Transfer</option>
-                    <option value="Cash">Cash</option>
-                    <option value="Cheque">Cheque</option>
-                    <option value="bKash">bKash</option>
-                    <option value="Nagad">Nagad</option>
+                    <option value="Bank Transfer">{t("Bank Transfer")}</option>
+                    <option value="Cash">{t("Cash")}</option>
+                    <option value="Cheque">{t("Cheque")}</option>
+                    <option value="bKash">{t("bKash")}</option>
+                    <option value="Nagad">{t("Nagad")}</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Payment Date
-                  </label>
+                    {t("Payment Date")}</label>
                   <input type="date" value={paymentFormData.payment_date} onChange={(e: any) => setPaymentFormData({ ...paymentFormData, payment_date: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 font-mono"/>
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Transaction / Reference ID
-                  </label>
+                    {t("Transaction / Reference ID")}</label>
                   <input type="text" value={paymentFormData.transaction_id} onChange={(e: any) => setPaymentFormData({ ...paymentFormData, transaction_id: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 font-mono"/>
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Remarks / Note
-                  </label>
+                    {t("Remarks / Note")}</label>
                   <input type="text" value={paymentFormData.remarks} onChange={(e: any) => setPaymentFormData({ ...paymentFormData, remarks: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5"/>
                 </div>
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setPaymentModalOpen(false)} className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={savingPayment} className="px-3.5 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors disabled:opacity-50 min-w-[130px] flex items-center justify-center cursor-pointer">
                   {savingPayment ? (<div className="loader loader-sm loader-white"/>) : ('Save Payment Record')}
                 </button>
@@ -435,11 +429,11 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
       {payslipModalOpen && viewingSlip && (<div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-xl shadow-2xs p-4 space-y-3 text-xs font-sans">
             <div className="flex justify-between items-start border-b border-slate-200 dark:border-slate-800 pb-2.5">
               <div>
-                <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Salary Payslip</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Salary Payslip")}</span>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                   {isTeacher ? viewingSlip.teacher_name : viewingSlip.officer_name}
                 </h3>
-                <p className="text-[11px] text-slate-500 font-mono">Month: {viewingSlip.month}</p>
+                <p className="text-[11px] text-slate-500 font-mono">{t("Month")}{":"}{' '}{viewingSlip.month}</p>
               </div>
               <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${viewingSlip.payment_status === 'Paid'
                 ? 'bg-primary/10 text-primary border border-primary/20'
@@ -450,27 +444,27 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 font-mono">
               <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500">Payroll Scale</span>
+                <span className="text-slate-500">{t("Payroll Scale")}</span>
                 <span className="font-semibold text-slate-900 dark:text-white">{viewingSlip.payroll_title || 'Standard'}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500">Basic Salary</span>
+                <span className="text-slate-500">{t("Basic Salary")}</span>
                 <span>{currency}{Number(viewingSlip.basic_salary || 0).toLocaleString()}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500">House Rent</span>
+                <span className="text-slate-500">{t("House Rent")}</span>
                 <span>{currency}{Number(viewingSlip.house_rent || 0).toLocaleString()}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500">Medical Allowance</span>
+                <span className="text-slate-500">{t("Medical Allowance")}</span>
                 <span>{currency}{Number(viewingSlip.medical_allowance || 0).toLocaleString()}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500">Transport & Other</span>
+                <span className="text-slate-500">{t("Transport & Other")}</span>
                 <span>{currency}{(Number(viewingSlip.transport_allowance || 0) + Number(viewingSlip.other_allowance || 0)).toLocaleString()}</span>
               </div>
               <div className="flex justify-between py-1 font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
-                <span>Gross Total</span>
+                <span>{t("Gross Total")}</span>
                 <span>{currency}{Number(viewingSlip.gross_salary || 0).toLocaleString()}</span>
               </div>
               <div className="flex justify-between py-1 text-secondary border-b border-slate-100 dark:border-slate-800">
@@ -478,24 +472,22 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
                 <span>-{currency}{Number(viewingSlip.total_deductions || 0).toLocaleString()}</span>
               </div>
               <div className="flex justify-between py-1.5 text-xs font-semibold text-primary bg-primary/10 px-2 rounded">
-                <span>Net Salary Payable</span>
+                <span>{t("Net Salary Payable")}</span>
                 <span>{currency}{Number(viewingSlip.amount_paid).toLocaleString()}</span>
               </div>
             </div>
 
             {viewingSlip.payment_status === 'Paid' && (<div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 flex flex-wrap gap-4">
-                <div>Method: <span className="font-semibold">{viewingSlip.payment_method || 'Bank Transfer'}</span></div>
-                {viewingSlip.transaction_id && <div>Reference / Tx: <span className="font-mono">{viewingSlip.transaction_id}</span></div>}
-                {viewingSlip.payment_date && <div>Disbursed On: <span className="font-mono">{String(viewingSlip.payment_date).slice(0, 10)}</span></div>}
+                <div>{t("Method")}{":"}{' '}<span className="font-semibold">{viewingSlip.payment_method || 'Bank Transfer'}</span></div>
+                {viewingSlip.transaction_id && <div>{t("Reference / Tx")}{":"}{' '}<span className="font-mono">{viewingSlip.transaction_id}</span></div>}
+                {viewingSlip.payment_date && <div>{t("Disbursed On")}{":"}{' '}<span className="font-mono">{String(viewingSlip.payment_date).slice(0, 10)}</span></div>}
               </div>)}
 
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button onClick={() => window.print()} className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-lg cursor-pointer">
-                Print Slip
-              </button>
+                {t("Print Slip")}</button>
               <button onClick={() => setPayslipModalOpen(false)} className="px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg cursor-pointer">
-                Close
-              </button>
+                {t("Close")}</button>
             </div>
         </div>)}
 
@@ -510,8 +502,7 @@ export default function SalaryPaymentsManager({ roleType = 'teacher', title, sub
             </p>
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button type="button" onClick={() => setConfirmModal(null)} disabled={confirmProcessing} className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" onClick={() => confirmModal.type === 'generate' ? executeGenerateSlips() : executeDeletePayment(confirmModal.id)} disabled={confirmProcessing} className={`px-3.5 py-1.5 text-xs font-semibold text-white rounded-lg min-w-[100px] flex items-center justify-center disabled:opacity-50 cursor-pointer ${confirmModal.type === 'generate' ? 'bg-primary hover:bg-primary-dark' : 'bg-secondary hover:bg-secondary-dark'}`}>
                 {confirmProcessing ? (<div className="loader loader-sm loader-white"/>) : (confirmModal.type === 'generate' ? 'Generate' : 'Delete')}
               </button>

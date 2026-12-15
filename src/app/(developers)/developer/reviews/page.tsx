@@ -3,7 +3,9 @@ import { useState, useEffect, useContext, useCallback } from 'react';
 import Link from 'next/link';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
+import useTranslation from 'next-translate/useTranslation';
 export default function AdminReviewsPage() {
+  const { t } = useTranslation('common');
     const { user } = useContext<any>(Context);
     const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
     const canModerate = permissions.includes('reviews') || permissions.includes('review') || permissions.includes('*') || Number(user?.id) === 1 || String(user?.email).toLowerCase() === 'tanvir004006@gmail.com' || user?.role === 'admin' || user?.role === 'manager';
@@ -173,21 +175,17 @@ export default function AdminReviewsPage() {
         <div>
           <div className="flex items-center gap-2 mb-0.5 flex-wrap">
             <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Customer Reviews Moderation
-            </h1>
+              {t("Customer Reviews Moderation")}</h1>
             <span className="text-[9px] font-medium uppercase px-1.5 py-0.2 rounded border bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-              Testimonials
-            </span>
+              {t("Testimonials")}</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Moderate creator testimonials and ratings. Approved reviews are highlighted across the main platform.
-          </p>
+            {t("Moderate creator testimonials and ratings. Approved reviews are highlighted across the main platform.")}</p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
           <Link href="/reviews" target="_blank" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
-            Public Page
-          </Link>
+            {t("Public Page")}</Link>
           <button type="button" onClick={() => fetchReviews(true)} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer">
             {loading ? 'Refreshing...' : 'Refresh'}
           </button>
@@ -199,36 +197,35 @@ export default function AdminReviewsPage() {
                 : 'bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'}`}>
           <span>{actionNotice.text}</span>
           <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-slate-500 hover:text-slate-700 cursor-pointer">
-            Dismiss
-          </button>
+            {t("Dismiss")}</button>
         </div>)}
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div onClick={() => setStatusFilter('ALL')} className={`bg-white dark:bg-slate-900 border rounded p-3.5 cursor-pointer transition-all ${statusFilter === 'ALL'
             ? 'border-slate-900 dark:border-slate-100'
             : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}>
-          <div className="text-[10px] uppercase font-semibold text-slate-400 mb-1">Total Reviews</div>
+          <div className="text-[10px] uppercase font-semibold text-slate-400 mb-1">{t("Total Reviews")}</div>
           <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{totalCount}</div>
         </div>
 
         <div onClick={() => setStatusFilter('PENDING')} className={`bg-white dark:bg-slate-900 border rounded p-3.5 cursor-pointer transition-all ${statusFilter === 'PENDING'
             ? 'border-secondary'
             : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}>
-          <div className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary mb-1">Pending Approval</div>
+          <div className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary mb-1">{t("Pending Approval")}</div>
           <div className="text-xl font-semibold text-secondary dark:text-secondary">{pendingCount}</div>
         </div>
 
         <div onClick={() => setStatusFilter('APPROVED')} className={`bg-white dark:bg-slate-900 border rounded p-3.5 cursor-pointer transition-all ${statusFilter === 'APPROVED'
             ? 'border-primary'
             : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}>
-          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary mb-1">Approved &amp; Live</div>
+          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary mb-1">{t("Approved & Live")}</div>
           <div className="text-xl font-semibold text-primary dark:text-primary">{approvedCount}</div>
         </div>
 
         <div onClick={() => setStatusFilter('FEATURED')} className={`bg-white dark:bg-slate-900 border rounded p-3.5 cursor-pointer transition-all ${statusFilter === 'FEATURED'
             ? 'border-slate-900 dark:border-slate-100'
             : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}>
-          <div className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400 mb-1">Featured</div>
+          <div className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400 mb-1">{t("Featured")}</div>
           <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{featuredCount}</div>
         </div>
       </div>
@@ -250,8 +247,7 @@ export default function AdminReviewsPage() {
         <div className="flex items-center gap-3">
           <div className="w-full sm:w-64">
             <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
-              Search Reviews
-            </label>
+              {t("Search Reviews")}</label>
             <input
               type="text"
               value={searchTerm}
@@ -260,14 +256,13 @@ export default function AdminReviewsPage() {
             />
           </div>
           <span className="text-xs text-slate-400 font-medium shrink-0 self-end pb-1">
-            Showing {filteredReviews.length} of {totalCount} reviews
-          </span>
+            {t("Showing")}{' '}{filteredReviews.length} {t("of")}{' '}{totalCount} {t("reviews")}</span>
         </div>
       </div>
 
       <div className="space-y-3">
         {loading && reviews.length === 0 ? (<LoadingScreen fullScreen={false} label="Loading reviews for moderation..."/>) : filteredReviews.length === 0 ? (<div className="p-12 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded space-y-1">
-            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">No reviews found</h3>
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t("No reviews found")}</h3>
             <p className="text-xs text-slate-400">
               {statusFilter !== 'ALL'
                 ? `No reviews match status filter: ${statusFilter}.`
@@ -291,8 +286,7 @@ export default function AdminReviewsPage() {
                     </span>
 
                     {rev.is_featured && (<span className="text-[9px] font-medium uppercase px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary">
-                        Featured
-                      </span>)}
+                        {t("Featured")}</span>)}
 
                     <span className="font-mono text-[10px] text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
                       #{rev.id}
@@ -309,25 +303,24 @@ export default function AdminReviewsPage() {
                     </h3>)}
 
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed italic bg-slate-50 dark:bg-slate-800/40 p-3 rounded border border-slate-100 dark:border-slate-800">
-                    &ldquo;{rev.review_text || rev.comment}&rdquo;
-                  </p>
+                    {t("&ldquo")}{";"}{rev.review_text || rev.comment}{t("&rdquo")}{";"}</p>
 
                   <div className="flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400 pt-1 flex-wrap">
                     <div>
                       <span>
-                        By <strong className="text-slate-800 dark:text-slate-200 font-medium">{rev.reviewer_name || rev.creator_name || 'Creator'}</strong>
+                        {t("By")}{' '}<strong className="text-slate-800 dark:text-slate-200 font-medium">{rev.reviewer_name || rev.creator_name || 'Creator'}</strong>
                         {rev.creator_email && ` (${rev.creator_email})`}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-3 text-[11px] text-slate-400">
-                      <span>Submitted: {new Date(rev.created_at).toLocaleDateString([], {
+                      <span>{t("Submitted")}{":"}{' '}{new Date(rev.created_at).toLocaleDateString([], {
                     month: 'short',
                     day: 'numeric',
                     year: 'numeric',
                 })}</span>
                       {rev.creator_id && (<span className="font-mono text-[10px]">
-                          Creator ID: #{rev.creator_id}
+                          {t("Creator ID: #")}{rev.creator_id}
                         </span>)}
                     </div>
                   </div>
@@ -336,10 +329,8 @@ export default function AdminReviewsPage() {
                 <div className="flex items-center gap-2 self-end md:self-start shrink-0 pt-2 md:pt-0 flex-wrap">
                   {canModerate ? (<>
                       {!isApproved ? (<button type="button" disabled={isProcessing} onClick={() => handleModerate(rev.id, 'APPROVED')} className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
-                          Approve
-                        </button>) : (<button type="button" disabled={isProcessing} onClick={() => handleModerate(rev.id, 'PENDING')} className="px-2.5 py-1 rounded border border-secondary/40 dark:border-secondary text-secondary dark:text-secondary bg-secondary/10 hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
-                          Unapprove
-                        </button>)}
+                          {t("Approve")}</button>) : (<button type="button" disabled={isProcessing} onClick={() => handleModerate(rev.id, 'PENDING')} className="px-2.5 py-1 rounded border border-secondary/40 dark:border-secondary text-secondary dark:text-secondary bg-secondary/10 hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+                          {t("Unapprove")}</button>)}
 
                       <button type="button" disabled={isProcessing} onClick={() => handleToggleFeatured(rev.id, !rev.is_featured)} className={`px-2.5 py-1 rounded border text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${rev.is_featured
                         ? 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
@@ -347,12 +338,10 @@ export default function AdminReviewsPage() {
                         {rev.is_featured ? 'Featured' : 'Feature'}
                       </button>
 
-                      {confirmInlineDeleteKey === ("handleDelete:" + String(rev.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(rev.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">Confirm</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">Cancel</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(rev.id))} className="px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
-                        Delete
-                      </button>)}
+                      {confirmInlineDeleteKey === ("handleDelete:" + String(rev.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(rev.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(rev.id))} className="px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+                        {t("Delete")}</button>)}
                     </>) : (<span className="text-[11px] font-medium text-slate-400 italic">
-                      Reviews permission required
-                    </span>)}
+                      {t("Reviews permission required")}</span>)}
                 </div>
               </div>);
         }))}

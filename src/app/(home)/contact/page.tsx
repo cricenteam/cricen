@@ -6,7 +6,9 @@ import { MdMail } from 'react-icons/md';
 import { SITE_ADDRESS, SITE_CONTACT, SITE_MAIL } from 'src/lib/database/secret';
 import { BiGlobe } from 'react-icons/bi';
 import { IoCall } from 'react-icons/io5';
+import useTranslation from 'next-translate/useTranslation';
 export default function ContactPage() {
+  const { t } = useTranslation('common');
     const [name, setName] = useState<any>('');
     const [email, setEmail] = useState<any>('');
     const [subject, setSubject] = useState<any>('');
@@ -56,11 +58,9 @@ export default function ContactPage() {
       <div className="w-full flex flex-col gap-7">
 
         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-semibold">
-          We are here to assist your academic journey
-        </h1>
+          {t("We are here to assist your academic journey")}</h1>
         <p className="text-sm sm:text-base md:text-lg lg:text-xl">
-          Have questions about website provisioning, custom enterprise services, or package upgrades? Send us a message and our team will get back to you within 24 hours.
-        </p>
+          {t("Have questions about website provisioning, custom enterprise services, or package upgrades? Send us a message and our team will get back to you within 24 hours.")}</p>
       </div>
 
 
@@ -83,13 +83,11 @@ export default function ContactPage() {
             <div className="w-14 h-14 rounded-full bg-primary/15 text-primary flex items-center justify-center mx-auto border border-primary/30">
               <CheckCircleIcon className="w-8 h-8"/>
             </div>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Message Delivered Successfully</h3>
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white">{t("Message Delivered Successfully")}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 max-w-sm mx-auto leading-relaxed">
-              Thank you for reaching out. Our support team and administrators have received your inquiry and will follow up shortly.
-            </p>
+              {t("Thank you for reaching out. Our support team and administrators have received your inquiry and will follow up shortly.")}</p>
             <button onClick={() => setSubmitted(false)} className="px-5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-semibold transition-all cursor-pointer">
-              Send Another Message
-            </button>
+              {t("Send Another Message")}</button>
           </div>) : (<form onSubmit={handleSubmit} className="space-y-4">
             {error && (<div className="p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-medium">
                 {error}
@@ -97,22 +95,22 @@ export default function ContactPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Your Name</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Your Name")}</label>
                 <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} className="input-style bg-transparent text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"/>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Work Email</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Work Email")}</label>
                 <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} className="input-style bg-transparent text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"/>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Subject</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Subject")}</label>
               <input type="text" required value={subject} onChange={(e: any) => setSubject(e.target.value)} className="input-style bg-transparent text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"/>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Your Message</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Your Message")}</label>
               <textarea rows={5} required value={message} onChange={(e: any) => setMessage(e.target.value)} className="input-style bg-transparent text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"/>
             </div>
 
@@ -128,12 +126,11 @@ export default function ContactPage() {
 
 
           <div className="p-4 rounded-xl text-light bg-primary w-full space-y-4">
-            <h4 className="font-semibold  text-2xl uppercase">Need Instant Assistance?</h4>
+            <h4 className="font-semibold  text-2xl uppercase">{t("Need Instant Assistance?")}</h4>
             <p className="text-sm opacity-85  leading-relaxed">
-              If you have already purchased a website subscription, you can submit priority tickets directly through the Creator Dashboard or inspect active solutions in the Admin Center.
-            </p>
+              {t("If you have already purchased a website subscription, you can submit priority tickets directly through the Creator Dashboard or inspect active solutions in the Admin Center.")}</p>
             <Link href="/creator/login" className="inline-flex bg-white dark:bg-dark p-2 rounded-lg  items-center gap-1.5 text-xs font-semibold text-dark dark:text-light transition-colors">
-              <span>Go to Workspace</span>
+              <span>{t("Go to Workspace")}</span>
               <span>→</span>
             </Link>
           </div>

@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import useTranslation from 'next-translate/useTranslation';
 const AVATAR_COLORS = [
     'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700',
     'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-600',
@@ -23,6 +24,7 @@ function isValidAvatar(url: any) {
     return url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/');
 }
 export default function ChatUsersSwipeBar({ users = [], activeId = null, onSelect = null, className = '', }: any) {
+  const { t } = useTranslation('common');
     const scrollContainerRef = useRef<any>(null);
     const [canScrollLeft, setCanScrollLeft] = useState<any>(false);
     const [canScrollRight, setCanScrollRight] = useState<any>(false);
@@ -111,7 +113,7 @@ export default function ChatUsersSwipeBar({ users = [], activeId = null, onSelec
     if (sortedUsers.length === 0)
         return null;
     return (<div className={`relative w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2.5 select-none ${className}`}>
-      {canScrollLeft && (<button type="button" onClick={handleScrollPrev} aria-label="Previous chat users" className="absolute left-1.5 top-1/2 -translate-y-1/2 z-10 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-xs">
+      {canScrollLeft && (<button type="button" onClick={handleScrollPrev} aria-label={t("Previous chat users")} className="absolute left-1.5 top-1/2 -translate-y-1/2 z-10 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-xs">
           ‹
         </button>)}
 
@@ -150,7 +152,7 @@ export default function ChatUsersSwipeBar({ users = [], activeId = null, onSelec
         })}
       </div>
 
-      {canScrollRight && (<button type="button" onClick={handleScrollNext} aria-label="Next chat users" className="absolute right-1.5 top-1/2 -translate-y-1/2 z-10 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-xs">
+      {canScrollRight && (<button type="button" onClick={handleScrollNext} aria-label={t("Next chat users")} className="absolute right-1.5 top-1/2 -translate-y-1/2 z-10 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-xs">
           ›
         </button>)}
     </div>);

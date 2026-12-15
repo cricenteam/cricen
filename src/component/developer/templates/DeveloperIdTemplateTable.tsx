@@ -23,8 +23,10 @@ import {
     exportElementAsPdf,
     exportMultipleCardsAsPdf,
 } from 'src/lib/export/documentExporter';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function DeveloperIdTemplateTable() {
+  const { t: __t } = useTranslation('common');
     const router = useRouter();
     const [activeTab, setActiveTab] = useState<'templates' | 'issue'>('templates');
 
@@ -393,11 +395,9 @@ export default function DeveloperIdTemplateTable() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
                 <div>
                     <h1 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
-                        Developer ID Cards &amp; Studio
-                    </h1>
+                        {__t("Developer ID Cards & Studio")}</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Design fixed-size Developer ID cards with full free-area dragging, live API fields, and one-click PDF/JPEG export.
-                    </p>
+                        {__t("Design fixed-size Developer ID cards with full free-area dragging, live API fields, and one-click PDF/JPEG export.")}</p>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
@@ -424,7 +424,7 @@ export default function DeveloperIdTemplateTable() {
                             }`}
                         >
                             <FiCreditCard className="w-3.5 h-3.5" />
-                            <span>Issue &amp; Download IDs</span>
+                            <span>{__t("Issue & Download IDs")}</span>
                         </button>
                     </div>
 
@@ -435,7 +435,7 @@ export default function DeveloperIdTemplateTable() {
                             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium transition-colors cursor-pointer shadow-xs"
                         >
                             <FiPlus className="w-3.5 h-3.5" />
-                            <span>Create Developer ID</span>
+                            <span>{__t("Create Developer ID")}</span>
                         </button>
                     )}
                 </div>
@@ -450,31 +450,28 @@ export default function DeveloperIdTemplateTable() {
                                 type="text"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                placeholder="Search developer ID templates..."
+                                placeholder={__t("Search developer ID templates...")}
                                 className="w-full pl-8 pr-3 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-primary"
                             />
                         </div>
                         <span className="text-xs text-slate-500 font-mono">
-                            {templates.length} template{templates.length !== 1 ? 's' : ''}
+                            {templates.length} {__t("template")}{templates.length !== 1 ? 's' : ''}
                         </span>
                     </div>
 
                     {loading ? (
                         <div className="p-8 text-center text-xs text-slate-500">
-                            Loading Developer ID templates...
-                        </div>
+                            {__t("Loading Developer ID templates...")}</div>
                     ) : templates.length === 0 ? (
                         <div className="p-8 border border-dashed border-slate-300 dark:border-slate-800 rounded text-center space-y-3">
                             <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
-                                No Developer ID templates found yet.
-                            </p>
+                                {__t("No Developer ID templates found yet.")}</p>
                             <button
                                 type="button"
                                 onClick={() => setIsNewModalOpen(true)}
                                 className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium cursor-pointer"
                             >
-                                Create First Developer ID Template
-                            </button>
+                                {__t("Create First Developer ID Template")}</button>
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -493,7 +490,7 @@ export default function DeveloperIdTemplateTable() {
                                         <div className="space-y-2.5">
                                             <div className="flex items-center justify-between">
                                                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-                                                    ID #{tpl.id}
+                                                    {__t("ID #")}{tpl.id}
                                                 </span>
                                                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/25">
                                                     {w} × {h} {unit} ({w >= h ? 'Landscape' : 'Portrait'})
@@ -531,8 +528,7 @@ export default function DeveloperIdTemplateTable() {
                                                     onClick={() => handleClone(tpl.id, tpl.name)}
                                                     className="px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                                                 >
-                                                    Duplicate
-                                                </button>
+                                                    {__t("Duplicate")}</button>
                                                 {confirmDeleteId === tpl.id ? (
                                                     <span className="inline-flex items-center gap-1">
                                                         <button
@@ -540,15 +536,13 @@ export default function DeveloperIdTemplateTable() {
                                                             onClick={() => handleDelete(tpl.id, tpl.name)}
                                                             className="px-2 py-1 text-[11px] rounded bg-secondary text-white font-medium cursor-pointer"
                                                         >
-                                                            Confirm
-                                                        </button>
+                                                            {__t("Confirm")}</button>
                                                         <button
                                                             type="button"
                                                             onClick={() => setConfirmDeleteId(null)}
                                                             className="px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
                                                         >
-                                                            Cancel
-                                                        </button>
+                                                            {__t("Cancel")}</button>
                                                     </span>
                                                 ) : (
                                                     <button
@@ -556,8 +550,7 @@ export default function DeveloperIdTemplateTable() {
                                                         onClick={() => setConfirmDeleteId(tpl.id)}
                                                         className="px-2 py-1 text-[11px] rounded border border-secondary/25 dark:border-secondary text-secondary hover:bg-secondary/10 cursor-pointer"
                                                     >
-                                                        Delete
-                                                    </button>
+                                                        {__t("Delete")}</button>
                                                 )}
                                             </div>
 
@@ -566,7 +559,7 @@ export default function DeveloperIdTemplateTable() {
                                                 className="inline-flex items-center gap-1 px-3 py-1 rounded bg-primary hover:bg-primary text-white text-xs font-medium"
                                             >
                                                 <FiEdit3 className="w-3 h-3" />
-                                                <span>Open ID Studio</span>
+                                                <span>{__t("Open ID Studio")}</span>
                                             </Link>
                                         </div>
                                     </div>
@@ -596,7 +589,7 @@ export default function DeveloperIdTemplateTable() {
                                 type="text"
                                 value={validUptoInput}
                                 onChange={(e) => setValidUptoInput(e.target.value)}
-                                placeholder="Valid Upto"
+                                placeholder={__t("Valid Upto")}
                                 className="w-32 px-2.5 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
                             />
 
@@ -621,7 +614,7 @@ export default function DeveloperIdTemplateTable() {
                                 type="text"
                                 value={devSearch}
                                 onChange={(e) => setDevSearch(e.target.value)}
-                                placeholder="Filter developers..."
+                                placeholder={__t("Filter developers...")}
                                 className="w-44 px-2.5 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
                             />
                         </div>
@@ -633,7 +626,7 @@ export default function DeveloperIdTemplateTable() {
                                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                             >
                                 <FiRefreshCw className="w-3.5 h-3.5" />
-                                <span>Refresh</span>
+                                <span>{__t("Refresh")}</span>
                             </button>
                             <button
                                 type="button"
@@ -657,11 +650,10 @@ export default function DeveloperIdTemplateTable() {
                     </div>
 
                     {loadingDevs ? (
-                        <div className="p-8 text-center text-xs text-slate-500">Loading developers &amp; ID cards...</div>
+                        <div className="p-8 text-center text-xs text-slate-500">{__t("Loading developers & ID cards...")}</div>
                     ) : !activeTemplate ? (
                         <div className="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-300 dark:border-slate-800 rounded">
-                            Create a Developer ID template first to preview and issue cards.
-                        </div>
+                            {__t("Create a Developer ID template first to preview and issue cards.")}</div>
                     ) : (
                         <div className="space-y-4">
                             {filteredDevelopers.map((dev) => {
@@ -717,23 +709,20 @@ export default function DeveloperIdTemplateTable() {
                                                     onClick={() => handleDownloadSingle(dev, 'jpeg', 'front')}
                                                     className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                                                 >
-                                                    Front JPEG
-                                                </button>
+                                                    {__t("Front JPEG")}</button>
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDownloadSingle(dev, 'pdf', 'front')}
                                                     className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                                                 >
-                                                    Front PDF
-                                                </button>
+                                                    {__t("Front PDF")}</button>
                                                 {(sideView === 'back' || sideView === 'both') && (
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDownloadSingle(dev, 'pdf', 'back')}
                                                         className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                                                     >
-                                                        Back PDF
-                                                    </button>
+                                                        {__t("Back PDF")}</button>
                                                 )}
                                             </div>
                                         </div>
@@ -742,7 +731,7 @@ export default function DeveloperIdTemplateTable() {
                                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
                                             <input
                                                 type="text"
-                                                placeholder="Designation"
+                                                placeholder={__t("Designation")}
                                                 value={edit.designation || ''}
                                                 onChange={(e) =>
                                                     setDevEdits((prev) => ({
@@ -754,7 +743,7 @@ export default function DeveloperIdTemplateTable() {
                                             />
                                             <input
                                                 type="text"
-                                                placeholder="Department"
+                                                placeholder={__t("Department")}
                                                 value={edit.department || ''}
                                                 onChange={(e) =>
                                                     setDevEdits((prev) => ({
@@ -766,7 +755,7 @@ export default function DeveloperIdTemplateTable() {
                                             />
                                             <input
                                                 type="text"
-                                                placeholder="Blood Group"
+                                                placeholder={__t("Blood Group")}
                                                 value={edit.blood_group || ''}
                                                 onChange={(e) =>
                                                     setDevEdits((prev) => ({
@@ -778,7 +767,7 @@ export default function DeveloperIdTemplateTable() {
                                             />
                                             <input
                                                 type="text"
-                                                placeholder="Emergency Contact"
+                                                placeholder={__t("Emergency Contact")}
                                                 value={edit.emergency_contact || ''}
                                                 onChange={(e) =>
                                                     setDevEdits((prev) => ({
@@ -790,7 +779,7 @@ export default function DeveloperIdTemplateTable() {
                                             />
                                             <input
                                                 type="text"
-                                                placeholder="Photo URL (optional)"
+                                                placeholder={__t("Photo URL (optional)")}
                                                 value={edit.photo_url || ''}
                                                 onChange={(e) =>
                                                     setDevEdits((prev) => ({
@@ -858,22 +847,19 @@ export default function DeveloperIdTemplateTable() {
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 space-y-4 shadow-xs">
                         <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                                Create Developer ID Card Template
-                            </h3>
+                                {__t("Create Developer ID Card Template")}</h3>
                             <button
                                 type="button"
                                 onClick={() => setIsNewModalOpen(false)}
                                 className="text-xs text-slate-400 hover:text-slate-200 cursor-pointer"
                             >
-                                Close
-                            </button>
+                                {__t("Close")}</button>
                         </div>
 
                         <form onSubmit={handleCreate} className="space-y-4 text-xs">
                             <div>
                                 <label className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
-                                    Template Name *
-                                </label>
+                                    {__t("Template Name")}{" *"}</label>
                                 <input
                                     type="text"
                                     required
@@ -886,8 +872,7 @@ export default function DeveloperIdTemplateTable() {
 
                             <div>
                                 <label className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
-                                    Description
-                                </label>
+                                    {__t("Description")}</label>
                                 <textarea
                                     rows={2}
                                     value={newDescription}
@@ -898,11 +883,10 @@ export default function DeveloperIdTemplateTable() {
 
                             <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                                 <span className="font-semibold text-slate-700 dark:text-slate-300 block">
-                                    Exact Physical Size &amp; Orientation
-                                </span>
+                                    {__t("Exact Physical Size & Orientation")}</span>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="text-slate-500 block mb-1">Width</label>
+                                        <label className="text-slate-500 block mb-1">{__t("Width")}</label>
                                         <input
                                             type="number"
                                             step="0.5"
@@ -912,7 +896,7 @@ export default function DeveloperIdTemplateTable() {
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-slate-500 block mb-1">Height</label>
+                                        <label className="text-slate-500 block mb-1">{__t("Height")}</label>
                                         <input
                                             type="number"
                                             step="0.5"
@@ -925,7 +909,7 @@ export default function DeveloperIdTemplateTable() {
 
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="text-slate-500 block mb-1">Unit</label>
+                                        <label className="text-slate-500 block mb-1">{__t("Unit")}</label>
                                         <select
                                             value={newUnit}
                                             onChange={(e) => setNewUnit(e.target.value as any)}
@@ -937,7 +921,7 @@ export default function DeveloperIdTemplateTable() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="text-slate-500 block mb-1">Orientation</label>
+                                        <label className="text-slate-500 block mb-1">{__t("Orientation")}</label>
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -950,7 +934,7 @@ export default function DeveloperIdTemplateTable() {
                                             <span className="capitalize">
                                                 {parseFloat(newWidth) >= parseFloat(newHeight) ? 'Landscape' : 'Portrait'}
                                             </span>
-                                            <span className="text-[10px] text-slate-400">⇄ Swap</span>
+                                            <span className="text-[10px] text-slate-400">{__t("⇄ Swap")}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -962,8 +946,7 @@ export default function DeveloperIdTemplateTable() {
                                     onClick={() => setIsNewModalOpen(false)}
                                     className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                                 >
-                                    Cancel
-                                </button>
+                                    {__t("Cancel")}</button>
                                 <button
                                     type="submit"
                                     disabled={isCreating}

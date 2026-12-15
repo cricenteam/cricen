@@ -16,6 +16,7 @@ import {
 } from 'react-icons/fi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import type { EmailAudience } from 'src/lib/redis/platformEmailQueue';
+import useTranslation from 'next-translate/useTranslation';
 
 interface AudienceEmailManagerProps {
   audience: EmailAudience;
@@ -36,6 +37,7 @@ export default function AudienceEmailManager({
   title,
   subtitle,
 }: AudienceEmailManagerProps) {
+  const { t } = useTranslation('common');
   const [recipients, setRecipients] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
   const [campaigns, setCampaigns] = useState<any[]>([]);
@@ -248,8 +250,7 @@ export default function AudienceEmailManager({
             className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer flex items-center gap-1.5"
           >
             <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
+            {t("Refresh")}</button>
           <button
             type="button"
             onClick={() => setShowComposePanel(!showComposePanel)}
@@ -309,54 +310,53 @@ export default function AudienceEmailManager({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Active Recipients</span>
+            <span className="text-xs font-normal">{t("Active Recipients")}</span>
             <FiUsers className="w-3.5 h-3.5" />
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
             {stats.activeRecipients}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            Total directory: {stats.totalRecipients}
+            {t("Total directory")}{":"}{' '}{stats.totalRecipients}
           </p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Delivered This Month</span>
+            <span className="text-xs font-normal">{t("Delivered This Month")}</span>
             <FiCheckCircle className="w-3.5 h-3.5 text-primary" />
           </div>
           <div className="text-lg font-medium text-primary dark:text-primary">
             {stats.sentThisMonth}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            Failed: {stats.failedThisMonth}
+            {t("Failed")}{":"}{' '}{stats.failedThisMonth}
           </p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Redis Queue Status</span>
+            <span className="text-xs font-normal">{t("Redis Queue Status")}</span>
             <FiDatabase className="w-3.5 h-3.5" />
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
             {stats.redisConnected ? 'Connected' : 'Fallback'}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            Recent campaigns: {campaigns.length}
+            {t("Recent campaigns")}{":"}{' '}{campaigns.length}
           </p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-normal">Email Audit Logs</span>
+            <span className="text-xs font-normal">{t("Email Audit Logs")}</span>
             <FiList className="w-3.5 h-3.5" />
           </div>
           <div className="text-lg font-medium text-slate-900 dark:text-white">
             {stats.totalLogs}
           </div>
           <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-            Stored in email_logs
-          </p>
+            {t("Stored in email_logs")}</p>
         </div>
       </div>
 
@@ -368,11 +368,10 @@ export default function AudienceEmailManager({
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
             <div>
               <h2 className="text-sm font-medium text-slate-900 dark:text-white">
-                Send Email to {audience.charAt(0).toUpperCase() + audience.slice(1)}
+                {t("Send Email to")}{' '}{audience.charAt(0).toUpperCase() + audience.slice(1)}
               </h2>
               <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                Dispatches are queued through Redis and persisted in PostgreSQL email_logs.
-              </p>
+                {t("Dispatches are queued through Redis and persisted in PostgreSQL email_logs.")}</p>
             </div>
             <button
               type="button"
@@ -389,8 +388,7 @@ export default function AudienceEmailManager({
                 htmlFor={`targetMode-${audience}`}
                 className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
               >
-                Target Audience
-              </label>
+                {t("Target Audience")}</label>
               <select
                 id={`targetMode-${audience}`}
                 value={targetMode}
@@ -414,19 +412,18 @@ export default function AudienceEmailManager({
                 htmlFor={`purpose-${audience}`}
                 className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
               >
-                Email Purpose
-              </label>
+                {t("Email Purpose")}</label>
               <select
                 id={`purpose-${audience}`}
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value)}
                 className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
               >
-                <option value="broadcast">Announcement / Broadcast</option>
-                <option value="newsletter">Newsletter</option>
-                <option value="platform_update">Product Update</option>
-                <option value="direct">Direct Communication</option>
-                <option value="promotion">Offer / Promotion</option>
+                <option value="broadcast">{t("Announcement / Broadcast")}</option>
+                <option value="newsletter">{t("Newsletter")}</option>
+                <option value="platform_update">{t("Product Update")}</option>
+                <option value="direct">{t("Direct Communication")}</option>
+                <option value="promotion">{t("Offer / Promotion")}</option>
               </select>
             </div>
 
@@ -435,8 +432,7 @@ export default function AudienceEmailManager({
                 htmlFor={`subject-${audience}`}
                 className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
               >
-                Email Subject
-              </label>
+                {t("Email Subject")}</label>
               <input
                 id={`subject-${audience}`}
                 type="text"
@@ -471,8 +467,7 @@ export default function AudienceEmailManager({
               htmlFor={`body-${audience}`}
               className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
             >
-              Message Content
-            </label>
+              {t("Message Content")}</label>
             <textarea
               id={`body-${audience}`}
               rows={5}
@@ -489,8 +484,7 @@ export default function AudienceEmailManager({
                 htmlFor={`ctaLabel-${audience}`}
                 className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
               >
-                Optional Action Button Text
-              </label>
+                {t("Optional Action Button Text")}</label>
               <input
                 id={`ctaLabel-${audience}`}
                 type="text"
@@ -504,8 +498,7 @@ export default function AudienceEmailManager({
                 htmlFor={`ctaUrl-${audience}`}
                 className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
               >
-                Optional Action Button URL
-              </label>
+                {t("Optional Action Button URL")}</label>
               <input
                 id={`ctaUrl-${audience}`}
                 type="url"
@@ -522,8 +515,7 @@ export default function AudienceEmailManager({
               onClick={() => setShowComposePanel(false)}
               className="px-3.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-normal hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
-              Cancel
-            </button>
+              {t("Cancel")}</button>
             <button
               type="submit"
               disabled={sending}
@@ -543,8 +535,7 @@ export default function AudienceEmailManager({
               htmlFor={`emailSearch-${audience}`}
               className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
             >
-              Search Recipients, Logs &amp; Campaigns
-            </label>
+              {t("Search Recipients, Logs & Campaigns")}</label>
             <div className="relative">
               <FiSearch className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -606,7 +597,7 @@ export default function AudienceEmailManager({
                   <th className="py-2.5 px-3 w-10">
                     <input
                       type="checkbox"
-                      aria-label="Select all recipients"
+                      aria-label={t("Select all recipients")}
                       checked={
                         filteredRecipients.length > 0 &&
                         filteredRecipients.every((r) => selectedIds.includes(Number(r.id)))
@@ -615,19 +606,18 @@ export default function AudienceEmailManager({
                       className="rounded border-slate-300 dark:border-slate-700 cursor-pointer"
                     />
                   </th>
-                  <th className="py-2.5 px-3">Recipient</th>
-                  <th className="py-2.5 px-3">Email Address</th>
-                  <th className="py-2.5 px-3">Details</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3 text-right">Action</th>
+                  <th className="py-2.5 px-3">{t("Recipient")}</th>
+                  <th className="py-2.5 px-3">{t("Email Address")}</th>
+                  <th className="py-2.5 px-3">{t("Details")}</th>
+                  <th className="py-2.5 px-3">{t("Status")}</th>
+                  <th className="py-2.5 px-3 text-right">{t("Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {filteredRecipients.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-slate-500 font-normal">
-                      No recipients found.
-                    </td>
+                      {t("No recipients found.")}</td>
                   </tr>
                 ) : (
                   filteredRecipients.map((rec) => {
@@ -672,8 +662,7 @@ export default function AudienceEmailManager({
                             onClick={() => handleQuickEmailRecipient(rec)}
                             className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-medium cursor-pointer"
                           >
-                            Email
-                          </button>
+                            {t("Email")}</button>
                         </td>
                       </tr>
                     );
@@ -685,19 +674,18 @@ export default function AudienceEmailManager({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Timestamp</th>
-                  <th className="py-2.5 px-3">Recipient</th>
-                  <th className="py-2.5 px-3">Subject</th>
-                  <th className="py-2.5 px-3">Purpose</th>
-                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-3">{t("Timestamp")}</th>
+                  <th className="py-2.5 px-3">{t("Recipient")}</th>
+                  <th className="py-2.5 px-3">{t("Subject")}</th>
+                  <th className="py-2.5 px-3">{t("Purpose")}</th>
+                  <th className="py-2.5 px-3">{t("Status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {filteredLogs.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-8 text-center text-slate-500 font-normal">
-                      No email dispatch logs found for this audience yet.
-                    </td>
+                      {t("No email dispatch logs found for this audience yet.")}</td>
                   </tr>
                 ) : (
                   filteredLogs.map((log) => (
@@ -742,19 +730,18 @@ export default function AudienceEmailManager({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Date</th>
-                  <th className="py-2.5 px-3">Subject</th>
-                  <th className="py-2.5 px-3">Engine</th>
-                  <th className="py-2.5 px-3 text-right">Sent / Total</th>
-                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-3">{t("Date")}</th>
+                  <th className="py-2.5 px-3">{t("Subject")}</th>
+                  <th className="py-2.5 px-3">{t("Engine")}</th>
+                  <th className="py-2.5 px-3 text-right">{t("Sent / Total")}</th>
+                  <th className="py-2.5 px-3">{t("Status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {filteredCampaigns.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-8 text-center text-slate-500 font-normal">
-                      No queued campaign runs recorded yet.
-                    </td>
+                      {t("No queued campaign runs recorded yet.")}</td>
                   </tr>
                 ) : (
                   filteredCampaigns.map((camp) => (

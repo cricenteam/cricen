@@ -4,8 +4,10 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function StudentGuardianDataPage() {
+  const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [hasFiltered, setHasFiltered] = useState<boolean>(false);
     const [filterInfo, setFilterInfo] = useState<any>(null);
@@ -169,11 +171,9 @@ export default function StudentGuardianDataPage() {
         <div className="w-full space-y-4">
             <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
                 <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
-                    Student Guardian Directory
-                </h1>
+                    {t("Student Guardian Directory")}</h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                    View and update student parents and legal guardian contact information.
-                </p>
+                    {t("View and update student parents and legal guardian contact information.")}</p>
             </div>
 
             <StudentFilterBar
@@ -181,13 +181,13 @@ export default function StudentGuardianDataPage() {
                 onReset={handleReset}
                 onConfigLoaded={setAcademicConfig}
                 loading={loading}
-                title="Filter Student Guardian Info"
+                title={t("Filter Student Guardian Info")}
                 description="Select academic filters to load guardian records"
             />
 
             {!hasFiltered ? (
                 <StudentFilterEmptyState
-                    title="Select Academic Filters to View Guardians"
+                    title={t("Select Academic Filters to View Guardians")}
                     description="Choose the academic filters above and click 'View Data' to display and edit student guardian records."
                 />
             ) : (
@@ -195,8 +195,7 @@ export default function StudentGuardianDataPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                                Active Filter:
-                            </span>
+                                {t("Active Filter")}{":"}</span>
                             {academicConfig?.use_department && (
                                 <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
                                     {labels.department}: {filterInfo?.departmentName}
@@ -217,13 +216,13 @@ export default function StudentGuardianDataPage() {
                                     {filterInfo?.sectionName}
                                 </span>
                             )}
-                            <span className="text-xs text-slate-400">({filtered.length} students)</span>
+                            <span className="text-xs text-slate-400">({filtered.length} {t("students")}{")"}</span>
                         </div>
 
                         <div className="w-full sm:w-64">
                             <input
                                 type="text"
-                                placeholder="Search student..."
+                                placeholder={t("Search student...")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"
@@ -236,10 +235,9 @@ export default function StudentGuardianDataPage() {
                             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                                 <div>
                                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                                        Update Guardian Information
-                                    </h3>
+                                        {t("Update Guardian Information")}</h3>
                                     <p className="text-[11px] text-slate-500 font-mono">
-                                        {editingStudent.name || 'Student'} • Reg: {editingStudent.registration_no}
+                                        {editingStudent.name || 'Student'} {"• "}{t("Reg")}{":"}{' '}{editingStudent.registration_no}
                                     </p>
                                 </div>
                                 <button
@@ -247,14 +245,13 @@ export default function StudentGuardianDataPage() {
                                     onClick={() => setEditingStudent(null)}
                                     className="text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 cursor-pointer font-medium"
                                 >
-                                    Close Form
-                                </button>
+                                    {t("Close Form")}</button>
                             </div>
 
                             <form onSubmit={handleSave} className="space-y-3 text-xs max-h-[70vh] overflow-y-auto pr-1">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Father&apos;s Name</label>
+                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Father's Name")}</label>
                                         <input
                                             type="text"
                                             value={formData.father_name}
@@ -263,7 +260,7 @@ export default function StudentGuardianDataPage() {
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Father&apos;s Phone</label>
+                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Father's Phone")}</label>
                                         <input
                                             type="text"
                                             value={formData.father_phone}
@@ -272,7 +269,7 @@ export default function StudentGuardianDataPage() {
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Father&apos;s NID</label>
+                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Father's NID")}</label>
                                         <input
                                             type="text"
                                             value={formData.father_nid}
@@ -281,7 +278,7 @@ export default function StudentGuardianDataPage() {
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Father&apos;s Occupation</label>
+                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Father's Occupation")}</label>
                                         <input
                                             type="text"
                                             value={formData.father_occupation}
@@ -293,7 +290,7 @@ export default function StudentGuardianDataPage() {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Mother&apos;s Name</label>
+                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Mother's Name")}</label>
                                         <input
                                             type="text"
                                             value={formData.mother_name}
@@ -302,7 +299,7 @@ export default function StudentGuardianDataPage() {
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Mother&apos;s Phone</label>
+                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Mother's Phone")}</label>
                                         <input
                                             type="text"
                                             value={formData.mother_phone}
@@ -311,7 +308,7 @@ export default function StudentGuardianDataPage() {
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Mother&apos;s NID</label>
+                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Mother's NID")}</label>
                                         <input
                                             type="text"
                                             value={formData.mother_nid}
@@ -320,7 +317,7 @@ export default function StudentGuardianDataPage() {
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Mother&apos;s Occupation</label>
+                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Mother's Occupation")}</label>
                                         <input
                                             type="text"
                                             value={formData.mother_occupation}
@@ -333,7 +330,7 @@ export default function StudentGuardianDataPage() {
                                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Local Guardian Name</label>
+                                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Local Guardian Name")}</label>
                                             <input
                                                 type="text"
                                                 value={formData.guardian_name}
@@ -342,7 +339,7 @@ export default function StudentGuardianDataPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Relation with Student</label>
+                                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Relation with Student")}</label>
                                             <input
                                                 type="text"
                                                 value={formData.guardian_relation}
@@ -351,7 +348,7 @@ export default function StudentGuardianDataPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Guardian Phone</label>
+                                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Guardian Phone")}</label>
                                             <input
                                                 type="text"
                                                 value={formData.guardian_phone}
@@ -360,7 +357,7 @@ export default function StudentGuardianDataPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Guardian Email</label>
+                                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Guardian Email")}</label>
                                             <input
                                                 type="email"
                                                 value={formData.guardian_email}
@@ -371,7 +368,7 @@ export default function StudentGuardianDataPage() {
                                     </div>
 
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Guardian Address</label>
+                                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Guardian Address")}</label>
                                         <textarea
                                             rows={2}
                                             value={formData.guardian_address}
@@ -387,8 +384,7 @@ export default function StudentGuardianDataPage() {
                                         onClick={() => setEditingStudent(null)}
                                         className="px-3.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 text-xs cursor-pointer font-medium"
                                     >
-                                        Cancel
-                                    </button>
+                                        {t("Cancel")}</button>
                                     <button
                                         type="submit"
                                         disabled={saving}
@@ -403,19 +399,18 @@ export default function StudentGuardianDataPage() {
 
                     {filtered.length === 0 ? (
                         <div className="p-8 text-center text-xs text-slate-400">
-                            No students found for the selected filters.
-                        </div>
+                            {t("No students found for the selected filters.")}</div>
                     ) : (
                         <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
                             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
                                     <tr>
-                                        <th className="px-3 py-2.5">Reg No</th>
-                                        <th className="px-3 py-2.5">Roll No</th>
-                                        <th className="px-3 py-2.5">Student Name</th>
-                                        <th className="px-3 py-2.5">Academic Scope</th>
-                                        <th className="px-3 py-2.5">Student Phone</th>
-                                        {permissions?.canEdit !== false && <th className="px-3 py-2.5 text-right">Actions</th>}
+                                        <th className="px-3 py-2.5">{t("Reg No")}</th>
+                                        <th className="px-3 py-2.5">{t("Roll No")}</th>
+                                        <th className="px-3 py-2.5">{t("Student Name")}</th>
+                                        <th className="px-3 py-2.5">{t("Academic Scope")}</th>
+                                        <th className="px-3 py-2.5">{t("Student Phone")}</th>
+                                        {permissions?.canEdit !== false && <th className="px-3 py-2.5 text-right">{t("Actions")}</th>}
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -424,7 +419,7 @@ export default function StudentGuardianDataPage() {
                                             <td className="px-3 py-2 font-mono font-medium text-slate-900 dark:text-white">{s.registration_no}</td>
                                             <td className="px-3 py-2 font-mono text-[11px] text-slate-600 dark:text-slate-400">{s.roll_no || '—'}</td>
                                             <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
-                                                {s.name || <span className="text-slate-400 italic">Not set</span>}
+                                                {s.name || <span className="text-slate-400 italic">{t("Not set")}</span>}
                                             </td>
                                             <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{formatScopeCell(s)}</td>
                                             <td className="px-3 py-2 text-slate-600 dark:text-slate-400 font-mono text-[11px]">{s.number || '—'}</td>

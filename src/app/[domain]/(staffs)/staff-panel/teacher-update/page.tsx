@@ -4,6 +4,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { FiEdit2, FiUser, FiMail, FiDollarSign, FiAward, FiUpload, FiTrash2, FiCheck, FiX, FiArrowLeft, FiMapPin, FiBookOpen } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 const GENDERS = [
@@ -13,6 +14,7 @@ const GENDERS = [
 ];
 
 function TeacherUpdateContent() {
+  const { t: __t } = useTranslation('common');
     const params: any = useParams();
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -331,18 +333,17 @@ function TeacherUpdateContent() {
                     <div className="flex items-center gap-2 text-[11px] text-slate-500 mb-0.5">
                         <Link href={tenantUrl('/staff-panel/teacher-list')} className="hover:text-slate-900 dark:hover:text-white flex items-center gap-1">
                             <FiArrowLeft className="w-3 h-3" />
-                            <span>Teacher Directory</span>
+                            <span>{__t("Teacher Directory")}</span>
                         </Link>
                         <span>/</span>
-                        <span className="text-slate-800 dark:text-slate-200 font-medium">Update Teacher Profile</span>
+                        <span className="text-slate-800 dark:text-slate-200 font-medium">{__t("Update Teacher Profile")}</span>
                     </div>
                     <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                         <FiEdit2 className="w-4 h-4 text-primary" />
-                        <span>Teacher Profile Editor</span>
+                        <span>{__t("Teacher Profile Editor")}</span>
                     </h1>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Modify faculty credentials, designated rank, payroll scale, contact records, and portal status.
-                    </p>
+                        {__t("Modify faculty credentials, designated rank, payroll scale, contact records, and portal status.")}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -370,7 +371,7 @@ function TeacherUpdateContent() {
                                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                             >
                                 <FiAward className="w-3.5 h-3.5 text-primary" />
-                                <span>Qualifications</span>
+                                <span>{__t("Qualifications")}</span>
                             </Link>
 
                             <Link
@@ -378,7 +379,7 @@ function TeacherUpdateContent() {
                                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                             >
                                 <FiBookOpen className="w-3.5 h-3.5 text-secondary" />
-                                <span>Academic Scopes</span>
+                                <span>{__t("Academic Scopes")}</span>
                             </Link>
                         </>
                     )}
@@ -387,14 +388,13 @@ function TeacherUpdateContent() {
 
             {allTeachers.length === 0 && !selectedTeacherId ? (
                 <div className="p-10 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded space-y-2">
-                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">No teachers registered yet</p>
-                    <p className="text-xs text-slate-500">Register a faculty member first before editing profiles.</p>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{__t("No teachers registered yet")}</p>
+                    <p className="text-xs text-slate-500">{__t("Register a faculty member first before editing profiles.")}</p>
                     <Link
                         href={tenantUrl('/staff-panel/teacher-registration')}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-primary text-white hover:bg-primary/90 transition mt-2"
                     >
-                        Register Teacher
-                    </Link>
+                        {__t("Register Teacher")}</Link>
                 </div>
             ) : loading ? (
                 <div className="p-14 flex justify-center items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded">
@@ -407,11 +407,10 @@ function TeacherUpdateContent() {
                             <div>
                                 <span className="font-bold flex items-center gap-1.5 text-primary">
                                     <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-                                    <span>Account Pending Email Verification</span>
+                                    <span>{__t("Account Pending Email Verification")}</span>
                                 </span>
                                 <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-                                    This faculty profile is inactive until verified by the teacher via their invitation link.
-                                </p>
+                                    {__t("This faculty profile is inactive until verified by the teacher via their invitation link.")}</p>
                             </div>
                             {permissions?.canEdit !== false && (
                                 <button
@@ -431,7 +430,7 @@ function TeacherUpdateContent() {
                     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
                         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-2">
                             <FiUser className="w-4 h-4 text-primary" />
-                            <span>1. Personal &amp; Contact Information</span>
+                            <span>{__t("1. Personal & Contact Information")}</span>
                         </h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -445,13 +444,13 @@ function TeacherUpdateContent() {
                                             className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity text-xs gap-1 cursor-pointer"
                                         >
                                             <FiTrash2 className="w-4 h-4 text-primary" />
-                                            <span>Remove</span>
+                                            <span>{__t("Remove")}</span>
                                         </button>
                                     </div>
                                 ) : (
                                     <div className="w-32 h-32 rounded bg-slate-200 dark:bg-slate-800 flex flex-col items-center justify-center text-slate-400">
                                         <FiUser className="w-12 h-12" />
-                                        <span className="text-[10px] mt-1 font-medium">No Photo</span>
+                                        <span className="text-[10px] mt-1 font-medium">{__t("No Photo")}</span>
                                     </div>
                                 )}
 
@@ -470,14 +469,14 @@ function TeacherUpdateContent() {
                                     className="mt-3 flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition disabled:opacity-50 cursor-pointer"
                                 >
                                     <FiUpload className="w-3.5 h-3.5" />
-                                    <span>Change Photo</span>
+                                    <span>{__t("Change Photo")}</span>
                                 </button>
                             </div>
 
                             <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Full Name <span className="text-primary">*</span>
+                                        {__t("Full Name")}{' '}<span className="text-primary">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -491,7 +490,7 @@ function TeacherUpdateContent() {
 
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Email Address <span className="text-primary">*</span>
+                                        {__t("Email Address")}{' '}<span className="text-primary">*</span>
                                     </label>
                                     <input
                                         type="email"
@@ -505,7 +504,7 @@ function TeacherUpdateContent() {
 
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Contact Phone Number <span className="text-primary">*</span>
+                                        {__t("Contact Phone Number")}{' '}<span className="text-primary">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -519,8 +518,7 @@ function TeacherUpdateContent() {
 
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Emergency Contact
-                                    </label>
+                                        {__t("Emergency Contact")}</label>
                                     <input
                                         type="text"
                                         name="emergency_contact"
@@ -532,8 +530,7 @@ function TeacherUpdateContent() {
 
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Gender
-                                    </label>
+                                        {__t("Gender")}</label>
                                     <select
                                         name="gender"
                                         value={formData.gender}
@@ -548,15 +545,14 @@ function TeacherUpdateContent() {
 
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Blood Group
-                                    </label>
+                                        {__t("Blood Group")}</label>
                                     <select
                                         name="blood_group"
                                         value={formData.blood_group}
                                         onChange={handleInputChange}
                                         className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                                     >
-                                        <option value="">Select blood group</option>
+                                        <option value="">{__t("Select blood group")}</option>
                                         {BLOOD_GROUPS.map((bg) => (
                                             <option key={bg} value={bg}>{bg}</option>
                                         ))}
@@ -565,8 +561,7 @@ function TeacherUpdateContent() {
 
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Date of Birth
-                                    </label>
+                                        {__t("Date of Birth")}</label>
                                     <input
                                         type="date"
                                         name="date_of_birth"
@@ -578,8 +573,7 @@ function TeacherUpdateContent() {
 
                                 <div>
                                     <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                        Religion
-                                    </label>
+                                        {__t("Religion")}</label>
                                     <input
                                         type="text"
                                         name="religion"
@@ -596,7 +590,7 @@ function TeacherUpdateContent() {
                                     <input
                                         type="password"
                                         name="password"
-                                        aria-label="Reset Portal Password"
+                                        aria-label={__t("Reset Portal Password")}
                                         value={formData.password}
                                         onChange={handleInputChange}
                                         className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
@@ -609,7 +603,7 @@ function TeacherUpdateContent() {
                             <div>
                                 <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
                                     <FiMapPin className="w-3 h-3 text-slate-400" />
-                                    <span>Present Address</span>
+                                    <span>{__t("Present Address")}</span>
                                 </label>
                                 <textarea
                                     rows={2}
@@ -623,7 +617,7 @@ function TeacherUpdateContent() {
                             <div>
                                 <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
                                     <FiMapPin className="w-3 h-3 text-slate-400" />
-                                    <span>Permanent Address</span>
+                                    <span>{__t("Permanent Address")}</span>
                                 </label>
                                 <textarea
                                     rows={2}
@@ -640,14 +634,14 @@ function TeacherUpdateContent() {
                     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
                         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-2">
                             <FiAward className="w-4 h-4 text-secondary" />
-                            <span>2. Institutional Role &amp; Employment</span>
+                            <span>{__t("2. Institutional Role & Employment")}</span>
                         </h2>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <div>
                                 <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
                                     <FiAward className="w-3.5 h-3.5 text-secondary" />
-                                    <span>Designation / Rank <span className="text-primary">*</span></span>
+                                    <span>{__t("Designation / Rank")}{' '}<span className="text-primary">*</span></span>
                                 </label>
                                 <select
                                     name="designation_id"
@@ -656,7 +650,7 @@ function TeacherUpdateContent() {
                                     onChange={handleInputChange}
                                     className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                                 >
-                                    <option value="">-- Choose Designation --</option>
+                                    <option value="">{"-- "}{__t("Choose Designation")}{" --"}</option>
                                     {designations.map((d) => (
                                         <option key={d.id} value={d.id}>
                                             {d.title} {d.display_order ? `(#${d.display_order})` : ''}
@@ -667,8 +661,7 @@ function TeacherUpdateContent() {
 
                             <div>
                                 <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Joining Date
-                                </label>
+                                    {__t("Joining Date")}</label>
                                 <input
                                     type="date"
                                     name="joining_date"
@@ -682,11 +675,10 @@ function TeacherUpdateContent() {
                                 <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
                                     <span className="flex items-center gap-1">
                                         <FiDollarSign className="w-3.5 h-3.5 text-secondary" />
-                                        <span>Payroll Scale / Grade</span>
+                                        <span>{__t("Payroll Scale / Grade")}</span>
                                     </span>
                                     <Link href={tenantUrl('/staff-panel/teacher-payroll')} target="_blank" className="text-[10px] text-primary hover:underline">
-                                        Manage Scales
-                                    </Link>
+                                        {__t("Manage Scales")}</Link>
                                 </label>
                                 <select
                                     name="payroll_id"
@@ -703,10 +695,9 @@ function TeacherUpdateContent() {
                                 </select>
                                 {payrolls.length === 0 && (
                                     <p className="text-[10px] text-slate-500 mt-1">
-                                        No active payroll scales.{' '}
+                                        {__t("No active payroll scales.")}{' '}
                                         <Link href={tenantUrl('/staff-panel/teacher-payroll')} className="underline font-semibold text-primary">
-                                            Create in Payroll
-                                        </Link>
+                                            {__t("Create in Payroll")}</Link>
                                     </p>
                                 )}
                             </div>
@@ -720,9 +711,9 @@ function TeacherUpdateContent() {
                                         onChange={handleInputChange}
                                         className="rounded border-slate-300 text-secondary focus:ring-0 w-4 h-4 cursor-pointer"
                                     />
-                                    <span className="text-xs font-semibold text-slate-900 dark:text-white">Active Faculty Status</span>
+                                    <span className="text-xs font-semibold text-slate-900 dark:text-white">{__t("Active Faculty Status")}</span>
                                 </label>
-                                <p className="text-[10px] text-slate-400 mt-0.5 ml-6">Controls portal authentication access</p>
+                                <p className="text-[10px] text-slate-400 mt-0.5 ml-6">{__t("Controls portal authentication access")}</p>
                             </div>
                         </div>
 
@@ -739,45 +730,45 @@ function TeacherUpdateContent() {
                                     </div>
                                     <div className="flex items-center gap-3 text-xs flex-wrap">
                                         <span className="text-slate-600 dark:text-slate-300">
-                                            Gross: <strong className="text-slate-900 dark:text-white">৳{Number(selectedPayroll.gross_salary || 0).toLocaleString()}</strong>
+                                            {__t("Gross")}{":"}{' '}<strong className="text-slate-900 dark:text-white">৳{Number(selectedPayroll.gross_salary || 0).toLocaleString()}</strong>
                                         </span>
                                         <span className="text-slate-400">|</span>
                                         <span className="text-primary">
-                                            Deductions: <strong>-৳{Number(selectedPayroll.total_deductions || 0).toLocaleString()}</strong>
+                                            {__t("Deductions")}{":"}{' '}<strong>-৳{Number(selectedPayroll.total_deductions || 0).toLocaleString()}</strong>
                                         </span>
                                         <span className="text-slate-400">|</span>
                                         <span className="text-secondary font-bold">
-                                            Net Monthly: ৳{Number(selectedPayroll.net_salary || 0).toLocaleString()}
+                                            {__t("Net Monthly: ৳")}{Number(selectedPayroll.net_salary || 0).toLocaleString()}
                                         </span>
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-[11px] text-slate-600 dark:text-slate-400">
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">Basic</span>
+                                        <span className="block text-[10px] uppercase text-slate-400">{__t("Basic")}</span>
                                         <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.basic_salary || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">House Rent</span>
+                                        <span className="block text-[10px] uppercase text-slate-400">{__t("House Rent")}</span>
                                         <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.house_rent || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">Medical</span>
+                                        <span className="block text-[10px] uppercase text-slate-400">{__t("Medical")}</span>
                                         <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.medical_allowance || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">Transport</span>
+                                        <span className="block text-[10px] uppercase text-slate-400">{__t("Transport")}</span>
                                         <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.transport_allowance || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">Other Allow.</span>
+                                        <span className="block text-[10px] uppercase text-slate-400">{__t("Other Allow.")}</span>
                                         <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.other_allowance || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">PF Ded.</span>
+                                        <span className="block text-[10px] uppercase text-slate-400">{__t("PF Ded.")}</span>
                                         <span className="font-medium text-primary">৳{Number(selectedPayroll.provident_fund || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">Tax Ded.</span>
+                                        <span className="block text-[10px] uppercase text-slate-400">{__t("Tax Ded.")}</span>
                                         <span className="font-medium text-primary">৳{Number(selectedPayroll.tax_deduction || 0).toLocaleString()}</span>
                                     </div>
                                 </div>
@@ -790,8 +781,7 @@ function TeacherUpdateContent() {
                             href={tenantUrl('/staff-panel/teacher-list')}
                             className="px-4 py-2 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                         >
-                            Cancel
-                        </Link>
+                            {__t("Cancel")}</Link>
                         {permissions?.canEdit !== false && (
                             <button
                                 type="submit"

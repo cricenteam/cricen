@@ -4,8 +4,10 @@ import React, { useEffect, useState, useContext } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function LearnerDashboardPage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
   const [enrollments, setEnrollments] = useState<any[]>([]);
@@ -35,24 +37,21 @@ export default function LearnerDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">My Enrolled Courses</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t("My Enrolled Courses")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Resume your lessons, download materials, and chat with instructors.
-          </p>
+            {t("Resume your lessons, download materials, and chat with instructors.")}</p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href={tenantUrl('/learner/course-chat')}
             className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
           >
-            Discussions
-          </Link>
+            {t("Discussions")}</Link>
           <Link
             href={tenantUrl('/courses')}
             className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
           >
-            Browse More Courses
-          </Link>
+            {t("Browse More Courses")}</Link>
         </div>
       </div>
 
@@ -78,8 +77,7 @@ export default function LearnerDashboardPage() {
                     rel="noopener noreferrer"
                     className="px-3 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold shrink-0"
                   >
-                    Join Zoom
-                  </a>
+                    {t("Join Zoom")}</a>
                 )}
               </div>
             ))}
@@ -93,13 +91,12 @@ export default function LearnerDashboardPage() {
         </div>
       ) : enrollments.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center space-y-3">
-          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">You are not enrolled in any courses yet.</p>
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t("You are not enrolled in any courses yet.")}</p>
           <Link
             href={tenantUrl('/courses')}
             className="inline-block px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold"
           >
-            Explore Course Catalog
-          </Link>
+            {t("Explore Course Catalog")}</Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -134,12 +131,12 @@ export default function LearnerDashboardPage() {
                     <h2 className="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">{enr.title}</h2>
                     {enr.primary_teacher_name && (
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Instructor: {enr.primary_teacher_name}
+                        {t("Instructor")}{":"}{' '}{enr.primary_teacher_name}
                       </p>
                     )}
                     <div className="pt-1 space-y-1">
                       <div className="flex justify-between text-[11px] font-semibold">
-                        <span className="text-slate-500">Progress</span>
+                        <span className="text-slate-500">{t("Progress")}</span>
                         <span className="text-primary">{Number(enr.progress_percent || 0)}%</span>
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -158,22 +155,19 @@ export default function LearnerDashboardPage() {
                       href={tenantUrl(`/learner/courses/${enr.course_id}`)}
                       className="w-full py-2 text-center rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
                     >
-                      Open Classroom →
-                    </Link>
+                      {t("Open Classroom")}{" →"}</Link>
                   ) : enr.slug ? (
                     <Link
                       href={tenantUrl(`/courses/${enr.slug}`)}
                       className="w-full py-2 text-center rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
                     >
-                      Complete Payment
-                    </Link>
+                      {t("Complete Payment")}</Link>
                   ) : (
                     <Link
                       href={tenantUrl('/learner/payments')}
                       className="w-full py-2 text-center rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
                     >
-                      View Invoice
-                    </Link>
+                      {t("View Invoice")}</Link>
                   )}
                 </div>
               </div>
@@ -184,16 +178,16 @@ export default function LearnerDashboardPage() {
 
       {payments.length > 0 && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">Payment Receipts &amp; Invoices</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("Payment Receipts & Invoices")}</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                  <th className="py-2 pr-3">Invoice</th>
-                  <th className="py-2 pr-3">Course</th>
-                  <th className="py-2 pr-3">Amount</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2">Method</th>
+                  <th className="py-2 pr-3">{t("Invoice")}</th>
+                  <th className="py-2 pr-3">{t("Course")}</th>
+                  <th className="py-2 pr-3">{t("Amount")}</th>
+                  <th className="py-2 pr-3">{t("Status")}</th>
+                  <th className="py-2">{t("Method")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

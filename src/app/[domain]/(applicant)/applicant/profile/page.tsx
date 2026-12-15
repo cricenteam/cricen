@@ -3,8 +3,10 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 
 export default function ApplicantProfilePage() {
+  const { t } = useTranslation('common');
   const { getApiEndpoint } = useTenantWebsite();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -82,36 +84,35 @@ export default function ApplicantProfilePage() {
   return (
     <div className="space-y-6 max-w-2xl">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Applicant Profile &amp; Security</h1>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t("Applicant Profile & Security")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Information saved here pre-fills future admission applications.
-        </p>
+          {t("Information saved here pre-fills future admission applications.")}</p>
       </div>
 
       <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Full Name</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Full Name")}</label>
             <input type="text" required value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs" />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Verified Email</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Verified Email")}</label>
             <input type="email" disabled value={email} className="w-full rounded border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-500" />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Mobile Number</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Mobile Number")}</label>
             <input type="text" required value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs" />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Father Name</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Father Name")}</label>
             <input type="text" value={fatherName} onChange={(e) => setFatherName(e.target.value)} className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs" />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Mother Name</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Mother Name")}</label>
             <input type="text" value={motherName} onChange={(e) => setMotherName(e.target.value)} className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs" />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Present Address</label>
+            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Present Address")}</label>
             <input type="text" value={presentAddress} onChange={(e) => setPresentAddress(e.target.value)} className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs" />
           </div>
         </div>
@@ -120,7 +121,7 @@ export default function ApplicantProfilePage() {
           <div className="text-xs font-semibold text-slate-900 dark:text-white">Change Password (Optional)</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Current Password</label>
+              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Current Password")}</label>
               <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs" />
             </div>
             <div>

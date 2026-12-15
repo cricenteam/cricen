@@ -4,7 +4,9 @@ import { useSafeHomeRouteParams as useParams } from 'src/component/themes/Tenant
 import Link from 'next/link';
 import Image from 'next/image';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import useTranslation from 'next-translate/useTranslation';
 const TeacherPublicProfilePage = () => {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const { username } = params;
     const { tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
@@ -38,8 +40,7 @@ const TeacherPublicProfilePage = () => {
     return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 space-y-8 transition-colors max-w-5xl mx-auto">
       <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-4">
         <Link href={tenantUrl('/teachers')} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-primary/50 hover:text-primary transition-all shadow-xs">
-          &larr; Back to Faculty Roster
-        </Link>
+          {"← "}{t("Back to Faculty Roster")}</Link>
         {teacher?.username && (<span className="text-xs font-mono text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-full">
             @{teacher.username}
           </span>)}
@@ -67,7 +68,7 @@ const TeacherPublicProfilePage = () => {
               </div>
 
               {teacher.email && (<p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-mono">
-                  Email: {teacher.email}
+                  {t("Email")}{":"}{' '}{teacher.email}
                 </p>)}
 
               {teacher.bio && (<p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
@@ -78,19 +79,19 @@ const TeacherPublicProfilePage = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {teacher.blood_group && (<div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 text-center space-y-1 shadow-xs">
-                <span className="text-[10px] uppercase font-semibold text-slate-400 block tracking-wider">Blood Group</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400 block tracking-wider">{t("Blood Group")}</span>
                 <p className="text-sm font-semibold text-slate-900 dark:text-white font-mono">{teacher.blood_group}</p>
               </div>)}
             {teacher.nationality && (<div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 text-center space-y-1 shadow-xs">
-                <span className="text-[10px] uppercase font-semibold text-slate-400 block tracking-wider">Nationality</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400 block tracking-wider">{t("Nationality")}</span>
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">{teacher.nationality}</p>
               </div>)}
             {teacher.gender && (<div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 text-center space-y-1 shadow-xs">
-                <span className="text-[10px] uppercase font-semibold text-slate-400 block tracking-wider">Gender</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400 block tracking-wider">{t("Gender")}</span>
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">{teacher.gender}</p>
               </div>)}
             {teacher.date_of_birth && (<div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 text-center space-y-1 shadow-xs">
-                <span className="text-[10px] uppercase font-semibold text-slate-400 block tracking-wider">Birth Date</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400 block tracking-wider">{t("Birth Date")}</span>
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
                   {new Date(teacher.date_of_birth).toLocaleDateString()}
                 </p>
@@ -104,19 +105,19 @@ const TeacherPublicProfilePage = () => {
                   Academic Qualifications ({teacher.qualifications?.length || 0})
                 </h2>
               </div>
-              {!teacher.qualifications?.length ? (<p className="text-xs text-slate-400 py-6 text-center">No qualifications recorded.</p>) : (<div className="space-y-3">
+              {!teacher.qualifications?.length ? (<p className="text-xs text-slate-400 py-6 text-center">{t("No qualifications recorded.")}</p>) : (<div className="space-y-3">
                   {teacher.qualifications.map((q: any) => (<div key={q.id} className="p-4 bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 rounded-xl space-y-1.5">
                       <div className="flex items-center justify-between">
                         <h3 className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white">
                           {q.degree}
                         </h3>
                         <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                          Year: {q.passing_year}
+                          {t("Year")}{":"}{' '}{q.passing_year}
                         </span>
                       </div>
                       <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">{q.institution}</p>
                       {q.result && (<span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full border bg-primary/10 text-primary border-primary/20 inline-block font-semibold">
-                          Result: {q.result}
+                          {t("Result")}{":"}{' '}{q.result}
                         </span>)}
                     </div>))}
                 </div>)}
@@ -128,15 +129,15 @@ const TeacherPublicProfilePage = () => {
                   Professional Experience ({teacher.experiences?.length || 0})
                 </h2>
               </div>
-              {!teacher.experiences?.length ? (<p className="text-xs text-slate-400 py-6 text-center">No experience entries recorded.</p>) : (<div className="space-y-3">
+              {!teacher.experiences?.length ? (<p className="text-xs text-slate-400 py-6 text-center">{t("No experience entries recorded.")}</p>) : (<div className="space-y-3">
                   {teacher.experiences.map((exp: any) => (<div key={exp.id} className="p-4 bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 rounded-xl space-y-1.5">
                       <div className="flex items-center justify-between">
                         <h3 className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white">
                           {exp.title}
                         </h3>
                         <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                          {formatDate(exp.start_date)} &ndash;{' '}
-                          {exp.is_current ? (<span className="text-primary font-bold">Present</span>) : (formatDate(exp.end_date))}
+                          {formatDate(exp.start_date)} {t("&ndash")}{";"}{' '}
+                          {exp.is_current ? (<span className="text-primary font-bold">{t("Present")}</span>) : (formatDate(exp.end_date))}
                         </span>
                       </div>
                       <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">{exp.organization}</p>
@@ -149,14 +150,11 @@ const TeacherPublicProfilePage = () => {
           </div>
         </div>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3 shadow-xs">
           <h3 className="font-serif text-base font-semibold text-slate-900 dark:text-white">
-            Faculty Profile Not Found
-          </h3>
+            {t("Faculty Profile Not Found")}</h3>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            The requested faculty profile does not exist or has been deactivated.
-          </p>
+            {t("The requested faculty profile does not exist or has been deactivated.")}</p>
           <Link href={tenantUrl('/teachers')} className="inline-block mt-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-primary/50 hover:text-primary transition-all shadow-xs">
-            Return to Faculty List
-          </Link>
+            {t("Return to Faculty List")}</Link>
         </div>)}
     </div>);
 };

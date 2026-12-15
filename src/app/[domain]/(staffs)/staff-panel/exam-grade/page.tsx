@@ -2,7 +2,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiCheckCircle, FiAlertCircle, FiX } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
 export default function ExamGradePage() {
+  const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
     const [grades, setGrades] = useState<any>([]);
@@ -141,36 +143,36 @@ export default function ExamGradePage() {
     return (<div className="w-full space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Configured Grades</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Configured Grades")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{pagination.total}</span>
-            <span className="text-[11px] font-semibold text-secondary-dark dark:text-secondary-light">Standard Scales</span>
+            <span className="text-[11px] font-semibold text-secondary-dark dark:text-secondary-light">{t("Standard Scales")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Top Scale</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Top Scale")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">
               {activeGrades[0]?.grade_name || 'A+'} ({maxPoint.toFixed(2)})
             </span>
-            <span className="text-[11px] font-medium text-slate-500">Max GPA Point</span>
+            <span className="text-[11px] font-medium text-slate-500">{t("Max GPA Point")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Passing Threshold</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Passing Threshold")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{minPassPct.toFixed(1)}%</span>
-            <span className="text-[11px] font-medium text-slate-500">Min Pass Band</span>
+            <span className="text-[11px] font-medium text-slate-500">{t("Min Pass Band")}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Active Scales</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Active Scales")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary-dark dark:text-secondary-light font-mono">{activeGrades.length}</span>
-            <span className="text-[11px] font-medium text-secondary-dark/80 dark:text-secondary-light/80">In Evaluation</span>
+            <span className="text-[11px] font-medium text-secondary-dark/80 dark:text-secondary-light/80">{t("In Evaluation")}</span>
           </div>
         </div>
       </div>
@@ -180,20 +182,19 @@ export default function ExamGradePage() {
           <div className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative w-full">
               <FiSearch className="absolute left-3 top-2.5 text-slate-400 text-xs"/>
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder="Search grade..." className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-primary transition"/>
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search grade...")} className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-primary transition"/>
             </div>
 
             <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="all">{t("All Status")}</option>
+              <option value="active">{t("Active")}</option>
+              <option value="inactive">{t("Inactive")}</option>
             </select>
           </div>
 
           <div className="flex items-center gap-2">
             <button onClick={handleOpenCreate} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition-colors cursor-pointer shadow-xs">
-              <FiPlus className="text-sm"/> Add Grade Scale
-            </button>
+              <FiPlus className="text-sm"/> {t("Add Grade Scale")}</button>
           </div>
         </div>
 
@@ -201,12 +202,12 @@ export default function ExamGradePage() {
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="px-3 py-2.5">Grade Name</th>
+                <th className="px-3 py-2.5">{t("Grade Name")}</th>
                 <th className="px-3 py-2.5">Grade Point (GPA)</th>
                 <th className="px-3 py-2.5">Mark Range (From - To)</th>
-                <th className="px-3 py-2.5">Remarks / Evaluation</th>
-                <th className="px-3 py-2.5">Status</th>
-                <th className="px-3 py-2.5 text-right">Actions</th>
+                <th className="px-3 py-2.5">{t("Remarks / Evaluation")}</th>
+                <th className="px-3 py-2.5">{t("Status")}</th>
+                <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -218,8 +219,7 @@ export default function ExamGradePage() {
                   </td>
                 </tr>) : grades.length === 0 ? (<tr>
                   <td colSpan={6} className="px-3 py-8 text-center text-slate-400">
-                    No grade scales defined yet. Click &quot;Add Grade Scale&quot; to configure your institution&apos;s grading criteria.
-                  </td>
+                    {t("No grade scales defined yet. Click \"Add Grade Scale\" to configure your institution's grading criteria.")}</td>
                 </tr>) : (grades.map((row: any) => (<tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="px-3 py-2.5">
                       <span className="font-bold text-slate-900 dark:text-white px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-xs font-mono">
@@ -243,10 +243,10 @@ export default function ExamGradePage() {
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-                      <button onClick={() => handleOpenEdit(row)} title="Edit Grade" className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
+                      <button onClick={() => handleOpenEdit(row)} title={t("Edit Grade")} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
                         <FiEdit2 className="text-xs"/>
                       </button>
-                      <button onClick={() => setDeleteTarget(row)} title="Delete Grade" className="p-1 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 transition cursor-pointer">
+                      <button onClick={() => setDeleteTarget(row)} title={t("Delete Grade")} className="p-1 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 transition cursor-pointer">
                         <FiTrash2 className="text-xs"/>
                       </button>
                     </td>
@@ -257,19 +257,16 @@ export default function ExamGradePage() {
 
         <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
           <span>
-            Showing {grades.length > 0 ? (pagination.page - 1) * pagination.limit + 1 : 0} to{' '}
-            {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} entries
-          </span>
+            {t("Showing")}{' '}{grades.length > 0 ? (pagination.page - 1) * pagination.limit + 1 : 0} {t("to")}{' '}
+            {Math.min(pagination.page * pagination.limit, pagination.total)} {t("of")}{' '}{pagination.total} {t("entries")}</span>
           <div className="flex items-center gap-1 font-mono">
             <button onClick={() => fetchGrades(pagination.page - 1)} disabled={pagination.page <= 1} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
-              Previous
-            </button>
+              {t("Previous")}</button>
             <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded font-bold text-slate-900 dark:text-white">
               {pagination.page} / {pagination.totalPages || 1}
             </span>
             <button onClick={() => fetchGrades(pagination.page + 1)} disabled={pagination.page >= pagination.totalPages} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
-              Next
-            </button>
+              {t("Next")}</button>
           </div>
         </div>
       </div>
@@ -309,11 +306,10 @@ export default function ExamGradePage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Scale Status
-                  </label>
+                    {t("Scale Status")}</label>
                   <select value={formData.status} onChange={(e: any) => setFormData({ ...formData, status: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
+                    <option value="active">{t("Active")}</option>
+                    <option value="inactive">{t("Inactive")}</option>
                   </select>
                 </div>
 
@@ -333,16 +329,14 @@ export default function ExamGradePage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Evaluation / Comment
-                  </label>
+                    {t("Evaluation / Comment")}</label>
                   <input type="text" value={formData.comment} onChange={(e: any) => setFormData({ ...formData, comment: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
                 </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-                  Cancel
-                </button>
+                  {t("Cancel")}</button>
                 <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50 min-w-[100px] flex items-center justify-center">
                   {submitting ? (<div className="loader loader-sm loader-white"/>) : editingGrade ? ('Update Grade') : ('Save Grade')}
                 </button>
@@ -352,15 +346,14 @@ export default function ExamGradePage() {
 
       {deleteTarget && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Delete Grade Scale</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Delete Grade Scale")}</h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Remove grade scale <strong>{deleteTarget.grade_name}</strong> ({deleteTarget.mark_from}% - {deleteTarget.mark_to}%)?
+                {t("Remove grade scale")}{' '}<strong>{deleteTarget.grade_name}</strong> ({deleteTarget.mark_from}% - {deleteTarget.mark_to}%)?
               </p>
             </div>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setDeleteTarget(null)} className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">
-                Cancel
-              </button>
+                {t("Cancel")}</button>
               <button type="button" onClick={handleConfirmDelete} disabled={deleting} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer">
                 {deleting ? 'Deleting...' : 'Delete'}
               </button>
