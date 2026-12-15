@@ -30,7 +30,7 @@ export default function About() {
                   {item.value}{item.suffix}
                 </div>
                 <div className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">
-                  {item.label}
+                  {t(item.label)}
                 </div>
               </div>);
         })}

@@ -1,8 +1,7 @@
 'use client';
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import I18nContext from 'next-translate/context';
-import AutoDomTranslator from 'src/component/common/AutoDomTranslator';
 import {
     createNextTranslateFn,
     getLanguageMeta,
@@ -89,6 +88,7 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
     const [loading, setLoading] = useState<any>(!initialWebsite && !!activeSlug);
     const [error, setError] = useState<any>(null);
     const [theme, setThemeState] = useState<any>('light');
+    const userSelectedLangRef = useRef<SupportedLocale | null>(null);
     const [language, setLanguageState] = useState<SupportedLocale>(() =>
         normalizeLocale(initialWebsite?.default_language)
     );
@@ -111,19 +111,34 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         return () => clearTimeout(timer);
     }, []);
     useEffect(() => {
-        try {
-            const scopedKey = activeSlug ? `tenant_lang_${activeSlug}` : null;
-            const stored = (scopedKey ? localStorage.getItem(scopedKey) : null) || localStorage.getItem('tenant_lang');
-            const resolved = normalizeLocale(stored || website?.default_language || initialWebsite?.default_language || 'en');
-            setLanguageState(resolved);
-            const meta = getLanguageMeta(resolved);
-            document.documentElement.lang = meta.code;
-            document.documentElement.dir = meta.dir;
+        const scopedKey = activeSlug ? `tenant_lang_${activeSlug}` : null;
+        if (!userSelectedLangRef.current) {
+            try {
+                const stored = (scopedKey ? localStorage.getItem(scopedKey) : null) || localStorage.getItem('tenant_lang');
+                const resolved = normalizeLocale(stored || website?.default_language || initialWebsite?.default_language || 'en');
+                setLanguageState(resolved);
+                const meta = getLanguageMeta(resolved);
+                document.documentElement.lang = meta.code;
+                document.documentElement.dir = meta.dir;
+            }
+            catch (_: any) { }
         }
-        catch (_: any) { }
+        const onStorage = (e: StorageEvent) => {
+            if ((e.key === 'tenant_lang' || (scopedKey && e.key === scopedKey)) && e.newValue) {
+                const norm = normalizeLocale(e.newValue);
+                userSelectedLangRef.current = norm;
+                setLanguageState(norm);
+                const meta = getLanguageMeta(norm);
+                document.documentElement.lang = meta.code;
+                document.documentElement.dir = meta.dir;
+            }
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
     }, [activeSlug, website?.default_language, initialWebsite?.default_language]);
     const setLanguage = useCallback((nextLang: string) => {
         const normalized = normalizeLocale(nextLang);
+        userSelectedLangRef.current = normalized;
         setLanguageState(normalized);
         try {
             localStorage.setItem('tenant_lang', normalized);
@@ -482,7 +497,6 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
     return (
         <TenantWebsiteContext.Provider value={value}>
             <I18nContext.Provider value={tenantI18nValue as any}>
-                <AutoDomTranslator locale={language} active={true} />
                 {children}
             </I18nContext.Provider>
         </TenantWebsiteContext.Provider>

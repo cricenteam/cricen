@@ -2,7 +2,6 @@
 import { useRouter, usePathname } from "next/navigation";
 import React, { createContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import I18nContext from "next-translate/context";
-import AutoDomTranslator from "src/component/common/AutoDomTranslator";
 import {
     createNextTranslateFn,
     DEFAULT_LOCALE,
@@ -189,6 +188,13 @@ export const ContextProvider = ({ children }: any) => {
             }
         }
         catch (_: any) { }
+        const onStorage = (e: StorageEvent) => {
+            if (e.key === 'platform_lang' && e.newValue) {
+                setLanguageState(normalizeLocale(e.newValue));
+            }
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
     }, []);
     const setLanguage = useCallback((nextLang: string) => {
         const normalized = normalizeLocale(nextLang);
@@ -353,7 +359,6 @@ export const ContextProvider = ({ children }: any) => {
             setCurrency,
         }}>
       <I18nContext.Provider value={platformI18nValue as any}>
-        <AutoDomTranslator locale={language} active={!onTenantRoute} />
         {children}
       </I18nContext.Provider>
     </Context.Provider>);

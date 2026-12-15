@@ -22,10 +22,10 @@ export default function LanguageSwitcher({
   const { lang } = useTranslation('common');
 
   const isWebsiteScope =
-    scope === 'website' || (scope === 'auto' && Boolean(websiteCtx?.website || websiteCtx?.setLanguage));
+    scope === 'website' || (scope === 'auto' && typeof websiteCtx?.setLanguage === 'function');
 
   const currentLang = normalizeLocale(
-    isWebsiteScope
+    isWebsiteScope && typeof websiteCtx?.setLanguage === 'function'
       ? (websiteCtx?.language || lang || websiteCtx?.website?.default_language)
       : (platformCtx?.language || lang)
   );

@@ -58,10 +58,10 @@ const FinanceSystem: React.FC = () => {
                 {item.icon}
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                {item.title}
+                {t(item.title)}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {item.desc}
+                {t(item.desc)}
               </p>
             </div>
           ))}

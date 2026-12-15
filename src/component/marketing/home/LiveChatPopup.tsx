@@ -70,19 +70,8 @@ export default function LiveChatPopup() {
     const [chatError, setChatError] = useState<string>('');
     const [unreadCount, setUnreadCount] = useState<any>(0);
     const [sessionRemainingHours, setSessionRemainingHours] = useState<any>(24);
-    const [position, setPosition] = useState<any>(null);
-    const [isDragging, setIsDragging] = useState<any>(false);
     const messagesEndRef = useRef<any>(null);
     const lastMessageCountRef = useRef<any>(0);
-    const launcherRef = useRef<any>(null);
-    const dragRef = useRef<any>({
-        startX: 0,
-        startY: 0,
-        initialX: 0,
-        initialY: 0,
-        hasMoved: false,
-        isDragging: false,
-    });
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     };
@@ -92,132 +81,6 @@ export default function LiveChatPopup() {
             setUnreadCount(0);
         }
     }, [messages, isOpen]);
-    useEffect(() => {
-        try {
-            const saved = localStorage.getItem('cricen_live_chat_icon_pos');
-            if (saved) {
-                const parsed = JSON.parse(saved);
-                if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
-                    const btnSize = 56;
-                    const margin = 12;
-                    const maxX = window.innerWidth - btnSize - margin;
-                    const maxY = window.innerHeight - btnSize - margin;
-                    setPosition({
-                        x: Math.min(Math.max(parsed.x, margin), maxX),
-                        y: Math.min(Math.max(parsed.y, margin), maxY),
-                    });
-                }
-            }
-        }
-        catch (_: any) { }
-    }, []);
-
-    useEffect(() => {
-        const handleResize = () => {
-            setPosition((prev: any) => {
-                if (!prev)
-                    return null;
-                const btnSize = 56;
-                const margin = 16;
-                const maxX = window.innerWidth - btnSize - margin;
-                const maxY = window.innerHeight - btnSize - margin;
-                const clamped = {
-                    x: Math.min(Math.max(prev.x, margin), Math.max(margin, maxX)),
-                    y: Math.min(Math.max(prev.y, margin), Math.max(margin, maxY)),
-                };
-                try {
-                    localStorage.setItem('cricen_live_chat_icon_pos', JSON.stringify(clamped));
-                }
-                catch (_: any) { }
-                return clamped;
-            });
-        };
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
-    const handlePointerDown = (clientX: any, clientY: any) => {
-        if (!launcherRef.current)
-            return;
-        const rect = launcherRef.current.getBoundingClientRect();
-        dragRef.current = {
-            startX: clientX,
-            startY: clientY,
-            initialX: rect.left,
-            initialY: rect.top,
-            hasMoved: false,
-            isDragging: true,
-            currentPos: null,
-        };
-        setIsDragging(true);
-    };
-    const handlePointerMove = useCallback((clientX: any, clientY: any) => {
-        if (!dragRef.current.isDragging)
-            return;
-        const deltaX = clientX - dragRef.current.startX;
-        const deltaY = clientY - dragRef.current.startY;
-        if (!dragRef.current.hasMoved && Math.hypot(deltaX, deltaY) > 5) {
-            dragRef.current.hasMoved = true;
-        }
-        if (dragRef.current.hasMoved) {
-            const btnSize = 56;
-            const margin = 12;
-            const newX = dragRef.current.initialX + deltaX;
-            const newY = dragRef.current.initialY + deltaY;
-            const maxX = window.innerWidth - btnSize - margin;
-            const maxY = window.innerHeight - btnSize - margin;
-            const clampedPos = {
-                x: Math.min(Math.max(newX, margin), maxX),
-                y: Math.min(Math.max(newY, margin), maxY),
-            };
-            dragRef.current.currentPos = clampedPos;
-            setPosition(clampedPos);
-        }
-    }, []);
-    const handlePointerUp = useCallback(() => {
-        if (!dragRef.current.isDragging)
-            return;
-        const moved = dragRef.current.hasMoved;
-        const finalPos = dragRef.current.currentPos;
-        dragRef.current.isDragging = false;
-        setIsDragging(false);
-        if (moved && finalPos) {
-            try {
-                localStorage.setItem('cricen_live_chat_icon_pos', JSON.stringify(finalPos));
-            }
-            catch (_: any) { }
-        }
-        if (!moved) {
-            setIsOpen((prev: any) => !prev);
-        }
-    }, []);
-    useEffect(() => {
-        if (!isDragging)
-            return;
-        const onMouseMove = (e: any) => {
-            handlePointerMove(e.clientX, e.clientY);
-        };
-        const onMouseUp = () => {
-            handlePointerUp();
-        };
-        const onTouchMove = (e: any) => {
-            if (e.touches && e.touches[0]) {
-                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
-            }
-        };
-        const onTouchEnd = () => {
-            handlePointerUp();
-        };
-        window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('mouseup', onMouseUp);
-        window.addEventListener('touchmove', onTouchMove, { passive: true });
-        window.addEventListener('touchend', onTouchEnd);
-        return () => {
-            window.removeEventListener('mousemove', onMouseMove);
-            window.removeEventListener('mouseup', onMouseUp);
-            window.removeEventListener('touchmove', onTouchMove);
-            window.removeEventListener('touchend', onTouchEnd);
-        };
-    }, [isDragging, handlePointerMove, handlePointerUp]);
     useEffect(() => {
         let isMounted = true;
         getLiveCookie();
@@ -492,49 +355,8 @@ export default function LiveChatPopup() {
         setUnreadCount(0);
         lastMessageCountRef.current = 0;
     };
-    const getPopupStyle = (): React.CSSProperties => {
-        if (typeof window === 'undefined')
-            return {};
-        if (!position) {
-            return {
-                position: 'fixed' as const,
-                left: '32px',
-                bottom: '96px',
-                width: 'min(420px, calc(100vw - 32px))',
-                height: 'min(540px, 82vh)',
-                zIndex: 60,
-            };
-        }
-        const popupWidth = Math.min(420, window.innerWidth - 32);
-        const popupHeight = Math.min(540, window.innerHeight * 0.82);
-        const btnSize = 56;
-        const margin = 16;
-        let left = position.x;
-        if (left + popupWidth > window.innerWidth - margin) {
-            left = window.innerWidth - popupWidth - margin;
-        }
-        if (left < margin)
-            left = margin;
-        let top = position.y - popupHeight - 12;
-        if (top < margin) {
-            top = position.y + btnSize + 12;
-        }
-        if (top + popupHeight > window.innerHeight - margin) {
-            top = window.innerHeight - popupHeight - margin;
-        }
-        if (top < margin)
-            top = margin;
-        return {
-            position: 'fixed' as const,
-            left: `${left}px`,
-            top: `${top}px`,
-            width: `${popupWidth}px`,
-            height: `${popupHeight}px`,
-            zIndex: 60,
-        };
-    };
     return (<>
-        {isOpen && (<div style={getPopupStyle()} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-xl flex flex-col overflow-hidden transition-all duration-200 animate-in fade-in slide-in-from-bottom-3 font-sans">
+        {isOpen && (<div className="fixed right-4 sm:right-6 bottom-24 w-[min(420px,calc(100vw-2rem))] h-[min(540px,80vh)] z-60 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-xl flex flex-col overflow-hidden transition-all duration-200 animate-in fade-in slide-in-from-bottom-3 font-sans">
             <div className="bg-primary px-4 py-3.5 text-white flex items-center justify-between border-b border-primary-dark shrink-0">
                 <div className="flex items-center gap-2.5 ">
                     <div className="relative">
@@ -589,7 +411,7 @@ export default function LiveChatPopup() {
 
                         <div>
                             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                Email Address (Optional)
+                                {t("Email Address")} ({t("Optional")})
                             </label>
                             <input type="email" value={visitorEmail} onChange={(e: any) => setVisitorEmail(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-secondary transition-colors shadow-2xs" />
                         </div>
@@ -649,31 +471,8 @@ export default function LiveChatPopup() {
             </div>)}
         </div>)}
 
-        <div ref={launcherRef} style={position
-            ? {
-                position: 'fixed',
-                left: `${position.x}px`,
-                top: `${position.y}px`,
-                zIndex: 70,
-                touchAction: 'none',
-            }
-            : {
-                position: 'fixed',
-                left: '32px',
-                bottom: '24px',
-                zIndex: 70,
-                touchAction: 'none',
-            }} className={`font-sans select-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}>
-            <button type="button" onMouseDown={(e: any) => {
-                if (e.button !== 0)
-                    return;
-                e.preventDefault();
-                handlePointerDown(e.clientX, e.clientY);
-            }} onTouchStart={(e: any) => {
-                if (e.touches && e.touches[0]) {
-                    handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
-                }
-            }} className={`relative flex items-center justify-center w-14 h-14 rounded-full bg-primary hover:bg-primary-dark text-white shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-150 select-none ${isDragging ? 'cursor-grabbing scale-105 shadow-primary/30' : 'cursor-grab'}`} aria-label={t("Live chat support (click to chat or drag anywhere)")} title={isDragging ? 'Dragging...' : 'Click to chat, or drag anywhere on screen'}>
+        <div className="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-70 font-sans select-none">
+            <button type="button" onClick={() => setIsOpen((prev: any) => !prev)} className="relative flex items-center justify-center w-14 h-14 rounded-full bg-primary hover:bg-primary-dark text-white shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-150 select-none cursor-pointer" aria-label={t("Live Chat")} title={t("Live Chat")}>
                 {isOpen ? (<BiX className="text-2xl pointer-events-none" />) : (<>
                     <BiMessageRoundedDots className="text-2xl pointer-events-none" />
 

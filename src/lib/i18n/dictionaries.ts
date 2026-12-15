@@ -219,31 +219,24 @@ function composeFromLexicon(trimmed: string, locale: SupportedLocale): string | 
   const tokens = trimmed.match(/[A-Za-z0-9'’-]+|[^A-Za-z0-9'’-\s]+|\s+/g);
   if (!tokens || tokens.length === 0) return null;
 
-  // Collect indices of word tokens
   const wordIndices: number[] = [];
   for (let i = 0; i < tokens.length; i++) {
     if (/^[A-Za-z][A-Za-z0-9'’-]*$/.test(tokens[i])) {
       wordIndices.push(i);
     }
   }
-  if (wordIndices.length === 0) return null;
+  // Never run word-by-word swapping on multi-word sentences (> 3 words) to avoid broken pidgin
+  if (wordIndices.length === 0 || wordIndices.length > 3) return null;
 
   const outTokens = [...tokens];
   const consumed = new Set<number>();
-  let matchedContentWords = 0;
-  let totalContentWords = 0;
-
-  for (const idx of wordIndices) {
-    const low = tokens[idx].toLowerCase();
-    if (!STOPWORDS.has(low)) totalContentWords++;
-  }
+  let matchedWords = 0;
 
   let wi = 0;
   while (wi < wordIndices.length) {
     let matchedSpan = 0;
     let spanReplacement = '';
 
-    // Longest multi-word match up to MAX_CHUNK_WORDS consecutive word tokens separated only by single spaces
     const maxLen = Math.min(MAX_CHUNK_WORDS, wordIndices.length - wi);
     for (let len = maxLen; len >= 2; len--) {
       let contiguous = true;
@@ -252,7 +245,6 @@ function composeFromLexicon(trimmed: string, locale: SupportedLocale): string | 
         const curTokIdx = wordIndices[wi + k];
         if (k > 0) {
           const prevTokIdx = wordIndices[wi + k - 1];
-          // Must only have whitespace between them
           if (curTokIdx - prevTokIdx !== 2 || !/^\s+$/.test(tokens[prevTokIdx + 1])) {
             contiguous = false;
             break;
@@ -276,35 +268,27 @@ function composeFromLexicon(trimmed: string, locale: SupportedLocale): string | 
       for (let k = 1; k < matchedSpan; k++) {
         const prevIdx = wordIndices[wi + k - 1];
         const curIdx = wordIndices[wi + k];
-        consumed.add(prevIdx + 1); // whitespace between combined words
+        consumed.add(prevIdx + 1);
         consumed.add(curIdx);
       }
-      for (let k = 0; k < matchedSpan; k++) {
-        if (!STOPWORDS.has(tokens[wordIndices[wi + k]].toLowerCase())) {
-          matchedContentWords++;
-        }
-      }
+      matchedWords += matchedSpan;
       wi += matchedSpan;
       continue;
     }
 
     const tokIdx = wordIndices[wi];
-    const word = tokens[tokIdx];
-    const low = word.toLowerCase();
-    const hit = lookupWordWithStemming(low, lex);
-    if (hit) {
-      outTokens[tokIdx] = hit;
-      if (!STOPWORDS.has(low)) matchedContentWords++;
-    } else if (lex.has(low)) {
-      outTokens[tokIdx] = lex.get(low)!;
+    const low = tokens[tokIdx].toLowerCase();
+    // Require 100% of words in short 1-3 word phrases to match cleanly
+    const hit = lookupWordWithStemming(low, lex) ?? (lex.has(low) ? lex.get(low) : undefined);
+    if (!hit) {
+      return null;
     }
+    outTokens[tokIdx] = hit;
+    matchedWords++;
     wi++;
   }
 
-  if (matchedContentWords === 0) return null;
-  if (totalContentWords > 2 && matchedContentWords / totalContentWords < 0.5) {
-    return null;
-  }
+  if (matchedWords === 0) return null;
 
   const composed = outTokens
     .filter((_, idx) => !consumed.has(idx))
@@ -332,22 +316,24 @@ function translateCore(trimmed: string, locale: SupportedLocale, depth = 0): str
     if (coreHit) return `${coreHit}${m[2]}`;
   }
 
-  // Delimiter splitting (` • `, ` · `, ` | `, ` / `, ` — `, ` - `)
+  // Delimiter splitting (` • `, ` · `, ` | `, ` / `, ` — `, ` - `) — only when ALL parts translate cleanly
   if (depth < 2) {
     for (const sep of [' • ', ' · ', ' | ', ' / ', ' — ', ' - ']) {
       if (trimmed.includes(sep)) {
         const parts = trimmed.split(sep);
         if (parts.length >= 2 && parts.length <= 5) {
-          let anyHit = false;
+          let allHit = true;
           const mappedParts = parts.map((p) => {
-            const sub = translateCore(p.trim(), locale, depth + 1);
-            if (sub) {
-              anyHit = true;
-              return sub;
+            const cleanPart = p.trim();
+            if (!cleanPart || /^\d+$/.test(cleanPart)) return cleanPart;
+            const sub = translateCore(cleanPart, locale, depth + 1);
+            if (!sub) {
+              allHit = false;
+              return cleanPart;
             }
-            return p.trim();
+            return sub;
           });
-          if (anyHit) return mappedParts.join(sep);
+          if (allHit) return mappedParts.join(sep);
         }
       }
     }

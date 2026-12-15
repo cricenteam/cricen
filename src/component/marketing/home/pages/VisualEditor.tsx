@@ -296,7 +296,7 @@ const VisualEditor: React.FC = () => {
                 className="w-full py-2.5 sm:py-3.5 px-3 sm:px-4 bg-white border border-slate-400 rounded-md shadow-xs flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-grab active:cursor-grabbing hover:border-slate-700 hover:shadow-sm active:scale-[0.98] transition"
               >
                 <Icon className="w-4 h-4 text-slate-500 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t(item.label)}</span>
               </div>
             );
           })}
@@ -361,7 +361,7 @@ const VisualEditor: React.FC = () => {
               <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                   <FiMove className="w-3.5 h-3.5 cursor-grab text-slate-400 shrink-0" />
-                  <span>{el.label}</span>
+                  <span>{t(el.label)}</span>
                 </div>
 
                 <div className="flex items-center gap-1 sm:gap-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition">
