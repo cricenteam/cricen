@@ -18,7 +18,7 @@ export default function RootLayout({ children }: any) {
                   var baseDomain = (${JSON.stringify(process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000')}).split(':')[0].toLowerCase();
                   var isSub = (host && host !== 'localhost' && host !== '127.0.0.1' && host !== baseDomain && host !== ('www.' + baseDomain));
                   var isDirectPrefix = /^\\/(staff-panel|student|teacher|officer|learner|applicant|student-verify|officer-panel|websites|website)(\\/|$)/.test(path);
-                  var isTenant = isSub || isDirectPrefix || (!/^\\/(|creator|developer|developer-auth|developers|api|_next|marketing|auth|admin|about|blogs|careers|contact|faqs|packages|policies|reviews|systems|themes|tutorials|updates|help|terms|privacy|login|register)(\\/|$)/.test(path));
+                  var isTenant = isSub || isDirectPrefix || (!/^\\/(|creator|developer|developer-auth|developers|api|_next|marketing|auth|admin|about|blogs|careers|contact|faqs|logo|packages|policies|reviews|systems|themes|tutorials|updates|help|terms|privacy|login|register)(\\/|$)/.test(path));
                   var storedTheme = isTenant ? (localStorage.getItem('tenant_theme') || localStorage.getItem('theme')) : localStorage.getItem('theme');
                   if (storedTheme === 'dark' || (!storedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark');

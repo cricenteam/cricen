@@ -134,7 +134,7 @@ export function proxy(request: any) {
   const PLATFORM_RESERVED = new Set([
     'creator', 'developer', 'developer-auth', 'developers', 'api', '_next',
     'marketing', 'auth', 'admin', 'icon.png', 'favicon.ico', 'robots.txt',
-    'sitemap.xml', 'about', 'blogs', 'careers', 'contact', 'faqs', 'packages',
+    'sitemap.xml', 'about', 'blogs', 'careers', 'contact', 'faqs', 'logo', 'packages',
     'policies', 'reviews', 'tutorials', 'updates', 'help', 'terms', 'privacy',
     'login', 'register', 'payment'
   ]);

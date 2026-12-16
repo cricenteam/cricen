@@ -27,6 +27,7 @@ const PLATFORM_RESERVED = new Set([
     'careers',
     'contact',
     'faqs',
+    'logo',
     'packages',
     'policies',
     'reviews',

@@ -7,6 +7,7 @@ import useTranslation from 'next-translate/useTranslation';
 import { Context } from 'src/component/helper/Context';
 import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import Sidebar from './Sidebar';
+import Image from 'next/image';
 export default function HomeNavbar() {
   const { creator } = useContext<any>(Context) || {};
   const { t } = useTranslation('common');
@@ -15,6 +16,7 @@ export default function HomeNavbar() {
     <nav className="fixed top-0 left-0 right-0 h-16 w-full flex items-center justify-between bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 lg:px-8 z-50 transition-colors shadow-xs">
       <div className="flex items-center gap-5 xl:gap-8 justify-center">
         <Link href="/" className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center hover:opacity-90 transition-opacity shrink-0">
+          <Image src="/icon.png" alt={SITE_NAME} width={25} height={25} className="mr-2" />
           {SITE_NAME}
         </Link>
 
